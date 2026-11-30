@@ -83,7 +83,7 @@ Switch over — **only after Gate 1, and ask the owner before each one (touches 
 - [x] **18** Add line of sight and fog — Done when: walking around a corner reveals the room beyond it — ✓ 2026-11-30 · Claude · commit 5afd81c
   - note: checked 2026-11-30 with a 7-hex wall: behind it the party sees nothing; Harvey walks round its end and the room is seen and explored; back again it stays explored (veiled). Server and the live table both (the scratch board was put on the table with Gabriel's OK, then "Test" put back). Fixed on the way (`92177a2`): the fog's drawing kept the size it was made with, so after "Cover the map again" most hidden hexes went undrawn until a reload. **Not seen: a player's own screen** (needs a player login); the server code sends players only tokens the party can see and only explored terrain.
 
-- [ ] **Gate 3** (owner ticks) — a one-shot of three or four encounters without leaving the table
+- [x] **Gate 3** (owner ticks) — a one-shot of three or four encounters without leaving the table
 
 ## Side track — Spell creator (any time after step 6)
 

@@ -14,8 +14,8 @@ import { follow } from './followTarget.ts'
 
 export type BoardView = 'tilt' | 'top';
 
-const TILT = 1.15;                  // how far the tilted view leans from straight down (radians, about 43°)
-const MAX_LEAN = Math.PI / 2.3;     // never let the camera drop below the table edge
+const TILT = 2.15;                  // how far the tilted view leans from straight down (radians, about 43°)
+const MAX_LEAN = Math.PI / 2.1;     // never let the camera drop below the table edge
 // The whole board, rim included: what "fit" frames. Built for this board's radius so a small board fills the screen.
 // box: a rect or square board's straight rim (its inside edge); null for a hexagon board.
 function boardBox(radius: number, view: BoardView, box: BoardBox | null = null) {
