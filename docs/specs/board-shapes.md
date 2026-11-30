@@ -110,6 +110,17 @@ B1 and B2 change no screens and can be checked with tests and requests alone. B3
 - `onRectBoard(hex, cols, rows)` is the rectangle rule; `boardHexes` asks it, so "on the board" and "drawn" cannot differ.
 - With an even number of columns or rows, the extra one is on the low side (4 columns are q -2..1).
 - The biggest square that fits the limits is 48 rows (240 ft): 55 columns, 2,640 hexes.
-- **For B2:** `tableNews.js` line 57 ends with `.filter(onBoard)`. `filter` hands its callback the hex AND its place
-  in the list, so `onBoard` reads that place as the radius. This was wrong before B1 too. B2 should pass the board
-  to `visibleFrom` and drop that filter.
+- **Correction:** an earlier note here said `tableNews.js` had a bug in `.filter(onBoard)`. It did not. That `onBoard`
+  was the file's own small helper, which takes a hex key and ignores the second thing `filter` hands it. Claude misread it.
+
+**B2 (2026-11-30, Claude, branch `feat/board-shapes`):**
+- `sceneController.js`: paint, placing and moving a token, and the object editor all pass `boardOf(look)`.
+- `setLook`: works out the outline the change would give and compares it with today's. If it differs, the change is
+  refused while a token would be left outside ("Move the tokens inside the new board first"), then terrain, surfaces,
+  features, fog memory and heights are trimmed. A `radius` sent to a rectangle board is saved but trims nothing,
+  because the outline did not change.
+- The trim is one request and one message to the table, but four small saves and then the look, as a resize was before.
+- `tableNews.js`: fog sight passes the board to `visibleFrom` and reaches `cols + rows` on a rectangle.
+- Switching shape leaves the old `cols` / `rows` / `radius` in the saved look. `boardOf` ignores the ones the shape
+  does not use, so switching back to a hexagon gives the radius the board had before.
+- The browser's "this removes N hexes" confirm (Gabriel's decision 3) is B4's: the server just trims.

@@ -138,7 +138,8 @@ Spec: `docs/specs/board-shapes.md` (decisions made 2026-11-30; nothing built)
 
 - [x] **B1** Rules: shapes — Done when: tests cover each shape's outline, a board with no shape behaving exactly as today, and a walk and a line of sight stopping at a rectangle's edge — ✓ 2026-11-30 · Claude · commit bd8dc6c
   - note: on branch `feat/board-shapes`, not merged into `main`. `npm test` 211 pass (13 new, in `packages/rules/test/boardShapes.test.ts`); typecheck: only the 3 old `className` errors.
-- [ ] **B2** Server: every check uses the shape — Done when: a paint, a token move and an object move outside a rectangle are each refused, and a shape change trims the board in one save and is refused while a token would be left outside
+- [x] **B2** Server: every check uses the shape — Done when: a paint, a token move and an object move outside a rectangle are each refused, and a shape change trims the board in one save and is refused while a token would be left outside — ✓ 2026-11-30 · Claude · commit 88f2062
+  - note: on branch `feat/board-shapes`, not merged into `main`. Checked over real HTTP against `rework` on the scratch board: outside a 6 × 6 rectangle a paint, a token move, an object move and an object placed are each refused; a change to a rectangle is refused while a token is outside it, then trims the board (a pine outside it went); square and back to hexagon work; fog sight stays on the board. The trim is one request, with four small saves and then the look, as a resize was before.
 - [ ] **B3** The picture follows the outline — Done when: each shape draws with no ground or grid outside its rim, in both Tiles and Natural, and "Fit" frames the whole board
 - [ ] **B4** The dropdown — Done when: the DM switches a board between the three shapes, reloads, and a second browser sees the change on the live board
 
