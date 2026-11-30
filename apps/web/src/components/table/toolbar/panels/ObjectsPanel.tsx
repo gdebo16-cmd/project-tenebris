@@ -11,7 +11,6 @@ import { Field } from '../parts/Field.tsx'
 import { ActionButton } from '../parts/ActionButton.tsx'
 import { BrushRow, titled } from '../parts/ToolParts.tsx'
 import styles from '../../../../styles/components/table/toolbar/Toolbar.module.css'
-import controls from '../../../../styles/components/table/toolbar/TableControls.module.css'
 
 function LibraryObjects({ tool, setTool }: { tool: Tool; setTool: (t: Tool) => void }) {
     const [query, setQuery] = useState('');
@@ -73,12 +72,12 @@ function ObjectSize({ size, onSize }: { size: number; onSize: (size: number) => 
     );
 }
 
-export function ObjectsPanel({ editing, data, tool, setTool, brush, setBrush, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, selectedToken, selectedObject, onTurnObject, onSizeObject, objectMode, setObjectMode, onDeleteObject, onRemove, message }: PanelProps) {
+export function ObjectsPanel({ tool, setTool, brush, setBrush, selectedObject, onTurnObject, onSizeObject, objectMode, setObjectMode, onDeleteObject, message }: PanelProps) {
     const featureSize = tool.type === 'feature' ? tool.size : 1;
     const featureColor = tool.type === 'feature' ? tool.color : '#ffd08a';
     return (
         <Section className={styles.objectsSection} id="board-tab-panel-objects" labelledBy="board-tab-objects">
-            {editing && (
+            {/* the Object tab (table toolbar TB3): object brushes only. Tokens are placed from the Character tab. */}
                 <section className={styles.objectsPanel}>
                     {/* object editor (O3): pick an object that is already on the board */}
                     <h3 className={styles.sectionTitle}>Edit</h3>
@@ -146,40 +145,6 @@ export function ObjectsPanel({ editing, data, tool, setTool, brush, setBrush, pl
                     </ButtonRow>
 
                 </section>
-            )}
-            <h3 className={styles.sectionTitle}>Place</h3>
-            <ButtonRow>
-                <ToolButton className={styles.objectButton} label="Place" t={{ type: 'place' }} tool={tool} setTool={setTool} />
-                {tool.type === 'place' && (
-                    <>
-                        <select className={styles.select} value={placing} aria-label="What to place" onChange={(e) => setPlacing(e.target.value)}>
-                            <option className={controls.option} value="">Choose…</option>
-                            <optgroup label="Party">
-                                {data?.placeable?.party.map((p) => <option className={controls.option} key={p.characterId} value={`character:${p.characterId}`}>{p.name} ({p.username})</option>)}
-                            </optgroup>
-                            <optgroup label="Monsters">
-                                {data?.placeable?.monsters.map((m) => <option className={controls.option} key={m.id} value={`monster:${m.id}`}>{m.name}</option>)}
-                            </optgroup>
-                            <option className={controls.option} value="summon">A summon or pet…</option>
-                        </select>
-                        {placing === 'summon' && (
-                            <>
-                                <input className={controls.input} type="text" maxLength={60} placeholder="Summon's name" aria-label="Summon's name"
-                                    value={summonName} onChange={(e) => setSummonName(e.target.value)} />
-                                <select className={controls.select} value={summonOwner} aria-label="Summon's owner" onChange={(e) => setSummonOwner(e.target.value)}>
-                                    <option className={controls.option} value="">Owner: the DM</option>
-                                    {data?.placeable?.party.map((p) => <option className={controls.option} key={p.ownerId} value={p.ownerId}>Owner: {p.username}</option>)}
-                                </select>
-                            </>
-                        )}
-                    </>
-                )}
-            </ButtonRow>
-            {selectedToken && (
-                <ButtonRow>
-                    <ActionButton onClick={onRemove}>Remove {selectedToken.name}</ActionButton>
-                </ButtonRow>
-            )}
         </Section>
     );
 }

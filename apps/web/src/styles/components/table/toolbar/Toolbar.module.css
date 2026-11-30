@@ -456,3 +456,9 @@
         min-height: 40px;
     }
 }
+
+/* a text box inside a tool panel (the summon's name): the site's base style makes inputs large, too large for here */
+.input.textInput {
+    font: inherit;
+    font-size: 13px;
+}
