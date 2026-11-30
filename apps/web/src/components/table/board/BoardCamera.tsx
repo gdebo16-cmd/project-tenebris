@@ -8,6 +8,7 @@ import { CameraControls } from '@react-three/drei'
 import CameraControlsImpl from 'camera-controls'
 import { Box3, Vector3 } from 'three'
 import { rimOuter } from './ground/TableScenery.tsx'
+import { RIM_WOOD, type BoardBox } from './ground/hexMath.ts'
 import { useThree, useFrame } from '@react-three/fiber'
 import { follow } from './followTarget.ts'
 
@@ -16,7 +17,14 @@ export type BoardView = 'tilt' | 'top';
 const TILT = 1.15;                  // how far the tilted view leans from straight down (radians, about 43°)
 const MAX_LEAN = Math.PI / 2.3;     // never let the camera drop below the table edge
 // The whole board, rim included: what "fit" frames. Built for this board's radius so a small board fills the screen.
-function boardBox(radius: number, view: BoardView) {
+// box: a rect or square board's straight rim (its inside edge); null for a hexagon board.
+function boardBox(radius: number, view: BoardView, box: BoardBox | null = null) {
+    if (box) {
+        const x = (box.minX + box.maxX) / 2, z = (box.minZ + box.maxZ) / 2;     // a rect board's middle is not exactly hex 0,0
+        const halfWide = (box.maxX - box.minX) / 2 + RIM_WOOD, halfDeep = (box.maxZ - box.minZ) / 2 + RIM_WOOD;
+        const deep = view === 'top' ? halfDeep : halfDeep * Math.cos(TILT) + 1;
+        return new Box3(new Vector3(x - halfWide, -0.2, z - deep), new Vector3(x + halfWide, 1, z + deep));
+    }
     const outer = rimOuter(radius);
     const depth = view === 'top' ? outer : outer * Math.cos(TILT) + 1;   // leaning, the board looks shorter top-to-bottom
     return new Box3(new Vector3(-outer, -0.2, -depth), new Vector3(outer, 1, depth));
@@ -27,15 +35,15 @@ const PADDING = { paddingTop: 1, paddingBottom: 0.5, paddingLeft: 0.5, paddingRi
 
 // Frame the whole board, then lean to the view's angle. The order matters: fitToBox also snaps the camera to the
 // nearest straight-on angle, so the lean has to come after it.
-function frame(c: CameraControlsImpl, view: BoardView, glide: boolean, radius: number) {
-    c.fitToBox(boardBox(radius, view), glide, PADDING);
+function frame(c: CameraControlsImpl, view: BoardView, glide: boolean, radius: number, box: BoardBox | null) {
+    c.fitToBox(boardBox(radius, view, box), glide, PADDING);
     c.rotateTo(0, view === 'top' ? 0 : TILT, glide);
 }
 
 // fitKey: change it (e.g. count up) to glide back to the whole board
 // focus: a spot to glide to (whose turn it is); changes to it slide the camera over without changing the zoom
 // painting: a paint tool is on, so a left-drag paints; the camera moves with the right button instead
-export function BoardCamera({ view, fitKey, focus, painting = false, radius }: { view: BoardView; fitKey: number; focus?: [number, number, number] | null; painting?: boolean; radius: number }) {
+export function BoardCamera({ view, fitKey, focus, painting = false, radius, box = null }: { view: BoardView; fitKey: number; focus?: [number, number, number] | null; painting?: boolean; radius: number; box?: BoardBox | null }) {
     const controls = useRef<CameraControlsImpl>(null);
     const size = useThree((s) => s.size);
     const first = useRef(true);
@@ -63,9 +71,9 @@ export function BoardCamera({ view, fitKey, focus, painting = false, radius }: {
             // the very first time: start high, turned and far out, then sweep down onto the table
             c.rotateTo(-Math.PI * 0.6, 0.15, false);
             c.zoomTo(c.camera.zoom * 0.35, false);
-            frame(c, view, true, radius);
-        } else frame(c, view, glide, radius);
-    }, [view, fitKey, radius]);
+            frame(c, view, true, radius, box);
+        } else frame(c, view, glide, radius, box);
+    }, [view, fitKey, radius, box]);
 
     // a paint tool turned on or off: only the mouse buttons change
     useEffect(() => {
@@ -91,8 +99,8 @@ export function BoardCamera({ view, fitKey, focus, painting = false, radius }: {
     const sized = useRef(false);
     useEffect(() => {
         if (!sized.current) { sized.current = true; return; }      // the first size is the fly-in's job
-        if (controls.current) frame(controls.current, view, false, radius);
-    }, [size.width, size.height, view, radius]);
+        if (controls.current) frame(controls.current, view, false, radius, box);
+    }, [size.width, size.height, view, radius, box]);
 
     return (
         <CameraControls ref={controls} makeDefault

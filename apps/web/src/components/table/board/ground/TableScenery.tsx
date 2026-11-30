@@ -11,7 +11,7 @@ import { Instances, Instance, useTexture } from '@react-three/drei'
 import { type Hex, hexKey, neighbors, waterShoreEdges, SURFACES, DEFAULT_SURFACE, isCoreSurface, isSurface, type CoreSurface, type Surface, type BoardStyle } from '@tenebris/rules/board'
 import { paintById } from '@tenebris/rules/board'
 import { surfaceSet, textureUrl } from './groundTextures.ts'
-import { hexToWorld, worldToHex, HEIGHT_STEP, liftOf, rimInner, rimOuter } from './hexMath.ts'
+import { hexToWorld, worldToHex, HEIGHT_STEP, liftOf, rimInner, rimOuter, RIM_WOOD, type BoardFrame } from './hexMath.ts'
 import { useGraphics } from '../../../../features/table/hooks/graphicsSettings.ts'
 import { Shape, ExtrudeGeometry, RepeatWrapping, SRGBColorSpace, type BufferGeometry, type Texture } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -157,6 +157,7 @@ type TerrainProps = {
     onHexClick: (hex: Hex, e: ThreeEvent<MouseEvent>) => void;
     style?: BoardStyle;                  // T1: 'tiles' (hex tiles, the default) or 'natural' (one blended ground, T3)
     radius?: number;                     // the board's size (worked out from the hexes when missing)
+    frame?: BoardFrame;                  // the board's outline in the world (B3); missing = a hexagon of that radius
 };
 
 // Sort the hexes into what gets drawn where. An unknown surface name from the server just shows the default.
@@ -397,7 +398,7 @@ function NaturalBoard(props: TerrainProps) {
     const radius = props.radius ?? radiusOfHexes(hexes);
     return (
         <>
-            <NaturalGround hexes={hexes} terrain={terrain} surfaces={surfaces} heights={heights} radius={radius} />
+            <NaturalGround hexes={hexes} terrain={terrain} surfaces={surfaces} heights={heights} radius={radius} frame={props.frame} />
             <Walls walls={walls} tex={null} onHexClick={onHexClick} />
         </>
     );
@@ -439,19 +440,30 @@ function hexOutline(radius: number) {
     return s;
 }
 
-// The wooden frame around a board of this radius: a big hexagon with the board-sized hexagon cut out, 0.4 tall.
-function rimGeometry(radius: number) {
-    const frame = hexOutline(rimOuter(radius));
-    frame.holes.push(hexOutline(rimInner(radius)));       // cut the middle out
-    return new ExtrudeGeometry(frame, { depth: 0.4, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 2 });
+// A flat rectangle outline. The rim is drawn lying down (turned -90° about x), which flips the shape's y: a spot
+// z into the world is -z in the shape, so the far and near sides swap here.
+function boxOutline(minX: number, maxX: number, minZ: number, maxZ: number) {
+    const s = new Shape();
+    s.moveTo(minX, -maxZ); s.lineTo(maxX, -maxZ); s.lineTo(maxX, -minZ); s.lineTo(minX, -minZ); s.closePath();
+    return s;
 }
-function useRim(radius: number) {
-    const geometry = useMemo(() => rimGeometry(radius), [radius]);
+
+// The wooden frame around a board, 0.4 tall: the board's outline cut out of a bigger one.
+// A hexagon board gets a six-sided frame; a rect or square board a four-sided one that runs straight along its
+// stepped sides (Gabriel, 2026-11-30).
+function rimGeometry(radius: number, box: BoardFrame['box']) {
+    const wood = box ? boxOutline(box.minX - RIM_WOOD, box.maxX + RIM_WOOD, box.minZ - RIM_WOOD, box.maxZ + RIM_WOOD) : hexOutline(rimOuter(radius));
+    wood.holes.push(box ? boxOutline(box.minX, box.maxX, box.minZ, box.maxZ) : hexOutline(rimInner(radius)));       // cut the middle out
+    return new ExtrudeGeometry(wood, { depth: 0.4, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 2 });
+}
+function useRim(radius: number, frame?: BoardFrame) {
+    const box = frame?.box ?? null;
+    const geometry = useMemo(() => rimGeometry(radius, box), [radius, box]);
     useEffect(() => () => { geometry.dispose(); }, [geometry]);
     return geometry;
 }
 
-type TabletopProps = { wood: string; surface: string; felt?: boolean; radius: number };   // felt: false when the room's table is showing   // plain colours (from CSS) for before the pictures load
+type TabletopProps = { wood: string; surface: string; felt?: boolean; radius: number; frame?: BoardFrame };   // felt: false when the room's table is showing   // plain colours (from CSS) for before the pictures load
 
 // The felt tabletop with its picture (only when USE_TEXTURES is on)
 function FeltTabletop() {
@@ -466,8 +478,8 @@ function FeltTabletop() {
 }
 
 // The wooden rim always uses its wood picture (owner's call: the grain looks good); the tabletop only when USE_TEXTURES is on
-function TexturedTabletop({ surface, felt = true, radius }: { surface: string; felt?: boolean; radius: number }) {
-    const rim = useRim(radius);
+function TexturedTabletop({ surface, felt = true, radius, frame }: { surface: string; felt?: boolean; radius: number; frame?: BoardFrame }) {
+    const rim = useRim(radius, frame);
     const wood = useTexture(filesFor('wood', 'wood')) as Record<string, Texture>;
     useMemo(() => prepare(wood, 0.25), [wood]);   // the rim's shape is in world units, so shrink the tiling
     return (
@@ -486,8 +498,8 @@ function TexturedTabletop({ surface, felt = true, radius }: { surface: string; f
     );
 }
 
-function PlainTabletop({ wood, surface, felt = true, radius }: TabletopProps) {
-    const rim = useRim(radius);
+function PlainTabletop({ wood, surface, felt = true, radius, frame }: TabletopProps) {
+    const rim = useRim(radius, frame);
     return (
         <>
             <mesh visible={felt} rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.12, 0]} receiveShadow>
@@ -507,7 +519,7 @@ export function Tabletop(props: TabletopProps) {
     return (
         <Fallback plain={plain}>
             <Suspense fallback={plain}>
-                <TexturedTabletop surface={props.surface} felt={props.felt} radius={props.radius} />
+                <TexturedTabletop surface={props.surface} felt={props.felt} radius={props.radius} frame={props.frame} />
             </Suspense>
         </Fallback>
     );

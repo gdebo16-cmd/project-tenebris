@@ -1,4 +1,4 @@
-import { type Hex, hexesWithin, onBoard } from '@tenebris/rules/board'
+import { type Hex, type BoardOutline, hexesWithin, onBoard } from '@tenebris/rules/board'
 import { hexToWorld, liftOf, worldToHex } from '../../../components/table/board/ground/TableScenery.tsx'
 import { BufferGeometry, Float32BufferAttribute } from 'three'
 import { type ThreeEvent } from '@react-three/fiber'
@@ -62,8 +62,8 @@ export function hexUnder(ray: { origin: { x: number; y: number; z: number }; dir
 // ---- the map editor ----
 
 // The hexes a brush covers around one hex (only those on the board)
-export function brushAround(hex: Hex, rings: number, radius: number): Hex[] {
-    return hexesWithin(hex, rings).filter((h) => onBoard(h, radius));
+export function brushAround(hex: Hex, rings: number, board: BoardOutline | number): Hex[] {
+    return hexesWithin(hex, rings).filter((h) => onBoard(h, board));
 }
 
 // What the current tool paints, as the server's brush

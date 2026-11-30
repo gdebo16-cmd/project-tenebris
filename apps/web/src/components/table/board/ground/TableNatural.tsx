@@ -12,12 +12,12 @@ import { useTexture } from '@react-three/drei'
 import { type Hex, hexKey, neighbors, distance, isSurface, DEFAULT_SURFACE, STEEP_RISE } from '@tenebris/rules/board'
 import {
     DataTexture, DataArrayTexture, MeshStandardMaterial, MeshPhysicalMaterial, PlaneGeometry, RGBAFormat, UnsignedByteType,
-    NearestFilter, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, SRGBColorSpace, type Texture, type Material,
+    NearestFilter, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, SRGBColorSpace, Vector4, type Texture, type Material,
 } from 'three'
 import { surfaceSet, TERRAIN_SETS, textureUrl, type GroundSet } from './groundTextures.ts'
 import { useGraphics } from '../../../../features/table/hooks/graphicsSettings.ts'
 import { NOISE_GLSL, WHERE_GLSL, ICE_COLOUR, ICE_ROUGHNESS, WATER_COLOUR, WATER_FOAM, WATER_RIPPLES, waterTime } from './boardLooks.ts'
-import { HEIGHT_STEP } from './hexMath.ts'
+import { HEIGHT_STEP, sheetOf, type BoardFrame } from './hexMath.ts'
 
 type Shader = Parameters<Material['onBeforeCompile']>[0];
 
@@ -130,6 +130,7 @@ uniform float uHexSize;
 uniform float uHeightStep;
 uniform float uWaterDip;
 uniform float uRimApothem;
+uniform vec4 uRimBox;          // a rect board's rim: min x, min z, max x, max z (all 0 on a hexagon board)
 const float HSQRT3 = 1.7320508;
 const vec2 HEX_STEPS[7] = vec2[7](vec2(0.0), vec2(1.0, 0.0), vec2(1.0, -1.0), vec2(0.0, -1.0), vec2(-1.0, 0.0), vec2(-1.0, 1.0), vec2(0.0, 1.0));
 vec2 hexCentre(vec2 qr) { return vec2(1.5 * qr.x, HSQRT3 * (qr.y + qr.x * 0.5)); }
@@ -184,7 +185,9 @@ function shapeGround(shader: Shader, dip: string, lift: string) {
 const NEAR_HEXES = /* glsl */ `
 vec2 np = vPaintPos.xz;
 vec2 rimP = abs(np);
-if (max(rimP.x, dot(rimP, vec2(0.5, 0.8660254))) > uRimApothem) discard;     // stop at the wooden rim
+if (uRimBox.z > uRimBox.x) {                                                  // a rect board: stop at its four straight sides
+    if (np.x < uRimBox.x || np.x > uRimBox.z || np.y < uRimBox.y || np.y > uRimBox.w) discard;
+} else if (max(rimP.x, dot(rimP, vec2(0.5, 0.8660254))) > uRimApothem) discard;     // a hexagon board: stop at the wooden rim
 vec2 nc = hexOfPoint(np);
 vec2 nearQr[7];
 float nearW[7];
@@ -326,10 +329,11 @@ type NaturalProps = {
     surfaces: Record<string, string>;
     heights: Record<string, number>;
     radius: number;
+    frame?: BoardFrame;                  // the board's outline in the world (B3); missing = a hexagon of that radius
 };
 
 // The Natural ground: loads only this board's pictures (it suspends until they're ready: wrap it in Suspense)
-export function NaturalGround({ hexes, terrain, surfaces, heights, radius }: NaturalProps) {
+export function NaturalGround({ hexes, terrain, surfaces, heights, radius, frame }: NaturalProps) {
     const graphics = useGraphics();
     const pictureSize = graphics.textureQuality === '2k' ? PICTURE_SIZE_HIGH : PICTURE_SIZE_LOW;
     const plan = useMemo(() => planGround(hexes, terrain, surfaces, heights), [hexes, terrain, surfaces, heights]);
@@ -349,7 +353,7 @@ export function NaturalGround({ hexes, terrain, surfaces, heights, radius }: Nat
     // the uniforms live as long as the board; their values follow the board as it's painted
     const uniforms = useMemo<Uniforms>(() => ({
         uHexData: { value: null }, uHexOffset: { value: 0 }, uHexSize: { value: 1 },
-        uHeightStep: { value: HEIGHT_STEP }, uWaterDip: { value: WATER_DIP }, uRimApothem: { value: 1 },
+        uHeightStep: { value: HEIGHT_STEP }, uWaterDip: { value: WATER_DIP }, uRimApothem: { value: 1 }, uRimBox: { value: new Vector4() },
         uGroundColour: { value: null }, uGroundNormal: { value: null }, uTextureScale: { value: TEXTURE_SCALE },
         uLayerKind: { value: new Array(16).fill(0) },
     }), []);
@@ -360,6 +364,8 @@ export function NaturalGround({ hexes, terrain, surfaces, heights, radius }: Nat
     uniforms.uHexOffset.value = hexData.offset;
     uniforms.uHexSize.value = hexData.size;
     uniforms.uRimApothem.value = (radius * Math.sqrt(3) + 1.3) * 0.8660254;   // the rim's inside edge (rimInner in TableScenery.tsx)
+    const box = frame?.box;
+    (uniforms.uRimBox.value as Vector4).set(box?.minX ?? 0, box?.minZ ?? 0, box?.maxX ?? 0, box?.maxZ ?? 0);
     uniforms.uGroundColour.value = stacks.colour;
     uniforms.uGroundNormal.value = stacks.normal;
 
@@ -378,11 +384,12 @@ export function NaturalGround({ hexes, terrain, surfaces, heights, radius }: Nat
     // one flat sheet over the board (laid flat in its own corners, so its positions are world positions), finely cut
     // so it can follow the heights
     const sheet = useMemo(() => {
-        const width = 2 * (1.5 * radius + 2), depth = 2 * (Math.sqrt(3) * radius + 2);
+        const { x, z, width, depth } = sheetOf(frame ?? { board: { shape: 'hex', radius }, reach: radius, box: null });
         const g = new PlaneGeometry(width, depth, Math.ceil(width * 3), Math.ceil(depth * 3));
         g.rotateX(-Math.PI / 2);
+        g.translate(x, 0, z);                               // a rect board is not centred on hex 0,0 exactly
         return g;
-    }, [radius]);
+    }, [radius, frame]);
     useEffect(() => () => sheet.dispose(), [sheet]);
     const hasWater = useMemo(() => hexes.some((h) => terrain[hexKey(h)] === 'deep'), [hexes, terrain]);
 

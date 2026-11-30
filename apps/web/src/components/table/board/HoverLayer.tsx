@@ -1,6 +1,6 @@
 import { type RefObject, useState, useRef, useEffect, useMemo } from 'react'
 import { type Token } from '../../../features/table/hooks/tableQueries.ts'
-import { type Hex, hexKey } from '@tenebris/rules/board'
+import { type Hex, type BoardOutline, hexKey, onBoard } from '@tenebris/rules/board'
 import { type ThreeEvent } from '@react-three/fiber'
 import { type AreaKind, hexLine } from '@tenebris/rules/sight'
 import { brushAround, hexUnder } from '../../../features/table/hooks/tableUtils.ts'
@@ -11,8 +11,9 @@ import { MeasureLine } from '../panels/BoardLibrary.tsx'
 
 // The hex under the mouse, and the footprints to it. Kept in its own small component on purpose: the mouse crosses
 // hexes many times a second, and only this little piece needs to redraw when it does (not the whole board).
-export function HoverLayer({ radius, heights, walls, walker, preview, onHexClick, brush, onStroke, measuring, labels }: {
-    radius: number;
+export function HoverLayer({ radius, board, heights, walls, walker, preview, onHexClick, brush, onStroke, measuring, labels }: {
+    radius: number;                            // how far the board reaches (sizes the sheet that feels the mouse)
+    board: BoardOutline;                       // its outline: which hexes are on it
     measuring: boolean;                        // the Measure tool: press, drag, see how far
     labels: RefObject<HTMLDivElement | null>;
     heights: Record<string, number>; walls: Set<string>; walker: Token | null;
@@ -33,7 +34,7 @@ export function HoverLayer({ radius, heights, walls, walker, preview, onHexClick
         lastHex.current = h;
         let grew = false;
         for (const step of along) {
-            for (const x of brushAround(step, brush, radius)) {
+            for (const x of brushAround(step, brush, board)) {
                 const k = hexKey(x);
                 if (!stroke.current.has(k)) { stroke.current.set(k, x); grew = true; }
             }
@@ -51,14 +52,14 @@ export function HoverLayer({ radius, heights, walls, walker, preview, onHexClick
     const [measure, setMeasure] = useState<{ from: Hex; to: Hex } | null>(null);
     const measuringNow = useRef(false);
     useEffect(() => { if (!measuring) setMeasure(null); }, [measuring]);
-    const footprint = useMemo(() => (brush !== null && hover ? brushAround(hover, brush, radius) : []), [brush, radius, hover?.q, hover?.r]);
+    const footprint = useMemo(() => (brush !== null && hover ? brushAround(hover, brush, board) : []), [brush, board, hover?.q, hover?.r]);
     return (
         <>
             {/* an invisible sheet over the board that only notices which hex the mouse is over */}
             <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.1, 0]}
                 onPointerMove={(e) => {
                     const h = worldToHex(e.point.x, e.point.z);
-                    const inside = Math.max(Math.abs(h.q), Math.abs(h.r), Math.abs(h.q + h.r)) <= radius;
+                    const inside = onBoard(h, board);
                     setHover((old) => (!inside ? null : old && old.q === h.q && old.r === h.r ? old : h));
                     if (stroke.current && inside) addToStroke(hexUnder(e.ray, heights));
                     if (measuringNow.current && inside) {
@@ -88,7 +89,7 @@ export function HoverLayer({ radius, heights, walls, walker, preview, onHexClick
                     // Which hex was clicked: one answer per click, from where the mouse's line meets the board.
                     // (Before, every tile listened for itself, and a click could reach dozens of them at once.)
                     const hex = hexUnder(e.ray, heights);
-                    if (Math.max(Math.abs(hex.q), Math.abs(hex.r), Math.abs(hex.q + hex.r)) <= radius) onHexClick(hex, e);
+                    if (onBoard(hex, board)) onHexClick(hex, e);
                 }}>
                 <planeGeometry args={[rimOuter(radius) * 2 + 10, rimOuter(radius) * 2 + 10]} />
                 <meshBasicMaterial transparent opacity={0} depthWrite={false} />

@@ -13,8 +13,8 @@ import {
     PlaneGeometry,
     DoubleSide,
 } from 'three'
-import { hexesWithin, hexKey, type GridMode } from '@tenebris/rules/board'
-import { HEIGHT_STEP } from './ground/hexMath.ts'
+import { boardHexes, hexKey, type GridMode } from '@tenebris/rules/board'
+import { HEIGHT_STEP, sheetOf, type BoardFrame } from './ground/hexMath.ts'
 import { css, num } from './lighting/BoardWorld.tsx'
 
 function gridLook() {
@@ -35,10 +35,11 @@ function gridLook() {
 
 const GRID_LIFT = 0.102;
 
-function buildHeightData(radius: number, heights: Record<string, number>) {
+function buildHeightData(frame: BoardFrame, heights: Record<string, number>) {
+    const radius = frame.reach;
     const offset = radius + 1, size = 2 * radius + 3;
     const data = new Uint8Array(size * size * 4);
-    for (const hex of hexesWithin({ q: 0, r: 0 }, radius)) {
+    for (const hex of boardHexes(frame.board)) {             // only these hexes get lines, so the grid has the board's shape
         const i = ((hex.r + offset) * size + (hex.q + offset)) * 4;
         data[i] = 255;                                                    // this hex is on the board
         data[i + 3] = Math.max(0, Math.min(6, heights[hexKey(hex)] ?? 0)) * 40;
@@ -69,8 +70,9 @@ vec2 hexOfPoint(vec2 p) {
 vec4 hexPixel(vec2 qr) { return texture2D(uHexData, (qr + uHexOffset + 0.5) / uHexSize) * 255.0; }
 `;
 
-export function HexGrid({ radius, heights, mode }: { radius: number; heights: Record<string, number>; mode: GridMode }) {
-    const hexData = useMemo(() => buildHeightData(radius, heights), [radius, heights]);
+export function HexGrid({ frame, heights, mode }: { frame: BoardFrame; heights: Record<string, number>; mode: GridMode }) {
+    const radius = frame.reach;
+    const hexData = useMemo(() => buildHeightData(frame, heights), [frame, heights]);
     useEffect(() => () => hexData.texture.dispose(), [hexData]);
     const look = gridLook();
 
@@ -186,11 +188,12 @@ export function HexGrid({ radius, heights, mode }: { radius: number; heights: Re
     uniforms.uEdgeOuter.value = look.edgeOuter;
 
     const sheet = useMemo(() => {
-        const width = 2 * (1.5 * radius + 2), depth = 2 * (Math.sqrt(3) * radius + 2);
+        const { x, z, width, depth } = sheetOf(frame);
         const g = new PlaneGeometry(width, depth, Math.ceil(width * 3), Math.ceil(depth * 3));
         g.rotateX(-Math.PI / 2);
+        g.translate(x, 0, z);                               // its positions are world positions (the shader reads them)
         return g;
-    }, [radius]);
+    }, [frame]);
     useEffect(() => () => sheet.dispose(), [sheet]);
 
     if (mode === 'off') return null;

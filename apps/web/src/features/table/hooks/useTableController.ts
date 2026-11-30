@@ -1,5 +1,5 @@
 import { useMemo, useState, useRef, useEffect, useCallback } from 'react'
-import { hexesWithin, radiusOf, wallsOf, hexKey, hexFromKey, objectKeyAt, modelFootprint, TURNS, type SceneLook, type Hex, type Feature, type FeatureChange } from '@tenebris/rules/board'
+import { boardOf, boardHexes, wallsOf, hexKey, hexFromKey, objectKeyAt, modelFootprint, TURNS, type SceneLook, type Hex, type Feature, type FeatureChange } from '@tenebris/rules/board'
 import { shownTurn } from '../../../components/table/board/models/BoardModels.tsx'
 import { useParams } from 'react-router'
 import { useScene, usePaint, usePlaceToken, useMoveToken, useRemoveToken, useTableSync, useSetLook, useTableFeed, useTableAct, useAddOverlay, useRemoveOverlay, useResetFog, useClearMap, useChangeFeature, type Token, type PlaceRequest } from './tableQueries.ts'
@@ -7,6 +7,7 @@ import { type BoardView } from '../../../components/table/board/BoardCamera.tsx'
 import { moodOf } from '../../../components/table/board/lighting/BoardWorld.tsx'
 import { type Tool, type Acting, PAINT_TOOLS } from './tableTypes.ts'
 import { useCssColor } from '../../../hooks/useCssColor.ts'
+import { frameOf } from '../../../components/table/board/ground/hexMath.ts'
 import { gridLines, NO_OVERLAYS, brushOf, noticesFrom, messageOf, wasDrag, brushAround } from './tableUtils.ts'
 import { tokenFor } from '../../../components/table/panels/TurnBar.tsx'
 import { hexToWorld, liftOf } from '../../../components/table/board/ground/TableScenery.tsx'
@@ -31,8 +32,12 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
     const features = data?.scene?.features ?? {};
     const walls = useMemo(() => wallsOf(terrain, features), [terrain, features]);   // walls + trees, boulders, pillars
     const look: SceneLook = data?.scene?.look ?? {};
-    const radius = radiusOf(look);                                  // this board's size (old boards: 12)
-    const hexes = useMemo(() => hexesWithin({ q: 0, r: 0 }, radius), [radius]);   // the grid changes only with the board's size
+    // this board's outline (B3): a hexagon of its radius (old boards: 12), a rectangle or a square
+    const outline = boardOf(look);
+    const outlineKey = JSON.stringify(outline);
+    const frame = useMemo(() => frameOf(outline), [outlineKey]);     // where it sits in the world; changes only with its size or shape
+    const radius = frame.reach;                                      // how big it is, for the lights, weather and room
+    const hexes = useMemo(() => boardHexes(frame.board), [frame]);       // the grid changes only with the board's size or shape
     const heights = useMemo(() => look.heights ?? {}, [look.heights]);
     const mood = moodOf(look.mood);
     const setLook = useSetLook(board);
@@ -217,7 +222,7 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
             setPickedObject(objectKeyAt(features, hexKey(hex)));
             setMessage('');
         } else if (painting) {
-            paintHexes(brushAround(hex, brush, radius));      // a click on a wall or a placed tree (clicks on open ground come as strokes)
+            paintHexes(brushAround(hex, brush, frame.board));      // a click on a wall or a placed tree (clicks on open ground come as strokes)
         } else if (tool.type === 'place' && isDm) {
             const request = placeRequest();
             if (!request) return setMessage('Choose what to place first');
@@ -260,7 +265,7 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
 
 
     return {
-        hexes, radius, campId, editing, data, error, terrain, move, remove, view, setView, fitKey, setFitKey, surfaces, features, walls, look, heights, mood, setLook, dpr, showPerf, noEffects, tool, setTool, selected, setSelected, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, message, setMessage, boardRef, woodColor, surfaceColor, lines, isDm, tokens, overlays, fog, feed, removeOverlay, resetFog, acting, setActing, brush, setBrush, clearMap, painting, shapeOrigin, newest, notices, selectedToken, turns, currentAt, selectedAt, canMove, done, onHexClick, onStroke, onTokenClick, mode, selectedObject, turnObject, sizeObject, objectMode, setObjectMode, deleteObject,
+        hexes, radius, frame, campId, editing, data, error, terrain, move, remove, view, setView, fitKey, setFitKey, surfaces, features, walls, look, heights, mood, setLook, dpr, showPerf, noEffects, tool, setTool, selected, setSelected, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, message, setMessage, boardRef, woodColor, surfaceColor, lines, isDm, tokens, overlays, fog, feed, removeOverlay, resetFog, acting, setActing, brush, setBrush, clearMap, painting, shapeOrigin, newest, notices, selectedToken, turns, currentAt, selectedAt, canMove, done, onHexClick, onStroke, onTokenClick, mode, selectedObject, turnObject, sizeObject, objectMode, setObjectMode, deleteObject,
     };
 }
 

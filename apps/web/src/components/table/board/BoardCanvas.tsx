@@ -27,7 +27,7 @@ const StillMap = memo(MapPicture);
 // const StillTorches = memo(Torches);
 
 export function BoardCanvas({ c }: { c: TableController }) {
-    const { radius, hexes, data, terrain, move, view, fitKey, surfaces, features, walls, look, heights, mood, showPerf, noEffects, tool, selected, boardRef, woodColor, surfaceColor, isDm, tokens, overlays, fog, acting, brush, painting, shapeOrigin, newest, notices, selectedToken, currentAt, selectedAt, onHexClick, onStroke, onTokenClick, mode } = c;
+    const { radius, frame, hexes, data, terrain, move, view, fitKey, surfaces, features, walls, look, heights, mood, showPerf, noEffects, tool, selected, boardRef, woodColor, surfaceColor, isDm, tokens, overlays, fog, acting, brush, painting, shapeOrigin, newest, notices, selectedToken, currentAt, selectedAt, onHexClick, onStroke, onTokenClick, mode } = c;
     const graphics = useGraphics();
     const style = styleOf(look);              // T1: Tiles or Natural
     return (
@@ -41,15 +41,15 @@ export function BoardCanvas({ c }: { c: TableController }) {
                 <color attach="background" args={[mood.background]} />
 
                 {/* the felt tabletop and the wooden rim (TableScenery.tsx); with the room on, a real table with candles */}
-                <Tabletop wood={woodColor} surface={surfaceColor} felt={!look.room} radius={radius} />
+                <Tabletop wood={woodColor} surface={surfaceColor} felt={!look.room} radius={radius} frame={frame} />
                 {look.room && <Room felt={surfaceColor} radius={radius} />}
 
                 {/* the hexes: terrain, raised walls, raised ground (TableScenery.tsx); Natural = one blended ground (TableNatural.tsx) */}
-                <StillTerrain hexes={hexes} terrain={terrain} surfaces={surfaces} heights={heights} onHexClick={onHexClick} style={style} radius={radius} />
+                <StillTerrain hexes={hexes} terrain={terrain} surfaces={surfaces} heights={heights} onHexClick={onHexClick} style={style} radius={radius} frame={frame} />
                 {/* the DM's map picture over the hexes, if there is one */}
                 <StillMap map={look.map} />
                 {/* the hex under the mouse glows, and a selected token shows the way it would walk */}
-                <HoverLayer radius={radius} heights={heights} walls={walls} onHexClick={onHexClick} brush={painting ? brush : null} onStroke={onStroke}
+                <HoverLayer radius={radius} board={frame.board} heights={heights} walls={walls} onHexClick={onHexClick} brush={painting ? brush : null} onStroke={onStroke}
                     measuring={tool.type === 'measure'} labels={boardRef} walker={tool.type === 'move' && !acting ? selectedToken : null}
                     preview={acting?.mode === 'area' && selectedToken ? { kind: acting.kind, sizeFt: acting.sizeFt, from: selectedToken }
                         : tool.type === 'shape' && (shapeOrigin || (tool.kind !== 'cone' && tool.kind !== 'line')) ? { kind: tool.kind, sizeFt: tool.sizeFt, from: shapeOrigin }
@@ -60,7 +60,7 @@ export function BoardCanvas({ c }: { c: TableController }) {
                 {/* step 18: the fog over what the party hasn't seen */}
                 <Fog hexes={hexes} fog={fog} dm={isDm} />
                 {/* T4: thin hex lines from a shader on one sheet (not as objects). Off = the sheet is not drawn. */}
-                <HexGrid radius={radius} heights={heights} mode={gridOf(look)} />
+                <HexGrid frame={frame} heights={heights} mode={gridOf(look)} />
                 {/* what the DM placed: lights, trees, pillars, crates... (BoardFeatures.tsx) */}
                 <StillFeatures features={features} heights={heights} onHexClick={onHexClick} style={style} />
                 {/* object editor (O3): the selected object's hexes tinted, a ring on its anchor hex */}
@@ -71,7 +71,7 @@ export function BoardCanvas({ c }: { c: TableController }) {
                 ))}
                 
                 {/* the camera: frames the board, glides between views, DM can still pan / turn / zoom (BoardCamera.tsx) */}
-                <BoardCamera view={view} fitKey={fitKey} focus={selectedAt ?? currentAt} painting={painting || tool.type === 'measure' || tool.type === 'select'} radius={radius} />
+                <BoardCamera view={view} fitKey={fitKey} focus={selectedAt ?? currentAt} painting={painting || tool.type === 'measure' || tool.type === 'select'} radius={radius} box={frame.box} />
                 {/* whose turn it is: a soft spotlight and a glowing ring under them (BoardMoments.tsx) */}
                 <TurnSpotlight at={selectedAt} strength={500} angle={0.14} />                
                 <TurnRing at={selectedAt} />
