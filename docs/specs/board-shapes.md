@@ -139,3 +139,14 @@ B1 and B2 change no screens and can be checked with tests and requests alone. B3
 - The rim sits just outside the outermost hexes and runs straight. In Tiles the small gaps along the stepped sides
   show the tabletop, as the gaps along a hexagon board's sides always have; in Natural the ground fills to the rim.
 - The room's table (`Room`) is still six-sided under any board, sized to hold it.
+
+**B4 (2026-11-30, Claude, branch `feat/board-shapes`):**
+- `toolbar/BoardSize.tsx` is now the board picker: a Shape dropdown (Hexagon, Rectangle, Square), then the radius list
+  for a hexagon, Columns and Rows for a rectangle, or Rows for a square, with the size in feet shown under them.
+- **Changes are sent with an Apply button**, which shows only when the choice differs from the saved board. Before
+  B4 the radius list saved as soon as it was changed; with number boxes that would send a board on every keystroke.
+- Before a change that leaves work outside the new board, the browser asks, with the count from `hexesOutside`
+  (rules, unit-tested): terrain, ground, objects and raised ground, each hex counted once.
+- After a size or shape change the browser fetches the board again (`useSetLook`), because the server may have
+  trimmed it. Before B4 a smaller radius left the removed objects on screen until a reload.
+- A size that isn't allowed hides Apply and says what the limits are.
