@@ -151,7 +151,8 @@ Spec: `docs/specs/table-toolbar.md` (decisions made 2026-11-30; nothing built)
 
 - [x] **TB1** The button row (tools and tabs apart) — Done when: each tool can be picked with any panel open and the panel does not move, and every old control is still reachable — ✓ 2026-11-30 · Claude · commit a94ac48 (Gabriel: "Looks right, commit")
   - note: on branch `feat/toolbar-rebuild`, not merged into `main`. Seen in the browser: editor row is Move, Select, Delete | Paint, Object, Character, Settings; session row is Move, Shapes, Measure | Character, Settings. Picking Select, Delete, Move or Shapes left the open tab as it was; opening each tab left the picked tool pressed. Typecheck is clean (the 3 old `className` errors went with `RemovePanel.tsx` and `ShapesRow.tsx`).
-- [ ] **TB2** Paint (Effects and Surfaces in one panel) — Done when: a terrain rule, a height and a ground look can each be painted from the one panel, and a painted board reloads as painted
+- [x] **TB2** Paint (Effects and Surfaces in one panel) — Done when: a terrain rule, a height and a ground look can each be painted from the one panel, and a painted board reloads as painted — ✓ 2026-11-30 · Claude · commit 7388c43 (Gabriel: "Looks right, commit")
+  - note: on branch `feat/toolbar-rebuild`, not merged into `main`. Seen in the browser on the scratch board: one "Paint" panel with Effects and Surfaces; Rough, Height (Up 1) and Cobble each painted one hex, and all three read back from the database. Typecheck clean, `npm test` 212 pass.
 - [ ] **TB3** Object and Character — Done when: an object is placed from Object and a party token, a monster and a summon from Character
 - [ ] **TB4** Select's card — Done when: every O3–O5 check passes from the card and the keys, with any panel open
 - [ ] **TB5** Delete — Done when: a click removes a token, then the object under it, then the hex's paint, one per click, and a drag erases paint only

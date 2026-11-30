@@ -129,6 +129,13 @@ No migration and no rules change in any step. TB1 moves no controls, so it can b
   Settings uses `Scene.svg`.
 - Opening Paint no longer picks a brush for you: with Move on, a click still moves until a brush is pressed.
 
+**TB2 (2026-11-30, Claude, branch `feat/toolbar-rebuild`):**
+- `panels/PaintPanel.tsx` is the whole Paint tab: one "Paint" heading, then **Effects** (the terrain rules and
+  Height, with its levels) and **Surfaces** (Clear, the library paints by category, Core). `EffectsPanel.tsx` is deleted.
+- One brush-size row at the top serves both sections, shown while a paint brush is the tool. Before, each of the two
+  panels had its own copy.
+- The paint categories are `h4` under the `h3` section titles, so the headings nest in order.
+
 ## Not in this spec
 
 - New settings, new tools, or a change to what any brush paints.
