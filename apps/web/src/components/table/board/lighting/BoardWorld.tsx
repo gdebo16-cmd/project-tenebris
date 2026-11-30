@@ -21,14 +21,81 @@ export type MoodLight = {
     sky: string; ground: string; roomPower: number;      // soft light from above and below
     dust: string; vignette: number;                      // dust colour, how dark the corners get
 };
-export const MOODS: Record<SceneMood, MoodLight> = {
-    day:     { background: '#14110d', lamp: '#ffe6c4', lampPower: 0.81, sun: '#fff4e0', sunPower: 0.60, sunPosition: [6, 20, 9], sky: '#ffe9cc', ground: '#2a3445', roomPower: 0.43, dust: '#ffdcae', vignette: 0.5 },
-    dawn:    { background: '#1a1014', lamp: '#ffb070', lampPower: 0.74, sun: '#ff7a28', sunPower: 0.57, sunPosition: [18, 5, 6], sky: '#ffb070', ground: '#4a3020', roomPower: 0.37, dust: '#ffd0b0', vignette: 0.55 },
-    dusk:    { background: '#140c12', lamp: '#ff8a4a', lampPower: 0.67, sun: '#ff6418', sunPower: 0.54, sunPosition: [-16, 4.2, 7], sky: '#ff8a55', ground: '#3a2030', roomPower: 0.37, dust: '#ffb48a', vignette: 0.6 },
-    night:   { background: '#07080e', lamp: '#9fb6ff', lampPower: 0.32, sun: '#7d93d8', sunPower: 0.24, sunPosition: [8, 16, 10], sky: '#4a5a82', ground: '#0a0c14', roomPower: 0.4, dust: '#b8c8ff', vignette: 0.72 },
-    dungeon: { background: '#020101', lamp: '#ffb070', lampPower: 0.16, sun: '#ffcf99', sunPower: 0.06, sunPosition: [6, 20, 9], sky: '#2a221c', ground: '#050403', roomPower: 0.1, dust: '#ffcf99', vignette: 0.85 },
+
+// Read a CSS custom property from :root. Lighting.css is the source of truth; these fallbacks match the previous defaults.
+export const css = (name: string, fallback: string) => {
+    if (typeof document === 'undefined') return fallback;
+    const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return value || fallback;
 };
-export const moodOf = (mood?: SceneMood) => MOODS[mood ?? 'day'] ?? MOODS.day;
+export const num = (name: string, fallback: number) => {
+    const parsed = Number(css(name, String(fallback)));
+    return Number.isFinite(parsed) ? parsed : fallback;
+};
+
+const MOOD_FALLBACKS: Record<SceneMood, MoodLight> = {
+    day: {
+        background: '#14110d', lamp: '#ffe6c4', lampPower: 0.81,
+        sun: '#fff4e0', sunPower: 0.60, sunPosition: [6, 20, 9],
+        sky: '#ffe9cc', ground: '#2a3445', roomPower: 0.43,
+        dust: '#ffdcae', vignette: 0.5,
+    },
+    dawn: {
+        background: '#1a1014', lamp: '#ffb070', lampPower: 0.74,
+        sun: '#ff7a28', sunPower: 0.57, sunPosition: [18, 5, 6],
+        sky: '#ffb070', ground: '#4a3020', roomPower: 0.37,
+        dust: '#ffd0b0', vignette: 0.55,
+    },
+    dusk: {
+        background: '#140c12', lamp: '#ff8a4a', lampPower: 0.67,
+        sun: '#ff6418', sunPower: 0.24, sunPosition: [-16, 4.2, 7],
+        sky: '#ff8a55', ground: '#3a2030', roomPower: 0.27,
+        dust: '#ffb48a', vignette: 0.6,
+    },
+    night: {
+        background: '#07080e', lamp: '#9fb6ff', lampPower: 0.32,
+        sun: '#7d93d8', sunPower: 0.24, sunPosition: [8, 16, 10],
+        sky: '#4a5a82', ground: '#0a0c14', roomPower: 0.4,
+        dust: '#b8c8ff', vignette: 0.72,
+    },
+    dungeon: {
+        background: '#020101', lamp: '#ffb070', lampPower: 0.16,
+        sun: '#ffcf99', sunPower: 0.06, sunPosition: [6, 20, 9],
+        sky: '#2a221c', ground: '#050403', roomPower: 0.1,
+        dust: '#ffcf99', vignette: 0.85,
+    },
+};
+
+function readMood(name: SceneMood): MoodLight {
+    const f = MOOD_FALLBACKS[name];
+    return {
+        background: css(`--${name}-background`, f.background),
+        lamp: css(`--${name}-lamp`, f.lamp),
+        lampPower: num(`--${name}-lamp-power`, f.lampPower),
+        sun: css(`--${name}-sun`, f.sun),
+        sunPower: num(`--${name}-sun-power`, f.sunPower),
+        sunPosition: [
+            num(`--${name}-sun-x`, f.sunPosition[0]),
+            num(`--${name}-sun-y`, f.sunPosition[1]),
+            num(`--${name}-sun-z`, f.sunPosition[2]),
+        ],
+        sky: css(`--${name}-sky`, f.sky),
+        ground: css(`--${name}-ground`, f.ground),
+        roomPower: num(`--${name}-room-power`, f.roomPower),
+        dust: css(`--${name}-dust`, f.dust),
+        vignette: num(`--${name}-vignette`, f.vignette),
+    };
+}
+
+// Lazy: CSS is read when a mood is asked for (render time), not when this file first loads.
+export const moodOf = (mood?: SceneMood) => readMood(mood && mood in MOOD_FALLBACKS ? mood : 'day');
+export const MOODS: Record<SceneMood, MoodLight> = {
+    get day() { return readMood('day'); },
+    get dawn() { return readMood('dawn'); },
+    get dusk() { return readMood('dusk'); },
+    get night() { return readMood('night'); },
+    get dungeon() { return readMood('dungeon'); },
+};
 
 // ---- weather ----
 
@@ -117,10 +184,12 @@ void main() {
 }
 `;
 function FogLayer({ y, seed, area }: { y: number; seed: number; area: number }) {
+    const fogColor = css('--fog-color', '#dfe6ea');
     const material = useMemo(() => new ShaderMaterial({
-        uniforms: { uTime: waterTime, uSeed: { value: seed }, uColor: { value: new Color('#dfe6ea') } },
+        uniforms: { uTime: waterTime, uSeed: { value: seed }, uColor: { value: new Color(fogColor) } },
         vertexShader: FOG_VERTEX, fragmentShader: FOG_FRAGMENT, transparent: true, depthWrite: false, side: DoubleSide,
-    }), [seed]);
+    }), [seed, fogColor]);
+    useEffect(() => { material.uniforms.uColor.value.set(fogColor); }, [fogColor, material]);
     useEffect(() => () => material.dispose(), [material]);
     return (
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, y, 0]} material={material} raycast={() => null}>
@@ -142,10 +211,15 @@ export function Weather({ weather, radius }: { weather?: SceneWeather; radius: n
 
 // ---- the room: the table is a real piece of furniture in a dim room, with candles on its corners ----
 
-
+function candleFlameRgb(): [number, number, number] {
+    const c = new Color(css('--candle-flame', '#ff8c33'));
+    const boost = num('--candle-flame-boost', 4);
+    return [c.r * boost, c.g * boost, c.b * boost];
+}
 
 function Candle({ x, z, seed }: { x: number; z: number; seed: number }) {
     const flame = useRef<Mesh>(null);
+    const flameRgb = useMemo(() => candleFlameRgb(), []);
     useFrame(({ clock }) => {
         const t = clock.elapsedTime + seed;
         const f = 0.85 + 0.1 * Math.sin(t * 8.1) + 0.05 * Math.sin(t * 19.7);
@@ -160,7 +234,7 @@ function Candle({ x, z, seed }: { x: number; z: number; seed: number }) {
             <mesh ref={flame} position={[0, 0.6, 0]}>
                 <sphereGeometry args={[1, 10, 10]} />
                 {/* brighter than white on purpose: the glow (bloom) picks it up, no real light needed */}
-                <meshBasicMaterial color={[4, 2.2, 0.8]} toneMapped={false} />
+                <meshBasicMaterial color={flameRgb} toneMapped={false} />
             </mesh>
         </group>
     );
@@ -220,4 +294,3 @@ export function MapPicture({ map }: { map?: SceneMap | null }) {
         </mesh>
     );
 }
-

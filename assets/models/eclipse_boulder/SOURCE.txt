@@ -1,0 +1,5 @@
+Eclipse Boulder
+Made by Gabriel with Eclipse (Illumination Intelligence), image-to-3D
+Own work
+Eclipse figure e70a3cc1-1fbc-4415-83cf-02dc7372b2f1 (Standard quality, 399K triangles)
+Pilot 2026-11-29: npm run model (high), then --light run on the high file.

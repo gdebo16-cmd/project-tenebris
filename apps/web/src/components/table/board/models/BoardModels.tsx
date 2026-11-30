@@ -3,7 +3,7 @@
 import { Suspense, useLayoutEffect, useMemo, useRef } from 'react'
 import { useGLTF } from '@react-three/drei'
 import { DoubleSide, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Object3D, type Material } from 'three'
-import { type Feature, type Hex, modelOf, modelFile } from '@tenebris/rules/board'
+import { type BoardStyle, type Feature, type Hex, pictureOf, modelFile } from '@tenebris/rules/board'
 import { useGraphics } from '../../../../features/table/hooks/graphicsSettings.ts'
 import { hexToWorld, fixedRandom, liftOf } from '../ground/TableScenery.tsx'
 import type { ThreeEvent } from '@react-three/fiber'
@@ -13,7 +13,7 @@ type Item = { hex: Hex; feature: Feature; key: string };
 type Part = { geometry: Mesh['geometry']; material: Material; matrix: Matrix4 };
 
 // Bump this when the baked .glb files change so the browser and useGLTF don't keep an old copy.
-const MODEL_ASSET_VERSION = 'canopy1';
+const MODEL_ASSET_VERSION = 'pinefull1';
 
 const CUTOUT_NAME = /leaf|twig|needl|foliage|grass|fern|petal|moss|shrub|nettle|plant|celand|dandel/i;
 
@@ -66,11 +66,12 @@ function collectParts(root: Object3D): Part[] {
     return found;
 }
 
-export function BoardModels({ features, heights, onHexClick }: { features: Record<string, Feature>; heights: Record<string, number>; onHexClick: Click }) {
+export function BoardModels({ features, heights, onHexClick, style }: { features: Record<string, Feature>; heights: Record<string, number>; onHexClick: Click; style: BoardStyle }) {
     const graphics = useGraphics();
     const byFile = new Map<string, Item[]>();
     for (const [key, feature] of Object.entries(features)) {
-        const model = modelOf(feature);
+        // the board's style decides: a real model here, or a simple hex shape drawn by BoardFeatures
+        const model = pictureOf(feature, style).model;
         if (!model) continue;
         const [q, r] = key.split(',').map(Number);
         const file = modelFile(model, graphics.lightModels) + '?v=' + MODEL_ASSET_VERSION;
@@ -139,8 +140,4 @@ function InstancedModels({ part, items, heights, onHexClick }: {
                 if (item) onHexClick(item.hex, e);
             }} />
     );
-}
-
-export function isModeledFeature(feature: Feature): boolean {
-    return !!modelOf(feature);
 }

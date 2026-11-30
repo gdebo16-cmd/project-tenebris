@@ -1,0 +1,5 @@
+Eclipse Pine
+Made by Gabriel with Eclipse (Illumination Intelligence), image-to-3D
+Own work
+Eclipse figure fff014e8-881c-42f2-a3a0-948256a6050f (Standard quality, 399K triangles)
+Pilot 2026-11-29: npm run model (high), then --light run on the high file.

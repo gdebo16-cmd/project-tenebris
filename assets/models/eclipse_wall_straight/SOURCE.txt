@@ -1,0 +1,5 @@
+Eclipse Stone Wall (straight)
+Made by Gabriel with Eclipse (Illumination Intelligence), image-to-3D
+Own work
+Eclipse figure e8ac0213-0cdc-40a5-bc69-6153a2deda95 (Standard quality, 399K triangles)
+Pilot 2026-11-29: npm run model (high), then --light run on the high file.

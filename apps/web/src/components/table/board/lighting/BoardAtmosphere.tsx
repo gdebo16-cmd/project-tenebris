@@ -3,7 +3,7 @@
 // things, and a vignette. Plus small signs of life: dust drifting in the lamp light and torches flickering on walls.
 // Made for the TV's graphics card; turn pieces off here if a smaller machine struggles.
 import { Suspense, useEffect, useMemo, useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import { Environment } from '@react-three/drei'
 import { EffectComposer, N8AO, Bloom, Vignette, ToneMapping } from '@react-three/postprocessing'
 import { ToneMappingMode } from 'postprocessing'
@@ -11,14 +11,14 @@ import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, ShaderMateria
 import { type Hex, type SceneMood } from '@tenebris/rules/board'
 import { hexToWorld, wallTop, fixedRandom, rimOuter } from '../ground/TableScenery.tsx'
 import { waterTime } from '../ground/boardLooks.ts'
-import type { MoodLight } from './BoardWorld.tsx'
+import { css, num, type MoodLight } from './BoardWorld.tsx'
 
 // T5: one Poly Haven HDRI per mood (2K), used as the scene's sky light only (not shown as a backdrop).
 export const SKY_LIGHT: Record<SceneMood, { file: string; strength: number }> = {
-    day:     { file: '/hdri/day/sky.hdr',     strength: 0.41 },
-    dawn:    { file: '/hdri/dawn/sky.hdr',    strength: 0.34 },
-    dusk:    { file: '/hdri/dusk/sky.hdr',    strength: 0.32 },
-    night:   { file: '/hdri/night/sky.hdr',   strength: 0.4 },
+    day:     { file: '/hdri/day/sky.hdr',     strength: 0.3 },
+    dawn:    { file: '/hdri/dawn/sky.hdr',    strength: 0.2 },
+    dusk:    { file: '/hdri/dusk/sky.hdr',    strength: 0.22 },
+    night:   { file: '/hdri/night/sky.hdr',   strength: 0.25 },
     dungeon: { file: '/hdri/dungeon/sky.hdr', strength: 0.16 },
 };
 
@@ -27,21 +27,29 @@ export const SKY_LIGHT: Record<SceneMood, { file: string; strength: number }> = 
 export function BoardLights({ mood, moodName = 'day', radius, shadowMapSize = 4096, castShadow = true }: { mood: MoodLight; moodName?: SceneMood; radius: number; shadowMapSize?: number; castShadow?: boolean }) {
     const reach = rimOuter(radius) + 3;     // how far the sun's shadows reach from the centre: the whole board and its rim
     const sky = SKY_LIGHT[moodName] ?? SKY_LIGHT.day;
+    const skyStrength = num(`--${moodName}-sky-light`, sky.strength);
+    const fillMin = num('--fill-min', 0.2);
+    const fillScale = num('--fill-scale', 0.3);
+    const sunScale = num('--sun-scale', 1);
+    const shadowBias = num('--shadow-bias', -0.0003);
+    const lampScale = num('--lamp-scale', 20);
     // keep the water moving (its shader reads this clock)
     useFrame((_, delta) => { waterTime.value += delta; });
     return (
         <>
             {/* T5: the sky light comes from a real photo of the sky (Poly Haven HDRI). It is not drawn as a backdrop. */}
             <Suspense fallback={null}>
-                <Environment files={sky.file} background={false} environmentIntensity={sky.strength} />
+                <Environment files={sky.file} background={false} environmentIntensity={skyStrength} />
             </Suspense>
             {/* a little leftover fill so tokens stay readable in dark moods (night, dungeon) */}
-            <hemisphereLight args={[mood.sky, mood.ground, Math.max(0.1, mood.roomPower * 0.4)]} />
+            <hemisphereLight args={[mood.sky, mood.ground, Math.max(fillMin, mood.roomPower * fillScale)]} />
             {/* the sun's shadows: kept as the extra hand-set light; fill now comes from the sky */}
-            <directionalLight position={mood.sunPosition} intensity={mood.sunPower * 0.4} color={mood.sun} castShadow={castShadow}
+            <directionalLight position={mood.sunPosition} intensity={mood.sunPower * sunScale} color={mood.sun} castShadow={castShadow}
                 shadow-mapSize={[Math.max(512, shadowMapSize), Math.max(512, shadowMapSize)]} shadow-camera-near={1} shadow-camera-far={90}
                 shadow-camera-left={-reach} shadow-camera-right={reach} shadow-camera-top={reach} shadow-camera-bottom={-reach}
-                shadow-bias={-0.0003} shadow-normalBias={0.03} />
+                shadow-bias={shadowBias} shadow-normalBias={0.03} />
+            {/* one lamp over the table; it follows the scene's mood */}
+            <pointLight position={[0, 9, 0]} color={mood.lamp} intensity={mood.lampPower * lampScale} distance={30} decay={2} />
         </>
     );
 }
@@ -52,14 +60,19 @@ export function BoardLights({ mood, moodName = 'day', radius, shadowMapSize = 40
 const OFF = typeof window === 'undefined' ? [] : (new URLSearchParams(window.location.search).get('off') ?? '').split(',');
 
 export function BoardEffects({ mood }: { mood: MoodLight }) {
+    const gl = useThree((state) => state.gl);
+    const aoRadius = num('--ao-radius', 1.2);
+    const aoIntensity = num('--ao-intensity', 2.2);
+    const bloomThreshold = num('--bloom-threshold', 0.85);
+    const bloomIntensity = num('--bloom-intensity', 0.7);
+    const vignetteOffset = num('--vignette-offset', 0.3);
+    gl.toneMappingExposure = num('--exposure', 1);
     return (
         <EffectComposer multisampling={4}>
             {/* soft darkness where things meet: under tokens, at the foot of walls, between rocks */}
-            <N8AO enabled={!OFF.includes('ao')} halfRes aoRadius={1.2} distanceFalloff={1} intensity={2.2} color="#000000" />
-            {/* only really bright things glow: torch flames, the selection ring */}
-            <Bloom opacity={OFF.includes('bloom') ? 0 : 1} luminanceThreshold={0.85} luminanceSmoothing={0.2} intensity={0.7} mipmapBlur />
-            {/* the corners of the picture fall gently into shadow, like a lamp-lit table */}
-            <Vignette offset={0.3} darkness={OFF.includes('vignette') ? 0 : mood.vignette} />
+            <N8AO enabled={!OFF.includes('ao')} halfRes aoRadius={aoRadius} distanceFalloff={1} intensity={aoIntensity} color="#000000" />
+            <Bloom opacity={OFF.includes('bloom') ? 0 : 1} luminanceThreshold={bloomThreshold} luminanceSmoothing={0.2} intensity={bloomIntensity} mipmapBlur />
+            <Vignette offset={vignetteOffset} darkness={OFF.includes('vignette') ? 0 : mood.vignette} />
             <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
         </EffectComposer>
     );
@@ -126,11 +139,13 @@ function Torch({ hex }: { hex: Hex }) {
     const flame = useRef<Mesh>(null);
     const light = useRef<PointLight>(null);
     const seed = fixedRandom(hex, 51) * 100;     // each torch flickers in its own rhythm
+    const power = num('--torch-power', 9);       // read once, not every frame
+    const torchColor = css('--torch-color', '#ff9a45');
+    const torchReach = num('--torch-reach', 7);
     useFrame(({ clock }) => {
         const t = clock.elapsedTime + seed;
-        // several wobbles at odd speeds added together never quite repeat, so it reads as fire
         const flicker = 0.8 + 0.12 * Math.sin(t * 7.3) + 0.06 * Math.sin(t * 13.1) + 0.05 * Math.sin(t * 23.7);
-        if (light.current) light.current.intensity = 9 * flicker;
+        if (light.current) light.current.intensity = power * flicker;
         if (flame.current) flame.current.scale.set(0.09 * flicker, 0.16 * flicker, 0.09 * flicker);
     });
     return (
@@ -144,7 +159,7 @@ function Torch({ hex }: { hex: Hex }) {
                 {/* brighter than white on purpose: that's what makes the glow (bloom) pick it up */}
                 <meshBasicMaterial color={[4, 1.8, 0.5]} toneMapped={false} />
             </mesh>
-            <pointLight ref={light} position={[0, 0.35, 0]} color="#ff9a45" distance={7} decay={2} intensity={9} />
+            <pointLight ref={light} position={[0, 0.35, 0]} color={torchColor} distance={torchReach} decay={2} intensity={power} />
         </group>
     );
 }

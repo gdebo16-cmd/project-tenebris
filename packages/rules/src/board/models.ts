@@ -1,5 +1,7 @@
 import { type Hex, hexKey, hexFromKey } from './hex.ts';
 import { LIBRARY_MODELS } from './modelsLibrary.ts';
+import { OWN_MODELS } from './modelsOwn.ts';
+import { type BoardStyle } from './scene.ts';
 
 // T7: a model is only a picture. The footprint (which hexes it covers) is what the server uses
 // for movement and sight. Today's simple-shape trees and boulders already work this way; a
@@ -16,7 +18,7 @@ export type BoardModel = {
     category?: string;
 };
 
-export const BOARD_MODELS: readonly BoardModel[] = LIBRARY_MODELS;
+export const BOARD_MODELS: readonly BoardModel[] = [...LIBRARY_MODELS, ...OWN_MODELS];
 
 const BY_ID = new Map(BOARD_MODELS.map((m) => [m.id, m]));
 const BY_KIND = new Map(BOARD_MODELS.filter((m) => m.kind).map((m) => [m.kind, m]));
@@ -30,6 +32,20 @@ export function modelById(id: string): BoardModel | undefined {
 export function modelOf(feature: Modeled): BoardModel | undefined {
     if (feature.model) return BY_ID.get(feature.model);
     return feature.kind ? BY_KIND.get(feature.kind) : undefined;
+}
+
+// Which picture a feature draws. This is only about looks: movement and sight never depend on the board's style.
+//   Natural board: the real model when there is one, otherwise the simple hex shape.
+//   Tiles board:   the simple hex shape. A placed model draws as its hex partner (the model's `kind`);
+//                  a model with no partner keeps its model, so nothing disappears.
+export type FeaturePicture = { model: BoardModel; shape?: undefined } | { shape: string; model?: undefined };
+
+export function pictureOf(feature: Modeled, style: BoardStyle): FeaturePicture {
+    const model = modelOf(feature);
+    if (style === 'natural') return model ? { model } : { shape: feature.kind };
+    if (feature.kind !== 'model') return { shape: feature.kind };
+    if (model?.kind) return { shape: model.kind };
+    return model ? { model } : { shape: feature.kind };
 }
 
 export function modelFile(model: BoardModel, light: boolean): string {

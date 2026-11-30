@@ -243,8 +243,8 @@ for (int i = 0; i < 7; i++) {
         nor = textureGrad(uGroundNormal, vec3(uv, float(li)), gdx, gdy).xyz * 2.0 - 1.0;
         if (isGrass > 0.5) {
             float luma = dot(samp.rgb, vec3(0.3, 0.59, 0.11));
-            vec3 green = vec3(0.18, 0.44, 0.12) * (0.5 + luma);
-            samp.rgb = mix(samp.rgb, green, 0.55) * vec3(0.70, 1.18, 0.52);
+            vec3 green = vec3(0.22, 0.42, 0.16) * (0.5 + luma);
+            samp.rgb = mix(samp.rgb, green, 0.3) * vec3(0.88, 1.06, 0.78);
         }
     }
     // snow wins the blend: dark neighbour ground (dirt, dry grass) must not smear in as brown blotches

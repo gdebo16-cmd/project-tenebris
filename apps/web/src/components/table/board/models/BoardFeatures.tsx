@@ -7,10 +7,10 @@
 import { useRef } from 'react'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import type { Mesh, PointLight } from 'three'
-import { type Hex, type Feature } from '@tenebris/rules/board'
+import { type BoardStyle, type Hex, type Feature, pictureOf } from '@tenebris/rules/board'
 import { hexToWorld, fixedRandom, liftOf } from '../ground/TableScenery.tsx'
 import { paintStone } from '../ground/boardLooks.ts'
-import { BoardModels, isModeledFeature } from './BoardModels.tsx'
+import { BoardModels } from './BoardModels.tsx'
 
 type Click = (hex: Hex, e: ThreeEvent<MouseEvent>) => void;
 
@@ -197,7 +197,7 @@ function Piece({ hex, feature }: { hex: Hex; feature: Feature }) {
         case 'brazier': return <Brazier seed={seed} />;
         case 'tree':    return <Tree seed={seed} />;
         case 'bush':    return <Bush />;
-        case 'boulder': return isModeledFeature(feature) ? null : <Boulder />;
+        case 'boulder': return <Boulder />;
         case 'pillar':  return <Pillar />;
         case 'crate':   return <Crate />;
         case 'barrel':  return <Barrel />;
@@ -208,12 +208,17 @@ function Piece({ hex, feature }: { hex: Hex; feature: Feature }) {
 }
 
 // All the scene's features. Each stands on its hex, turned and sized; lights keep their own size as reach.
-export function BoardFeatures({ features, heights, onHexClick }: { features: Record<string, Feature>; heights: Record<string, number>; onHexClick: Click }) {
+// The board's style picks each piece's picture (pictureOf in the rules): simple hex shapes on a Tiles board,
+// real models on a Natural board. The rules for a piece are the same on both.
+export function BoardFeatures({ features, heights, onHexClick, style }: { features: Record<string, Feature>; heights: Record<string, number>; onHexClick: Click; style: BoardStyle }) {
     return (
         <>
-            <BoardModels features={features} heights={heights} onHexClick={onHexClick} />
+            <BoardModels features={features} heights={heights} onHexClick={onHexClick} style={style} />
             {Object.entries(features).map(([key, feature]) => {
-                if (isModeledFeature(feature)) return null;
+                const picture = pictureOf(feature, style);
+                if (picture.model) return null;       // drawn by BoardModels
+                // a placed model on a Tiles board draws as its hex partner (a pine as the simple tree)
+                const shown: Feature = picture.shape === feature.kind ? feature : { ...feature, kind: picture.shape as Feature['kind'] };
                 const [q, r] = key.split(',').map(Number);
                 const hex = { q, r };
                 const [x, , z] = hexToWorld(hex, 1);
@@ -223,7 +228,7 @@ export function BoardFeatures({ features, heights, onHexClick }: { features: Rec
                     <group key={key} position={[x, 0.1 + liftOf(heights, hex), z]} rotation={[0, turn, 0]} scale={scale}
                         onPointerDown={(e) => e.stopPropagation()}
                         onClick={(e) => { e.stopPropagation(); onHexClick(hex, e); }}>
-                        <Piece hex={hex} feature={feature} />
+                        <Piece hex={hex} feature={shown} />
                     </group>
                 );
             })}

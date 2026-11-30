@@ -61,7 +61,7 @@ export function BoardCanvas({ c }: { c: TableController }) {
                 {/* T4: thin hex lines from a shader on one sheet (not as objects). Off = the sheet is not drawn. */}
                 <HexGrid radius={radius} heights={heights} mode={gridOf(look)} />
                 {/* what the DM placed: lights, trees, pillars, crates... (BoardFeatures.tsx) */}
-                <StillFeatures features={features} heights={heights} onHexClick={onHexClick} />
+                <StillFeatures features={features} heights={heights} onHexClick={onHexClick} style={style} />
                 {tokens.map((token) => (
                     <TokenOnBoard key={token.id} token={token} mine={token.ownerId === data?.userId} labels={boardRef}
                         walls={walls} heights={heights} selected={token.id === selected} notice={notices.get(token.id) ?? null} onPick={onTokenClick} />
