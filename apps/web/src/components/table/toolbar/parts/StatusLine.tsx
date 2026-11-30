@@ -14,6 +14,7 @@ export function StatusLine({ message, selectedToken, tool, editing, isDm }: {
         || (selectedToken ? `${selectedToken.name}: click a hex to move there` : '')
         || (tool.type === 'measure' ? 'Drag from one hex to another to measure' : '')
         || (tool.type === 'select' ? 'Click an object to select it · click empty ground to deselect' : '')
+        || (isDm && tool.type === 'erase' ? (editing ? 'Click a token, an object or a painted hex to remove it · drag erases paint only' : 'Click a token or an object to remove it') : '')
         || (isDm && PAINT_TOOLS.includes(tool.type) ? 'Click or drag to paint · right-drag turns the camera' : '')
         || (tool.type === 'move' ? 'Click your token, then a hex' : tool.type === 'place' ? 'Click a hex to place it' : tool.type === 'surface' ? 'Click hexes to change the ground' : tool.type === 'feature' ? (tool.kind ? 'Click a hex to place it' : 'Click a feature to remove it') : 'Click hexes to paint');
     return (

@@ -70,7 +70,8 @@ export async function getActiveScene(req, res) {
 // POST /api/scenes/:id/paint  body: the hexes, then ONE brush  -> { terrain, surfaces, features, look }
 //   hexes: [{ q, r }, ...] (a whole drag stroke, up to MAX_STROKE), or a single q, r
 //   brush: { terrain } the rules (wall, water...) | { surface } the look (grass, cobble...) | { feature } a tree, a light...
-//          | { height } raised ground 0..3 | { clear: true } everything on those hexes goes. null erases that one brush.
+//          | { height } raised ground 0..3 | { clear: true } everything on those hexes goes | { clear: 'paint' } what is
+//          painted goes and objects stay (the Delete tool's drag). null erases that one brush.
 // The whole stroke is checked first, then saved once and sent to the table once.
 const MAX_STROKE = 1000;
 export async function paint(req, res) {
@@ -90,13 +91,17 @@ export async function paint(req, res) {
     const keys = [...new Set(list.map(hexKey))];
     const body = req.body;
 
-    if (body.clear === true) {                            // the eraser: everything on these hexes
+    if (body.clear === true || body.clear === 'paint') {  // the eraser. true: everything on these hexes.
+        const paintOnly = body.clear === 'paint';          // 'paint': what is painted (terrain, ground, height); objects stay
         const heights = { ...(scene.look.heights ?? {}) };
-        for (const key of keys) { delete scene.terrain[key]; delete scene.surfaces[key]; delete scene.features[key]; delete heights[key]; }
+        for (const key of keys) {
+            delete scene.terrain[key]; delete scene.surfaces[key]; delete heights[key];
+            if (!paintOnly) delete scene.features[key];
+        }
         scene.look = { ...scene.look, heights };
         await Scenes.saveTerrain(scene.id, scene.terrain);
         await Scenes.saveSurfaces(scene.id, scene.surfaces);
-        await Scenes.saveFeatures(scene.id, scene.features);
+        if (!paintOnly) await Scenes.saveFeatures(scene.id, scene.features);
         await Scenes.saveLook(scene.id, scene.look);
     } else if ('height' in body) {                        // raised ground (looks only for now)
         const height = body.height;

@@ -80,6 +80,37 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
         if (!data?.scene || !what || hexes.length === 0) return;
         paint.mutate({ sceneId: data.scene.id, hexes, ...what }, done);
     }
+    // ---- the Delete tool (table toolbar TB5, spec: docs/specs/table-toolbar.md) ----
+    // A click removes ONE thing, the top one: a token on that hex, else the object covering it, else what is painted
+    // there. A drag only erases paint, so sweeping the mouse can't take tokens or objects with it.
+    // In a Play Session nothing is painted by hand, so a click removes a token or an object and a drag does nothing.
+    const lastDelete = useRef({ key: '', at: 0 });
+    function deleteAt(hexes: Hex[], click: Hex | null) {
+        if (!data?.scene || hexes.length === 0) return;
+        const sceneId = data.scene.id;
+        if (click) {
+            // a click on a tree or a wall reaches here twice (from the object itself and from the board under it):
+            // the second one, a moment later on the same hex, is the same click and is dropped
+            const key = hexKey(click), now = Date.now();
+            if (lastDelete.current.key === key && now - lastDelete.current.at < 400) return;
+            lastDelete.current = { key, at: now };
+            const token = tokens.find((t) => t.q === click.q && t.r === click.r);
+            if (token) {
+                if (!window.confirm(`Remove ${token.name} from the board?`)) return;
+                return remove.mutate(token.id, { onSuccess: () => { setSelected(null); setMessage(''); }, onError: (err) => setMessage(messageOf(err)) });
+            }
+            const objectKey = objectKeyAt(features, key);
+            const objectHex = objectKey ? hexFromKey(objectKey) : null;
+            if (objectHex) return paint.mutate({ sceneId, hexes: [objectHex], feature: null }, done);
+        }
+        if (!editing) return;
+        paint.mutate({ sceneId, hexes, clear: 'paint' }, done);
+    }
+    // a finished stroke from the board: the Delete tool has its own rule, every other brush paints
+    function strokeOn(hexes: Hex[], click: Hex | null) {
+        if (tool.type === 'erase') deleteAt(hexes, click);
+        else paintHexes(hexes);
+    }
     // ---- object editor (O3): the Select tool. An object is known by the hex it is saved under ("2,-1"). ----
     const [pickedObject, setPickedObject] = useState<string | null>(null);
     const selecting = isDm && tool.type === 'select';     // the DM, in the Map Editor and in a Play Session (Gabriel, 2026-11-30)
@@ -222,7 +253,7 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
             setPickedObject(objectKeyAt(features, hexKey(hex)));
             setMessage('');
         } else if (painting) {
-            paintHexes(brushAround(hex, brush, frame.board));      // a click on a wall or a placed tree (clicks on open ground come as strokes)
+            strokeOn(brushAround(hex, brush, frame.board), hex);   // a click on a wall or a placed tree (clicks on open ground come as strokes)
         } else if (tool.type === 'place' && isDm) {
             const request = placeRequest();
             if (!request) return setMessage('Choose what to place first');
@@ -241,9 +272,9 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
     const latest = useRef({ clickHex, clickToken: (t: Token, e: ThreeEvent<MouseEvent>) => clickToken(t, e) });
     latest.current = { clickHex, clickToken: (t: Token, e: ThreeEvent<MouseEvent>) => clickToken(t, e) };
     const onHexClick = useCallback((hex: Hex, e: ThreeEvent<MouseEvent>) => latest.current.clickHex(hex, e), []);
-    const paintLatest = useRef(paintHexes);
-    paintLatest.current = paintHexes;
-    const onStroke = useCallback((hexes: Hex[]) => paintLatest.current(hexes), []);
+    const strokeLatest = useRef(strokeOn);
+    strokeLatest.current = strokeOn;
+    const onStroke = useCallback((hexes: Hex[], click: Hex | null) => strokeLatest.current(hexes, click), []);
     const onTokenClick = useCallback((t: Token, e: ThreeEvent<MouseEvent>) => latest.current.clickToken(t, e), []);
 
     function clickToken(token: Token, e: ThreeEvent<MouseEvent>) {

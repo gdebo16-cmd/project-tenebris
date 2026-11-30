@@ -31,7 +31,7 @@ type ToolChoice = { id: string; label: string; icon: string; tool: Tool };
 function toolsFor(isDm: boolean, editing: boolean, current: Tool): ToolChoice[] {
     const tools: ToolChoice[] = [{ id: 'move', label: 'Move', icon: icon('Move'), tool: { type: 'move' } }];
     if (isDm) tools.push({ id: 'select', label: 'Select', icon: icon('Select'), tool: { type: 'select' } });
-    if (isDm && editing) tools.push({ id: 'delete', label: 'Delete', icon: icon('Remove'), tool: { type: 'erase' } });
+    if (isDm) tools.push({ id: 'delete', label: 'Delete', icon: icon('Remove'), tool: { type: 'erase' } });
     if (!isDm || !editing) {        // a play session, and players: draw a shape, measure
         const shape: Tool = current.type === 'shape' ? current : { type: 'shape', kind: 'circle' as AreaKind, sizeFt: 10, turns: 0, name: '' };
         tools.push({ id: 'shapes', label: 'Shapes', icon: icon('Shapes'), tool: shape });
@@ -137,9 +137,9 @@ export function Toolbar(props: ToolbarProps) {
             </div>
             {open && (
                 <div id="board-tools-body" className={styles.body}>
-                    {/* what the picked tool needs: a shape's kind and size, the eraser's brush size */}
+                    {/* what the picked tool needs: a shape's kind and size, how wide Delete's drag erases paint */}
                     {tool.type === 'shape' && <ShapeControls tool={tool} setTool={setTool} />}
-                    {tool.type === 'erase' && <BrushRow brush={brush} setBrush={setBrush} />}
+                    {tool.type === 'erase' && editing && <BrushRow brush={brush} setBrush={setBrush} />}
                     {allowedTabs.length > 0 && panelFor(currentTab, { ...props, editing })}
                     {props.children}
                     <StatusLine message={message} selectedToken={selectedToken} tool={tool} editing={editing} isDm={isDm} />

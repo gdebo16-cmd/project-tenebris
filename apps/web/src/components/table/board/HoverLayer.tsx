@@ -19,18 +19,24 @@ export function HoverLayer({ radius, board, heights, walls, walker, preview, onH
     heights: Record<string, number>; walls: Set<string>; walker: Token | null;
     onHexClick: (hex: Hex, e: ThreeEvent<MouseEvent>) => void;
     brush: number | null;                      // painting: rings around the mouse (0 = one hex); null = not painting
-    onStroke: (hexes: Hex[]) => void;          // a finished stroke (or a single click), sent to the server at once
+    // a finished stroke, sent to the server at once. click: the hex, when the mouse never left it (a plain click);
+    // null when it was dragged across hexes. The Delete tool treats the two differently (table toolbar TB5).
+    onStroke: (hexes: Hex[], click: Hex | null) => void;
     preview: { kind: AreaKind; sizeFt: number; from: Hex | null } | null;   // a shape to show under the mouse
 }) {
     const [hover, setHover] = useState<Hex | null>(null);
     // ---- painting: press, drag across hexes (they're collected and shown), let go: one request for the whole stroke ----
     const stroke = useRef<Map<string, Hex> | null>(null);
     const lastHex = useRef<Hex | null>(null);   // where the stroke was at the last mouse move
+    const firstHex = useRef<Hex | null>(null);  // where the stroke started
+    const dragged = useRef(false);              // the stroke has reached another hex
     const [strokeHexes, setStrokeHexes] = useState<Hex[]>([]);
     const addToStroke = (h: Hex) => {
         if (!stroke.current || brush === null) return;
         // a fast drag jumps several hexes between two mouse moves: fill in the straight line between them
         const along = lastHex.current ? hexLine(lastHex.current, h) : [h];
+        if (!firstHex.current) firstHex.current = h;
+        else if (h.q !== firstHex.current.q || h.r !== firstHex.current.r) dragged.current = true;
         lastHex.current = h;
         let grew = false;
         for (const step of along) {
@@ -46,7 +52,7 @@ export function HoverLayer({ radius, board, heights, walls, walker, preview, onH
         const hexes = [...stroke.current.values()];
         stroke.current = null;
         setStrokeHexes([]);
-        if (hexes.length) onStroke(hexes);
+        if (hexes.length) onStroke(hexes, dragged.current ? null : firstHex.current);
     };
     // ---- measuring: from where the mouse was pressed to where it is now (stays on show until the next press) ----
     const [measure, setMeasure] = useState<{ from: Hex; to: Hex } | null>(null);
@@ -80,6 +86,8 @@ export function HoverLayer({ radius, board, heights, walls, walker, preview, onH
                     (e.target as Element).setPointerCapture?.(e.pointerId); // keep the stroke even if the mouse leaves the board
                     stroke.current = new Map();
                     lastHex.current = null;
+                    firstHex.current = null;
+                    dragged.current = false;
                     addToStroke(hexUnder(e.ray, heights));
                 }}
                 onPointerUp={() => { measuringNow.current = false; endStroke(); }}
