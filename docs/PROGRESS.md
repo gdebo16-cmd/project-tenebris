@@ -36,6 +36,13 @@ See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
 
+### 2026-11-30 — Claude (Real terrain T8: cliffs; Gabriel: "Lets start T8", "Yes, use them", "Looks right, commit")
+Branch **`feat/t8-slopes-cliffs`**, commit `0504412`, not merged, not pushed. Spec `docs/specs/real-terrain-t8.md` with his four answers (Cliff brush; a level about 0.6 tall, by eye; rock sides in Tiles too; plain rock first).
+- Built: `look.cliffs` + `paintCliffs` (rules, 3 tests: cliffs change no step cost or walk); `paint` takes `{ cliff }`; Cliff brush in Paint → Effects; `ground/CliffFaces.tsx` (rock walls, both styles); the Natural ground and grid stop blending at a cliff edge and pull nearby points onto it. Seen on scene 11 (a 7-hex plateau marked Cliff, a smooth hill beside it) in Natural and Tiles; Gabriel approved the look.
+- **Not done:** the taller height scale (still 0.35); T8 not ticked until that is tried. Small left-overs: a sliver in some inward corners, a smeared band on the plateau's top edge in Natural.
+- **Kept out of the commit, still in Gabriel's folder:** his clouds / post-processing experiment in `BoardCanvas.tsx` and his staged `CHECKLIST.md` change.
+- **Gabriel's three asks, not started:** (1) no automatic torches on Block walls; Light, Brazier and a new Wall torch object instead; (2) Block becomes a real wall in Natural, with a wall look to pick later (most of T9); (3) a designed look beyond the board (he is trying clouds).
+
 ### 2026-11-30 — Claude (steps 17 and 18 checked and ticked; three fixes; Gabriel: "move forward with checking steps 17-18", "Yes, go ahead", "Yes, fix them")
 Branch **`fix/table-act-fog`** (from `main` after Gabriel merged board shapes and the toolbar), commit `92177a2`, not merged, not pushed.
 - **Step 17 ticked.** On scene 11, Harvey (+7, 1d4+2) against the Bandit (AC 12, 11 HP): 32 attacks over real HTTP, 26 hits and 6 misses, misses all under 12, damage 3–6, HP saved. Refused with nothing rolled: out of reach, through a wall, not his action, himself. In a Play Session through the new card: a hit for 4, the label went to "Wounded" at once. The Bandit was healed back to 11 each time.

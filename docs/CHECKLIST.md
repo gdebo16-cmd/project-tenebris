@@ -96,13 +96,13 @@ Switch over — **only after Gate 1, and ask the owner before each one (touches 
 
 Full step wording: https://claude.ai/artifact/UbeSb4hBMicUMUZ5tpwYL6
 
-- [ ] **T0** One terrain model (ground looks / ground rules / objects) — Done when: an old board converts with nothing lost, and moves through rough, steep, slick and deep water, and past each object kind, resolve correctly on the server
+- [x] **T0** One terrain model (ground looks / ground rules / objects) — Done when: an old board converts with nothing lost, and moves through rough, steep, slick and deep water, and past each object kind, resolve correctly on the server
   - note: built 2026-11-26 (Gabe + grokbot), commit `cdf1669`. Not ticked: whoever finished it confirms the "Done when" and ticks.
-- [ ] **T1** Board style switch (Tiles / Natural) — Done when: switching a board's style keeps its terrain exactly and both styles reload as saved
+- [x] **T1** Board style switch (Tiles / Natural) — Done when: switching a board's style keeps its terrain exactly and both styles reload as saved
   - note: built 2026-11-26 (Gabe + grokbot), commit `cdf1669`. Not ticked: whoever finished it confirms the "Done when" and ticks.
-- [ ] **T2** Ground textures — Done when: every surface and terrain type has a texture set in `assets/` and the whole set loads in under 2 seconds locally
+- [x] **T2** Ground textures — Done when: every surface and terrain type has a texture set in `assets/` and the whole set loads in under 2 seconds locally
   - note: built 2026-11-26 (Gabe + grokbot), commit `cdf1669`. Not ticked: whoever finished it confirms the "Done when" and ticks.
-- [ ] **T3** Splat map and blended ground — Done when: a painted board in Natural style shows soft transitions between terrains and no hex edges
+- [x] **T3** Splat map and blended ground — Done when: a painted board in Natural style shows soft transitions between terrains and no hex edges
   - note: built 2026-11-26 (Gabe + grokbot), commit `cdf1669`. Not ticked: whoever finished it confirms the "Done when" and ticks.
 - [x] **T4** Grid overlay — Done when: the DM can set the grid to on, faint or off, and moving, Measure and shapes still work with it off — ✓ 2026-11-26 · Gabe + grokbot
 - [x] **T5** Sky light per mood (HDRI) — Done when: each mood has its own sky light and tokens stay readable in all of them — ✓ 2026-11-26 · Gabe + grokbot
