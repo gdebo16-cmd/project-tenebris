@@ -7,7 +7,7 @@ Every AI reads this first and adds a Log entry last. Newest entry on top.
 *(Brought up to date 2026-11-29 from the git history and the code; see the Log entry of that date.)*
 
 - **Stages 0–2:** done through Gate 2 (ticked 2026-11-23). Cutover: 0.11 and 0.12 done; **0.13 (move eldridtales.com) and 0.14 are open** (Gabriel, Render dashboard).
-- **Stage 3, live play:** 14, 15, 16 ticked. **17 and 18 are built and committed (`5afd81c`, 2026-11-25) but not ticked**, waiting for Gabriel's check. Gate 3 (a one-shot of three or four encounters) is open.
+- **Stage 3, live play:** 14, 15, 16 ticked; **17 and 18 ticked 2026-11-30** (Claude, after a check; fixes on branch `fix/table-act-fog`). Gate 3 (a one-shot of three or four encounters) is next, and only Gabriel ticks it.
 - **Side track, Real terrain:** **T0–T7 are built and on `main`** (T0–T3 `cdf1669`, T4–T5 `67b8ed5`, T6–T7 `fb07c96`, all 2026-11-26, Gabriel + grokbot). T4–T7 are ticked; T0–T3 are not ticked yet. T8–T11 not started.
 - **Asset source changed (2026-11-29):** Gabriel removed the Poly Haven models and library paints (they didn't render / broke the table). Board models are now **his own, made with Eclipse** (image-to-3D in his Illumination-Intelligence suite; figures in `C:\Users\gdebo\.cursor\Illumination-Intelligence\apps\suite\data\eclipse\`), cleaned with `npm run model` and listed by hand in `packages/rules/src/board/modelsOwn.ts`. Three pilot models are in: `eclipse_boulder`, `eclipse_wall_straight`, `eclipse_pine`. **Still Poly Haven:** the 14 base ground textures (`assets/textures/surfaces`, `terrain`, `wall`) and the 5 sky lights (`assets/hdri`), kept until replaced.
 - **Web restructure (MAJ-30):** batches 1–11 and 14–16 landed on `main` 2026-11-27 (12 and 13 skipped); see `docs/restructure-plan.md`.
@@ -35,6 +35,14 @@ Every AI reads this first and adds a Log entry last. Newest entry on top.
 See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
+
+### 2026-11-30 — Claude (steps 17 and 18 checked and ticked; three fixes; Gabriel: "move forward with checking steps 17-18", "Yes, go ahead", "Yes, fix them")
+Branch **`fix/table-act-fog`** (from `main` after Gabriel merged board shapes and the toolbar), commit `92177a2`, not merged, not pushed.
+- **Step 17 ticked.** On scene 11, Harvey (+7, 1d4+2) against the Bandit (AC 12, 11 HP): 32 attacks over real HTTP, 26 hits and 6 misses, misses all under 12, damage 3–6, HP saved. Refused with nothing rolled: out of reach, through a wall, not his action, himself. In a Play Session through the new card: a hit for 4, the label went to "Wounded" at once. The Bandit was healed back to 11 each time.
+- **Step 18 ticked.** A 7-hex wall: from in front the party can't see behind it; round its end the room is seen and explored; back again it stays explored. Server and live table. Scene 11 was put on the table twice with Gabriel's OK and "Test" put back each time. **Not seen: a player's own screen** (no player login).
+- **Fixed (`92177a2`):** (1) the fog's hex batches kept their first size, so after "Cover the map again" most hidden hexes went undrawn until a reload (`BoardActs.tsx`, a shared `room` helper, as `HexPatches` had); (2) the Act menu is now `panels/ActCard.tsx`, a card over the board with the hint and the refusal reason (it was at the bottom of the tools panel, often off screen); (3) it shows in a Play Session only (in the Map Editor the board never heard of the HP change, and the editor prepares boards).
+- **Seen, not fixed:** the feed's newest entry sits on top of the "Board" picker at the bottom left of a Play Session. The DM's veil over places the party has left is faint by design (0.22).
+- Gabriel ticked 0.13, 0.14 and T0–T3 himself; those ticks are uncommitted in his folder and were kept out of Claude's commit.
 
 ### 2026-11-30 — Claude (object editor O2–O5 checked for real, three fixes; Gabriel asked: check O2 to O5, then "Yes, fix them")
 In Gabriel's main folder, on a new branch **`fix/object-editor-check`** (his choice), committed there (`d00b84a`), not merged, not pushed. No migration.

@@ -78,10 +78,10 @@ Switch over — **only after Gate 1, and ask the owner before each one (touches 
 - [x] **14** Sync the table — Done when: two browsers see the same moves without refreshing — ✓ 2026-11-23 · gabe· commit f181885
 - [x] **15** Roll on the server, then show 3D dice — Done when: every player sees the same dice land on the same faces
 - [x] **16** Add combat tracking — Done when: damage on the sheet shows on the token at once — ✓ 2026-11-23 · Gabe· commit a221b2b
-- [ ] **17** Resolve actions on the server — Done when: a hit and a miss both resolve with no manual math
-  - note: built 2026-11-23 (Claude) and committed in `5afd81c`. Not ticked: waiting for Gabriel's check and a `typecheck` run on Windows.
-- [ ] **18** Add line of sight and fog — Done when: walking around a corner reveals the room beyond it
-  - note: built 2026-11-23 (Claude) and committed in `5afd81c`. Not ticked: waiting for Gabriel's check and a `typecheck` run on Windows.
+- [x] **17** Resolve actions on the server — Done when: a hit and a miss both resolve with no manual math — ✓ 2026-11-30 · Claude · commit 5afd81c
+  - note: checked 2026-11-30 on `main` (typecheck clean, 212 tests): Harvey (+7, 1d4+2) against the Bandit (AC 12) over real HTTP, 32 attacks, 26 hits and 6 misses, every miss under 12, damage 3–6, HP saved; refused out of reach and through a wall with nothing rolled. Through the screen in a Play Session: a hit for 4, the Bandit's label went to "Wounded" at once. Fixed on the way (`92177a2`, branch `fix/table-act-fog`): the Act menu is a card over the board (it was at the bottom of the tools panel, often off screen), and it shows in a Play Session only (in the Map Editor the board never heard of the HP change).
+- [x] **18** Add line of sight and fog — Done when: walking around a corner reveals the room beyond it — ✓ 2026-11-30 · Claude · commit 5afd81c
+  - note: checked 2026-11-30 with a 7-hex wall: behind it the party sees nothing; Harvey walks round its end and the room is seen and explored; back again it stays explored (veiled). Server and the live table both (the scratch board was put on the table with Gabriel's OK, then "Test" put back). Fixed on the way (`92177a2`): the fog's drawing kept the size it was made with, so after "Cover the map again" most hidden hexes went undrawn until a reload. **Not seen: a player's own screen** (needs a player login); the server code sends players only tokens the party can see and only explored terrain.
 
 - [ ] **Gate 3** (owner ticks) — a one-shot of three or four encounters without leaving the table
 
