@@ -1,6 +1,6 @@
 // The table's scenery: the hexes and what's on them, the felt tabletop and the wooden rim.
 // Each hex has a SURFACE (how it looks: grass, cobble, wood floor...) and maybe a TERRAIN on top (the rules):
-//   block -> a raised stone block (a wall)   deep  -> water instead of the surface
+//   block -> a stone wall along the line (T9)  deep  -> water instead of the surface
 //   slick -> a shiny see-through ice layer over the surface
 //   rough -> small rocks scattered on the surface        (steep only changes walking; heights show it)
 // Every picture set lives in assets/textures/: color.jpg, normal.jpg (GL), rough.jpg. Until they load (or if one
@@ -8,13 +8,13 @@
 import { Component, Suspense, useEffect, useMemo, type ReactNode } from 'react'
 import { type ThreeEvent } from '@react-three/fiber'
 import { Instances, Instance, useTexture } from '@react-three/drei'
-import { type Hex, hexKey, neighbors, waterShoreEdges, SURFACES, DEFAULT_SURFACE, isCoreSurface, isSurface, type CoreSurface, type Surface, type BoardStyle } from '@tenebris/rules/board'
+import { type Hex, hexKey, HEX_DIRECTIONS, neighbors, waterShoreEdges, SURFACES, DEFAULT_SURFACE, isCoreSurface, isSurface, type CoreSurface, type Surface, type BoardStyle } from '@tenebris/rules/board'
 import { paintById } from '@tenebris/rules/board'
 import { surfaceSet, textureUrl } from './groundTextures.ts'
 import { CliffFaces } from './CliffFaces.tsx'
 import { hexToWorld, worldToHex, HEIGHT_STEP, liftOf, rimInner, rimOuter, RIM_WOOD, type BoardFrame } from './hexMath.ts'
 import { useGraphics } from '../../../../features/table/hooks/graphicsSettings.ts'
-import { Shape, ExtrudeGeometry, RepeatWrapping, SRGBColorSpace, type BufferGeometry, type Texture } from 'three'
+import { Shape, ExtrudeGeometry, BoxGeometry, RepeatWrapping, SRGBColorSpace, type BufferGeometry, type Texture } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { paintTiles, paintStone, waterLookFor, iceLook } from './boardLooks.ts'
 import { useCssColor } from '../../../../hooks/useCssColor.ts'
@@ -64,7 +64,6 @@ export function surfaceLook(surface: string): { label: string; flat: string; str
 }
 
 const TILE_HEIGHT = 0.2;           // every hex's bottom sits at -0.1, so a tile's top is at 0.1
-const WALL_HEIGHT = 1;             // walls stand up as blocks
 const WATER = { roughness: 0.08 };   // custom water (T2): colour, depth and foam come from waterLookFor in boardLooks.ts
 
 // How far each water hex is from land, in hexes (1 = on the shore), counted up to 3: shallow water by the shore, deep
@@ -169,7 +168,7 @@ function sortHexes(hexes: Hex[], terrain: Record<string, string>, surfaces: Reco
     for (const hex of hexes) {
         const key = hexKey(hex);
         const rule = terrain[key];
-        if (rule === 'block') { walls.push(hex); continue; }     // the block replaces the tile
+        if (rule === 'block') walls.push(hex);                   // the wall stands on the hex's own tile (T9)
         if (rule === 'deep') { water.push(hex); continue; }      // water replaces the tile
         const surface = isSurface(surfaces[key]) ? surfaces[key] : DEFAULT_SURFACE;
         tiles[surface].push(hex);
@@ -181,30 +180,40 @@ function sortHexes(hexes: Hex[], terrain: Record<string, string>, surfaces: Reco
 
 const ROCKS_PER_HEX = 7;
 
-// ---- walls ----
-// All the wall hexes are joined into ONE shape, and the stone picture is laid across the world (like one big stone
-// surface with the wall cut out of it), so neighbouring wall hexes share one continuous pattern: a line of walls reads
-// as one wall, not a row of pillars. Each block has bevelled edges and its own slightly different height.
-const WALL_BEVEL = 0.07;
+// ---- walls (T9, spec: docs/specs/real-terrain-t9.md) ----
+// A line of Block hexes is drawn as ONE wall that runs along the line: a stone post stands on each Block hex's middle,
+// and a wall runs from it to every neighbouring Block hex. Straight runs, bends, corners and crossings all come from
+// that one rule; a Block hex with no Block neighbours is a lone post (a pillar). Battlements run along the top.
+// Looks only: the rules still block the whole hex. Built in code and joined into one shape, with the stone picture
+// laid across the world, so the pattern runs on from piece to piece.
+const WALL_TALL = 1.2;             // 2 levels at 0.6 each (Gabriel, 2026-11-30)
+const WALL_THICK = 0.5;            // how thick the wall is, side to side (a hex is about 1.73 across)
+const POST_RADIUS = 0.5;           // the post on each hex's middle: a small six-sided block, a little wider than the wall
+const POST_EXTRA = 0.15;           // posts stand this much taller than the wall
+const MERLON = { along: 0.2, gap: 0.2, tall: 0.18 };   // battlements: stone teeth this long, this far apart, this tall
 const WALL_TEXTURE_SIZE = 2;       // one copy of the stone picture covers 2 x 2 world units (about one hex)
+const WALL_BASE = -0.1;            // walls start where every hex's bottom is, so no gap shows under them
 
-// One wall block: a hexagon pushed up, with rounded-off edges. Its base sits at y = 0.
-const WALL_PIECE = (() => {
+// A six-sided post, flat sides facing the hex's sides (so a Wall torch sits flat on it), base at y = 0, 1 tall
+const POST_PIECE = (() => {
     const s = new Shape();
-    const radius = 1 - WALL_BEVEL;                     // the bevel grows the shape, so start smaller and end up hex-sized
     for (let k = 0; k < 6; k++) {
-        const a = (k * Math.PI) / 3;                   // flat-top: corners at 0°, 60°, 120°... like the grid
-        if (k === 0) s.moveTo(radius * Math.cos(a), radius * Math.sin(a));
-        else s.lineTo(radius * Math.cos(a), radius * Math.sin(a));
+        const a = (k * Math.PI) / 3;                   // corners at 0°, 60°, 120°... like the hexes (flat-top)
+        if (k === 0) s.moveTo(POST_RADIUS * Math.cos(a), POST_RADIUS * Math.sin(a));
+        else s.lineTo(POST_RADIUS * Math.cos(a), POST_RADIUS * Math.sin(a));
     }
-    const g = new ExtrudeGeometry(s, {
-        depth: WALL_HEIGHT - 2 * WALL_BEVEL, bevelEnabled: true,
-        bevelThickness: WALL_BEVEL, bevelSize: WALL_BEVEL, bevelSegments: 2,
-    });
-    g.rotateX(-Math.PI / 2);                           // stand it up: the push now points up
-    g.translate(0, WALL_BEVEL, 0);                     // base at 0
-    return g;
+    const g = new ExtrudeGeometry(s, { depth: 1, bevelEnabled: false });
+    g.rotateX(-Math.PI / 2);                           // stand it up
+    return g.toNonIndexed();
 })();
+
+// A box from y0 to y1, `long` along the line from a to b (centred between them), `thick` across it
+function boxAlong(ax: number, az: number, bx: number, bz: number, long: number, thick: number, y0: number, y1: number, at = 0.5) {
+    const g = new BoxGeometry(long, y1 - y0, thick).toNonIndexed();
+    g.rotateY(-Math.atan2(bz - az, bx - ax));
+    g.translate(ax + (bx - ax) * at, (y0 + y1) / 2, az + (bz - az) * at);
+    return g;
+}
 
 // Give every corner of the joined walls picture coordinates from its place in the world:
 // tops use x and z (seen from above), sides use "along the face" and height.
@@ -214,7 +223,7 @@ function layStoneAcrossWorld(g: BufferGeometry) {
         const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
         const nx = normal.getX(i), ny = normal.getY(i), nz = normal.getZ(i);
         if (Math.abs(ny) > 0.6) {
-            uv.setXY(i, x / WALL_TEXTURE_SIZE, z / WALL_TEXTURE_SIZE);                  // a top (or bevel facing up)
+            uv.setXY(i, x / WALL_TEXTURE_SIZE, z / WALL_TEXTURE_SIZE);                  // a top
         } else {
             const along = (x * -nz + z * nx) / (Math.hypot(nx, nz) || 1);             // distance along this face
             uv.setXY(i, along / WALL_TEXTURE_SIZE, y / WALL_TEXTURE_SIZE);
@@ -223,42 +232,78 @@ function layStoneAcrossWorld(g: BufferGeometry) {
     uv.needsUpdate = true;
 }
 
-// How tall each wall block is (a little taller or shorter than WALL_HEIGHT, fixed per hex), and where its top is
-const wallHeightFor = (hex: Hex) => (0.85 + fixedRandom(hex, 7) * 0.3) * WALL_HEIGHT;
-export const wallTop = (hex: Hex) => wallHeightFor(hex) - 0.1;
+// Where a wall's top is on a hex (a Wall torch and the old torches use it)
+export const wallTop = (_hex: Hex) => WALL_TALL;
 
-function buildWalls(walls: Hex[]): BufferGeometry | null {
+function buildWalls(walls: Hex[], heights: Record<string, number>): BufferGeometry | null {
     if (walls.length === 0) return null;
-    const blocks = walls.map((hex) => {
-        const block = WALL_PIECE.clone();
-        block.scale(1, wallHeightFor(hex) / WALL_HEIGHT, 1);     // each block a little taller or shorter
+    const isWall = new Set(walls.map(hexKey));
+    const pieces: BufferGeometry[] = [];
+    for (const hex of walls) {
         const [x, , z] = hexToWorld(hex, 1);
-        block.translate(x, -0.1, z);                              // every hex's bottom sits at -0.1
-        return block;
-    });
-    const joined = mergeGeometries(blocks);
-    blocks.forEach((b) => b.dispose());
+        const lift = liftOf(heights, hex);
+        // the post
+        const post = POST_PIECE.clone();
+        post.scale(1, lift + WALL_TALL + POST_EXTRA - WALL_BASE, 1);
+        post.translate(x, WALL_BASE, z);
+        pieces.push(post);
+        // a wall to each Block neighbour, counted once (only the first three directions)
+        for (const d of HEX_DIRECTIONS.slice(0, 3)) {
+            const next = { q: hex.q + d.q, r: hex.r + d.r };
+            if (!isWall.has(hexKey(next))) continue;
+            const [nx, , nz] = hexToWorld(next, 1);
+            const top = Math.max(lift, liftOf(heights, next)) + WALL_TALL;
+            const long = Math.hypot(nx - x, nz - z);
+            pieces.push(boxAlong(x, z, nx, nz, long, WALL_THICK, WALL_BASE, top));
+            // battlements: stone teeth along the top, between the two posts
+            const free = long - 2 * POST_RADIUS * 0.866;          // the part of the top not covered by the posts
+            const step = MERLON.along + MERLON.gap;
+            const count = Math.max(1, Math.floor((free + MERLON.gap) / step));
+            const first = (long - (count * step - MERLON.gap)) / 2 + MERLON.along / 2;
+            for (let i = 0; i < count; i++) {
+                pieces.push(boxAlong(x, z, nx, nz, MERLON.along, WALL_THICK, top, top + MERLON.tall, (first + i * step) / long));
+            }
+        }
+    }
+    const joined = mergeGeometries(pieces);
+    pieces.forEach((p) => p.dispose());
     if (!joined) return null;
+    joined.computeVertexNormals();
     layStoneAcrossWorld(joined);
     return joined;
 }
 
-function Walls({ walls, tex, onHexClick }: { walls: Hex[]; tex: Pictures; onHexClick: TerrainProps['onHexClick'] }) {
-    const geometry = useMemo(() => buildWalls(walls), [walls]);
+// The stone picture for the walls: always on, like the wooden rim (the walls are the main thing a DM builds with)
+function StoneWalls({ geometry, onClick }: { geometry: BufferGeometry; onClick: (e: ThreeEvent<MouseEvent>) => void }) {
+    const stone = useTexture(filesFor('wall', 'wall')) as Record<string, Texture>;
+    useMemo(() => prepare(stone), [stone]);
+    return (
+        <mesh geometry={geometry} castShadow receiveShadow onPointerDown={(e) => e.stopPropagation()} onClick={onClick}>
+            <meshPhysicalMaterial {...pictures(stone, 'wall')} color="white" roughness={1} onBeforeCompile={paintStone} />
+        </mesh>
+    );
+}
+
+function Walls({ walls, heights, onHexClick }: { walls: Hex[]; heights: Record<string, number>; onHexClick: TerrainProps['onHexClick'] }) {
+    const geometry = useMemo(() => buildWalls(walls, heights), [walls, heights]);
     useEffect(() => () => geometry?.dispose(), [geometry]);       // free the old shape when the walls change
     if (!geometry) return null;
-    return (
-        <mesh geometry={geometry} castShadow receiveShadow
-            onPointerDown={(e) => e.stopPropagation()}
-            onClick={(e) => {
-                // which hex was clicked: step a hair back inside the wall from where the click landed
-                const n = e.face?.normal;
-                const hex = worldToHex(e.point.x - (n?.x ?? 0) * 0.05, e.point.z - (n?.z ?? 0) * 0.05);
-                e.stopPropagation();
-                onHexClick(hex, e);
-            }}>
-            <meshPhysicalMaterial {...pictures(tex, 'wall')} color={tex ? 'white' : '#6b665e'} roughness={1} onBeforeCompile={paintStone} />
+    // which hex was clicked: step a hair back inside the wall from where the click landed
+    const onClick = (e: ThreeEvent<MouseEvent>) => {
+        const n = e.face?.normal;
+        const hex = worldToHex(e.point.x - (n?.x ?? 0) * 0.05, e.point.z - (n?.z ?? 0) * 0.05);
+        e.stopPropagation();
+        onHexClick(hex, e);
+    };
+    const plain = (
+        <mesh geometry={geometry} castShadow receiveShadow onPointerDown={(e) => e.stopPropagation()} onClick={onClick}>
+            <meshPhysicalMaterial color="#6b665e" roughness={1} onBeforeCompile={paintStone} />
         </mesh>
+    );
+    return (
+        <Fallback plain={plain}>
+            <Suspense fallback={plain}><StoneWalls geometry={geometry} onClick={onClick} /></Suspense>
+        </Fallback>
     );
 }
 
@@ -336,7 +381,7 @@ function BoardHexes({ hexes, terrain, surfaces, heights, cliffs, onHexClick, tex
             ))}
 
             {/* walls: one joined stone mass standing up from the board */}
-            <Walls walls={sorted.walls} tex={tex} onHexClick={onHexClick} />
+            <Walls walls={sorted.walls} heights={heights} onHexClick={onHexClick} />
             <CliffFaces hexes={hexes} heights={heights} cliffs={cliffs} />
 
             {/* water: custom water in place of the ground, a little lower, with moving ripples; clear by the shore with
@@ -402,7 +447,7 @@ function NaturalBoard(props: TerrainProps) {
     return (
         <>
             <NaturalGround hexes={hexes} terrain={terrain} surfaces={surfaces} heights={heights} cliffs={props.cliffs} radius={radius} frame={props.frame} />
-            <Walls walls={walls} tex={null} onHexClick={onHexClick} />
+            <Walls walls={walls} heights={heights} onHexClick={onHexClick} />
             <CliffFaces hexes={hexes} heights={heights} cliffs={props.cliffs} />
         </>
     );

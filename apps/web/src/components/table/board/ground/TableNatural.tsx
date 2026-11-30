@@ -36,7 +36,8 @@ const folderOf = (set: GroundSet) => (set.type === 'photo' ? set.folder : null);
 function groundFolder(hex: Hex, terrain: Record<string, string>, surfaces: Record<string, string>, heights: Record<string, number>): string {
     const key = hexKey(hex);
     const rule = terrain[key];
-    if (rule === 'block' || rule === 'rough' || rule === 'steep') return folderOf(TERRAIN_SETS[rule]) ?? 'surfaces/grass';
+    // a Block hex keeps its own ground: the wall itself is built on it (T9, TableScenery.tsx)
+    if (rule === 'rough' || rule === 'steep') return folderOf(TERRAIN_SETS[rule]) ?? 'surfaces/grass';
     const height = heights[key] ?? 0;
     if (neighbors(hex).some((n) => height - (heights[hexKey(n)] ?? 0) >= STEEP_RISE)) return folderOf(TERRAIN_SETS.steep) ?? 'surfaces/grass';
     const surface = isSurface(surfaces[key]) ? surfaces[key] : DEFAULT_SURFACE;
