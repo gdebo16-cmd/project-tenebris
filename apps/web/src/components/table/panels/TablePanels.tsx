@@ -3,7 +3,7 @@ import { type SceneLook } from '@tenebris/rules/board'
 import { type TableController } from '../../../features/table/hooks/useTableController.ts'
 import { Toolbar } from '../toolbar/Toolbar.tsx'
 import { messageOf } from '../../../features/table/hooks/tableUtils.ts'
-import { ActPanel } from '../toolbar/ActPanel.tsx'
+import { ActCard } from './ActCard.tsx'
 import { ShapeList } from '../toolbar/ShapePanels.tsx'
 import { Feed } from './Feed.tsx'
 import { TurnBar } from './TurnBar.tsx'
@@ -52,10 +52,6 @@ export function TablePanels({ c }: { c: TableController }) {
                 ) : undefined}
                 message={message || (acting ? (acting.mode === 'target' ? `${acting.choice.name}: click the target` : `${acting.choice.name}: click where the ${acting.kind} goes`) : '')
                     || (tool.type === 'shape' ? (shapeOrigin ? 'Now click where it points' : (tool.kind === 'cone' || tool.kind === 'line') ? 'Click where it starts' : 'Click where it goes') : '')}>
-                {/* step 17: what the selected token can do */}
-                {selectedToken && tool.type === 'move' && canMove(selectedToken) && (
-                    <ActPanel token={selectedToken} acting={acting} setActing={(a) => { setActing(a); setMessage(''); }} />
-                )}
                 {tool.type === 'shape' && (
                     <ShapeList overlays={overlays} userId={data?.userId ?? 0} isDm={isDm}
                         onRemove={(id) => removeOverlay.mutate(id, { onError: (err) => setMessage(messageOf(err)) })} />
@@ -69,6 +65,10 @@ export function TablePanels({ c }: { c: TableController }) {
             <SelectedObjectCard object={c.selectedObject} onTurn={c.turnObject} onSize={c.sizeObject}
                 mode={c.objectMode} setMode={(next) => { c.setObjectMode(next); setMessage(''); }}
                 onDelete={c.deleteObject} message={c.selectedObject ? message : ''} />
+            {/* step 17: what the selected token can do, on a card by the board (Play Session only) */}
+            {!editing && selectedToken && tool.type === 'move' && canMove(selectedToken) && (
+                <ActCard token={selectedToken} acting={acting} setActing={(a) => { setActing(a); setMessage(''); }} message={message} />
+            )}
             <div className={styles.viewButtons}>
                 {/* play session: which board is on the table (the DM can switch it) */}
                 {!editing && <BoardSelector campId={campId} isDm={isDm} />}

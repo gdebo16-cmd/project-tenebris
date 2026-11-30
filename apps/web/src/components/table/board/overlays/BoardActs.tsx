@@ -22,13 +22,17 @@ const at = (hex: Hex, y: number, heights: Heights): [number, number, number] => 
 const keyToHex = (key: string): Hex => { const [q, r] = key.split(',').map(Number); return { q, r }; };
 
 // Flat hexes lying on the board, all in one draw: the shared look of previews, overlays and flashes
+// How many instances to make room for: the next power of two (1, 2, 4, 8...), so a list that grows a little at a
+// time remakes its batch only now and then
+const room = (n: number) => 2 ** Math.ceil(Math.log2(Math.max(1, n)));
+
 export function HexPatches({ hexes, color, opacity, heights, y = 0.108 }: { hexes: Hex[]; color: string; opacity: number; heights: Heights; y?: number }) {
     if (hexes.length === 0) return null;
     // Instances keeps the room it was made with, so a growing list (the Measure line) needs a bigger one:
     // round up to the next power of two and remake it only when that changes
-    const room = 2 ** Math.ceil(Math.log2(hexes.length));
+    const size = room(hexes.length);
     return (
-        <Instances key={room} limit={room} raycast={() => null}>
+        <Instances key={size} limit={size} raycast={() => null}>
             <circleGeometry args={[0.96, 6]} />
             <meshBasicMaterial color={color} transparent opacity={opacity} depthWrite={false} />
             {hexes.map((h) => <Instance key={hexKey(h)} position={at(h, y, heights)} rotation={[-Math.PI / 2, 0, 0]} />)}
@@ -53,10 +57,14 @@ export function Fog({ hexes, fog, dm }: { hexes: Hex[]; fog: FogState | null; dm
         return { hidden, dim };
     }, [hexes, fog]);
     if (!fog) return null;
+    // Instances keeps the room it was made with: when more hexes are hidden later (Cover the map again, the party
+    // walks away) a batch made smaller would leave the extra hexes undrawn until a reload. So each batch is made a
+    // power of two big and remade only when it has to grow (as HexPatches does).
+    const hiddenRoom = room(hidden.length), dimRoom = room(dim.length);
     return (
         <group raycast={() => null}>
             {hidden.length > 0 && (
-                <Instances limit={hidden.length} raycast={() => null}>
+                <Instances key={hiddenRoom} limit={hiddenRoom} raycast={() => null}>
                     {/* players: a tall black column. The DM: a thin see-through sheet lying on the board, so it stays readable */}
                     <cylinderGeometry args={[1.001, 1.001, dm ? 0.02 : 3.2, 6]} />
                     <meshBasicMaterial color="#000000" transparent={dm} opacity={dm ? 0.5 : 1} depthWrite={!dm} />
@@ -64,7 +72,7 @@ export function Fog({ hexes, fog, dm }: { hexes: Hex[]; fog: FogState | null; dm
                 </Instances>
             )}
             {dim.length > 0 && (
-                <Instances limit={dim.length} raycast={() => null}>
+                <Instances key={dimRoom} limit={dimRoom} raycast={() => null}>
                     <cylinderGeometry args={[1.001, 1.001, dm ? 0.02 : 3.0, 6]} />
                     <meshBasicMaterial color="#05060a" transparent opacity={dm ? 0.22 : 0.55} depthWrite={false} />
                     {dim.map((h) => { const [x, , z] = hexToWorld(h, 1); return <Instance key={hexKey(h)} position={[x, dm ? 0.116 : 1.4, z]} rotation={[0, Math.PI / 6, 0]} />; })}
