@@ -25,8 +25,7 @@ Gabriel took Claude's suggestions on four questions ("Use your suggestions"):
 
 ## Open (Gabriel decides; do not fill these in)
 
-1. Gabriel floated putting Settings "in its own section of the left sidebar". Which left sidebar: the site menu (the
-   hamburger), or a new panel on the left of the board? Until he says, Settings is the wider panel above.
+1. ~~Where Settings lives.~~ Settled 2026-11-30: the wider tool panel (see TB6 under "As built").
 2. Should the open tab be remembered between visits, as today (`sessionStorage`)?
 3. Keyboard keys for the tools (for example V Move, S Select, X Delete)? Q, E, M, D and Delete belong to the object
    editor already.
@@ -173,6 +172,19 @@ No migration and no rules change in any step. TB1 moves no controls, so it can b
 - **In a Play Session** Delete removes tokens and objects only: a click on bare ground and a drag do nothing, and the
   brush-size row is hidden. Nothing is painted by hand in a session, so nothing painted should be erased by a slip.
 - The button is still the old Remove icon.
+
+**TB6 (2026-11-30, Claude, branch `feat/toolbar-rebuild`):**
+- Gabriel chose the **wider tool panel** over a panel on the left of the board ("Wider tool panel"). That settles
+  open question 1.
+- New `panels/SettingsPanel.tsx` with its own CSS module; `ScenePanel.tsx` is deleted. Headed groups in two columns:
+  Mood and weather; Board (style, grid, board shape and size, Clear Map); Map picture (Map Editor); Fog (Play Session).
+- The choices are short chips side by side, not full-width rows. The mood and weather in use show as pressed even
+  on a board that never set one (Day and Clear are what a board starts with).
+- `Toolbar.tsx` adds `toolbarWide` while Settings is the open tab, so the toolbar is about twice as wide for
+  Settings and its usual width for the tool tabs. Under 900 px the groups are one column.
+- **Look changes are sent one at a time** (`sendLook` in `TablePanels.tsx`). The server saves the whole look on each
+  change, so two changes sent together saved over each other: five quick clicks kept only the last. This was true
+  of the old Scene tab too. It is fixed in the browser; the server still saves the whole look.
 
 ## Not in this spec
 
