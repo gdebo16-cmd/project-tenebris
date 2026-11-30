@@ -20,7 +20,7 @@ export function worldToHex(x: number, z: number): Hex {
     return { q: rq, r: rr };
 }
 
-export const HEIGHT_STEP = 0.35;   // one level of raised ground (looks only: walking ignores height until step 18)
+export const HEIGHT_STEP = 0.6;    // one level of raised ground (looks only: walking ignores height until step 18)
 // How far a hex's ground is raised (heights come from the scene's look: { "q,r": 1..3 })
 export const liftOf = (heights: Record<string, number> | undefined, hex: Hex) => (heights?.[hexKey(hex)] ?? 0) * HEIGHT_STEP;
 
