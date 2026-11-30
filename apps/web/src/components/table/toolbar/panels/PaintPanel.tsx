@@ -1,6 +1,11 @@
-import { SURFACES, LIBRARY_PAINTS } from '@tenebris/rules/board'
+// The Paint tab (table toolbar TB2, spec: docs/specs/table-toolbar.md): everything that paints hexes, in two sections.
+//   Effects  : the rules of a hex (rough, deep, block, slick, steep) and raised ground
+//   Surfaces : the look of a hex (grass, cobble, the library paints)
+// One brush size serves both, shown at the top while a paint brush is the tool.
+import { TERRAIN_KINDS, MAX_HEIGHT, SURFACES, LIBRARY_PAINTS } from '@tenebris/rules/board'
 import { surfaceLook } from '../../board/ground/TableScenery.tsx'
 import { type PanelProps } from '../../../../features/table/hooks/toolbarTypes.ts'
+import { ToolButton } from '../parts/ToolButton.tsx'
 import { ToggleButton } from '../parts/ToggleButton.tsx'
 import { ButtonRow } from '../parts/ButtonRow.tsx'
 import { Section } from '../parts/Section.tsx'
@@ -18,17 +23,33 @@ function paintCategories() {
 }
 
 export function PaintPanel({ tool, setTool, brush, setBrush }: PanelProps) {
+    const painting = tool.type === 'paint' || tool.type === 'height' || tool.type === 'surface';
     return (
         <Section className={styles.paintSection} id="board-tab-panel-paint" labelledBy="board-tab-paint">
-            <h2 className={styles.panelTitle}>Tile Paint</h2>
-            {tool.type === 'surface' && (
-                <BrushRow brush={brush} setBrush={setBrush} />
+            <h2 className={styles.panelTitle}>Paint</h2>
+            {painting && <BrushRow brush={brush} setBrush={setBrush} />}
+
+            {/* Effects: what a hex does to whoever walks on it */}
+            <h3 className={styles.sectionTitle}>Effects</h3>
+            <ButtonRow>
+                {TERRAIN_KINDS.map((kind) => <span key={kind}><ToolButton className={styles.toolButton} label={titled(kind)} t={{ type: 'paint', terrain: kind }} tool={tool} setTool={setTool} /></span>)}
+                <ToolButton className={styles.toolButton} label="Height" t={tool.type === 'height' ? tool : { type: 'height', height: 1 }} tool={tool} setTool={setTool} />
+            </ButtonRow>
+            {tool.type === 'height' && (
+                <ButtonRow>
+                    {Array.from({ length: MAX_HEIGHT + 1 }, (_, h) => (
+                        <ToggleButton key={h} pressed={tool.height === h} onClick={() => setTool({ type: 'height', height: h })}>{h === 0 ? 'Flat' : `Up ${h}`}</ToggleButton>
+                    ))}
+                </ButtonRow>
             )}
+
+            {/* Surfaces: what a hex looks like */}
+            <h3 className={styles.sectionTitle}>Surfaces</h3>
             <ToggleButton className={styles.objectButton} pressed={tool.type === 'surface' && tool.surface === null} onClick={() => setTool({ type: 'surface', surface: null })}>Clear</ToggleButton>
             <div className={styles.paintList}>
                 {paintCategories().map(([category, paints]) => (
                     <div className={styles.paintCategory} key={category}>
-                        <h3 className={styles.surfaceTitle}>{titled(category)}</h3>
+                        <h4 className={styles.surfaceTitle}>{titled(category)}</h4>
                         <ButtonRow className={styles.surfaceButtonRow}>
                             {paints.map((p) => (
                                 <ToggleButton className={styles.surfaceButton} key={p.id} pressed={tool.type === 'surface' && tool.surface === p.id} onClick={() => setTool({ type: 'surface', surface: p.id })}>
@@ -39,7 +60,7 @@ export function PaintPanel({ tool, setTool, brush, setBrush }: PanelProps) {
                         </ButtonRow>
                     </div>
                 ))}
-                <h3 className={styles.surfaceTitle}>Core</h3>
+                <h4 className={styles.surfaceTitle}>Core</h4>
                 <ButtonRow className={styles.surfaceButtonRow}>
                     {SURFACES.map((s) => (
                         <ToggleButton className={styles.surfaceButton} key={s} pressed={tool.type === 'surface' && tool.surface === s} onClick={() => setTool({ type: 'surface', surface: s })}>

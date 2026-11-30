@@ -13,7 +13,6 @@ import { BrushRow } from './parts/ToolParts.tsx'
 import { ButtonRow } from './parts/ButtonRow.tsx'
 import { ActionButton } from './parts/ActionButton.tsx'
 import { ShapeControls } from './ShapePanels.tsx'
-import { EffectsPanel } from './panels/EffectsPanel.tsx'
 import { PaintPanel } from './panels/PaintPanel.tsx'
 import { ObjectsPanel } from './panels/ObjectsPanel.tsx'
 import { ScenePanel } from './panels/ScenePanel.tsx'
@@ -54,9 +53,9 @@ function tabsFor(isDm: boolean, editing: boolean): ToolTab[] {
 }
 
 // What each tab's panel holds. For now these are the panels from before the rebuild, under their new buttons
-// (TB1); TB2, TB3 and TB6 give Paint, Object / Character and Settings their own.
+// (TB1). Paint has its own (TB2); TB3 and TB6 give Object / Character and Settings theirs.
 function panelFor(tab: ToolTab, props: PanelProps): ReactNode {
-    if (tab === 'paint') return <><EffectsPanel {...props} /><PaintPanel {...props} /></>;
+    if (tab === 'paint') return <PaintPanel {...props} />;
     if (tab === 'object') return <ObjectsPanel {...props} />;
     if (tab === 'character') return <ObjectsPanel {...props} editing={false} />;      // only its Place section: tokens
     return (
