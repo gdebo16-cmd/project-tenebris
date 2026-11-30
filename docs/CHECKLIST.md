@@ -132,6 +132,16 @@ Spec: `docs/specs/object-editor.md`
   - note: three fixes from that check are in commit `d00b84a` on branch `fix/object-editor-check` (not in `main` yet): the refusal reason shows under the buttons, the keys work after the size slider is used, fast Q / E presses all count.
 - [ ] **O6** Anchor for uneven pieces — Done when: a three-hex piece turned around each of its hexes covers exactly the hexes the server says it does
 
+## Side track — Board shapes (hex, rectangle, square)
+
+Spec: `docs/specs/board-shapes.md` (decisions made 2026-11-30; nothing built)
+
+- [x] **B1** Rules: shapes — Done when: tests cover each shape's outline, a board with no shape behaving exactly as today, and a walk and a line of sight stopping at a rectangle's edge — ✓ 2026-11-30 · Claude · commit bd8dc6c
+  - note: on branch `feat/board-shapes`, not merged into `main`. `npm test` 211 pass (13 new, in `packages/rules/test/boardShapes.test.ts`); typecheck: only the 3 old `className` errors.
+- [ ] **B2** Server: every check uses the shape — Done when: a paint, a token move and an object move outside a rectangle are each refused, and a shape change trims the board in one save and is refused while a token would be left outside
+- [ ] **B3** The picture follows the outline — Done when: each shape draws with no ground or grid outside its rim, in both Tiles and Natural, and "Fit" frames the whole board
+- [ ] **B4** The dropdown — Done when: the DM switches a board between the three shapes, reloads, and a second browser sees the change on the live board
+
 ## Stage 4 — Phones and the TV
 
 - [ ] **19** Polish for regular games — Done when: a real party plays weekly with a short written list of known issues
