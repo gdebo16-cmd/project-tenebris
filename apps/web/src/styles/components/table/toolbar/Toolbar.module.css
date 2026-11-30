@@ -18,6 +18,11 @@
     overflow: hidden;
 }
 
+/* the Settings tab is open: a wider panel (its own width is set in SettingsPanel.module.css) */
+.toolbarWide {
+    max-width: min(52dvw, 780px);
+}
+
 .toolbarClosed {
     width: 3.25dvw;
     border-right: none;

@@ -10,13 +10,11 @@ import { isPressed } from './parts/ToolButton.tsx'
 import { type ToolbarProps, type PanelProps } from '../../../features/table/hooks/toolbarTypes.ts'
 import { StatusLine } from './parts/StatusLine.tsx'
 import { BrushRow } from './parts/ToolParts.tsx'
-import { ButtonRow } from './parts/ButtonRow.tsx'
-import { ActionButton } from './parts/ActionButton.tsx'
 import { ShapeControls } from './ShapePanels.tsx'
 import { PaintPanel } from './panels/PaintPanel.tsx'
 import { ObjectsPanel } from './panels/ObjectsPanel.tsx'
 import { CharacterPanel } from './panels/CharacterPanel.tsx'
-import { ScenePanel } from './panels/ScenePanel.tsx'
+import { SettingsPanel } from './panels/SettingsPanel.tsx'
 
 const icon = (name: string) => `/icons/toolbar/${name}.svg`;
 const sidebarOpenIcon = icon('SidebarOpen');
@@ -51,18 +49,12 @@ function tabsFor(isDm: boolean, editing: boolean): ToolTab[] {
     return editing ? ['paint', 'object', 'character', 'settings'] : ['character', 'settings'];
 }
 
-// What each tab's panel holds. For now these are the panels from before the rebuild, under their new buttons
-// (TB1). Paint (TB2), Object and Character (TB3) have their own; TB6 gives Settings its.
+// What each tab's panel holds. Each has its own file: Paint (TB2), Object and Character (TB3), Settings (TB6).
 function panelFor(tab: ToolTab, props: PanelProps): ReactNode {
     if (tab === 'paint') return <PaintPanel {...props} />;
     if (tab === 'object') return <ObjectsPanel {...props} />;
     if (tab === 'character') return <CharacterPanel {...props} />;
-    return (
-        <>
-            <ScenePanel {...props} />
-            {props.editing && <ButtonRow><ActionButton onClick={props.onClearMap}>Clear Map</ActionButton></ButtonRow>}
-        </>
-    );
+    return <SettingsPanel {...props} />;
 }
 
 function toolsAreOpen() {
@@ -104,8 +96,11 @@ export function Toolbar(props: ToolbarProps) {
         if (!open) toggleOpen();
     };
 
+    // Settings is a roomier panel than the tool tabs: the whole toolbar widens while it is the open tab
+    const wide = open && allowedTabs.length > 0 && currentTab === 'settings';
+
     return (
-        <div className={`${styles.toolbar} ${open ? styles.toolbarOpen : styles.toolbarClosed}`} aria-label="Table tools">
+        <div className={`${styles.toolbar} ${open ? styles.toolbarOpen : styles.toolbarClosed} ${wide ? styles.toolbarWide : ''}`} aria-label="Table tools">
             <div className={styles.header}>
                 <div className={styles.headerTools}>
                     <button type="button" className={styles.collapse} aria-expanded={open} aria-controls="board-tools-body"

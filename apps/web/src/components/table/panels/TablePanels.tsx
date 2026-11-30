@@ -1,3 +1,5 @@
+import { useRef } from 'react'
+import { type SceneLook } from '@tenebris/rules/board'
 import { type TableController } from '../../../features/table/hooks/useTableController.ts'
 import { Toolbar } from '../toolbar/Toolbar.tsx'
 import { messageOf } from '../../../features/table/hooks/tableUtils.ts'
@@ -14,6 +16,14 @@ import styles from '../../../styles/components/table/panels/TablePanels.module.c
 export function TablePanels({ c }: { c: TableController }) {
     const { campId, editing, data, move, remove, view, setView, fitKey, setFitKey, look, setLook, tool, setTool, setSelected, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, message, setMessage, isDm, tokens, overlays, feed, removeOverlay, resetFog, acting, setActing, brush, setBrush, clearMap, shapeOrigin, selectedToken, turns, canMove, done, mode } = c;
     const scene = data?.scene;
+    // Changes to the board's look are sent one at a time, each after the one before has come back. The server saves
+    // the whole look on every change, so two sent together would each save over the other (pick Dusk, then Rain
+    // quickly, and only one would stick).
+    const lookQueue = useRef<Promise<void>>(Promise.resolve());
+    const sendLook = (sceneId: number, change: Partial<SceneLook>) => {
+        lookQueue.current = lookQueue.current.then(() =>
+            setLook.mutateAsync({ sceneId, ...change }).then(() => setMessage(''), (err: unknown) => setMessage(messageOf(err))));
+    };
     return (
         <>
             <Toolbar
@@ -30,7 +40,7 @@ export function TablePanels({ c }: { c: TableController }) {
                 onSizeObject={c.sizeObject}
                 objectMode={c.objectMode} setObjectMode={(mode) => { c.setObjectMode(mode); setMessage(''); }}
                 onDeleteObject={c.deleteObject}
-                onLook={(change) => data?.scene && setLook.mutate({ sceneId: data.scene.id, ...change }, done)}
+                onLook={(change) => data?.scene && sendLook(data.scene.id, change)}
                 look={look}
                 onRemove={() => selectedToken && remove.mutate(selectedToken.id, { onSuccess: () => { setSelected(null); setMessage(''); }, onError: (err) => setMessage(messageOf(err)) })}
                 onResetFog={() => data?.scene && resetFog.mutate(data.scene.id, { onError: (err) => setMessage(messageOf(err)) })}
@@ -38,7 +48,7 @@ export function TablePanels({ c }: { c: TableController }) {
                 brush={brush} setBrush={setBrush}
                 boardSize={mode === 'editor' && scene ? (
                     <BoardSize scene={scene} error={setLook.error ? messageOf(setLook.error) : undefined}
-                        onChange={(change) => setLook.mutate({ sceneId: scene.id, ...change }, done)} />
+                        onChange={(change) => sendLook(scene.id, change)} />
                 ) : undefined}
                 message={message || (acting ? (acting.mode === 'target' ? `${acting.choice.name}: click the target` : `${acting.choice.name}: click where the ${acting.kind} goes`) : '')
                     || (tool.type === 'shape' ? (shapeOrigin ? 'Now click where it points' : (tool.kind === 'cone' || tool.kind === 'line') ? 'Click where it starts' : 'Click where it goes') : '')}>
