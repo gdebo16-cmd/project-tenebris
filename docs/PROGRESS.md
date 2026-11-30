@@ -15,7 +15,7 @@ Every AI reads this first and adds a Log entry last. Newest entry on top.
 - **Uncommitted in Gabriel's main folder:** `HexGrid.tsx`, `TableNatural.tsx`, `BoardAtmosphere.tsx`, `BoardWorld.tsx`, `BoardModels.tsx`, `main.jsx`, `board_models.json`, `modelsLibrary.ts`, new `Lighting.css`, and `assets/models/pine_tree_01/pine_tree_01.full.glb` (43 MB, untracked).
 - **Known bug:** `scripts/model.mjs` makes a broken `.light.glb` from a raw Eclipse figure (most of the shape is lost). Workaround used: run `--light` on the finished high file. The light pine is still lopsided.
 - **Paused by Gabriel:** nothing.
-- **Side track, Object editor:** O1–O5 are built and on `main` (`adac0a4`, which is also on GitHub). Checked for real 2026-11-30: **O1, O2, O3 and O5 are ticked; O4 is not** (its "a second browser sees it turn" is unchecked). Three small fixes from the check are on branch `fix/object-editor-check`, uncommitted, for Gabriel to commit and merge. O6 (anchor for uneven pieces) is next, with his go-ahead; the spec says it can wait for the first model that covers more than one hex.
+- **Side track, Object editor:** O1–O5 are built and on `main` (`adac0a4`, which is also on GitHub). Checked for real 2026-11-30: **O1, O2, O3 and O5 are ticked; O4 is not** (its "a second browser sees it turn" is unchecked). Three small fixes from the check are committed on branch `fix/object-editor-check` (`d00b84a`), for Gabriel to merge into `main`. O6 (anchor for uneven pieces) is next, with his go-ahead; the spec says it can wait for the first model that covers more than one hex.
 - **In progress:** nothing claimed.
 
 ## Next
@@ -35,7 +35,7 @@ See `docs/CHECKLIST.md` — the one place steps get ticked off.
 ## Log
 
 ### 2026-11-30 — Claude (object editor O2–O5 checked for real, three fixes; Gabriel asked: check O2 to O5, then "Yes, fix them")
-In Gabriel's main folder, on a new branch **`fix/object-editor-check`** (his choice), **uncommitted**. No migration.
+In Gabriel's main folder, on a new branch **`fix/object-editor-check`** (his choice), committed there (`d00b84a`), not merged, not pushed. No migration.
 - **Checked** on the local app (web 5173, server 4000, Neon `rework`), Gabriel logged in as the DM, on a scratch board **"O-check (Claude)"** (scene 11, campaign 40 "Test"; it holds a few objects and one Bandit token: delete it when done).
   - O2 over real HTTP: turn, resize and move each read back from the database. Refused with nothing changed: bad turn (6, -1, 1.5, text), bad size, anchor 1 on a one-hex piece, off the board, onto another object, an empty hex, a missing scene (404), another campaign's scene (403), not logged in (401). Wall and pine onto a token refused; a bush allowed.
   - O3–O5 in the browser: Select (tint, ring, name), deselect on empty ground, a brush drops the selection and still paints; Q / E and the buttons; **"Turn right" is clockwise from above** (no swap needed); facing and size the same after a reload; the slider saves once; Move, Duplicate, Delete from keys and buttons; Esc cancels then deselects.

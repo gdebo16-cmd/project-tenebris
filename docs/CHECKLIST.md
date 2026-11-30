@@ -129,7 +129,7 @@ Spec: `docs/specs/object-editor.md`
   - note: commit `adac0a4`. Seen in the browser 2026-11-30: Q / E and both buttons turn in 60° steps, "Turn right" is clockwise from above, a facing and a size are the same after a reload, the slider saves once when let go. **Not ticked: "a second browser sees it turn" is unchecked** (only the live board is sent to other browsers; Gabriel to try it on the live board).
 - [x] **O5** Move, duplicate, delete — Done when: each works from the panel and the keyboard, and a refused move leaves the object where it was — ✓ 2026-11-30 · Claude · commit adac0a4
   - note: seen in the browser 2026-11-30: Move, Duplicate and Delete from the keys and from the panel buttons; Esc cancels, then deselects; a move onto another object and onto a token is refused and the object stays.
-  - note: three fixes from that check are on branch `fix/object-editor-check` (not in `adac0a4`): the refusal reason shows under the buttons, the keys work after the size slider is used, fast Q / E presses all count.
+  - note: three fixes from that check are in commit `d00b84a` on branch `fix/object-editor-check` (not in `main` yet): the refusal reason shows under the buttons, the keys work after the size slider is used, fast Q / E presses all count.
 - [ ] **O6** Anchor for uneven pieces — Done when: a three-hex piece turned around each of its hexes covers exactly the hexes the server says it does
 
 ## Stage 4 — Phones and the TV
