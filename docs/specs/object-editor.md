@@ -7,10 +7,11 @@ Selecting, turning, sizing, moving, copying and deleting the objects a DM has pl
 - **Rotation is in 60° steps.** Six facings, matching the six sides of a hex, so walls and other connecting pieces line up.
 - **A piece that covers more than one hex turns around one anchor hex.** On an uneven piece the DM picks which of its hexes is the anchor.
 - **All of it is DM only.**
+- **It works in a Play Session as well as the Map Editor** (Gabriel, 2026-11-30, "Sessions too"; see
+  `docs/specs/table-toolbar.md`, TB4). The controls are a card by the board, not a panel.
 
 ## Assumed until Gabriel says otherwise
 
-- The tools live in the **Map Editor** (`/campaign/:id/maps/:sceneId`), not in a Play Session.
 - An object that has never been turned keeps today's look (a fixed random facing for its hex), so old boards don't change.
 
 ## What an object stores

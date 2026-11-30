@@ -20,6 +20,8 @@ Gabriel took Claude's suggestions on four questions ("Use your suggestions"):
 - **Delete removes the top thing clicked:** a token, else an object, else what is painted on the hex.
 - **Settings** keeps its button in the tool row and opens a wider panel with grouped sections.
 - **Play Session** gets Move, Select, Delete, Character and Settings; Shapes and Measure join the tool row as buttons.
+- **Select edits objects in a Play Session too** (Gabriel, 2026-11-30: "Sessions too"). This replaces the 2026-11-29
+  line that the object editor is Map Editor only. It is still DM only.
 
 ## Open (Gabriel decides; do not fill these in)
 
@@ -65,8 +67,9 @@ Two groups in the one row of buttons, tools first, with a gap between the groups
   as the brushes do today.
 - The `scene` tool goes away: Settings needs no tool. Wherever the code checks `tool.type === 'scene'` (the status
   line, the camera), it is removed.
-- Select in a session: the object editor is "Map Editor only" by Gabriel's earlier decision (2026-11-29). **Assumed:**
-  that stands, so in a session Select selects but shows no editing card. Gabriel to confirm at TB4.
+- Select in a session works as in the Map Editor (decided above): the DM can turn, size, move, copy and delete a
+  placed object during play. The server's checks are the same in both (DM of the campaign; a blocking object can't
+  go onto a token), and a session's board is the live one, so every change reaches the players' browsers.
 
 ### Delete
 
@@ -143,6 +146,18 @@ No migration and no rules change in any step. TB1 moves no controls, so it can b
   feature brushes. Its editor-only wrapper is gone, since the Object tab shows only in the Map Editor.
 - The summon's name box and owner list use the toolbar's own input styles. The shared ones drew the name box at the
   site's large base size, which pushed the panel wider than its column. New `.textInput` style for small text boxes.
+
+**TB4 (2026-11-30, Claude, branch `feat/toolbar-rebuild`):**
+- New `panels/SelectedObjectCard.tsx` (with its own CSS module): a card fixed over the bottom middle of the board,
+  drawn by `TablePanels.tsx` only while `selectedObject` is set. Name and hex, Turn left / right, the size slider,
+  Move, Duplicate, Delete, the "click the hex" hint, and the refusal reason in red.
+- It is plain HTML over the canvas, not part of the 3D scene, and reads the controller values the Objects panel
+  read before. No rules or server change.
+- `ObjectsPanel.tsx` no longer has the Edit section; `objectName` and the size slider moved into the card.
+- `useTableController.ts`: `selecting` is `isDm && tool.type === 'select'` (it was editor-only), and the Select
+  button shows for the DM in a session.
+- The refusal reason now has one home, the card. The line added under the Object panel's buttons on 2026-11-30
+  went with those buttons; the status line at the bottom of the toolbar still speaks it.
 
 ## Not in this spec
 
