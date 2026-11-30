@@ -1,7 +1,7 @@
 // The object editor (O1–O2, spec: docs/specs/object-editor.md): the checks for turning, sizing, re-anchoring and
 // moving an object the DM has placed. Pure functions: the server calls them before it saves, and the browser can
 // call the same ones to preview. Each answers { error } with a reason, or the checked result.
-import { type Hex, hexKey, hexFromKey, onBoard } from './hex.ts';
+import { type Hex, type BoardOutline, hexKey, hexFromKey, onBoard } from './hex.ts';
 import { type Feature, featureBlocksMovement } from './terrain.ts';
 import { TURNS, footprintOf, modelFootprint } from './models.ts';
 
@@ -28,9 +28,9 @@ export function checkFacing(feature: Feature, asked: { turn?: unknown; anchor?: 
     return out;
 }
 
-// Does everything this object covers lie on a board of this radius?
-export function footprintOnBoard(origin: Hex, feature: Feature, radius: number): boolean {
-    return modelFootprint(origin, feature).every((hex) => onBoard(hex, radius));
+// Does everything this object covers lie on this board? (its outline from boardOf, or a plain hexagon radius)
+export function footprintOnBoard(origin: Hex, feature: Feature, board: BoardOutline | number): boolean {
+    return modelFootprint(origin, feature).every((hex) => onBoard(hex, board));
 }
 
 // Would this object stand on a token? Only an object that blocks movement can't share a hex with one
@@ -45,7 +45,7 @@ export const ON_A_TOKEN = "A token is standing there: move it first";
 // Nothing is changed in place: on { error } the caller still has the features exactly as they were.
 // A move is "gone from here, standing there" in the one answer, so it can be saved in one go.
 export function checkFeatureChange(
-    features: Record<string, Feature>, key: string, body: unknown, radius: number, tokenKeys: ReadonlySet<string> = new Set(),
+    features: Record<string, Feature>, key: string, body: unknown, board: BoardOutline | number, tokenKeys: ReadonlySet<string> = new Set(),
 ): { error: string } | { features: Record<string, Feature> } {
     const feature = features[key];
     if (!hexFromKey(key) || !feature) return { error: 'Nothing is placed on that hex' };
@@ -73,7 +73,7 @@ export function checkFeatureChange(
     }
 
     const origin = hexFromKey(toKey) as Hex;
-    if (!footprintOnBoard(origin, next, radius)) return { error: "That would put part of it off the board" };
+    if (!footprintOnBoard(origin, next, board)) return { error: "That would put part of it off the board" };
     // a change of shape or place may not land on a token (a resize alone covers the same hexes as before)
     const reshaped = ['turn', 'anchor', 'moveTo'].some((name) => name in b);
     if (reshaped && coversToken(origin, next, tokenKeys)) return { error: ON_A_TOKEN };

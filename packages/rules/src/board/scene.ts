@@ -1,4 +1,4 @@
-import { type Hex, isBoardSize, onBoard, BOARD_SIZES, DEFAULT_BOARD_RADIUS } from './hex.ts';
+import { type Hex, type BoardOutline, type BoardShape, isBoardSize, onBoard, squareCols, BOARD_SIZES, BOARD_SHAPES, DEFAULT_BOARD_RADIUS, MIN_BOARD_SIDE, MAX_BOARD_SIDE, MAX_BOARD_HEXES } from './hex.ts';
 
 export const SCENE_MOODS = ['day', 'dawn', 'dusk', 'night', 'dungeon'] as const;
 export type SceneMood = (typeof SCENE_MOODS)[number];
@@ -6,7 +6,7 @@ export const SCENE_WEATHERS = ['clear', 'fog', 'rain', 'snow'] as const;
 export type SceneWeather = (typeof SCENE_WEATHERS)[number];
 export const MAX_HEIGHT = 5;
 export type SceneMap = { url: string; size: number };      // size: how many world units wide the picture is (10–80)
-export type SceneLook = { mood?: SceneMood; weather?: SceneWeather; room?: boolean; fog?: boolean; map?: SceneMap | null; heights?: Record<string, number>; radius?: number; style?: BoardStyle; grid?: GridMode };   // radius: rings of hexes around the centre (one of BOARD_SIZES); missing = DEFAULT_BOARD_RADIUS
+export type SceneLook = { mood?: SceneMood; weather?: SceneWeather; room?: boolean; fog?: boolean; map?: SceneMap | null; heights?: Record<string, number>; radius?: number; style?: BoardStyle; grid?: GridMode; shape?: BoardShape; cols?: number; rows?: number };   // radius: rings of hexes around the centre (one of BOARD_SIZES); missing = DEFAULT_BOARD_RADIUS. shape, cols, rows: the outline (B1, see boardOf); missing = a hexagon
 export const BOARD_STYLES = ['tiles', 'natural'] as const;
 export type BoardStyle = (typeof BOARD_STYLES)[number];
 export const DEFAULT_BOARD_STYLE: BoardStyle = 'tiles';
@@ -17,11 +17,26 @@ export const DEFAULT_GRID: GridMode = 'on';
 // A board's radius: its own, or the old default for boards made before sizes existed
 export const radiusOf = (look?: SceneLook | null): number => (isBoardSize(look?.radius) ? look.radius : DEFAULT_BOARD_RADIUS);
 
-// A { "q,r": value } map without the hexes that fall outside a board of this radius (for when a board gets smaller)
-export function keepOnBoard<T>(map: Record<string, T> | null | undefined, radius: number): Record<string, T> {
+// Is this a size a rect board may have? Each side inside the limits, and no more hexes than the biggest hexagon.
+export function isRectSize(cols: unknown, rows: unknown): boolean {
+    const side = (n: unknown) => Number.isInteger(n) && (n as number) >= MIN_BOARD_SIDE && (n as number) <= MAX_BOARD_SIDE;
+    return side(cols) && side(rows) && (cols as number) * (rows as number) <= MAX_BOARD_HEXES;
+}
+
+// A board's outline (B1): its own shape and size. A board saved before shapes existed, or with a shape or size that
+// isn't allowed, is the hexagon of its radius, exactly as before.
+export function boardOf(look?: SceneLook | null): BoardOutline {
+    if (look?.shape === 'rect' && isRectSize(look.cols, look.rows)) return { shape: 'rect', cols: look.cols as number, rows: look.rows as number };
+    // a square saves only its rows; its columns are worked out, so it can't be saved lopsided
+    if (look?.shape === 'square' && isRectSize(squareCols(look.rows as number), look.rows)) return { shape: 'square', cols: squareCols(look.rows as number), rows: look.rows as number };
+    return { shape: 'hex', radius: radiusOf(look) };
+}
+
+// A { "q,r": value } map without the hexes that fall outside this board (for when a board gets smaller or changes shape)
+export function keepOnBoard<T>(map: Record<string, T> | null | undefined, board: BoardOutline | number): Record<string, T> {
     return Object.fromEntries(Object.entries(map ?? {}).filter(([key]) => {
         const [q, r] = key.split(',').map(Number);
-        return onBoard({ q, r } as Hex, radius);
+        return onBoard({ q, r } as Hex, board);
     }));
 }
 
@@ -65,6 +80,19 @@ export function checkLookChange(body: unknown): { error: string } | { change: Pa
     if ('radius' in b) {                                   // the board's size: one of the listed options
         if (!isBoardSize(b.radius)) return { error: `radius must be one of ${BOARD_SIZES.join(', ')}` };
         change.radius = b.radius;
+    }
+    if ('shape' in b || 'cols' in b || 'rows' in b) {      // the board's outline (B1): the shape and its size change together
+        const limits = `${MIN_BOARD_SIDE} to ${MAX_BOARD_SIDE} hexes each way, and at most ${MAX_BOARD_HEXES} hexes in all`;
+        if (!BOARD_SHAPES.includes(b.shape as BoardShape)) return { error: `shape must be one of ${BOARD_SHAPES.join(', ')}` };
+        change.shape = b.shape as BoardShape;
+        if (b.shape === 'rect') {
+            if (!isRectSize(b.cols, b.rows)) return { error: `A rectangle is ${limits}` };
+            change.cols = b.cols as number;
+            change.rows = b.rows as number;
+        } else if (b.shape === 'square') {                 // a square says only how tall it is; its columns are worked out
+            if (!Number.isInteger(b.rows) || !isRectSize(squareCols(b.rows as number), b.rows)) return { error: `A square is ${limits}` };
+            change.rows = b.rows as number;
+        }
     }
     if ('style' in b) {
         if (!BOARD_STYLES.includes(b.style as BoardStyle)) return { error: `style must be one of ${BOARD_STYLES.join(', ')}` };

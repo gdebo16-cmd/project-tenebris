@@ -1,7 +1,7 @@
 // Sight and areas on the hex grid (steps 17 and 18). Pure maths, used by the server (which decides) and the board
 // (which previews). Flat-top hexes, 5 ft each; "blockers" is the set of hexes that block sight: walls, plus trees,
 // boulders and pillars (the same set that blocks walking: wallsOf in hex.ts; owner's call, 2026-11-23).
-import { type Hex, hexKey, distance, hexesWithin } from './board/hex.ts';
+import { type Hex, type BoardOutline, hexKey, distance, hexesWithin, onBoard } from './board/hex.ts';
 
 const SQRT3 = Math.sqrt(3);
 
@@ -46,12 +46,13 @@ export function canSee(from: Hex, to: Hex, blockers: Set<string>): boolean {
 }
 
 // Everything that can be seen from any of `eyes`, out to `radius` hexes. A blocker itself is seen (you see the wall),
-// just not what's behind it. Answers hex keys.
-export function visibleFrom(eyes: Hex[], blockers: Set<string>, radius: number): Set<string> {
+// just not what's behind it. Answers hex keys. board: when given, nothing off that board is seen (its outline, or a radius).
+export function visibleFrom(eyes: Hex[], blockers: Set<string>, radius: number, board?: BoardOutline | number): Set<string> {
     const seen = new Set<string>();
     for (const eye of eyes) {
         for (const hex of hexesWithin(eye, radius)) {
             const key = hexKey(hex);
+            if (board !== undefined && !onBoard(hex, board)) continue;
             if (!seen.has(key) && canSee(eye, hex, blockers)) seen.add(key);
         }
     }

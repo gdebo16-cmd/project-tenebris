@@ -1,4 +1,4 @@
-import { type Hex, hexKey, hexFromKey, neighbors, onBoard } from './hex.ts';
+import { type Hex, type BoardOutline, hexKey, hexFromKey, neighbors, onBoard } from './hex.ts';
 import { type Surface, DEFAULT_SURFACE, isSurface } from './paint.ts';
 import { featuresCovering, modelFootprint, modelOf } from './models.ts';
 
@@ -142,7 +142,7 @@ export function cellAt(board: Board, key: string, cameFrom?: string): HexCell {
     return { ground: { look: isSurface(look) ? look : DEFAULT_SURFACE, rules }, objects, height };
 }
 
-export type Walker = { swims?: boolean; radius?: number };   // swims: has a swim speed. radius: stay on a board this size
+export type Walker = { swims?: boolean; radius?: number | BoardOutline };   // swims: has a swim speed. radius: stay on this board (its outline from boardOf, or a plain hexagon radius)
 
 // What one step costs, in hexes of movement, or null when the hex can't be entered.
 // Deep water: a token without a swim speed has its walk halved there (each hex costs 2); with one it swims at full pace.

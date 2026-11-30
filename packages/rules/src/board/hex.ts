@@ -74,8 +74,53 @@ export function hexesWithin(center: Hex, radius: number): Hex[] {
     return out;
 }
 
-// Is this hex on a board of this radius? (Pass the board's own radius: radiusOf(scene.look).)
-export const onBoard = (hex: Hex, radius: number = DEFAULT_BOARD_RADIUS): boolean => distance({ q: 0, r: 0 }, hex) <= radius;
+// ---- board shapes (B1, spec: docs/specs/board-shapes.md) ----
+// A board's outline. The hexes are the same on every shape; the outline only says which of them are on the board.
+//   hex    : every hex within `radius` steps of the centre (the only shape before B1)
+//   rect   : `cols` columns of hexes wide, `rows` hexes tall
+//   square : a rect that is as wide as it is tall in FEET (see squareCols), so it has more columns than rows
+export const BOARD_SHAPES = ['hex', 'rect', 'square'] as const;
+export type BoardShape = (typeof BOARD_SHAPES)[number];
+export type BoardOutline = { shape: 'hex'; radius: number } | { shape: 'rect' | 'square'; cols: number; rows: number };
+
+export const MIN_BOARD_SIDE = 6;        // a rect's cols and rows are each from 6...
+export const MAX_BOARD_SIDE = 60;       // ...to 60
+// No shape may hold more hexes than the biggest hexagon does (radius 30: 2,791), so no board is slower than today's biggest
+export const MAX_BOARD_HEXES = 3 * MAX_BOARD_RADIUS * (MAX_BOARD_RADIUS + 1) + 1;
+
+// How many columns make a square of this many rows. Hexes in a column are 5 ft apart but columns are only about
+// 4.33 ft apart (5 × √3 / 2), so a square needs more columns than rows: 20 rows (100 ft) -> 23 columns.
+export const squareCols = (rows: number): number => Math.round(rows * 2 / Math.sqrt(3));
+
+// Is this hex on a rect board of `cols` columns and `rows` rows, centred on hex 0,0?
+// A hex's column is its q. Its place in that column is r + floor(q / 2): every other column sits half a hex lower,
+// and without the floor(q / 2) the rows would slide off diagonally.
+// The centre: columns run from -floor(cols / 2) for `cols` columns (5 columns: -2..2; 4 columns: -2..1), and the same
+// for the places in a column, with `rows`.
+export function onRectBoard(hex: Hex, cols: number, rows: number): boolean {
+    const col = hex.q + Math.floor(cols / 2);                                // 0 for the first column on the board
+    const place = hex.r + Math.floor(hex.q / 2) + Math.floor(rows / 2);      // 0 for the first hex in its column
+    return col >= 0 && col < cols && place >= 0 && place < rows;
+}
+
+// Is this hex on this board? Pass the board itself (boardOf(scene.look)); a plain number still means a hexagon of
+// that radius, which is what every caller passed before shapes existed.
+export function onBoard(hex: Hex, board: BoardOutline | number = DEFAULT_BOARD_RADIUS): boolean {
+    if (typeof board === 'number') return distance({ q: 0, r: 0 }, hex) <= board;
+    if (board.shape === 'hex') return distance({ q: 0, r: 0 }, hex) <= board.radius;
+    return onRectBoard(hex, board.cols, board.rows);
+}
+
+// Every hex on this board (for drawing it, and for anything that walks the whole board)
+export function boardHexes(board: BoardOutline): Hex[] {
+    if (board.shape === 'hex') return hexesWithin({ q: 0, r: 0 }, board.radius);
+    const reach = board.cols + board.rows;      // far enough out to hold any rect, whichever way its rows lean
+    const out: Hex[] = [];
+    for (let q = -reach; q <= reach; q++) {
+        for (let r = -reach; r <= reach; r++) if (onRectBoard({ q, r }, board.cols, board.rows)) out.push({ q, r });
+    }
+    return out;
+}
 
 
 
