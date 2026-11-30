@@ -136,6 +136,14 @@ No migration and no rules change in any step. TB1 moves no controls, so it can b
   panels had its own copy.
 - The paint categories are `h4` under the `h3` section titles, so the headings nest in order.
 
+**TB3 (2026-11-30, Claude, branch `feat/toolbar-rebuild`):**
+- New `panels/CharacterPanel.tsx`: a "Characters" heading, **Place** (the Place brush, what to place, a summon's name
+  and owner) and **Remove** (the selected token, or a hint to select one with Move).
+- `panels/ObjectsPanel.tsx` holds only objects now: Select and its controls (until TB4), the model brushes and the
+  feature brushes. Its editor-only wrapper is gone, since the Object tab shows only in the Map Editor.
+- The summon's name box and owner list use the toolbar's own input styles. The shared ones drew the name box at the
+  site's large base size, which pushed the panel wider than its column. New `.textInput` style for small text boxes.
+
 ## Not in this spec
 
 - New settings, new tools, or a change to what any brush paints.
