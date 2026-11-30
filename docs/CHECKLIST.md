@@ -145,6 +145,18 @@ Spec: `docs/specs/board-shapes.md` (decisions made 2026-11-30; nothing built)
 - [ ] **B4** The dropdown — Done when: the DM switches a board between the three shapes, reloads, and a second browser sees the change on the live board
   - note: built 2026-11-30 (Claude), commit `59abee2` on branch `feat/board-shapes`. Seen in the browser on the scratch board: hexagon → 24 × 16 rectangle with Apply, the board redraws at once and the picker shows Rectangle after a reload; rectangle → 6-row square asks first ("1 hex outside it will be removed"), then the far bush is gone. **Not ticked:** "a second browser sees the change on the live board" is unchecked. Also unseen: the server's "Move the tokens inside the new board first" in the picker.
 
+## Side track — Table toolbar rebuild
+
+Spec: `docs/specs/table-toolbar.md` (decisions made 2026-11-30; nothing built)
+
+- [x] **TB1** The button row (tools and tabs apart) — Done when: each tool can be picked with any panel open and the panel does not move, and every old control is still reachable — ✓ 2026-11-30 · Claude · commit a94ac48 (Gabriel: "Looks right, commit")
+  - note: on branch `feat/toolbar-rebuild`, not merged into `main`. Seen in the browser: editor row is Move, Select, Delete | Paint, Object, Character, Settings; session row is Move, Shapes, Measure | Character, Settings. Picking Select, Delete, Move or Shapes left the open tab as it was; opening each tab left the picked tool pressed. Typecheck is clean (the 3 old `className` errors went with `RemovePanel.tsx` and `ShapesRow.tsx`).
+- [ ] **TB2** Paint (Effects and Surfaces in one panel) — Done when: a terrain rule, a height and a ground look can each be painted from the one panel, and a painted board reloads as painted
+- [ ] **TB3** Object and Character — Done when: an object is placed from Object and a party token, a monster and a summon from Character
+- [ ] **TB4** Select's card — Done when: every O3–O5 check passes from the card and the keys, with any panel open
+- [ ] **TB5** Delete — Done when: a click removes a token, then the object under it, then the hex's paint, one per click, and a drag erases paint only
+- [ ] **TB6** Settings — Done when: every setting in today's Scene tab is in it, changes save and reload, and a second browser sees a mood change on the live board
+
 ## Stage 4 — Phones and the TV
 
 - [ ] **19** Polish for regular games — Done when: a real party plays weekly with a short written list of known issues
