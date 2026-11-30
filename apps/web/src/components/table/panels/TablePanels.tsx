@@ -7,7 +7,6 @@ import { Feed } from './Feed.tsx'
 import { TurnBar } from './TurnBar.tsx'
 import { BoardSelector } from './BoardLibrary.tsx'
 import { BoardSize } from '../toolbar/BoardSize.tsx'
-import { radiusOf } from '@tenebris/rules/board'
 import styles from '../../../styles/components/table/panels/TablePanels.module.css'
 
 // The tools, the feed, the turn order and the view buttons laid over the board (the Canvas itself is BoardCanvas.tsx).
@@ -37,8 +36,8 @@ export function TablePanels({ c }: { c: TableController }) {
                 onClearMap={() => data?.scene && clearMap.mutate(data.scene.id, done)}
                 brush={brush} setBrush={setBrush}
                 boardSize={mode === 'editor' && scene ? (
-                    <BoardSize value={radiusOf(scene.look)} error={setLook.error ? messageOf(setLook.error) : undefined}
-                        onChange={(radius) => setLook.mutate({ sceneId: scene.id, radius }, done)} />
+                    <BoardSize scene={scene} error={setLook.error ? messageOf(setLook.error) : undefined}
+                        onChange={(change) => setLook.mutate({ sceneId: scene.id, ...change }, done)} />
                 ) : undefined}
                 message={message || (acting ? (acting.mode === 'target' ? `${acting.choice.name}: click the target` : `${acting.choice.name}: click where the ${acting.kind} goes`) : '')
                     || (tool.type === 'shape' ? (shapeOrigin ? 'Now click where it points' : (tool.kind === 'cone' || tool.kind === 'line') ? 'Click where it starts' : 'Click where it goes') : '')}>

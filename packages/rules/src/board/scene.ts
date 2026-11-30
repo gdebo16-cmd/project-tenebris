@@ -116,3 +116,16 @@ export function checkLookChange(body: unknown): { error: string } | { change: Pa
     if (Object.keys(change).length === 0) return { error: 'Nothing to change' };
     return { change };
 }
+
+// How many hexes hold something (in any of these { "q,r": value } maps) that is NOT on this board: what a change of
+// size or shape would remove. The browser asks the DM before such a change (board shapes B4).
+export function hexesOutside(maps: (Record<string, unknown> | null | undefined)[], board: BoardOutline | number): number {
+    const outside = new Set<string>();
+    for (const map of maps) {
+        for (const key of Object.keys(map ?? {})) {
+            const [q, r] = key.split(',').map(Number);
+            if (!onBoard({ q, r } as Hex, board)) outside.add(key);
+        }
+    }
+    return outside.size;
+}

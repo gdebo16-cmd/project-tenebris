@@ -213,8 +213,12 @@ export function useSetLook(campId: string) {
     return useMutation({
         mutationFn: ({ sceneId, ...change }: { sceneId: number } & Partial<SceneLook>) =>
             api<SceneLook>(`/api/scenes/${sceneId}/look`, { method: 'PUT', body: change }),
-        onSuccess: (look) => queryClient.setQueryData<SceneData>(sceneKey(campId), (old) =>
-            old?.scene ? { ...old, scene: { ...old.scene, look } } : old),
+        onSuccess: (look, change) => {
+            queryClient.setQueryData<SceneData>(sceneKey(campId), (old) =>
+                old?.scene ? { ...old, scene: { ...old.scene, look } } : old);
+            // a new size or shape can trim the board on the server (terrain, objects, fog memory): fetch it again
+            if ('radius' in change || 'shape' in change) queryClient.invalidateQueries({ queryKey: sceneKey(campId) });
+        },
     });
 }
 

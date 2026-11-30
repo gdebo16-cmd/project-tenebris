@@ -1,7 +1,7 @@
 // Board shapes (B1, spec: docs/specs/board-shapes.md): hexagon, rectangle and square outlines.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { type BoardOutline, type Board, type Feature, onBoard, onRectBoard, boardHexes, boardOf, isRectSize, squareCols, hexesWithin, findWalk, keepOnBoard, checkFeatureChange, checkLookChange, MAX_BOARD_HEXES } from '../src/board.ts';
+import { type BoardOutline, type Board, type Feature, onBoard, onRectBoard, boardHexes, boardOf, isRectSize, squareCols, hexesWithin, findWalk, keepOnBoard, hexesOutside, checkFeatureChange, checkLookChange, MAX_BOARD_HEXES } from '../src/board.ts';
 import { visibleFrom } from '../src/sight.ts';
 
 const on = (q: number, r: number, board: BoardOutline) => onBoard({ q, r }, board);
@@ -130,4 +130,12 @@ test('the look change accepts a shape with its size, and refuses the rest', () =
     assert.ok('error' in checkLookChange({ shape: 'rect', cols: 60, rows: 47 }));
     assert.ok('error' in checkLookChange({ shape: 'square', rows: 60 }));
     assert.ok('error' in checkLookChange({ shape: 'square' }));
+});
+
+test('hexesOutside counts the hexes of work a new board would remove, each hex once', () => {
+    const terrain = { '0,0': 'rough', '3,-1': 'rough', '9,0': 'deep' };
+    const features = { '3,-1': { kind: 'boulder' }, '2,-1': { kind: 'bush' }, '0,5': { kind: 'tree' } };
+    assert.equal(hexesOutside([terrain, features], ROOM), 3);          // 3,-1 (counted once), 9,0 and 0,5
+    assert.equal(hexesOutside([terrain, features, null, undefined], 12), 0);
+    assert.equal(hexesOutside([], ROOM), 0);
 });

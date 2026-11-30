@@ -29,3 +29,35 @@
 .error {
     color: #ff9a8a;
 }
+
+/* board shapes (B4): the columns and rows of a rectangle or square */
+.sides {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+}
+
+.side {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+}
+
+.number {
+    min-height: 34px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    width: 100%;
+    border: 1px solid var(--border, #b27f50);
+    background: color-mix(in srgb, var(--bg, #d4af37) 48%, transparent);
+    color: inherit;
+    font: inherit;
+    font-size: 13px;
+}
+
+.hint {
+    width: 100%;
+    font-size: 12px;
+    opacity: 0.75;
+}
