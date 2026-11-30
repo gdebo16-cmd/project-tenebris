@@ -10,6 +10,7 @@ export type Tool =
     | { type: 'surface'; surface: Surface | null }       // the look; null = back to the default ground
     | { type: 'feature'; kind: FeatureKind | null; size: number; color: string; model?: string }   // place a light, tree, or library model; null = remove
     | { type: 'place' }
+    | { type: 'select' }                                 // object editor (O3): click a placed object to select it (map editor, DM)
     | { type: 'height'; height: number }                 // raise the ground (0 = flat)
     | { type: 'scene' }                                  // the scene's mood, weather, room and map picture
     | { type: 'shape'; kind: AreaKind; sizeFt: number; turns: number; name: string }    // draw a shape (anyone)

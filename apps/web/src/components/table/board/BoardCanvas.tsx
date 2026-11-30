@@ -13,6 +13,7 @@ import { FrameWatch } from './FrameWatch.tsx'
 import { StatsGl } from '@react-three/drei'
 import { HoverLayer } from './HoverLayer.tsx'
 import { Overlays, AreaFlash, Fog } from './overlays/BoardActs.tsx'
+import { SelectedObjectMark } from './overlays/SelectedObject.tsx'
 import { TokenOnBoard } from './tokens/TokenOnBoard.tsx'
 import { BoardCamera } from './BoardCamera.tsx'
 import { HexGrid } from './HexGrid.tsx'
@@ -62,6 +63,8 @@ export function BoardCanvas({ c }: { c: TableController }) {
                 <HexGrid radius={radius} heights={heights} mode={gridOf(look)} />
                 {/* what the DM placed: lights, trees, pillars, crates... (BoardFeatures.tsx) */}
                 <StillFeatures features={features} heights={heights} onHexClick={onHexClick} style={style} />
+                {/* object editor (O3): the selected object's hexes tinted, a ring on its anchor hex */}
+                <SelectedObjectMark object={c.selectedObject} heights={heights} />
                 {tokens.map((token) => (
                     <TokenOnBoard key={token.id} token={token} mine={token.ownerId === data?.userId} labels={boardRef}
                         walls={walls} heights={heights} selected={token.id === selected} notice={notices.get(token.id) ?? null} onPick={onTokenClick} />

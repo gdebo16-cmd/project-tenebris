@@ -1,6 +1,6 @@
 // The table (steps 12–13): scenes, terrain and tokens. Who may do what is in sceneController.js.
 import { Router } from 'express';
-import { getActiveScene, paint, setLook, placeToken, moveToken, removeToken, resetFog, addOverlay, removeOverlay, clearMap,
+import { getActiveScene, paint, changeFeature, setLook, placeToken, moveToken, removeToken, resetFog, addOverlay, removeOverlay, clearMap,
     listBoards, createBoard, editBoard, renameBoard, deleteBoard, setLiveBoard } from '../controllers/sceneController.js';
 import { getActions, act } from '../controllers/tableActController.js';
 
@@ -8,6 +8,7 @@ const router = Router();
 
 router.get('/campaigns/:id/scene', getActiveScene);
 router.post('/scenes/:id/paint', paint);
+router.patch('/scenes/:id/features/:hexKey', changeFeature);   // object editor (O2): turn, size, anchor, move
 router.post('/scenes/:id/clear', clearMap);
 // the board library (map editor) and the live board (play session)
 router.get('/campaigns/:id/scenes', listBoards);

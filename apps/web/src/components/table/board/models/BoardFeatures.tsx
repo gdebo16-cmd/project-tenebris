@@ -10,7 +10,7 @@ import type { Mesh, PointLight } from 'three'
 import { type BoardStyle, type Hex, type Feature, pictureOf } from '@tenebris/rules/board'
 import { hexToWorld, fixedRandom, liftOf } from '../ground/TableScenery.tsx'
 import { paintStone } from '../ground/boardLooks.ts'
-import { BoardModels } from './BoardModels.tsx'
+import { BoardModels, facingOf } from './BoardModels.tsx'
 
 type Click = (hex: Hex, e: ThreeEvent<MouseEvent>) => void;
 
@@ -222,7 +222,7 @@ export function BoardFeatures({ features, heights, onHexClick, style }: { featur
                 const [q, r] = key.split(',').map(Number);
                 const hex = { q, r };
                 const [x, , z] = hexToWorld(hex, 1);
-                const turn = Math.floor(fixedRandom(hex, 31) * 6) * (Math.PI / 3) + fixedRandom(hex, 32) * 0.4;
+                const turn = facingOf(hex, feature);       // the saved facing, or the old random one (BoardModels.tsx)
                 const scale = feature.kind === 'light' ? 1 : (feature.size ?? 1);
                 return (
                     <group key={key} position={[x, 0.1 + liftOf(heights, hex), z]} rotation={[0, turn, 0]} scale={scale}

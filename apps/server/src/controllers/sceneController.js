@@ -2,7 +2,7 @@
 // The server decides everything (hard rule): painting, placing and removing are DM only; moving is the token's
 // owner or the DM, and a move must have a path around walls (findPath from @tenebris/rules/hex).
 // Spec: docs/specs/table.md.
-import { isTerrainKind, isSurface, isFeatureKind, LIGHT_FEATURES, MAX_LIGHTS, MAX_HEIGHT, checkLookChange, applyLookChange, radiusOf, keepOnBoard, findWalk, wallsOf, hexKey, hexesForSpeed, onBoard, modelById } from '@tenebris/rules/board';
+import { isTerrainKind, isSurface, isFeatureKind, LIGHT_FEATURES, MAX_LIGHTS, MAX_HEIGHT, checkLookChange, applyLookChange, radiusOf, keepOnBoard, findWalk, wallsOf, hexKey, hexFromKey, hexesForSpeed, onBoard, modelById, checkFacing, checkFeatureChange, footprintOnBoard, coversToken, ON_A_TOKEN } from '@tenebris/rules/board';
 import { characterToCreature } from '@tenebris/rules/creature';
 import * as Scenes from '../models/sceneModel.js';
 import * as Monsters from '../models/monsterModel.js';   // for memberRole(campId, userId)
@@ -119,12 +119,25 @@ export async function paint(req, res) {
                 const others = Object.entries(scene.features).filter(([k, f]) => !keys.includes(k) && LIGHT_FEATURES.includes(f.kind)).length;
                 if (others + keys.length > MAX_LIGHTS) return res.status(400).json({ error: `At most ${MAX_LIGHTS} lights in a scene` });
             }
+            let placed;
             if (feature.kind === 'model') {
                 if (typeof feature.model !== 'string' || !modelById(feature.model)) return res.status(400).json({ error: 'Invalid model' });
-                for (const key of keys) scene.features[key] = { kind: 'model', model: feature.model, size };
+                placed = { kind: 'model', model: feature.model, size };
             } else {
-                for (const key of keys) scene.features[key] = { kind: feature.kind, size, ...(color ? { color } : {}) };
+                placed = { kind: feature.kind, size, ...(color ? { color } : {}) };
             }
+            // object editor (O2): an optional facing. Left out, the object is saved as before (no turn = the old random facing).
+            const facing = checkFacing(placed, { turn: feature.turn, anchor: feature.anchor });
+            if ('error' in facing) return res.status(400).json({ error: facing.error });
+            placed = { ...placed, ...facing };
+            // everything it covers must be on the board, not only the hex it stands on
+            // and an object that blocks movement can't be put on a token
+            const tokenKeys = new Set((await Scenes.listTokens(scene.id)).map((t) => hexKey({ q: t.q, r: t.r })));
+            for (const key of keys) {
+                if (!footprintOnBoard(hexFromKey(key), placed, radiusOf(scene.look))) return res.status(400).json({ error: 'That would put part of it off the board' });
+                if (coversToken(hexFromKey(key), placed, tokenKeys)) return res.status(400).json({ error: ON_A_TOKEN });
+            }
+            for (const key of keys) scene.features[key] = { ...placed };
         }
         await Scenes.saveFeatures(scene.id, scene.features);
     } else if ('surface' in body) {                       // the look
@@ -140,6 +153,26 @@ export async function paint(req, res) {
     } else {
         return res.status(400).json({ error: 'Pick a brush: terrain, surface, feature, height or clear' });
     }
+    res.json({ terrain: scene.terrain, surfaces: scene.surfaces, features: scene.features, look: scene.look });
+    await tellTable(req, scene.campaign_id, scene);
+}
+
+// PATCH /api/scenes/:id/features/:hexKey  body: any of { turn, size, anchor, moveTo: { q, r } }  -> { terrain, surfaces, features, look }
+// The object editor (O2, spec: docs/specs/object-editor.md): the DM turns, sizes, re-anchors or moves the object standing
+// on that hex ("2,-1"). checkFeatureChange (rules) checks all of it and answers the new features; a move is "gone from
+// here, standing there" in that one answer, so it is one save. On any refusal nothing is saved.
+export async function changeFeature(req, res) {
+    if (!req.session.userId) return res.status(401).json({ error: 'Not logged in' });
+    const scene = await Scenes.getScene(Number(req.params.id));
+    if (!scene) return res.status(404).json({ error: 'Scene not found' });
+    const role = await Monsters.memberRole(scene.campaign_id, req.session.userId);
+    if (role !== 'dm') return res.status(403).json({ error: 'You are not the DM' });
+
+    const tokenKeys = new Set((await Scenes.listTokens(scene.id)).map((t) => hexKey({ q: t.q, r: t.r })));
+    const checked = checkFeatureChange(scene.features, req.params.hexKey, req.body, radiusOf(scene.look), tokenKeys);
+    if ('error' in checked) return res.status(400).json({ error: checked.error });
+    scene.features = checked.features;
+    await Scenes.saveFeatures(scene.id, scene.features);
     res.json({ terrain: scene.terrain, surfaces: scene.surfaces, features: scene.features, look: scene.look });
     await tellTable(req, scene.campaign_id, scene);
 }

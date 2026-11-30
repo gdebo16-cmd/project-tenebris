@@ -23,7 +23,14 @@ export const BOARD_MODELS: readonly BoardModel[] = [...LIBRARY_MODELS, ...OWN_MO
 const BY_ID = new Map(BOARD_MODELS.map((m) => [m.id, m]));
 const BY_KIND = new Map(BOARD_MODELS.filter((m) => m.kind).map((m) => [m.kind, m]));
 
-export type Modeled = { kind: string; model?: string };
+// turn and anchor (object editor, O1): see footprintHexes below
+export type Modeled = { kind: string; model?: string; turn?: number; anchor?: number };
+
+// Tests only: put a made-up model in the list (today's real models are one hex each). Answers a function that takes it out again.
+export function addTestModel(model: BoardModel): () => void {
+    BY_ID.set(model.id, model);
+    return () => { BY_ID.delete(model.id); };
+}
 
 export function modelById(id: string): BoardModel | undefined {
     return BY_ID.get(id);
@@ -53,12 +60,49 @@ export function modelFile(model: BoardModel, light: boolean): string {
     return model.file;
 }
 
-export function footprintHexes(origin: Hex, footprint: readonly Hex[] = [{ q: 0, r: 0 }]): Hex[] {
-    return footprint.map((cell) => ({ q: origin.q + cell.q, r: origin.r + cell.r }));
+const ONE_HEX: readonly Hex[] = [{ q: 0, r: 0 }];
+export const TURNS = 6;               // six facings, one per side of a hex
+
+// One 60 degree step clockwise (seen from above) around the hex 0,0.
+// (0 - r, not -r: -0 and 0 are different numbers to a strict compare.)
+export function turnHex(hex: Hex): Hex {
+    return { q: 0 - hex.r, r: hex.q + hex.r };
 }
 
+// The hexes an object covers. `anchor` is which footprint hex sits on the origin (the object's own hex);
+// the others swing around it, `turn` steps of 60 degrees clockwise.
+// For each footprint hex: subtract the anchor hex, turn it `turn` times, add the origin.
+export function footprintHexes(origin: Hex, footprint: readonly Hex[] = ONE_HEX, turn = 0, anchor = 0): Hex[] {
+    const pivot = footprint[anchor] ?? footprint[0] ?? { q: 0, r: 0 };   // the anchor hex (the first one if `anchor` is out of range)
+    return footprint.map((cell) => {
+        let hex: Hex = { q: cell.q - pivot.q, r: cell.r - pivot.r };
+        for (let i = 0; i < turn; i++) hex = turnHex(hex);
+        return { q: origin.q + hex.q, r: origin.r + hex.r };
+    });
+}
+
+// A feature's footprint, before it is placed: its model's, or one hex
+export function footprintOf(feature: Modeled): readonly Hex[] {
+    return modelOf(feature)?.footprint ?? ONE_HEX;
+}
+
+// A saved turn as a safe number of steps (missing or broken = 0: a never-turned object covers its plain footprint)
+const stepsOf = (turn: unknown): number => (Number.isInteger(turn) ? (((turn as number) % TURNS) + TURNS) % TURNS : 0);
+
 export function modelFootprint(origin: Hex, feature: Modeled): Hex[] {
-    return footprintHexes(origin, modelOf(feature)?.footprint ?? [{ q: 0, r: 0 }]);
+    return footprintHexes(origin, footprintOf(feature), stepsOf(feature.turn), feature.anchor ?? 0);
+}
+
+// Which object is on this hex? Answers the hexKey the object is saved under (its own hex), or null.
+// The object standing on the hex itself wins; otherwise the first one whose footprint reaches it.
+export function objectKeyAt(features: Record<string, Modeled>, key: string): string | null {
+    if (features[key]) return key;
+    for (const [originKey, feature] of Object.entries(features)) {
+        if (!feature) continue;
+        const origin = hexFromKey(originKey);
+        if (origin && modelFootprint(origin, feature).some((hex) => hexKey(hex) === key)) return originKey;
+    }
+    return null;
 }
 
 export function featuresCovering<T extends Modeled>(features: Record<string, T>, key: string): T[] {

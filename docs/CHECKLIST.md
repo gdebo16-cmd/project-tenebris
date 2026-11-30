@@ -79,7 +79,9 @@ Switch over — **only after Gate 1, and ask the owner before each one (touches 
 - [x] **15** Roll on the server, then show 3D dice — Done when: every player sees the same dice land on the same faces
 - [x] **16** Add combat tracking — Done when: damage on the sheet shows on the token at once — ✓ 2026-11-23 · Gabe· commit a221b2b
 - [ ] **17** Resolve actions on the server — Done when: a hit and a miss both resolve with no manual math
+  - note: built 2026-11-23 (Claude) and committed in `5afd81c`. Not ticked: waiting for Gabriel's check and a `typecheck` run on Windows.
 - [ ] **18** Add line of sight and fog — Done when: walking around a corner reveals the room beyond it
+  - note: built 2026-11-23 (Claude) and committed in `5afd81c`. Not ticked: waiting for Gabriel's check and a `typecheck` run on Windows.
 
 - [ ] **Gate 3** (owner ticks) — a one-shot of three or four encounters without leaving the table
 
@@ -95,17 +97,39 @@ Switch over — **only after Gate 1, and ask the owner before each one (touches 
 Full step wording: https://claude.ai/artifact/UbeSb4hBMicUMUZ5tpwYL6
 
 - [ ] **T0** One terrain model (ground looks / ground rules / objects) — Done when: an old board converts with nothing lost, and moves through rough, steep, slick and deep water, and past each object kind, resolve correctly on the server
+  - note: built 2026-11-26 (Gabe + grokbot), commit `cdf1669`. Not ticked: whoever finished it confirms the "Done when" and ticks.
 - [ ] **T1** Board style switch (Tiles / Natural) — Done when: switching a board's style keeps its terrain exactly and both styles reload as saved
+  - note: built 2026-11-26 (Gabe + grokbot), commit `cdf1669`. Not ticked: whoever finished it confirms the "Done when" and ticks.
 - [ ] **T2** Ground textures — Done when: every surface and terrain type has a texture set in `assets/` and the whole set loads in under 2 seconds locally
+  - note: built 2026-11-26 (Gabe + grokbot), commit `cdf1669`. Not ticked: whoever finished it confirms the "Done when" and ticks.
 - [ ] **T3** Splat map and blended ground — Done when: a painted board in Natural style shows soft transitions between terrains and no hex edges
+  - note: built 2026-11-26 (Gabe + grokbot), commit `cdf1669`. Not ticked: whoever finished it confirms the "Done when" and ticks.
 - [x] **T4** Grid overlay — Done when: the DM can set the grid to on, faint or off, and moving, Measure and shapes still work with it off — ✓ 2026-11-26 · Gabe + grokbot
 - [x] **T5** Sky light per mood (HDRI) — Done when: each mood has its own sky light and tokens stay readable in all of them — ✓ 2026-11-26 · Gabe + grokbot
 - [x] **T6** Model cleanup script — Done when: `npm run model -- <file>.glb` turns a raw Poly Haven or TRELLIS model into a board-ready file under 2 MB
+  - note: commit `fb07c96` (2026-11-26). As built: High file up to 15 MB plus a `.light.glb` under 2 MB. `models:check` fails on 2026-11-29 (uncommitted Pine `.full.glb`, 41 MB).
 - [x] **T7** Model support with footprints — Done when: a boulder model placed on a hex looks right, and the server refuses a move into it and blocks sight through it
+  - note: commit `fb07c96` (2026-11-26). The asset source is changing from Poly Haven (Gabriel, 2026-11-29): see `docs/PROGRESS.md`.
 - [ ] **T8** Slopes and cliffs — Done when: heights rise as smooth hills, cliffs appear only where marked, and movement and sight give the same results as before
 - [ ] **T9** Code-built city walls — Done when: a painted wall line with a bend and a gate makes one joined wall that blocks movement and sight
 - [ ] **T10** Buildings — Done when: a multi-hex building stands on the board, a token walks in through its door, and its roof fades while it's inside
 - [ ] **T11** Performance check — Done when: a full city board holds a steady 60 frames a second on the laptop, plugged in, at 4K on the TV
+
+## Side track — Object editor (Map Editor, DM only)
+
+Spec: `docs/specs/object-editor.md`
+
+- [ ] **O1** Rules: turn and anchor — Done when: tests cover all six turns of a two-hex footprint, an anchor on the second hex, and a turned piece blocking the right hexes
+  - note: built 2026-11-29 (Claude), uncommitted in Gabriel's main folder. Tests in `packages/rules/test/objects.test.ts`. Not ticked: nothing is committed yet.
+- [ ] **O2** Server: change an object — Done when: a turn, a resize and a move each save and reload, and a bad `turn`, a foreign campaign and an off-board footprint are each refused
+  - note: built 2026-11-29 (Claude), uncommitted. Checks are `checkFeatureChange` in `packages/rules/src/board/objects.ts` (unit-tested); the route was driven with a stand-in database, not a real one. Not ticked: needs one run against `rework`, and a commit.
+- [ ] **O3** Select — Done when: clicking an object selects it, clicking empty ground deselects, and brushes still work when Select is off
+  - note: built 2026-11-29 (Claude), uncommitted. Select button in the Objects tab (Map Editor, DM), ring + tint on the board, name in the panel. Typecheck and tests pass; **not yet seen in a browser** (Claude couldn't log in). Not ticked.
+- [ ] **O4** Turn and size — Done when: a wall turned to each of the six facings reloads the same and a second browser sees it turn
+  - note: built 2026-11-29 (Claude), uncommitted. Turn left / right buttons, Q / E, Esc, a size slider; models and simple shapes draw a saved `turn` exactly (`facingOf` in `BoardModels.tsx`). Typecheck and tests pass; **not yet seen in a browser**. A second browser only hears about the live board (as with `paint`). Not ticked.
+- [ ] **O5** Move, duplicate, delete — Done when: each works from the panel and the keyboard, and a refused move leaves the object where it was
+  - note: built 2026-11-29 (Claude), uncommitted. Move (M), Duplicate (D), Delete (Del) in the panel and on the keyboard; Esc cancels. Typecheck and tests pass; **not yet seen in a browser**. Not ticked.
+- [ ] **O6** Anchor for uneven pieces — Done when: a three-hex piece turned around each of its hexes covers exactly the hexes the server says it does
 
 ## Stage 4 — Phones and the TV
 

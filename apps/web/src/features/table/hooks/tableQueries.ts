@@ -2,7 +2,7 @@
 // stored scene (setQueryData): one trip per click instead of two.
 import { useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import type { Feature, SceneLook, Hex } from '@tenebris/rules/board';
+import type { Feature, FeatureChange, SceneLook, Hex } from '@tenebris/rules/board';
 import type { Area } from '@tenebris/rules/sight';
 import type { ActChoice } from '@tenebris/rules/combat';
 import { api } from '../../../api.ts';
@@ -100,6 +100,20 @@ export function usePaint(campId: string) {
         // or { clear: true } (the eraser: everything goes). null erases that one brush.
         mutationFn: ({ sceneId, hexes, ...brush }: { sceneId: number; hexes: { q: number; r: number }[] } & Brush) =>
             api<Pick<Scene, 'terrain' | 'surfaces' | 'features' | 'look'>>(`/api/scenes/${sceneId}/paint`, { method: 'POST', body: { hexes, ...brush } }),
+        onSuccess: ({ terrain, surfaces, features, look }) => {
+            queryClient.setQueryData<SceneData>(sceneKey(campId), (old) =>
+                old?.scene ? { ...old, scene: { ...old.scene, terrain, surfaces, features, look } } : old,
+            );
+        },
+    });
+}
+
+// Object editor (O4): change one placed object. key = the hex it is saved under ("2,-1"). Answers like paint.
+export function useChangeFeature(campId: string) {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: ({ sceneId, key, ...change }: { sceneId: number; key: string } & FeatureChange) =>
+            api<Pick<Scene, 'terrain' | 'surfaces' | 'features' | 'look'>>(`/api/scenes/${sceneId}/features/${encodeURIComponent(key)}`, { method: 'PATCH', body: change }),
         onSuccess: ({ terrain, surfaces, features, look }) => {
             queryClient.setQueryData<SceneData>(sceneKey(campId), (old) =>
                 old?.scene ? { ...old, scene: { ...old.scene, terrain, surfaces, features, look } } : old,

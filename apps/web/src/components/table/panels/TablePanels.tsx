@@ -25,6 +25,11 @@ export function TablePanels({ c }: { c: TableController }) {
                 summonName={summonName} setSummonName={setSummonName}
                 summonOwner={summonOwner} setSummonOwner={setSummonOwner}
                 selectedToken={selectedToken}
+                selectedObject={c.selectedObject}
+                onTurnObject={c.turnObject}
+                onSizeObject={c.sizeObject}
+                objectMode={c.objectMode} setObjectMode={(mode) => { c.setObjectMode(mode); setMessage(''); }}
+                onDeleteObject={c.deleteObject}
                 onLook={(change) => data?.scene && setLook.mutate({ sceneId: data.scene.id, ...change }, done)}
                 look={look}
                 onRemove={() => selectedToken && remove.mutate(selectedToken.id, { onSuccess: () => { setSelected(null); setMessage(''); }, onError: (err) => setMessage(messageOf(err)) })}

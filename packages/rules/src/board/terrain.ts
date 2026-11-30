@@ -20,7 +20,10 @@ export const FEATURE_KINDS = ['light', 'brazier', 'tree', 'bush', 'boulder', 'pi
 export type FeatureKind = (typeof FEATURE_KINDS)[number];
 export const SHAPE_FEATURE_KINDS = FEATURE_KINDS.filter((k) => k !== 'model');
 export const isFeatureKind = (value: unknown): value is FeatureKind => FEATURE_KINDS.includes(value as FeatureKind);
-export type Feature = { kind: FeatureKind; size?: number; color?: string; model?: string };   // size: 0.5–2 (1 = normal); color: '#rrggbb'; model: library id (T7)
+// size: 0.5–2 (1 = normal); color: '#rrggbb'; model: library id (T7)
+// turn: 0–5, steps of 60 degrees clockwise (missing = never turned: the old random facing, and the plain footprint)
+// anchor: which hex of the model's footprint sits on the object's own hex (missing = the first, 0)
+export type Feature = { kind: FeatureKind; size?: number; color?: string; model?: string; turn?: number; anchor?: number };
 export const BLOCKING_FEATURES: readonly FeatureKind[] = ['tree', 'boulder', 'pillar'];
 export const LIGHT_FEATURES: readonly FeatureKind[] = ['light', 'brazier'];
 export const MAX_LIGHTS = 8;
@@ -92,7 +95,7 @@ export type Board = {
 
 export const OBJECT_KINDS = ['wall', ...FEATURE_KINDS] as const;
 export type ObjectKind = (typeof OBJECT_KINDS)[number];
-export type PlacedObject = { kind: ObjectKind; size?: number; color?: string; model?: string };   // keeps a feature's own settings (light colour...)
+export type PlacedObject = { kind: ObjectKind; size?: number; color?: string; model?: string; turn?: number; anchor?: number };   // keeps a feature's own settings (light colour...)
 
 // What an object does to a token walking into its hex:
 //   block: can't go in (or see through): walls, thick trees, boulders, pillars. The same as BLOCKING_FEATURES.

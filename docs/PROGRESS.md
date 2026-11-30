@@ -4,25 +4,68 @@ Every AI reads this first and adds a Log entry last. Newest entry on top.
 
 ## Now
 
-- **Stage 2, the 2D hex table:** steps 8–13 done (2026-11-23). **Gate 2 is ready for Gabriel to check and tick.**
-- Stage 0 cutover: 0.12 done 2026-11-25 (production migrated, `tenebris` on production). Next: 0.13 move eldridtales.com (Gabriel, Render dashboard), then 0.14.
+*(Brought up to date 2026-11-29 from the git history and the code; see the Log entry of that date.)*
+
+- **Stages 0–2:** done through Gate 2 (ticked 2026-11-23). Cutover: 0.11 and 0.12 done; **0.13 (move eldridtales.com) and 0.14 are open** (Gabriel, Render dashboard).
+- **Stage 3, live play:** 14, 15, 16 ticked. **17 and 18 are built and committed (`5afd81c`, 2026-11-25) but not ticked**, waiting for Gabriel's check. Gate 3 (a one-shot of three or four encounters) is open.
+- **Side track, Real terrain:** **T0–T7 are built and on `main`** (T0–T3 `cdf1669`, T4–T5 `67b8ed5`, T6–T7 `fb07c96`, all 2026-11-26, Gabriel + grokbot). T4–T7 are ticked; T0–T3 are not ticked yet. T8–T11 not started.
+- **Asset source changed (2026-11-29):** Gabriel removed the Poly Haven models and library paints (they didn't render / broke the table). Board models are now **his own, made with Eclipse** (image-to-3D in his Illumination-Intelligence suite; figures in `C:\Users\gdebo\.cursor\Illumination-Intelligence\apps\suite\data\eclipse\`), cleaned with `npm run model` and listed by hand in `packages/rules/src/board/modelsOwn.ts`. Three pilot models are in: `eclipse_boulder`, `eclipse_wall_straight`, `eclipse_pine`. **Still Poly Haven:** the 14 base ground textures (`assets/textures/surfaces`, `terrain`, `wall`) and the 5 sky lights (`assets/hdri`), kept until replaced.
+- **Web restructure (MAJ-30):** batches 1–11 and 14–16 landed on `main` 2026-11-27 (12 and 13 skipped); see `docs/restructure-plan.md`.
+- **Also landed 2026-11-26:** separate mobile sheet layout (blocks move between phone tabs), mobile page layout fixes, Calling box fix.
+- **Uncommitted in Gabriel's main folder:** `HexGrid.tsx`, `TableNatural.tsx`, `BoardAtmosphere.tsx`, `BoardWorld.tsx`, `BoardModels.tsx`, `main.jsx`, `board_models.json`, `modelsLibrary.ts`, new `Lighting.css`, and `assets/models/pine_tree_01/pine_tree_01.full.glb` (43 MB, untracked).
+- **Known bug:** `scripts/model.mjs` makes a broken `.light.glb` from a raw Eclipse figure (most of the shape is lost). Workaround used: run `--light` on the finished high file. The light pine is still lopsided.
 - **Paused by Gabriel:** nothing.
-- **In progress:** nothing claimed. Steps 17–18 built (uncommitted in Gabriel's main folder), waiting for his check.
-- **Map Editor / Play Session split** built 2026-11-24 (uncommitted in Gabriel's main folder), waiting for his check.
-- **New side track T0–T11 (Real terrain)** planned, alongside Stage 3; T0 (one terrain model) is next, Gabriel building with guidance.
+- **Side track, Object editor:** O1–O5 are built and committed on `main` (2026-11-29, Claude, at Gabriel's request; not pushed). O3, O4 and O5 still need a look in the browser (nobody has seen them run). O6 (anchor for uneven pieces) is next, with his go-ahead; the spec says it can wait for the first model that covers more than one hex.
+- **In progress:** nothing claimed.
 
 ## Next
 
-- Gabriel: check and tick Gate 2 (open `/campaign/<id>/table` as DM and as a player). Confirm the *call* items in `docs/specs/table.md` (Tokens, "As built").
-- Stage 3: 14 and 16 done (live table, HP and conditions on tokens). **Step 15 (3D dice) is left for Gabriel to build as a teaching session** (R3F is his focus). Then 17 (resolve attacks on the server against a target token) and 18 (line of sight + fog).
-- Cutover (0.12–0.14) whenever Gabriel picks a time.
-- Small: turn staging's auto-deploy back on in Render; delete Neon branch `scratch-r7-drop-test`; layout decisions into DECISIONS.md (Gabriel's). PNG→WebP still open.
+1. Gabriel: commit or drop the uncommitted board work above; decide on the 43 MB pine (keep the 3 MB file, or re-run `npm run model`).
+2. Gabriel: look at the three Eclipse pilot models on a board (Map Editor → Objects → Eclipse Pilot) and decide if the look is right. Then make more with Eclipse; fix the light step in `scripts/model.mjs`.
+3. Check and tick T0–T3, then 17 and 18 (their "Done when" lines are in `docs/CHECKLIST.md`). Run `npm run typecheck` on Windows first.
+4. Gate 3: play a one-shot of three or four encounters on the table.
+5. T8 (slopes and cliffs) → T9 (city walls) → T10 (buildings) → T11 (performance check), on the new asset set.
+6. Cutover 0.13 (move the domain; the old site is broken until then), then 0.14.
+- Small: delete merged branches (`major/t0-t3`, `coder/t0`, `coder/t2`, `aider/t1`); `coder/t0-10` (4 commits) and `coder/t3` (3 commits) are not in `main`: keep or delete; `git worktree prune`; staging auto-deploy; Neon branch `scratch-r7-drop-test`; PNG→WebP still open.
 
 ## Status by step
 
 See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
+
+### 2026-11-29 — Claude (object editor O1 and O2 built; Gabriel asked: "build the Object editor side track, start with O1 and O2, stop after O2 and report")
+All in Gabriel's main folder at his request, **uncommitted** (he commits). No screens changed, no migration.
+- **O1 rules** (`packages/rules/src/board/models.ts`, `terrain.ts`): `turn` and `anchor` on `Feature` (and `Modeled`, `PlacedObject`); `turnHex` (one 60° step clockwise, `(q, r) -> (-r, q + r)`); `footprintHexes(origin, footprint, turn, anchor)`; `footprintOf(feature)`; `modelFootprint` passes the saved turn and anchor, so `wallsOf`, `sightOf`, `featuresCovering` and `stepCost` follow the turned shape. A missing `turn` counts as 0 for the rules (the random facing is only a picture). `addTestModel` (tests only) puts a made-up model in the list, since today's three are one hex each.
+- `npm test`: 196 pass (187 + 9 new, in `packages/rules/test/objects.test.ts`).
+- **O2 server:** new `packages/rules/src/board/objects.ts` with `checkFacing`, `footprintOnBoard` and `checkFeatureChange(features, hexKey, body, radius)` → `{ error }` or `{ features }` (never changes the board handed in). `sceneController.js`: `paint` accepts optional `turn` / `anchor` on `feature` and now checks the whole footprint is on the board; new `changeFeature` = `PATCH /api/scenes/:id/features/:hexKey` with any of `{ turn, size, anchor, moveTo }` (401 / 404 / 403 like `paint`, 400 with the reason, one `saveFeatures`, then `tellTable`). Route in `routes/scenes.js`.
+- **Judgment calls, Gabriel to confirm:** a move onto a hex that already holds an object is refused ("Something is already placed on that hex"), where `paint` would overwrite; a player and someone from another campaign both get 403 "You are not the DM", as `paint` does; `size` must be a real number (the text "1" is refused).
+- Checked: `npm test`; `npm run typecheck` on Windows (rules, rules tests and server clean; `apps/web` has the same 3 old `className` errors); the controller driven with a stand-in database (place with a turn, bad turn, not logged in, player, other campaign, missing scene, off the board, then turn / resize / move each one save). **Not checked:** against a real database or over HTTP, and the socket message (only the live board is told, as with `paint`).
+- **Tokens (Gabriel, same day: "block object player overlap"):** an object that blocks movement can't be placed, moved or turned onto a hex a token stands on (`coversToken`, `ON_A_TOKEN` in `objects.ts`; checked in `paint` and in the `PATCH` route). A bush or a light still can. A resize alone is never refused for it. Moving onto another object stays refused.
+- **O3 Select, built, not seen in a browser:** tool `{ type: 'select' }` (`tableTypes.ts`); `useTableController.ts` keeps `pickedObject` (the object's own hexKey) and answers `selectedObject` `{ key, hex, feature, covers }`, cleared when another tool is picked or the object is gone; `objectKeyAt(features, key)` in rules finds the object from any hex it covers. Board: `overlays/SelectedObject.tsx` (tint on covered hexes, ring on the anchor hex). Panel: "Edit → Select" at the top of the Objects tab with the object's name (`ObjectsPanel.tsx`); status line text. Editor and DM only. `npm test` 198 pass; typecheck: only the 3 old `className` errors. Claude could not log in to look (the test password is in `.env`), so the "Done when" is unchecked.
+- **O4 Turn and size, built, not seen in a browser:** `useChangeFeature` in `tableQueries.ts` (the `PATCH` route); `useTableController.ts` has `turnObject(1 | -1)`, `sizeObject(size)` and the keys Q / E (turn) and Esc (deselect), ignored while typing in a box. `ObjectsPanel.tsx`: Turn left / Turn right buttons and a size slider that sends one change when let go. Drawing: `facingOf(hex, feature)` and `shownTurn` in `BoardModels.tsx`, used by `BoardFeatures.tsx` too: a saved `turn` draws at exactly `-turn × 60°` (the minus matches `turnHex` to three.js), no saved turn keeps the old random facing; the first Turn press steps from the facing on show. `npm test` 198 pass; typecheck: only the 3 old errors. The "Done when" (six facings reload, a second browser sees it) is unchecked: Claude can't log in, and only the live board is sent to other browsers.
+- **O5 Move, duplicate, delete, built, not seen in a browser:** `useTableController.ts` has `objectMode` (`'move' | 'copy' | null`: the next board click moves the object or places a copy), `moveObjectTo` (the `PATCH` route's `moveTo`; the selection follows the object), `copyObjectTo` (`paint` with the original's size, colour and the facing on show; refused in the browser if the hex already holds an object, since `paint` itself would overwrite), `deleteObject` (`paint` with `feature: null`), and the keys M, D, Delete; Esc leaves Move / Duplicate first, then deselects. A refusal shows the server's reason and changes nothing. Panel buttons in `ObjectsPanel.tsx`. `npm test` 198 pass; typecheck: only the 3 old errors.
+- For O3–O6: a multi-hex piece with no saved `turn` must not be drawn at a random facing (its footprint is unturned); the picture has to shift by the anchor's offset before turning (spec, "The picture must match the rules").
+
+### 2026-11-29 — Claude (Eclipse pilot models in, Poly Haven models and library paints out; Gabriel asked: "Run it as a pilot", "Add them", "1 and 2 as you suggested")
+All in Gabriel's main folder, **uncommitted** (he commits).
+- **Added:** `assets/models/eclipse_boulder`, `eclipse_wall_straight`, `eclipse_pine` (high about 40–49K triangles, 2.6–4.2 MB; light under 0.5 MB), each with `SOURCE.txt`. New `packages/rules/src/board/modelsOwn.ts` (hand-written list); `models.ts` now uses `[...LIBRARY_MODELS, ...OWN_MODELS]`. `eclipse_boulder` carries `kind: "boulder"`, so plain boulder features draw it.
+- **Removed:** all 29 Poly Haven model folders and all 40 `assets/textures/library` paints (assets 631 MB → 387 MB). `scripts/library-manifest.json` now has empty item lists; `npm run library:generate` was run, so `modelsLibrary.ts`, `paintLibrary.ts`, `board_models.json`, `board_paints.json` are empty lists; `content:build` run. The import scripts and `library-deferred.json` are untouched.
+- **Old boards:** a removed model id is skipped (no block, no error); a removed paint id now draws as grass (`groundTextures.ts`, `surfaceSet`). The server refuses the removed ids for new paints and objects.
+- **Left in place:** `assets/models/pine_tree_01/pine_tree_01.full.glb` (43 MB, untracked, Gabriel's file; nothing uses it now).
+- Checked: `npm test` 186 pass (two test files updated), `models:check` passes. **Not checked:** `npm run typecheck` (Windows only) and the browser. Nobody has seen the Eclipse models on a board yet.
+- **Style swap (later the same day; Gabriel: "Let's do that"):** the board's style now picks each object's picture. `pictureOf(feature, style)` in `packages/rules/src/board/models.ts`: Tiles draws the simple hex shapes, Natural draws the models. A model's `kind` in `modelsOwn.ts` is its hex partner (`eclipse_pine` ↔ `tree`, `eclipse_boulder` ↔ `boulder`); a model with no partner (the wall) keeps its model on both. `BoardFeatures.tsx`, `BoardModels.tsx` and `BoardCanvas.tsx` pass `style` through. Rules are the same on both styles (new test). 187 tests pass.
+- **Typecheck, run on Linux with a temp tsconfig:** rules, rules tests and server are clean; `apps/web` has 3 errors that were already there (`className` missing in `RemovePanel.tsx` line 16 and `ShapesRow.tsx` lines 19–20).
+- Gabriel confirmed the Eclipse models render (better on High, a little sticky on Low).
+- **Object editor planned, nothing built:** spec `docs/specs/object-editor.md`, steps O1–O6 in `docs/CHECKLIST.md`. Gabriel's decisions: 60° turns; a multi-hex piece turns around an anchor hex the DM picks; DM only. O1 (rules: turn and anchor) is next, with his go-ahead.
+- Connecting pieces (walls): advice given was posts and panels (one straight panel + one post from Eclipse, ends trimmed flat in Blender, a post on each hex centre hides the joints). No brief written yet.
+- Open question: Gabriel reported that no Poly Haven model rendered. `BoardModels.tsx` has no error boundary, so one model that fails to load can stop all of them; if the Eclipse models don't show either, look there first.
+
+### 2026-11-29 — Claude (docs brought up to date; Gabriel asked: "figure out where exactly we are and get the plan and everything current")
+- Docs only, **uncommitted** in Gabriel's main folder: this file (Now, Next), `docs/CHECKLIST.md` (notes under 17, 18, T0–T3, T6; no boxes ticked), `docs/PLAN.md` (decisions, stage status).
+- Read from git: T0–T7 landed 2026-11-26 (`cdf1669`, `67b8ed5`, `fb07c96`) and the web restructure 2026-11-27, with no Log entries here. Steps 17–18 were committed in `5afd81c`.
+- Checked: `npm test` 186 pass. `npm run models:check` fails on the Pine (see Now). `textures:check` and `typecheck` can't run in the Linux sandbox (workspace link, Windows-only `tsc`): run them on Windows.
+- Gabriel's decision: Poly Haven is not structured well for the app; find a new set to use until he makes his own. The app today has a curated library (40 paints, 29 models, `scripts/library-manifest.json`), not the "any Poly Haven texture, downloaded when first painted" idea from 2026-11-24.
 
 ### 2026-11-25 — grokbot (cutover 0.12; Gabriel asked: "Do it", "YES, run all 12 migrations")
 - Backup: Neon snapshot `pre-cutover-20261125` (`snap-nameless-river-ar053ae3`) of `production` (branch limit reached, so a snapshot, not a branch).

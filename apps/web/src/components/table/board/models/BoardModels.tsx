@@ -12,6 +12,25 @@ type Click = (hex: Hex, e: ThreeEvent<MouseEvent>) => void;
 type Item = { hex: Hex; feature: Feature; key: string };
 type Part = { geometry: Mesh['geometry']; material: Material; matrix: Matrix4 };
 
+// ---- Which way an object faces (object editor, O4) ----
+// An object the DM has turned has a saved `turn`: 0–5 steps of 60 degrees, and it is drawn at exactly that.
+// One that was never turned keeps the look it always had: a fixed "random" step for its hex, plus a small wobble.
+// The minus sign: the rules turn a hex offset from +x towards +z (turnHex), and three.js counts a turn around
+// the up axis the other way. With it, the picture swings the same way as the hexes the object covers.
+const STEP = Math.PI / 3;
+const randomStep = (hex: Hex) => Math.floor(fixedRandom(hex, 31) * 6);
+
+export function facingOf(hex: Hex, feature: Feature): number {
+    if (Number.isInteger(feature.turn)) return -(feature.turn as number) * STEP;
+    return randomStep(hex) * STEP + fixedRandom(hex, 32) * 0.4;
+}
+
+// The turn an object is showing now, as a saved turn would say it (so the first press of Turn moves it one step
+// from where it looks, not from 0)
+export function shownTurn(hex: Hex, feature: Feature): number {
+    return Number.isInteger(feature.turn) ? (feature.turn as number) : (6 - randomStep(hex)) % 6;
+}
+
 // Bump this when the baked .glb files change so the browser and useGLTF don't keep an old copy.
 const MODEL_ASSET_VERSION = 'pinefull1';
 
@@ -117,7 +136,7 @@ function InstancedModels({ part, items, heights, onHexClick }: {
         const baked = part.matrix;
         items.forEach((item, i) => {
             const [x, , z] = hexToWorld(item.hex, 1);
-            const turn = Math.floor(fixedRandom(item.hex, 31) * 6) * (Math.PI / 3) + fixedRandom(item.hex, 32) * 0.4;
+            const turn = facingOf(item.hex, item.feature);
             const scale = item.feature.size ?? 1;
             scratch.position.set(x, 0.1 + liftOf(heights, item.hex), z);
             scratch.rotation.set(0, turn, 0);
