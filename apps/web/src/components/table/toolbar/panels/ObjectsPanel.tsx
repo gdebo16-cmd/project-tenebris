@@ -73,7 +73,7 @@ function ObjectSize({ size, onSize }: { size: number; onSize: (size: number) => 
     );
 }
 
-export function ObjectsPanel({ editing, data, tool, setTool, brush, setBrush, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, selectedToken, selectedObject, onTurnObject, onSizeObject, objectMode, setObjectMode, onDeleteObject, onRemove }: PanelProps) {
+export function ObjectsPanel({ editing, data, tool, setTool, brush, setBrush, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, selectedToken, selectedObject, onTurnObject, onSizeObject, objectMode, setObjectMode, onDeleteObject, onRemove, message }: PanelProps) {
     const featureSize = tool.type === 'feature' ? tool.size : 1;
     const featureColor = tool.type === 'feature' ? tool.color : '#ffd08a';
     return (
@@ -117,6 +117,9 @@ export function ObjectsPanel({ editing, data, tool, setTool, brush, setBrush, pl
                             )}
                         </>
                     )}
+                    {/* why a change was refused, right under the buttons: the status line at the bottom of the toolbar
+                        is below this long panel and off the screen (it is the one that speaks the message aloud) */}
+                    {tool.type === 'select' && message && <p className={`${styles.hint} ${styles.error}`}>{message}</p>}
                     {tool.type === 'feature' && (
                         <BrushRow brush={brush} setBrush={setBrush} />
                     )}

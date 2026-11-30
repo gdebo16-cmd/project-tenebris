@@ -93,9 +93,28 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
         changeFeature.mutate({ sceneId: data.scene.id, key: selectedObject.key, ...change }, done);
     }
     // steps: 1 = one 60 degree step to the right (clockwise), -1 = to the left
+    // Fast presses all count: while one turn is being saved, the next presses only move `turning.turn` (the facing
+    // the DM wants). When the save comes back, one more save is sent if the wanted facing has moved on.
+    const turning = useRef<{ key: string; turn: number } | null>(null);
+    useEffect(() => { turning.current = null; }, [pickedObject]);   // another object (or none): start again from what is on show
     function turnObject(steps: 1 | -1) {
-        if (!selectedObject) return;
-        changeObject({ turn: (shownTurn(selectedObject.hex, selectedObject.feature) + steps + TURNS) % TURNS });
+        if (!data?.scene || !selectedObject) return;
+        const { key } = selectedObject;
+        const saving = turning.current?.key === key ? turning.current : null;
+        const turn = ((saving ? saving.turn : shownTurn(selectedObject.hex, selectedObject.feature)) + steps + TURNS) % TURNS;
+        turning.current = { key, turn };
+        if (!saving) saveTurn(data.scene.id, key, turn);
+    }
+    function saveTurn(sceneId: number, key: string, turn: number) {
+        changeFeature.mutateAsync({ sceneId, key, turn }).then(() => {
+            setMessage('');
+            const wanted = turning.current;
+            if (wanted?.key === key && wanted.turn !== turn) saveTurn(sceneId, key, wanted.turn);   // more presses came in meanwhile
+            else if (wanted?.key === key) turning.current = null;
+        }, (err: unknown) => {
+            if (turning.current?.key === key) turning.current = null;   // refused: the object faces the way it did
+            setMessage(messageOf(err));
+        });
     }
     const sizeObject = (size: number) => changeObject({ size });
     // O5: move, duplicate, delete. Move and Duplicate wait for one more click on the board (objectMode says which).
@@ -129,7 +148,9 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
         if (!hasObject) return;
         const onKey = (e: KeyboardEvent) => {
             const el = e.target as HTMLElement | null;
-            if (e.ctrlKey || e.metaKey || e.altKey || (el && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName)))) return;
+            // a slider is an INPUT too, but nobody types letters into it: the keys keep working after the size slider is used
+            const slider = el?.tagName === 'INPUT' && (el as HTMLInputElement).type === 'range';
+            if (e.ctrlKey || e.metaKey || e.altKey || (el && !slider && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName)))) return;
             const key = e.key.toLowerCase();
             if (key === 'q') keys.current.turnObject(-1);
             else if (key === 'e') keys.current.turnObject(1);
