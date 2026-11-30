@@ -12,7 +12,6 @@ export function StatusLine({ message, selectedToken, tool, editing, isDm }: {
 }) {
     const status = message
         || (selectedToken ? `${selectedToken.name}: click a hex to move there` : '')
-        || (tool.type === 'scene' ? (editing ? "This board's look when it's put on the table" : 'Change the mood for everyone at the table') : '')
         || (tool.type === 'measure' ? 'Drag from one hex to another to measure' : '')
         || (tool.type === 'select' ? 'Click an object to select it · click empty ground to deselect' : '')
         || (isDm && PAINT_TOOLS.includes(tool.type) ? 'Click or drag to paint · right-drag turns the camera' : '')

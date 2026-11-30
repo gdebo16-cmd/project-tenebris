@@ -12,7 +12,6 @@ export type Tool =
     | { type: 'place' }
     | { type: 'select' }                                 // object editor (O3): click a placed object to select it (map editor, DM)
     | { type: 'height'; height: number }                 // raise the ground (0 = flat)
-    | { type: 'scene' }                                  // the scene's mood, weather, room and map picture
     | { type: 'shape'; kind: AreaKind; sizeFt: number; turns: number; name: string }    // draw a shape (anyone)
     | { type: 'measure' };                               // drag from one hex to another: how far (anyone, play session)
 

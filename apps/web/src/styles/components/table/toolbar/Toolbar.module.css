@@ -75,6 +75,14 @@
     display: block;
 }
 
+/* the small gap between the tools (Move, Select, Delete) and the tabs (Paint, Object, Character, Settings) */
+.toolGap {
+    width: 60%;
+    height: 1px;
+    margin: 4px 0;
+    background: color-mix(in srgb, var(--accent, #d4af37) 45%, transparent);
+}
+
 .headerTools {
     display: flex;
     align-items: center;
