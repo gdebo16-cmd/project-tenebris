@@ -15,7 +15,7 @@ Every AI reads this first and adds a Log entry last. Newest entry on top.
 - **Uncommitted in Gabriel's main folder:** `HexGrid.tsx`, `TableNatural.tsx`, `BoardAtmosphere.tsx`, `BoardWorld.tsx`, `BoardModels.tsx`, `main.jsx`, `board_models.json`, `modelsLibrary.ts`, new `Lighting.css`, and `assets/models/pine_tree_01/pine_tree_01.full.glb` (43 MB, untracked).
 - **Known bug:** `scripts/model.mjs` makes a broken `.light.glb` from a raw Eclipse figure (most of the shape is lost). Workaround used: run `--light` on the finished high file. The light pine is still lopsided.
 - **Paused by Gabriel:** nothing.
-- **Side track, Object editor:** O1–O5 are built and committed on `main` (2026-11-29, Claude, at Gabriel's request; not pushed). O3, O4 and O5 still need a look in the browser (nobody has seen them run). O6 (anchor for uneven pieces) is next, with his go-ahead; the spec says it can wait for the first model that covers more than one hex.
+- **Side track, Object editor:** O1–O5 are built and on `main` (`adac0a4`, which is also on GitHub). Checked for real 2026-11-30: **O1, O2, O3 and O5 are ticked; O4 is not** (its "a second browser sees it turn" is unchecked). Three small fixes from the check are on branch `fix/object-editor-check`, uncommitted, for Gabriel to commit and merge. O6 (anchor for uneven pieces) is next, with his go-ahead; the spec says it can wait for the first model that covers more than one hex.
 - **In progress:** nothing claimed.
 
 ## Next
@@ -34,8 +34,24 @@ See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
 
+### 2026-11-30 — Claude (object editor O2–O5 checked for real, three fixes; Gabriel asked: check O2 to O5, then "Yes, fix them")
+In Gabriel's main folder, on a new branch **`fix/object-editor-check`** (his choice), **uncommitted**. No migration.
+- **Checked** on the local app (web 5173, server 4000, Neon `rework`), Gabriel logged in as the DM, on a scratch board **"O-check (Claude)"** (scene 11, campaign 40 "Test"; it holds a few objects and one Bandit token: delete it when done).
+  - O2 over real HTTP: turn, resize and move each read back from the database. Refused with nothing changed: bad turn (6, -1, 1.5, text), bad size, anchor 1 on a one-hex piece, off the board, onto another object, an empty hex, a missing scene (404), another campaign's scene (403), not logged in (401). Wall and pine onto a token refused; a bush allowed.
+  - O3–O5 in the browser: Select (tint, ring, name), deselect on empty ground, a brush drops the selection and still paints; Q / E and the buttons; **"Turn right" is clockwise from above** (no swap needed); facing and size the same after a reload; the slider saves once; Move, Duplicate, Delete from keys and buttons; Esc cancels then deselects.
+- **Fixed** (seen working in the browser afterwards):
+  - The refusal reason was only in the status line at the bottom of the toolbar, below the long Objects panel and off the screen. It now also shows under the Move / Duplicate / Delete buttons (`ObjectsPanel.tsx`).
+  - After the size slider was used, Q / E / M / D / Delete / Esc did nothing until the board was clicked (the key handler skipped every `INPUT`, and a slider is one). A slider no longer blocks the keys (`useTableController.ts`).
+  - Three fast E presses turned one step. `turnObject` now remembers the facing wanted (`turning` ref) and sends one more save when the first comes back (`saveTurn`), so every press counts and saves never overlap.
+- Checks: `npm test` 198 pass; `npm run typecheck`: only the 3 old `className` errors (`RemovePanel.tsx`, `ShapesRow.tsx`).
+- **Ticked** O1, O2, O3, O5 (commit `adac0a4`). **O4 not ticked:** "a second browser sees it turn" is unchecked. Only the live board is sent to other browsers, and the live board is Gabriel's "Test" board, which Claude did not edit. To check: open the table in a second window, turn an object on the live board in the Map Editor.
+- **Not checked:** a move off the board by clicking (there is nothing to click out there; the server refusal is checked). An object with no saved `turn` taking its first Turn press from the facing on show.
+- **Differs from the handoff note:** `main` was already level with `origin/main` (`adac0a4` is on GitHub), so staging may already have O1–O5. Nothing was pushed in this session.
+- **Open for Gabriel:** if one hex of a dragged object-brush stroke lands on a token, the whole stroke is refused: skip that hex and place the rest? O6: build now or wait for the first model of more than one hex?
+- Seen in passing: `checkFeatureChange` refuses a move only when the target hex itself holds an object; a piece of more than one hex could still overlap a neighbour's footprint. Fine for today's one-hex models; look at it with O6.
+
 ### 2026-11-29 — Claude (object editor O1 and O2 built; Gabriel asked: "build the Object editor side track, start with O1 and O2, stop after O2 and report")
-All in Gabriel's main folder at his request, **uncommitted** (he commits). No screens changed, no migration.
+All in Gabriel's main folder at his request, uncommitted at the time; **committed since in `adac0a4`** (O1–O5). No screens changed, no migration.
 - **O1 rules** (`packages/rules/src/board/models.ts`, `terrain.ts`): `turn` and `anchor` on `Feature` (and `Modeled`, `PlacedObject`); `turnHex` (one 60° step clockwise, `(q, r) -> (-r, q + r)`); `footprintHexes(origin, footprint, turn, anchor)`; `footprintOf(feature)`; `modelFootprint` passes the saved turn and anchor, so `wallsOf`, `sightOf`, `featuresCovering` and `stepCost` follow the turned shape. A missing `turn` counts as 0 for the rules (the random facing is only a picture). `addTestModel` (tests only) puts a made-up model in the list, since today's three are one hex each.
 - `npm test`: 196 pass (187 + 9 new, in `packages/rules/test/objects.test.ts`).
 - **O2 server:** new `packages/rules/src/board/objects.ts` with `checkFacing`, `footprintOnBoard` and `checkFeatureChange(features, hexKey, body, radius)` → `{ error }` or `{ features }` (never changes the board handed in). `sceneController.js`: `paint` accepts optional `turn` / `anchor` on `feature` and now checks the whole footprint is on the board; new `changeFeature` = `PATCH /api/scenes/:id/features/:hexKey` with any of `{ turn, size, anchor, moveTo }` (401 / 404 / 403 like `paint`, 400 with the reason, one `saveFeatures`, then `tellTable`). Route in `routes/scenes.js`.

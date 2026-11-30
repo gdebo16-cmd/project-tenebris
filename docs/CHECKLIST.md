@@ -119,16 +119,17 @@ Full step wording: https://claude.ai/artifact/UbeSb4hBMicUMUZ5tpwYL6
 
 Spec: `docs/specs/object-editor.md`
 
-- [ ] **O1** Rules: turn and anchor — Done when: tests cover all six turns of a two-hex footprint, an anchor on the second hex, and a turned piece blocking the right hexes
-  - note: built 2026-11-29 (Claude), uncommitted in Gabriel's main folder. Tests in `packages/rules/test/objects.test.ts`. Not ticked: nothing is committed yet.
-- [ ] **O2** Server: change an object — Done when: a turn, a resize and a move each save and reload, and a bad `turn`, a foreign campaign and an off-board footprint are each refused
-  - note: built 2026-11-29 (Claude), uncommitted. Checks are `checkFeatureChange` in `packages/rules/src/board/objects.ts` (unit-tested); the route was driven with a stand-in database, not a real one. Not ticked: needs one run against `rework`, and a commit.
-- [ ] **O3** Select — Done when: clicking an object selects it, clicking empty ground deselects, and brushes still work when Select is off
-  - note: built 2026-11-29 (Claude), uncommitted. Select button in the Objects tab (Map Editor, DM), ring + tint on the board, name in the panel. Typecheck and tests pass; **not yet seen in a browser** (Claude couldn't log in). Not ticked.
+- [x] **O1** Rules: turn and anchor — Done when: tests cover all six turns of a two-hex footprint, an anchor on the second hex, and a turned piece blocking the right hexes — ✓ 2026-11-30 · Claude · commit adac0a4
+  - note: tests in `packages/rules/test/objects.test.ts` (198 pass).
+- [x] **O2** Server: change an object — Done when: a turn, a resize and a move each save and reload, and a bad `turn`, a foreign campaign and an off-board footprint are each refused — ✓ 2026-11-30 · Claude · commit adac0a4
+  - note: checked 2026-11-30 over real HTTP against `rework` (local server, logged in as the DM, on a scratch board): turn, resize and move each read back from the database; bad turn, bad size, off the board, onto another object, missing scene, another campaign's scene (403) and not logged in (401) each refused with nothing changed. Wall and pine onto a token refused; a bush allowed.
+- [x] **O3** Select — Done when: clicking an object selects it, clicking empty ground deselects, and brushes still work when Select is off — ✓ 2026-11-30 · Claude · commit adac0a4
+  - note: seen in the browser 2026-11-30 (Map Editor, DM): tint, ring, name and hex in the panel; picking a brush drops the selection and the brush paints.
 - [ ] **O4** Turn and size — Done when: a wall turned to each of the six facings reloads the same and a second browser sees it turn
-  - note: built 2026-11-29 (Claude), uncommitted. Turn left / right buttons, Q / E, Esc, a size slider; models and simple shapes draw a saved `turn` exactly (`facingOf` in `BoardModels.tsx`). Typecheck and tests pass; **not yet seen in a browser**. A second browser only hears about the live board (as with `paint`). Not ticked.
-- [ ] **O5** Move, duplicate, delete — Done when: each works from the panel and the keyboard, and a refused move leaves the object where it was
-  - note: built 2026-11-29 (Claude), uncommitted. Move (M), Duplicate (D), Delete (Del) in the panel and on the keyboard; Esc cancels. Typecheck and tests pass; **not yet seen in a browser**. Not ticked.
+  - note: commit `adac0a4`. Seen in the browser 2026-11-30: Q / E and both buttons turn in 60° steps, "Turn right" is clockwise from above, a facing and a size are the same after a reload, the slider saves once when let go. **Not ticked: "a second browser sees it turn" is unchecked** (only the live board is sent to other browsers; Gabriel to try it on the live board).
+- [x] **O5** Move, duplicate, delete — Done when: each works from the panel and the keyboard, and a refused move leaves the object where it was — ✓ 2026-11-30 · Claude · commit adac0a4
+  - note: seen in the browser 2026-11-30: Move, Duplicate and Delete from the keys and from the panel buttons; Esc cancels, then deselects; a move onto another object and onto a token is refused and the object stays.
+  - note: three fixes from that check are on branch `fix/object-editor-check` (not in `adac0a4`): the refusal reason shows under the buttons, the keys work after the size slider is used, fast Q / E presses all count.
 - [ ] **O6** Anchor for uneven pieces — Done when: a three-hex piece turned around each of its hexes covers exactly the hexes the server says it does
 
 ## Stage 4 — Phones and the TV
