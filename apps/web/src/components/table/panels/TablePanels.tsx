@@ -7,6 +7,7 @@ import { Feed } from './Feed.tsx'
 import { TurnBar } from './TurnBar.tsx'
 import { BoardSelector } from './BoardLibrary.tsx'
 import { BoardSize } from '../toolbar/BoardSize.tsx'
+import { SelectedObjectCard } from './SelectedObjectCard.tsx'
 import styles from '../../../styles/components/table/panels/TablePanels.module.css'
 
 // The tools, the feed, the turn order and the view buttons laid over the board (the Canvas itself is BoardCanvas.tsx).
@@ -54,6 +55,10 @@ export function TablePanels({ c }: { c: TableController }) {
             {!editing && <Feed entries={feed} />}
             {/* the turn order, portraits across the top (TurnBar.tsx) */}
             <TurnBar turns={turns} tokens={tokens} />
+            {/* the selected object's controls (table toolbar TB4): there whatever tab is open */}
+            <SelectedObjectCard object={c.selectedObject} onTurn={c.turnObject} onSize={c.sizeObject}
+                mode={c.objectMode} setMode={(next) => { c.setObjectMode(next); setMessage(''); }}
+                onDelete={c.deleteObject} message={c.selectedObject ? message : ''} />
             <div className={styles.viewButtons}>
                 {/* play session: which board is on the table (the DM can switch it) */}
                 {!editing && <BoardSelector campId={campId} isDm={isDm} />}

@@ -1,0 +1,93 @@
+/* The selected-object card: over the bottom of the board, in the middle (the view buttons are bottom left) */
+.card {
+    position: fixed;
+    bottom: 2.5dvh;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-width: min(92vw, 720px);
+    padding: 8px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border, #b27f50);
+    background: color-mix(in srgb, var(--background-color, #141414) 90%, transparent);
+    color: var(--text, #eee);
+    font-size: 13px;
+}
+
+.name {
+    margin: 0;
+    text-align: center;
+}
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.button {
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border, #b27f50);
+    background: color-mix(in srgb, var(--bg, #d4af37) 30%, transparent);
+    color: inherit;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.button:hover {
+    border-color: var(--accent, #d4af37);
+}
+
+/* Move or Duplicate is waiting for a click on the board */
+.on {
+    background: color-mix(in srgb, var(--accent, #d4af37) 45%, transparent);
+    border-color: var(--accent, #d4af37);
+}
+
+.danger {
+    border-color: #f08a7a;
+    color: #f8b4a8;
+}
+
+.size {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 4px;
+    white-space: nowrap;
+}
+
+.slider {
+    width: 110px;
+    accent-color: var(--accent, #d4af37);
+}
+
+.hint,
+.error {
+    margin: 0;
+    text-align: center;
+    font-size: 12px;
+}
+
+.hint {
+    opacity: 0.75;
+}
+
+.error {
+    color: #f08a7a;
+}
+
+/* phones: the card sits above the view buttons, full width */
+@media (max-width: 700px) {
+    .card {
+        bottom: 56px;
+        max-width: 96vw;
+    }
+}

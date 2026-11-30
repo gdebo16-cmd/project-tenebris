@@ -82,7 +82,7 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
     }
     // ---- object editor (O3): the Select tool. An object is known by the hex it is saved under ("2,-1"). ----
     const [pickedObject, setPickedObject] = useState<string | null>(null);
-    const selecting = editing && isDm && tool.type === 'select';
+    const selecting = isDm && tool.type === 'select';     // the DM, in the Map Editor and in a Play Session (Gabriel, 2026-11-30)
     useEffect(() => { if (tool.type !== 'select') setPickedObject(null); }, [tool.type]);   // another tool: nothing stays selected
     // the selected object as the board and the panel need it; null as soon as it is gone (erased, or the board cleared)
     const selectedObject = useMemo<SelectedObject | null>(() => {

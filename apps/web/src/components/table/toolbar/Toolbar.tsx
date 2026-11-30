@@ -30,10 +30,8 @@ type ToolChoice = { id: string; label: string; icon: string; tool: Tool };
 
 function toolsFor(isDm: boolean, editing: boolean, current: Tool): ToolChoice[] {
     const tools: ToolChoice[] = [{ id: 'move', label: 'Move', icon: icon('Move'), tool: { type: 'move' } }];
-    if (isDm && editing) {
-        tools.push({ id: 'select', label: 'Select', icon: icon('Select'), tool: { type: 'select' } });
-        tools.push({ id: 'delete', label: 'Delete', icon: icon('Remove'), tool: { type: 'erase' } });
-    }
+    if (isDm) tools.push({ id: 'select', label: 'Select', icon: icon('Select'), tool: { type: 'select' } });
+    if (isDm && editing) tools.push({ id: 'delete', label: 'Delete', icon: icon('Remove'), tool: { type: 'erase' } });
     if (!isDm || !editing) {        // a play session, and players: draw a shape, measure
         const shape: Tool = current.type === 'shape' ? current : { type: 'shape', kind: 'circle' as AreaKind, sizeFt: 10, turns: 0, name: '' };
         tools.push({ id: 'shapes', label: 'Shapes', icon: icon('Shapes'), tool: shape });
