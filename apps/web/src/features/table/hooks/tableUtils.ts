@@ -74,6 +74,7 @@ export function brushOf(tool: Tool): Brush | null {
         case 'surface': return { surface: tool.surface };
         case 'feature': return { feature: tool.kind ? { kind: tool.kind, size: tool.size, ...(tool.kind === 'light' ? { color: tool.color } : {}), ...(tool.kind === 'model' && tool.model ? { model: tool.model } : {}) } : null };
         case 'height': return { height: tool.height };
+        case 'cliff': return { cliff: tool.cliff };
         default: return null;
     }
 }

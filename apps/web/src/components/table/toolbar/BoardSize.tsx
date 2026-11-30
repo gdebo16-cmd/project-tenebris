@@ -41,7 +41,7 @@ export function BoardSize({ scene, onChange, error }: { scene: Painted; onChange
 
     function apply() {
         if (!wanted || !changed) return;
-        const lost = hexesOutside([scene.terrain, scene.surfaces, scene.features, scene.look?.heights], wanted);
+        const lost = hexesOutside([scene.terrain, scene.surfaces, scene.features, scene.look?.heights, scene.look?.cliffs], wanted);
         if (lost > 0 && !window.confirm(`The new board doesn't cover all of this one: whatever is painted or placed on ${lost} ${lost === 1 ? 'hex' : 'hexes'} outside it will be removed. This can't be undone. Change the board?`)) return;
         onChange(wanted.shape === 'hex' ? { shape: 'hex', radius: wanted.radius }
             : wanted.shape === 'square' ? { shape: 'square', rows: wanted.rows }

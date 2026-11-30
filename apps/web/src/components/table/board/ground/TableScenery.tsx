@@ -11,6 +11,7 @@ import { Instances, Instance, useTexture } from '@react-three/drei'
 import { type Hex, hexKey, neighbors, waterShoreEdges, SURFACES, DEFAULT_SURFACE, isCoreSurface, isSurface, type CoreSurface, type Surface, type BoardStyle } from '@tenebris/rules/board'
 import { paintById } from '@tenebris/rules/board'
 import { surfaceSet, textureUrl } from './groundTextures.ts'
+import { CliffFaces } from './CliffFaces.tsx'
 import { hexToWorld, worldToHex, HEIGHT_STEP, liftOf, rimInner, rimOuter, RIM_WOOD, type BoardFrame } from './hexMath.ts'
 import { useGraphics } from '../../../../features/table/hooks/graphicsSettings.ts'
 import { Shape, ExtrudeGeometry, RepeatWrapping, SRGBColorSpace, type BufferGeometry, type Texture } from 'three'
@@ -154,6 +155,7 @@ type TerrainProps = {
     terrain: Record<string, string>;     // the rules: { "q,r": "wall" }
     surfaces: Record<string, string>;    // the looks: { "q,r": "cobble" }
     heights: Record<string, number>;     // raised ground: { "q,r": 2 }
+    cliffs?: Record<string, 1>;          // T8: hexes marked Cliff (sheer rock down to lower neighbours)
     onHexClick: (hex: Hex, e: ThreeEvent<MouseEvent>) => void;
     style?: BoardStyle;                  // T1: 'tiles' (hex tiles, the default) or 'natural' (one blended ground, T3)
     radius?: number;                     // the board's size (worked out from the hexes when missing)
@@ -307,7 +309,7 @@ function LibrarySurfacePictures({ surface, children }: { surface: string; childr
 }
 
 // Everything on the grid. tex = the loaded pictures, or null for plain colours (same shapes either way).
-function BoardHexes({ hexes, terrain, surfaces, heights, onHexClick, tex }: TerrainProps & { tex: Pictures }) {
+function BoardHexes({ hexes, terrain, surfaces, heights, cliffs, onHexClick, tex }: TerrainProps & { tex: Pictures }) {
     const sorted = useMemo(() => sortHexes(hexes, terrain, surfaces), [hexes, terrain, surfaces]);
     const depths = useMemo(() => waterDepths(sorted.water), [sorted.water]);
     const waterGroups = useMemo(() => groupWater(sorted.water, depths), [sorted.water, depths]);
@@ -335,6 +337,7 @@ function BoardHexes({ hexes, terrain, surfaces, heights, onHexClick, tex }: Terr
 
             {/* walls: one joined stone mass standing up from the board */}
             <Walls walls={sorted.walls} tex={tex} onHexClick={onHexClick} />
+            <CliffFaces hexes={hexes} heights={heights} cliffs={cliffs} />
 
             {/* water: custom water in place of the ground, a little lower, with moving ripples; clear by the shore with
                 foam, darker further out (waterLookFor in boardLooks.ts). One batch per depth. */}
@@ -398,8 +401,9 @@ function NaturalBoard(props: TerrainProps) {
     const radius = props.radius ?? radiusOfHexes(hexes);
     return (
         <>
-            <NaturalGround hexes={hexes} terrain={terrain} surfaces={surfaces} heights={heights} radius={radius} frame={props.frame} />
+            <NaturalGround hexes={hexes} terrain={terrain} surfaces={surfaces} heights={heights} cliffs={props.cliffs} radius={radius} frame={props.frame} />
             <Walls walls={walls} tex={null} onHexClick={onHexClick} />
+            <CliffFaces hexes={hexes} heights={heights} cliffs={props.cliffs} />
         </>
     );
 }

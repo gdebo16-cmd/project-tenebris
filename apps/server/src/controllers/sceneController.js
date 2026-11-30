@@ -2,7 +2,7 @@
 // The server decides everything (hard rule): painting, placing and removing are DM only; moving is the token's
 // owner or the DM, and a move must have a path around walls (findPath from @tenebris/rules/hex).
 // Spec: docs/specs/table.md.
-import { isTerrainKind, isSurface, isFeatureKind, LIGHT_FEATURES, MAX_LIGHTS, MAX_HEIGHT, checkLookChange, applyLookChange, boardOf, keepOnBoard, findWalk, wallsOf, hexKey, hexFromKey, hexesForSpeed, onBoard, modelById, checkFacing, checkFeatureChange, footprintOnBoard, coversToken, ON_A_TOKEN } from '@tenebris/rules/board';
+import { isTerrainKind, isSurface, isFeatureKind, LIGHT_FEATURES, MAX_LIGHTS, MAX_HEIGHT, checkLookChange, applyLookChange, boardOf, keepOnBoard, paintCliffs, findWalk, wallsOf, hexKey, hexFromKey, hexesForSpeed, onBoard, modelById, checkFacing, checkFeatureChange, footprintOnBoard, coversToken, ON_A_TOKEN } from '@tenebris/rules/board';
 import { characterToCreature } from '@tenebris/rules/creature';
 import * as Scenes from '../models/sceneModel.js';
 import * as Monsters from '../models/monsterModel.js';   // for memberRole(campId, userId)
@@ -95,10 +95,10 @@ export async function paint(req, res) {
         const paintOnly = body.clear === 'paint';          // 'paint': what is painted (terrain, ground, height); objects stay
         const heights = { ...(scene.look.heights ?? {}) };
         for (const key of keys) {
-            delete scene.terrain[key]; delete scene.surfaces[key]; delete heights[key];
+            delete scene.terrain[key]; delete scene.surfaces[key]; delete heights[key];      // a cliff is paint too (below)
             if (!paintOnly) delete scene.features[key];
         }
-        scene.look = { ...scene.look, heights };
+        scene.look = { ...scene.look, heights, cliffs: paintCliffs(scene.look.cliffs, keys, false) };
         await Scenes.saveTerrain(scene.id, scene.terrain);
         await Scenes.saveSurfaces(scene.id, scene.surfaces);
         if (!paintOnly) await Scenes.saveFeatures(scene.id, scene.features);
@@ -109,6 +109,10 @@ export async function paint(req, res) {
         const heights = { ...(scene.look.heights ?? {}) };
         for (const key of keys) { if (height === 0) delete heights[key]; else heights[key] = height; }
         scene.look = { ...scene.look, heights };
+        await Scenes.saveLook(scene.id, scene.look);
+    } else if ('cliff' in body) {                         // T8: mark hexes as cliffs (looks only)
+        if (typeof body.cliff !== 'boolean') return res.status(400).json({ error: 'cliff must be true or false' });
+        scene.look = { ...scene.look, cliffs: paintCliffs(scene.look.cliffs, keys, body.cliff) };
         await Scenes.saveLook(scene.id, scene.look);
     } else if ('feature' in body) {                       // something placed on the hex
         const { feature } = body;
@@ -156,7 +160,7 @@ export async function paint(req, res) {
         for (const key of keys) { if (terrain === null) delete scene.terrain[key]; else scene.terrain[key] = terrain; }
         await Scenes.saveTerrain(scene.id, scene.terrain);
     } else {
-        return res.status(400).json({ error: 'Pick a brush: terrain, surface, feature, height or clear' });
+        return res.status(400).json({ error: 'Pick a brush: terrain, surface, feature, height, cliff or clear' });
     }
     res.json({ terrain: scene.terrain, surfaces: scene.surfaces, features: scene.features, look: scene.look });
     await tellTable(req, scene.campaign_id, scene);
@@ -191,7 +195,7 @@ export async function clearMap(req, res) {
     if (!scene) return res.status(404).json({ error: 'Scene not found' });
     if (await Monsters.memberRole(scene.campaign_id, req.session.userId) !== 'dm') return res.status(403).json({ error: 'You are not the DM' });
     scene.terrain = {}; scene.surfaces = {}; scene.features = {};
-    scene.look = { ...scene.look, heights: {} };
+    scene.look = { ...scene.look, heights: {}, cliffs: {} };
     scene.explored = {};
     await Scenes.saveTerrain(scene.id, {});
     await Scenes.saveSurfaces(scene.id, {});
@@ -342,7 +346,7 @@ export async function setLook(req, res) {
         scene.surfaces = keepOnBoard(scene.surfaces, board);
         scene.features = keepOnBoard(scene.features, board);
         scene.explored = keepOnBoard(scene.explored, board);
-        scene.look = { ...scene.look, heights: keepOnBoard(scene.look?.heights, board) };
+        scene.look = { ...scene.look, heights: keepOnBoard(scene.look?.heights, board), cliffs: keepOnBoard(scene.look?.cliffs, board) };
         await Scenes.saveTerrain(scene.id, scene.terrain);
         await Scenes.saveSurfaces(scene.id, scene.surfaces);
         await Scenes.saveFeatures(scene.id, scene.features);

@@ -6,13 +6,21 @@ export const SCENE_WEATHERS = ['clear', 'fog', 'rain', 'snow'] as const;
 export type SceneWeather = (typeof SCENE_WEATHERS)[number];
 export const MAX_HEIGHT = 5;
 export type SceneMap = { url: string; size: number };      // size: how many world units wide the picture is (10–80)
-export type SceneLook = { mood?: SceneMood; weather?: SceneWeather; room?: boolean; fog?: boolean; map?: SceneMap | null; heights?: Record<string, number>; radius?: number; style?: BoardStyle; grid?: GridMode; shape?: BoardShape; cols?: number; rows?: number };   // radius: rings of hexes around the centre (one of BOARD_SIZES); missing = DEFAULT_BOARD_RADIUS. shape, cols, rows: the outline (B1, see boardOf); missing = a hexagon
+export type SceneLook = { mood?: SceneMood; weather?: SceneWeather; room?: boolean; fog?: boolean; map?: SceneMap | null; heights?: Record<string, number>; cliffs?: Record<string, 1>; radius?: number; style?: BoardStyle; grid?: GridMode; shape?: BoardShape; cols?: number; rows?: number };   // radius: rings of hexes around the centre (one of BOARD_SIZES); missing = DEFAULT_BOARD_RADIUS. shape, cols, rows: the outline (B1, see boardOf); missing = a hexagon
 export const BOARD_STYLES = ['tiles', 'natural'] as const;
 export type BoardStyle = (typeof BOARD_STYLES)[number];
 export const DEFAULT_BOARD_STYLE: BoardStyle = 'tiles';
 export const GRID_MODES = ['on', 'faint', 'off'] as const;
 export type GridMode = (typeof GRID_MODES)[number];
 export const DEFAULT_GRID: GridMode = 'on';
+
+// T8 cliffs: the hexes marked Cliff, as { "q,r": 1 }. A cliff hex drops sheer to any lower neighbour instead of
+// sloping. Looks only: no rule reads it (movement and sight are the same with or without cliffs).
+export function paintCliffs(cliffs: Record<string, 1> | null | undefined, keys: string[], on: boolean): Record<string, 1> {
+    const out: Record<string, 1> = { ...(cliffs ?? {}) };
+    for (const key of keys) { if (on) out[key] = 1; else delete out[key]; }
+    return out;
+}
 
 // A board's radius: its own, or the old default for boards made before sizes existed
 export const radiusOf = (look?: SceneLook | null): number => (isBoardSize(look?.radius) ? look.radius : DEFAULT_BOARD_RADIUS);

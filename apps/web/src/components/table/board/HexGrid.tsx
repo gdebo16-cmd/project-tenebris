@@ -34,14 +34,16 @@ function gridLook() {
 }
 
 const GRID_LIFT = 0.102;
+const NO_CLIFFS: Record<string, 1> = {};
 
-function buildHeightData(frame: BoardFrame, heights: Record<string, number>) {
+function buildHeightData(frame: BoardFrame, heights: Record<string, number>, cliffs: Record<string, 1>) {
     const radius = frame.reach;
     const offset = radius + 1, size = 2 * radius + 3;
     const data = new Uint8Array(size * size * 4);
     for (const hex of boardHexes(frame.board)) {             // only these hexes get lines, so the grid has the board's shape
         const i = ((hex.r + offset) * size + (hex.q + offset)) * 4;
         data[i] = 255;                                                    // this hex is on the board
+        data[i + 2] = cliffs[hexKey(hex)] ? 64 : 0;                       // T8: a cliff (as in TableNatural.tsx)
         data[i + 3] = Math.max(0, Math.min(6, heights[hexKey(hex)] ?? 0)) * 40;
     }
     const texture = new DataTexture(data, size, size, RGBAFormat, UnsignedByteType);
@@ -70,9 +72,9 @@ vec2 hexOfPoint(vec2 p) {
 vec4 hexPixel(vec2 qr) { return texture2D(uHexData, (qr + uHexOffset + 0.5) / uHexSize) * 255.0; }
 `;
 
-export function HexGrid({ frame, heights, mode }: { frame: BoardFrame; heights: Record<string, number>; mode: GridMode }) {
+export function HexGrid({ frame, heights, cliffs = NO_CLIFFS, mode }: { frame: BoardFrame; heights: Record<string, number>; cliffs?: Record<string, 1>; mode: GridMode }) {
     const radius = frame.reach;
-    const hexData = useMemo(() => buildHeightData(frame, heights), [frame, heights]);
+    const hexData = useMemo(() => buildHeightData(frame, heights, cliffs), [frame, heights, cliffs]);
     useEffect(() => () => hexData.texture.dispose(), [hexData]);
     const look = gridLook();
 
@@ -115,11 +117,36 @@ export function HexGrid({ frame, heights, mode }: { frame: BoardFrame; heights: 
                         vec2(0.0), vec2(1.0, 0.0), vec2(1.0, -1.0), vec2(0.0, -1.0),
                         vec2(-1.0, 0.0), vec2(-1.0, 1.0), vec2(0.0, 1.0)
                     );
-                    float groundY(vec2 p) {
+                    float cliffOf(vec4 h) { return step(32.0, mod(h.b, 128.0)); }
+                    bool cliffEdge(vec4 mine, vec4 theirs) {
+                        return (mine.a > theirs.a + 1.0 && cliffOf(mine) > 0.5) || (theirs.a > mine.a + 1.0 && cliffOf(theirs) > 0.5);
+                    }
+                    vec2 cliffSnap(vec2 p) {
                         vec2 c = hexOfPoint(p);
+                        vec4 mine = hexPixel(c);
+                        vec2 cc = hexCentre(c);
+                        vec2 best = p;
+                        float bestS = -0.5;                                  // only edges this close (a sheet triangle is at most ~0.47 across)
+                        for (int i = 1; i < 7; i++) {
+                            vec2 qr = c + HEX_STEPS[i];
+                            if (!cliffEdge(mine, hexPixel(qr))) continue;
+                            vec2 nc = hexCentre(qr);
+                            vec2 n = normalize(nc - cc);
+                            vec2 m = (cc + nc) * 0.5;                        // the middle of the shared edge; the edge is 1 long
+                            float s = dot(p - m, n);                         // how far past the edge (below 0 = inside my hex)
+                            if (s <= bestS) continue;
+                            bestS = s;
+                            vec2 along = vec2(-n.y, n.x);
+                            best = m + along * clamp(dot(p - m, along), -0.5, 0.5) - n * 0.002;   // onto the edge, between its ends
+                        }
+                        return best;
+                    }
+                    float groundYIn(vec2 p, vec2 c) {
+                        vec4 mine = hexPixel(c);
                         float sum = 0.0, total = 0.0;
                         for (int i = 0; i < 7; i++) {
                             vec2 qr = c + HEX_STEPS[i];
+                            if (i > 0 && cliffEdge(mine, hexPixel(qr))) continue;     // T8: no slope down a cliff
                             vec2 dlt = p - hexCentre(qr);
                             float w = clamp(1.0 - length(dlt) / HSQRT3, 0.0, 1.0);
                             w = w * w;
@@ -133,7 +160,9 @@ export function HexGrid({ frame, heights, mode }: { frame: BoardFrame; heights: 
                 .replace(
                     '#include <begin_vertex>',
                     `#include <begin_vertex>
-                    transformed.y = groundY(transformed.xz) + uLift;
+                    vec2 startHex = hexOfPoint(transformed.xz);
+                    transformed.xz = cliffSnap(transformed.xz);     // T8: as the ground does (TableNatural.tsx)
+                    transformed.y = groundYIn(transformed.xz, startHex) + uLift;
                     vWorld = transformed.xz;`
                 );
 

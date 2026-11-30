@@ -45,7 +45,7 @@ export function BoardCanvas({ c }: { c: TableController }) {
                 {look.room && <Room felt={surfaceColor} radius={radius} />}
 
                 {/* the hexes: terrain, raised walls, raised ground (TableScenery.tsx); Natural = one blended ground (TableNatural.tsx) */}
-                <StillTerrain hexes={hexes} terrain={terrain} surfaces={surfaces} heights={heights} onHexClick={onHexClick} style={style} radius={radius} frame={frame} />
+                <StillTerrain hexes={hexes} terrain={terrain} surfaces={surfaces} heights={heights} cliffs={look.cliffs} onHexClick={onHexClick} style={style} radius={radius} frame={frame} />
                 {/* the DM's map picture over the hexes, if there is one */}
                 <StillMap map={look.map} />
                 {/* the hex under the mouse glows, and a selected token shows the way it would walk */}
@@ -60,7 +60,7 @@ export function BoardCanvas({ c }: { c: TableController }) {
                 {/* step 18: the fog over what the party hasn't seen */}
                 <Fog hexes={hexes} fog={fog} dm={isDm} />
                 {/* T4: thin hex lines from a shader on one sheet (not as objects). Off = the sheet is not drawn. */}
-                <HexGrid frame={frame} heights={heights} mode={gridOf(look)} />
+                <HexGrid frame={frame} heights={heights} cliffs={look.cliffs} mode={gridOf(look)} />
                 {/* what the DM placed: lights, trees, pillars, crates... (BoardFeatures.tsx) */}
                 <StillFeatures features={features} heights={heights} onHexClick={onHexClick} style={style} />
                 {/* object editor (O3): the selected object's hexes tinted, a ring on its anchor hex */}

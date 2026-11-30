@@ -91,7 +91,7 @@ export function useScene(board: string) {
     });
 }
 
-export type Brush = { terrain: string | null } | { surface: string | null } | { feature: Feature | null } | { height: number } | { clear: true | 'paint' };
+export type Brush = { terrain: string | null } | { surface: string | null } | { feature: Feature | null } | { height: number } | { cliff: boolean } | { clear: true | 'paint' };
 
 export function usePaint(campId: string) {
     const queryClient = useQueryClient();

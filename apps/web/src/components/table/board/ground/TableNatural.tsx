@@ -20,6 +20,7 @@ import { NOISE_GLSL, WHERE_GLSL, ICE_COLOUR, ICE_ROUGHNESS, WATER_COLOUR, WATER_
 import { HEIGHT_STEP, sheetOf, type BoardFrame } from './hexMath.ts'
 
 type Shader = Parameters<Material['onBeforeCompile']>[0];
+const NO_CLIFFS: Record<string, 1> = {};
 
 export const MAX_GROUND_LAYERS = 16;   // Gabriel's limit: 16 ground pictures per board
 const PICTURE_SIZE_HIGH = 2048;        // High: 2K ground pictures
@@ -56,8 +57,8 @@ function planGround(hexes: Hex[], terrain: Record<string, string>, surfaces: Rec
 }
 
 // One pixel per hex: R = picture layer, G = water depth (0 = land, 80/160/240 = 1/2/3+ hexes from the shore),
-// B = ice (255), A = height level x 40. The edge is one hex wider than the board, so the blend has neighbours there.
-function buildHexData(hexes: Hex[], radius: number, layerOf: Map<string, number>, terrain: Record<string, string>, heights: Record<string, number>) {
+// B = ice (128) + cliff (64, T8), A = height level x 40. The edge is one hex wider than the board, so the blend has neighbours there.
+function buildHexData(hexes: Hex[], radius: number, layerOf: Map<string, number>, terrain: Record<string, string>, heights: Record<string, number>, cliffs: Record<string, 1>) {
     const offset = radius + 1, size = 2 * radius + 3;
     const data = new Uint8Array(size * size * 4);
     const water = new Set(hexes.filter((h) => terrain[hexKey(h)] === 'deep').map(hexKey));
@@ -72,7 +73,7 @@ function buildHexData(hexes: Hex[], radius: number, layerOf: Map<string, number>
         const i = ((hex.r + offset) * size + (hex.q + offset)) * 4;
         data[i] = layerOf.get(key) ?? 0;
         data[i + 1] = (depth.get(key) ?? 0) * 80;
-        data[i + 2] = terrain[key] === 'slick' ? 255 : 0;
+        data[i + 2] = (terrain[key] === 'slick' ? 128 : 0) + (cliffs[key] ? 64 : 0);   // ice (128) and cliff (64, T8)
         data[i + 3] = Math.max(0, Math.min(6, heights[key] ?? 0)) * 40;
     }
     const texture = new DataTexture(data, size, size, RGBAFormat, UnsignedByteType);
@@ -150,19 +151,47 @@ float hexReach(vec2 p, vec2 qr, float wobble) {
     return w * w;
 }
 float isWater(vec4 h) { return step(1.0, h.g); }
-float groundY(vec2 p, float dip) {
+float cliffOf(vec4 h) { return step(32.0, mod(h.b, 128.0)); }
+bool cliffEdge(vec4 mine, vec4 theirs) {
+    return (mine.a > theirs.a + 1.0 && cliffOf(mine) > 0.5) || (theirs.a > mine.a + 1.0 && cliffOf(theirs) > 0.5);
+}
+vec2 cliffSnap(vec2 p) {
     vec2 c = hexOfPoint(p);
+    vec4 mine = hexPixel(c);
+    vec2 cc = hexCentre(c);
+    vec2 best = p;
+    float bestS = -0.5;                                  // only edges this close (a sheet triangle is at most ~0.47 across)
+    for (int i = 1; i < 7; i++) {
+        vec2 qr = c + HEX_STEPS[i];
+        if (!cliffEdge(mine, hexPixel(qr))) continue;
+        vec2 nc = hexCentre(qr);
+        vec2 n = normalize(nc - cc);
+        vec2 m = (cc + nc) * 0.5;                        // the middle of the shared edge; the edge is 1 long
+        float s = dot(p - m, n);                         // how far past the edge (below 0 = inside my hex)
+        if (s <= bestS) continue;
+        bestS = s;
+        vec2 along = vec2(-n.y, n.x);
+        best = m + along * clamp(dot(p - m, along), -0.5, 0.5) - n * 0.002;   // onto the edge, between its ends
+    }
+    return best;
+}
+// the ground's height at p, as seen from hex c (normally the hex p is in; for a point pulled onto a cliff edge, the
+// hex it was pulled from, so it keeps that side's height)
+float groundYIn(vec2 p, vec2 c, float dip) {
+    vec4 mine = hexPixel(c);
     float sum = 0.0, total = 0.0;
     for (int i = 0; i < 7; i++) {
         vec2 qr = c + HEX_STEPS[i];
         float w = hexReach(p, qr, 0.0);
         if (w <= 0.0) continue;
         vec4 h = hexPixel(qr);
+        if (i > 0 && cliffEdge(mine, h)) continue;     // T8: no slope down a cliff (CliffFaces draws the rock)
         sum += w * (h.a / 40.0 * uHeightStep - dip * isWater(h));
         total += w;
     }
     return sum / max(total, 1e-4);
 }
+float groundY(vec2 p, float dip) { return groundYIn(p, hexOfPoint(p), dip); }
 vec3 groundNormalAt(vec2 p, float dip) {
     float e = 0.15;
     float l = groundY(p - vec2(e, 0.0), dip), r = groundY(p + vec2(e, 0.0), dip);
@@ -174,8 +203,8 @@ vec3 groundNormalAt(vec2 p, float dip) {
 function shapeGround(shader: Shader, dip: string, lift: string) {
     shader.vertexShader = 'varying vec3 vGroundN;\n' + shader.vertexShader
         .replace('void main() {', HEX_GLSL + 'void main() {')
-        .replace('#include <beginnormal_vertex>', `vec3 objectNormal = groundNormalAt(position.xz, ${dip});\nvGroundN = objectNormal;`)
-        .replace('#include <begin_vertex>', `#include <begin_vertex>\ntransformed.y = groundY(position.xz, ${dip}) + ${lift};`)
+        .replace('#include <beginnormal_vertex>', `vec2 gp = cliffSnap(position.xz);   // T8: points by a cliff edge sit on it\nvec3 objectNormal = groundNormalAt(gp, ${dip});\nvGroundN = objectNormal;`)
+        .replace('#include <begin_vertex>', `#include <begin_vertex>\ntransformed.xz = gp;\ntransformed.y = groundYIn(gp, hexOfPoint(position.xz), ${dip}) + ${lift};`)
         .replace('#include <project_vertex>', WHERE_GLSL);
     shader.vertexShader = 'varying vec3 vPaintPos;\nvarying vec2 vPaintCenter;\n' + shader.vertexShader;
 }
@@ -329,11 +358,12 @@ type NaturalProps = {
     surfaces: Record<string, string>;
     heights: Record<string, number>;
     radius: number;
+    cliffs?: Record<string, 1>;          // T8: hexes marked Cliff
     frame?: BoardFrame;                  // the board's outline in the world (B3); missing = a hexagon of that radius
 };
 
 // The Natural ground: loads only this board's pictures (it suspends until they're ready: wrap it in Suspense)
-export function NaturalGround({ hexes, terrain, surfaces, heights, radius, frame }: NaturalProps) {
+export function NaturalGround({ hexes, terrain, surfaces, heights, cliffs = NO_CLIFFS, radius, frame }: NaturalProps) {
     const graphics = useGraphics();
     const pictureSize = graphics.textureQuality === '2k' ? PICTURE_SIZE_HIGH : PICTURE_SIZE_LOW;
     const plan = useMemo(() => planGround(hexes, terrain, surfaces, heights), [hexes, terrain, surfaces, heights]);
@@ -347,7 +377,7 @@ export function NaturalGround({ hexes, terrain, surfaces, heights, radius, frame
     const stacks = useMemo(() => buildPictureStacks(pictures, urls.length / 3, pictureSize), [pictures, urls, pictureSize]);
     useEffect(() => () => { stacks.colour.dispose(); stacks.normal.dispose(); }, [stacks]);
 
-    const hexData = useMemo(() => buildHexData(hexes, radius, plan.layerOf, terrain, heights), [hexes, radius, plan, terrain, heights]);
+    const hexData = useMemo(() => buildHexData(hexes, radius, plan.layerOf, terrain, heights, cliffs), [hexes, radius, plan, terrain, heights, cliffs]);
     useEffect(() => () => hexData.texture.dispose(), [hexData]);
 
     // the uniforms live as long as the board; their values follow the board as it's painted

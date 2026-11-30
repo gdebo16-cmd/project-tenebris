@@ -12,6 +12,7 @@ export type Tool =
     | { type: 'place' }
     | { type: 'select' }                                 // object editor (O3): click a placed object to select it (map editor, DM)
     | { type: 'height'; height: number }                 // raise the ground (0 = flat)
+    | { type: 'cliff'; cliff: boolean }                  // T8: mark hexes as cliffs (true) or take the mark off (false)
     | { type: 'shape'; kind: AreaKind; sizeFt: number; turns: number; name: string }    // draw a shape (anyone)
     | { type: 'measure' };                               // drag from one hex to another: how far (anyone, play session)
 
@@ -24,7 +25,7 @@ export const SIZES_FT = [5, 10, 15, 20, 30, 40, 60];
 export const SIZE_WORD: Record<AreaKind, string> = { circle: 'Radius', square: 'Width', cone: 'Length', line: 'Length' };
 
 // The tools that paint (click or drag): terrain, the eraser, ground, placed things, raised ground
-export const PAINT_TOOLS: Tool['type'][] = ['paint', 'erase', 'surface', 'feature', 'height'];
+export const PAINT_TOOLS: Tool['type'][] = ['paint', 'erase', 'surface', 'feature', 'height', 'cliff'];
 
 // brush sizes: [label, rings around the mouse]
 export const BRUSHES: [string, number][] = [['1 hex', 0], ['7 hexes', 1], ['19 hexes', 2], ['37 hexes', 3], ['61 hexes', 4], ['91 hexes', 5] ];

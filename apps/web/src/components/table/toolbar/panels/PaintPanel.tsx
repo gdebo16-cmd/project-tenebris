@@ -23,7 +23,7 @@ function paintCategories() {
 }
 
 export function PaintPanel({ tool, setTool, brush, setBrush }: PanelProps) {
-    const painting = tool.type === 'paint' || tool.type === 'height' || tool.type === 'surface';
+    const painting = tool.type === 'paint' || tool.type === 'height' || tool.type === 'cliff' || tool.type === 'surface';
     return (
         <Section className={styles.paintSection} id="board-tab-panel-paint" labelledBy="board-tab-paint">
             <h2 className={styles.panelTitle}>Paint</h2>
@@ -34,7 +34,15 @@ export function PaintPanel({ tool, setTool, brush, setBrush }: PanelProps) {
             <ButtonRow>
                 {TERRAIN_KINDS.map((kind) => <span key={kind}><ToolButton className={styles.toolButton} label={titled(kind)} t={{ type: 'paint', terrain: kind }} tool={tool} setTool={setTool} /></span>)}
                 <ToolButton className={styles.toolButton} label="Height" t={tool.type === 'height' ? tool : { type: 'height', height: 1 }} tool={tool} setTool={setTool} />
+                <ToolButton className={styles.toolButton} label="Cliff" t={tool.type === 'cliff' ? tool : { type: 'cliff', cliff: true }} tool={tool} setTool={setTool} />
             </ButtonRow>
+            {/* T8: a cliff hex drops sheer to any lower neighbour instead of sloping (looks only) */}
+            {tool.type === 'cliff' && (
+                <ButtonRow>
+                    <ToggleButton pressed={tool.cliff} onClick={() => setTool({ type: 'cliff', cliff: true })}>Mark cliff</ToggleButton>
+                    <ToggleButton pressed={!tool.cliff} onClick={() => setTool({ type: 'cliff', cliff: false })}>Unmark</ToggleButton>
+                </ButtonRow>
+            )}
             {tool.type === 'height' && (
                 <ButtonRow>
                     {Array.from({ length: MAX_HEIGHT + 1 }, (_, h) => (
