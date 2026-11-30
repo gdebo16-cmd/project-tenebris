@@ -159,6 +159,21 @@ No migration and no rules change in any step. TB1 moves no controls, so it can b
 - The refusal reason now has one home, the card. The line added under the Object panel's buttons on 2026-11-30
   went with those buttons; the status line at the bottom of the toolbar still speaks it.
 
+**TB5 (2026-11-30, Claude, branch `feat/toolbar-rebuild`):**
+- `useTableController.ts`: `deleteAt(hexes, click)`. A click removes the top thing on the clicked hex: a token (after
+  "Remove <name> from the board?"), else the object covering it, else its paint. A drag only erases paint.
+- `HoverLayer.tsx` tells the two apart: `onStroke(hexes, click)` passes the hex when the mouse never left it, and
+  `null` when the stroke reached another hex.
+- **One small server change**, which the spec above did not expect: `paint` accepts `clear: 'paint'`, which removes
+  terrain, ground and height and leaves objects. `clear: true` (everything) is unchanged and still used by nothing
+  in the browser.
+- A click on a tree or wall reaches the controller twice (from the object and from the board under it). The second,
+  on the same hex within 0.4 s, is dropped, so the confirm can't pop twice and two layers can't go in one click.
+- With a brush wider than one hex, the token and object check is for the clicked hex; paint is erased across the brush.
+- **In a Play Session** Delete removes tokens and objects only: a click on bare ground and a drag do nothing, and the
+  brush-size row is hidden. Nothing is painted by hand in a session, so nothing painted should be erased by a slip.
+- The button is still the old Remove icon.
+
 ## Not in this spec
 
 - New settings, new tools, or a change to what any brush paints.
