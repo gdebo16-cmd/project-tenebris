@@ -71,7 +71,7 @@ export function BoardCanvas({ c }: { c: TableController }) {
                 ))}
                 
                 {/* the camera: frames the board, glides between views, DM can still pan / turn / zoom (BoardCamera.tsx) */}
-                <BoardCamera view={view} fitKey={fitKey} focus={selectedAt ?? currentAt} painting={painting || tool.type === 'measure'} radius={radius} />
+                <BoardCamera view={view} fitKey={fitKey} focus={selectedAt ?? currentAt} painting={painting || tool.type === 'measure' || tool.type === 'select'} radius={radius} />
                 {/* whose turn it is: a soft spotlight and a glowing ring under them (BoardMoments.tsx) */}
                 <TurnSpotlight at={selectedAt} strength={500} angle={0.14} />                
                 <TurnRing at={selectedAt} />
