@@ -45,7 +45,7 @@ export function BoardCanvas({ c }: { c: TableController }) {
                 {look.room && <Room felt={surfaceColor} radius={radius} />}
 
                 {/* the hexes: terrain, raised walls, raised ground (TableScenery.tsx); Natural = one blended ground (TableNatural.tsx) */}
-                <StillTerrain hexes={hexes} terrain={terrain} surfaces={surfaces} heights={heights} cliffs={look.cliffs} onHexClick={onHexClick} style={style} radius={radius} frame={frame} />
+                <StillTerrain hexes={hexes} terrain={terrain} surfaces={surfaces} heights={heights} cliffs={look.cliffs} features={features} onHexClick={onHexClick} style={style} radius={radius} frame={frame} />
                 {/* the DM's map picture over the hexes, if there is one */}
                 <StillMap map={look.map} />
                 {/* the hex under the mouse glows, and a selected token shows the way it would walk */}

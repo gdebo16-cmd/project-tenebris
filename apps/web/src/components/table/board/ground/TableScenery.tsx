@@ -8,7 +8,7 @@
 import { Component, Suspense, useEffect, useMemo, type ReactNode } from 'react'
 import { type ThreeEvent } from '@react-three/fiber'
 import { Instances, Instance, useTexture } from '@react-three/drei'
-import { type Hex, hexKey, HEX_DIRECTIONS, neighbors, waterShoreEdges, SURFACES, DEFAULT_SURFACE, isCoreSurface, isSurface, type CoreSurface, type Surface, type BoardStyle } from '@tenebris/rules/board'
+import { type Hex, type Feature, hexKey, hexFromKey, HEX_DIRECTIONS, neighbors, waterShoreEdges, SURFACES, DEFAULT_SURFACE, isCoreSurface, isSurface, type CoreSurface, type Surface, type BoardStyle } from '@tenebris/rules/board'
 import { paintById } from '@tenebris/rules/board'
 import { surfaceSet, textureUrl } from './groundTextures.ts'
 import { CliffFaces } from './CliffFaces.tsx'
@@ -155,6 +155,7 @@ type TerrainProps = {
     surfaces: Record<string, string>;    // the looks: { "q,r": "cobble" }
     heights: Record<string, number>;     // raised ground: { "q,r": 2 }
     cliffs?: Record<string, 1>;          // T8: hexes marked Cliff (sheer rock down to lower neighbours)
+    features?: Record<string, Feature>;  // what is placed on the hexes: the walls join up with any Gate (T9)
     onHexClick: (hex: Hex, e: ThreeEvent<MouseEvent>) => void;
     style?: BoardStyle;                  // T1: 'tiles' (hex tiles, the default) or 'natural' (one blended ground, T3)
     radius?: number;                     // the board's size (worked out from the hexes when missing)
@@ -232,13 +233,48 @@ function layStoneAcrossWorld(g: BufferGeometry) {
     uv.needsUpdate = true;
 }
 
+// One run of wall from (ax, az) for `long` towards (bx, bz), with its battlements. `skip` = how much of each end the
+// posts or the gate cover, so no tooth sits inside them. `withWall: false` = only the battlements (over a gate).
+function wallRun(pieces: BufferGeometry[], ax: number, az: number, bx: number, bz: number, long: number, top: number, skipStart: number, skipEnd: number, withWall = true) {
+    const full = Math.hypot(bx - ax, bz - az);
+    const ex = ax + ((bx - ax) / full) * long, ez = az + ((bz - az) / full) * long;     // where this run ends
+    if (withWall) pieces.push(boxAlong(ax, az, ex, ez, long, WALL_THICK, WALL_BASE, top));
+    const free = long - skipStart - skipEnd;
+    if (free <= MERLON.along) return;
+    const step = MERLON.along + MERLON.gap;
+    const count = Math.max(1, Math.floor((free + MERLON.gap) / step));
+    const first = skipStart + (free - (count * step - MERLON.gap)) / 2 + MERLON.along / 2;
+    for (let i = 0; i < count; i++) pieces.push(boxAlong(ax, az, ex, ez, MERLON.along, WALL_THICK, top, top + MERLON.tall, (first + i * step) / long));
+}
+
+// A gate (T9.3): two gate posts across the wall's line and a stone lintel over the way through, with battlements.
+// It faces along the wall it sits in: towards its Block neighbours, or its own facing when it stands alone.
+const GATE_HALF = 0.62;            // from the gate's middle to each gate post's middle, along the wall
+const GATE_POST = 0.3;             // a gate post's width along the wall
+const ARCH_LOW = 0.9;              // the way through is this tall
+function gatePieces(pieces: BufferGeometry[], hex: Hex, dir: { x: number; z: number }, lift: number) {
+    const [x, , z] = hexToWorld(hex, 1);
+    const top = lift + WALL_TALL;
+    const a = { x: x - dir.x * (GATE_HALF + GATE_POST / 2), z: z - dir.z * (GATE_HALF + GATE_POST / 2) };
+    const b = { x: x + dir.x * (GATE_HALF + GATE_POST / 2), z: z + dir.z * (GATE_HALF + GATE_POST / 2) };
+    for (const side of [-1, 1]) {
+        const px = x + dir.x * side * GATE_HALF, pz = z + dir.z * side * GATE_HALF;
+        pieces.push(boxAlong(px - dir.x, pz - dir.z, px + dir.x, pz + dir.z, GATE_POST, WALL_THICK + 0.12, WALL_BASE, top + POST_EXTRA));
+    }
+    const span = 2 * GATE_HALF + GATE_POST;
+    pieces.push(boxAlong(a.x, a.z, b.x, b.z, span, WALL_THICK, lift + ARCH_LOW, top));
+    wallRun(pieces, a.x, a.z, b.x, b.z, span, top, GATE_POST, GATE_POST, false);   // battlements only: the lintel is the wall here
+}
+
 // Where a wall's top is on a hex (a Wall torch and the old torches use it)
 export const wallTop = (_hex: Hex) => WALL_TALL;
 
-function buildWalls(walls: Hex[], heights: Record<string, number>): BufferGeometry | null {
-    if (walls.length === 0) return null;
+function buildWalls(walls: Hex[], gates: Hex[], gateFacing: Record<string, number>, heights: Record<string, number>): BufferGeometry | null {
+    if (walls.length === 0 && gates.length === 0) return null;
     const isWall = new Set(walls.map(hexKey));
+    const isGate = new Set(gates.map(hexKey));
     const pieces: BufferGeometry[] = [];
+    const postFace = POST_RADIUS * 0.866;                     // from a post's middle to its flat side
     for (const hex of walls) {
         const [x, , z] = hexToWorld(hex, 1);
         const lift = liftOf(heights, hex);
@@ -253,17 +289,31 @@ function buildWalls(walls: Hex[], heights: Record<string, number>): BufferGeomet
             if (!isWall.has(hexKey(next))) continue;
             const [nx, , nz] = hexToWorld(next, 1);
             const top = Math.max(lift, liftOf(heights, next)) + WALL_TALL;
-            const long = Math.hypot(nx - x, nz - z);
-            pieces.push(boxAlong(x, z, nx, nz, long, WALL_THICK, WALL_BASE, top));
-            // battlements: stone teeth along the top, between the two posts
-            const free = long - 2 * POST_RADIUS * 0.866;          // the part of the top not covered by the posts
-            const step = MERLON.along + MERLON.gap;
-            const count = Math.max(1, Math.floor((free + MERLON.gap) / step));
-            const first = (long - (count * step - MERLON.gap)) / 2 + MERLON.along / 2;
-            for (let i = 0; i < count; i++) {
-                pieces.push(boxAlong(x, z, nx, nz, MERLON.along, WALL_THICK, top, top + MERLON.tall, (first + i * step) / long));
-            }
+            wallRun(pieces, x, z, nx, nz, Math.hypot(nx - x, nz - z), top, postFace, postFace);
         }
+        // a wall from this post up to the gate post of each neighbouring gate (every direction: gates aren't walls)
+        for (const d of HEX_DIRECTIONS) {
+            const next = { q: hex.q + d.q, r: hex.r + d.r };
+            if (!isGate.has(hexKey(next))) continue;
+            const [nx, , nz] = hexToWorld(next, 1);
+            const top = Math.max(lift, liftOf(heights, next)) + WALL_TALL;
+            wallRun(pieces, x, z, nx, nz, Math.hypot(nx - x, nz - z) - GATE_HALF, top, postFace, GATE_POST / 2);
+        }
+    }
+    // the gates: each faces along the wall it joins, or its own facing when it stands alone
+    for (const gate of gates) {
+        const [x, , z] = hexToWorld(gate, 1);
+        const ends = HEX_DIRECTIONS.filter((d) => isWall.has(hexKey({ q: gate.q + d.q, r: gate.r + d.r })));
+        let dir: { x: number; z: number };
+        if (ends.length > 0) {
+            const [nx, , nz] = hexToWorld({ q: gate.q + ends[0].q, r: gate.r + ends[0].r }, 1);
+            const len = Math.hypot(nx - x, nz - z);
+            dir = { x: (nx - x) / len, z: (nz - z) / len };
+        } else {
+            const angle = Math.PI / 6 - (gateFacing[hexKey(gate)] ?? 0) * (Math.PI / 3);
+            dir = { x: Math.cos(angle), z: -Math.sin(angle) };
+        }
+        gatePieces(pieces, gate, dir, liftOf(heights, gate));
     }
     const joined = mergeGeometries(pieces);
     pieces.forEach((p) => p.dispose());
@@ -284,8 +334,18 @@ function StoneWalls({ geometry, onClick }: { geometry: BufferGeometry; onClick: 
     );
 }
 
-function Walls({ walls, heights, onHexClick }: { walls: Hex[]; heights: Record<string, number>; onHexClick: TerrainProps['onHexClick'] }) {
-    const geometry = useMemo(() => buildWalls(walls, heights), [walls, heights]);
+function Walls({ walls, features, heights, onHexClick }: { walls: Hex[]; features?: Record<string, Feature>; heights: Record<string, number>; onHexClick: TerrainProps['onHexClick'] }) {
+    // the gates, and the way each one faces (its saved turn) for a gate with no wall beside it
+    const gateKeys = useMemo(() => Object.entries(features ?? {}).filter(([, f]) => f.kind === 'gate').map(([k, f]) => `${k}:${f.turn ?? 0}`).join(' '), [features]);
+    const geometry = useMemo(() => {
+        const gates: Hex[] = [], facing: Record<string, number> = {};
+        for (const entry of gateKeys ? gateKeys.split(' ') : []) {
+            const [key, turn] = entry.split(':');
+            const hex = hexFromKey(key);
+            if (hex) { gates.push(hex); facing[key] = Number(turn); }
+        }
+        return buildWalls(walls, gates, facing, heights);
+    }, [walls, gateKeys, heights]);
     useEffect(() => () => geometry?.dispose(), [geometry]);       // free the old shape when the walls change
     if (!geometry) return null;
     // which hex was clicked: step a hair back inside the wall from where the click landed
@@ -354,7 +414,7 @@ function LibrarySurfacePictures({ surface, children }: { surface: string; childr
 }
 
 // Everything on the grid. tex = the loaded pictures, or null for plain colours (same shapes either way).
-function BoardHexes({ hexes, terrain, surfaces, heights, cliffs, onHexClick, tex }: TerrainProps & { tex: Pictures }) {
+function BoardHexes({ hexes, terrain, surfaces, heights, cliffs, features, onHexClick, tex }: TerrainProps & { tex: Pictures }) {
     const sorted = useMemo(() => sortHexes(hexes, terrain, surfaces), [hexes, terrain, surfaces]);
     const depths = useMemo(() => waterDepths(sorted.water), [sorted.water]);
     const waterGroups = useMemo(() => groupWater(sorted.water, depths), [sorted.water, depths]);
@@ -381,7 +441,7 @@ function BoardHexes({ hexes, terrain, surfaces, heights, cliffs, onHexClick, tex
             ))}
 
             {/* walls: one joined stone mass standing up from the board */}
-            <Walls walls={sorted.walls} heights={heights} onHexClick={onHexClick} />
+            <Walls walls={sorted.walls} features={features} heights={heights} onHexClick={onHexClick} />
             <CliffFaces hexes={hexes} heights={heights} cliffs={cliffs} />
 
             {/* water: custom water in place of the ground, a little lower, with moving ripples; clear by the shore with
@@ -447,7 +507,7 @@ function NaturalBoard(props: TerrainProps) {
     return (
         <>
             <NaturalGround hexes={hexes} terrain={terrain} surfaces={surfaces} heights={heights} cliffs={props.cliffs} radius={radius} frame={props.frame} />
-            <Walls walls={walls} heights={heights} onHexClick={onHexClick} />
+            <Walls walls={walls} features={props.features} heights={heights} onHexClick={onHexClick} />
             <CliffFaces hexes={hexes} heights={heights} cliffs={props.cliffs} />
         </>
     );

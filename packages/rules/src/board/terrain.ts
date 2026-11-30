@@ -16,7 +16,7 @@ export const isTerrainKind = (value: unknown): value is TerrainKind => TERRAIN_K
 export const BLOCKING_TERRAIN: readonly TerrainKind[] = ['block'];
 export type TerrainKind = (typeof TERRAIN_KINDS)[number];
 
-export const FEATURE_KINDS = ['light', 'brazier', 'torch', 'tree', 'bush', 'boulder', 'pillar', 'crate', 'barrel', 'rubble', 'thinTree', 'model'] as const;   // tree = a thick tree; model = a library .glb
+export const FEATURE_KINDS = ['light', 'brazier', 'torch', 'gate', 'tree', 'bush', 'boulder', 'pillar', 'crate', 'barrel', 'rubble', 'thinTree', 'model'] as const;   // tree = a thick tree; model = a library .glb
 export type FeatureKind = (typeof FEATURE_KINDS)[number];
 export const SHAPE_FEATURE_KINDS = FEATURE_KINDS.filter((k) => k !== 'model');
 export const isFeatureKind = (value: unknown): value is FeatureKind => FEATURE_KINDS.includes(value as FeatureKind);
@@ -108,6 +108,7 @@ export const OBJECT_RULES: Readonly<Record<ObjectKind, ObjectRule>> = {
     thinTree: 'rough', bush: 'rough', rubble: 'rough',
     crate: 'climb', barrel: 'climb', brazier: 'climb',
     light: 'none', torch: 'none',   // a wall torch hangs on a side: nothing to walk round
+    gate: 'none',    // T9: an open gate in a wall: walk through it and see through it (open / closed comes later)
     model: 'none',   // real cost comes from the library flags via objectMoveRule
 };
 export const ROUGH_COST = 1;      // rough: +1 movement (Gabriel, 2026-11-25)
