@@ -2,7 +2,7 @@
 // The server decides everything (hard rule): painting, placing and removing are DM only; moving is the token's
 // owner or the DM, and a move must have a path around walls (findPath from @tenebris/rules/hex).
 // Spec: docs/specs/table.md.
-import { isTerrainKind, isSurface, isFeatureKind, LIGHT_FEATURES, MAX_LIGHTS, MAX_HEIGHT, checkLookChange, applyLookChange, radiusOf, keepOnBoard, findWalk, wallsOf, hexKey, hexFromKey, hexesForSpeed, onBoard, modelById, checkFacing, checkFeatureChange, footprintOnBoard, coversToken, ON_A_TOKEN } from '@tenebris/rules/board';
+import { isTerrainKind, isSurface, isFeatureKind, LIGHT_FEATURES, MAX_LIGHTS, MAX_HEIGHT, checkLookChange, applyLookChange, boardOf, keepOnBoard, findWalk, wallsOf, hexKey, hexFromKey, hexesForSpeed, onBoard, modelById, checkFacing, checkFeatureChange, footprintOnBoard, coversToken, ON_A_TOKEN } from '@tenebris/rules/board';
 import { characterToCreature } from '@tenebris/rules/creature';
 import * as Scenes from '../models/sceneModel.js';
 import * as Monsters from '../models/monsterModel.js';   // for memberRole(campId, userId)
@@ -85,7 +85,7 @@ export async function paint(req, res) {
     if (list.length === 0 || list.length > MAX_STROKE) return res.status(400).json({ error: `Paint 1 to ${MAX_STROKE} hexes at a time` });
     for (const h of list) {
         if (!Number.isInteger(h?.q) || !Number.isInteger(h?.r)) return res.status(400).json({ error: 'q and r must be whole numbers' });
-        if (!onBoard(h, radiusOf(scene.look))) return res.status(400).json({ error: "That hex isn't on the board" });
+        if (!onBoard(h, boardOf(scene.look))) return res.status(400).json({ error: "That hex isn't on the board" });
     }
     const keys = [...new Set(list.map(hexKey))];
     const body = req.body;
@@ -134,7 +134,7 @@ export async function paint(req, res) {
             // and an object that blocks movement can't be put on a token
             const tokenKeys = new Set((await Scenes.listTokens(scene.id)).map((t) => hexKey({ q: t.q, r: t.r })));
             for (const key of keys) {
-                if (!footprintOnBoard(hexFromKey(key), placed, radiusOf(scene.look))) return res.status(400).json({ error: 'That would put part of it off the board' });
+                if (!footprintOnBoard(hexFromKey(key), placed, boardOf(scene.look))) return res.status(400).json({ error: 'That would put part of it off the board' });
                 if (coversToken(hexFromKey(key), placed, tokenKeys)) return res.status(400).json({ error: ON_A_TOKEN });
             }
             for (const key of keys) scene.features[key] = { ...placed };
@@ -169,7 +169,7 @@ export async function changeFeature(req, res) {
     if (role !== 'dm') return res.status(403).json({ error: 'You are not the DM' });
 
     const tokenKeys = new Set((await Scenes.listTokens(scene.id)).map((t) => hexKey({ q: t.q, r: t.r })));
-    const checked = checkFeatureChange(scene.features, req.params.hexKey, req.body, radiusOf(scene.look), tokenKeys);
+    const checked = checkFeatureChange(scene.features, req.params.hexKey, req.body, boardOf(scene.look), tokenKeys);
     if ('error' in checked) return res.status(400).json({ error: checked.error });
     scene.features = checked.features;
     await Scenes.saveFeatures(scene.id, scene.features);
@@ -210,7 +210,7 @@ export async function placeToken(req, res) {
 
     const { kind, characterId, campaignMonsterId, name, ownerId, q, r } = req.body ?? {};
     if (!isWholeNumber(q) || !isWholeNumber(r)) return res.status(400).json({ error: 'q and r must be whole numbers' });
-    if (!onBoard({ q, r }, radiusOf(scene.look))) return res.status(400).json({ error: "That hex isn't on the board" });
+    if (!onBoard({ q, r }, boardOf(scene.look))) return res.status(400).json({ error: "That hex isn't on the board" });
     if (wallsOf(scene.terrain, scene.features).has(hexKey({ q, r }))) return res.status(400).json({ error: "A token can't stand there (a wall, tree, boulder or pillar)" });
 
     let token;
@@ -279,13 +279,13 @@ export async function moveToken(req, res) {
 
     const { q, r } = req.body ?? {};
     if (!isWholeNumber(q) || !isWholeNumber(r)) return res.status(400).json({ error: 'q and r must be whole numbers' });
-    if (!onBoard({ q, r }, radiusOf(token.look))) return res.status(400).json({ error: "That hex isn't on the board" });
+    if (!onBoard({ q, r }, boardOf(token.look))) return res.status(400).json({ error: "That hex isn't on the board" });
 
     const walls = wallsOf(token.terrain, token.features);
     if (walls.has(hexKey({ q, r }))) return res.status(400).json({ error: "A token can't stand there (a wall, tree, boulder or pillar)" });
     const maxSteps = isDm ? DM_MAX_STEPS : await speedInHexes(token);
     const board = { terrain: token.terrain, features: token.features, heights: token.look?.heights };
-    const walk = findWalk({ q: token.q, r: token.r }, { q, r }, board, maxSteps, { radius: radiusOf(token.look) });
+    const walk = findWalk({ q: token.q, r: token.r }, { q, r }, board, maxSteps, { radius: boardOf(token.look) });
     if (!walk) {
         return res.status(400).json({
             error: isDm ? 'No way around the walls to that hex'
@@ -317,7 +317,7 @@ export async function removeToken(req, res) {
     await tellTable(req, token.campaign_id, scene);
 }
 
-// PUT /api/scenes/:id/look  body: any of { mood, weather, room, map }  -> the scene's look
+// PUT /api/scenes/:id/look  body: any of { mood, weather, room, map, radius, shape + cols + rows, ... }  -> the scene's look
 // The DM sets the scene's mood, weather, the room around the table and a map picture (checkLookChange in rules/hex).
 export async function setLook(req, res) {
     if (!req.session.userId) return res.status(401).json({ error: 'Not logged in' });
@@ -327,16 +327,17 @@ export async function setLook(req, res) {
     if (role !== 'dm') return res.status(403).json({ error: 'You are not the DM' });
     const checked = checkLookChange(req.body);
     if ('error' in checked) return res.status(400).json({ error: checked.error });
-    // a new size: nothing may be left outside it (tokens must be moved first; painted hexes beyond it are dropped)
-    if ('radius' in checked.change && checked.change.radius !== radiusOf(scene.look)) {
-        const radius = checked.change.radius;
+    // a new size or shape (board shapes B2): nothing may be left outside it. Tokens must be moved first; painted hexes
+    // beyond the new outline are dropped. Compared as outlines, so a radius sent to a rectangle board trims nothing.
+    const board = boardOf(applyLookChange(scene.look, checked.change));
+    if (JSON.stringify(board) !== JSON.stringify(boardOf(scene.look))) {
         const tokens = await Scenes.listTokens(scene.id);
-        if (tokens.some((t) => !onBoard({ q: t.q, r: t.r }, radius))) return res.status(400).json({ error: 'Move the tokens inside the smaller board first' });
-        scene.terrain = keepOnBoard(scene.terrain, radius);
-        scene.surfaces = keepOnBoard(scene.surfaces, radius);
-        scene.features = keepOnBoard(scene.features, radius);
-        scene.explored = keepOnBoard(scene.explored, radius);
-        scene.look = { ...scene.look, heights: keepOnBoard(scene.look?.heights, radius) };
+        if (tokens.some((t) => !onBoard({ q: t.q, r: t.r }, board))) return res.status(400).json({ error: 'Move the tokens inside the new board first' });
+        scene.terrain = keepOnBoard(scene.terrain, board);
+        scene.surfaces = keepOnBoard(scene.surfaces, board);
+        scene.features = keepOnBoard(scene.features, board);
+        scene.explored = keepOnBoard(scene.explored, board);
+        scene.look = { ...scene.look, heights: keepOnBoard(scene.look?.heights, board) };
         await Scenes.saveTerrain(scene.id, scene.terrain);
         await Scenes.saveSurfaces(scene.id, scene.surfaces);
         await Scenes.saveFeatures(scene.id, scene.features);
