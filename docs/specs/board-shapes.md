@@ -124,3 +124,18 @@ B1 and B2 change no screens and can be checked with tests and requests alone. B3
 - Switching shape leaves the old `cols` / `rows` / `radius` in the saved look. `boardOf` ignores the ones the shape
   does not use, so switching back to a hexagon gives the radius the board had before.
 - The browser's "this removes N hexes" confirm (Gabriel's decision 3) is B4's: the server just trims.
+
+**B3 (2026-11-30, Claude, branch `feat/board-shapes`):**
+- `ground/hexMath.ts`: `frameOf(board)` works out once where a board sits in the world: `reach` (how many rings of
+  hexes hold it; a hexagon's radius) and `box` (a rect board's straight rim edges; null for a hexagon). `sheetOf`
+  gives the flat sheet the ground and grid are drawn on.
+- `useTableController.ts`: `frame`, with `hexes` from `boardHexes` and `radius` = `frame.reach`. So everything that
+  only needs "how big" (lights, weather, dust, the room, the mouse sheet) still takes a radius and was not changed.
+- The pieces that need the outline take the frame: the rim (`TableScenery.tsx`, four-sided for a rect), the Natural
+  ground (`TableNatural.tsx`, a `uRimBox` clip), the grid (`HexGrid.tsx`), hover and clicks (`HoverLayer.tsx`), the
+  brush (`brushAround`), and the camera's Fit (`BoardCamera.tsx`).
+- A rect board's middle is not exactly hex `0,0` (every other column sits half a hex lower, and an even count puts
+  the extra on one side), so the sheets and the camera use the box's own middle.
+- The rim sits just outside the outermost hexes and runs straight. In Tiles the small gaps along the stepped sides
+  show the tabletop, as the gaps along a hexagon board's sides always have; in Natural the ground fills to the rim.
+- The room's table (`Room`) is still six-sided under any board, sized to hold it.
