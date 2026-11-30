@@ -1,5 +1,5 @@
 // Features the DM places on hexes (Stage 2 polish): lights and terrain pieces, saved with the scene.
-//   lights  : light (a glowing orb, any colour and reach), brazier (a fire bowl)
+//   lights  : light (a glowing orb, any colour and reach), brazier (a fire bowl), torch (a wall torch on one side of its hex)
 //   blockers: tree (thick), boulder, pillar — these block movement like walls (rules: BLOCKING_FEATURES in @tenebris/rules/hex)
 //   others  : thin tree, bush, rubble (rough: +1 to walk in), crate, barrel (climbed over: +2): OBJECT_RULES in the rules
 // Every piece is built from simple shapes in code, in the same painted style as the board. Clicking a piece clicks
@@ -10,7 +10,7 @@ import type { Mesh, PointLight } from 'three'
 import { type BoardStyle, type Hex, type Feature, pictureOf } from '@tenebris/rules/board'
 import { hexToWorld, fixedRandom, liftOf } from '../ground/TableScenery.tsx'
 import { paintStone } from '../ground/boardLooks.ts'
-import { BoardModels, facingOf } from './BoardModels.tsx'
+import { BoardModels, facingOf, shownTurn } from './BoardModels.tsx'
 
 type Click = (hex: Hex, e: ThreeEvent<MouseEvent>) => void;
 
@@ -18,6 +18,7 @@ type Click = (hex: Hex, e: ThreeEvent<MouseEvent>) => void;
 export const FEATURE_LOOK: Record<Feature['kind'], { label: string; color?: string }> = {
     light:   { label: 'Light', color: '#ffd08a' },
     brazier: { label: 'Brazier' },
+    torch:   { label: 'Wall torch' },
     tree:    { label: 'Tree' },
     bush:    { label: 'Bush' },
     boulder: { label: 'Boulder' },
@@ -54,6 +55,39 @@ function Light({ color, size, seed }: { color: string; size: number; seed: numbe
             {/* size = how far the light reaches (in hexes, roughly) */}
             <pointLight ref={light} position={[0, 1.2, 0]} color={color} distance={4 * size + 2} decay={2} intensity={10} />
         </>
+    );
+}
+
+// A wall torch (Gabriel, 2026-11-30: light sources are objects the DM places, not added to walls by the board).
+// It hangs on one side of its hex: put it on a wall hex and turn it (Select, then Q / E) to face the open ground.
+// One side of a flat-top hex is the edge at 30 degrees from the hex's own x direction; the group's turn picks which.
+const TORCH_SIDE = { x: Math.cos(Math.PI / 6) * 0.92, z: Math.sin(Math.PI / 6) * 0.92 };   // just outside the hex's edge
+function WallTorch({ seed }: { seed: number }) {
+    const light = useRef<PointLight>(null);
+    const flame = useRef<Mesh>(null);
+    useFlicker(light, 7, seed, true);
+    useFrame(({ clock }) => {
+        const t = clock.elapsedTime + seed;
+        const f = 0.85 + 0.15 * Math.sin(t * 10.3) + 0.06 * Math.sin(t * 19.1);
+        flame.current?.scale.set(0.09 * f, 0.16 * f, 0.09 * f);
+    });
+    return (
+        <group position={[TORCH_SIDE.x, 0, TORCH_SIDE.z]} rotation={[0, -Math.PI / 6, 0]}>
+            {/* the iron bracket against the wall, and the torch leaning out of it */}
+            <mesh position={[0, 0.62, 0]} castShadow>
+                <boxGeometry args={[0.05, 0.22, 0.12]} />
+                <meshStandardMaterial color="#26211c" metalness={0.6} roughness={0.5} />
+            </mesh>
+            <mesh position={[0.07, 0.72, 0]} rotation={[0, 0, -0.35]} castShadow>
+                <cylinderGeometry args={[0.03, 0.025, 0.36, 8]} />
+                <meshStandardMaterial color="#5a3b22" roughness={0.9} />
+            </mesh>
+            <mesh ref={flame} position={[0.13, 0.92, 0]}>
+                <sphereGeometry args={[1, 10, 10]} />
+                <meshBasicMaterial color={[4, 1.8, 0.5]} toneMapped={false} />
+            </mesh>
+            <pointLight ref={light} position={[0.25, 1.0, 0]} color="#ff9a45" distance={7} decay={2} intensity={7} />
+        </group>
     );
 }
 
@@ -195,6 +229,7 @@ function Piece({ hex, feature }: { hex: Hex; feature: Feature }) {
     switch (feature.kind) {
         case 'light':   return <Light color={feature.color ?? FEATURE_LOOK.light.color!} size={feature.size ?? 1} seed={seed} />;
         case 'brazier': return <Brazier seed={seed} />;
+        case 'torch':   return <WallTorch seed={seed} />;
         case 'tree':    return <Tree seed={seed} />;
         case 'bush':    return <Bush />;
         case 'boulder': return <Boulder />;
@@ -222,7 +257,8 @@ export function BoardFeatures({ features, heights, onHexClick, style }: { featur
                 const [q, r] = key.split(',').map(Number);
                 const hex = { q, r };
                 const [x, , z] = hexToWorld(hex, 1);
-                const turn = facingOf(hex, feature);       // the saved facing, or the old random one (BoardModels.tsx)
+                // the saved facing, or the old random one (BoardModels.tsx). A wall torch always faces a whole side.
+                const turn = feature.kind === 'torch' ? -shownTurn(hex, feature) * (Math.PI / 3) : facingOf(hex, feature);
                 const scale = feature.kind === 'light' ? 1 : (feature.size ?? 1);
                 return (
                     <group key={key} position={[x, 0.1 + liftOf(heights, hex), z]} rotation={[0, turn, 0]} scale={scale}
