@@ -36,6 +36,13 @@ See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
 
+### 2026-11-30 — Claude (T10.1 Roof brush; Board look in Tune.tsx; Gabriel: "go for it", "Yes, start T10.1", "We can get rid of all three", "Looks right, commit")
+Branches stack: `feat/t10-buildings` (from `feat/t9-walls`) → `feat/board-tune`. Not merged, not pushed.
+- **T10 spec** `docs/specs/real-terrain-t10.md` with his answers (paint a building **or** place a ready-made one that lays down the same walls / door / roof; Door like the Gate; roof sloped on every side; it fades for everyone while a token is inside; plain-topped walls under roofs). **T10.1 Roof brush** done: `4790894` (`look.roofs`, Paint → Effects → Roof; flat slate plates until T10.3). T10.2–T10.6 not started.
+- **Board look** `d2c0d19`: **`apps/web/src/components/table/board/Tune.tsx` is where the board's look lives now** (canvas, sky, lights, moods, table/room, weather, dust, grid, turn spotlight, object lights, the one `EffectComposer`). `TUNE` at its top holds every value; `?tune` in the address opens a leva slider panel ("Copy values" → paste over `TUNE`). `Lighting.css`, `BoardAtmosphere.tsx` and the old automatic torches are gone; `BoardCanvas.tsx` is only the game. **Other AIs: change looks in `Tune.tsx`, never add a second `EffectComposer`.** New package `leva` 0.10.1.
+- Gabriel's own stash `stash@{0}` (his 0.13/0.14 ticks, older tuning attempts) is untouched; he asked to drop the tuning attempts.
+- Not in Tune yet: the camera, walls/roofs/ground looks.
+
 ### 2026-11-30 — Claude (Wall torch; T8 height; Real terrain T9 walls and gates; Gabriel: "Torches as objects", "Yes, start walls", "Yes, start the gate", "Yes, start T9.4", "Looks right, commit")
 Branch **`feat/t9-walls`** (from the T8 branch): `5a572cd` Wall torch, `e37159c` walls, `7b49965` gate, `cd8caaf` gate opens the wall, plus this docs commit. Not merged, not pushed. **T9 ticked.**
 - **Wall torch** (`5a572cd`): a new `torch` object hung on a hex side; the automatic torches on Block walls are gone. Light and Brazier stay as they were.
