@@ -24,7 +24,7 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
     const move = useMoveToken(board);
     const remove = useRemoveToken(board);
     useTableSync(board);                       // other people's paints and moves appear here as they happen
-    const [view, setView] = useState<BoardView>('tilt');                // the TV's default: a slight angle across the table
+    const [view, setView] = useState<BoardView>(mode === 'editor' ? 'top' : 'overview');   // C2: painting from above; play at an angle
     const [fitKey, setFitKey] = useState(0);                            // counts up each Fit: the camera glides back to the whole board
     const surfaces = data?.scene?.surfaces ?? {};
     const features = data?.scene?.features ?? {};

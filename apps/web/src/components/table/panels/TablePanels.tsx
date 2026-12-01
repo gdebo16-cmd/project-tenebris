@@ -10,6 +10,7 @@ import { TurnBar } from './TurnBar.tsx'
 import { BoardSelector } from './BoardLibrary.tsx'
 import { BoardSize } from '../toolbar/BoardSize.tsx'
 import { SelectedObjectCard } from './SelectedObjectCard.tsx'
+import { BOARD_VIEWS } from '../board/BoardCamera.tsx'
 import styles from '../../../styles/components/table/panels/TablePanels.module.css'
 
 // The tools, the feed, the turn order and the view buttons laid over the board (the Canvas itself is BoardCanvas.tsx).
@@ -72,9 +73,10 @@ export function TablePanels({ c }: { c: TableController }) {
             <div className={styles.viewButtons}>
                 {/* play session: which board is on the table (the DM can switch it) */}
                 {!editing && <BoardSelector campId={campId} isDm={isDm} />}
-                <button type="button" className={styles.viewButton} onClick={() => setView(view === 'top' ? 'tilt' : 'top')}>
-                    {view === 'top' ? 'Tilt view' : 'Top-down'}
-                </button>
+                {/* C2: the camera angles (their values: Tune.tsx -> 'View: …') */}
+                {BOARD_VIEWS.map((v) => (
+                    <button key={v.view} type="button" className={styles.viewButton} aria-pressed={view === v.view} onClick={() => setView(v.view)}>{v.label}</button>
+                ))}
                 <button type="button" className={styles.viewButton} onClick={() => setFitKey(fitKey + 1)}>Fit</button>
             </div>
 

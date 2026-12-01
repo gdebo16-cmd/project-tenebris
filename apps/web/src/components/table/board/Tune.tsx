@@ -81,10 +81,18 @@ export const TUNE = {
 
     // ---- the camera (side track C1, spec docs/specs/board-camera.md) ----
     //   type: 'orthographic' (flat, a diorama: far things stay the same size) or 'perspective' (real depth, a horizon)
-    //   lens: how wide a perspective camera sees (degrees; narrow = more like a tabletop model)
     //   glide / dragGlide: seconds a glide takes to settle, and how closely a drag follows the hand
     //   zoomMin / zoomMax: how far out / in the orthographic camera may zoom; nearest / farthest: the same for perspective
-    'Camera': { type: 'orthographic', lens: 30, glide: 0.35, dragGlide: 0.08, zoomMin: 10, zoomMax: 250, nearest: 6, farthest: 180 },
+    'Camera': { type: 'orthographic', glide: 0.35, dragGlide: 0.08, zoomMin: 10, zoomMax: 250, nearest: 6, farthest: 180 },
+
+    // ---- the camera angles (C2): the picker by the board chooses one ----
+    //   lean: degrees from straight down (0 = top-down, 86 the lowest); turn: degrees around the table
+    //   fit: room around the whole board (1 = just fits, more = further out); size: how much Close shows around the turn
+    //   lens: how wide a perspective camera sees, in degrees (narrow = more like a tabletop model)
+    'View: overview': { lean: 45, turn: 0, fit: 1, lens: 30 },
+    'View: across':   { lean: 65, turn: 0, fit: 0.9, lens: 26 },
+    'View: close':    { lean: 55, turn: 0, size: 5, lens: 30 },
+    'View: top':      { turn: 0, fit: 1, lens: 30 },
 };
 
 export type TuneSheet = typeof TUNE;
@@ -94,8 +102,12 @@ export type MoodTune = TuneSheet['Mood: day'];
 const LIMITS: Record<string, [number, number]> = {
     'Lights.shadowBias': [-0.005, 0.005], 'Lights.shadowNormalBias': [0, 0.2],
     'Canvas.multisampling': [0, 8],
-    'Camera.lens': [10, 90], 'Camera.glide': [0, 2], 'Camera.dragGlide': [0, 1], 'Camera.zoomMin': [1, 100], 'Camera.zoomMax': [50, 600],
+    'Camera.glide': [0, 2], 'Camera.dragGlide': [0, 1], 'Camera.zoomMin': [1, 100], 'Camera.zoomMax': [50, 600],
     'Camera.nearest': [1, 60], 'Camera.farthest': [20, 600],
+    'View: overview.lean': [0, 86], 'View: overview.turn': [-180, 180], 'View: overview.fit': [0.3, 2], 'View: overview.lens': [10, 90],
+    'View: across.lean': [0, 86], 'View: across.turn': [-180, 180], 'View: across.fit': [0.3, 2], 'View: across.lens': [10, 90],
+    'View: close.lean': [0, 86], 'View: close.turn': [-180, 180], 'View: close.size': [1.5, 20], 'View: close.lens': [10, 90],
+    'View: top.turn': [-180, 180], 'View: top.fit': [0.3, 2], 'View: top.lens': [10, 90],
     'Grid.edgeInner': [0.5, 1], 'Grid.edgeOuter': [1, 1.3],
     'Room.tableTop': [-2, 1], 'Room.floorY': [-60, 0], 'Doors.open': [0, 180],
     'Vignette.offset': [0, 1], 'Bloom.threshold': [0, 1], 'Bloom.smoothing': [0, 1],
@@ -275,7 +287,7 @@ function Room({ radius }: { radius: number }) {
 function TuneCamera() {
     const cam = useTune()['Camera'];
     return cam.type === 'perspective'
-        ? <PerspectiveCamera key="perspective" makeDefault position={[0, 60, 40]} fov={cam.lens} near={0.5} far={3000} />
+        ? <PerspectiveCamera key="perspective" makeDefault position={[0, 60, 40]} near={0.5} far={3000} />   // its lens: the angle's (BoardCamera)
         : <OrthographicCamera key="orthographic" makeDefault position={[0, 100, 0]} zoom={startZoom()} near={0.1} far={3000} />;
 }
 
