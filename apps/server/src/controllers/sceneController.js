@@ -2,12 +2,14 @@
 // The server decides everything (hard rule): painting, placing and removing are DM only; moving is the token's
 // owner or the DM, and a move must have a path around walls (findPath from @tenebris/rules/hex).
 // Spec: docs/specs/table.md.
-import { isTerrainKind, isSurface, isFeatureKind, LIGHT_FEATURES, WALL_OPENINGS, MAX_LIGHTS, MAX_HEIGHT, checkLookChange, applyLookChange, boardOf, keepOnBoard, paintCliffs, paintRoofs, paintWallTypes, isWallType, buildingById, buildingParts, findWalk, wallsOf, hexKey, hexFromKey, hexesForSpeed, onBoard, modelById, checkFacing, checkFeatureChange, footprintOnBoard, coversToken, ON_A_TOKEN } from '@tenebris/rules/board';
+import { isTerrainKind, isSurface, isFeatureKind, LIGHT_FEATURES, WALL_OPENINGS, MAX_LIGHTS, MAX_HEIGHT, checkLookChange, applyLookChange, boardOf, keepOnBoard, paintCliffs, paintRoofs, paintWallTypes, isWallType, buildingById, buildingParts, findWalk, wallsOf, hexKey, hexFromKey, hexesForSpeed, onBoard, modelById, checkFacing, checkFeatureChange, footprintOnBoard, coversToken, ON_A_TOKEN, FEET_PER_HEX } from '@tenebris/rules/board';
 import { characterToCreature } from '@tenebris/rules/creature';
 import * as Scenes from '../models/sceneModel.js';
 import * as Monsters from '../models/monsterModel.js';   // for memberRole(campId, userId)
 import { getMonster } from '../models/monsterPack.js';
-import { tokenView, tellTable as sendTable, turnsView, visionOf, tableView, overlayView } from './tableNews.js';
+import { tokenView, tellTable as sendTable, turnsView, tellTurns, visionOf, tableView, overlayView } from './tableNews.js';
+import { useOf, movementLeftFt, spendMove, dash } from '@tenebris/rules/turns';
+import { turnOfToken, chargeOf } from './turnKeeper.js';
 import { checkArea } from '@tenebris/rules/sight';
 import * as Dm from '../models/dmModel.js';
 import { loadSheetData } from './sheetController.js';
@@ -295,32 +297,46 @@ export async function placeToken(req, res) {
     await tellTable(req, scene.campaign_id, scene);
 }
 
-// How many hexes a token may walk in one move: its speed (feet) / 5
-async function speedInHexes(token) {
+// A token's walking speed in feet: the character's sheet, the monster's stat block, 30 ft for a summon
+async function speedFtOf(token) {
     if (token.kind === 'character' && token.character_id && token.owner_id) {
         const data = await loadSheetData(token.character_id, token.owner_id);
-        return data ? hexesForSpeed(characterToCreature(data).speedFt) : 0;
+        return data ? characterToCreature(data).speedFt : 0;
     }
     if (token.kind === 'monster' && token.campaign_monster_id) {
         const row = await Monsters.getOne(token.campaign_monster_id);
         const creature = row ? creatureOfRow(row) : null;
-        return creature ? hexesForSpeed(creature.speedFt) : 0;
+        return creature ? creature.speedFt : 0;
     }
-    return hexesForSpeed(SUMMON_SPEED_FT);
+    return SUMMON_SPEED_FT;
 }
+
+// The token, after checking the person may move it (its owner, or the DM). Answers { token, role, isDm } or null
+// after sending an error.
+async function moverOf(req, res) {
+    if (!req.session.userId) { res.status(401).json({ error: 'Not logged in' }); return null; }
+    const token = await Scenes.getToken(Number(req.params.id));
+    const role = token ? await Monsters.memberRole(token.campaign_id, req.session.userId) : null;
+    if (!token || !role) { res.status(404).json({ error: 'Token not found' }); return null; }
+    const isDm = role === 'dm';
+    if (!isDm && token.owner_id !== req.session.userId) { res.status(403).json({ error: "That token isn't yours" }); return null; }
+    return { token, role, isDm };
+}
+
+// A summon goes on its owner's character's turn, which needs the scene's other tokens to find
+const tokensForTurn = (token) => (token.kind === 'summon' ? Scenes.listTokens(token.scene_id) : []);
 
 // POST /api/tokens/:id/move  body { q, r }  -> the scene answer
 // token.move: the token's owner, or the DM. The walk must go around walls and objects that block, and pays for the
-// ground on the way (findWalk, T0: rough +1, steep and short props +2, deep water costs double without a swim speed);
-// a player can walk as far as the token's speed, the DM as far as they like. Ending on another token is refused (one per hex).
+// ground on the way (findWalk, T0: rough +1, steep and short props +2, deep water costs double without a swim speed).
+// Turn economy E2: in a fight a player moves only on the token's turn, and the walk must fit in the movement it has
+// left this turn, which it then uses up (chargeOf in turnKeeper.js says when a move is counted). Out of a fight a
+// player walks up to one speed per move; the DM as far as they like. Ending on another token is refused (one per hex).
+// The check, the spending and the move are one locked transaction: two quick moves can't both spend the same feet.
 export async function moveToken(req, res) {
-    if (!req.session.userId) return res.status(401).json({ error: 'Not logged in' });
-    const token = await Scenes.getToken(Number(req.params.id));
-    if (!token) return res.status(404).json({ error: 'Token not found' });
-    const role = await Monsters.memberRole(token.campaign_id, req.session.userId);
-    if (!role) return res.status(404).json({ error: 'Token not found' });
-    const isDm = role === 'dm';
-    if (!isDm && token.owner_id !== req.session.userId) return res.status(403).json({ error: "That token isn't yours" });
+    const who = await moverOf(req, res);
+    if (!who) return;
+    const { token, role, isDm } = who;
 
     const { q, r } = req.body ?? {};
     if (!isWholeNumber(q) || !isWholeNumber(r)) return res.status(400).json({ error: 'q and r must be whole numbers' });
@@ -328,25 +344,67 @@ export async function moveToken(req, res) {
 
     const walls = wallsOf(token.terrain, token.features);
     if (walls.has(hexKey({ q, r }))) return res.status(400).json({ error: "A token can't stand there (a wall, tree, boulder or pillar)" });
-    const maxSteps = isDm ? DM_MAX_STEPS : await speedInHexes(token);
+    const speedFt = await speedFtOf(token);
+    const others = await tokensForTurn(token);
     const board = { terrain: token.terrain, features: token.features, heights: token.look?.heights };
-    const walk = findWalk({ q: token.q, r: token.r }, { q, r }, board, maxSteps, { radius: boardOf(token.look) });
-    if (!walk) {
-        return res.status(400).json({
-            error: isDm ? 'No way around the walls to that hex'
-                : `No way there with ${maxSteps} hexes of movement (walls block the way, rough ground, climbing and water cost extra, or it's too far)`,
-        });
-    }
 
+    let out;
     try {
-        await Scenes.moveToken(token.id, q, r);
+        out = await Dm.withTurnOrder(token.campaign_id, async (raw, client) => {
+            const turn = turnOfToken(raw, token, others);
+            const charge = chargeOf({ isDm, ...turn });
+            if (charge === 'refuse') return { status: 403, error: "It isn't your turn" };
+            const use = charge === 'spend' ? useOf(turn.state.uses, turn.key) : null;
+            const leftFt = use ? movementLeftFt(use, speedFt) : null;
+            const maxSteps = use ? Math.floor(leftFt / FEET_PER_HEX) : isDm ? DM_MAX_STEPS : hexesForSpeed(speedFt);
+            const walk = findWalk({ q: token.q, r: token.r }, { q, r }, board, maxSteps, { radius: boardOf(token.look) });
+            if (!walk) {
+                return {
+                    status: 400,
+                    error: use ? `No way there with ${leftFt} ft of movement left this turn (walls block the way, rough ground, climbing and water cost extra, or it's too far)`
+                        : isDm ? 'No way around the walls to that hex'
+                        : `No way there with ${maxSteps} hexes of movement (walls block the way, rough ground, climbing and water cost extra, or it's too far)`,
+                };
+            }
+            await Scenes.moveToken(token.id, q, r, client);       // a taken hex throws here, and nothing is spent
+            if (!use) return {};
+            const spent = spendMove(use, walk.cost, speedFt);
+            if ('error' in spent) return { status: 400, error: spent.error };
+            return { initiative: { ...turn.state, uses: { ...turn.state.uses, [turn.key]: spent } } };
+        });
     } catch (err) {
         if (err.code === TAKEN) return res.status(409).json({ error: 'Another token is already on that hex' });
         throw err;
     }
+    if (out.error) return res.status(out.status ?? 400).json({ error: out.error });
+
     const scene = await Scenes.getScene(token.scene_id);
     res.json(await sceneAnswer(token.campaign_id, role, req.session.userId, scene));
+    if (out.initiative) tellTurns(req.app.get('io'), token.campaign_id, out.initiative);     // movement left, for every card
     await tellTable(req, token.campaign_id, scene);
+}
+
+// POST /api/tokens/:id/dash  -> { turns }
+// Dash (turn economy E2, spec item 3): on the token's turn in a fight, uses its action and gives it another full speed
+// of movement this turn. Out of a fight movement isn't counted, so there is nothing to Dash for.
+export async function dashToken(req, res) {
+    const who = await moverOf(req, res);
+    if (!who) return;
+    const { token, isDm } = who;
+    const others = await tokensForTurn(token);
+    const out = await Dm.withTurnOrder(token.campaign_id, async (raw) => {
+        const turn = turnOfToken(raw, token, others);
+        if (!turn.fight) return { status: 400, error: "No fight is running: movement isn't counted, so there's nothing to Dash for" };
+        const charge = chargeOf({ isDm, ...turn });
+        if (charge === 'refuse') return { status: 403, error: "It isn't your turn" };
+        if (charge !== 'spend') return { status: 400, error: `${tokenView(token).name} can only Dash on its own turn` };
+        const dashed = dash(useOf(turn.state.uses, turn.key));
+        if ('error' in dashed) return { status: 400, error: dashed.error };
+        return { initiative: { ...turn.state, uses: { ...turn.state.uses, [turn.key]: dashed } } };
+    });
+    if (out.error) return res.status(out.status ?? 400).json({ error: out.error });
+    res.json({ turns: turnsView(out.initiative) });
+    tellTurns(req.app.get('io'), token.campaign_id, out.initiative);
 }
 
 // DELETE /api/tokens/:id  -> the scene answer.  token.remove: DM only.

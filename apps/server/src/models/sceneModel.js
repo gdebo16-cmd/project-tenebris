@@ -84,8 +84,9 @@ export async function addToken(sceneId, { kind, characterId, campaignMonsterId, 
 }
 
 // Move a token. Same 23505 error when the hex is taken.
-export async function moveToken(tokenId, q, r) {
-    await pool.query(`UPDATE tokens SET q = $1, r = $2 WHERE id = $3`, [q, r, tokenId]);
+// db: a transaction's client when the move is part of one (a turn's movement being spent, E2), else the pool
+export async function moveToken(tokenId, q, r, db = pool) {
+    await db.query(`UPDATE tokens SET q = $1, r = $2 WHERE id = $3`, [q, r, tokenId]);
 }
 
 export async function removeToken(tokenId) {

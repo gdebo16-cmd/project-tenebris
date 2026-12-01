@@ -2,7 +2,8 @@
 // server checks who's asking, loads the sheets, and lets @tenebris/rules/combat decide everything: range, sight, the
 // rolls, the saves, the damage, the spell slot. Then it saves the HP changes, tells the table's feed what happened
 // ('table-feed') and sends everyone the new table (the tokens' HP, and any spell area left on the board).
-import { checkTableAct, resolveTableAct, actChoices, outcomeLine } from '@tenebris/rules/combat';
+import { checkTableAct, resolveTableAct, actChoices, outcomeLine, actCostOf } from '@tenebris/rules/combat';
+import { useOf, spendAct } from '@tenebris/rules/turns';
 import { areaHexes } from '@tenebris/rules/sight';
 import { sightOf, hexKey } from '@tenebris/rules/board';
 import { characterToCreature } from '@tenebris/rules/creature';
@@ -12,7 +13,9 @@ import * as Monsters from '../models/monsterModel.js';
 import * as Characters from '../models/characterModel.js';
 import { loadSheetData } from './sheetController.js';
 import { creatureOfRow } from './apiMonsterController.js';
-import { tokenView, tellTable, visionOf } from './tableNews.js';
+import { tokenView, tellTable, tellTurns, visionOf } from './tableNews.js';
+import * as Dm from '../models/dmModel.js';
+import { turnOfToken, chargeOf } from './turnKeeper.js';
 import { rng } from '../dice.js';
 
 // A token's sheet as a Creature: a character's or a monster's. Summons have no sheet yet (null).
@@ -73,8 +76,28 @@ export async function act(req, res) {
     }
     const actor = everyone.find((p) => p.tokenId === who.token.id);
 
-    const result = resolveTableAct(actor, request, everyone, sightOf(scene.terrain ?? {}, scene.features ?? {}), rng);
-    if ('error' in result) return res.status(400).json({ error: result.error });
+    // Turn economy E2: in a fight a player acts only on the token's turn, and the act uses its action, bonus action or
+    // reaction (actCostOf), refused when that is already gone. Checked and spent under the turn order's lock BEFORE any
+    // dice are rolled, so two quick clicks can't both use one action; if the act itself is refused (out of range,
+    // can't see), nothing is spent.
+    const blockers = sightOf(scene.terrain ?? {}, scene.features ?? {});
+    const out = await Dm.withTurnOrder(who.token.campaign_id, async (raw) => {
+        const turn = turnOfToken(raw, who.token, rows);
+        const charge = chargeOf({ isDm: who.isDm, ...turn });
+        if (charge === 'refuse') return { status: 403, error: "It isn't your turn" };
+        let initiative;
+        const cost = actCostOf(who.creature, request.actionKey);
+        if (charge === 'spend' && cost) {
+            const spent = spendAct(useOf(turn.state.uses, turn.key), cost);
+            if ('error' in spent) return { status: 400, error: spent.error };
+            initiative = { ...turn.state, uses: { ...turn.state.uses, [turn.key]: spent } };
+        }
+        const result = resolveTableAct(actor, request, everyone, blockers, rng);
+        if ('error' in result) return { status: 400, error: result.error };
+        return initiative ? { initiative, result } : { result };
+    });
+    if (out.error) return res.status(out.status ?? 400).json({ error: out.error });
+    const { result } = out;
 
     // ---- save what happened ----
     if (result.usedSlots && who.token.kind === 'character') {
@@ -108,6 +131,7 @@ export async function act(req, res) {
     io?.to(`${room}:dm`).emit('table-feed', forDm);
     io?.to(room).except(`${room}:dm`).emit('table-feed', forPlayers);
     res.json(who.isDm ? forDm : forPlayers);
+    if (out.initiative) tellTurns(io, who.token.campaign_id, out.initiative);     // the action (or bonus / reaction) shows as used
     await tellTable(io, who.token.campaign_id, await Scenes.getScene(scene.id));
 }
 

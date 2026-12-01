@@ -63,6 +63,7 @@ export async function initiative(req, res) {
     if ('error' in checked) return res.status(400).json({ error: checked.error });
 
     let next = null;
+    let ended = null;
     if (checked.op === 'roll') {
         const { party, monsters } = await creaturesOf(campId);
         const combatants = [
@@ -72,14 +73,21 @@ export async function initiative(req, res) {
         if (combatants.length === 0) return res.status(400).json({ error: 'Nobody to roll initiative for yet' });
         next = rollInitiative(combatants, rng);
     } else if (checked.op === 'next') {
-        const now = initiativeOf((await Dm.getDmState(campId)).initiative);
-        if (!now) return res.status(400).json({ error: 'Roll initiative first' });
-        next = nextTurn(now);
-        await endOfTurn(req.app.get('io'), campId, now.order[now.turn]);     // overlays counting that creature's turns go down by one
+        // under the turn order's lock (E2): the creature whose turn starts gets its movement and actions back
+        // (nextTurn), and a move being spent at that same moment isn't lost
+        const out = await Dm.withTurnOrder(campId, async (raw) => {
+            const now = initiativeOf(raw);
+            if (!now) return { error: 'Roll initiative first' };
+            return { initiative: nextTurn(now), ended: now.order[now.turn] };
+        });
+        if (out.error) return res.status(400).json({ error: out.error });
+        next = out.initiative;
+        ended = out.ended;
     }
-    const saved = await Dm.saveInitiative(campId, next);
+    const saved = checked.op === 'next' ? { initiative: next } : await Dm.saveInitiative(campId, next);
     res.json({ initiative: initiativeOf(saved.initiative) });
     tellTurns(req.app.get('io'), campId, saved.initiative);     // the table's portrait bar and spotlight follow along
+    if (ended) await endOfTurn(req.app.get('io'), campId, ended);     // overlays counting that creature's turns go down by one
 }
 
 // PUT /api/campaigns/:id/dm-notes   body: { notes }

@@ -36,6 +36,17 @@ See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
 
+### 2026-11-30 — Claude (turns E2, the server side; Gabriel: "Start E2", "No learn by doing. Get it done")
+Branch **`feat/board-tune`**, not merged, not pushed.
+- **Where the record lives:** `uses` is a fourth field of `campaigns.initiative` (jsonb), next to `round`, `turn`, `order`. **No migration.** `rollInitiative` starts it empty; `nextTurn` resets the creature whose turn starts (others keep a spent reaction until their own turn); `initiativeOf` cleans it; `currentKey()` says whose turn. `actCostOf()` in `combat.ts` (weapon in `bonusActions` → bonus, spell → its `tile`, else action). Tests: 240.
+- **One lock for every change:** `withTurnOrder(campId, work)` in `dmModel.js` (`SELECT … FOR UPDATE`, one transaction). Move, act, Dash and the DM's "next" all go through it, so two quick requests can't both spend the same feet / action. A move's token update runs inside it (`Scenes.moveToken(…, client)`): a taken hex spends nothing.
+- **Who is charged:** `apps/server/src/controllers/turnKeeper.js`. `chargeOf`: a player off their turn in a fight → refused; on a creature's own turn (player **or DM**) → spent; otherwise free (DM off-turn drags, anything out of a fight, summons). A summon goes on its owner's character's turn but has no record of its own (one speed per move, as before).
+- **Move** (`sceneController.moveToken`): in a fight, the walk must fit in the movement left (`"No way there with 15 ft of movement left this turn"`). **Act** (`tableActController.act`): the cost is checked and spent before any dice; a refused act (range, sight) spends nothing. **Dash:** `POST /api/tokens/:id/dash` → `{ turns }`, only on the creature's turn in a fight.
+- **The table hears it:** `turnsView` now carries `uses`, and `tellTurns` goes out after each spend, for E3's card.
+- **Not checked yet:** a live run against the database (the transaction, a real move refused). typecheck, tests and a by-hand run of `chargeOf` pass. Do a smoke test before E8.
+- **Open, for later:** a reaction (e.g. a Shield spell) can't be used off-turn yet: a player off their turn is refused before the cost is looked at.
+- **Next: E3** (the player's card), only when Gabriel says.
+
 ### 2026-11-30 — Claude (turns E1, the turn-economy plan, first-person answers; Gabriel: "Both", "Yes", "Minimap", "Do 1 and 2")
 Branch **`feat/board-tune`**, not merged, not pushed. Moving to a new chat to save usage; this entry is the handoff.
 - **Plan:** `docs/specs/turn-economy.md`, Gabriel's decisions in items 1–10, steps **E1–E8**. In short: a player moves / acts only on their creature's turn (or freely out of a fight); movement, action, bonus action, reaction are tracked per turn; **Dash** on the card and the sheet; the table card holds only movement plus an **Attack** button that opens the player's own **action block** beside the board; **monster abilities never show on the table (VTT)**: the DM opens a **DM window** (separate window, laptop screen) with the **minimap** (flat top-down view of everything, hidden monsters, HP, the party's fog as a shade), the monster sheets and controls; the **TV board is the players' view** (their fog, no monster HP). The phone remote (Stage 4) reuses the action block.

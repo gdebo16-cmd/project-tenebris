@@ -29,3 +29,35 @@ export async function saveInitiative(campId, state) {
         `UPDATE campaigns SET initiative = $2 WHERE id = $1 RETURNING initiative`, [campId, state == null ? null : JSON.stringify(state)]);
     return rows[0];
 }
+
+// Change the turn order safely (turn economy E2). A move, an act, a Dash and the DM's "Next turn" all read and rewrite
+// the same saved turn order, so each one locks the campaign's row first: a second request waits until the first is
+// saved, and nothing is lost when two arrive together.
+//   work(raw, client) gets the saved turn order (or null: no fight) and the transaction's client, and answers:
+//     { error }                      nothing is saved
+//     { initiative: newState, ... }  the new turn order is saved; the whole answer is handed back
+//     anything else                  saved as it was (nothing to change)
+// If work throws (a taken hex, say), everything it did through `client` is undone too.
+export async function withTurnOrder(campId, work) {
+    const client = await pool.connect();
+    try {
+        await client.query('BEGIN');
+        const { rows } = await client.query(`SELECT initiative FROM campaigns WHERE id = $1 FOR UPDATE`, [campId]);
+        const out = await work(rows[0]?.initiative ?? null, client);
+        if (out?.error) {
+            await client.query('ROLLBACK');
+            return out;
+        }
+        if (out && 'initiative' in out) {
+            await client.query(`UPDATE campaigns SET initiative = $2 WHERE id = $1`,
+                [campId, out.initiative == null ? null : JSON.stringify(out.initiative)]);
+        }
+        await client.query('COMMIT');
+        return out;
+    } catch (error) {
+        await client.query('ROLLBACK');
+        throw error;
+    } finally {
+        client.release();
+    }
+}

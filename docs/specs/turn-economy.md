@@ -10,7 +10,7 @@ Gabriel asked (2026-11-30) whether a token's speed limits how far it goes. Today
 - **Moves aren't tied to whose turn it is.**
 - The token's card is step 17's **Act menu**: it lists the token's attacks and spells and the board takes the target.
 
-**Status: decisions made, nothing built.**
+**Status: E1 (rules) and E2 (server) built; E3–E8 not started.**
 
 ## Decided by Gabriel (2026-11-30)
 

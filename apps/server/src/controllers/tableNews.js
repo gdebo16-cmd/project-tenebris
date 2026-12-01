@@ -122,11 +122,13 @@ export async function tellTablesAbout(req, { characterId, campaignMonsterId }) {
     }
 }
 
-// The turn order as the table shows it (to everyone): who, in what order, whose turn, which round. No rolls or bonuses.
+// The turn order as the table shows it (to everyone): who, in what order, whose turn, which round, and what each has
+// used of its turn (feet moved, Dashes, action / bonus action / reaction; turn economy E2). No rolls or bonuses.
+// Speeds aren't sent: a card works out the movement left from its own token's speed.
 export function turnsView(raw) {
     const state = initiativeOf(raw);
     if (!state) return null;
-    return { round: state.round, turn: state.turn, order: state.order.map(({ kind, id, name }) => ({ kind, id, name })) };
+    return { round: state.round, turn: state.turn, order: state.order.map(({ kind, id, name }) => ({ kind, id, name })), uses: state.uses };
 }
 
 // The DM rolled, moved on or ended the fight: tell every board in the campaign ('turns')

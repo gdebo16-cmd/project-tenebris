@@ -81,6 +81,14 @@ export function actChoices(c: Creature): ActChoice[] {
 const hasTableEffect = (s: SpellAction) =>
     !!(s.attack_type || s.opponent_save_roll || spellDiceAt(s, s.base_level) || spellHealAt(s, s.base_level));
 
+// What an act spends of the turn (turn economy E2): a weapon listed as a bonus action spends the bonus action; a spell
+// spends what it is cast with (its tile); everything else the action. null when it isn't one of the creature's.
+export function actCostOf(c: Creature, actionKey: string): 'action' | 'bonus' | 'reaction' | null {
+    if (c.actions.some((a) => a.key === actionKey)) return 'action';
+    if (c.bonusActions.some((a) => a.key === actionKey)) return 'bonus';
+    return c.spells.find((s) => s.key === actionKey)?.tile ?? null;
+}
+
 // ---- resolving ----
 
 // A token on the board: where it is and its sheet (null for summons, which have no sheet yet)

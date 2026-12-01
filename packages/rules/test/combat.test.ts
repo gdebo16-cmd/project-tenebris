@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { characterToCreature, type SheetData } from '../src/creature.ts';
-import { checkTableAct, resolveTableAct, reachFt, outcomeLine, actChoices, type Placed } from '../src/combat.ts';
+import { checkTableAct, resolveTableAct, reachFt, outcomeLine, actChoices, actCostOf, type Placed } from '../src/combat.ts';
 import { canSee, areaHexes, visibleFrom, checkArea, hexLine } from '../src/sight.ts';
 import { hexKey } from '../src/board.ts';
 import { fixedDice } from './helpers.ts';
@@ -128,4 +128,13 @@ test('healing a friend, and spells the table cannot resolve', () => {
     assert.ok(!actChoices(hero).some((c) => c.name === 'Glow'));             // no effect: not on the Act menu
     const glow = hero.spells.find((s) => s.name === 'Glow')!;
     assert.ok('error' in resolveTableAct(me, { actionKey: glow.key, target: 2, keepTurns: 0 }, [me, near], new Set(), fixedDice()));
+});
+
+test('actCostOf: weapons spend the action, a spell what it is cast with (E2)', () => {
+    assert.equal(actCostOf(hero, sword.key), 'action');
+    const quick = characterToCreature(sheet(3, 'Quick', {}));
+    quick.spells = quick.spells.map((sp) => (sp.name === 'Mend' ? { ...sp, tile: 'bonus' } : sp));
+    assert.equal(actCostOf(quick, quick.spells.find((sp) => sp.name === 'Mend')!.key), 'bonus');
+    assert.equal(actCostOf(hero, hero.spells.find((sp) => sp.name === 'Blaze')!.key), 'action');
+    assert.equal(actCostOf(hero, 'nothing'), null);
 });
