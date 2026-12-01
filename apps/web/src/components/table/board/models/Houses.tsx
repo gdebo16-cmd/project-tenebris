@@ -18,6 +18,7 @@ import { type Hex, type Feature, hexKey, hexFromKey, buildingParts, HEX_DIRECTIO
 import { hexToWorld, worldToHex, liftOf } from '../ground/hexMath.ts'
 import { WALL_TALL } from '../ground/TableScenery.tsx'
 import { useTune } from '../Tune.tsx'
+import { PictureMaterial } from '../ground/wallMaterials.tsx'
 
 type Point = { x: number; z: number };
 type HouseLook = { wallThick: number; doorWide: number; doorHigh: number; windowWide: number; windowHigh: number; windowLow: number; chimneyHigh: number; beam: number };
@@ -135,6 +136,7 @@ function House({ origin, feature, heights, onHexClick }: { origin: Hex; feature:
     const tune = useTune();
     const look = tune['Houses'];
     const doors = tune['Doors'];
+    const walls = tune['Walls'];
     const shapes = useMemo(() => {
         const p = buildHouse(origin, feature, heights, look, doors.open);
         return { plaster: joined(p.plaster), timber: joined(p.timber), glass: joined(p.glass), wood: joined(p.wood), stone: joined(p.stone) };
@@ -152,9 +154,9 @@ function House({ origin, feature, heights, onHexClick }: { origin: Hex; feature:
     return (
         <>
             {mesh(shapes.plaster, <meshStandardMaterial color={look.plaster} roughness={0.95} />, 'plaster')}
-            {mesh(shapes.timber, <meshStandardMaterial color={look.timber} roughness={0.85} />, 'timber')}
+            {mesh(shapes.timber, <PictureMaterial set="wood/dark-planks" color={look.timber} boost={walls.pictureBoost} pictures={walls.pictures} roughness={0.85} />, 'timber')}
             {mesh(shapes.glass, <meshStandardMaterial color={look.windowGlow} emissive={glow} toneMapped={false} />, 'glass')}
-            {mesh(shapes.wood, <meshStandardMaterial color={doors.wood} roughness={0.85} />, 'wood')}
+            {mesh(shapes.wood, <PictureMaterial set="wood/medieval" color={doors.wood} boost={walls.pictureBoost} pictures={walls.pictures} roughness={0.85} />, 'wood')}
             {mesh(shapes.stone, <meshStandardMaterial color={look.chimney} roughness={1} />, 'stone')}
         </>
     );

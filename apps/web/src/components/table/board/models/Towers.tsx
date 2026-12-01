@@ -10,6 +10,7 @@ import { type Hex, type Feature, hexFromKey } from '@tenebris/rules/board'
 import { hexToWorld, worldToHex, liftOf } from '../ground/hexMath.ts'
 import { towerPieces, emptyBuckets, seedOf, mossShader } from '../ground/wallKinds.ts'
 import { useTune } from '../Tune.tsx'
+import { PictureMaterial } from '../ground/wallMaterials.tsx'
 
 const FLOOR = -0.1;          // like the walls: from where every hex's bottom is
 
@@ -44,7 +45,7 @@ export function Towers({ features, heights, onHexClick }: { features: Record<str
         <>
             {built.blocks && (
                 <mesh geometry={built.blocks} castShadow receiveShadow onPointerDown={(e) => e.stopPropagation()} onClick={onClick}>
-                    <meshStandardMaterial key={`${look.moss}:${look.mossAmount}`} vertexColors roughness={0.95} onBeforeCompile={moss} />
+                    <PictureMaterial set="surfaces/rock" color="#ffffff" vertexColors boost={look.pictureBoost} pictures={look.pictures} onBeforeCompile={moss} shaderKey={`${look.moss}:${look.mossAmount}`} />
                 </mesh>
             )}
             {built.slate && (

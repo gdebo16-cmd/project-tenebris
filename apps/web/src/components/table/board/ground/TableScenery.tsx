@@ -20,6 +20,7 @@ import { paintTiles, paintStone, waterLookFor, iceLook } from './boardLooks.ts'
 import { useCssColor } from '../../../../hooks/useCssColor.ts'
 import { NaturalGround, radiusOfHexes } from './TableNatural.tsx'
 import { useTune } from '../Tune.tsx'
+import { PictureMaterial } from './wallMaterials.tsx'
 import { typedWallHex, gatehousePieces, emptyBuckets, seedOf, mossShader, type WallLook, type WallBuckets } from './wallKinds.ts'
 
 const backgroundColor = useCssColor('--background-color', '#0e1815');
@@ -446,14 +447,15 @@ function Walls({ walls, features, roofs = NO_ROOFS, wallTypes = NO_TYPES, height
                 </Fallback>
             )}
             {/* W2: the other wall types (wallKinds.ts): stone blocks with their own shades and moss, stakes, plaster, timber */}
-            {typedMesh(built.typed.blocks, <meshStandardMaterial key={mossKey} vertexColors roughness={0.95} onBeforeCompile={moss} />)}
-            {typedMesh(built.typed.stakes, <meshStandardMaterial key={mossKey} color={look.wood} roughness={0.9} onBeforeCompile={moss} />)}
+            {/* W3: with Tune -> Walls -> pictures on, the stone blocks get the rock surface and the wood its planks */}
+            {typedMesh(built.typed.blocks, <PictureMaterial set="surfaces/rock" color="#ffffff" vertexColors boost={look.pictureBoost} pictures={look.pictures} onBeforeCompile={moss} shaderKey={mossKey} />)}
+            {typedMesh(built.typed.stakes, <PictureMaterial set="wood/dark-planks" color={look.wood} boost={look.pictureBoost} pictures={look.pictures} roughness={0.9} onBeforeCompile={moss} shaderKey={mossKey} />)}
             {typedMesh(built.typed.plaster, <meshStandardMaterial color={look.plaster} roughness={0.95} />)}
-            {typedMesh(built.typed.timber, <meshStandardMaterial color={look.timber} roughness={0.85} />)}
+            {typedMesh(built.typed.timber, <PictureMaterial set="wood/dark-planks" color={look.timber} boost={look.pictureBoost} pictures={look.pictures} roughness={0.85} />)}
             {/* the wooden doors (T10.2), standing open */}
             {built.wood && (
                 <mesh geometry={built.wood} castShadow receiveShadow onPointerDown={(e) => e.stopPropagation()} onClick={onClick}>
-                    <meshStandardMaterial color={doors.wood} roughness={0.85} />
+                    <PictureMaterial set="wood/medieval" color={doors.wood} boost={look.pictureBoost} pictures={look.pictures} roughness={0.85} />
                 </mesh>
             )}
         </>

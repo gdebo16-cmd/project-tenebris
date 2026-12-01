@@ -20,8 +20,12 @@ recompressed for the web. Water and ice are not pictures: they are made in code 
 | `terrain/rough` | [Rocky Trail](https://polyhaven.com/a/rocky_trail) | Amal Kumar |
 | `terrain/steep` | [Cliff Side](https://polyhaven.com/a/cliff_side) | James Ray Cock, Jenelle van Heerden, Dario Barresi |
 | `wall` | [Castle Wall Slates](https://polyhaven.com/a/castle_wall_slates) | Rob Tuytel |
+| `wood/medieval` | [Medieval Wood](https://polyhaven.com/a/medieval_wood) | Rob Tuytel |
+| `wood/dark-planks` | [Dark Wooden Planks](https://polyhaven.com/a/dark_wooden_planks) | Amal Kumar |
 
-Older sets still from ambientCG (CC0), not ground: `felt`, `wood` (the table), `ice` (unused by the custom ice). Each
+The doors (`wood/medieval`) and the palisades and timber (`wood/dark-planks`) were added 2026-11-30 for the castle set (W3), the same way.
+
+Older sets still from ambientCG (CC0), not ground: `felt`, `wood` (the table: the pictures directly in `wood/`), `ice` (unused by the custom ice). Each
 folder's `SOURCE.txt` says where its pictures came from.
 
 # Sky light (HDRI)

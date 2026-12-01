@@ -77,7 +77,8 @@ export const TUNE = {
     //   stoneTint: how much each block's shade differs; castleThick: a castle wall's thickness; courseHigh: one row of blocks;
     //   moss / mossAmount: the moss on upward faces; wood: palisade stakes; plaster / timber: the plaster wall
     //   gateHigh: how tall a gatehouse is (a Gate in a castle wall, W5); iron: the bands on its doors
-    'Walls': { stone: '#7c8591', stoneTint: 0.16, mortar: '#2a2d33', moss: '#53683a', mossAmount: 0.75, castleThick: 0.62, courseHigh: 0.2, gateHigh: 1.75, iron: '#26272b', wood: '#4a3a2c', plaster: '#a99f8d', timber: '#2f241b' },
+    //   pictures: the stone and wood picture sets on (W3); pictureBoost: how much brighter the colour under a picture is
+    'Walls': { stone: '#7c8591', stoneTint: 0.16, mortar: '#2a2d33', moss: '#53683a', mossAmount: 0.75, castleThick: 0.62, courseHigh: 0.2, gateHigh: 1.75, iron: '#26272b', pictures: true, pictureBoost: 1.8, wood: '#4a3a2c', plaster: '#a99f8d', timber: '#2f241b' },
 
     // ---- castle towers (W4, Towers.tsx): the stone is the Walls group's ----
     //   tall: how tall (the walls are 1.2); side: how wide; roofHigh / roofOverhang: the slate roof on a Roofed tower
@@ -127,7 +128,7 @@ const LIMITS: Record<string, [number, number]> = {
     'Grid.edgeInner': [0.5, 1], 'Grid.edgeOuter': [1, 1.3],
     'Room.tableTop': [-2, 1], 'Room.floorY': [-60, 0], 'Doors.open': [0, 180],
     'Towers.tall': [1.2, 5], 'Towers.side': [0.8, 2.2], 'Towers.roofHigh': [0.3, 4], 'Towers.roofOverhang': [0, 0.6],
-    'Walls.stoneTint': [0, 0.5], 'Walls.mossAmount': [0, 1], 'Walls.castleThick': [0.3, 1.2], 'Walls.courseHigh': [0.1, 0.4], 'Walls.gateHigh': [1.2, 3],
+    'Walls.stoneTint': [0, 0.5], 'Walls.mossAmount': [0, 1], 'Walls.castleThick': [0.3, 1.2], 'Walls.courseHigh': [0.1, 0.4], 'Walls.gateHigh': [1.2, 3], 'Walls.pictureBoost': [0.5, 4],
     'Houses.wallThick': [0.05, 0.5], 'Houses.doorWide': [0.3, 1.4], 'Houses.doorHigh': [0.4, 1.15], 'Houses.windowWide': [0.1, 1],
     'Houses.windowHigh': [0.1, 0.6], 'Houses.windowLow': [0.2, 0.8], 'Houses.beam': [0, 0.2], 'Houses.chimneyHigh': [0, 3], 'Houses.glowStrength': [0, 6],
     'Vignette.offset': [0, 1], 'Bloom.threshold': [0, 1], 'Bloom.smoothing': [0, 1],
