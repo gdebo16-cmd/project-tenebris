@@ -4,9 +4,7 @@ import { shownTurn } from '../../../components/table/board/models/BoardModels.ts
 import { useParams } from 'react-router'
 import { useScene, usePaint, usePlaceToken, useMoveToken, useRemoveToken, useTableSync, useSetLook, useTableFeed, useTableAct, useAddOverlay, useRemoveOverlay, useResetFog, useClearMap, useChangeFeature, type Token, type PlaceRequest } from './tableQueries.ts'
 import { type BoardView } from '../../../components/table/board/BoardCamera.tsx'
-import { moodOf } from '../../../components/table/board/lighting/BoardWorld.tsx'
 import { type Tool, type Acting, PAINT_TOOLS } from './tableTypes.ts'
-import { useCssColor } from '../../../hooks/useCssColor.ts'
 import { frameOf } from '../../../components/table/board/ground/hexMath.ts'
 import { gridLines, NO_OVERLAYS, brushOf, noticesFrom, messageOf, wasDrag, brushAround } from './tableUtils.ts'
 import { tokenFor } from '../../../components/table/panels/TurnBar.tsx'
@@ -39,7 +37,6 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
     const radius = frame.reach;                                      // how big it is, for the lights, weather and room
     const hexes = useMemo(() => boardHexes(frame.board), [frame]);       // the grid changes only with the board's size or shape
     const heights = useMemo(() => look.heights ?? {}, [look.heights]);
-    const mood = moodOf(look.mood);
     const setLook = useSetLook(board);
     // sharpness: fixed for the whole visit. (Changing it on the fly resized the drawing surface mid-game, which
     // flashed a black box over part of the screen.)
@@ -55,8 +52,6 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
     // Token names are page elements drawn over the board. They go in the board's own box: without a box named
     // here, drei puts them next to the canvas, and the first one can be made before that spot exists and get lost.
     const boardRef = useRef<HTMLDivElement>(null);
-    const woodColor = useCssColor('--table-wood', '#5b3a22');
-    const surfaceColor = useCssColor('--table-surface', '#2a1d14');
     const lines = useMemo(() => gridLines(hexes, heights), [hexes, heights]);
 
 
@@ -296,7 +291,7 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
 
 
     return {
-        hexes, radius, frame, campId, editing, data, error, terrain, move, remove, view, setView, fitKey, setFitKey, surfaces, features, walls, look, heights, mood, setLook, dpr, showPerf, noEffects, tool, setTool, selected, setSelected, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, message, setMessage, boardRef, woodColor, surfaceColor, lines, isDm, tokens, overlays, fog, feed, removeOverlay, resetFog, acting, setActing, brush, setBrush, clearMap, painting, shapeOrigin, newest, notices, selectedToken, turns, currentAt, selectedAt, canMove, done, onHexClick, onStroke, onTokenClick, mode, selectedObject, turnObject, sizeObject, objectMode, setObjectMode, deleteObject,
+        hexes, radius, frame, campId, editing, data, error, terrain, move, remove, view, setView, fitKey, setFitKey, surfaces, features, walls, look, heights, setLook, dpr, showPerf, noEffects, tool, setTool, selected, setSelected, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, message, setMessage, boardRef, lines, isDm, tokens, overlays, fog, feed, removeOverlay, resetFog, acting, setActing, brush, setBrush, clearMap, painting, shapeOrigin, newest, notices, selectedToken, turns, currentAt, selectedAt, canMove, done, onHexClick, onStroke, onTokenClick, mode, selectedObject, turnObject, sizeObject, objectMode, setObjectMode, deleteObject,
     };
 }
 

@@ -11,6 +11,7 @@ import { type BoardStyle, type Hex, type Feature, pictureOf } from '@tenebris/ru
 import { hexToWorld, fixedRandom, liftOf } from '../ground/TableScenery.tsx'
 import { paintStone } from '../ground/boardLooks.ts'
 import { BoardModels, facingOf, shownTurn } from './BoardModels.tsx'
+import { useTune } from '../Tune.tsx'
 
 type Click = (hex: Hex, e: ThreeEvent<MouseEvent>) => void;
 
@@ -31,10 +32,12 @@ export const FEATURE_LOOK: Record<Feature['kind'], { label: string; color?: stri
     model: { label: 'Model' },
 };
 
-// A light that flickers gently (fire) or glows steadily (magic)
+// A light that flickers gently (fire) or glows steadily (magic). How strong each kind is: 'Object lights' in Tune.tsx.
 function useFlicker(light: React.RefObject<PointLight | null>, base: number, seed: number, fire: boolean) {
+    const on = useTune()['Show'].objectLights;
     useFrame(({ clock }) => {
         if (!light.current) return;
+        if (!on) { light.current.intensity = 0; return; }
         const t = clock.elapsedTime + seed;
         light.current.intensity = fire
             ? base * (0.8 + 0.12 * Math.sin(t * 7.3) + 0.06 * Math.sin(t * 13.1) + 0.05 * Math.sin(t * 23.7))
@@ -45,7 +48,7 @@ function useFlicker(light: React.RefObject<PointLight | null>, base: number, see
 function Light({ color, size, seed }: { color: string; size: number; seed: number }) {
     const light = useRef<PointLight>(null);
     const orb = useRef<Mesh>(null);
-    useFlicker(light, 10, seed, false);
+    useFlicker(light, useTune()['Object lights'].lightPower, seed, false);
     useFrame(({ clock }) => { if (orb.current) orb.current.position.y = 1.2 + Math.sin(clock.elapsedTime * 1.1 + seed) * 0.06; });
     return (
         <>
@@ -54,7 +57,7 @@ function Light({ color, size, seed }: { color: string; size: number; seed: numbe
                 <meshBasicMaterial color={color} toneMapped={false} />
             </mesh>
             {/* size = how far the light reaches (in hexes, roughly) */}
-            <pointLight ref={light} position={[0, 1.2, 0]} color={color} distance={4 * size + 2} decay={2} intensity={10} />
+            <pointLight ref={light} position={[0, 1.2, 0]} color={color} distance={4 * size + 2} decay={2} intensity={0} />
         </>
     );
 }
@@ -66,7 +69,8 @@ const TORCH_SIDE = { x: Math.cos(Math.PI / 6) * 0.92, z: Math.sin(Math.PI / 6) *
 function WallTorch({ seed }: { seed: number }) {
     const light = useRef<PointLight>(null);
     const flame = useRef<Mesh>(null);
-    useFlicker(light, 7, seed, true);
+    const look = useTune()['Object lights'];
+    useFlicker(light, look.torchPower, seed, true);
     useFrame(({ clock }) => {
         const t = clock.elapsedTime + seed;
         const f = 0.85 + 0.15 * Math.sin(t * 10.3) + 0.06 * Math.sin(t * 19.1);
@@ -87,7 +91,7 @@ function WallTorch({ seed }: { seed: number }) {
                 <sphereGeometry args={[1, 10, 10]} />
                 <meshBasicMaterial color={[4, 1.8, 0.5]} toneMapped={false} />
             </mesh>
-            <pointLight ref={light} position={[0.25, 1.0, 0]} color="#ff9a45" distance={7} decay={2} intensity={7} />
+            <pointLight ref={light} position={[0.25, 1.0, 0]} color={look.fireColor} distance={7} decay={2} intensity={0} />
         </group>
     );
 }
@@ -95,7 +99,8 @@ function WallTorch({ seed }: { seed: number }) {
 function Brazier({ seed }: { seed: number }) {
     const light = useRef<PointLight>(null);
     const flame = useRef<Mesh>(null);
-    useFlicker(light, 10, seed, true);
+    const look = useTune()['Object lights'];
+    useFlicker(light, look.brazierPower, seed, true);
     useFrame(({ clock }) => {
         const t = clock.elapsedTime + seed;
         const f = 0.85 + 0.15 * Math.sin(t * 9.1) + 0.05 * Math.sin(t * 17.3);
@@ -115,7 +120,7 @@ function Brazier({ seed }: { seed: number }) {
                 <sphereGeometry args={[1, 12, 12]} />
                 <meshBasicMaterial color={[4, 1.8, 0.5]} toneMapped={false} />
             </mesh>
-            <pointLight ref={light} position={[0, 0.95, 0]} color="#ff9a45" distance={8} decay={2} intensity={10} />
+            <pointLight ref={light} position={[0, 0.95, 0]} color={look.fireColor} distance={8} decay={2} intensity={0} />
         </>
     );
 }

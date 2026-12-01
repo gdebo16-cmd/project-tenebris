@@ -1,0 +1,303 @@
+// Tune.tsx: the board's look, in one place. A style sheet for the 3D board.
+//
+// BoardCanvas.tsx is the game (hexes, walls, tokens, fog of war, the camera, clicks). This file is how it all LOOKS:
+// the canvas itself, the sky and lights, the mood colours, the table and the room, the weather, the dust, the grid
+// lines, the turn spotlight, the light objects, and the lens effects. Change the look here, nowhere else.
+//
+//   1. TUNE (just below) holds every number and colour, in groups. Each group is one folder in the slider panel.
+//   2. Add ?tune to the board's address (…/maps/11?tune) and the slider panel opens. Every change shows at once.
+//      "Copy values" puts a fresh TUNE on the clipboard: paste it over the TUNE below to keep what you tuned.
+//      Without ?tune nobody sees the panel, and the board uses TUNE as written.
+//   3. The pieces further down are plain JSX. Swap a material, add an effect inside <EffectComposer>, add a mesh:
+//      if it needs a slider, add a value to its group in TUNE and read it with useTune().
+//
+// Looks only: nothing here changes the rules, and nothing here is saved on the server.
+import { createContext, Suspense, useContext, useMemo, useRef, type ReactNode } from 'react'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { Environment } from '@react-three/drei'
+import { EffectComposer, N8AO, Bloom, Vignette, ToneMapping } from '@react-three/postprocessing'
+import { ToneMappingMode } from 'postprocessing'
+import { Leva, useControls, button, levaStore } from 'leva'
+import { Color, type Mesh } from 'three'
+import { type SceneLook, type SceneMood } from '@tenebris/rules/board'
+import { Tabletop, rimOuter } from './ground/TableScenery.tsx'
+import { type BoardFrame } from './ground/hexMath.ts'
+import { waterTime } from './ground/boardLooks.ts'
+import { Rain, Snow, DriftingFog, Dust } from './lighting/BoardWorld.tsx'
+import { useGraphics } from '../../../features/table/hooks/graphicsSettings.ts'
+import { startZoom } from '../../../features/table/hooks/tableUtils.ts'
+
+// ======================================================================================================
+// TUNE: the style sheet. Group name = the folder in the panel. Colours are '#rrggbb'.
+// ======================================================================================================
+export const TUNE = {
+    // ---- what is drawn at all (handy for finding which piece causes a problem) ----
+    'Show': { sky: true, lights: true, effects: true, weather: true, dust: true, grid: true, turnSpotlight: true, objectLights: true, alwaysRoom: false },
+
+    // ---- one group per mood: the scene's mood (Settings) picks which one is used ----
+    'Mood: day':     { background: '#14110d', skyLight: 0.3,  lamp: '#ffe6c4', lampPower: 0.41, sun: '#fff4e0', sunPower: 0.4,  sunPosition: [6, 20, 9],   sky: '#ffe9cc', ground: '#ffe49c', roomPower: 0.23, dust: '#ffdcae', vignette: 0.3 },
+    'Mood: dawn':    { background: '#1a1014', skyLight: 0.2,  lamp: '#ffb070', lampPower: 0.54, sun: '#fd4979', sunPower: 0.37, sunPosition: [18, 5, 6],   sky: '#ffb070', ground: '#83273f', roomPower: 0.47, dust: '#ffd0b0', vignette: 0.55 },
+    'Mood: dusk':    { background: '#140c12', skyLight: 0.12, lamp: '#d67777', lampPower: 0.07, sun: '#fc7259', sunPower: 0.04, sunPosition: [-16, 4.2, 7], sky: '#ff7535', ground: '#7e232e', roomPower: 0.17, dust: '#dc5155', vignette: 0.76 },
+    'Mood: night':   { background: '#07080e', skyLight: 0.1,  lamp: '#9fb6ff', lampPower: 0.32, sun: '#7d93d8', sunPower: 0.24, sunPosition: [8, 16, 10],  sky: '#4a5a82', ground: '#1b2037', roomPower: 0.24, dust: '#b8c8ff', vignette: 0.72 },
+    'Mood: dungeon': { background: '#020101', skyLight: 0.1,  lamp: '#ffb070', lampPower: 0,    sun: '#ffcf99', sunPower: 0,    sunPosition: [6, 20, 9],   sky: '#2a221c', ground: '#050403', roomPower: 0.1,  dust: '#ffcf99', vignette: 0.85 },
+
+    // ---- the lights (each mood's powers are multiplied by these) ----
+    'Lights': { sunScale: 0.01, lampScale: 500, lampHeight: 9, lampReach: 30, fillMin: 0.2, fillScale: 5.3, shadowBias: -0.0003, shadowNormalBias: 0.03 },
+
+    // ---- the lens: the canvas's exposure and the effects drawn over the finished picture, in this order ----
+    'Canvas':   { exposure: 1.5, toneMapping: 'ACES_FILMIC', multisampling: 4 },
+    'AO':       { on: true, radius: 1.2, intensity: 2.2, distanceFalloff: 1, halfRes: true, color: '#000000' },
+    'Bloom':    { on: true, threshold: 0.85, smoothing: 0.2, intensity: 0.7 },
+    'Vignette': { on: true, offset: 0.3, darknessScale: 1 },
+
+    // ---- the table: the felt and the wooden rim; with the scene's Room on, a real table in a dim room with candles ----
+    'Table': { felt: '#2a1d14', wood: '#5b3a22' },
+    'Room':  { tableOverhang: 4, tableThickness: 1.2, tableTop: -0.12, floorY: -14, floorColor: '#1b130d', floorRoughness: 1, candleSize: 2.2, candleOut: 1.4, wax: '#efe4cc', flame: '#33b8ff', flameGlow: 10 },
+
+    // ---- the weather the scene picks (Settings), and dust in the lamp light ----
+    'Rain': { count: 2400, speed: 18, slant: 1.5, length: 0.45, color: '#a8c0ff', opacity: 0.35 },
+    'Snow': { count: 2600, speed: 0.6, sway: 0.25, size: 3, color: '#ffffff', opacity: 0.85 },
+    'Fog':  { color: '#ffffff', thickness: 0.16, low: 0.3, high: 0.8, drift: 0.02 },
+    'Dust': { count: 160, size: 3, brightness: 0.45, height: 5 },   // its colour comes from the mood
+
+    // ---- the hex grid lines (the scene's Grid setting picks on / faint / off) ----
+    'Grid': { color: '#6b5236', glow: '#382410', glowStrength: 0.45, roughness: 0.75, edgeInner: 0.91, edgeOuter: 1.035, opacityOn: 0.85, opacityFaint: 0.35 },
+
+    // ---- whose turn it is ----
+    'Turn': { spotStrength: 500, spotAngle: 0.14, spotColor: '#fff0c8', ringColor: '#ffd966', ringGlow: 2.4 },
+
+    // ---- lights the DM places as objects ----
+    'Object lights': { lightPower: 10, brazierPower: 10, torchPower: 7, fireColor: '#ff9a45' },
+};
+
+export type TuneSheet = typeof TUNE;
+export type MoodTune = TuneSheet['Mood: day'];
+
+// Slider limits where the automatic ones (0 to 3x the value) don't fit. Widen one here if you need more room.
+const LIMITS: Record<string, [number, number]> = {
+    'Lights.shadowBias': [-0.005, 0.005], 'Lights.shadowNormalBias': [0, 0.2],
+    'Canvas.multisampling': [0, 8],
+    'Grid.edgeInner': [0.5, 1], 'Grid.edgeOuter': [1, 1.3],
+    'Room.tableTop': [-2, 1], 'Room.floorY': [-60, 0],
+    'Vignette.offset': [0, 1], 'Bloom.threshold': [0, 1], 'Bloom.smoothing': [0, 1],
+};
+// Settings that are a choice from a list
+const CHOICES: Record<string, string[]> = {
+    'Canvas.toneMapping': Object.keys(ToneMappingMode).filter((k) => typeof ToneMappingMode[k as keyof typeof ToneMappingMode] === 'number'),
+};
+
+// ======================================================================================================
+// The slider panel (leva). You shouldn't need to change anything in this part.
+// ======================================================================================================
+const TUNING = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('tune');
+
+// One group of TUNE as panel controls: numbers become sliders, '#…' colour pickers, true/false ticks
+function controlsFor(group: string, values: Record<string, unknown>) {
+    const out: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(values)) {
+        const name = `${group}.${key}`;
+        if (CHOICES[name]) out[key] = { value, options: CHOICES[name] };
+        else if (typeof value === 'number') {
+            const [min, max] = LIMITS[name] ?? (value < 0 ? [value * 3, -value * 3] : [0, Math.max(1, value * 3)]);
+            out[key] = { value, min, max, ...(Number.isInteger(value) && Math.abs(value) >= 10 ? { step: 1 } : {}) };
+        } else out[key] = value;
+    }
+    return out;
+}
+
+// Write the panel's values out as a TUNE you can paste over the one above
+function sheetText(): string {
+    const show = (v: unknown): string => (typeof v === 'string' ? `'${v}'` : Array.isArray(v) ? `[${v.map((n) => +Number(n).toFixed(4)).join(', ')}]`
+        : typeof v === 'number' ? String(+v.toFixed(4)) : String(v));
+    const lines = Object.entries(TUNE).map(([group, values]) => {
+        const fields = Object.keys(values).map((key) => `${key}: ${show(levaStore.get(`${group}.${key}`))}`);
+        return `    '${group}': { ${fields.join(', ')} },`;
+    });
+    return `export const TUNE = {\n${lines.join('\n')}\n};\n`;
+}
+function setAll(sheet: TuneSheet) {
+    for (const [group, values] of Object.entries(sheet)) {
+        for (const [key, value] of Object.entries(values)) levaStore.setValueAtPath(`${group}.${key}`, value, true);
+    }
+}
+
+// Every group as live values (one panel folder each). Called once, inside the canvas.
+function useTuneValues(): TuneSheet {
+    useControls('Tune', {
+        'Copy values': button(() => { void navigator.clipboard.writeText(sheetText()); }),
+        'Back to file': button(() => setAll(TUNE)),
+    }, { order: -1 });
+    const out = {} as Record<string, unknown>;
+    for (const [group, values] of Object.entries(TUNE)) {
+        // eslint-disable-next-line react-hooks/rules-of-hooks -- always the same groups in the same order
+        out[group] = useControls(group, controlsFor(group, values), { collapsed: group !== 'Show' });
+    }
+    return out as TuneSheet;
+}
+
+const TuneContext = createContext<TuneSheet>(TUNE);
+// The live sheet, for any piece of the board: const grid = useTune()['Grid'];
+export const useTune = () => useContext(TuneContext);
+
+// ======================================================================================================
+// The look. Plain JSX: edit freely.
+// ======================================================================================================
+const SKY_FILES: Record<SceneMood, string> = {        // T5: one Poly Haven sky photo per mood, used as light only
+    day: '/hdri/day/sky.hdr', dawn: '/hdri/dawn/sky.hdr', dusk: '/hdri/dusk/sky.hdr', night: '/hdri/night/sky.hdr', dungeon: '/hdri/dungeon/sky.hdr',
+};
+const vec3 = (v: number[]) => [v[0], v[1], v[2]] as [number, number, number];
+
+// The sky light, the soft fill, the sun (it casts the shadows) and the lamp over the table
+function Lights({ mood, moodName, radius, shadowMapSize, castShadow }: { mood: MoodTune; moodName: SceneMood; radius: number; shadowMapSize: number; castShadow: boolean }) {
+    const t = useTune();
+    const L = t['Lights'];
+    const reach = rimOuter(radius) + 3;     // how far the sun's shadows reach from the centre: the whole board and its rim
+    const shadowSize = Math.max(512, shadowMapSize);
+    return (
+        <>
+            {t['Show'].sky && (
+                <Suspense fallback={null}>
+                    <Environment files={SKY_FILES[moodName]} background={false} environmentIntensity={mood.skyLight} />
+                </Suspense>
+            )}
+            {t['Show'].lights && (
+                <>
+                    <hemisphereLight args={[mood.sky, mood.ground, Math.max(L.fillMin, mood.roomPower * L.fillScale)]} />
+                    <directionalLight position={vec3(mood.sunPosition)} intensity={mood.sunPower * L.sunScale} color={mood.sun} castShadow={castShadow}
+                        shadow-mapSize={[shadowSize, shadowSize]} shadow-camera-near={1} shadow-camera-far={90}
+                        shadow-camera-left={-reach} shadow-camera-right={reach} shadow-camera-top={reach} shadow-camera-bottom={-reach}
+                        shadow-bias={L.shadowBias} shadow-normalBias={L.shadowNormalBias} />
+                    <pointLight position={[0, L.lampHeight, 0]} color={mood.lamp} intensity={mood.lampPower * L.lampScale} distance={L.lampReach} decay={2} />
+                </>
+            )}
+        </>
+    );
+}
+
+// The lens: drawn over the finished picture, in this order. Add an effect here (from @react-three/postprocessing).
+// Only ONE EffectComposer may exist on the board: this one.
+function Effects({ mood }: { mood: MoodTune }) {
+    const t = useTune();
+    const gl = useThree((state) => state.gl);
+    gl.toneMappingExposure = t['Canvas'].exposure;
+    const ao = t['AO'], bloom = t['Bloom'], vignette = t['Vignette'];
+    const toneMode = ToneMappingMode[t['Canvas'].toneMapping as keyof typeof ToneMappingMode] ?? ToneMappingMode.ACES_FILMIC;
+    const samples = Math.round(t['Canvas'].multisampling);
+    return (
+        <EffectComposer key={samples} multisampling={samples}>
+            {/* soft darkness where things meet: under tokens, at the foot of walls, between rocks */}
+            <N8AO enabled={ao.on} halfRes={ao.halfRes} aoRadius={ao.radius} distanceFalloff={ao.distanceFalloff} intensity={ao.intensity} color={ao.color} />
+            {/* a glow on very bright things: flames, the turn ring */}
+            <Bloom opacity={bloom.on ? 1 : 0} luminanceThreshold={bloom.threshold} luminanceSmoothing={bloom.smoothing} intensity={bloom.intensity} mipmapBlur />
+            {/* darker corners */}
+            <Vignette offset={vignette.offset} darkness={vignette.on ? mood.vignette * vignette.darknessScale : 0} />
+            <ToneMapping mode={toneMode} />
+        </EffectComposer>
+    );
+}
+
+// A candle on a corner of the room's table: the flame is brighter than white, so the glow (bloom) picks it up
+function Candle({ x, z, seed }: { x: number; z: number; seed: number }) {
+    const room = useTune()['Room'];
+    const flame = useRef<Mesh>(null);
+    const flameRgb = useMemo(() => {
+        const c = new Color(room.flame);
+        return [c.r * room.flameGlow, c.g * room.flameGlow, c.b * room.flameGlow] as [number, number, number];
+    }, [room.flame, room.flameGlow]);
+    useFrame(({ clock }) => {
+        const t = clock.elapsedTime + seed;
+        const f = 0.85 + 0.1 * Math.sin(t * 8.1) + 0.05 * Math.sin(t * 19.7);
+        flame.current?.scale.set(0.05 * f, 0.11 * f, 0.05 * f);
+    });
+    return (
+        <group position={[x, room.tableTop, z]} scale={room.candleSize}>
+            <mesh position={[0, 0.25, 0]} castShadow>
+                <cylinderGeometry args={[0.09, 0.1, 0.5, 12]} />
+                <meshStandardMaterial color={room.wax} roughness={0.6} />
+            </mesh>
+            <mesh ref={flame} position={[0, 0.6, 0]}>
+                <sphereGeometry args={[1, 10, 10]} />
+                <meshBasicMaterial color={flameRgb} toneMapped={false} />
+            </mesh>
+        </group>
+    );
+}
+
+// The room: the table is a real piece of furniture in a dim room, with candles on its corners
+function Room({ radius }: { radius: number }) {
+    const t = useTune();
+    const room = t['Room'];
+    const outer = rimOuter(radius);
+    const tableRadius = outer + room.tableOverhang;
+    const corners = Array.from({ length: 6 }, (_, k) => {
+        const a = Math.PI / 6 + (k * Math.PI) / 3;
+        return [Math.cos(a) * (outer + room.candleOut), -Math.sin(a) * (outer + room.candleOut)] as const;   // just beyond the wooden rim
+    });
+    return (
+        <>
+            {/* the table: a thick hexagon slab */}
+            <mesh position={[0, room.tableTop - room.tableThickness / 2, 0]} receiveShadow castShadow rotation={[0, Math.PI / 6, 0]}>
+                <cylinderGeometry args={[tableRadius, tableRadius, room.tableThickness, 6]} />
+                <meshStandardMaterial color={t['Table'].felt} roughness={0.95} />
+            </mesh>
+            {/* the floor far below, in deep shadow */}
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, room.floorY, 0]} receiveShadow>
+                <planeGeometry args={[400, 400]} />
+                <meshStandardMaterial color={room.floorColor} roughness={room.floorRoughness} />
+            </mesh>
+            {corners.map(([x, z], i) => <Candle key={i} x={x} z={z} seed={i * 3.1} />)}
+        </>
+    );
+}
+
+// Keeps the clock that water, fog and dust read
+function Clock() {
+    useFrame((_, delta) => { waterTime.value += delta; });
+    return null;
+}
+
+// Everything about the look that sits around the game: placed inside the canvas
+function TuneStage({ look, radius, frame, noEffects, children }: { look: SceneLook; radius: number; frame: BoardFrame; noEffects: boolean; children: ReactNode }) {
+    const graphics = useGraphics();
+    const values = useTuneValues();
+    const moodName: SceneMood = look.mood && `Mood: ${look.mood}` in values ? look.mood : 'day';
+    const mood = values[`Mood: ${moodName}`];
+    const show = values['Show'];
+    const room = look.room || show.alwaysRoom;
+    return (
+        <TuneContext.Provider value={values}>
+            <Clock />
+            <color attach="background" args={[mood.background]} />
+            <Lights mood={mood} moodName={moodName} radius={radius} shadowMapSize={graphics.shadowMapSize} castShadow={graphics.shadows !== 'off'} />
+            <Tabletop wood={values['Table'].wood} surface={values['Table'].felt} felt={!room} radius={radius} frame={frame} />
+            {room && <Room radius={radius} />}
+
+            {/* the game: hexes, tokens, overlays, the camera (BoardCanvas.tsx) */}
+            {children}
+
+            {show.weather && look.weather === 'rain' && <Rain radius={radius} look={values['Rain']} />}
+            {show.weather && look.weather === 'snow' && <Snow radius={radius} look={values['Snow']} />}
+            {show.weather && look.weather === 'fog' && <DriftingFog radius={radius} look={values['Fog']} />}
+            {show.dust && <Dust radius={radius} look={{ ...values['Dust'], color: mood.dust }} />}
+            {/* ?nofx in the address turns the lens off too: a quick test without opening the panel */}
+            {show.effects && !noEffects && <Effects mood={mood} />}
+        </TuneContext.Provider>
+    );
+}
+
+// The board's canvas: the renderer's own settings (from the player's Graphics settings), the stage, and the panel
+export function TunedCanvas({ look, radius, frame, noEffects, children }: { look: SceneLook; radius: number; frame: BoardFrame; noEffects: boolean; children: ReactNode }) {
+    const graphics = useGraphics();
+    return (
+        <>
+            {/* the panel sits on the left, under the Boards button, so it never covers the toolbar */}
+            <div style={{ position: 'fixed', left: 16, top: 72, width: 320, maxHeight: 'calc(100vh - 140px)', overflowY: 'auto', zIndex: 20, display: TUNING ? 'block' : 'none' }}>
+                <Leva fill hidden={!TUNING} collapsed={false} titleBar={{ title: 'Tune (copy values to keep them)', filter: true }} />
+            </div>
+            <Canvas key={graphics.level} shadows={graphics.shadows !== 'off'} orthographic dpr={graphics.dpr} gl={{ antialias: graphics.antialias }}
+                camera={{ position: [0, 100, 0], zoom: startZoom() }}>
+                <TuneStage look={look} radius={radius} frame={frame} noEffects={noEffects}>{children}</TuneStage>
+            </Canvas>
+        </>
+    );
+}

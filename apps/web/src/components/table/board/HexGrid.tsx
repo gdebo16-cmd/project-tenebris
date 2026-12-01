@@ -2,7 +2,7 @@
 // Uses the same flat-top hex sizes as @tenebris/rules. The DM can set it to on, faint or off;
 // when it's off the sheet is not drawn, so moving, Measure and shapes are unchanged.
 // Clicks go through the lines (raycast is off). The lines use a standard material so the
-// scene's light can tint them; colours and thickness come from Lighting.css.
+// scene's light can tint them; colours and thickness come from the 'Grid' group in Tune.tsx.
 import { useEffect, useMemo } from 'react'
 import {
     DataTexture,
@@ -15,23 +15,7 @@ import {
 } from 'three'
 import { boardHexes, hexKey, type GridMode } from '@tenebris/rules/board'
 import { HEIGHT_STEP, sheetOf, type BoardFrame } from './ground/hexMath.ts'
-import { css, num } from './lighting/BoardWorld.tsx'
-
-function gridLook() {
-    return {
-        color: css('--grid-color', '#6b5236'),
-        emissive: css('--grid-emissive', '#382410'),
-        emissiveIntensity: num('--grid-emissive-intensity', 0.45),
-        roughness: num('--grid-roughness', 0.75),
-        edgeInner: num('--grid-edge-inner', 0.91),
-        edgeOuter: num('--grid-edge-outer', 1.035),
-        opacity: {
-            on: num('--grid-opacity-on', 0.85),
-            faint: num('--grid-opacity-faint', 0.35),
-            off: num('--grid-opacity-off', 0),
-        },
-    };
-}
+import { useTune } from './Tune.tsx'
 
 const GRID_LIFT = 0.102;
 const NO_CLIFFS: Record<string, 1> = {};
@@ -76,7 +60,8 @@ export function HexGrid({ frame, heights, cliffs = NO_CLIFFS, mode }: { frame: B
     const radius = frame.reach;
     const hexData = useMemo(() => buildHeightData(frame, heights, cliffs), [frame, heights, cliffs]);
     useEffect(() => () => hexData.texture.dispose(), [hexData]);
-    const look = gridLook();
+    const tune = useTune();
+    const look = tune['Grid'];
 
     const { material, uniforms } = useMemo(() => {
         const u = {
@@ -93,8 +78,8 @@ export function HexGrid({ frame, heights, cliffs = NO_CLIFFS, mode }: { frame: B
 
         const mat = new MeshStandardMaterial({
             color: look.color,
-            emissive: look.emissive,
-            emissiveIntensity: look.emissiveIntensity,
+            emissive: look.glow,
+            emissiveIntensity: look.glowStrength,
             roughness: look.roughness,
             metalness: 0.0,
             transparent: true,
@@ -205,14 +190,14 @@ export function HexGrid({ frame, heights, cliffs = NO_CLIFFS, mode }: { frame: B
     useEffect(() => () => material.dispose(), [material]);
 
     material.color.set(look.color);
-    material.emissive.set(look.emissive);
-    material.emissiveIntensity = look.emissiveIntensity;
+    material.emissive.set(look.glow);
+    material.emissiveIntensity = look.glowStrength;
     material.roughness = look.roughness;
     uniforms.uHexData.value = hexData.texture;
     uniforms.uHexOffset.value = hexData.offset;
     uniforms.uHexSize.value = hexData.size;
     uniforms.uRimApothem.value = (radius * Math.sqrt(3) + 1.3) * 0.8660254;
-    uniforms.uOpacity.value = look.opacity[mode];
+    uniforms.uOpacity.value = mode === 'faint' ? look.opacityFaint : look.opacityOn;
     uniforms.uEdgeInner.value = look.edgeInner;
     uniforms.uEdgeOuter.value = look.edgeOuter;
 
@@ -225,6 +210,6 @@ export function HexGrid({ frame, heights, cliffs = NO_CLIFFS, mode }: { frame: B
     }, [frame]);
     useEffect(() => () => sheet.dispose(), [sheet]);
 
-    if (mode === 'off') return null;
+    if (mode === 'off' || !tune['Show'].grid) return null;
     return <mesh geometry={sheet} material={material} receiveShadow frustumCulled={false} raycast={() => null} />;
 }

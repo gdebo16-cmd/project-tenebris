@@ -6,9 +6,10 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Instance, Instances } from '@react-three/drei'
-import { type Mesh, type MeshBasicMaterial, type SpotLight } from 'three'
+import { Color, type Mesh, type MeshBasicMaterial, type SpotLight } from 'three'
 import { type Hex } from '@tenebris/rules/board'
 import { hexToWorld, fixedRandom, liftOf } from '../ground/TableScenery.tsx'
+import { useTune } from '../Tune.tsx'
 
 type Heights = Record<string, number>;
 
@@ -16,13 +17,17 @@ type Heights = Record<string, number>;
 
 // Always there (so the scene's lights never change count, which would make the graphics card rebuild every
 // material and flash); with nobody's turn it simply fades to dark.
-export function TurnSpotlight({ at, strength = 60, angle = 0.2 }: { at: [number, number, number] | null; strength?: number; angle?: number }) {
+// Its strength, width and colour: the 'Turn' group in Tune.tsx.
+export function TurnSpotlight({ at }: { at: [number, number, number] | null }) {
+    const tune = useTune();
+    const { spotStrength: strength, spotAngle: angle, spotColor } = tune['Turn'];
+    const on = tune['Show'].turnSpotlight;
     const light = useRef<SpotLight>(null);
     useFrame((_, delta) => {
         const l = light.current;
         if (!l) return;
         const ease = Math.min(1, delta * 7);       
-        l.intensity += ((at ? strength : 0) - l.intensity) * ease;
+        l.intensity += ((at && on ? strength : 0) - l.intensity) * ease;
         if (at) {
             l.target.position.x += (at[0] - l.target.position.x) * ease;
             l.target.position.z += (at[2] - l.target.position.z) * ease;
@@ -31,10 +36,15 @@ export function TurnSpotlight({ at, strength = 60, angle = 0.2 }: { at: [number,
             l.target.updateMatrixWorld();
         }
     });
-    return <spotLight ref={light} angle={angle} penumbra={0.8} decay={2} distance={20} intensity={0} color="#fff0c8" />;}
+    return <spotLight ref={light} angle={angle} penumbra={0.8} decay={2} distance={20} intensity={0} color={spotColor} />;}
 
 // The current turn's glowing ring on the board, under the token
 export function TurnRing({ at }: { at: [number, number, number] | null }) {
+    const { ringColor, ringGlow } = useTune()['Turn'];
+    const ringRgb = useMemo(() => {
+        const c = new Color(ringColor);
+        return [c.r * ringGlow, c.g * ringGlow, c.b * ringGlow] as [number, number, number];   // brighter than white: the glow picks it up
+    }, [ringColor, ringGlow]);
     const ring = useRef<Mesh>(null);
     useFrame(({ clock }) => {
         const m = ring.current;
@@ -47,7 +57,7 @@ export function TurnRing({ at }: { at: [number, number, number] | null }) {
     return (
         <mesh ref={ring} rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}>
             <ringGeometry args={[0.62, 0.82, 48]} />
-            <meshBasicMaterial color={[2.4, 1.9, 0.8]} toneMapped={false} transparent opacity={0.9} />
+            <meshBasicMaterial color={ringRgb} toneMapped={false} transparent opacity={0.9} />
         </mesh>
     );
 }

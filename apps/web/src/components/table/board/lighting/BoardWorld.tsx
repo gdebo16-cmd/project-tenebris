@@ -1,195 +1,116 @@
-// The scene's world (Stage 2 polish), set by the DM per scene (look in the scene: mood, weather, room, map):
-//   MOODS   : the light for day, dawn, dusk, night or a dungeon (used by BoardLights / BoardEffects)
-//   Weather : drifting fog, rain or snow over the board
-//   Room    : the table stands in a dim room, with candles at its corners, instead of felt going on forever
-//   MapPicture : a picture the DM links (a painted battle map) laid over the hexes
+// The moving parts of the board's look: rain, snow, drifting fog, dust in the lamp light, and the DM's map picture.
+// These only do the work (particles, shaders). Every colour, size and amount comes in as props from Tune.tsx, the
+// board's style sheet, so tune them there (or live with ?tune in the address bar), not here.
 // All looks only: none of it changes the rules.
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { BufferAttribute, BufferGeometry, DoubleSide, type LineSegments, type Mesh, type Points,
-    ShaderMaterial, SRGBColorSpace, TextureLoader, type Texture, Color } from 'three'
-import type { SceneMood, SceneWeather, SceneMap } from '@tenebris/rules/board'
+import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, DoubleSide, ShaderMaterial, SRGBColorSpace, TextureLoader, type Texture } from 'three'
+import type { SceneMap } from '@tenebris/rules/board'
 import { rimOuter } from '../ground/TableScenery.tsx'
 import { waterTime } from '../ground/boardLooks.ts'
 
-// ---- moods: one set of light colours and strengths per mood ----
-export type MoodLight = {
-    background: string;                                  // the room around the board
-    lamp: string; lampPower: number;                     // the warm lamp over the table
-    sun: string; sunPower: number;                       // the light that casts the shadows (sun, moon, torchlight)
-    sunPosition: [number, number, number];               // where the sun/moon sits; dawn and dusk sit low on the horizon
-    sky: string; ground: string; roomPower: number;      // soft light from above and below
-    dust: string; vignette: number;                      // dust colour, how dark the corners get
-};
+// the weather covers a square this wide, centred on the board (wider than the table)
+const weatherArea = (radius: number) => rimOuter(radius) * 2 + 12;
 
-// Read a CSS custom property from :root. Lighting.css is the source of truth; these fallbacks match the previous defaults.
-export const css = (name: string, fallback: string) => {
-    if (typeof document === 'undefined') return fallback;
-    const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-    return value || fallback;
-};
-export const num = (name: string, fallback: number) => {
-    const parsed = Number(css(name, String(fallback)));
-    return Number.isFinite(parsed) ? parsed : fallback;
-};
-
-const MOOD_FALLBACKS: Record<SceneMood, MoodLight> = {
-    day: {
-        background: '#14110d', lamp: '#ffe6c4', lampPower: 0.81,
-        sun: '#fff4e0', sunPower: 0.60, sunPosition: [6, 20, 9],
-        sky: '#ffe9cc', ground: '#2a3445', roomPower: 0.43,
-        dust: '#ffdcae', vignette: 0.5,
-    },
-    dawn: {
-        background: '#1a1014', lamp: '#ffb070', lampPower: 0.74,
-        sun: '#ff7a28', sunPower: 0.57, sunPosition: [18, 5, 6],
-        sky: '#ffb070', ground: '#4a3020', roomPower: 0.37,
-        dust: '#ffd0b0', vignette: 0.55,
-    },
-    dusk: {
-        background: '#140c12', lamp: '#ff8a4a', lampPower: 0.67,
-        sun: '#ff6418', sunPower: 0.24, sunPosition: [-16, 4.2, 7],
-        sky: '#ff8a55', ground: '#3a2030', roomPower: 0.27,
-        dust: '#ffb48a', vignette: 0.6,
-    },
-    night: {
-        background: '#07080e', lamp: '#9fb6ff', lampPower: 0.32,
-        sun: '#7d93d8', sunPower: 0.24, sunPosition: [8, 16, 10],
-        sky: '#4a5a82', ground: '#0a0c14', roomPower: 0.4,
-        dust: '#b8c8ff', vignette: 0.72,
-    },
-    dungeon: {
-        background: '#020101', lamp: '#ffb070', lampPower: 0.16,
-        sun: '#ffcf99', sunPower: 0.06, sunPosition: [6, 20, 9],
-        sky: '#2a221c', ground: '#050403', roomPower: 0.1,
-        dust: '#ffcf99', vignette: 0.85,
-    },
-};
-
-function readMood(name: SceneMood): MoodLight {
-    const f = MOOD_FALLBACKS[name];
-    return {
-        background: css(`--${name}-background`, f.background),
-        lamp: css(`--${name}-lamp`, f.lamp),
-        lampPower: num(`--${name}-lamp-power`, f.lampPower),
-        sun: css(`--${name}-sun`, f.sun),
-        sunPower: num(`--${name}-sun-power`, f.sunPower),
-        sunPosition: [
-            num(`--${name}-sun-x`, f.sunPosition[0]),
-            num(`--${name}-sun-y`, f.sunPosition[1]),
-            num(`--${name}-sun-z`, f.sunPosition[2]),
-        ],
-        sky: css(`--${name}-sky`, f.sky),
-        ground: css(`--${name}-ground`, f.ground),
-        roomPower: num(`--${name}-room-power`, f.roomPower),
-        dust: css(`--${name}-dust`, f.dust),
-        vignette: num(`--${name}-vignette`, f.vignette),
-    };
-}
-
-// Lazy: CSS is read when a mood is asked for (render time), not when this file first loads.
-export const moodOf = (mood?: SceneMood) => readMood(mood && mood in MOOD_FALLBACKS ? mood : 'day');
-export const MOODS: Record<SceneMood, MoodLight> = {
-    get day() { return readMood('day'); },
-    get dawn() { return readMood('dawn'); },
-    get dusk() { return readMood('dusk'); },
-    get night() { return readMood('night'); },
-    get dungeon() { return readMood('dungeon'); },
-};
-
-// ---- weather ----
-
-const weatherArea = (radius: number) => rimOuter(radius) * 2 + 12;   // the weather covers a square this wide, centred on the board (wider than the table)
-
-// Rain: short streaks falling fast, slightly slanted. One shape for all the drops, moved every frame.
-function Rain({ radius }: { radius: number }) {
-    const AREA = weatherArea(radius);
-    const COUNT = 2400;
-    const lines = useRef<LineSegments>(null);
-    const drops = useMemo(() => Array.from({ length: COUNT }, () => ({
-        x: (Math.random() - 0.5) * AREA, y: Math.random() * 12, z: (Math.random() - 0.5) * AREA, speed: 18 + Math.random() * 8,
-    })), [AREA]);
+// One shape of `count` points (or line ends), made again only when the count changes
+function usePoints(count: number, perItem: number) {
     const geometry = useMemo(() => {
         const g = new BufferGeometry();
-        g.setAttribute('position', new BufferAttribute(new Float32Array(COUNT * 6), 3));
+        g.setAttribute('position', new BufferAttribute(new Float32Array(Math.max(1, count) * perItem * 3), 3));
         return g;
-    }, []);
+    }, [count, perItem]);
     useEffect(() => () => geometry.dispose(), [geometry]);
+    return geometry;
+}
+
+// ---- rain: short streaks falling fast, slightly slanted ----
+
+export type RainLook = { count: number; speed: number; slant: number; length: number; color: string; opacity: number };
+
+export function Rain({ radius, look }: { radius: number; look: RainLook }) {
+    const area = weatherArea(radius);
+    const count = Math.round(look.count);
+    const drops = useMemo(() => Array.from({ length: count }, () => ({
+        x: (Math.random() - 0.5) * area, y: Math.random() * 12, z: (Math.random() - 0.5) * area, speed: 1 + Math.random() * 0.45,
+    })), [area, count]);
+    const geometry = usePoints(count, 2);
     useFrame((_, delta) => {
         const pos = geometry.getAttribute('position') as BufferAttribute;
         drops.forEach((d, i) => {
-            d.y -= d.speed * delta; d.x += delta * 1.5;
-            if (d.y < 0.1) { d.y = 10 + Math.random() * 2; d.x = (Math.random() - 0.5) * AREA; d.z = (Math.random() - 0.5) * AREA; }
+            d.y -= look.speed * d.speed * delta; d.x += delta * look.slant;
+            if (d.y < 0.1) { d.y = 10 + Math.random() * 2; d.x = (Math.random() - 0.5) * area; d.z = (Math.random() - 0.5) * area; }
             pos.setXYZ(i * 2, d.x, d.y, d.z);
-            pos.setXYZ(i * 2 + 1, d.x - 0.04, d.y + 0.45, d.z);       // the streak's tail
+            pos.setXYZ(i * 2 + 1, d.x - 0.04, d.y + look.length, d.z);       // the streak's tail
         });
         pos.needsUpdate = true;
     });
     return (
-        <lineSegments ref={lines} geometry={geometry} frustumCulled={false}>
-            <lineBasicMaterial color="#a8c0ff" transparent opacity={0.35} depthWrite={false} />
+        <lineSegments geometry={geometry} frustumCulled={false} raycast={() => null}>
+            <lineBasicMaterial color={look.color} transparent opacity={look.opacity} depthWrite={false} />
         </lineSegments>
     );
 }
 
-// Snow: soft flakes drifting down and swaying
-function Snow({ radius }: { radius: number }) {
-    const AREA = weatherArea(radius);
-    const COUNT = 2600;
-    const points = useRef<Points>(null);
-    const flakes = useMemo(() => Array.from({ length: COUNT }, () => ({
-        x: (Math.random() - 0.5) * AREA, y: Math.random() * 10, z: (Math.random() - 0.5) * AREA,
-        speed: 0.6 + Math.random() * 0.6, phase: Math.random() * 6.28,
-    })), [AREA]);
-    const geometry = useMemo(() => {
-        const g = new BufferGeometry();
-        g.setAttribute('position', new BufferAttribute(new Float32Array(COUNT * 3), 3));
-        return g;
-    }, []);
-    useEffect(() => () => geometry.dispose(), [geometry]);
+// ---- snow: soft flakes drifting down and swaying ----
+
+export type SnowLook = { count: number; speed: number; sway: number; size: number; color: string; opacity: number };
+
+export function Snow({ radius, look }: { radius: number; look: SnowLook }) {
+    const area = weatherArea(radius);
+    const count = Math.round(look.count);
+    const flakes = useMemo(() => Array.from({ length: count }, () => ({
+        x: (Math.random() - 0.5) * area, y: Math.random() * 10, z: (Math.random() - 0.5) * area,
+        speed: 1 + Math.random(), phase: Math.random() * 6.28,
+    })), [area, count]);
+    const geometry = usePoints(count, 1);
     useFrame(({ clock }, delta) => {
         const pos = geometry.getAttribute('position') as BufferAttribute;
         const t = clock.elapsedTime;
         flakes.forEach((f, i) => {
-            f.y -= f.speed * delta;
-            if (f.y < 0.1) { f.y = 9 + Math.random(); f.x = (Math.random() - 0.5) * AREA; f.z = (Math.random() - 0.5) * AREA; }
-            pos.setXYZ(i, f.x + Math.sin(t * 0.8 + f.phase) * 0.25, f.y, f.z + Math.cos(t * 0.6 + f.phase) * 0.2);
+            f.y -= look.speed * f.speed * delta;
+            if (f.y < 0.1) { f.y = 9 + Math.random(); f.x = (Math.random() - 0.5) * area; f.z = (Math.random() - 0.5) * area; }
+            pos.setXYZ(i, f.x + Math.sin(t * 0.8 + f.phase) * look.sway, f.y, f.z + Math.cos(t * 0.6 + f.phase) * look.sway * 0.8);
         });
         pos.needsUpdate = true;
     });
     return (
-        <points ref={points} geometry={geometry} frustumCulled={false}>
-            <pointsMaterial color="#ffffff" size={3} sizeAttenuation={false} transparent opacity={0.85} depthWrite={false} />
+        <points geometry={geometry} frustumCulled={false} raycast={() => null}>
+            <pointsMaterial color={look.color} size={look.size} sizeAttenuation={false} transparent opacity={look.opacity} depthWrite={false} />
         </points>
     );
 }
 
-// Fog: a few big soft layers low over the board, slowly drifting (drawn with a little shader of its own)
+// ---- fog: a few big soft layers low over the board, slowly drifting ----
+
+export type FogLook = { color: string; thickness: number; low: number; high: number; drift: number };
+
 const FOG_VERTEX = /* glsl */ `
 varying vec2 vUv;
 void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
 `;
 const FOG_FRAGMENT = /* glsl */ `
-uniform float uTime; uniform float uSeed; uniform vec3 uColor;
+uniform float uTime; uniform float uSeed; uniform vec3 uColor; uniform float uThickness; uniform float uDrift;
 varying vec2 vUv;
 float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float n(vec2 p) { vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
     return mix(mix(h(i), h(i + vec2(1, 0)), u.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), u.x), u.y); }
 float fbm(vec2 p) { float v = 0.0, a = 0.5; for (int k = 0; k < 4; k++) { v += a * n(p); p *= 2.0; a *= 0.5; } return v; }
 void main() {
-    vec2 p = vUv * 4.0 + vec2(uTime * 0.02 + uSeed, uTime * 0.013);
+    vec2 p = vUv * 4.0 + vec2(uTime * uDrift + uSeed, uTime * uDrift * 0.65);
     float cloud = smoothstep(0.35, 0.85, fbm(p));
     float edge = smoothstep(0.5, 0.3, distance(vUv, vec2(0.5)));       // fade out towards the edges of the layer
-    gl_FragColor = vec4(uColor, cloud * edge * 0.16);       // thin: the board must stay readable through it
+    gl_FragColor = vec4(uColor, cloud * edge * uThickness);
 }
 `;
-function FogLayer({ y, seed, area }: { y: number; seed: number; area: number }) {
-    const fogColor = css('--fog-color', '#dfe6ea');
+
+function FogLayer({ y, seed, area, look }: { y: number; seed: number; area: number; look: FogLook }) {
     const material = useMemo(() => new ShaderMaterial({
-        uniforms: { uTime: waterTime, uSeed: { value: seed }, uColor: { value: new Color(fogColor) } },
+        uniforms: { uTime: waterTime, uSeed: { value: seed }, uColor: { value: new Color() }, uThickness: { value: 0 }, uDrift: { value: 0 } },
         vertexShader: FOG_VERTEX, fragmentShader: FOG_FRAGMENT, transparent: true, depthWrite: false, side: DoubleSide,
-    }), [seed, fogColor]);
-    useEffect(() => { material.uniforms.uColor.value.set(fogColor); }, [fogColor, material]);
+    }), [seed]);
+    material.uniforms.uColor.value.set(look.color);
+    material.uniforms.uThickness.value = look.thickness;
+    material.uniforms.uDrift.value = look.drift;
     useEffect(() => () => material.dispose(), [material]);
     return (
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, y, 0]} material={material} raycast={() => null}>
@@ -197,71 +118,73 @@ function FogLayer({ y, seed, area }: { y: number; seed: number; area: number }) 
         </mesh>
     );
 }
-function Fog({ radius }: { radius: number }) {
+
+export function DriftingFog({ radius, look }: { radius: number; look: FogLook }) {
     const area = weatherArea(radius);
-    return <>{[0.3, 0.8].map((y, i) => <FogLayer key={y} y={y} seed={i * 7.3} area={area} />)}</>;
-}
-
-export function Weather({ weather, radius }: { weather?: SceneWeather; radius: number }) {
-    if (weather === 'rain') return <Rain radius={radius} />;
-    if (weather === 'snow') return <Snow radius={radius} />;
-    if (weather === 'fog') return <Fog radius={radius} />;
-    return null;
-}
-
-// ---- the room: the table is a real piece of furniture in a dim room, with candles on its corners ----
-
-function candleFlameRgb(): [number, number, number] {
-    const c = new Color(css('--candle-flame', '#ff8c33'));
-    const boost = num('--candle-flame-boost', 4);
-    return [c.r * boost, c.g * boost, c.b * boost];
-}
-
-function Candle({ x, z, seed }: { x: number; z: number; seed: number }) {
-    const flame = useRef<Mesh>(null);
-    const flameRgb = useMemo(() => candleFlameRgb(), []);
-    useFrame(({ clock }) => {
-        const t = clock.elapsedTime + seed;
-        const f = 0.85 + 0.1 * Math.sin(t * 8.1) + 0.05 * Math.sin(t * 19.7);
-        flame.current?.scale.set(0.05 * f, 0.11 * f, 0.05 * f);
-    });
-    return (
-        <group position={[x, -0.12, z]} scale={2.2}>
-            <mesh position={[0, 0.25, 0]} castShadow>
-                <cylinderGeometry args={[0.09, 0.1, 0.5, 12]} />
-                <meshStandardMaterial color="#efe4cc" roughness={0.6} />
-            </mesh>
-            <mesh ref={flame} position={[0, 0.6, 0]}>
-                <sphereGeometry args={[1, 10, 10]} />
-                {/* brighter than white on purpose: the glow (bloom) picks it up, no real light needed */}
-                <meshBasicMaterial color={flameRgb} toneMapped={false} />
-            </mesh>
-        </group>
-    );
-}
-
-export function Room({ felt, radius }: { felt: string; radius: number }) {
-    const outer = rimOuter(radius);
-    const tableRadius = outer + 4;
-    // the table: a thick hexagon slab; corners where the candles go
-    const corners = useMemo(() => Array.from({ length: 6 }, (_, k) => {
-        const a = Math.PI / 6 + (k * Math.PI) / 3;
-        return [Math.cos(a) * (outer + 1.4), -Math.sin(a) * (outer + 1.4)] as const;   // just beyond the wooden rim
-    }), [outer]);
     return (
         <>
-            <mesh position={[0, -0.72, 0]} receiveShadow castShadow rotation={[0, Math.PI / 6, 0]}>
-                <cylinderGeometry args={[tableRadius, tableRadius, 1.2, 6]} />
-                <meshStandardMaterial color={felt} roughness={0.95} />
-            </mesh>
-            {/* the floor far below, in deep shadow */}
-            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -14, 0]} receiveShadow>
-                <planeGeometry args={[400, 400]} />
-                <meshStandardMaterial color="#1b130d" roughness={1} />
-            </mesh>
-            {corners.map(([x, z], i) => <Candle key={i} x={x} z={z} seed={i * 3.1} />)}
+            <FogLayer y={look.low} seed={0} area={area} look={look} />
+            <FogLayer y={look.high} seed={7.3} area={area} look={look} />
         </>
     );
+}
+
+// ---- dust drifting slowly through the lamp light ----
+// (Our own instead of drei's Sparkles: Sparkles divides by the distance to each speck's centre, and when a speck
+// lands exactly on a pixel centre that's a divide by zero. The glow effect then smeared that one broken pixel into
+// a big black box across the screen: the flash. Here the brightness can never go above 1.)
+
+export type DustLook = { count: number; size: number; brightness: number; height: number; color: string };
+
+const DUST_VERTEX = /* glsl */ `
+uniform float uTime; uniform float uSize;
+attribute float aSeed;
+varying float vFade;
+void main() {
+    vec3 p = position;
+    p.x += sin(uTime * 0.12 + aSeed * 6.28) * 0.6;        // drift slowly in small loops
+    p.y += sin(uTime * 0.09 + aSeed * 12.0) * 0.4;
+    p.z += cos(uTime * 0.10 + aSeed * 9.0) * 0.6;
+    vFade = 0.5 + 0.5 * sin(uTime * 0.8 + aSeed * 20.0);   // each speck brightens and fades in its own rhythm
+    gl_PointSize = uSize;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+}
+`;
+const DUST_FRAGMENT = /* glsl */ `
+uniform vec3 uColor; uniform float uBrightness;
+varying float vFade;
+void main() {
+    float d = distance(gl_PointCoord, vec2(0.5));
+    float soft = clamp(1.0 - d * 2.0, 0.0, 1.0);           // 1 in the middle, 0 at the edge: always a safe number
+    gl_FragColor = vec4(uColor, soft * soft * vFade * uBrightness);
+}
+`;
+
+export function Dust({ radius, look }: { radius: number; look: DustLook }) {
+    const count = Math.round(look.count);
+    const geometry = useMemo(() => {
+        const g = new BufferGeometry();
+        const pos = new Float32Array(count * 3), seed = new Float32Array(count);
+        const outer = rimOuter(radius);
+        for (let i = 0; i < count; i++) {
+            pos.set([(Math.random() - 0.5) * outer * 1.8, 0.5 + Math.random() * look.height, (Math.random() - 0.5) * outer * 1.8], i * 3);
+            seed[i] = Math.random();
+        }
+        g.setAttribute('position', new BufferAttribute(pos, 3));
+        g.setAttribute('aSeed', new BufferAttribute(seed, 1));
+        return g;
+    }, [radius, count, look.height]);
+    const material = useMemo(() => new ShaderMaterial({
+        uniforms: { uTime: waterTime, uColor: { value: new Color() }, uSize: { value: 3 }, uBrightness: { value: 0.45 } },
+        vertexShader: DUST_VERTEX, fragmentShader: DUST_FRAGMENT,
+        transparent: true, depthWrite: false, blending: AdditiveBlending,
+    }), []);
+    material.uniforms.uColor.value.set(look.color);
+    material.uniforms.uSize.value = look.size;
+    material.uniforms.uBrightness.value = look.brightness;
+    useEffect(() => () => geometry.dispose(), [geometry]);
+    useEffect(() => () => material.dispose(), [material]);
+    return <points geometry={geometry} material={material} frustumCulled={false} raycast={() => null} />;
 }
 
 // ---- a map picture over the hexes ----
