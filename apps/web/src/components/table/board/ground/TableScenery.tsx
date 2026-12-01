@@ -12,7 +12,6 @@ import { type Hex, type Feature, hexKey, hexFromKey, HEX_DIRECTIONS, neighbors, 
 import { paintById } from '@tenebris/rules/board'
 import { surfaceSet, textureUrl } from './groundTextures.ts'
 import { CliffFaces } from './CliffFaces.tsx'
-import { Roofs } from './Roofs.tsx'
 import { hexToWorld, worldToHex, HEIGHT_STEP, liftOf, rimInner, rimOuter, RIM_WOOD, type BoardFrame } from './hexMath.ts'
 import { useGraphics } from '../../../../features/table/hooks/graphicsSettings.ts'
 import { Shape, ExtrudeGeometry, BoxGeometry, RepeatWrapping, SRGBColorSpace, type BufferGeometry, type Texture } from 'three'
@@ -190,7 +189,7 @@ const ROCKS_PER_HEX = 7;
 // that one rule; a Block hex with no Block neighbours is a lone post (a pillar). Battlements run along the top.
 // Looks only: the rules still block the whole hex. Built in code and joined into one shape, with the stone picture
 // laid across the world, so the pattern runs on from piece to piece.
-const WALL_TALL = 1.2;             // 2 levels at 0.6 each (Gabriel, 2026-11-30)
+export const WALL_TALL = 1.2;             // 2 levels at 0.6 each (Gabriel, 2026-11-30)
 const WALL_THICK = 0.5;            // how thick the wall is, side to side (a hex is about 1.73 across)
 const POST_RADIUS = 0.5;           // the post on each hex's middle: a small six-sided block, a little wider than the wall
 const POST_EXTRA = 0.15;           // posts stand this much taller than the wall
@@ -483,7 +482,6 @@ function BoardHexes({ hexes, terrain, surfaces, heights, cliffs, features, roofs
             {/* walls: one joined stone mass standing up from the board */}
             <Walls walls={sorted.walls} features={features} roofs={roofs} heights={heights} onHexClick={onHexClick} />
             <CliffFaces hexes={hexes} heights={heights} cliffs={cliffs} />
-            <Roofs roofs={roofs} heights={heights} top={WALL_TALL} />
 
             {/* water: custom water in place of the ground, a little lower, with moving ripples; clear by the shore with
                 foam, darker further out (waterLookFor in boardLooks.ts). One batch per depth. */}
@@ -550,7 +548,6 @@ function NaturalBoard(props: TerrainProps) {
             <NaturalGround hexes={hexes} terrain={terrain} surfaces={surfaces} heights={heights} cliffs={props.cliffs} radius={radius} frame={props.frame} />
             <Walls walls={walls} features={props.features} roofs={props.roofs} heights={heights} onHexClick={onHexClick} />
             <CliffFaces hexes={hexes} heights={heights} cliffs={props.cliffs} />
-            <Roofs roofs={props.roofs} heights={heights} top={WALL_TALL} />
         </>
     );
 }

@@ -4,9 +4,12 @@
 // (their top, WALL_TALL) and hangs out over them a little (the eaves).
 // Built in code: each roof hex is 12 thin triangles around its middle; a point shared by two hexes gets the same
 // height from both, so the patch is one unbroken surface. Its colour and shape: the 'Roofs' group in Tune.tsx.
+// T10.4: each patch fades to see-through while a token stands under it (for everyone: fog of war still hides what a
+// player can't see), and in the Map Editor every roof is faint, so the DM can paint inside.
 // Looks only: no rule reads roofs, and clicks go through it (the DM paints and picks inside).
-import { useEffect, useMemo } from 'react'
-import { BufferAttribute, BufferGeometry, DoubleSide } from 'three'
+import { useEffect, useMemo, useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
+import { BufferAttribute, BufferGeometry, DoubleSide, type MeshStandardMaterial } from 'three'
 import { type Hex, hexKey, hexFromKey } from '@tenebris/rules/board'
 import { hexToWorld, worldToHex, liftOf } from './hexMath.ts'
 import { useTune } from '../Tune.tsx'
@@ -50,9 +53,13 @@ function patchesOf(roofs: Record<string, 1>): Hex[][] {
     return out;
 }
 
-function buildRoofs(roofs: Record<string, 1>, heights: Record<string, number>, top: number, shape: RoofShape): BufferGeometry | null {
-    const positions: number[] = [];
+// One roof per patch: its shape, and the hexes it covers (to know when a token is under it)
+type RoofPatch = { keys: Set<string>; geometry: BufferGeometry };
+
+function buildRoofs(roofs: Record<string, 1>, heights: Record<string, number>, top: number, shape: RoofShape): RoofPatch[] {
+    const out: RoofPatch[] = [];
     for (const patch of patchesOf(roofs)) {
+        const positions: number[] = [];
         const base = Math.max(...patch.map((h) => liftOf(heights, h))) + top + shape.eaveLift;   // the walls' top, on the highest hex
         // the patch's edge: every side whose neighbour is not a roof hex, with the way out of the patch
         const edges: { a: Point; b: Point; out: Point }[] = [];
@@ -97,24 +104,46 @@ function buildRoofs(roofs: Record<string, 1>, heights: Record<string, number>, t
             }
             for (let i = 0; i < 12; i++) positions.push(...centre, ...ring[(i + 1) % 12], ...ring[i]);   // facing up
         }
+        const g = new BufferGeometry();
+        g.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3));
+        g.computeVertexNormals();          // each triangle its own flat face: reads as roof slopes
+        out.push({ keys: new Set(patch.map(hexKey)), geometry: g });
     }
-    if (positions.length === 0) return null;
-    const g = new BufferGeometry();
-    g.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3));
-    g.computeVertexNormals();          // each triangle its own flat face: reads as roof slopes
-    return g;
+    return out;
 }
 
-// top: how tall the walls are (the roof sits on them)
-export function Roofs({ roofs, heights, top }: { roofs?: Record<string, 1>; heights: Record<string, number>; top: number }) {
+// One roof, gliding to its see-through amount (`target`, 1 = solid) a little every frame
+function FadingRoof({ geometry, target }: { geometry: BufferGeometry; target: number }) {
     const look = useTune()['Roofs'];
-    const geometry = useMemo(() => (roofs ? buildRoofs(roofs, heights, top, look) : null),
-        [roofs, heights, top, look.slope, look.maxRise, look.overhang, look.eaveDrop, look.eaveLift]);   // eslint-disable-line react-hooks/exhaustive-deps
-    useEffect(() => () => geometry?.dispose(), [geometry]);
-    if (!geometry) return null;
+    const material = useRef<MeshStandardMaterial>(null);
+    useFrame((_, delta) => {
+        const m = material.current;
+        if (!m) return;
+        m.opacity += (target - m.opacity) * Math.min(1, delta * look.fadeSpeed);
+        m.depthWrite = m.opacity > 0.98;       // a see-through roof mustn't hide what's under it from the other see-through things
+    });
     return (
-        <mesh geometry={geometry} castShadow receiveShadow raycast={() => null}>
-            <meshStandardMaterial color={look.color} roughness={look.roughness} side={DoubleSide} />
+        <mesh geometry={geometry} castShadow={target > 0.98} receiveShadow raycast={() => null}>
+            <meshStandardMaterial ref={material} color={look.color} roughness={look.roughness} side={DoubleSide} transparent opacity={1} />
         </mesh>
+    );
+}
+
+// top: how tall the walls are (the roof sits on them). tokensAt: the hexes tokens stand on, as "q,r q,r ..."
+// (one text, so the roofs only look again when a token really moves). editing: the Map Editor (every roof faint).
+export function Roofs({ roofs, heights, top, tokensAt, editing }: { roofs?: Record<string, 1>; heights: Record<string, number>; top: number; tokensAt: string; editing: boolean }) {
+    const look = useTune()['Roofs'];
+    const patches = useMemo(() => (roofs ? buildRoofs(roofs, heights, top, look) : []),
+        [roofs, heights, top, look.slope, look.maxRise, look.overhang, look.eaveDrop, look.eaveLift]);   // eslint-disable-line react-hooks/exhaustive-deps
+    useEffect(() => () => patches.forEach((p) => p.geometry.dispose()), [patches]);
+    const spots = useMemo(() => (tokensAt ? tokensAt.split(' ') : []), [tokensAt]);
+    return (
+        <>
+            {patches.map((patch, i) => {
+                const someoneInside = spots.some((key) => patch.keys.has(key));
+                const target = editing ? look.editorOpacity : someoneInside ? look.insideOpacity : 1;
+                return <FadingRoof key={i} geometry={patch.geometry} target={target} />;
+            })}
+        </>
     );
 }

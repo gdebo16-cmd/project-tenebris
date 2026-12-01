@@ -1,6 +1,7 @@
-import { memo } from 'react'
+import { memo, useMemo } from 'react'
 import { styleOf, gridOf } from '@tenebris/rules/board'
-import { Terrain } from './ground/TableScenery.tsx'
+import { Terrain, WALL_TALL } from './ground/TableScenery.tsx'
+import { Roofs } from './ground/Roofs.tsx'
 import { BoardFeatures } from './models/BoardFeatures.tsx'
 import { TurnSpotlight, TurnRing } from './moments/BoardMoments.tsx'
 import { MapPicture } from './lighting/BoardWorld.tsx'
@@ -26,6 +27,7 @@ const StillMap = memo(MapPicture);
 export function BoardCanvas({ c }: { c: TableController }) {
     const { radius, frame, hexes, data, terrain, surfaces, features, walls, look, heights, showPerf, noEffects, tool, selected, boardRef, isDm, tokens, overlays, fog, acting, brush, painting, shapeOrigin, newest, notices, selectedToken, currentAt, selectedAt, onHexClick, onStroke, onTokenClick, view, fitKey } = c;
     const style = styleOf(look);              // T1: Tiles or Natural
+    const tokensAt = useMemo(() => tokens.map((t) => `${t.q},${t.r}`).sort().join(' '), [tokens]);   // T10.4: which roofs have someone under them
     return (
         <TunedCanvas look={look} radius={radius} frame={frame} noEffects={noEffects}>
             {tableDebug && <FrameWatch />}
@@ -33,6 +35,8 @@ export function BoardCanvas({ c }: { c: TableController }) {
 
             {/* the hexes: terrain, walls, raised ground (TableScenery.tsx); Natural = one blended ground (TableNatural.tsx) */}
             <StillTerrain hexes={hexes} terrain={terrain} surfaces={surfaces} heights={heights} cliffs={look.cliffs} features={features} roofs={look.roofs} onHexClick={onHexClick} style={style} radius={radius} frame={frame} />
+            {/* T10: a roof over each patch of Roof hexes; it fades while a token is under it, and is faint in the Map Editor */}
+            <Roofs roofs={look.roofs} heights={heights} top={WALL_TALL} tokensAt={tokensAt} editing={c.editing} />
             {/* the DM's map picture over the hexes, if there is one */}
             <StillMap map={look.map} />
             {/* the hex under the mouse glows, and a selected token shows the way it would walk */}

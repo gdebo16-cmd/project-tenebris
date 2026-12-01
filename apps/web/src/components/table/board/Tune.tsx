@@ -69,7 +69,8 @@ export const TUNE = {
     // ---- roofs (T10): sloped on every side over each patch of Roof hexes, sitting on the walls ----
     //   slope: how steep; maxRise: the highest a ridge gets; overhang: how far the eaves reach out past the roof hexes
     //   (about 0.87 reaches the middle of the walls around them); eaveDrop: how far the eaves dip; eaveLift: above the walls
-    'Roofs': { color: '#7a3f2c', roughness: 0.8, slope: 0.6, maxRise: 1.8, overhang: 1.1, eaveDrop: 0.12, eaveLift: 0.02 },
+    //   insideOpacity: how solid a roof is while a token stands under it; editorOpacity: in the Map Editor; fadeSpeed: how quickly
+    'Roofs': { color: '#7a3f2c', roughness: 0.8, slope: 0.6, maxRise: 1.8, overhang: 1.1, eaveDrop: 0.12, eaveLift: 0.02, insideOpacity: 0.15, editorOpacity: 0.35, fadeSpeed: 6 },
 
     // ---- doors in walls (T10): the wooden door, and how far it stands open (degrees) ----
     'Doors': { wood: '#6b4a2b', open: 100 },
