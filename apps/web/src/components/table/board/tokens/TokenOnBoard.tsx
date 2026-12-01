@@ -1,11 +1,13 @@
-import { useState, useEffect, useMemo, type RefObject, useRef, memo, useCallback } from 'react'
-import { type Texture, TextureLoader, SRGBColorSpace, CanvasTexture, Group, type MeshStandardMaterial } from 'three'
+import { useState, useEffect, useMemo, type RefObject, useRef, memo, useCallback, Suspense } from 'react'
+import { type Texture, TextureLoader, SRGBColorSpace, CanvasTexture, Group, type MeshStandardMaterial, Box3, type Mesh } from 'three'
+import { useGraphics } from '../../../../features/table/hooks/graphicsSettings.ts'
+import { figureFor, FIGURE_VERSION, type Figure } from './figures.ts'
 import { type ThreeEvent, useFrame } from '@react-three/fiber'
 import { type Token } from '../../../../features/table/hooks/tableQueries.ts'
 import { type Notice } from '../../../../features/table/hooks/tableTypes.ts'
 import { type Hex, findPath } from '@tenebris/rules/board'
 import { hexToWorld, liftOf } from '../ground/TableScenery.tsx'
-import { Html, Billboard } from '@react-three/drei'
+import { Html, Billboard, useGLTF } from '@react-three/drei'
 import { HitBurst } from '../moments/BoardMoments.tsx'
 import styles from '../../../../styles/components/table/board/tokens/TokenOnBoard.module.css'
 import { follow } from '../followTarget.ts'
@@ -82,7 +84,28 @@ function StandeeCard({ portrait, name, color, onClick }: {
     );
 }
 
-// One token: a coin-edged base with the portrait on top, a health ring, and its name above it.
+// A 3D figure standing on the token's base, in place of the card (figures.ts says which token has one).
+// Scaled to the figure's set height, feet on the base. Each token gets its own copy of the model (the copies share
+// its shapes and textures, so a second Wyrdling costs almost nothing).
+function FigureModel({ figure, onClick }: { figure: Figure; onClick: (e: ThreeEvent<MouseEvent>) => void }) {
+    const graphics = useGraphics();
+    const file = (graphics.lightModels ? figure.lightFile : figure.file) + '?v=' + FIGURE_VERSION;
+    const gltf = useGLTF(file, true, true);
+    const model = useMemo(() => {
+        const copy = gltf.scene.clone(true);
+        copy.traverse((part) => {
+            if ((part as Mesh).isMesh) { part.castShadow = true; part.receiveShadow = true; }
+        });
+        const box = new Box3().setFromObject(copy);
+        const scale = figure.height / Math.max(0.001, box.max.y - box.min.y);
+        copy.scale.setScalar(scale);
+        copy.position.y = -box.min.y * scale;        // feet on the base
+        return copy;
+    }, [gltf, figure.height]);
+    return <primitive object={model} onClick={onClick} />;
+}
+
+// One token: a coin-edged base with the portrait card (or a 3D figure) on top, a health ring, and its name above it.
 // It walks along its path when moved, and lifts off the board when selected.
 function TokenPiece({ token, mine, selected, theirTurn, labels, walls, heights, notice, onClick }: {
     token: Token; mine: boolean; selected: boolean; theirTurn: boolean; labels: RefObject<HTMLDivElement | null>;
@@ -107,6 +130,8 @@ function TokenPiece({ token, mine, selected, theirTurn, labels, walls, heights, 
     const lift = useRef<Group>(null);
     const ring = useRef<MeshStandardMaterial>(null);
     const bounce = useRef(0);                                  // 1 = just landed, eases back to 0
+    const facing = useRef<Group>(null);                        // a figure's turn (a card always faces the camera)
+    const yaw = useRef(0);                                     // the way the figure should face
 
     useFrame((_, delta) => {
         // lift: ease towards 0.2 up when selected, back down when not
@@ -129,6 +154,13 @@ function TokenPiece({ token, mine, selected, theirTurn, labels, walls, heights, 
             l.position.x = Math.sin(performance.now() / 18) * 0.06 * shake.current;
         } else if (l) l.position.x = 0;
 
+        // a figure turns, the short way round, towards the way it last walked
+        const f = facing.current;
+        if (f) {
+            const turnBy = Math.atan2(Math.sin(yaw.current - f.rotation.y), Math.cos(yaw.current - f.rotation.y));
+            f.rotation.y += turnBy * Math.min(1, delta * 10);
+        }
+
         // walk: slide towards the next hex, with a small hop each step
         const g = piece.current;
         if (!g) return;
@@ -141,6 +173,7 @@ function TokenPiece({ token, mine, selected, theirTurn, labels, walls, heights, 
         step.current = Math.min(1, step.current + delta / 0.15);
         const [ax, , az] = hexToWorld(shown.current, 1);
         const [bx, , bz] = hexToWorld(route.current[0], 1);
+        yaw.current = Math.atan2(bx - ax, bz - az);               // a figure faces the hex it's stepping into
         const t = step.current;
         const ground = liftOf(heights, shown.current) + (liftOf(heights, route.current[0]) - liftOf(heights, shown.current)) * t;
         g.position.set(ax + (bx - ax) * t, 0.1 + ground + Math.sin(Math.PI * t) * 0.15, az + (bz - az) * t);
@@ -210,15 +243,31 @@ function TokenPiece({ token, mine, selected, theirTurn, labels, walls, heights, 
             {full && details && <span className={styles.labelDetails}>{details}</span>}
         </Html>
     );
-    // the label floats this far above the token's base: the card's top today; a 3D figure will give its own height
+    // a 3D figure in place of the card, if this token has one (figures.ts)
+    const figure = figureFor(token);
+    // the label floats this far above the token's base: just over the card, or over the figure's head
     const labelHeight = CARD_H + 0.35;
+    const figureLabelHeight = (figure?.height ?? CARD_H) + 0.3;
+
+    // the card: always turned to face the camera. When they're down, it falls over flat.
+    const card = down ? (
+        <group position={[0, 0.14, 0.2]} rotation={[-Math.PI / 2, 0, 0]}>
+            <StandeeCard portrait={portrait} name={token.name} color={color} onClick={onClick} />
+        </group>
+    ) : (
+        <Billboard position={[0, 0.12, 0]}>
+            <StandeeCard portrait={portrait} name={token.name} color={color} onClick={onClick} />
+            {/* the name rides on the card, so it's always just above it on screen */}
+            {label([0, labelHeight, 0])}
+        </Billboard>
+    );
 
     return (
         <group ref={piece} position={[start[0], 0.1 + liftOf(heights, token), start[2]]}>
             {hits.map((h) => (
                 <group key={h.id}>
                     {!h.plain && <HitBurst heal={h.heal} />}
-                    <Html position={[0, CARD_H + 0.8, 0]} center pointerEvents="none" portal={labels as RefObject<HTMLElement>}>
+                    <Html position={[0, (figure?.height ?? CARD_H) + 0.8, 0]} center pointerEvents="none" portal={labels as RefObject<HTMLElement>}>
                         <span className={h.plain ? `${styles.hit} ${styles.hitPlain}` : h.heal ? `${styles.hit} ${styles.hitHeal}` : styles.hit}>{h.text}</span>
                     </Html>
                 </group>
@@ -246,18 +295,17 @@ function TokenPiece({ token, mine, selected, theirTurn, labels, walls, heights, 
                     </mesh>
                 )}
 
-                {/* the card: always turned to face the camera. When they're down, it falls over flat. */}
-                {down ? (
-                    <group position={[0, 0.14, 0.2]} rotation={[-Math.PI / 2, 0, 0]}>
-                        <StandeeCard portrait={portrait} name={token.name} color={color} onClick={onClick} />
-                    </group>
-                ) : (
-                    <Billboard position={[0, 0.12, 0]}>
-                        <StandeeCard portrait={portrait} name={token.name} color={color} onClick={onClick} />
-                        {/* the name rides on the card, so it's always just above it on screen */}
-                        {label([0, labelHeight, 0])}
-                    </Billboard>
-                )}
+                {/* a figure stands on the base (the card shows while its file loads); when they're down, it lies down */}
+                {figure ? (
+                    <Suspense fallback={card}>
+                        <group ref={facing} position={[0, 0.12, 0]}>
+                            <group rotation={down ? [-Math.PI / 2, 0, 0] : [0, 0, 0]} position={down ? [0, 0.1, 0] : [0, 0, 0]}>
+                                <FigureModel figure={figure} onClick={onClick} />
+                            </group>
+                        </group>
+                        {!down && label([0, 0.12 + figureLabelHeight, 0])}
+                    </Suspense>
+                ) : card}
             </group>
 
             {/* a fallen standee's name sits just beyond it */}
