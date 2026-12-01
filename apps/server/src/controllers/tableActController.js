@@ -4,7 +4,7 @@
 // ('table-feed') and sends everyone the new table (the tokens' HP, and any spell area left on the board).
 import { checkTableAct, resolveTableAct, actChoices, outcomeLine, actCostOf } from '@tenebris/rules/combat';
 import { useOf, spendAct, dodge, help } from '@tenebris/rules/turns';
-import { whyCantAct, storeConditions, causeFrom, conditionRollsOf, rollCondition, turnStartOf, poisonSpreads, POISON_SPREAD_FT, CONDITIONS, CONDITION_WORDS } from '@tenebris/rules/afflictions';
+import { whyCantAct, storeConditions, causeFrom, hitWhileDying, conditionRollsOf, rollCondition, turnStartOf, poisonSpreads, POISON_SPREAD_FT, CONDITIONS, CONDITION_WORDS } from '@tenebris/rules/afflictions';
 import { currentKey } from '@tenebris/rules/initiative';
 import { saveConditionsOf } from '../models/conditionStore.js';
 import { reactionOptions, reactionOffers, applyReactions, strikeDamage } from '@tenebris/rules/reactions';
@@ -124,6 +124,13 @@ export async function act(req, res) {
     }
     for (const o of [...result.outcomes, ...reacted.backfire]) {
         if (o.damage === 0 && o.heal === 0) continue;
+        // a character hit while dying (A2b-3): a failed death mark, two for a crit
+        const target = o.damage > 0 ? everyone.find((p) => p.tokenId === o.tokenId)?.creature : null;
+        const dying = target ? hitWhileDying(target, o.crit) : null;
+        if (dying) {
+            await saveConditionsOf(rows.find((r) => r.id === o.tokenId), dying.conditions);
+            reacted.lines.push(dying.line);
+        }
         await changeHpOf(rows.find((r) => r.id === o.tokenId), o);
     }
     // conditions the act caused (A2b-4): each remembers who caused it, and that creature's DC
@@ -223,7 +230,7 @@ export async function conditionRoll(req, res) {
     const who = await actorOf(req, res);
     if (!who) return;
     const key = req.body?.roll;
-    if (!['breakFree', 'pickUp', 'bleed'].includes(key)) return res.status(400).json({ error: 'roll must be breakFree, pickUp or bleed' });
+    if (!['breakFree', 'pickUp', 'bleed', 'death'].includes(key)) return res.status(400).json({ error: 'roll must be breakFree, pickUp, bleed or death' });
     const choice = conditionRollsOf(who.creature).find((c) => c.key === key);
     if (!choice) return res.status(400).json({ error: `${who.creature.name} has nothing to roll for that now` });
     const scene = await Scenes.getScene(who.token.scene_id);
@@ -233,10 +240,13 @@ export async function conditionRoll(req, res) {
         const charge = chargeOf({ isDm: who.isDm, ...turn });
         if (charge === 'refuse') return { status: 403, error: "It isn't your turn" };
         let use = charge === 'spend' ? useOf(turn.state.uses, turn.key) : null;
-        if (key === 'bleed') {
-            if (!use) return { status: 400, error: 'The bleeding save is made on its own turn in a fight' };
-            if (use.bleedSaved) return { status: 400, error: 'The bleeding save is already made this turn' };
-            use = { ...use, bleedSaved: true };
+        if (key === 'bleed' || key === 'death') {
+            // once a turn, in a fight (bleedSaved / deathRolled in the turn record)
+            const flag = key === 'bleed' ? 'bleedSaved' : 'deathRolled';
+            const what = key === 'bleed' ? 'bleeding save' : 'death roll';
+            if (!use) return { status: 400, error: `The ${what} is made on its own turn in a fight` };
+            if (use[flag]) return { status: 400, error: `The ${what} is already made this turn` };
+            use = { ...use, [flag]: true };
         } else if (use) {
             const spent = spendAct(use, 'action');
             if ('error' in spent) return { status: 400, error: spent.error };
@@ -249,6 +259,7 @@ export async function conditionRoll(req, res) {
     if (out.error) return res.status(out.status ?? 400).json({ error: out.error });
     if (out.rolled.conditions) await saveConditionsOf(who.token, out.rolled.conditions);
     if (out.rolled.damage > 0) await changeHpOf(who.token, { damage: out.rolled.damage, heal: 0 });
+    if (out.rolled.setHp) await changeHpOf(who.token, { damage: 0, heal: out.rolled.setHp });      // three successes: up at 1 HP
     const entry = await tellPlainFeed(req, who, scene, rows, `${who.creature.name}: ${choice.name}`, [out.rolled.line]);
     res.json(entry);
     const io = req.app.get('io');

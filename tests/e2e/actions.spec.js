@@ -22,7 +22,7 @@ test('actions: Help gives the next attack advantage, Dodge gives disadvantage', 
   const campaignId = (await created.json()).id;
   const sheetUrl = `/api/sheets/character/${pc.id}`;
   const conditions = (c) => player.request.post(`${sheetUrl}/conditions`, { data: { conditions: c } });
-  const startConditions = (await (await player.request.get(sheetUrl)).json()).creature.conditions;
+  const { conditions: startConditions, hp: startHp } = (await (await player.request.get(sheetUrl)).json()).creature;
   try {
     const code = (await (await dm.request.get(`/api/campaigns/${campaignId}`)).json()).campaign.invite_code;
     expect((await player.request.post('/api/campaigns/join', { data: { code } })).ok()).toBeTruthy();
@@ -109,8 +109,27 @@ test('actions: Help gives the next attack advantage, Dodge gives disadvantage', 
     expect((await tried.json()).lines[0]).toMatch(/tries to break free: Might -?\d+ against DC \d+, (free|still Grabbed)/);
     expect((await turnsNow()).uses[`character:${pc.id}`].action).toBe(true);
     expect((await player.request.post(`/api/tokens/${hero.id}/condition-roll`, { data: { roll: 'pickUp' } })).status()).toBe(400);
+
+    // ---- A2b-3: at 0 HP the hero makes a death roll, once a turn; healed, the marks are gone ----
+    const hpNow = (await (await player.request.get(sheetUrl)).json()).creature.hp;
+    expect((await player.request.post(`${sheetUrl}/hp`, { data: { action: 'damage', amount: hpNow.current + hpNow.temp } })).ok()).toBeTruthy();
+    const downRolls = (await (await player.request.get(`/api/tokens/${hero.id}/actions`)).json()).conditionRolls;
+    expect(downRolls.map((r) => r.key)).toContain('death');
+    const rolled = await player.request.post(`/api/tokens/${hero.id}/condition-roll`, { data: { roll: 'death' } });
+    expect(rolled.ok(), await rolled.text()).toBeTruthy();
+    expect((await rolled.json()).lines[0]).toMatch(/death roll: \d+/);
+    expect((await player.request.post(`/api/tokens/${hero.id}/condition-roll`, { data: { roll: 'death' } })).status()).toBe(400);
+    expect((await player.request.post(`${sheetUrl}/hp`, { data: { action: 'heal', amount: 1 } })).ok()).toBeTruthy();
+    const healed = (await (await player.request.get(sheetUrl)).json()).creature;
+    expect(healed.hp.current).toBeGreaterThan(0);
+    expect(healed.conditions.dying).toBeUndefined();
+    expect(healed.conditions.dead).toBeUndefined();
   } finally {
-    // the test character's conditions go back to how they were, then the tale goes
+    // the test character's HP and conditions go back to how they were, then the tale goes
+    const now = (await (await player.request.get(sheetUrl)).json()).creature.hp;
+    const diff = startHp.current - now.current;
+    if (diff !== 0) await player.request.post(`${sheetUrl}/hp`, { data: { action: diff > 0 ? 'heal' : 'damage', amount: Math.abs(diff) } });
+    if (now.temp !== startHp.temp) await player.request.post(`${sheetUrl}/temp-hp`, { data: { clear: true } });
     await conditions({ ground: !!startConditions.ground, grabbed: !!startConditions.grabbed, disease: !!startConditions.disease });
     expect((await dm.request.delete(`/api/campaigns/${campaignId}`)).ok()).toBeTruthy();
   }

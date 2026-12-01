@@ -1,7 +1,7 @@
 // Monsters (R5.6): the catalog, the monsters in a campaign, and the monster sheet.
 // The DM sees and changes everything. Other members of the campaign get a glimpse: name, type,
 // a health word and its conditions (rules: @tenebris/rules/monster). Only the server rolls.
-import { cleanConditions } from '@tenebris/rules/afflictions';
+import { cleanConditions, exhaustionReached } from '@tenebris/rules/afflictions';
 import { monsterToCreature, monsterGlimpse, applyMonsterHp, applyMonsterTempHp, checkAddMonster, checkNotes, healthWord } from '@tenebris/rules/monster';
 import { checkActRequest, resolveAct } from '@tenebris/rules/actions';
 import { checkHpRequest, checkTempHpRequest } from '@tenebris/rules/health';
@@ -144,7 +144,9 @@ export async function conditions(req, res) {
     const checked = checkConditionsRequest(req.body);
     if ('error' in checked) return res.status(400).json({ error: checked.error });
     const next = applyConditions({ conditions: who.creature.conditions, exhaustion: who.creature.exhaustion, causes: who.creature.causes }, checked.request);
-    const row = await Monsters.saveState(who.row.id, next);
+    // Exhaustion 6 (or 8) drops a monster to 0 HP: monsters make no death rolls (A2b-3)
+    const reached = exhaustionReached(who.creature.exhaustion, next.exhaustion);
+    const row = await Monsters.saveState(who.row.id, reached.toZero ? { ...next, current_hp: 0, temp_hp: 0 } : next);
     res.json({ conditions: cleanConditions(row.conditions), exhaustion: Number(row.exhaustion ?? 0) });
     await tellTablesAbout(req, { campaignMonsterId: who.row.id });
 }

@@ -14,6 +14,7 @@ export type TurnUse = {
     dodging?: true;                  // took the Dodge: attacks against it have disadvantage, its Precision saves advantage
     helping?: number;                // took the Help against this token: the next attack on it by someone else has advantage
     bleedSaved?: true;               // made its bleeding save this turn (A2b-2)
+    deathRolled?: true;              // made its death roll this turn (A2b-3)
 };
 export type TurnUses = Record<string, TurnUse>;                 // by combatant key ("character:12", "monster:3")
 export type ActCost = 'action' | 'bonus' | 'reaction';
@@ -89,6 +90,7 @@ export function turnUsesOf(raw: unknown): TurnUses {
         if (u.dodging === true) out[key].dodging = true;
         if (Number.isInteger(u.helping)) out[key].helping = u.helping as number;
         if (u.bleedSaved === true) out[key].bleedSaved = true;
+        if (u.deathRolled === true) out[key].deathRolled = true;
     }
     return out;
 }

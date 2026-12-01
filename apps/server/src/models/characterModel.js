@@ -157,7 +157,7 @@ async function listCharacters(userId, drafts) {
 // Returns { current_hp, temp_hp, max_hp } or undefined
 export async function changeHp(charId, userId, change) {
     const { rows: found } = await pool.query(
-        `SELECT id, role_id, calling_id, con, level, feature_choices, max_hp FROM characters WHERE id = $1 AND user_id = $2`,
+        `SELECT id, role_id, calling_id, con, level, feature_choices, max_hp, current_hp FROM characters WHERE id = $1 AND user_id = $2`,
         [charId, userId]
     );
     if (!found[0]) return undefined;
@@ -173,6 +173,13 @@ export async function changeHp(charId, userId, change) {
           RETURNING c.current_hp, c.temp_hp, $4::int AS max_hp`,
         [change, charId, userId, effMax]
     );
+    // Death rolls (actions A2b-3): dropping to 0 HP starts them afresh, and getting back above 0 ends them (and ends
+    // 'dead': healing a dead character above 0 is how the DM brings them back)
+    const before = Number(ch.current_hp), after = Number(rows[0]?.current_hp);
+    if (rows[0] && (before > 0) !== (after > 0)) {
+        await pool.query(`UPDATE characters SET conditions = conditions - 'dying' - (CASE WHEN $2 THEN 'dead' ELSE '' END) WHERE id = $1`,
+            [charId, after > 0]);
+    }
     return rows[0];
 }
 

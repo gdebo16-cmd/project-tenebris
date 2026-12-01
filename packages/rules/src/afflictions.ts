@@ -23,7 +23,9 @@ export const CONDITION_WORDS: Record<ConditionName, string> = {
 // victim rolls against to shake it off (the turn buttons, A2b-2). A condition switched on by hand has no cause.
 // The same object keeps a little of the condition's own state (A2b-2): Bleeding's turns so far, and whether a Weakened
 // creature has picked its weapon up again. So every field is optional.
-export type Cause = { by?: string; name?: string; dc?: number; turns?: number; held?: boolean };
+export type Cause = { by?: string; name?: string; dc?: number; turns?: number; held?: boolean;
+    successes?: number; failures?: number;      // 'dying': the death roll marks so far (A2b-3)
+};
 // How conditions are stored: true / false, or the cause (which also means "on")
 export type StoredConditions = Record<string, boolean | Cause>;
 const isCause = (v: unknown): v is Cause => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -71,6 +73,7 @@ type Effect = {
     halfSpeed?: true;                         // its speed is halved (once, however many say so)
     noMove?: true;                            // can't move at all
     closeCrits?: true;                        // an attack that hits it from 5 ft is a crit
+    deathRolls?: 'disadvantage';              // its death rolls (A2b-3)
 };
 // "All saves" means all eight stats, Speed and Luck included
 const ALL = (e: SaveEffect): Record<StatKey, SaveEffect> => Object.fromEntries(STATS.map((s) => [s.key, e])) as Record<StatKey, SaveEffect>;
@@ -98,13 +101,19 @@ export const EXHAUSTION_LEVELS: Record<number, Effect> = {
     3: { against: 'advantage', halfSpeed: true },
     4: { saves: ALL('fail') },
     5: { cantAct: true, noMove: true },
+    7: { deathRolls: 'disadvantage' },
+    // 6 (HP drops to 0) and 8 (dead) are done by the server when the level is reached (exhaustionReached)
 };
 
 // Every effect a creature has right now, each with the words that say why ("Blinded", "Exhaustion 2").
 // Takes only what it reads, so a sheet can use it while it is still working out the creature (its speed).
-type Afflicted = { conditions?: Record<string, unknown> | null; exhaustion?: unknown };
+type Afflicted = { conditions?: Record<string, unknown> | null; exhaustion?: unknown; kind?: string; hp?: { current: number } };
 function effectsOf(c: Afflicted): { why: string; fx: Effect }[] {
     const out: { why: string; fx: Effect }[] = [];
+    // dead, or dying at 0 HP (a character: A2b-3), before anything else
+    const life = lifeOf(c);
+    if (life === 'dead') out.push({ why: 'Dead', fx: { cantAct: true, noMove: true } });
+    if (life === 'dying') out.push({ why: 'Unconscious at 0 HP', fx: AFFLICTIONS.out });
     const on = cleanConditions(c.conditions);
     for (const name of CONDITIONS) if (on[name]) out.push({ why: CONDITION_WORDS[name], fx: AFFLICTIONS[name] });
     const level = cleanExhaustion(c.exhaustion);
@@ -220,7 +229,7 @@ export const BLEED_SAVE_FROM_TURN = 4;           // Bleeding: the Endurance save
 export const POISON_SPREAD_PERCENT = 25;         // Poisoned: the chance, each of its turns, to spread to each piece
 export const POISON_SPREAD_FT = 10;              //   ... within this many feet
 
-export type ConditionRollKey = 'breakFree' | 'pickUp' | 'bleed';
+export type ConditionRollKey = 'breakFree' | 'pickUp' | 'bleed' | 'death';
 export type ConditionRollChoice = { key: ConditionRollKey; name: string; detail: string; cost: 'action' | null };
 
 // The buttons its conditions give it now. The bleeding save is due from its 4th bleeding turn, once a turn (the
@@ -234,6 +243,10 @@ export function conditionRollsOf(c: Creature): ConditionRollChoice[] {
     if (c.conditions.bleed && (c.causes.bleed?.turns ?? 0) >= BLEED_SAVE_FROM_TURN) {
         out.push({ key: 'bleed', name: 'Bleeding save', detail: `Endurance save, DC ${dcOf(c, 'bleed')}: a fail costs 1d4 HP`, cost: null });
     }
+    if (lifeOf(c) === 'dying') {
+        const m = marksOf(c);
+        out.push({ key: 'death', name: 'Death roll', detail: `10 or more succeeds · ${m.successes} of 3 successes, ${m.failures} of 3 failures`, cost: null });
+    }
     return out;
 }
 
@@ -243,12 +256,14 @@ const statModOf = (c: Creature, key: StatKey) => c.stats.find((s) => s.key === k
 //   conditions: the whole stored list after it (null: nothing changed)   damage: HP it loses (the bleeding save)
 export type ConditionRollResult = { error: string } | {
     success: boolean; total: number; dc: number; line: string; conditions: StoredConditions | null; damage: number;
+    setHp?: number;                // the death rolls: back up with this much HP
 };
 
 export function rollCondition(c: Creature, key: ConditionRollKey, rng: Rng): ConditionRollResult {
     const choice = conditionRollsOf(c).find((x) => x.key === key);
     if (!choice) return { error: `${c.name} has nothing to roll for that now` };
     const stored = storeConditions(c.conditions, c.causes);
+    if (key === 'death') return deathRoll(c, stored, rng);
     if (key === 'breakFree' || key === 'pickUp') {
         const name = key === 'breakFree' ? 'grabbed' : 'weak';
         const dc = dcOf(c, name);
@@ -293,4 +308,63 @@ export function turnStartOf(c: Creature): { conditions: StoredConditions | null;
 // creatures within 10 ft that aren't Poisoned yet. The poison carries its cause (the same DC).
 export function poisonSpreads<T>(nearby: T[], rng: Rng): T[] {
     return nearby.filter(() => rng(100) <= POISON_SPREAD_PERCENT);
+}
+
+// ---- death rolls (A2b-3): characters only; a monster at 0 HP is down ----
+
+export const DEATH_MARKS_NEEDED = 3;
+export type Life = 'alive' | 'dying' | 'dead';
+
+// Dead (stored as the condition 'dead'), dying (a character at 0 HP), or alive
+export function lifeOf(c: Afflicted): Life {
+    if (cleanConditions(c.conditions).dead) return 'dead';
+    if (c.kind === 'character' && c.hp && c.hp.current <= 0) return 'dying';
+    return 'alive';
+}
+// The death roll marks so far (kept on the stored condition 'dying')
+const marksOf = (c: Creature) => ({ successes: c.causes.dying?.successes ?? 0, failures: c.causes.dying?.failures ?? 0 });
+
+// Where the marks lead: back up (3 successes), dead (3 failures), or still dying with the new marks
+function afterMarks(c: Creature, stored: StoredConditions, successes: number, failures: number): { conditions: StoredConditions; setHp?: number; end: string } {
+    if (successes >= DEATH_MARKS_NEEDED) {
+        delete stored.dying;
+        return { conditions: stored, setHp: 1, end: `${c.name} gets back up with 1 HP` };
+    }
+    if (failures >= DEATH_MARKS_NEEDED) {
+        delete stored.dying;
+        stored.dead = true;
+        return { conditions: stored, end: `${c.name} dies` };
+    }
+    stored.dying = { successes, failures };
+    return { conditions: stored, end: `${successes} of 3 successes, ${failures} of 3 failures` };
+}
+
+// One death roll: a d20 (disadvantage from Exhaustion 7). 10 or more is a success, a natural 20 two successes, a
+// natural 1 two failures.
+function deathRoll(c: Creature, stored: StoredConditions, rng: Rng): ConditionRollResult {
+    const advantage: string[] = [];
+    const disadvantage: string[] = [];
+    for (const { why, fx } of effectsOf(c)) if (fx.deathRolls === 'disadvantage') disadvantage.push(`${c.name}: ${why}`);
+    const why: EdgeWhy = { edge: edgeFrom(advantage.length > 0, disadvantage.length > 0), advantage, disadvantage };
+    const r = rollToHit(0, rng, why.edge);
+    const m = marksOf(c);
+    const success = r.natural >= 10;
+    const add = r.natural === 20 || r.natural === 1 ? 2 : 1;
+    const after = afterMarks(c, stored, m.successes + (success ? add : 0), m.failures + (success ? 0 : add));
+    const what = r.natural === 20 ? 'a natural 20: two successes' : r.natural === 1 ? 'a natural 1: two failures' : success ? 'a success' : 'a failure';
+    return { success, total: r.natural, dc: 10, damage: 0, conditions: after.conditions, setHp: after.setHp,
+        line: `${c.name}'s death roll: ${r.natural}${edgeText(why, r.dice ?? null)}, ${what}. ${after.end}` };
+}
+
+// Hit while dying (5e): a failure, a crit two. The stored list after it and a line, or null when it isn't dying.
+export function hitWhileDying(c: Creature, crit: boolean): { conditions: StoredConditions; line: string } | null {
+    if (lifeOf(c) !== 'dying') return null;
+    const m = marksOf(c);
+    const after = afterMarks(c, storeConditions(c.conditions, c.causes), m.successes, m.failures + (crit ? 2 : 1));
+    return { conditions: after.conditions, line: `${c.name} is hit while dying: ${crit ? 'two failures' : 'a failure'}. ${after.end}` };
+}
+
+// Exhaustion reaching 6 drops HP to 0; reaching 8 is dead (a character; a monster just drops to 0 HP)
+export function exhaustionReached(before: number, after: number): { toZero: boolean; dies: boolean } {
+    return { toZero: before < 6 && after >= 6, dies: before < 8 && after >= 8 };
 }

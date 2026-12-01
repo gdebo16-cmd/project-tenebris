@@ -139,6 +139,17 @@ The 2024 rules rename some (Utilize, Study, Influence, Magic) and add nothing a 
   action); out of a fight they cost nothing; the bleeding save is only in a fight. **Bandage:** Gabriel wants it to be
   an inventory item that uses the action, on yourself or a creature next to you: built with A7 (Use an Object); there
   is no plain Bandage item in the content yet (Bandage Brew is a potion).
+- **A2b-3 Death rolls: done 2026-12-01 (Claude).** Characters only (Gabriel: monsters don't make them; a monster at
+  0 HP is down as before). `lifeOf()` in `afflictions.ts`: **dead** (the stored condition `dead`), **dying** (a
+  character at 0 HP, which counts as Unconscious: can't act or move, attacks have advantage, close hits crit, Might and
+  Precision saves fail), or alive. The **Death roll** button (`conditionRollsOf`, once a turn in a fight, `deathRolled`
+  in the turn record): a d20, 10 or more a success, a natural 20 two successes, a natural 1 two failures; 3 successes
+  = up at 1 HP, 3 failures = dead. The marks are kept on the stored condition `dying` (`{ successes, failures }`).
+  Exhaustion 7: disadvantage on them. Hit while dying (on the table): a failure, a crit two (`hitWhileDying`). Exhaustion
+  6 drops HP to 0, 8 is dead (`exhaustionReached`, in the sheet's conditions route; a monster just drops to 0 HP).
+  `changeHp` in `characterModel.js` clears the marks whenever HP crosses 0, and clears `dead` when HP goes above 0:
+  healing a dead character is how the DM brings them back. Not done: damage from the sheet's Damage button doesn't count
+  as a hit while dying (only the table's attacks do).
 - **A2b What else the conditions do:** from Gabriel's chart notes, none of these is a d20 edge:
   Blinded halves speed; Charmed can't attack whoever charmed it; Paralyzed and Grabbed can't move, Grabbed makes a Might
   check each turn to break free; Mad: every hit is a crit, and each turn it picks a target and an attack at random,

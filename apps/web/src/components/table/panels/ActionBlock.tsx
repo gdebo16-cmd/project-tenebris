@@ -91,7 +91,8 @@ export function ActionBlock({ campId, token, turns, acting, setActing, setMessag
 
     // the conditions' buttons (A2b-2): what they use, greyed out when it's gone
     const rollButtons = (data.conditionRolls ?? []).map((r) => {
-        const used = waiting || (r.cost === 'action' ? spent('action') : !b.counted || !!b.use.bleedSaved);
+        const onceDone = r.key === 'death' ? b.use.deathRolled : b.use.bleedSaved;      // once a turn, in a fight
+        const used = waiting || (r.cost === 'action' ? spent('action') : !b.counted || !!onceDone);
         return (
             <button key={r.key} type="button" className={styles.item} disabled={used || conditionRoll.isPending}
                 title={used ? (waiting ? 'Not its turn' : r.cost === 'action' ? 'The action is used' : 'Once a turn, in a fight') : r.detail}

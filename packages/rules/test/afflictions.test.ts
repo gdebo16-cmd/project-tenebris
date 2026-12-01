@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { characterToCreature, type SheetData, type Creature } from '../src/creature.ts';
 import { attackEdge, saveEdge, whyCantAct, whyCantMove, standUpCostFt, closeCritOf, edgeText, cleanConditions, cleanExhaustion, MAX_EXHAUSTION,
-    causesOf, storeConditions, causeFrom, charmedBy, SPELL_CAUSES, conditionRollsOf, rollCondition, turnStartOf, poisonSpreads } from '../src/afflictions.ts';
+    causesOf, storeConditions, causeFrom, charmedBy, SPELL_CAUSES, conditionRollsOf, rollCondition, turnStartOf, poisonSpreads, lifeOf, hitWhileDying, exhaustionReached } from '../src/afflictions.ts';
 import { applyConditions } from '../src/sheetState.ts';
 import { resolveTableAct, outcomeLine, normalRangeFt, type Placed } from '../src/combat.ts';
 import { fixedDice } from './helpers.ts';
@@ -326,4 +326,59 @@ test('the start of a turn: Bleeding counts, and stops when Unconscious', () => {
 
 test('poison spreads to each nearby creature on 1-25 of a d100', () => {
     assert.deepEqual(poisonSpreads(['a', 'b', 'c'], fixedDice(25, 26, 1)), ['a', 'c']);
+});
+
+// ---- death rolls (A2b-3) ----
+
+const down = (marks?: { successes?: number; failures?: number }, extra: Partial<SheetData['character']> = {}) =>
+    characterToCreature(sheet(1, 'Pip', { current_hp: 0, conditions: marks ? { dying: marks } : {}, ...extra }));
+
+test('a character at 0 HP is dying: like Unconscious; a monster makes no death rolls', () => {
+    assert.equal(lifeOf(down()), 'dying');
+    assert.match(whyCantAct(down(), null)!, /Unconscious at 0 HP/);
+    assert.match(whyCantMove(down())!, /0 HP/);
+    assert.equal(attackEdge(make('Hound'), down(), 5, null).edge, 'advantage');
+    assert.deepEqual(conditionRollsOf(down()).map((r) => r.key), ['death']);
+    assert.equal(lifeOf({ ...down(), kind: 'monster' }), 'alive');
+    assert.equal(lifeOf(make('Pip', ['dead'])), 'dead');
+    assert.match(whyCantAct(make('Pip', ['dead']), null)!, /Dead/);
+});
+
+test('death rolls: 10 or more succeeds, 20 counts two successes, 1 two failures', () => {
+    const one = rollCondition(down(), 'death', fixedDice(12));
+    assert.ok(!('error' in one) && one.success);
+    assert.deepEqual(one.conditions!.dying, { successes: 1, failures: 0 });
+    const nat1 = rollCondition(down({ successes: 1, failures: 0 }), 'death', fixedDice(1));
+    assert.ok(!('error' in nat1));
+    assert.deepEqual(nat1.conditions!.dying, { successes: 1, failures: 2 });
+    assert.match(nat1.line, /a natural 1: two failures/);
+});
+
+test('three successes: back up at 1 HP; three failures: dead', () => {
+    const up = rollCondition(down({ successes: 1, failures: 2 }), 'death', fixedDice(20));
+    assert.ok(!('error' in up));
+    assert.equal(up.setHp, 1);
+    assert.equal(up.conditions!.dying, undefined);
+    const gone = rollCondition(down({ successes: 2, failures: 2 }), 'death', fixedDice(9));
+    assert.ok(!('error' in gone));
+    assert.equal(gone.conditions!.dead, true);
+    assert.match(gone.line, /Pip dies/);
+});
+
+test('Exhaustion 7: death rolls with disadvantage', () => {
+    const r = rollCondition(down(undefined, { exhaustion: 7 }), 'death', fixedDice(15, 4));
+    assert.ok(!('error' in r) && !r.success);
+    assert.match(r.line, /with disadvantage/);
+});
+
+test('hit while dying: a failure, a crit two; not dying, nothing', () => {
+    assert.deepEqual(hitWhileDying(down(), false)!.conditions.dying, { successes: 0, failures: 1 });
+    assert.equal(hitWhileDying(down({ successes: 0, failures: 1 }), true)!.conditions.dead, true);
+    assert.equal(hitWhileDying(make('Pip'), false), null);
+});
+
+test('exhaustion 6 drops HP to 0, 8 is dead (when the level is reached)', () => {
+    assert.deepEqual(exhaustionReached(5, 6), { toZero: true, dies: false });
+    assert.deepEqual(exhaustionReached(6, 8), { toZero: false, dies: true });
+    assert.deepEqual(exhaustionReached(7, 6), { toZero: false, dies: false });
 });

@@ -43,7 +43,9 @@ See `docs/CHECKLIST.md` — the one place steps get ticked off.
 Branch **`feat/board-tune`**, not merged, not pushed. Gabriel's `Tune.tsx` is still uncommitted and in no commit.
 Order agreed: A3, A2b-1 movement, A2b-4 who caused it, A2b-2 turn buttons, A2b-3 death rolls, A2b-5 the madness wheel (one commit each).
 - **A3 Dodge and Help** done: see `docs/specs/actions.md` A3. New `tests/e2e/actions.spec.js` passes; `turns.spec.js` both pass.
-- **A2b-2 turn buttons and the DM's Add affliction** done (Break free, Pick up weapon, Bleeding save; bleeding counts and poison spreads at the start of a turn): see the spec. Checks: typecheck, `npm test` 278. `actions.spec.js` (extended for this) and both `turns.spec.js` pass. Left to build: A2b-3 death rolls (question first: do monsters make them too?) and A2b-5 the madness wheel.
+- **A2b-2 turn buttons and the DM's Add affliction** done (Break free, Pick up weapon, Bleeding save; bleeding counts and poison spreads at the start of a turn): see the spec. Checks: typecheck, `npm test` 278. `actions.spec.js` (extended for this) and both `turns.spec.js` pass. 
+- **A2b-3 death rolls** done (characters only, Gabriel: "Monsters don't make death rolls"): see the spec. Checks: typecheck, `npm test` 284, `actions.spec.js` (now also drops the hero to 0 HP, rolls, heals; HP put back), `sheet-new.spec.js` conditions and both `turns.spec.js` pass.
+- **Left:** A2b-5 the madness wheel. Note: the local servers on 4000/5173 were started by Claude's session after they had stopped; restart them from your own terminal.
 - **A2b-4 who caused it** done (conditions can carry a cause; Charmed can't attack its charmer; Panicked can't move closer; `SPELL_CAUSES` waits for Gabriel's list): see the spec. Checks: typecheck, `npm test` 272, `actions.spec.js` and `sheet-new.spec.js` conditions pass.
 - **A2b-1 movement** done (half speed, can't move, getting up from Grounded, Unconscious close crits): see the spec. Checks: typecheck, `npm test` 268, `actions.spec.js` and both `turns.spec.js` pass.
 
