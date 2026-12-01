@@ -44,8 +44,8 @@ Branch **`feat/board-tune`**, not merged, not pushed.
 - **Move** (`sceneController.moveToken`): in a fight, the walk must fit in the movement left (`"No way there with 15 ft of movement left this turn"`). **Act** (`tableActController.act`): the cost is checked and spent before any dice; a refused act (range, sight) spends nothing. **Dash:** `POST /api/tokens/:id/dash` → `{ turns }`, only on the creature's turn in a fight.
 - **The table hears it:** `turnsView` now carries `uses`, and `tellTurns` goes out after each spend, for E3's card.
 - **Not checked yet:** a live run against the database (the transaction, a real move refused). typecheck, tests and a by-hand run of `chargeOf` pass. Do a smoke test before E8.
-- **Open, for later:** a reaction (e.g. a Shield spell) can't be used off-turn yet: a player off their turn is refused before the cost is looked at.
-- **Next: E3** (the player's card), only when Gabriel says.
+- **Gabriel's new decisions (spec items 11–12, new steps E2b and E2c):** reactions get an activation condition and, when it's met during someone else's act, a pop-up asks the player whether to use theirs (the pack has no trigger field yet); a summon gets a monster stat block from the pack, owned by the player, and rolls its own initiative.
+- **Next:** E2b, E2c or E3, only when Gabriel says which.
 
 ### 2026-11-30 — Claude (turns E1, the turn-economy plan, first-person answers; Gabriel: "Both", "Yes", "Minimap", "Do 1 and 2")
 Branch **`feat/board-tune`**, not merged, not pushed. Moving to a new chat to save usage; this entry is the handoff.

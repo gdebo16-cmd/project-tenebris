@@ -51,6 +51,25 @@ Gabriel asked (2026-11-30) whether a token's speed limits how far it goes. Today
     The DM picks a monster's attack beside it and clicks the target on that map, drags monsters on it, Dashes.
     **The TV board is the players' view:** their fog, no monster HP, nothing DM-only. The two windows don't need to
     talk to each other: each talks to the server, which already sends every change to every screen (step 14).
+11. **Reactions ask when their condition is met** (Gabriel, 2026-11-30): "Reactions should have an activation
+    condition. When met, a pop up asks the player if they'd like to use it. Like when targeted or when another person
+    is targeted or when a spell is cast." So a reaction is never picked from the action block on its own: the server
+    sees its condition happen during someone else's act, pauses that act, and asks the player (if their reaction is
+    unspent) whether to use it.
+    - Claude's notes: the content pack has **no trigger field** today (about 225 reactions carry dice, saves, bonuses,
+      nothing that says when). Each needs one, e.g. `trigger: 'targeted' | 'ally_targeted' | 'spell_cast'`, plus a
+      range for "another person" (an ally within N ft). The pause needs a time limit (so a player who walked away
+      doesn't hold up the table) and an answer the server waits on; the act's dice are rolled only after it.
+      Open for Gabriel: how long the pop-up waits; whether monsters' reactions ask the DM the same way.
+12. **A summon gets its own turn and sheet** (Gabriel, 2026-11-30): its sheet is a **monster stat block from the
+    pack**, picked when it's placed, and owned by the player who summoned it; it **rolls its own initiative** and
+    takes its own turn, with its own movement, action, bonus action and reaction.
+    - Claude's notes: a token already has `owner_id` and `campaign_monster_id`, so a summon can be a campaign monster
+      owned by a player: its key in the turn order is then `monster:<id>`, and E2's code charges it like any monster.
+      Its owner (not only the DM) may move and act with it on its turn, and its stat block shows in the owner's
+      action block, not only in the DM window. Whether `campaign_monsters` needs an owner column (a migration, one at
+      a time with Gabriel's OK) is to be checked when the step starts. Today's summons (name only, 30 ft) stay as
+      they are until then.
 
 ## Steps
 
@@ -59,6 +78,13 @@ Gabriel asked (2026-11-30) whether a token's speed limits how far it goes. Today
   may act now (a player: on its turn, or when no fight is running; the DM: always). Pure functions with tests.
 - **E2 Server:** the record lives with the turn order; moving checks whose turn it is and what's left, and spends it;
   acting spends the action / bonus action / reaction; a Dash route; the reset when the turn moves on.
+  **Built** (2026-11-30, `0fa3efa`): see the Log in docs/PROGRESS.md. Today a summon has no record and goes on its
+  owner's turn; E2c replaces that.
+- **E2b Reactions on a trigger** (item 11): a `trigger` for each reaction in the content pack; the server finds whose
+  unspent reaction an act sets off, pauses the act and asks that player (a pop-up, with a time limit); a yes spends
+  the reaction and applies it before the act's dice. Reaction-cost acts leave the action block.
+- **E2c Summons as creatures** (item 12): placing a summon picks a monster stat block from the pack for it, owned by
+  the player; it's in the initiative roll; its owner moves and acts with it on its own turn, charged like anyone.
 - **E3 The player's card:** movement left, Dash, action / bonus / reaction marks, an Attack button, a link to the
   sheet; the path preview turns red past what's left. Attacks and spells leave the card; monsters get no card on the
   table (their controls are in the DM window).
