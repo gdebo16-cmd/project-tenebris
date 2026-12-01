@@ -22,6 +22,7 @@ recompressed for the web. Water and ice are not pictures: they are made in code 
 | `wall` | [Castle Wall Slates](https://polyhaven.com/a/castle_wall_slates) | Rob Tuytel |
 | `wood/medieval` | [Medieval Wood](https://polyhaven.com/a/medieval_wood) | Rob Tuytel |
 | `wood/dark-planks` | [Dark Wooden Planks](https://polyhaven.com/a/dark_wooden_planks) | Amal Kumar |
+| `roof/slate` | [Roof Slates 02](https://polyhaven.com/a/roof_slates_02) | Rob Tuytel |
 
 The doors (`wood/medieval`) and the palisades and timber (`wood/dark-planks`) were added 2026-11-30 for the castle set (W3), the same way.
 

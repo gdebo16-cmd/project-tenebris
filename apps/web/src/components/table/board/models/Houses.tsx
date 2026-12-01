@@ -18,7 +18,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { type Hex, type Feature, hexKey, hexFromKey, buildingParts } from '@tenebris/rules/board'
 import { hexToWorld, worldToHex, liftOf } from '../ground/hexMath.ts'
 import { ashlarRun, block, emptyBuckets, seedOf, seededRandom, mossShader, type WallLook } from '../ground/wallKinds.ts'
-import { PictureMaterial } from '../ground/wallMaterials.tsx'
+import { PictureMaterial, slateAcrossWorld } from '../ground/wallMaterials.tsx'
 import { useTune } from '../Tune.tsx'
 
 type P = { x: number; z: number };
@@ -220,6 +220,7 @@ function buildHouse(origin: Hex, feature: Feature, heights: Record<string, numbe
     p.plaster.push(boxAt([0.9, 0.9, 0.9], dormer, dormerY + 0.35, L));
     p.glass.push(boxAt([0.45, 0.42, 0.06], add(dormer, X, 0.46), dormerY + 0.38, L));
     p.slate.push(boxAt([1.1, 0.1, 1.1], add(dormer, X, 0.05), dormerY + 0.85, L, 0, 0.35));
+    for (const g of p.slate) slateAcrossWorld(g, L, ridgeY, slope);     // slates the same size on every roof
     return p;
 }
 
@@ -286,7 +287,7 @@ function House({ origin, feature, heights, inside, editing, onHexClick }: { orig
                 {mesh(shapes.plaster, <meshStandardMaterial color={look.plaster} roughness={0.95} />)}
                 {mesh(shapes.timber, <PictureMaterial set="wood/dark-planks" color={look.timber} boost={walls.pictureBoost} pictures={walls.pictures} roughness={0.85} />)}
                 {mesh(shapes.glass, glass)}
-                {mesh(shapes.slate, <meshStandardMaterial color={look.slate} roughness={0.75} flatShading />)}
+                {mesh(shapes.slate, <PictureMaterial set="roof/slate" color={look.slate} boost={walls.pictureBoost} pictures={walls.pictures} roughness={0.8} />)}
                 {mesh(shapes.highStone, stone)}
             </Fading>
         </>

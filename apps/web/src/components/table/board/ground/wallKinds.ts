@@ -186,6 +186,13 @@ export function towerPieces(p: WallBuckets, slate: BufferGeometry[], centre: Poi
     const roof = new ConeGeometry(reach, tower.roofHigh, 4, 1).toNonIndexed();
     roof.rotateY(Math.PI / 4 - angle);
     roof.translate(centre.x, top + tower.roofHigh / 2 - 0.05, centre.z);
+    // picture positions from the world: around the roof one way, down it the other (the slate picture, W3)
+    const pos = roof.getAttribute('position'), uv = roof.getAttribute('uv');
+    for (let i = 0; i < pos.count; i++) {
+        const dx = pos.getX(i) - centre.x, dz = pos.getZ(i) - centre.z;
+        uv.setXY(i, (Math.abs(dx) + Math.abs(dz)) / 1.6, (top + tower.roofHigh - pos.getY(i)) / 1.6);
+    }
+    uv.needsUpdate = true;
     slate.push(roof);
 }
 
