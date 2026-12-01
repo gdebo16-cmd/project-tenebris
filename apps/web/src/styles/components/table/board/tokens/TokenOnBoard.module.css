@@ -23,6 +23,10 @@
 .labelDetails { font-size: clamp(10px, 0.85vw, 17px); opacity: 0.85; }
 .labelDetails::before { content: '· '; }
 
+/* everyone but the selected token, whoever's turn it is and the one under the mouse: a small name tag */
+.labelShort { padding: 0 4px; opacity: 0.85; }
+.labelShort .labelName { font-size: clamp(10px, 0.8vw, 16px); font-weight: 500; }
+
 
 
 

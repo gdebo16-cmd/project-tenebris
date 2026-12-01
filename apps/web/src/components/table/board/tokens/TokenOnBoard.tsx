@@ -84,8 +84,8 @@ function StandeeCard({ portrait, name, color, onClick }: {
 
 // One token: a coin-edged base with the portrait on top, a health ring, and its name above it.
 // It walks along its path when moved, and lifts off the board when selected.
-function TokenPiece({ token, mine, selected, labels, walls, heights, notice, onClick }: {
-    token: Token; mine: boolean; selected: boolean; labels: RefObject<HTMLDivElement | null>;
+function TokenPiece({ token, mine, selected, theirTurn, labels, walls, heights, notice, onClick }: {
+    token: Token; mine: boolean; selected: boolean; theirTurn: boolean; labels: RefObject<HTMLDivElement | null>;
     walls: Set<string>; heights: Record<string, number>; notice: Notice | null; onClick: (e: ThreeEvent<MouseEvent>) => void;
 }) {
     // ---- walking ----
@@ -196,16 +196,22 @@ function TokenPiece({ token, mine, selected, labels, walls, heights, notice, onC
     // under the name: a character's HP, a monster's health word (players never see its numbers), and conditions
     const health = token.hp ? `${token.hp.current}/${token.hp.max}${token.hp.temp > 0 ? ` +${token.hp.temp}` : ''}` : token.health;
     const details = [health, ...token.conditions].filter(Boolean).join(' · ');
-    // One line (name · health), so neighbours in a melee overlap less; the selected token's label is always on top
-    // (drei sets z-index by distance inside zIndexRange: the selected one gets a range above everyone else's).
+    // Full label (name · health · conditions) only for the selected token, whoever's turn it is, and the one under
+    // the mouse; everyone else gets a small name tag, so a melee's labels don't pile up (their health is on the
+    // ring at their feet). On a touch screen a tap selects, which shows the full label too.
+    const [hovered, setHovered] = useState(false);
+    const full = selected || theirTurn || hovered;
+    // The full labels are on top (drei sets z-index by distance inside zIndexRange: theirs is above everyone else's).
     const label = (at: [number, number, number]) => (
-        <Html position={at} center className={styles.label} wrapperClass={styles.labelWrap}
-            zIndexRange={selected ? [16777271, 16777200] : [16777100, 0]}
+        <Html position={at} center className={full ? styles.label : `${styles.label} ${styles.labelShort}`} wrapperClass={styles.labelWrap}
+            zIndexRange={full ? [16777271, 16777200] : [16777100, 0]}
             pointerEvents="none" portal={labels as RefObject<HTMLElement>}>
             <span className={styles.labelName}>{token.name}</span>
-            {details && <span className={styles.labelDetails}>{details}</span>}
+            {full && details && <span className={styles.labelDetails}>{details}</span>}
         </Html>
     );
+    // the label floats this far above the token's base: the card's top today; a 3D figure will give its own height
+    const labelHeight = CARD_H + 0.35;
 
     return (
         <group ref={piece} position={[start[0], 0.1 + liftOf(heights, token), start[2]]}>
@@ -225,7 +231,7 @@ function TokenPiece({ token, mine, selected, labels, walls, heights, notice, onC
                 </mesh>
             )}
 
-            <group ref={lift}>
+            <group ref={lift} onPointerOver={() => setHovered(true)} onPointerOut={() => setHovered(false)}>
                 {/* the stand: a metal disc in the owner's colour */}
                 <mesh position={[0, 0.06, 0]} castShadow receiveShadow onClick={onClick}>
                     <cylinderGeometry args={[0.5, 0.55, 0.12, 40]} />
@@ -249,7 +255,7 @@ function TokenPiece({ token, mine, selected, labels, walls, heights, notice, onC
                     <Billboard position={[0, 0.12, 0]}>
                         <StandeeCard portrait={portrait} name={token.name} color={color} onClick={onClick} />
                         {/* the name rides on the card, so it's always just above it on screen */}
-                        {label([0, CARD_H + 0.35, 0])}
+                        {label([0, labelHeight, 0])}
                     </Billboard>
                 )}
             </group>
