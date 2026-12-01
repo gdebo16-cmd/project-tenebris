@@ -2,16 +2,17 @@
 // The server decides everything (hard rule): painting, placing and removing are DM only; moving is the token's
 // owner or the DM, and a move must have a path around walls (findPath from @tenebris/rules/hex).
 // Spec: docs/specs/table.md.
-import { isTerrainKind, isSurface, isFeatureKind, LIGHT_FEATURES, WALL_OPENINGS, MAX_LIGHTS, MAX_HEIGHT, checkLookChange, applyLookChange, boardOf, keepOnBoard, paintCliffs, paintRoofs, paintWallTypes, isWallType, buildingById, buildingParts, findWalk, wallsOf, hexKey, hexFromKey, hexesForSpeed, onBoard, modelById, checkFacing, checkFeatureChange, footprintOnBoard, coversToken, ON_A_TOKEN, FEET_PER_HEX } from '@tenebris/rules/board';
+import { isTerrainKind, isSurface, isFeatureKind, LIGHT_FEATURES, WALL_OPENINGS, MAX_LIGHTS, MAX_HEIGHT, checkLookChange, applyLookChange, boardOf, keepOnBoard, paintCliffs, paintRoofs, paintWallTypes, isWallType, buildingById, buildingParts, findWalk, wallsOf, hexKey, hexFromKey, hexesForSpeed, onBoard, modelById, checkFacing, checkFeatureChange, footprintOnBoard, coversToken, ON_A_TOKEN, FEET_PER_HEX, sightOf, distance } from '@tenebris/rules/board';
 import { characterToCreature } from '@tenebris/rules/creature';
-import { whyCantMove, standUpCostFt } from '@tenebris/rules/afflictions';
+import { whyCantMove, standUpCostFt, storeConditions } from '@tenebris/rules/afflictions';
+import { canSee } from '@tenebris/rules/sight';
+import { saveConditionsOf } from '../models/conditionStore.js';
 import * as Scenes from '../models/sceneModel.js';
 import * as Monsters from '../models/monsterModel.js';   // for memberRole(campId, userId)
-import * as Characters from '../models/characterModel.js';
 import { getMonster } from '../models/monsterPack.js';
 import { tokenView, tellTable as sendTable, turnsView, tellTurns, visionOf, tableView, overlayView } from './tableNews.js';
 import { useOf, movementLeftFt, spendMove, dash } from '@tenebris/rules/turns';
-import { turnOfToken, chargeOf } from './turnKeeper.js';
+import { turnOfToken, chargeOf, keyOfToken } from './turnKeeper.js';
 import { checkArea } from '@tenebris/rules/sight';
 import * as Dm from '../models/dmModel.js';
 import { loadSheetData } from './sheetController.js';
@@ -325,14 +326,6 @@ async function moverSheetOf(token) {
     return { creature: null, speedFt: SUMMON_SPEED_FT };
 }
 
-// Saves a creature's conditions after the table changed one (getting up from Grounded, A2b-1)
-async function saveConditionsOf(token, conditions) {
-    if (token.kind === 'character' && token.character_id && token.owner_id) {
-        await Characters.updateSheetState(token.character_id, token.owner_id, { conditions });
-    } else if (token.campaign_monster_id) {
-        await Monsters.saveState(token.campaign_monster_id, { conditions });
-    }
-}
 
 // The token, after checking the person may move it (its owner, or the DM). Answers { token, role, isDm } or null
 // after sending an error.
@@ -373,6 +366,8 @@ export async function moveToken(req, res) {
     const stuck = creature ? whyCantMove(creature) : null;
     if (stuck) return res.status(400).json({ error: stuck });
     const standFt = creature ? standUpCostFt(creature) : 0;
+    const scared = creature ? await panicRefusal(token, creature, { q, r }) : null;
+    if (scared) return res.status(400).json({ error: scared });
     const others = await tokensForTurn(token);
     const board = { terrain: token.terrain, features: token.features, heights: token.look?.heights };
 
@@ -410,12 +405,24 @@ export async function moveToken(req, res) {
         throw err;
     }
     if (out.error) return res.status(out.status ?? 400).json({ error: out.error });
-    if (standFt > 0) await saveConditionsOf(token, { ...creature.conditions, ground: false });     // it got up
+    if (standFt > 0) await saveConditionsOf(token, { ...storeConditions(creature.conditions, creature.causes), ground: false });     // it got up
 
     const scene = await Scenes.getScene(token.scene_id);
     res.json(await sceneAnswer(token.campaign_id, role, req.session.userId, scene));
     if (out.initiative) tellTurns(req.app.get('io'), token.campaign_id, out.initiative);     // movement left, for every card
     await tellTable(req, token.campaign_id, scene);
+}
+
+// Panicked (A2b-4): while it can see whoever scared it, a move may not end closer to them. A refusal, or null.
+async function panicRefusal(token, creature, to) {
+    const cause = creature.conditions.panic ? creature.causes.panic : null;
+    if (!cause) return null;
+    const scarer = (await Scenes.listTokens(token.scene_id)).find((t) => keyOfToken(t) === cause.by);
+    if (!scarer) return null;
+    const from = { q: token.q, r: token.r };
+    const sees = canSee(from, scarer, sightOf(token.terrain ?? {}, token.features ?? {}));
+    if (!sees || distance(to, scarer) >= distance(from, scarer)) return null;
+    return `${creature.name} is Panicked: it can't move closer to ${cause.name} while it can see them`;
 }
 
 // POST /api/characters/:id/dash  -> { turns }

@@ -19,13 +19,40 @@ export const CONDITION_WORDS: Record<ConditionName, string> = {
     panic: 'Panicked', out: 'Unconscious', bleed: 'Bleeding', ground: 'Grounded', weak: 'Weakened', grabbed: 'Grabbed',
 };
 
+// Who caused a condition (A2b-4): the creature's turn-order key ("character:3", "monster:5"), its name, and the DC its
+// victim rolls against to shake it off (the turn buttons, A2b-2). A condition switched on by hand has no cause.
+export type Cause = { by: string; name: string; dc: number };
+// How conditions are stored: true / false, or the cause (which also means "on")
+export type StoredConditions = Record<string, boolean | Cause>;
+const isCause = (v: unknown): v is Cause => !!v && typeof v === 'object' && typeof (v as Cause).by === 'string';
+export const causerKey = (c: { kind: string; id: number }) => `${c.kind}:${c.id}`;
+// The cause a creature leaves when it causes a condition: its spell save DC
+export const causeFrom = (c: Creature): Cause => ({ by: causerKey(c), name: c.name, dc: c.spellcasting.saveDc });
+
 // Stored conditions as they are today: an old 'sleep' is read as 'grabbed' (an explicit 'grabbed' wins).
-// Unknown names are kept, so nothing stored is ever lost by reading it.
-export function cleanConditions(raw: Record<string, boolean> | null | undefined): Record<string, boolean> {
-    const { sleep, ...rest } = raw ?? {};
+// Unknown names are kept, so nothing stored is ever lost by reading it. Causes are kept too.
+export function storedConditions(raw: Record<string, unknown> | null | undefined): StoredConditions {
+    const { sleep, ...rest } = (raw ?? {}) as StoredConditions;
     if (sleep !== undefined && rest.grabbed === undefined) rest.grabbed = sleep;
     return rest;
 }
+// The conditions as on / off, which is all most of the game needs
+export function cleanConditions(raw: Record<string, unknown> | null | undefined): Record<string, boolean> {
+    return Object.fromEntries(Object.entries(storedConditions(raw)).map(([name, v]) => [name, !!v]));
+}
+// The causes of the conditions that are on
+export function causesOf(raw: Record<string, unknown> | null | undefined): Record<string, Cause> {
+    return Object.fromEntries(Object.entries(storedConditions(raw)).filter(([, v]) => isCause(v))) as Record<string, Cause>;
+}
+// Back to how they are stored: a condition that is on keeps its cause
+export function storeConditions(on: Record<string, boolean>, causes: Record<string, Cause>): StoredConditions {
+    return Object.fromEntries(Object.entries(on).map(([name, v]) => [name, v && causes[name] ? causes[name] : v]));
+}
+
+// Spells that cause conditions on whoever they hit, or who fails the save (or every target of a spell with neither).
+// By the spell's name; Gabriel decides which (candidates from the spell texts are listed in docs/specs/actions.md).
+// Example: 'Terror Wave': ['panic'],
+export const SPELL_CAUSES: Record<string, ConditionName[]> = {};
 // Stored exhaustion as a whole number from 0 to MAX_EXHAUSTION (the database allowed 10 before 2026-12-01)
 export const cleanExhaustion = (n: unknown): number => Math.min(MAX_EXHAUSTION, Math.max(0, Math.floor(Number(n) || 0)));
 
@@ -73,7 +100,7 @@ export const EXHAUSTION_LEVELS: Record<number, Effect> = {
 
 // Every effect a creature has right now, each with the words that say why ("Blinded", "Exhaustion 2").
 // Takes only what it reads, so a sheet can use it while it is still working out the creature (its speed).
-type Afflicted = { conditions?: Record<string, boolean> | null; exhaustion?: unknown };
+type Afflicted = { conditions?: Record<string, unknown> | null; exhaustion?: unknown };
 function effectsOf(c: Afflicted): { why: string; fx: Effect }[] {
     const out: { why: string; fx: Effect }[] = [];
     const on = cleanConditions(c.conditions);
@@ -110,6 +137,12 @@ export function closeCritOf(target: Creature, feet: number): string | null {
 }
 
 // ---- asking the table ----
+
+// Charmed (A2b-4): it can't attack whoever charmed it. The charmer's name, or null.
+export function charmedBy(c: Creature, target: Creature): string | null {
+    const cause = c.conditions.charm ? c.causes.charm : undefined;
+    return cause && cause.by === causerKey(target) ? cause.name : null;
+}
 
 // Why this creature can't use this act on the table, or null when it can. A Weakened creature has dropped its
 // weapon: Fists (and spells) still work. Monster attacks don't say which are weapons yet, so a Weakened monster

@@ -10,7 +10,7 @@ import { STATS, SKILLS, statKey, statName, type StatKey } from './stats.ts';
 import { getSpellCaps } from './spellLimits.ts';
 import { purseOf, type Purse } from './money.ts';
 import { featureKey, perRestUses, featureDiceAt, type PerRest, type RestUses } from './features.ts';
-import { cleanConditions, cleanExhaustion, speedAfter } from './afflictions.ts';
+import { cleanConditions, causesOf, cleanExhaustion, speedAfter, type Cause } from './afflictions.ts';
 import { weaponRuneEffects, armorRuneEffects, runicStrikeDice, utilityRuneEffects, type Rider, type Rune } from './runes.ts';
 import { RUNE_CALLING } from './runeLimits.ts';
 import type { MonsterInfo } from './monster.ts';
@@ -45,7 +45,7 @@ export type SheetCharacter = {
     spell_stat?: string | null; casting_stat?: string | null; caster_type?: string | null; spell_slots?: number[] | null;
     class_name?: string | null; subclass_name?: string | null; race_name?: string | null; subrace_name?: string | null;
     race_base_speed?: number | null; skill_proficiencies?: string[] | null; class_saving_throws?: string[] | null;
-    conditions?: Record<string, boolean> | null; exhaustion?: number | null; used_slots?: Record<string, number> | null;
+    conditions?: Record<string, unknown> | null; exhaustion?: number | null; used_slots?: Record<string, number> | null;   // conditions: true / false or a cause
     rest_uses?: RestUses | null;
     copper?: number | null; silver?: number | null; gold?: number | null; crowns?: number | null; oracles?: number | null;
     has_embers?: boolean; embers_spent?: number | null; cracks?: number | null; crack_max?: number | null;
@@ -99,6 +99,7 @@ export type Creature = {
     saves: Partial<Record<StatKey, number>>;   // saving throw bonus per stat: its mod, + proficiency if trained in that save
     skills: { id: string; name: string; value: number; proficient: boolean }[];
     conditions: Record<string, boolean>;
+    causes: Record<string, Cause>;    // who caused the conditions that are on (A2b-4); only some have one
     exhaustion: number;
     spellcasting: { toHit: number; saveDc: number; slots: number[]; usedSlots: Record<string, number> };
     // The spell book caps (null = no cap): cantrips, prepared and known spells at this level
@@ -245,6 +246,7 @@ export function characterToCreature(data: SheetData): Creature {
             return { id: s.id, name: s.name, proficient, value: mod(s.stats[0]) + mod(s.stats[1]) + (proficient ? prof : 0) };
         }),
         conditions: cleanConditions(ch.conditions),
+        causes: causesOf(ch.conditions),
         exhaustion: cleanExhaustion(ch.exhaustion),
         spellcasting: { toHit: spellToHit, saveDc: spellSave, slots: getSpellSlots(level, ch.spell_slots), usedSlots: ch.used_slots ?? {} },
         spellLimits: getSpellCaps(ch.class_name, level, ch.subclass_name ?? null),

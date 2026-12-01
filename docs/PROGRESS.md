@@ -43,6 +43,7 @@ See `docs/CHECKLIST.md` — the one place steps get ticked off.
 Branch **`feat/board-tune`**, not merged, not pushed. Gabriel's `Tune.tsx` is still uncommitted and in no commit.
 Order agreed: A3, A2b-1 movement, A2b-4 who caused it, A2b-2 turn buttons, A2b-3 death rolls, A2b-5 the madness wheel (one commit each).
 - **A3 Dodge and Help** done: see `docs/specs/actions.md` A3. New `tests/e2e/actions.spec.js` passes; `turns.spec.js` both pass.
+- **A2b-4 who caused it** done (conditions can carry a cause; Charmed can't attack its charmer; Panicked can't move closer; `SPELL_CAUSES` waits for Gabriel's list): see the spec. Checks: typecheck, `npm test` 272, `actions.spec.js` and `sheet-new.spec.js` conditions pass.
 - **A2b-1 movement** done (half speed, can't move, getting up from Grounded, Unconscious close crits): see the spec. Checks: typecheck, `npm test` 268, `actions.spec.js` and both `turns.spec.js` pass.
 
 ### 2026-12-01 (night) — Claude (actions A2, the Grabbed rename, exhaustion 8; Gabriel: "Yes, and yes", the chart, "A2 + Grabbed + max 8")

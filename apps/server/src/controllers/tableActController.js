@@ -4,7 +4,8 @@
 // ('table-feed') and sends everyone the new table (the tokens' HP, and any spell area left on the board).
 import { checkTableAct, resolveTableAct, actChoices, outcomeLine, actCostOf } from '@tenebris/rules/combat';
 import { useOf, spendAct, dodge, help } from '@tenebris/rules/turns';
-import { whyCantAct } from '@tenebris/rules/afflictions';
+import { whyCantAct, storeConditions, causeFrom } from '@tenebris/rules/afflictions';
+import { saveConditionsOf } from '../models/conditionStore.js';
 import { reactionOptions, reactionOffers, applyReactions, strikeDamage } from '@tenebris/rules/reactions';
 import { spendSlot } from '@tenebris/rules/sheetState';
 import { initiativeOf } from '@tenebris/rules/initiative';
@@ -122,6 +123,14 @@ export async function act(req, res) {
     for (const o of [...result.outcomes, ...reacted.backfire]) {
         if (o.damage === 0 && o.heal === 0) continue;
         await changeHpOf(rows.find((r) => r.id === o.tokenId), o);
+    }
+    // conditions the act caused (A2b-4): each remembers who caused it, and that creature's DC
+    for (const o of result.outcomes) {
+        const target = o.caused?.length ? everyone.find((p) => p.tokenId === o.tokenId)?.creature : null;
+        if (!target) continue;
+        const stored = storeConditions(target.conditions, target.causes);
+        for (const name of o.caused) stored[name] = causeFrom(who.creature);
+        await saveConditionsOf(rows.find((r) => r.id === o.tokenId), stored);
     }
     // an area the caster leaves on the board, counted down over their turns
     if (request.area && request.keepTurns > 0) {

@@ -7,7 +7,7 @@ import { beamRollText } from './spellSlots.ts';
 import { spellDiceAt, spellHealAt, type Creature, type SheetFeature } from './creature.ts';
 import { featureKey, recoversOn, perRestUses, featureDiceAt, type RestType, type RestUses } from './features.ts';
 import { statName } from './stats.ts';
-import { CONDITIONS, MAX_EXHAUSTION, cleanConditions, type ConditionName } from './afflictions.ts';
+import { CONDITIONS, MAX_EXHAUSTION, storeConditions, cleanConditions, type ConditionName, type Cause } from './afflictions.ts';
 
 export type { RestType, RestUses };
 export type UsedSlots = Record<string, number>;
@@ -204,10 +204,11 @@ export function checkConditionsRequest(body: unknown): { error: string } | { req
     return { request };
 }
 
-// The saved state after a change: named conditions are set, the others stay as they are
-export function applyConditions(current: { conditions: Record<string, boolean>; exhaustion: number }, request: ConditionsRequest) {
+// The saved state after a change: named conditions are set, the others stay as they are (with their causes, A2b-4).
+// A condition switched by hand has no cause.
+export function applyConditions(current: { conditions: Record<string, boolean>; exhaustion: number; causes?: Record<string, Cause> }, request: ConditionsRequest) {
     return {
-        conditions: { ...cleanConditions(current.conditions), ...request.conditions },
+        conditions: { ...storeConditions(cleanConditions(current.conditions), current.causes ?? {}), ...request.conditions },
         exhaustion: request.exhaustion ?? current.exhaustion,
     };
 }

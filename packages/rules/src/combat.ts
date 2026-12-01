@@ -10,7 +10,7 @@
 //   - advantage / disadvantage (A2, 2026-12-01): conditions, exhaustion and long range, from afflictions.ts.
 //     A creature that can't act (Paralyzed, Unconscious, Exhaustion 5) is refused before anything is spent.
 import { rollDice, rollToHit, type Rng, type ToHitRoll } from './dice.ts';
-import { attackEdge, saveEdge, whyCantAct, edgeText, closeCritOf, type EdgeWhy, type AttackMarks } from './afflictions.ts';
+import { attackEdge, saveEdge, whyCantAct, edgeText, closeCritOf, charmedBy, SPELL_CAUSES, CONDITION_WORDS, type EdgeWhy, type AttackMarks, type ConditionName } from './afflictions.ts';
 import { type Hex, hexKey, distance } from './board/hex.ts';
 import { canSee, areaHexes, checkArea, type Area } from './sight.ts';
 import { spendSlot, type UsedSlots } from './sheetState.ts';
@@ -93,7 +93,7 @@ export function actChoices(c: Creature): ActChoice[] {
 
 // A spell the table can resolve: it attacks, asks for a save, deals damage or heals
 const hasTableEffect = (s: SpellAction) =>
-    !!(s.attack_type || s.opponent_save_roll || spellDiceAt(s, s.base_level) || spellHealAt(s, s.base_level));
+    !!(s.attack_type || s.opponent_save_roll || spellDiceAt(s, s.base_level) || spellHealAt(s, s.base_level) || SPELL_CAUSES[s.name]?.length);
 
 // What an act spends of the turn (turn economy E2): a weapon listed as a bonus action spends the bonus action; a spell
 // spends what it is cast with (its tile); everything else the action. null when it isn't one of the creature's.
@@ -119,6 +119,7 @@ export type Outcome = {
     damage: number;                                         // taken off HP (temporary HP first)
     heal: number;                                           // added to HP (up to max)
     beams: { hit: boolean; total: number }[] | null;        // multi-beam spells: each beam's roll
+    caused?: ConditionName[];                               // conditions the act left on it, caused by the actor (A2b-4)
 };
 export type ActResolved = {
     actionName: string; kind: 'weapon' | 'spell'; castLevel: number | null;
@@ -172,6 +173,8 @@ export function resolveTableAct(
         const feet = distance(actor.hex, t.hex) * 5;
         if (feet > Math.max(rangeFt, 5)) return { error: `${t.name} is ${feet} ft away; ${name} reaches ${rangeFt} ft` };
         if (!canSee(actor.hex, t.hex, blockers)) return { error: `${me.name} can't see ${t.name} from there` };
+        const charmer = charmedBy(me, t.creature);
+        if (charmer) return { error: `${me.name} is Charmed by ${charmer} and can't attack them` };
         targets = [t];
     } else {
         if (!spell) return { error: `${name} hits one target; pick a token` };
@@ -238,10 +241,18 @@ export function resolveTableAct(
         // damage that always lands
         const damage = Math.max(0, rollDice(dice, rng).total + dmgMod);
         for (const t of targets) outcomes.push({ ...blank(t), result: 'damage', damage });
-    } else {
+    } else if (spellHealAt(s, level)) {
         // healing (never crits)
         const heal = Math.max(0, rollDice(spellHealAt(s, level), rng).total + s.healMod);
         for (const t of targets) outcomes.push({ ...blank(t), result: 'heal', heal });
+    } else {
+        // only conditions (A2b-4): it lands on every target
+        for (const t of targets) outcomes.push({ ...blank(t), result: 'damage', damage: 0 });
+    }
+    // the conditions it causes (A2b-4): on whoever it hit or who failed the save (every target when it has neither)
+    const causes = SPELL_CAUSES[s.name] ?? [];
+    if (causes.length) {
+        for (const o of outcomes) if (o.result === 'hit' || o.result === 'failed' || o.result === 'damage') o.caused = [...causes];
     }
     return { actionName: s.name, kind: 'spell', castLevel: level, usedSlots, area, outcomes, usedHelp };
 }
@@ -292,14 +303,16 @@ export function outcomeLine(o: Outcome, numbers: boolean): string {
     const crit = o.crit ? ' CRIT!' : '';
     // why the roll had advantage or disadvantage; the two dice only for whoever sees the numbers
     const edge = o.edge ? edgeText(o.edge.why, numbers ? o.edge.dice : null) : '';
+    // the conditions it now has (A2b-4): "; now Charmed"
+    const now = o.caused?.length ? `; now ${o.caused.map((c) => CONDITION_WORDS[c]).join(' and ')}` : '';
     switch (o.result) {
-        case 'hit': return `${o.name}: hit${o.toHit ? roll(o.toHit.total) : ''}${edge}${crit}, ${o.damage} damage${beamText(o, numbers)}`;
+        case 'hit': return `${o.name}: hit${o.toHit ? roll(o.toHit.total) : ''}${edge}${crit}, ${o.damage} damage${beamText(o, numbers)}${now}`;
         case 'miss': return `${o.name}: miss${o.toHit ? roll(o.toHit.total) : ''}${edge}${beamText(o, numbers)}`;
         case 'saved': return `${o.name}: saved${roll(o.save!.total)}${edge}, no damage`;
         case 'failed':
-            if (o.save!.fail) return `${o.name}: failed the ${o.save!.stat} save on its own (${o.save!.fail}), ${o.damage} damage`;
-            return `${o.name}: failed the ${o.save!.stat} save${roll(o.save!.total)}${edge}, ${o.damage} damage`;
-        case 'damage': return `${o.name}: ${o.damage} damage`;
+            if (o.save!.fail) return `${o.name}: failed the ${o.save!.stat} save on its own (${o.save!.fail}), ${o.damage} damage${now}`;
+            return `${o.name}: failed the ${o.save!.stat} save${roll(o.save!.total)}${edge}, ${o.damage} damage${now}`;
+        case 'damage': return o.damage === 0 && o.caused ? `${o.name}${now}` : `${o.name}: ${o.damage} damage${now}`;
         case 'heal': return `${o.name}: healed ${o.heal}`;
     }
 }

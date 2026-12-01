@@ -102,6 +102,28 @@ The 2024 rules rename some (Utilize, Study, Influence, Magic) and add nothing a 
   its turn is played for it; a foe: the player plays the turn); at 0 HP a creature makes **death rolls** (3 successes:
   up with 1 HP; 3 failures: dead; a natural 20 counts two successes, a natural 1 two failures). Built in this order:
   A2b-4 who caused it, A2b-2 turn buttons, A2b-3 death rolls, A2b-5 the madness wheel.
+- **A2b-4 Who caused it: done 2026-12-01 (Claude).** A stored condition is `true` / `false` or its **cause**
+  `{ by: "character:3", name, dc }` (`Cause`, `storedConditions()`, `causesOf()`, `storeConditions()` in
+  `afflictions.ts`); the game still sees on / off (`cleanConditions()`), and a Creature carries `causes`. Switching one
+  by hand works as before (no cause) and keeps the others' causes (`applyConditions`). A spell listed in
+  **`SPELL_CAUSES`** (by name, in `afflictions.ts`; **empty until Gabriel picks**) leaves its conditions, caused by the
+  caster with the caster's spell save DC, on whoever it hit or who failed the save (every target when it has neither);
+  the feed adds "; now Panicked" and the server saves it (`apps/server/src/models/conditionStore.js`). Charmed: an
+  attack on the charmer is refused (`charmedBy()`); an area that covers the charmer is not stopped. Panicked: while it
+  can see whoever scared it, a move may not end closer to them (`panicRefusal` in `sceneController.js`); nothing forces
+  it to move away. The sheet's tile says "Caused by ..." on hover. Items that cause a condition wait for A7 (Use an
+  Object). Not checked live (no spell is listed yet); unit tests cover it.
+  Candidate spells for `SPELL_CAUSES`, from words in their descriptions (Gabriel to confirm):
+  Numbing Bite (Paralyzed, Poisoned), Eternal Prison (Grabbed), Terror Wave (Panicked), Frozen Moment (Paralyzed),
+  Infernal Mandate (Charmed, Panicked), War Trance (Panicked), Soul Link (Weakened), Tribunal of Souls (Charmed,
+  Panicked), Briarchain (Grabbed), Verdant Uprising (Grabbed), Grit Storm (Blinded), Mountain's Root (Grounded),
+  Bloodread (Panicked), Venomsip (Poisoned), Mirrorflash (Blinded), Glare of the Sunken Eye (Blinded), Groundsplit
+  (Grounded), Viper's Kiss (Poisoned), Starfall Snare (Grabbed), Grave Ward (Charmed), Cinderveil Flash (Blinded),
+  Grave Lantern (Panicked), Poison Pool (Poisoned), Runelock (Grabbed), Toad Rain (Poisoned), Thunder Dome (Deafened),
+  Icestorm Squall (Blinded), Ghostly Mist (Panicked), Sun Burst (Blinded), Blood Ram (Weakened), Death Fog (Poisoned),
+  Solar Flare (Blinded), Slow Rot (Poisoned), Prism Burst (Blinded), Hexcurse (Weakened), Deepquake (Deafened),
+  Nightmare Shade (Panicked), Skyfall Bolt (Grounded, Deafened), Sapping Beam (Weakened). Left out because their text
+  names a condition they cure or guard against (Antivenom, Valor, Purge Ailment ...) — 59 spells mention one in all.
 - **A2b What else the conditions do:** from Gabriel's chart notes, none of these is a d20 edge:
   Blinded halves speed; Charmed can't attack whoever charmed it; Paralyzed and Grabbed can't move, Grabbed makes a Might
   check each turn to break free; Mad: every hit is a crit, and each turn it picks a target and an attack at random,

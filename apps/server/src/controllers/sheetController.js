@@ -1,6 +1,7 @@
 // GET /api/sheets/character/:id -> { creature, canEdit, access }
 // The server builds the Creature (the one shape every sheet block reads) with the same rules code the tests check.
 // canEdit: the owner and the campaign's DM may change the sheet; other players in the campaign only look.
+import { cleanConditions } from '@tenebris/rules/afflictions';
 import { characterToCreature } from '@tenebris/rules/creature';
 import { checkActRequest, resolveAct } from '@tenebris/rules/actions';
 import { spendFeatureUse, takeRest, checkRestRequest, castSpell, checkCastRequest, checkConditionsRequest, applyConditions, checkRuneRequest, useMendingRune } from '@tenebris/rules/sheetState';
@@ -233,10 +234,10 @@ export async function conditions(req, res) {
     if ('error' in checked) return res.status(400).json({ error: checked.error });
     const creature = await creatureOf(res, who.charId, who.ownerId);
     if (!creature) return;
-    const next = applyConditions({ conditions: creature.conditions, exhaustion: creature.exhaustion }, checked.request);
+    const next = applyConditions({ conditions: creature.conditions, exhaustion: creature.exhaustion, causes: creature.causes }, checked.request);
     const saved = await Characters.updateSheetState(who.charId, who.ownerId, next);
     if (!saved) return res.status(404).json({ error: 'Character not found' });
-    res.json({ conditions: saved.conditions ?? {}, exhaustion: Number(saved.exhaustion ?? 0) });
+    res.json({ conditions: cleanConditions(saved.conditions), exhaustion: Number(saved.exhaustion ?? 0) });
     await tellTablesAbout(req, { characterId: who.charId });
 }
 

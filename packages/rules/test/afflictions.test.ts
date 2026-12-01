@@ -1,7 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { characterToCreature, type SheetData, type Creature } from '../src/creature.ts';
-import { attackEdge, saveEdge, whyCantAct, whyCantMove, standUpCostFt, closeCritOf, edgeText, cleanConditions, cleanExhaustion, MAX_EXHAUSTION } from '../src/afflictions.ts';
+import { attackEdge, saveEdge, whyCantAct, whyCantMove, standUpCostFt, closeCritOf, edgeText, cleanConditions, cleanExhaustion, MAX_EXHAUSTION,
+    causesOf, storeConditions, causeFrom, charmedBy, SPELL_CAUSES } from '../src/afflictions.ts';
+import { applyConditions } from '../src/sheetState.ts';
 import { resolveTableAct, outcomeLine, normalRangeFt, type Placed } from '../src/combat.ts';
 import { fixedDice } from './helpers.ts';
 
@@ -214,4 +216,56 @@ test('an attack that hits an Unconscious creature from 5 ft is a crit; a miss st
     assert.ok(!('error' in miss));
     assert.equal(miss.outcomes[0].result, 'miss');
     assert.equal(miss.outcomes[0].crit, false);
+});
+
+// ---- who caused it (A2b-4) ----
+
+test('a stored condition can carry its cause; the game still sees on / off', () => {
+    const charm = { by: 'character:9', name: 'Vex', dc: 14 };
+    const stored = { charm, blind: true, deaf: false, sleep: true };
+    assert.deepEqual(cleanConditions(stored), { charm: true, blind: true, deaf: false, grabbed: true });
+    assert.deepEqual(causesOf(stored), { charm });
+    assert.deepEqual(storeConditions(cleanConditions(stored), causesOf(stored)), { charm, blind: true, deaf: false, grabbed: true });
+    const c = make('Pip', []);
+    assert.deepEqual(c.causes, {});
+    const charmed = characterToCreature(sheet(1, 'Pip', { conditions: stored }));
+    assert.equal(charmed.conditions.charm, true);
+    assert.equal(charmed.causes.charm.name, 'Vex');
+});
+
+test('switching conditions by hand keeps the causes of the others', () => {
+    const charm = { by: 'character:9', name: 'Vex', dc: 14 };
+    const next = applyConditions({ conditions: { charm: true, blind: false }, causes: { charm }, exhaustion: 0 }, { conditions: { blind: true } });
+    assert.deepEqual(next.conditions, { charm, blind: true });
+    const off = applyConditions({ conditions: { charm: true }, causes: { charm }, exhaustion: 0 }, { conditions: { charm: false } });
+    assert.deepEqual(off.conditions, { charm: false });
+});
+
+test('Charmed: it can\'t attack whoever charmed it, but can attack others', () => {
+    const vex = characterToCreature(sheet(9, 'Vex'));
+    const pip = characterToCreature(sheet(1, 'Pip', { conditions: { charm: causeFrom(vex) } }));
+    assert.equal(charmedBy(pip, vex), 'Vex');
+    assert.equal(charmedBy(pip, make('Hound')), null);
+    const sword = pip.actions.find((a) => a.name === 'Sword')!;
+    const me = at(1, 0, pip);
+    const r = resolveTableAct(me, { actionKey: sword.key, target: 2, keepTurns: 0 }, [me, at(2, 1, vex)], new Set(), fixedDice());
+    assert.ok('error' in r && /Charmed by Vex/.test(r.error));
+});
+
+test('a spell in SPELL_CAUSES leaves its condition on whoever failed the save', () => {
+    SPELL_CAUSES.Blaze = ['panic'];
+    try {
+        const pip = make('Pip');
+        const blaze = pip.spells.find((s) => s.name === 'Blaze')!;
+        const me = at(1, 0, pip);
+        const a = at(2, 3, make('A'));
+        const b = at(3, 4, make('B'));
+        // damage 3 + 4; A rolls 2 (fails), B rolls 19 (saves)
+        const r = resolveTableAct(me, { actionKey: blaze.key, area: { kind: 'circle', at: { q: 3, r: 0 }, sizeFt: 10 }, keepTurns: 0 }, [me, a, b], new Set(), fixedDice(3, 4, 2, 19));
+        assert.ok(!('error' in r));
+        assert.deepEqual(r.outcomes.map((o) => o.caused ?? []), [['panic'], []]);
+        assert.match(outcomeLine(r.outcomes[0], false), /; now Panicked$/);
+    } finally {
+        delete SPELL_CAUSES.Blaze;
+    }
 });

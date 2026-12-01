@@ -11,7 +11,7 @@ import { modOf, healthInit, proficiencyBonus } from './math.ts';
 import { STATS, SKILLS, statKey, type StatKey } from './stats.ts';
 import { purseOf } from './money.ts';
 import { utilityRuneEffects } from './runes.ts';
-import { cleanConditions, cleanExhaustion, speedAfter } from './afflictions.ts';
+import { cleanConditions, causesOf, cleanExhaustion, speedAfter } from './afflictions.ts';
 import type { HpRequest, TempHpRequest } from './health.ts';
 import type { Creature, CreatureFeature, WeaponAction } from './creature.ts';
 
@@ -40,7 +40,7 @@ export type PackMonster = {
 // A row of campaign_monsters: one monster a DM added to a campaign
 export type CampaignMonsterRow = {
     id: number; campaign_id: number; monster_id: number; nickname?: string | null;
-    current_hp: number; temp_hp?: number | null; conditions?: Record<string, boolean> | null; exhaustion?: number | null;
+    current_hp: number; temp_hp?: number | null; conditions?: Record<string, unknown> | null; exhaustion?: number | null;
     notes?: string | null;
 };
 
@@ -153,6 +153,7 @@ export function monsterToCreature(m: PackMonster, row: CampaignMonsterRow): Crea
             return { id: s.id, name: s.name, proficient: bonus !== 0, value: mod(s.stats[0]) + mod(s.stats[1]) + bonus };
         }),
         conditions: cleanConditions(row.conditions),
+        causes: causesOf(row.conditions),
         exhaustion: cleanExhaustion(row.exhaustion),
         spellcasting: { toHit: spellMod + prof, saveDc: 8 + spellMod + prof, slots: [], usedSlots: {} },
         spellLimits: null,
