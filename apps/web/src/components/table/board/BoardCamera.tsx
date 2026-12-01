@@ -3,6 +3,7 @@
 //   Tilted view  : the default, a slight angle like looking across a real table. Drag turns, right-drag pans.
 //   Top-down view: straight down, like a map. Drag pans (no turning).
 //   Fit          : glide back to the whole board.
+// The camera itself (flat orthographic, or perspective with a lens) and how it glides and zooms: Tune.tsx -> Camera.
 import { useEffect, useRef } from 'react'
 import { CameraControls } from '@react-three/drei'
 import CameraControlsImpl from 'camera-controls'
@@ -11,6 +12,7 @@ import { rimOuter } from './ground/TableScenery.tsx'
 import { RIM_WOOD, type BoardBox } from './ground/hexMath.ts'
 import { useThree, useFrame } from '@react-three/fiber'
 import { follow } from './followTarget.ts'
+import { useTune } from './Tune.tsx'
 
 export type BoardView = 'tilt' | 'top';
 
@@ -46,6 +48,9 @@ function frame(c: CameraControlsImpl, view: BoardView, glide: boolean, radius: n
 export function BoardCamera({ view, fitKey, focus, painting = false, radius, box = null }: { view: BoardView; fitKey: number; focus?: [number, number, number] | null; painting?: boolean; radius: number; box?: BoardBox | null }) {
     const controls = useRef<CameraControlsImpl>(null);
     const size = useThree((s) => s.size);
+    const camera = useThree((s) => s.camera);            // swapped when Tune -> Camera -> type changes
+    const cam = useTune()['Camera'];
+    const perspective = cam.type === 'perspective';
     const first = useRef(true);
 
     // the view changed (or it's the first draw): set up how the mouse works, lean the camera, frame the board
@@ -70,10 +75,11 @@ export function BoardCamera({ view, fitKey, focus, painting = false, radius, box
         if (!glide) {
             // the very first time: start high, turned and far out, then sweep down onto the table
             c.rotateTo(-Math.PI * 0.6, 0.15, false);
-            c.zoomTo(c.camera.zoom * 0.35, false);
+            if (perspective) c.dollyTo(c.distance * 2.5, false);       // a perspective camera zooms by moving away
+            else c.zoomTo(c.camera.zoom * 0.35, false);               // an orthographic one by scaling
             frame(c, view, true, radius, box);
         } else frame(c, view, glide, radius, box);
-    }, [view, fitKey, radius, box]);
+    }, [view, fitKey, radius, box, camera]);   // camera: a new one (Tune -> Camera -> type) gets new controls, set up and framed here
 
     // a paint tool turned on or off: only the mouse buttons change
     useEffect(() => {
@@ -101,12 +107,12 @@ export function BoardCamera({ view, fitKey, focus, painting = false, radius, box
         if (!sized.current) { sized.current = true; return; }      // the first size is the fly-in's job
         if (controls.current) frame(controls.current, view, false, radius, box);
     }, [size.width, size.height, view, radius, box]);
-
     return (
         <CameraControls ref={controls} makeDefault
-            smoothTime={0.35}             // how long a glide takes to settle (seconds, roughly)
-            draggingSmoothTime={0.08}     // dragging follows the hand closely, with just a touch of smoothing
-            dollyToCursor                 // zoom towards the mouse, not the middle of the screen
-            minZoom={10} maxZoom={250} />
+            smoothTime={cam.glide}            // how long a glide takes to settle (seconds, roughly)
+            draggingSmoothTime={cam.dragGlide}   // how closely a drag follows the hand
+            dollyToCursor                     // zoom towards the mouse, not the middle of the screen
+            minZoom={cam.zoomMin} maxZoom={cam.zoomMax}            // the orthographic camera's zoom limits
+            minDistance={cam.nearest} maxDistance={cam.farthest} />   // the perspective camera's
     );
 }

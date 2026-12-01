@@ -1,0 +1,41 @@
+# Spec — Board camera and the world around the board (side track)
+
+Gabriel wants to tune the cameras from `Tune.tsx` like everything else about the board's look, have several camera
+angles (play will almost never be top-down), and a world around the board (ground, distance, sky).
+
+**Status: decisions made, nothing built.**
+
+## How it works today
+
+- `BoardCamera.tsx`: an **orthographic** camera (no perspective) with drei `CameraControls`. Two views fixed in code:
+  **Tilted** (about 43° from straight down, `TILT = 2.15`) and **Top-down**, switched by one button by the board.
+  It frames the whole board, glides between views, slides to whoever's turn it is, and lets the DM turn, pan, zoom.
+- Nothing about the camera is in `Tune.tsx` yet.
+- Beyond the board there is only the felt (or the Room's floor when the scene's Room is on) and a flat background colour.
+
+## Decided by Gabriel (2026-11-30)
+
+1. **Both camera types, picked with a switch in Tune:** perspective (real depth, a horizon) or orthographic (the flat
+   diorama look). Lens width (perspective) and the rest are Tune sliders.
+2. **Angles, each a preset with its own values in Tune and a button by the board:**
+   - **Overview:** the whole board at a medium lean (about 45°), the general play view.
+   - **Across the table:** low, as if sitting at the table (about 65° lean); the far side and the world beyond show.
+   - **Close on the turn:** closer in on whoever's turn it is, following them as they move.
+   - **Top-down:** straight down, for painting in the **Map Editor** (its default there).
+3. **First person** (Gabriel's idea): seeing the board from a token's eyes. Later step, with its own questions.
+4. **The world around the board:** ground beyond the table, distance fade (fog to the background colour), horizon
+   shapes, a sky dome. Claude's suggestion: it follows the scene's mood (grass by day, earth at night, stone in a
+   dungeon); a per-board "setting" (Field / Forest / Cave…) can come later.
+
+## Steps
+
+- **C1 Camera in Tune:** a 'Camera' group (perspective or orthographic, lens width, how fast it glides, how close and
+  how far it may zoom); `BoardCamera` reads it. Both camera types frame the board, glide, turn and pan as today.
+- **C2 Angles:** the presets above in Tune (lean, turn, distance, lens each); a view picker by the board replaces the
+  Tilted / Top-down button; Map Editor starts top-down, a Play Session starts on Overview; Close on the turn follows.
+- **C3 World around the board:** Ground, Distance (fog), Horizon and Sky groups in Tune, each with a Show switch.
+- **C4 First person:** later; questions first (whose eyes, does fog of war decide what shows, how it moves).
+
+## Not in this track
+
+- Cinematic camera moves (fly-throughs), camera shake, a DM "show the players this" camera.

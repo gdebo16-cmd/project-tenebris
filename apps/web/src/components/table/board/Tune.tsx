@@ -14,6 +14,7 @@
 // Looks only: nothing here changes the rules, and nothing here is saved on the server.
 import { createContext, Suspense, useContext, useMemo, useRef, type ReactNode } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { PerspectiveCamera, OrthographicCamera } from '@react-three/drei'
 import { Environment } from '@react-three/drei'
 import { EffectComposer, N8AO, Bloom, Vignette, ToneMapping } from '@react-three/postprocessing'
 import { ToneMappingMode } from 'postprocessing'
@@ -77,6 +78,13 @@ export const TUNE = {
 
     // ---- lights the DM places as objects ----
     'Object lights': { lightPower: 10, brazierPower: 10, torchPower: 7, fireColor: '#ff9a45' },
+
+    // ---- the camera (side track C1, spec docs/specs/board-camera.md) ----
+    //   type: 'orthographic' (flat, a diorama: far things stay the same size) or 'perspective' (real depth, a horizon)
+    //   lens: how wide a perspective camera sees (degrees; narrow = more like a tabletop model)
+    //   glide / dragGlide: seconds a glide takes to settle, and how closely a drag follows the hand
+    //   zoomMin / zoomMax: how far out / in the orthographic camera may zoom; nearest / farthest: the same for perspective
+    'Camera': { type: 'orthographic', lens: 30, glide: 0.35, dragGlide: 0.08, zoomMin: 10, zoomMax: 250, nearest: 6, farthest: 180 },
 };
 
 export type TuneSheet = typeof TUNE;
@@ -86,6 +94,8 @@ export type MoodTune = TuneSheet['Mood: day'];
 const LIMITS: Record<string, [number, number]> = {
     'Lights.shadowBias': [-0.005, 0.005], 'Lights.shadowNormalBias': [0, 0.2],
     'Canvas.multisampling': [0, 8],
+    'Camera.lens': [10, 90], 'Camera.glide': [0, 2], 'Camera.dragGlide': [0, 1], 'Camera.zoomMin': [1, 100], 'Camera.zoomMax': [50, 600],
+    'Camera.nearest': [1, 60], 'Camera.farthest': [20, 600],
     'Grid.edgeInner': [0.5, 1], 'Grid.edgeOuter': [1, 1.3],
     'Room.tableTop': [-2, 1], 'Room.floorY': [-60, 0], 'Doors.open': [0, 180],
     'Vignette.offset': [0, 1], 'Bloom.threshold': [0, 1], 'Bloom.smoothing': [0, 1],
@@ -93,6 +103,7 @@ const LIMITS: Record<string, [number, number]> = {
 // Settings that are a choice from a list
 const CHOICES: Record<string, string[]> = {
     'Canvas.toneMapping': Object.keys(ToneMappingMode).filter((k) => typeof ToneMappingMode[k as keyof typeof ToneMappingMode] === 'number'),
+    'Camera.type': ['orthographic', 'perspective'],
 };
 
 // ======================================================================================================
@@ -259,6 +270,15 @@ function Room({ radius }: { radius: number }) {
     );
 }
 
+// The camera itself. BoardCamera.tsx moves it (framing, glides, turning, the turn's focus); this picks what kind it is.
+// Switching type swaps the camera; the controls pick up the new one and frame the board again.
+function TuneCamera() {
+    const cam = useTune()['Camera'];
+    return cam.type === 'perspective'
+        ? <PerspectiveCamera key="perspective" makeDefault position={[0, 60, 40]} fov={cam.lens} near={0.5} far={3000} />
+        : <OrthographicCamera key="orthographic" makeDefault position={[0, 100, 0]} zoom={startZoom()} near={0.1} far={3000} />;
+}
+
 // Keeps the clock that water, fog and dust read
 function Clock() {
     useFrame((_, delta) => { waterTime.value += delta; });
@@ -276,6 +296,7 @@ function TuneStage({ look, radius, frame, noEffects, children }: { look: SceneLo
     return (
         <TuneContext.Provider value={values}>
             <Clock />
+            <TuneCamera />
             <color attach="background" args={[mood.background]} />
             <Lights mood={mood} moodName={moodName} radius={radius} shadowMapSize={graphics.shadowMapSize} castShadow={graphics.shadows !== 'off'} />
             <Tabletop wood={values['Table'].wood} surface={values['Table'].felt} felt={!room} radius={radius} frame={frame} />
@@ -303,8 +324,8 @@ export function TunedCanvas({ look, radius, frame, noEffects, children }: { look
             <div style={{ position: 'fixed', left: 16, top: 72, width: 320, maxHeight: 'calc(100vh - 140px)', overflowY: 'auto', zIndex: 20, display: TUNING ? 'block' : 'none' }}>
                 <Leva fill hidden={!TUNING} collapsed={false} titleBar={{ title: 'Tune (copy values to keep them)', filter: true }} />
             </div>
-            <Canvas key={graphics.level} shadows={graphics.shadows !== 'off'} orthographic dpr={graphics.dpr} gl={{ antialias: graphics.antialias }}
-                camera={{ position: [0, 100, 0], zoom: startZoom() }}>
+            {/* the camera is set inside, by TuneCamera (Tune -> Camera -> type) */}
+            <Canvas key={graphics.level} shadows={graphics.shadows !== 'off'} dpr={graphics.dpr} gl={{ antialias: graphics.antialias }}>
                 <TuneStage look={look} radius={radius} frame={frame} noEffects={noEffects}>{children}</TuneStage>
             </Canvas>
         </>
