@@ -2,6 +2,7 @@ import { memo, useMemo } from 'react'
 import { styleOf, gridOf } from '@tenebris/rules/board'
 import { Terrain, WALL_TALL } from './ground/TableScenery.tsx'
 import { Roofs } from './ground/Roofs.tsx'
+import { Houses, buildingRoofs } from './models/Houses.tsx'
 import { BoardFeatures } from './models/BoardFeatures.tsx'
 import { TurnSpotlight, TurnRing } from './moments/BoardMoments.tsx'
 import { MapPicture } from './lighting/BoardWorld.tsx'
@@ -27,6 +28,8 @@ const StillMap = memo(MapPicture);
 export function BoardCanvas({ c }: { c: TableController }) {
     const { radius, frame, hexes, data, terrain, surfaces, features, walls, look, heights, showPerf, noEffects, tool, selected, boardRef, isDm, tokens, overlays, fog, acting, brush, painting, shapeOrigin, newest, notices, selectedToken, currentAt, selectedAt, onHexClick, onStroke, onTokenClick, view, fitKey } = c;
     const style = styleOf(look);              // T1: Tiles or Natural
+    // buildings (one object each, drawn as houses): their floors get the same sloped, fading roof as painted roofs
+    const roofs = useMemo(() => ({ ...(look.roofs ?? {}), ...buildingRoofs(features) }), [look.roofs, features]);
     const tokensAt = useMemo(() => tokens.map((t) => `${t.q},${t.r}`).sort().join(' '), [tokens]);   // T10.4: which roofs have someone under them
     return (
         <TunedCanvas look={look} radius={radius} frame={frame} noEffects={noEffects}>
@@ -36,7 +39,7 @@ export function BoardCanvas({ c }: { c: TableController }) {
             {/* the hexes: terrain, walls, raised ground (TableScenery.tsx); Natural = one blended ground (TableNatural.tsx) */}
             <StillTerrain hexes={hexes} terrain={terrain} surfaces={surfaces} heights={heights} cliffs={look.cliffs} features={features} roofs={look.roofs} onHexClick={onHexClick} style={style} radius={radius} frame={frame} />
             {/* T10: a roof over each patch of Roof hexes; it fades while a token is under it, and is faint in the Map Editor */}
-            <Roofs roofs={look.roofs} heights={heights} top={WALL_TALL} tokensAt={tokensAt} editing={c.editing} />
+            <Roofs roofs={roofs} heights={heights} top={WALL_TALL} tokensAt={tokensAt} editing={c.editing} />
             {/* the DM's map picture over the hexes, if there is one */}
             <StillMap map={look.map} />
             {/* the hex under the mouse glows, and a selected token shows the way it would walk */}
@@ -52,6 +55,8 @@ export function BoardCanvas({ c }: { c: TableController }) {
             <Fog hexes={hexes} fog={fog} dm={isDm} />
             {/* T4: thin hex lines from a shader on one sheet (not as objects). Off = the sheet is not drawn. */}
             <HexGrid frame={frame} heights={heights} cliffs={look.cliffs} mode={gridOf(look)} />
+            {/* buildings: one object each, drawn as a house (Houses.tsx) */}
+            <Houses features={features} heights={heights} onHexClick={onHexClick} />
             {/* what the DM placed: lights, trees, pillars, crates... (BoardFeatures.tsx) */}
             <StillFeatures features={features} heights={heights} onHexClick={onHexClick} style={style} />
             {/* object editor (O3): the selected object's hexes tinted, a ring on its anchor hex */}

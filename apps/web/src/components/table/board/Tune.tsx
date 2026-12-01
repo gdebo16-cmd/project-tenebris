@@ -73,6 +73,12 @@ export const TUNE = {
     //   insideOpacity: how solid a roof is while a token stands under it; editorOpacity: in the Map Editor; fadeSpeed: how quickly
     'Roofs': { color: '#7a3f2c', roughness: 0.8, slope: 0.6, maxRise: 1.8, overhang: 1.1, eaveDrop: 0.12, eaveLift: 0.02, insideOpacity: 0.15, editorOpacity: 0.35, fadeSpeed: 6 },
 
+    // ---- buildings, drawn as houses (Houses.tsx): plaster and timber walls, lit windows, a chimney ----
+    //   wallThick: how thick a wall is; doorWide / doorHigh: the doorway; windowWide / windowHigh / windowLow: each window,
+    //   and how high its bottom is; beam: how thick the timber beams are; chimneyHigh: how far it stands above the walls
+    //   The roof is the Roofs group's (it fades the same way); the door's wood and opening are the Doors group's.
+    'Houses': { plaster: '#d8cbb0', timber: '#3b2a1e', windowGlow: '#ffb35c', glowStrength: 1.6, chimney: '#6b6259', wallThick: 0.18, doorWide: 0.7, doorHigh: 0.85, windowWide: 0.34, windowHigh: 0.3, windowLow: 0.5, beam: 0.07, chimneyHigh: 1.1 },
+
     // ---- doors in walls (T10): the wooden door, and how far it stands open (degrees) ----
     'Doors': { wood: '#6b4a2b', open: 100 },
 
@@ -110,6 +116,8 @@ const LIMITS: Record<string, [number, number]> = {
     'View: top.turn': [-180, 180], 'View: top.fit': [0.3, 2], 'View: top.lens': [10, 90],
     'Grid.edgeInner': [0.5, 1], 'Grid.edgeOuter': [1, 1.3],
     'Room.tableTop': [-2, 1], 'Room.floorY': [-60, 0], 'Doors.open': [0, 180],
+    'Houses.wallThick': [0.05, 0.5], 'Houses.doorWide': [0.3, 1.4], 'Houses.doorHigh': [0.4, 1.15], 'Houses.windowWide': [0.1, 1],
+    'Houses.windowHigh': [0.1, 0.6], 'Houses.windowLow': [0.2, 0.8], 'Houses.beam': [0, 0.2], 'Houses.chimneyHigh': [0, 3], 'Houses.glowStrength': [0, 6],
     'Vignette.offset': [0, 1], 'Bloom.threshold': [0, 1], 'Bloom.smoothing': [0, 1],
 };
 // Settings that are a choice from a list
