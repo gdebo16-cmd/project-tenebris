@@ -128,6 +128,6 @@ Decisions made while building (Gabriel can change any):
 - **Reactions not in `REACTIONS` are never offered** — **kept by Gabriel 2026-12-01** (stay hidden; spell work comes first). Left out on purpose: Downy Descent (falling), Rimeward and Ride
   the Bolt (need damage types), Crushing Undertow (moving away), Ochre's five (no effect written). A "damaged" reaction
   is decided on the act before armour reactions change it.
-- **Nobody connected, no question**: a reaction's owner with no screen open isn't waited for.
-- **The DM window's monster HP** comes from the DM page's data; the board itself still never sends monster HP.
-- **First person** hides on this screen what the token can't see; the server's own fog still decides what reaches a player.
+- **Nobody connected, no question** — **kept by Gabriel 2026-12-01**: a reaction's owner with no screen open isn't waited for.
+- **The DM window's monster HP** — **kept by Gabriel 2026-12-01** — comes from the DM page's data; the board itself still never sends monster HP.
+- **First person** — **kept by Gabriel 2026-12-01** — hides on this screen what the token can't see; the server's own fog still decides what reaches a player.
