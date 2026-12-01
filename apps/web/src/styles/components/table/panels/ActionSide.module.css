@@ -1,0 +1,27 @@
+/* A token's action block, beside the board on the right (turn economy E3/E4) */
+.side {
+    position: fixed;
+    top: 12dvh;
+    right: 12px;
+    bottom: 14dvh;
+    z-index: 2;
+    width: min(340px, 86vw);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border, #b27f50);
+    background: color-mix(in srgb, var(--background-color, #141414) 92%, transparent);
+    color: var(--text, #eee);
+    font-size: 13px;
+}
+
+.head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.title { margin: 0; font-size: 16px; }
+.close { border: none; background: transparent; color: inherit; font-size: 16px; cursor: pointer; }
+
+@media (max-width: 700px) {
+    .side { top: auto; bottom: 150px; right: 8px; left: 8px; width: auto; max-height: 40dvh; }
+}

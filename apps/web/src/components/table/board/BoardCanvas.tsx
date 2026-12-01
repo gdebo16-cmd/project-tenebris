@@ -43,7 +43,7 @@ export function BoardCanvas({ c }: { c: TableController }) {
             <StillMap map={look.map} />
             {/* the hex under the mouse glows, and a selected token shows the way it would walk */}
             <HoverLayer radius={radius} board={frame.board} heights={heights} walls={walls} onHexClick={onHexClick} brush={painting ? brush : null} onStroke={onStroke}
-                measuring={tool.type === 'measure'} labels={boardRef} walker={tool.type === 'move' && !acting ? selectedToken : null}
+                measuring={tool.type === 'measure'} labels={boardRef} walker={tool.type === 'move' && !acting ? selectedToken : null} walkPlan={c.walkPlan}
                 preview={acting?.mode === 'area' && selectedToken ? { kind: acting.kind, sizeFt: acting.sizeFt, from: selectedToken }
                     : tool.type === 'shape' && (shapeOrigin || (tool.kind !== 'cone' && tool.kind !== 'line')) ? { kind: tool.kind, sizeFt: tool.sizeFt, from: shapeOrigin }
                     : null} />

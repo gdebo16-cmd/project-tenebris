@@ -91,3 +91,19 @@
         max-width: 96vw;
     }
 }
+
+/* turn economy E3: the action / bonus action / reaction marks on a token's card */
+.ready,
+.used {
+    font-size: 12px;
+    padding: 0 4px;
+}
+
+.used {
+    opacity: 0.45;
+    text-decoration: line-through;
+}
+
+a.button {
+    text-decoration: none;
+}

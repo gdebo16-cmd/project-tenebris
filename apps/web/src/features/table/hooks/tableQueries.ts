@@ -5,6 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { Feature, FeatureChange, SceneLook, Hex } from '@tenebris/rules/board';
 import type { Area } from '@tenebris/rules/sight';
 import type { ActChoice } from '@tenebris/rules/combat';
+import type { TurnUses } from '@tenebris/rules/turns';
 import { api } from '../../../api.ts';
 import socket from '../../../utils/socket.js';
 import { debugLog } from './tableDebug.ts';
@@ -18,8 +19,9 @@ export type Scene = {
     look: SceneLook;                     // mood, weather, room, map picture, heights
 }
 
-// The turn order the table shows (everyone sees it): whose turn, which round
-export type Turns = { round: number; turn: number; order: { kind: 'character' | 'monster'; id: number; name: string }[] };
+// The turn order the table shows (everyone sees it): whose turn, which round, and what each creature has used of its
+// turn (turn economy E2: feet moved, Dashes, action / bonus action / reaction; by key "character:12", "monster:3")
+export type Turns = { round: number; turn: number; order: { kind: 'character' | 'monster'; id: number; name: string }[]; uses: TurnUses };
 
 export type Token = {
     id: number;
@@ -238,7 +240,7 @@ export function useTableFeed(campId: string) {
 }
 
 // What a token can do: its weapons and spells, with how far each reaches (only its owner or the DM may ask)
-export type TokenActions = { tokenId: number; name: string; choices: ActChoice[]; slots: number[]; usedSlots: Record<string, number> };
+export type TokenActions = { tokenId: number; name: string; choices: ActChoice[]; slots: number[]; usedSlots: Record<string, number>; speedFt: number };
 
 export function useTokenActions(tokenId: number | null) {
     return useQuery({
@@ -259,6 +261,16 @@ export function useTableAct(campId: string) {
             addToFeed(queryClient, campId, entry);
             queryClient.invalidateQueries({ queryKey: ['token-actions', tokenId] });     // spell slots changed
         },
+    });
+}
+
+// Dash (turn economy E2/E3): on the token's turn, uses its action and adds another full speed of movement. Every
+// card follows from the 'turns' news; this screen gets the new turn order straight from the answer.
+export function useDash(campId: string) {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (tokenId: number) => api<{ turns: Turns | null }>(`/api/tokens/${tokenId}/dash`, { method: 'POST' }),
+        onSuccess: ({ turns }) => queryClient.setQueryData<SceneData>(sceneKey(campId), (old) => (old ? { ...old, turns } : old)),
     });
 }
 

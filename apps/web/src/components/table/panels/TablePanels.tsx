@@ -1,9 +1,10 @@
-import { useRef } from 'react'
+import { useRef, useState, useEffect } from 'react'
 import { type SceneLook } from '@tenebris/rules/board'
 import { type TableController } from '../../../features/table/hooks/useTableController.ts'
 import { Toolbar } from '../toolbar/Toolbar.tsx'
 import { messageOf } from '../../../features/table/hooks/tableUtils.ts'
 import { ActCard } from './ActCard.tsx'
+import { ActionSide } from './ActionSide.tsx'
 import { ShapeList } from '../toolbar/ShapePanels.tsx'
 import { Feed } from './Feed.tsx'
 import { TurnBar } from './TurnBar.tsx'
@@ -18,6 +19,11 @@ import styles from '../../../styles/components/table/panels/TablePanels.module.c
 export function TablePanels({ c }: { c: TableController }) {
     const { campId, editing, data, move, remove, view, setView, fitKey, setFitKey, look, setLook, tool, setTool, setSelected, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, summonKind, setSummonKind, message, setMessage, isDm, tokens, overlays, feed, removeOverlay, resetFog, acting, setActing, brush, setBrush, clearMap, shapeOrigin, selectedToken, turns, canMove, done, mode } = c;
     const scene = data?.scene;
+    // the selected token's action block beside the board (turn economy E3): opened by Attack on its card
+    const [attackOpen, setAttackOpen] = useState(false);
+    useEffect(() => setAttackOpen(false), [selectedToken?.id]);
+    // E3: a monster has no card on the table (its abilities stay off the TV); the DM works it from the DM window
+    const showCard = !editing && !!selectedToken && tool.type === 'move' && canMove(selectedToken) && selectedToken.kind !== 'monster';
     // Changes to the board's look are sent one at a time, each after the one before has come back. The server saves
     // the whole look on every change, so two sent together would each save over the other (pick Dusk, then Rain
     // quickly, and only one would stick).
@@ -70,9 +76,15 @@ export function TablePanels({ c }: { c: TableController }) {
             <SelectedObjectCard object={c.selectedObject} onTurn={c.turnObject} onSize={c.sizeObject}
                 mode={c.objectMode} setMode={(next) => { c.setObjectMode(next); setMessage(''); }}
                 onDelete={c.deleteObject} message={c.selectedObject ? message : ''} />
-            {/* step 17: what the selected token can do, on a card by the board (Play Session only) */}
-            {!editing && selectedToken && tool.type === 'move' && canMove(selectedToken) && (
-                <ActCard token={selectedToken} acting={acting} setActing={(a) => { setActing(a); setMessage(''); }} message={message} />
+            {/* E3: the selected token's turn (movement left, Dash, what it has used), on a card by the board (Play Session only) */}
+            {showCard && selectedToken && (
+                <ActCard campId={campId} token={selectedToken} turns={turns} acting={acting} message={message} setMessage={setMessage}
+                    attackOpen={attackOpen} onAttack={() => { setAttackOpen(!attackOpen); if (attackOpen) setActing(null); }} />
+            )}
+            {/* E3/E4: its action block beside the board, opened by Attack */}
+            {showCard && selectedToken && attackOpen && (
+                <ActionSide campId={campId} token={selectedToken} turns={turns} acting={acting}
+                    setActing={(a) => { setActing(a); setMessage(''); }} onClose={() => { setAttackOpen(false); setActing(null); }} />
             )}
             <div className={styles.viewButtons}>
                 {/* play session: which board is on the table (the DM can switch it) */}

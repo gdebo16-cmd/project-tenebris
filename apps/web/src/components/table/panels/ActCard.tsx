@@ -1,25 +1,64 @@
-// The selected token's actions (step 17), on a card over the bottom of the board. It used to sit at the bottom of the
-// tools panel, under whatever tab was open, and was often off the screen. Players get it for their own token, the DM
-// for any token. Play Session only: the Map Editor prepares boards, it doesn't run fights.
-import { type Token } from '../../../features/table/hooks/tableQueries.ts'
+// The selected token's card, over the bottom of the board (turn economy E3, spec: docs/specs/turn-economy.md). It holds
+// only movement: how much is left this turn, Dash, and marks for the action, bonus action and reaction. Attacks and
+// spells are no longer on it: Attack opens the token's action block beside the board (ActionSide.tsx). A character's
+// card links to its full sheet. Monsters have no card on the table (the DM moves and acts with them from the DM
+// window), so the table never shows a monster's abilities. Play Session only.
+import { Link } from 'react-router'
+import { type Token, type Turns, useTokenActions, useDash } from '../../../features/table/hooks/tableQueries.ts'
+import { turnBudgetOf } from '../../../features/table/hooks/turnBudget.ts'
+import { messageOf } from '../../../features/table/hooks/tableUtils.ts'
 import { type Acting } from '../../../features/table/hooks/tableTypes.ts'
-import { ActPanel } from '../toolbar/ActPanel.tsx'
 import styles from '../../../styles/components/table/panels/SelectedObjectCard.module.css'
 
-export function ActCard({ token, acting, setActing, message }: {
+export function ActCard({ campId, token, turns, acting, attackOpen, onAttack, message, setMessage }: {
+    campId: string;
     token: Token;
+    turns: Turns | null;
     acting: Acting | null;
-    setActing: (a: Acting | null) => void;
-    message: string;                     // why the last action was refused, if it was
+    attackOpen: boolean;                 // its action block is open beside the board
+    onAttack: () => void;                // open or close it
+    message: string;                     // why the last move or action was refused, if it was
+    setMessage: (m: string) => void;
 }) {
-    // what the next click on the board does, once an action is picked
-    const next = !acting ? 'Pick an action, or click a hex to move there.'
-        : acting.mode === 'target' ? `${acting.choice.name}: click the target.`
-        : `${acting.choice.name}: click where the ${acting.kind} goes.`;
+    const actions = useTokenActions(token.id);
+    const dash = useDash(campId);
+    const b = turnBudgetOf(token, turns, actions.data?.speedFt ?? null);
+    const speed = b.speedFt != null ? `${b.speedFt} ft` : '…';
+
+    const movement = b.counted ? `Movement: ${b.leftFt ?? '…'} of ${b.speedFt != null ? b.speedFt * (1 + b.use.dashes) : '…'} ft left`
+        : b.fight ? `Not ${token.name}'s turn`
+        : `No fight: moves up to ${speed} at a time`;
+    const next = acting ? (acting.mode === 'target' ? `${acting.choice.name}: click the target.` : `${acting.choice.name}: click where the ${acting.kind} goes.`)
+        : b.fight && !b.theirTurn ? 'It can move and act on its turn.'
+        : 'Click a hex to move there.';
+    const mark = (used: boolean, label: string) => (
+        <span className={used ? styles.used : styles.ready} title={used ? `${label}: used` : `${label}: ready`}>{used ? '○' : '●'} {label}</span>
+    );
+
     return (
-        <section className={styles.card} aria-label={`${token.name}'s actions`}>
+        <section className={styles.card} aria-label={`${token.name}'s turn`}>
             <p className={styles.name}><strong>{token.name}</strong></p>
-            <ActPanel token={token} acting={acting} setActing={setActing} />
+            <p className={styles.name}>{movement}</p>
+            {b.counted && (
+                <div className={styles.row} aria-label="Used this turn">
+                    {mark(b.use.action, 'Action')}{mark(b.use.bonus, 'Bonus')}{mark(b.use.reaction, 'Reaction')}
+                </div>
+            )}
+            <div className={styles.row}>
+                {b.counted && (
+                    <button type="button" className={styles.button} disabled={b.use.action || dash.isPending}
+                        title={b.use.action ? 'The action is already used' : 'Use the action to move another full speed'}
+                        onClick={() => dash.mutate(token.id, { onSuccess: () => setMessage(''), onError: (err) => setMessage(messageOf(err)) })}>
+                        Dash
+                    </button>
+                )}
+                {actions.data && (
+                    <button type="button" className={styles.button} aria-pressed={attackOpen} onClick={onAttack}>Attack</button>
+                )}
+                {token.kind === 'character' && token.characterId != null && (
+                    <Link className={styles.button} to={`/characters/${token.characterId}`} target="_blank" rel="noreferrer">Sheet</Link>
+                )}
+            </div>
             <p className={styles.hint}>{next}{acting ? ' Pick it again to cancel.' : ''}</p>
             {message && <p className={styles.error} role="alert">{message}</p>}
         </section>

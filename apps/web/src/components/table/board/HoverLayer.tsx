@@ -1,22 +1,25 @@
 import { type RefObject, useState, useRef, useEffect, useMemo } from 'react'
 import { type Token } from '../../../features/table/hooks/tableQueries.ts'
-import { type Hex, type BoardOutline, hexKey, onBoard } from '@tenebris/rules/board'
+import { type Hex, type BoardOutline, type Board, hexKey, onBoard, findWalk, stepCost } from '@tenebris/rules/board'
 import { type ThreeEvent } from '@react-three/fiber'
 import { type AreaKind, hexLine } from '@tenebris/rules/sight'
 import { brushAround, hexUnder } from '../../../features/table/hooks/tableUtils.ts'
 import { worldToHex, rimOuter } from './ground/TableScenery.tsx'
-import { HoverGlow } from './moments/BoardMoments.tsx'
+import { HoverGlow, PathPreview } from './moments/BoardMoments.tsx'
 import { HexPatches, AreaPreview } from './overlays/BoardActs.tsx'
 import { MeasureLine } from '../panels/BoardLibrary.tsx'
 
 // The hex under the mouse, and the footprints to it. Kept in its own small component on purpose: the mouse crosses
 // hexes many times a second, and only this little piece needs to redraw when it does (not the whole board).
-export function HoverLayer({ radius, board, heights, walls, walker, preview, onHexClick, brush, onStroke, measuring, labels }: {
+export function HoverLayer({ radius, board, heights, walls, walker, walkPlan, preview, onHexClick, brush, onStroke, measuring, labels }: {
     radius: number;                            // how far the board reaches (sizes the sheet that feels the mouse)
     board: BoardOutline;                       // its outline: which hexes are on it
     measuring: boolean;                        // the Measure tool: press, drag, see how far
     labels: RefObject<HTMLDivElement | null>;
     heights: Record<string, number>; walls: Set<string>; walker: Token | null;
+    // turn economy E3: in a fight, on the selected token's turn: where it stands, how many hexes of movement it has
+    // left, and the ground. The way to the hex under the mouse is drawn, red past what's left.
+    walkPlan: { from: Hex; budget: number; board: Board } | null;
     onHexClick: (hex: Hex, e: ThreeEvent<MouseEvent>) => void;
     brush: number | null;                      // painting: rings around the mouse (0 = one hex); null = not painting
     // a finished stroke, sent to the server at once. click: the hex, when the mouse never left it (a plain click);
@@ -59,6 +62,18 @@ export function HoverLayer({ radius, board, heights, walls, walker, preview, onH
     const measuringNow = useRef(false);
     useEffect(() => { if (!measuring) setMeasure(null); }, [measuring]);
     const footprint = useMemo(() => (brush !== null && hover ? brushAround(hover, brush, board) : []), [brush, board, hover?.q, hover?.r]);
+    // the cheapest walk to the hover hex (as the server finds it: findWalk), and how far along it the movement lasts
+    const walk = useMemo(() => {
+        if (!walkPlan || !hover) return null;
+        const w = findWalk(walkPlan.from, hover, walkPlan.board, 200, { radius: board });
+        if (!w || w.path.length < 2) return null;
+        let spent = 0, reach = 0;
+        for (let i = 1; i < w.path.length; i++) {
+            spent += stepCost(walkPlan.board, hexKey(w.path[i - 1]), hexKey(w.path[i]), { radius: board }) ?? 0;
+            if (spent <= walkPlan.budget) reach = i;
+        }
+        return { path: w.path, reach };
+    }, [walkPlan, board, hover?.q, hover?.r]);
     return (
         <>
             {/* an invisible sheet over the board that only notices which hex the mouse is over */}
@@ -103,6 +118,7 @@ export function HoverLayer({ radius, board, heights, walls, walker, preview, onH
                 <meshBasicMaterial transparent opacity={0} depthWrite={false} />
             </mesh>
             <HoverGlow hex={hover} heights={heights} />
+            {walk && <PathPreview path={walk.path} reach={walk.reach} heights={heights} />}
             {/* painting: the brush under the mouse, and the stroke so far */}
             {brush !== null && <HexPatches hexes={footprint} color="#ffe08a" opacity={0.22} heights={heights} y={0.113} />}
             {strokeHexes.length > 0 && <HexPatches hexes={strokeHexes} color="#ffd060" opacity={0.42} heights={heights} y={0.114} />}

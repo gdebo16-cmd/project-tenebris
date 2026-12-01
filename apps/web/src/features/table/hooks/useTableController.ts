@@ -2,7 +2,9 @@ import { useMemo, useState, useRef, useEffect, useCallback } from 'react'
 import { boardOf, boardHexes, wallsOf, hexKey, hexFromKey, objectKeyAt, modelFootprint, TURNS, type SceneLook, type Hex, type Feature, type FeatureChange } from '@tenebris/rules/board'
 import { shownTurn } from '../../../components/table/board/models/BoardModels.tsx'
 import { useParams } from 'react-router'
-import { useScene, usePaint, usePlaceToken, useMoveToken, useRemoveToken, useTableSync, useSetLook, useTableFeed, useTableAct, useAddOverlay, useRemoveOverlay, useResetFog, useClearMap, useChangeFeature, type Token, type PlaceRequest } from './tableQueries.ts'
+import { useScene, usePaint, usePlaceToken, useMoveToken, useRemoveToken, useTableSync, useSetLook, useTableFeed, useTableAct, useAddOverlay, useRemoveOverlay, useResetFog, useClearMap, useChangeFeature, useTokenActions, type Token, type PlaceRequest } from './tableQueries.ts'
+import { turnBudgetOf } from './turnBudget.ts'
+import { FEET_PER_HEX } from '@tenebris/rules/board'
 import { type BoardView } from '../../../components/table/board/BoardCamera.tsx'
 import { type Tool, type Acting, PAINT_TOOLS } from './tableTypes.ts'
 import { frameOf } from '../../../components/table/board/ground/hexMath.ts'
@@ -219,6 +221,16 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
     }, [selectedToken?.q, selectedToken?.r, heights]);
 
     const canMove = (t: Token) => isDm || t.ownerId === data?.userId;
+    // E3: in a fight, on the selected token's own turn, the way it would walk is shown, red past the movement it has
+    // left (HoverLayer). Out of a fight, or off its turn, nothing is drawn (the board stays clean, as before).
+    const movable = !editing && selectedToken && canMove(selectedToken) ? selectedToken : null;
+    const movableActions = useTokenActions(movable?.id ?? null);
+    const walkPlan = useMemo(() => {
+        if (!movable || acting || tool.type !== 'move') return null;
+        const b = turnBudgetOf(movable, turns, movableActions.data?.speedFt ?? null);
+        if (!b.counted || b.leftFt == null) return null;
+        return { from: { q: movable.q, r: movable.r }, budget: Math.floor(b.leftFt / FEET_PER_HEX), board: { terrain, features, heights } };
+    }, [movable?.id, movable?.q, movable?.r, acting, tool.type, turns, movableActions.data?.speedFt, terrain, features, heights]);
     const done = { onSuccess: () => setMessage(''), onError: (err: unknown) => setMessage(messageOf(err)) };
 
     // The token to place, from the Place picker
@@ -295,7 +307,7 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
 
 
     return {
-        hexes, radius, frame, campId, editing, data, error, terrain, move, remove, view, setView, fitKey, setFitKey, surfaces, features, walls, look, heights, setLook, dpr, showPerf, noEffects, tool, setTool, selected, setSelected, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, summonKind, setSummonKind, message, setMessage, boardRef, lines, isDm, tokens, overlays, fog, feed, removeOverlay, resetFog, acting, setActing, brush, setBrush, clearMap, painting, shapeOrigin, newest, notices, selectedToken, turns, currentAt, selectedAt, canMove, done, onHexClick, onStroke, onTokenClick, mode, selectedObject, turnObject, sizeObject, objectMode, setObjectMode, deleteObject,
+        hexes, radius, frame, campId, editing, data, error, terrain, walkPlan, move, remove, view, setView, fitKey, setFitKey, surfaces, features, walls, look, heights, setLook, dpr, showPerf, noEffects, tool, setTool, selected, setSelected, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, summonKind, setSummonKind, message, setMessage, boardRef, lines, isDm, tokens, overlays, fog, feed, removeOverlay, resetFog, acting, setActing, brush, setBrush, clearMap, painting, shapeOrigin, newest, notices, selectedToken, turns, currentAt, selectedAt, canMove, done, onHexClick, onStroke, onTokenClick, mode, selectedObject, turnObject, sizeObject, objectMode, setObjectMode, deleteObject,
     };
 }
 

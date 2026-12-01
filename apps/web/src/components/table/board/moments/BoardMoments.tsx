@@ -86,10 +86,12 @@ export function HoverGlow({ hex, heights }: { hex: Hex | null; heights: Heights 
 // ---- where a token would walk ----
 
 // Footprints along the path: alternating left and right, turned the way they're walking. The last hex gets a ring.
-export function PathPreview({ path, heights }: { path: Hex[] | null; heights: Heights }) {
+// reach (turn economy E3): the steps up to path[reach] fit in the movement left; the ones after it are red.
+const PATH_OK = '#f5e6c0', PATH_TOO_FAR = '#e05a4a';
+export function PathPreview({ path, heights, reach = Infinity }: { path: Hex[] | null; heights: Heights; reach?: number }) {
     const prints = useMemo(() => {
         if (!path || path.length < 2) return [];
-        const out: { x: number; y: number; z: number; turn: number }[] = [];
+        const out: { x: number; y: number; z: number; turn: number; far: boolean }[] = [];
         for (let i = 1; i < path.length; i++) {
             const [ax, , az] = hexToWorld(path[i - 1], 1);
             const [bx, , bz] = hexToWorld(path[i], 1);
@@ -97,7 +99,7 @@ export function PathPreview({ path, heights }: { path: Hex[] | null; heights: He
             const y = 0.105 + liftOf(heights, path[i]);
             for (const [t, side] of [[0.35, -1], [0.75, 1]] as const) {      // two steps per hex
                 const sx = Math.cos(turn) * 0.13 * side, sz = -Math.sin(turn) * 0.13 * side;
-                out.push({ x: ax + (bx - ax) * t + sx, y, z: az + (bz - az) * t + sz, turn });
+                out.push({ x: ax + (bx - ax) * t + sx, y, z: az + (bz - az) * t + sz, turn, far: i > reach });
             }
         }
         return out;
@@ -107,18 +109,21 @@ export function PathPreview({ path, heights }: { path: Hex[] | null; heights: He
     const [ex, , ez] = hexToWorld(end, 1);
     return (
         <group raycast={() => null}>
-            {prints.length > 0 && (
-                <Instances limit={prints.length} raycast={() => null}>
-                    <circleGeometry args={[1, 12]} />
-                    <meshBasicMaterial color="#f5e6c0" transparent opacity={0.55} depthWrite={false} />
-                    {prints.map((p, i) => (
-                        <Instance key={i} position={[p.x, p.y, p.z]} rotation={[-Math.PI / 2, 0, p.turn]} scale={[0.07, 0.12, 1]} />
-                    ))}
-                </Instances>
-            )}
+            {([false, true] as const).map((far) => {
+                const some = prints.filter((p) => p.far === far);
+                return some.length > 0 && (
+                    <Instances key={String(far)} limit={some.length} raycast={() => null}>
+                        <circleGeometry args={[1, 12]} />
+                        <meshBasicMaterial color={far ? PATH_TOO_FAR : PATH_OK} transparent opacity={far ? 0.75 : 0.55} depthWrite={false} />
+                        {some.map((p, i) => (
+                            <Instance key={i} position={[p.x, p.y, p.z]} rotation={[-Math.PI / 2, 0, p.turn]} scale={[0.07, 0.12, 1]} />
+                        ))}
+                    </Instances>
+                );
+            })}
             <mesh position={[ex, 0.106 + liftOf(heights, end), ez]} rotation={[-Math.PI / 2, 0, 0]}>
                 <ringGeometry args={[0.55, 0.68, 40]} />
-                <meshBasicMaterial color="#f5e6c0" transparent opacity={0.6} depthWrite={false} />
+                <meshBasicMaterial color={path.length - 1 > reach ? PATH_TOO_FAR : PATH_OK} transparent opacity={0.6} depthWrite={false} />
             </mesh>
         </group>
     );
