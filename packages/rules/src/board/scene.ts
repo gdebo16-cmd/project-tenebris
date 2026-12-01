@@ -6,7 +6,7 @@ export const SCENE_WEATHERS = ['clear', 'fog', 'rain', 'snow'] as const;
 export type SceneWeather = (typeof SCENE_WEATHERS)[number];
 export const MAX_HEIGHT = 5;
 export type SceneMap = { url: string; size: number };      // size: how many world units wide the picture is (10–80)
-export type SceneLook = { mood?: SceneMood; weather?: SceneWeather; room?: boolean; fog?: boolean; map?: SceneMap | null; heights?: Record<string, number>; cliffs?: Record<string, 1>; radius?: number; style?: BoardStyle; grid?: GridMode; shape?: BoardShape; cols?: number; rows?: number };   // radius: rings of hexes around the centre (one of BOARD_SIZES); missing = DEFAULT_BOARD_RADIUS. shape, cols, rows: the outline (B1, see boardOf); missing = a hexagon
+export type SceneLook = { mood?: SceneMood; weather?: SceneWeather; room?: boolean; fog?: boolean; map?: SceneMap | null; heights?: Record<string, number>; cliffs?: Record<string, 1>; roofs?: Record<string, 1>; radius?: number; style?: BoardStyle; grid?: GridMode; shape?: BoardShape; cols?: number; rows?: number };   // radius: rings of hexes around the centre (one of BOARD_SIZES); missing = DEFAULT_BOARD_RADIUS. shape, cols, rows: the outline (B1, see boardOf); missing = a hexagon
 export const BOARD_STYLES = ['tiles', 'natural'] as const;
 export type BoardStyle = (typeof BOARD_STYLES)[number];
 export const DEFAULT_BOARD_STYLE: BoardStyle = 'tiles';
@@ -21,6 +21,10 @@ export function paintCliffs(cliffs: Record<string, 1> | null | undefined, keys: 
     for (const key of keys) { if (on) out[key] = 1; else delete out[key]; }
     return out;
 }
+
+// T10 roofs: the hexes under a roof, as { "q,r": 1 }, marked with the Roof brush the same way as cliffs. Each joined
+// patch of roof hexes gets one roof, which fades while a token is under it. Looks only: no rule reads it.
+export const paintRoofs = paintCliffs;
 
 // A board's radius: its own, or the old default for boards made before sizes existed
 export const radiusOf = (look?: SceneLook | null): number => (isBoardSize(look?.radius) ? look.radius : DEFAULT_BOARD_RADIUS);

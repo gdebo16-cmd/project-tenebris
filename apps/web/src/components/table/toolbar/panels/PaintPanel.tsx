@@ -1,5 +1,5 @@
 // The Paint tab (table toolbar TB2, spec: docs/specs/table-toolbar.md): everything that paints hexes, in two sections.
-//   Effects  : the rules of a hex (rough, deep, block, slick, steep) and raised ground
+//   Effects  : the rules of a hex (rough, deep, block, slick, steep), raised ground, and the Cliff and Roof marks
 //   Surfaces : the look of a hex (grass, cobble, the library paints)
 // One brush size serves both, shown at the top while a paint brush is the tool.
 import { TERRAIN_KINDS, MAX_HEIGHT, SURFACES, LIBRARY_PAINTS } from '@tenebris/rules/board'
@@ -23,7 +23,7 @@ function paintCategories() {
 }
 
 export function PaintPanel({ tool, setTool, brush, setBrush }: PanelProps) {
-    const painting = tool.type === 'paint' || tool.type === 'height' || tool.type === 'cliff' || tool.type === 'surface';
+    const painting = tool.type === 'paint' || tool.type === 'height' || tool.type === 'cliff' || tool.type === 'roof' || tool.type === 'surface';
     return (
         <Section className={styles.paintSection} id="board-tab-panel-paint" labelledBy="board-tab-paint">
             <h2 className={styles.panelTitle}>Paint</h2>
@@ -35,12 +35,20 @@ export function PaintPanel({ tool, setTool, brush, setBrush }: PanelProps) {
                 {TERRAIN_KINDS.map((kind) => <span key={kind}><ToolButton className={styles.toolButton} label={titled(kind)} t={{ type: 'paint', terrain: kind }} tool={tool} setTool={setTool} /></span>)}
                 <ToolButton className={styles.toolButton} label="Height" t={tool.type === 'height' ? tool : { type: 'height', height: 1 }} tool={tool} setTool={setTool} />
                 <ToolButton className={styles.toolButton} label="Cliff" t={tool.type === 'cliff' ? tool : { type: 'cliff', cliff: true }} tool={tool} setTool={setTool} />
+                <ToolButton className={styles.toolButton} label="Roof" t={tool.type === 'roof' ? tool : { type: 'roof', roof: true }} tool={tool} setTool={setTool} />
             </ButtonRow>
             {/* T8: a cliff hex drops sheer to any lower neighbour instead of sloping (looks only) */}
             {tool.type === 'cliff' && (
                 <ButtonRow>
                     <ToggleButton pressed={tool.cliff} onClick={() => setTool({ type: 'cliff', cliff: true })}>Mark cliff</ToggleButton>
                     <ToggleButton pressed={!tool.cliff} onClick={() => setTool({ type: 'cliff', cliff: false })}>Unmark</ToggleButton>
+                </ButtonRow>
+            )}
+            {/* T10: hexes under a roof; each joined patch gets one roof (looks only) */}
+            {tool.type === 'roof' && (
+                <ButtonRow>
+                    <ToggleButton pressed={tool.roof} onClick={() => setTool({ type: 'roof', roof: true })}>Add roof</ToggleButton>
+                    <ToggleButton pressed={!tool.roof} onClick={() => setTool({ type: 'roof', roof: false })}>Remove</ToggleButton>
                 </ButtonRow>
             )}
             {tool.type === 'height' && (

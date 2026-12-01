@@ -12,6 +12,7 @@ import { type Hex, type Feature, hexKey, hexFromKey, HEX_DIRECTIONS, neighbors, 
 import { paintById } from '@tenebris/rules/board'
 import { surfaceSet, textureUrl } from './groundTextures.ts'
 import { CliffFaces } from './CliffFaces.tsx'
+import { Roofs } from './Roofs.tsx'
 import { hexToWorld, worldToHex, HEIGHT_STEP, liftOf, rimInner, rimOuter, RIM_WOOD, type BoardFrame } from './hexMath.ts'
 import { useGraphics } from '../../../../features/table/hooks/graphicsSettings.ts'
 import { Shape, ExtrudeGeometry, BoxGeometry, RepeatWrapping, SRGBColorSpace, type BufferGeometry, type Texture } from 'three'
@@ -156,6 +157,7 @@ type TerrainProps = {
     heights: Record<string, number>;     // raised ground: { "q,r": 2 }
     cliffs?: Record<string, 1>;          // T8: hexes marked Cliff (sheer rock down to lower neighbours)
     features?: Record<string, Feature>;  // what is placed on the hexes: the walls join up with any Gate (T9)
+    roofs?: Record<string, 1>;           // T10: hexes under a roof
     onHexClick: (hex: Hex, e: ThreeEvent<MouseEvent>) => void;
     style?: BoardStyle;                  // T1: 'tiles' (hex tiles, the default) or 'natural' (one blended ground, T3)
     radius?: number;                     // the board's size (worked out from the hexes when missing)
@@ -414,7 +416,7 @@ function LibrarySurfacePictures({ surface, children }: { surface: string; childr
 }
 
 // Everything on the grid. tex = the loaded pictures, or null for plain colours (same shapes either way).
-function BoardHexes({ hexes, terrain, surfaces, heights, cliffs, features, onHexClick, tex }: TerrainProps & { tex: Pictures }) {
+function BoardHexes({ hexes, terrain, surfaces, heights, cliffs, features, roofs, onHexClick, tex }: TerrainProps & { tex: Pictures }) {
     const sorted = useMemo(() => sortHexes(hexes, terrain, surfaces), [hexes, terrain, surfaces]);
     const depths = useMemo(() => waterDepths(sorted.water), [sorted.water]);
     const waterGroups = useMemo(() => groupWater(sorted.water, depths), [sorted.water, depths]);
@@ -443,6 +445,7 @@ function BoardHexes({ hexes, terrain, surfaces, heights, cliffs, features, onHex
             {/* walls: one joined stone mass standing up from the board */}
             <Walls walls={sorted.walls} features={features} heights={heights} onHexClick={onHexClick} />
             <CliffFaces hexes={hexes} heights={heights} cliffs={cliffs} />
+            <Roofs roofs={roofs} heights={heights} top={WALL_TALL} />
 
             {/* water: custom water in place of the ground, a little lower, with moving ripples; clear by the shore with
                 foam, darker further out (waterLookFor in boardLooks.ts). One batch per depth. */}
@@ -509,6 +512,7 @@ function NaturalBoard(props: TerrainProps) {
             <NaturalGround hexes={hexes} terrain={terrain} surfaces={surfaces} heights={heights} cliffs={props.cliffs} radius={radius} frame={props.frame} />
             <Walls walls={walls} features={props.features} heights={heights} onHexClick={onHexClick} />
             <CliffFaces hexes={hexes} heights={heights} cliffs={props.cliffs} />
+            <Roofs roofs={props.roofs} heights={heights} top={WALL_TALL} />
         </>
     );
 }

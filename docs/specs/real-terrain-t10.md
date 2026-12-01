@@ -1,0 +1,67 @@
+# Spec — T10 Buildings (Real terrain side track)
+
+A building the DM makes on the board: walls, a door a token walks through, and a roof that fades while a token is
+inside. Built in code, like the T8 cliffs and the T9 walls.
+
+**Status: decisions made, nothing built.**
+
+## Decided by Gabriel (2026-11-30)
+
+- **Question 1: "a combination of the first two"** (paint it + a Building object). As Claude reads it: the DM can
+  **paint** a building of any shape (Block walls, Door, Roof brush), **or place a ready-made building** (a few set
+  shapes, turnable) that lays down those same walls, door and roof in one click. After that it is ordinary paint
+  and objects, so the DM can widen a room or move the door with the usual brushes. One set of rules and one way of
+  drawing for both.
+- **Questions 2–5: "Yes, use them"** (Claude's suggestions): a **Door** object like the Gate, house-sized, standing
+  open, opening the wall where it's placed; a roof **sloped on every side**; the roof fades for **everyone** while any
+  token is inside (always faint in the Map Editor); walls next to a roof have a **plain top**.
+
+Done when (CHECKLIST.md): a multi-hex building stands on the board, a token walks in through its door, and its roof
+fades while it's inside.
+
+## What there is already
+
+- **T9 walls:** a line of Block hexes is drawn as one joined stone wall with posts and battlements, 1.2 tall.
+- **T9 gate:** an object that opens a wall: walkable, sight passes, drawn as an arch joined to the wall.
+- **Objects with a footprint (T7):** a model can cover several hexes and turn. Only one-hex models exist today.
+- **Fog (step 18):** players only see hexes their tokens can see. Walls block sight, so the inside of a closed building
+  is already hidden from a player whose token is outside.
+
+## Questions (Claude's suggestion after each)
+
+1. **How the DM makes a building.**
+   - (a) **Paint it:** walls with the Block brush (as today), a **Door** object in the wall, and a new **Roof** brush
+     (Paint → Effects, like Cliff) over the inside hexes. Any shape and size; uses what T9 built.
+   - (b) **A Building object** with a few set shapes (2-hex hut, 7-hex house…) placed and turned like other objects.
+   - (c) **Eclipse models** with a footprint, roof as a separate piece.
+   *Claude: (a). Any shape, the DM already knows the brushes, and the walls and their rules are done.*
+2. **The door.** A **Door** object: like the Gate (walkable, sight passes) but house-sized: a doorway with a wooden
+   door standing open. Open and closed come later, as for gates. Placing it on a wall opens the wall there, like the
+   Gate. *Claude: yes, a Door object.*
+3. **The roof's shape.**
+   - (a) **Flat** with a low edge, slate on top. Works for any shape.
+   - (b) **Sloped on every side** (a hip roof): each hex's roof is higher the further it is from the outside, so the
+     roof rises to a ridge in the middle. Works for any shape, and a long house gets a long ridge by itself.
+   *Claude: (b). It reads as a house from above, and needs no rule for which way the ridge runs.*
+4. **Who sees the roof fade.** The roof turns see-through while a token stands inside under it.
+   - (a) **Everyone** sees it fade while any token is inside. Fog still hides what a player's token can't see.
+   - (b) Only the players with a token inside (and the DM).
+   *Claude: (a). Simpler, and fog already keeps the inside secret. The DM's Map Editor always shows roofs faint, so
+   the inside can be painted.*
+5. **The walls of a house.** Battlements look wrong on a house. *Claude: a wall next to a Roof hex has a plain top
+   (no battlements) and the roof sits on it.*
+
+## Steps
+
+- **T10.1 Roof brush:** `look.roofs` (look only, like cliffs), paint and erase, Clear Map and a smaller board remove it.
+- **T10.2 Door object:** rules (walkable, sight passes, opens a wall when placed) and its doorway drawn in the wall.
+- **T10.3 The roof drawn:** the roof shape over each joined patch of Roof hexes; walls under a roof lose battlements.
+- **T10.4 The fade:** a roof turns see-through while a token is inside it; faint in the Map Editor.
+- **T10.5 Ready-made buildings:** a few set shapes in the Object tab (hut, house, long hall), turnable; placing one
+  paints its walls, door and roof in one go (one server call, checked on the board and against tokens first).
+- **T10.6 Check:** a building with a door on scene 11; a token walks in through the door and the roof fades.
+
+## Not in T10 (later)
+
+- Doors that open and close or lock; windows; floors inside; several storeys; buildings as models from Eclipse.
+- Picking roof and wall looks (thatch, wood…).
