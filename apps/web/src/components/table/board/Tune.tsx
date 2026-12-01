@@ -25,6 +25,7 @@ import { Tabletop, rimOuter } from './ground/TableScenery.tsx'
 import { type BoardFrame } from './ground/hexMath.ts'
 import { waterTime } from './ground/boardLooks.ts'
 import { Rain, Snow, DriftingFog, Dust } from './lighting/BoardWorld.tsx'
+import { World } from './lighting/World.tsx'
 import { useGraphics } from '../../../features/table/hooks/graphicsSettings.ts'
 import { startZoom } from '../../../features/table/hooks/tableUtils.ts'
 
@@ -50,6 +51,12 @@ export const TUNE = {
     'AO':       { on: true, radius: 1.2, intensity: 2.2, distanceFalloff: 1, halfRes: true, color: '#000000' },
     'Bloom':    { on: true, threshold: 0.85, smoothing: 0.2, intensity: 0.7 },
     'Vignette': { on: true, offset: 0.3, darknessScale: 1 },
+
+    // ---- the world around the board (camera track C3, lighting/World.tsx): instead of felt when the Room is off ----
+    //   land…: the land's colour in each mood; patches: how blotchy it is; fadeFrom / fadeTo: where the land starts and finishes
+    //   melting into the background (times the board's size); hills / hillHigh / hillFar: the ring of hills; hillFade: how
+    //   much they fade (1 = gone); sky / skyTop: the dome seen when the camera tilts, and its top colour
+    'World': { on: true, landDay: '#46552f', landDawn: '#4b4a34', landDusk: '#3b3530', landNight: '#1b2219', landDungeon: '#151316', patches: 0.35, fadeFrom: 1.1, fadeTo: 3.2, hills: 36, hillHigh: 3, hillFar: 2.6, hillFade: 0.7, sky: true, skyTop: '#0b1220' },
 
     // ---- the table: the felt and the wooden rim; with the scene's Room on, a real table in a dim room with candles ----
     'Table': { felt: '#2a1d14', wood: '#5b3a22' },
@@ -127,6 +134,7 @@ const LIMITS: Record<string, [number, number]> = {
     'View: top.turn': [-180, 180], 'View: top.fit': [0.3, 2], 'View: top.lens': [10, 90],
     'Grid.edgeInner': [0.5, 1], 'Grid.edgeOuter': [1, 1.3],
     'Room.tableTop': [-2, 1], 'Room.floorY': [-60, 0], 'Doors.open': [0, 180],
+    'World.patches': [0, 1], 'World.fadeFrom': [0.8, 3], 'World.fadeTo': [1.2, 8], 'World.hills': [0, 120], 'World.hillHigh': [0, 12], 'World.hillFar': [1.2, 6], 'World.hillFade': [0, 1],
     'Towers.tall': [1.2, 5], 'Towers.side': [0.8, 2.2], 'Towers.roofHigh': [0.3, 4], 'Towers.roofOverhang': [0, 0.6],
     'Walls.stoneTint': [0, 0.5], 'Walls.mossAmount': [0, 1], 'Walls.castleThick': [0.3, 1.2], 'Walls.courseHigh': [0.1, 0.4], 'Walls.gateHigh': [1.2, 3], 'Walls.pictureBoost': [0.5, 4],
     'Houses.wallThick': [0.05, 0.5], 'Houses.doorWide': [0.3, 1.4], 'Houses.doorHigh': [0.4, 1.15], 'Houses.windowWide': [0.1, 1],
@@ -332,8 +340,10 @@ function TuneStage({ look, radius, frame, noEffects, children }: { look: SceneLo
             <TuneCamera />
             <color attach="background" args={[mood.background]} />
             <Lights mood={mood} moodName={moodName} radius={radius} shadowMapSize={graphics.shadowMapSize} castShadow={graphics.shadows !== 'off'} />
-            <Tabletop wood={values['Table'].wood} surface={values['Table'].felt} felt={!room} radius={radius} frame={frame} />
+            {/* the felt goes on forever unless the Room or the World is on */}
+            <Tabletop wood={values['Table'].wood} surface={values['Table'].felt} felt={!room && !values['World'].on} radius={radius} frame={frame} />
             {room && <Room radius={radius} />}
+            {!room && values['World'].on && <World look={values['World']} moodName={moodName} background={mood.background} radius={radius} />}
 
             {/* the game: hexes, tokens, overlays, the camera (BoardCanvas.tsx) */}
             {children}
