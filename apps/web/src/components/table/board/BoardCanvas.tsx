@@ -17,6 +17,7 @@ import { Overlays, AreaFlash, Fog } from './overlays/BoardActs.tsx'
 import { SelectedObjectMark } from './overlays/SelectedObject.tsx'
 import { TokenOnBoard } from './tokens/TokenOnBoard.tsx'
 import { BoardCamera } from './BoardCamera.tsx'
+import { EyeCamera } from './EyeCamera.tsx'
 import { HexGrid } from './HexGrid.tsx'
 
 // The 3D board: the GAME on it (hexes, walls, what's placed, tokens, overlays, fog of war, the camera).
@@ -51,7 +52,7 @@ export function BoardCanvas({ c }: { c: TableController }) {
             <Overlays overlays={overlays} userId={data?.userId ?? 0} heights={heights} labels={boardRef} />
             <AreaFlash keys={newest?.area ?? null} flashId={newest?.id ?? null} heights={heights} />
             {/* step 18: the fog over what the party hasn't seen */}
-            <Fog hexes={hexes} fog={fog} dm={isDm} />
+            <Fog hexes={hexes} fog={c.shownFog} dm={isDm && !c.eyesToken} />
             {/* T4: thin hex lines from a shader on one sheet (not as objects). Off = the sheet is not drawn. */}
             <HexGrid frame={frame} heights={heights} cliffs={look.cliffs} mode={gridOf(look)} />
             {/* buildings: one object each, drawn as a house (Houses.tsx) */}
@@ -62,13 +63,15 @@ export function BoardCanvas({ c }: { c: TableController }) {
             <StillFeatures features={features} heights={heights} onHexClick={onHexClick} style={style} />
             {/* object editor (O3): the selected object's hexes tinted, a ring on its anchor hex */}
             <SelectedObjectMark object={c.selectedObject} heights={heights} />
-            {tokens.map((token) => (
+            {c.shownTokens.map((token) => (
                 <TokenOnBoard key={token.id} token={token} mine={token.ownerId === data?.userId} labels={boardRef}
                     walls={walls} heights={heights} selected={token.id === selected} notice={notices.get(token.id) ?? null} onPick={onTokenClick} />
             ))}
 
             {/* the camera: frames the board, glides between views, DM can still pan / turn / zoom (BoardCamera.tsx) */}
-            <BoardCamera view={view} fitKey={fitKey} focus={selectedAt ?? currentAt} painting={painting || tool.type === 'measure' || tool.type === 'select'} radius={radius} box={frame.box} />
+            {c.eyesToken && c.eyesAt
+                ? <EyeCamera key={c.eyesToken.id} tokenId={c.eyesToken.id} at={c.eyesAt} lookAt={frame.box ? [(frame.box.minX + frame.box.maxX) / 2, 0, (frame.box.minZ + frame.box.maxZ) / 2] : [0, 0, 0]} />   /* E7: first person, facing the board's middle */
+                : <BoardCamera view={view} fitKey={fitKey} focus={selectedAt ?? currentAt} painting={painting || tool.type === 'measure' || tool.type === 'select'} radius={radius} box={frame.box} />}
             {/* whose turn it is: a soft spotlight and a glowing ring under them (BoardMoments.tsx; their look is in Tune.tsx) */}
             <TurnSpotlight at={selectedAt} />
             <TurnRing at={selectedAt} />

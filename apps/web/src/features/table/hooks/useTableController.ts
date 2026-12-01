@@ -1,10 +1,11 @@
 import { useMemo, useState, useRef, useEffect, useCallback } from 'react'
-import { boardOf, boardHexes, wallsOf, hexKey, hexFromKey, objectKeyAt, modelFootprint, TURNS, type SceneLook, type Hex, type Feature, type FeatureChange } from '@tenebris/rules/board'
+import { boardOf, boardHexes, wallsOf, sightOf, hexKey, hexFromKey, objectKeyAt, modelFootprint, TURNS, type SceneLook, type Hex, type Feature, type FeatureChange } from '@tenebris/rules/board'
 import { shownTurn } from '../../../components/table/board/models/BoardModels.tsx'
 import { useParams, useSearchParams } from 'react-router'
 import { useScene, usePaint, usePlaceToken, useMoveToken, useRemoveToken, useTableSync, useSetLook, useTableFeed, useTableAct, useAddOverlay, useRemoveOverlay, useResetFog, useClearMap, useChangeFeature, useTokenActions, type Token, type PlaceRequest } from './tableQueries.ts'
 import { turnBudgetOf } from './turnBudget.ts'
 import { FEET_PER_HEX } from '@tenebris/rules/board'
+import { visibleFrom } from '@tenebris/rules/sight'
 import { type BoardView } from '../../../components/table/board/BoardCamera.tsx'
 import { type Tool, type Acting, PAINT_TOOLS } from './tableTypes.ts'
 import { frameOf } from '../../../components/table/board/ground/hexMath.ts'
@@ -223,6 +224,27 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
     }, [selectedToken?.q, selectedToken?.r, heights]);
 
     const canMove = (t: Token) => isDm || t.ownerId === data?.userId;
+
+    // ---- first person (camera C4 / turn economy E7): look through a token's eyes ----
+    // The DM can look through any token, a player through their own (the same tokens they may move). Fog applies: the
+    // board shows only what that token can see from where it stands. It only ever hides more of what this screen was
+    // already sent (the server decides what reaches a player), so nothing hidden is shown.
+    const [eyesId, setEyesId] = useState<number | null>(null);
+    const eyesToken = editing ? null : tokens.find((t) => t.id === eyesId) ?? null;
+    const eyesAt = useMemo<[number, number, number] | null>(() => {
+        if (!eyesToken) return null;
+        const [x, , z] = hexToWorld(eyesToken, 1);
+        return [x, 0.1 + liftOf(heights, eyesToken), z];
+    }, [eyesToken?.q, eyesToken?.r, heights]);
+    const eyesSees = useMemo(() => {
+        if (!eyesToken) return null;
+        const b = frame.board;
+        const reach = b.shape === 'hex' ? b.radius * 2 : b.cols + b.rows;     // right across the board, as the server's
+        return visibleFrom([{ q: eyesToken.q, r: eyesToken.r }], sightOf(terrain, features), reach, b);
+    }, [eyesToken?.q, eyesToken?.r, terrain, features, frame]);
+    const shownTokens = useMemo(() => (eyesSees ? tokens.filter((t) => t.id === eyesId || eyesSees.has(hexKey(t))) : tokens), [tokens, eyesSees, eyesId]);
+    const shownFog = useMemo(() => (eyesSees ? { visible: [...eyesSees], explored: fog?.explored ?? hexes.map(hexKey) } : fog), [eyesSees, fog, hexes]);
+    const lookThrough = (t: Token | null) => setEyesId(t && canMove(t) ? t.id : null);
     // E3: in a fight, on the selected token's own turn, the way it would walk is shown, red past the movement it has
     // left (HoverLayer). Out of a fight, or off its turn, nothing is drawn (the board stays clean, as before).
     const movable = !editing && selectedToken && canMove(selectedToken) ? selectedToken : null;
@@ -309,7 +331,7 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
 
 
     return {
-        hexes, radius, frame, campId, editing, tv, data, error, terrain, walkPlan, move, remove, view, setView, fitKey, setFitKey, surfaces, features, walls, look, heights, setLook, dpr, showPerf, noEffects, tool, setTool, selected, setSelected, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, summonKind, setSummonKind, message, setMessage, boardRef, lines, isDm, tokens, overlays, fog, feed, removeOverlay, resetFog, acting, setActing, brush, setBrush, clearMap, painting, shapeOrigin, newest, notices, selectedToken, turns, currentAt, selectedAt, canMove, done, onHexClick, onStroke, onTokenClick, mode, selectedObject, turnObject, sizeObject, objectMode, setObjectMode, deleteObject,
+        hexes, radius, frame, campId, editing, tv, eyesToken, eyesAt, shownTokens, shownFog, lookThrough, data, error, terrain, walkPlan, move, remove, view, setView, fitKey, setFitKey, surfaces, features, walls, look, heights, setLook, dpr, showPerf, noEffects, tool, setTool, selected, setSelected, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, summonKind, setSummonKind, message, setMessage, boardRef, lines, isDm, tokens, overlays, fog, feed, removeOverlay, resetFog, acting, setActing, brush, setBrush, clearMap, painting, shapeOrigin, newest, notices, selectedToken, turns, currentAt, selectedAt, canMove, done, onHexClick, onStroke, onTokenClick, mode, selectedObject, turnObject, sizeObject, objectMode, setObjectMode, deleteObject,
     };
 }
 

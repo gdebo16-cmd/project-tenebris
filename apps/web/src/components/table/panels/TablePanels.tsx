@@ -104,8 +104,14 @@ export function TablePanels({ c }: { c: TableController }) {
                 )}
                 {/* C2: the camera angles (their values: Tune.tsx -> 'View: …') */}
                 {BOARD_VIEWS.map((v) => (
-                    <button key={v.view} type="button" className={styles.viewButton} aria-pressed={view === v.view} onClick={() => setView(v.view)}>{v.label}</button>
+                    <button key={v.view} type="button" className={styles.viewButton} aria-pressed={!c.eyesToken && view === v.view} onClick={() => { c.lookThrough(null); setView(v.view); }}>{v.label}</button>
                 ))}
+                {/* E7: first person, through the selected token's eyes (the DM: any token; a player: their own) */}
+                {!editing && (c.eyesToken || (selectedToken && canMove(selectedToken))) && (
+                    <button type="button" className={styles.viewButton} aria-pressed={!!c.eyesToken}
+                        title={c.eyesToken ? `Looking through ${c.eyesToken.name}'s eyes: drag to look around` : `Look through ${selectedToken?.name}'s eyes`}
+                        onClick={() => c.lookThrough(c.eyesToken ? null : selectedToken)}>{c.eyesToken ? `Eyes: ${c.eyesToken.name}` : 'Eyes'}</button>
+                )}
                 <button type="button" className={styles.viewButton} onClick={() => setFitKey(fitKey + 1)}>Fit</button>
             </div>
 
