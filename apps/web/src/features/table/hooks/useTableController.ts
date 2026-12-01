@@ -1,7 +1,7 @@
 import { useMemo, useState, useRef, useEffect, useCallback } from 'react'
 import { boardOf, boardHexes, wallsOf, hexKey, hexFromKey, objectKeyAt, modelFootprint, TURNS, type SceneLook, type Hex, type Feature, type FeatureChange } from '@tenebris/rules/board'
 import { shownTurn } from '../../../components/table/board/models/BoardModels.tsx'
-import { useParams } from 'react-router'
+import { useParams, useSearchParams } from 'react-router'
 import { useScene, usePaint, usePlaceToken, useMoveToken, useRemoveToken, useTableSync, useSetLook, useTableFeed, useTableAct, useAddOverlay, useRemoveOverlay, useResetFog, useClearMap, useChangeFeature, useTokenActions, type Token, type PlaceRequest } from './tableQueries.ts'
 import { turnBudgetOf } from './turnBudget.ts'
 import { FEET_PER_HEX } from '@tenebris/rules/board'
@@ -17,8 +17,10 @@ import { type Area } from '@tenebris/rules/sight'
 // All the table's state, data and click handling in one place: TablePage.tsx, TablePanels.tsx and BoardCanvas.tsx read from it.
 export function useTableController(mode: 'session' | 'editor', editSceneId: number | null) {
     const { campId = '' } = useParams();
+    const [search] = useSearchParams();
     const editing = mode === 'editor';
-    const board = editing && editSceneId ? `${campId}@${editSceneId}` : campId;   // which board this page shows (tableQueries)
+    const tv = !editing && search.get('tv') === '1';           // E6: the players' view, for the screen on the TV
+    const board = editing && editSceneId ? `${campId}@${editSceneId}` : tv ? `${campId}~tv` : campId;   // which board this page shows (tableQueries)
     const { data, error } = useScene(board);
     const terrain = data?.scene?.terrain ?? {};
     const paint = usePaint(board);
@@ -307,7 +309,7 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
 
 
     return {
-        hexes, radius, frame, campId, editing, data, error, terrain, walkPlan, move, remove, view, setView, fitKey, setFitKey, surfaces, features, walls, look, heights, setLook, dpr, showPerf, noEffects, tool, setTool, selected, setSelected, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, summonKind, setSummonKind, message, setMessage, boardRef, lines, isDm, tokens, overlays, fog, feed, removeOverlay, resetFog, acting, setActing, brush, setBrush, clearMap, painting, shapeOrigin, newest, notices, selectedToken, turns, currentAt, selectedAt, canMove, done, onHexClick, onStroke, onTokenClick, mode, selectedObject, turnObject, sizeObject, objectMode, setObjectMode, deleteObject,
+        hexes, radius, frame, campId, editing, tv, data, error, terrain, walkPlan, move, remove, view, setView, fitKey, setFitKey, surfaces, features, walls, look, heights, setLook, dpr, showPerf, noEffects, tool, setTool, selected, setSelected, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, summonKind, setSummonKind, message, setMessage, boardRef, lines, isDm, tokens, overlays, fog, feed, removeOverlay, resetFog, acting, setActing, brush, setBrush, clearMap, painting, shapeOrigin, newest, notices, selectedToken, turns, currentAt, selectedAt, canMove, done, onHexClick, onStroke, onTokenClick, mode, selectedObject, turnObject, sizeObject, objectMode, setObjectMode, deleteObject,
     };
 }
 

@@ -75,10 +75,12 @@ export type PlaceRequest =
     | { kind: 'monster'; campaignMonsterId: number }
     | { kind: 'summon'; monsterId: number; name: string; ownerId: number | null };      // monsterId: its stat block (E2c)
 
-// Which board a page shows: "41" = campaign 41's live board (play session); "41@7" = board 7 in the map editor.
+// Which board a page shows: "41" = campaign 41's live board (play session); "41@7" = board 7 in the map editor;
+// "41~tv" = the live board as the players see it, on the DM's screen that is up on the TV (turn economy E6).
 // Every hook below takes this "board" string, so the editor and the session keep separate copies of what they show.
-export const campOf = (board: string) => board.split('@')[0];
+export const campOf = (board: string) => board.split('@')[0].replace(/~tv$/, '');
 export const editOf = (board: string) => (board.includes('@') ? Number(board.split('@')[1]) : null);
+export const tvOf = (board: string) => board.endsWith('~tv');
 export const sceneKey = (board: string) => ['campaign', board, 'scene'];
 
 export function useScene(board: string) {
@@ -87,7 +89,7 @@ export function useScene(board: string) {
         queryKey: sceneKey(board),
         queryFn: () => {
             debugLog('loading the scene from the server');
-            return api<SceneData>(editId ? `/api/scenes/${editId}/edit` : `/api/campaigns/${campOf(board)}/scene`);
+            return api<SceneData>(editId ? `/api/scenes/${editId}/edit` : `/api/campaigns/${campOf(board)}/scene${tvOf(board) ? '?view=players' : ''}`);
         },
         refetchOnWindowFocus: false,       // the socket keeps it up to date; reloading on focus redrew the whole board
     });
@@ -157,7 +159,8 @@ export function useTableSync(campId: string) {
     const queryClient = useQueryClient();
     useEffect(() => {
         if (!campId) return;
-        const join = () => socket.emit('join-campaign', campOf(campId));
+        // the players' view (E6) stays out of the DM's room: the server then sends it only what players may see
+        const join = () => socket.emit('join-campaign', campOf(campId), { view: tvOf(campId) ? 'players' : 'own' });
         const onTable = (update: TableUpdate) => {
             debugLog("socket: 'table' news (someone painted or moved)");
             queryClient.setQueryData<SceneData>(sceneKey(campId), (old) =>

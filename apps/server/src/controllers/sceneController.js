@@ -55,14 +55,17 @@ async function sceneAnswer(campId, role, userId, scene) {
     return answer;
 }
 
-// GET /api/campaigns/:id/scene -> { scene, isDm, userId, tokens, placeable? }
+// GET /api/campaigns/:id/scene[?view=players] -> { scene, isDm, userId, tokens, placeable? }
+// view=players (turn economy E6): the DM's screen that is up on the TV gets exactly what a player gets (the party's
+// fog, no monster HP, nothing to place), so nothing DM-only ever reaches it.
 export async function getActiveScene(req, res) {
     const campId = Number(req.params.id);
-    const role = await roleIn(req, res, campId);
-    if (!role) return;
+    const realRole = await roleIn(req, res, campId);
+    if (!realRole) return;
+    const role = req.query.view === 'players' ? 'player' : realRole;
 
     let scene = await Scenes.activeScene(campId);
-    if (!scene && role === 'dm') {
+    if (!scene && realRole === 'dm') {
         scene = await Scenes.createActiveScene(campId, 'Scene 1');
         req.app.get('io')?.to(`campaign:${campId}`).emit('table-opened', { sceneId: scene.id });
     }

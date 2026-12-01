@@ -82,14 +82,17 @@ io.on('connection', (socket) => {
 	});
 	// The DM page and the monster sheet: join a campaign's room (any member) and, for the DM, its DM room,
 	// where the server sends monster rolls. Players never join the DM room.
-	socket.on('join-campaign', async (campaignId) => {
+	// opts.view 'players' (turn economy E6): the DM's TV screen. It joins as a player would, and leaves the DM room, so
+	// the table news it gets is the players' (their fog, no monster numbers) and no DM-only question reaches it.
+	socket.on('join-campaign', async (campaignId, opts) => {
 		const campId = Number(campaignId);
 		if (!Number.isInteger(campId)) return;
 		const { rows } = await pool.query(
 			`SELECT role FROM campaign_members WHERE campaign_id = $1 AND user_id = $2`, [campId, userId]);
 		if (!rows[0]) return;
 		socket.join(`campaign:${campId}`);
-		if (rows[0].role === 'dm') socket.join(`campaign:${campId}:dm`);
+		if (rows[0].role === 'dm' && opts?.view !== 'players') socket.join(`campaign:${campId}:dm`);
+		else socket.leave(`campaign:${campId}:dm`);
 	});
 	socket.on('roll', (label) => {
 		if (!socket.data.characterId || typeof label !== 'string') return;

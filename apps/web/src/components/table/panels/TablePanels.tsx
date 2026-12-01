@@ -1,4 +1,5 @@
 import { useRef, useState, useEffect } from 'react'
+import { useSearchParams } from 'react-router'
 import { type SceneLook } from '@tenebris/rules/board'
 import { type TableController } from '../../../features/table/hooks/useTableController.ts'
 import { Toolbar } from '../toolbar/Toolbar.tsx'
@@ -19,6 +20,7 @@ import styles from '../../../styles/components/table/panels/TablePanels.module.c
 export function TablePanels({ c }: { c: TableController }) {
     const { campId, editing, data, move, remove, view, setView, fitKey, setFitKey, look, setLook, tool, setTool, setSelected, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, summonKind, setSummonKind, message, setMessage, isDm, tokens, overlays, feed, removeOverlay, resetFog, acting, setActing, brush, setBrush, clearMap, shapeOrigin, selectedToken, turns, canMove, done, mode } = c;
     const scene = data?.scene;
+    const [, setSearch] = useSearchParams();
     // the selected token's action block beside the board (turn economy E3): opened by Attack on its card
     const [attackOpen, setAttackOpen] = useState(false);
     useEffect(() => setAttackOpen(false), [selectedToken?.id]);
@@ -89,8 +91,14 @@ export function TablePanels({ c }: { c: TableController }) {
             <div className={styles.viewButtons}>
                 {/* play session: which board is on the table (the DM can switch it) */}
                 {!editing && <BoardSelector campId={campId} isDm={isDm} />}
+                {/* E6: this screen shows what the players see (for the TV), or the DM's own view; the server decides what it gets */}
+                {!editing && (isDm || c.tv) && (
+                    <button type="button" className={styles.viewButton} aria-pressed={c.tv}
+                        title={c.tv ? 'Back to the DM view' : "Show what the players see (the party's fog, no monster HP): put this screen on the TV"}
+                        onClick={() => setSearch(c.tv ? {} : { tv: '1' })}>{c.tv ? "Players' view: on" : "Players' view"}</button>
+                )}
                 {/* E5: the DM sheet in a window of its own (the laptop), while this board can be on the TV */}
-                {!editing && isDm && (
+                {!editing && (isDm || c.tv) && (
                     <button type="button" className={styles.viewButton}
                         onClick={() => window.open(`/campaign/${campId}/dm-window`, `tenebris-dm-${campId}`, 'popup,width=1280,height=820')}>DM sheet</button>
                 )}
