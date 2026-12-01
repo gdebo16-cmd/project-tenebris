@@ -196,8 +196,11 @@ function TokenPiece({ token, mine, selected, labels, walls, heights, notice, onC
     // under the name: a character's HP, a monster's health word (players never see its numbers), and conditions
     const health = token.hp ? `${token.hp.current}/${token.hp.max}${token.hp.temp > 0 ? ` +${token.hp.temp}` : ''}` : token.health;
     const details = [health, ...token.conditions].filter(Boolean).join(' · ');
+    // One line (name · health), so neighbours in a melee overlap less; the selected token's label is always on top
+    // (drei sets z-index by distance inside zIndexRange: the selected one gets a range above everyone else's).
     const label = (at: [number, number, number]) => (
         <Html position={at} center className={styles.label} wrapperClass={styles.labelWrap}
+            zIndexRange={selected ? [16777271, 16777200] : [16777100, 0]}
             pointerEvents="none" portal={labels as RefObject<HTMLElement>}>
             <span className={styles.labelName}>{token.name}</span>
             {details && <span className={styles.labelDetails}>{details}</span>}
