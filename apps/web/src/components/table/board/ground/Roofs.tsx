@@ -131,8 +131,9 @@ function FadingRoof({ geometry, target }: { geometry: BufferGeometry; target: nu
 
 // top: how tall the walls are (the roof sits on them). tokensAt: the hexes tokens stand on, as "q,r q,r ..."
 // (one text, so the roofs only look again when a token really moves). editing: the Map Editor (every roof faint).
-export function Roofs({ roofs, heights, top, tokensAt, editing }: { roofs?: Record<string, 1>; heights: Record<string, number>; top: number; tokensAt: string; editing: boolean }) {
+export function Roofs({ roofs, heights, tokensAt, editing }: { roofs?: Record<string, 1>; heights: Record<string, number>; tokensAt: string; editing: boolean }) {
     const look = useTune()['Roofs'];
+    const top = useTune()['Walls'].tall;          // H1: the roof sits on the walls, whatever their height
     const patches = useMemo(() => (roofs ? buildRoofs(roofs, heights, top, look) : []),
         [roofs, heights, top, look.slope, look.maxRise, look.overhang, look.eaveDrop, look.eaveLift]);   // eslint-disable-line react-hooks/exhaustive-deps
     useEffect(() => () => patches.forEach((p) => p.geometry.dispose()), [patches]);

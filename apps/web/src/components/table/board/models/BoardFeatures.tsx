@@ -83,19 +83,19 @@ function WallTorch({ seed }: { seed: number }) {
     return (
         <group position={[TORCH_SIDE.x, 0, TORCH_SIDE.z]} rotation={[0, -Math.PI / 6, 0]}>
             {/* the iron bracket against the wall, and the torch leaning out of it */}
-            <mesh position={[0, 0.62, 0]} castShadow>
+            <mesh position={[0, 1.7, 0]} castShadow>
                 <boxGeometry args={[0.05, 0.22, 0.12]} />
                 <meshStandardMaterial color="#26211c" metalness={0.6} roughness={0.5} />
             </mesh>
-            <mesh position={[0.07, 0.72, 0]} rotation={[0, 0, -0.35]} castShadow>
+            <mesh position={[0.07, 1.8, 0]} rotation={[0, 0, -0.35]} castShadow>
                 <cylinderGeometry args={[0.03, 0.025, 0.36, 8]} />
                 <meshStandardMaterial color="#5a3b22" roughness={0.9} />
             </mesh>
-            <mesh ref={flame} position={[0.13, 0.92, 0]}>
+            <mesh ref={flame} position={[0.13, 2.0, 0]}>
                 <sphereGeometry args={[1, 10, 10]} />
                 <meshBasicMaterial color={[4, 1.8, 0.5]} toneMapped={false} />
             </mesh>
-            <pointLight ref={light} position={[0.25, 1.0, 0]} color={look.fireColor} distance={7} decay={2} intensity={0} />
+            <pointLight ref={light} position={[0.25, 2.08, 0]} color={look.fireColor} distance={7} decay={2} intensity={0} />
         </group>
     );
 }

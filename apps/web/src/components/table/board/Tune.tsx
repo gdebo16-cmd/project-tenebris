@@ -83,19 +83,20 @@ export const TUNE = {
     // ---- wall types (W2, wallKinds.ts), in the style of Gabriel's Prism diorama: cool blue-grey ashlar, dark mortar, moss ----
     //   stoneTint: how much each block's shade differs; castleThick: a castle wall's thickness; courseHigh: one row of blocks;
     //   moss / mossAmount: the moss on upward faces; wood: palisade stakes; plaster / timber: the plaster wall
+    //   tall: how tall every wall is (H1: a token is ~1.6, so walls are ~2.6); the painted roofs and houses sit on it
     //   gateHigh: how tall a gatehouse is (a Gate in a castle wall, W5); iron: the bands on its doors
     //   pictures: the stone and wood picture sets on (W3); pictureBoost: how much brighter the colour under a picture is
-    'Walls': { stone: '#7c8591', stoneTint: 0.16, mortar: '#2a2d33', moss: '#53683a', mossAmount: 0.75, castleThick: 0.62, courseHigh: 0.2, gateHigh: 1.75, iron: '#26272b', pictures: true, pictureBoost: 1.8, wood: '#4a3a2c', plaster: '#a99f8d', timber: '#2f241b' },
+    'Walls': { stone: '#7c8591', stoneTint: 0.16, mortar: '#2a2d33', moss: '#53683a', mossAmount: 0.75, castleThick: 0.62, courseHigh: 0.2, tall: 2.6, gateHigh: 3.3, iron: '#26272b', pictures: true, pictureBoost: 1.8, wood: '#4a3a2c', plaster: '#a99f8d', timber: '#2f241b' },
 
     // ---- castle towers (W4, Towers.tsx): the stone is the Walls group's ----
     //   tall: how tall (the walls are 1.2); side: how wide; roofHigh / roofOverhang: the slate roof on a Roofed tower
-    'Towers': { tall: 2.4, side: 1.35, slate: '#363c46', roofHigh: 1.7, roofOverhang: 0.18 },
+    'Towers': { tall: 4.6, side: 1.6, slate: '#363c46', roofHigh: 1.7, roofOverhang: 0.18 },
 
     // ---- buildings, drawn as houses (Houses.tsx): plaster and timber walls, lit windows, a chimney ----
     //   wallThick: how thick a wall is; doorWide / doorHigh: the doorway; windowWide / windowHigh / windowLow: each window,
     //   and how high its bottom is; beam: how thick the timber beams are; chimneyHigh: how far it stands above the walls
     //   The roof is the Roofs group's (it fades the same way); the door's wood and opening are the Doors group's.
-    'Houses': { plaster: '#d8cbb0', timber: '#3b2a1e', windowGlow: '#ffb35c', glowStrength: 1.6, chimney: '#6b6259', wallThick: 0.18, doorWide: 0.7, doorHigh: 0.85, windowWide: 0.34, windowHigh: 0.3, windowLow: 0.5, beam: 0.07, chimneyHigh: 1.1 },
+    'Houses': { plaster: '#d8cbb0', timber: '#3b2a1e', windowGlow: '#ffb35c', glowStrength: 1.6, chimney: '#6b6259', wallThick: 0.18, doorWide: 1.1, doorHigh: 1.95, windowWide: 0.42, windowHigh: 0.45, windowLow: 1.1, beam: 0.07, chimneyHigh: 1.1 },
 
     // ---- doors in walls (T10): the wooden door, and how far it stands open (degrees) ----
     'Doors': { wood: '#6b4a2b', open: 100 },
@@ -135,10 +136,10 @@ const LIMITS: Record<string, [number, number]> = {
     'Grid.edgeInner': [0.5, 1], 'Grid.edgeOuter': [1, 1.3],
     'Room.tableTop': [-2, 1], 'Room.floorY': [-60, 0], 'Doors.open': [0, 180],
     'World.patches': [0, 1], 'World.fadeFrom': [0.8, 3], 'World.fadeTo': [1.2, 8], 'World.hills': [0, 120], 'World.hillHigh': [0, 12], 'World.hillFar': [1.2, 6], 'World.hillFade': [0, 1],
-    'Towers.tall': [1.2, 5], 'Towers.side': [0.8, 2.2], 'Towers.roofHigh': [0.3, 4], 'Towers.roofOverhang': [0, 0.6],
-    'Walls.stoneTint': [0, 0.5], 'Walls.mossAmount': [0, 1], 'Walls.castleThick': [0.3, 1.2], 'Walls.courseHigh': [0.1, 0.4], 'Walls.gateHigh': [1.2, 3], 'Walls.pictureBoost': [0.5, 4],
-    'Houses.wallThick': [0.05, 0.5], 'Houses.doorWide': [0.3, 1.4], 'Houses.doorHigh': [0.4, 1.15], 'Houses.windowWide': [0.1, 1],
-    'Houses.windowHigh': [0.1, 0.6], 'Houses.windowLow': [0.2, 0.8], 'Houses.beam': [0, 0.2], 'Houses.chimneyHigh': [0, 3], 'Houses.glowStrength': [0, 6],
+    'Towers.tall': [2, 9], 'Towers.side': [0.8, 2.6], 'Towers.roofHigh': [0.3, 4], 'Towers.roofOverhang': [0, 0.6],
+    'Walls.stoneTint': [0, 0.5], 'Walls.mossAmount': [0, 1], 'Walls.castleThick': [0.3, 1.2], 'Walls.courseHigh': [0.1, 0.4], 'Walls.gateHigh': [2, 6], 'Walls.tall': [1, 5], 'Walls.pictureBoost': [0.5, 4],
+    'Houses.wallThick': [0.05, 0.5], 'Houses.doorWide': [0.5, 1.5], 'Houses.doorHigh': [1, 2.4], 'Houses.windowWide': [0.1, 1],
+    'Houses.windowHigh': [0.1, 1], 'Houses.windowLow': [0.2, 2], 'Houses.beam': [0, 0.2], 'Houses.chimneyHigh': [0, 3], 'Houses.glowStrength': [0, 6],
     'Vignette.offset': [0, 1], 'Bloom.threshold': [0, 1], 'Bloom.smoothing': [0, 1],
 };
 // Settings that are a choice from a list

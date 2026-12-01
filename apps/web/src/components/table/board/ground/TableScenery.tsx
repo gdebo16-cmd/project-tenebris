@@ -192,11 +192,11 @@ const ROCKS_PER_HEX = 7;
 // that one rule; a Block hex with no Block neighbours is a lone post (a pillar). Battlements run along the top.
 // Looks only: the rules still block the whole hex. Built in code and joined into one shape, with the stone picture
 // laid across the world, so the pattern runs on from piece to piece.
-export const WALL_TALL = 1.2;             // 2 levels at 0.6 each (Gabriel, 2026-11-30)
+export const WALL_TALL = 2.6;             // the default; the real height is Tune -> Walls -> tall (H1: token scale, a token is ~1.6)
 const WALL_THICK = 0.5;            // how thick the wall is, side to side (a hex is about 1.73 across)
 const POST_RADIUS = 0.5;           // the post on each hex's middle: a small six-sided block, a little wider than the wall
-const POST_EXTRA = 0.15;           // posts stand this much taller than the wall
-const MERLON = { along: 0.2, gap: 0.2, tall: 0.18 };   // battlements: stone teeth this long, this far apart, this tall
+const POST_EXTRA = 0.25;           // posts stand this much taller than the wall
+const MERLON = { along: 0.3, gap: 0.25, tall: 0.3 };   // battlements: stone teeth this long, this far apart, this tall
 const WALL_TEXTURE_SIZE = 2;       // one copy of the stone picture covers 2 x 2 world units (about one hex)
 const WALL_BASE = -0.1;            // walls start where every hex's bottom is, so no gap shows under them
 
@@ -261,15 +261,16 @@ type OpeningKind = 'gate' | 'door';
 const OPENINGS: Record<OpeningKind, { half: number; post: number; low: number; postOut: number; postTop: number }> = {
     //    half: from the middle to each post's middle, along the wall; post: a post's width along the wall
     //    low: the way through is this tall; postOut: how much wider than the wall a post is; postTop: above the wall
-    gate: { half: 0.62, post: 0.3,  low: 0.9,  postOut: 0.12, postTop: POST_EXTRA },
-    door: { half: 0.42, post: 0.22, low: 0.78, postOut: 0.04, postTop: 0 },
+    // H1 token scale: a token is ~1 wide and ~1.6 tall, so a gate's way through is 1.3 x 2.1 and a door's 1.1 x 1.95
+    gate: { half: 0.78, post: 0.26, low: 2.1,  postOut: 0.12, postTop: POST_EXTRA },
+    door: { half: 0.65, post: 0.2,  low: 1.95, postOut: 0.04, postTop: 0 },
 };
 export type Opening = { hex: Hex; kind: OpeningKind; turn: number };
 const DOOR_THICK = 0.06;
-function openingPieces(stone: BufferGeometry[], wood: BufferGeometry[], o: Opening, dir: { x: number; z: number }, lift: number, doorOpen: number, plain: boolean) {
+function openingPieces(stone: BufferGeometry[], wood: BufferGeometry[], o: Opening, dir: { x: number; z: number }, lift: number, doorOpen: number, plain: boolean, tall: number) {
     const size = OPENINGS[o.kind];
     const [x, , z] = hexToWorld(o.hex, 1);
-    const top = lift + WALL_TALL;
+    const top = lift + tall;
     const reach = size.half + size.post / 2;                 // from the middle to each post's outer side
     const a = { x: x - dir.x * reach, z: z - dir.z * reach };
     const b = { x: x + dir.x * reach, z: z + dir.z * reach };
@@ -295,6 +296,7 @@ type BuiltWalls = { stone: BufferGeometry | null; wood: BufferGeometry | null; t
 function buildWalls(walls: Hex[], openings: Opening[], heights: Record<string, number>, doorOpen: number, roofs: Record<string, 1>,
     wallTypes: Record<string, WallType>, look: WallLook): BuiltWalls | null {
     if (walls.length === 0 && openings.length === 0) return null;
+    const WALL_TALL = look.tall;                    // H1: the wall height from Tune (shadows the default above)
     const typeOf = (hex: Hex): WallType => wallTypes[hexKey(hex)] ?? 'stone';
     const typed = emptyBuckets();
     // T10: a wall hex next to a roof hex is a house wall: a plain top the roof sits on (no battlements, no taller post)
@@ -373,7 +375,7 @@ function buildWalls(walls: Hex[], openings: Opening[], heights: Record<string, n
             gatehousePieces(typed, wood, { x, z }, dir, liftOf(heights, gate) + WALL_BASE, look, seedOf(gate.q, gate.r, 3), doorOpen, size.half + size.post / 2, 2 * size.half - size.post);
             continue;
         }
-        openingPieces(pieces, wood, opening, dir, liftOf(heights, gate), doorOpen, underRoof(gate));
+        openingPieces(pieces, wood, opening, dir, liftOf(heights, gate), doorOpen, underRoof(gate), WALL_TALL);
     }
     const joined = pieces.length > 0 ? mergeGeometries(pieces) : null;
     pieces.forEach((p) => p.dispose());
@@ -418,7 +420,7 @@ function Walls({ walls, features, roofs = NO_ROOFS, wallTypes = NO_TYPES, height
             if (hex) openings.push({ hex, kind: kind as OpeningKind, turn: Number(turn) });
         }
         return buildWalls(walls, openings, heights, doors.open, roofs, wallTypes, look);
-    }, [walls, openingKeys, heights, doors.open, roofs, wallTypes, look.stone, look.stoneTint, look.mortar, look.castleThick, look.courseHigh, look.plaster, look.gateHigh, look.iron]);   // eslint-disable-line react-hooks/exhaustive-deps
+    }, [walls, openingKeys, heights, doors.open, roofs, wallTypes, look.stone, look.stoneTint, look.mortar, look.castleThick, look.courseHigh, look.plaster, look.gateHigh, look.iron, look.tall]);   // eslint-disable-line react-hooks/exhaustive-deps
     useEffect(() => () => { built?.stone?.dispose(); built?.wood?.dispose(); Object.values(built?.typed ?? {}).forEach((g) => g?.dispose()); }, [built]);   // free the old shapes
     const moss = useMemo(() => mossShader(look.moss, look.mossAmount), [look.moss, look.mossAmount]);
     const mossKey = `${look.moss}:${look.mossAmount}`;

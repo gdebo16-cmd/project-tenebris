@@ -14,7 +14,7 @@ import { type WallType } from '@tenebris/rules/board'
 type Shader = Parameters<Material['onBeforeCompile']>[0];      // as in boardLooks.ts
 
 export type Point = { x: number; z: number };
-export type WallLook = { stone: string; stoneTint: number; mortar: string; castleThick: number; courseHigh: number; plaster: string; gateHigh: number; iron: string };
+export type WallLook = { stone: string; stoneTint: number; mortar: string; castleThick: number; courseHigh: number; plaster: string; gateHigh: number; iron: string; tall: number };
 export type WallBuckets = { blocks: BufferGeometry[]; stakes: BufferGeometry[]; plaster: BufferGeometry[]; timber: BufferGeometry[] };
 export const emptyBuckets = (): WallBuckets => ({ blocks: [], stakes: [], plaster: [], timber: [] });
 
@@ -82,7 +82,7 @@ export function ashlarRun(p: WallBuckets, a: Point, b: Point, base: number, top:
     }
     if (ruin || plain) return;
     // capped merlons along the top: a stone tooth with a wider, flat cap stone on it
-    const tooth = 0.32, opening = 0.22, toothHigh = 0.28, cap = 0.07;
+    const tooth = 0.4, opening = 0.26, toothHigh = 0.4, cap = 0.09;     // H1: battlements at token scale
     for (let at = 0.12; at + tooth <= len; at += tooth + opening) {
         p.blocks.push(block(a, dir, at + tooth / 2, tooth - gap, thick * 0.92, top, top + toothHigh, shade(stone, rnd, look.stoneTint)));
         p.blocks.push(block(a, dir, at + tooth / 2, tooth + 0.06, thick + 0.08, top + toothHigh, top + toothHigh + cap, shade(stone, rnd, look.stoneTint * 0.6)));
@@ -114,7 +114,7 @@ function stakesRun(p: WallBuckets, a: Point, b: Point, base: number, top: number
         p.stakes.push(s, t);
     }
     // two rails on the inside face
-    for (const y of [0.35, 0.95]) {
+    for (const y of [(top - base) * 0.18, (top - base) * 0.68]) {       // low and high, whatever the wall's height
         const g = new BoxGeometry(len, 0.07, 0.06).toNonIndexed();
         g.rotateY(-Math.atan2(dir.z, dir.x));
         g.translate(a.x + dir.x * len / 2 - dir.z * 0.1, base + y, a.z + dir.z * len / 2 + dir.x * 0.1);

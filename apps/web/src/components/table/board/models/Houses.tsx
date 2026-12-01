@@ -16,7 +16,6 @@ import { BoxGeometry, Color, type BufferGeometry } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { type Hex, type Feature, hexKey, hexFromKey, buildingParts, HEX_DIRECTIONS } from '@tenebris/rules/board'
 import { hexToWorld, worldToHex, liftOf } from '../ground/hexMath.ts'
-import { WALL_TALL } from '../ground/TableScenery.tsx'
 import { useTune } from '../Tune.tsx'
 import { PictureMaterial } from '../ground/wallMaterials.tsx'
 
@@ -63,7 +62,7 @@ function wallStretch(p: Pieces, a: Point, b: Point, base: number, top: number, l
     p.timber.push(boxAlong(a, b, long, t + 0.03, base, base + beam));
 }
 
-function buildHouse(origin: Hex, feature: Feature, heights: Record<string, number>, look: HouseLook, doorOpen: number): Pieces {
+function buildHouse(origin: Hex, feature: Feature, heights: Record<string, number>, look: HouseLook, doorOpen: number, WALL_TALL: number): Pieces {
     const p: Pieces = { plaster: [], timber: [], glass: [], wood: [], stone: [] };
     const parts = buildingParts(origin, feature);
     if (parts.length === 0) return p;
@@ -138,9 +137,9 @@ function House({ origin, feature, heights, onHexClick }: { origin: Hex; feature:
     const doors = tune['Doors'];
     const walls = tune['Walls'];
     const shapes = useMemo(() => {
-        const p = buildHouse(origin, feature, heights, look, doors.open);
+        const p = buildHouse(origin, feature, heights, look, doors.open, walls.tall);
         return { plaster: joined(p.plaster), timber: joined(p.timber), glass: joined(p.glass), wood: joined(p.wood), stone: joined(p.stone) };
-    }, [origin, feature, heights, look.wallThick, look.doorWide, look.doorHigh, look.windowWide, look.windowHigh, look.windowLow, look.chimneyHigh, look.beam, doors.open]);   // eslint-disable-line react-hooks/exhaustive-deps
+    }, [origin, feature, heights, look.wallThick, look.doorWide, look.doorHigh, look.windowWide, look.windowHigh, look.windowLow, look.chimneyHigh, look.beam, doors.open, walls.tall]);   // eslint-disable-line react-hooks/exhaustive-deps
     useEffect(() => () => Object.values(shapes).forEach((g) => g?.dispose()), [shapes]);
     const glow = useMemo(() => new Color(look.windowGlow).multiplyScalar(look.glowStrength), [look.windowGlow, look.glowStrength]);
     // a click on any part of the house clicks the hex under that spot (so Select and Delete pick the building)

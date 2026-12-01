@@ -1,6 +1,6 @@
 import { memo, useMemo } from 'react'
 import { styleOf, gridOf } from '@tenebris/rules/board'
-import { Terrain, WALL_TALL } from './ground/TableScenery.tsx'
+import { Terrain } from './ground/TableScenery.tsx'
 import { Roofs } from './ground/Roofs.tsx'
 import { Houses, buildingRoofs } from './models/Houses.tsx'
 import { Towers } from './models/Towers.tsx'
@@ -40,7 +40,7 @@ export function BoardCanvas({ c }: { c: TableController }) {
             {/* the hexes: terrain, walls, raised ground (TableScenery.tsx); Natural = one blended ground (TableNatural.tsx) */}
             <StillTerrain hexes={hexes} terrain={terrain} surfaces={surfaces} heights={heights} cliffs={look.cliffs} features={features} roofs={look.roofs} wallTypes={look.wallTypes} onHexClick={onHexClick} style={style} radius={radius} frame={frame} />
             {/* T10: a roof over each patch of Roof hexes; it fades while a token is under it, and is faint in the Map Editor */}
-            <Roofs roofs={roofs} heights={heights} top={WALL_TALL} tokensAt={tokensAt} editing={c.editing} />
+            <Roofs roofs={roofs} heights={heights} tokensAt={tokensAt} editing={c.editing} />
             {/* the DM's map picture over the hexes, if there is one */}
             <StillMap map={look.map} />
             {/* the hex under the mouse glows, and a selected token shows the way it would walk */}
