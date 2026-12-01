@@ -20,7 +20,7 @@ Every AI reads this first and adds a Log entry last. Newest entry on top.
 - **Side track, Table toolbar rebuild:** **TB1–TB6 are done and ticked**, on branch `feat/toolbar-rebuild` (not merged, not pushed; Gabriel merges). The buttons are Move, Select, Delete (tools: they never change the panel), then Paint, Object, Character, Settings (tabs). Spec `docs/specs/table-toolbar.md`. Gabriel saw the mood change, an object turn and a token Delete in a Play Session, each followed by a second window. Open in the spec: remember the open tab; keys for the tools. Shapes and Measure icons are placeholders.
 - **Side track, Turn economy:** **E1–E8 built and checked** on branch `feat/board-tune` (not merged, not pushed), plus E2b (reactions) and E2c (summons). Spec `docs/specs/turn-economy.md`; check `tests/e2e/turns.spec.js`. Gabriel kept all five "Decisions made while building" (2026-12-01). Not yet seen by Gabriel on a real board.
 - **Board tokens (2026-12-01, same branch):** no floating name/health labels (Gabriel); 3D **figures** stand on the base in place of the card (`tokens/figures.ts`: by portrait, a monster without a picture by its pack name; Wyrdling, Amethyst Vellari, Bandit); the piece is **sized** by the creature (Tiny … Titanic, all on one hex for now).
-- **Side track, Actions:** the other 5e actions (Dodge, Help, Disengage, Hide, Search, Use an Object, Ready), spec `docs/specs/actions.md`, steps A1–A9. **A1 (advantage / disadvantage, rules only) done** on `feat/board-tune`; A2 (where an edge comes from, server) is next, after Gabriel answers the spec's question 2.
+- **Side track, Actions:** the other 5e actions (Dodge, Help, Disengage, Hide, Search, Use an Object, Ready), spec `docs/specs/actions.md`, steps A1–A9. **A1 (advantage / disadvantage) and A2 (edges from conditions, exhaustion and long range on the table) done** on `feat/board-tune`, with `sleep` renamed `grabbed` and exhaustion capped at 8. **After merging into `main`, run `npm run migrate`** (`1796159537552_conditions-grabbed-exhaustion-8`; written, not run). Next: A3 (Dodge and Help), or A2b (the conditions' other effects) if Gabriel prefers.
 - **In progress:** nothing claimed.
 
 ## Next
@@ -38,6 +38,16 @@ Every AI reads this first and adds a Log entry last. Newest entry on top.
 See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
+
+### 2026-12-01 (night) — Claude (actions A2, the Grabbed rename, exhaustion 8; Gabriel: "Yes, and yes", the chart, "A2 + Grabbed + max 8")
+Branch **`feat/board-tune`**, not merged, not pushed. Gabriel's `Tune.tsx` is still uncommitted and in no commit.
+- **What each condition does** came from Gabriel through a chart (claude.ai artifact "Tenebris Condition Rules", https://claude.ai/artifact/S3EFL7dzgUjQbavKVxtHsT, private to him). The rule table and the decisions made while building are in `docs/specs/actions.md` under A2; the effects that are not d20 edges are listed as A2b.
+- **New `packages/rules/src/afflictions.ts`:** the condition names (moved from `sheetState.ts`, which re-exports them), `MAX_EXHAUSTION = 8`, `cleanConditions()` / `cleanExhaustion()` (used by `characterToCreature`, `monsterToCreature`, `applyConditions` and `tableNews.js`), the rule table, `attackEdge()`, `saveEdge()`, `whyCantAct()`, `edgeText()`.
+- **`combat.ts`:** `resolveTableAct` refuses a creature that can't act; weapon and spell attacks roll with an edge; save spells roll with the target's edge or fail on their own; `normalRangeFt()`; `Outcome.edge` (optional); `outcomeLine` says why.
+- **Migration written, NOT run:** `db/migrations/1796159537552_conditions-grabbed-exhaustion-8.js` (moves `sleep` to `grabbed` in both tables, caps exhaustion at 8, monsters' check 0–8). Running it from this branch would leave `main` and staging with a migration they don't have, so: run `npm run migrate` once the branch is merged. The code works on the old data until then.
+- **Tests:** new `packages/rules/test/afflictions.test.ts` (11); `sheetState.test.ts` and `tests/e2e/sheet-new.spec.js` moved from 10 / `sleep` to 8 / `grabbed`.
+- **Checks:** typecheck clean, `npm test` 262 pass, `turns.spec.js` both pass (the second once stopped at "Loading…" on the DM window 5 seconds after the server reloaded the changed files; the rerun passed), `sheet-new.spec.js` "conditions and exhaustion" passes.
+- **Next:** ask Gabriel: A3 (Dodge and Help) or A2b first.
 
 ### 2026-12-01 (evening) — Claude (actions A1, advantage / disadvantage; Gabriel: "5e: roll two, keep one", "Do it")
 Branch **`feat/board-tune`**, not merged, not pushed. Gabriel's `Tune.tsx` is still uncommitted and in no commit.

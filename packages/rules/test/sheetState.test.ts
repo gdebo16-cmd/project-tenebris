@@ -117,21 +117,24 @@ test('the cast request carries names and a level only', () => {
     for (const bad of [null, {}, { actionKey: '' }, { actionKey: 's8', castLevel: 12 }, { actionKey: 's8', castLevel: 1.5 }]) assert.ok('error' in checkCastRequest(bad));
 });
 
-test('conditions: only known names, true or false; exhaustion 0 to 10', () => {
+test('conditions: only known names, true or false; exhaustion 0 to 8', () => {
     assert.deepEqual(checkConditionsRequest({ conditions: { blind: true } }), { request: { conditions: { blind: true } } });
-    assert.deepEqual(checkConditionsRequest({ exhaustion: 3 }), { request: { exhaustion: 3 } });
-    assert.deepEqual(checkConditionsRequest({ conditions: { sleep: false }, exhaustion: 0 }), { request: { conditions: { sleep: false }, exhaustion: 0 } });
+    assert.deepEqual(checkConditionsRequest({ exhaustion: 8 }), { request: { exhaustion: 8 } });
+    assert.deepEqual(checkConditionsRequest({ conditions: { grabbed: false }, exhaustion: 0 }), { request: { conditions: { grabbed: false }, exhaustion: 0 } });
+    assert.ok('error' in checkConditionsRequest({ conditions: { sleep: true } }));     // renamed to grabbed (2026-12-01)
     assert.deepEqual(checkConditionsRequest({}), { error: 'Change a condition or exhaustion' });
     assert.deepEqual(checkConditionsRequest({ conditions: { flying: true } }), { error: 'There is no condition called "flying"' });
     assert.deepEqual(checkConditionsRequest({ conditions: { blind: 'yes' } }), { error: 'blind must be true or false' });
     assert.ok('error' in checkConditionsRequest({ conditions: ['blind'] }));
-    for (const bad of [-1, 11, 2.5, '3']) assert.ok('error' in checkConditionsRequest({ exhaustion: bad }), String(bad));
+    for (const bad of [-1, 9, 2.5, '3']) assert.ok('error' in checkConditionsRequest({ exhaustion: bad }), String(bad));
 });
 
 test('conditions: a change keeps the conditions it does not name', () => {
     const now = { conditions: { blind: true, deaf: true }, exhaustion: 2 };
     assert.deepEqual(applyConditions(now, { conditions: { deaf: false, bleed: true } }), { conditions: { blind: true, deaf: false, bleed: true }, exhaustion: 2 });
     assert.deepEqual(applyConditions(now, { exhaustion: 5 }), { conditions: { blind: true, deaf: true }, exhaustion: 5 });
+    // a stored 'sleep' (before the rename) is saved back as 'grabbed'
+    assert.deepEqual(applyConditions({ conditions: { sleep: true }, exhaustion: 0 }, { conditions: { blind: true } }).conditions, { grabbed: true, blind: true });
 });
 
 test('useMendingRune rolls 1d6 plus Intellect and spends the long-rest use', () => {

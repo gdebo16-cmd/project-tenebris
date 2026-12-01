@@ -7,7 +7,10 @@
 //   - saves: the target rolls d20 + its save bonus against the caster's save DC. Success = NO damage (not half).
 //   - range is enforced: out of range (or out of sight) is refused before anything is rolled or spent.
 //   - damage goes straight onto the target's HP (temporary HP first); the DM can still fix HP by hand on the sheet.
+//   - advantage / disadvantage (A2, 2026-12-01): conditions, exhaustion and long range, from afflictions.ts.
+//     A creature that can't act (Paralyzed, Unconscious, Exhaustion 5) is refused before anything is spent.
 import { rollDice, rollToHit, type Rng, type ToHitRoll } from './dice.ts';
+import { attackEdge, saveEdge, whyCantAct, edgeText, type EdgeWhy } from './afflictions.ts';
 import { type Hex, hexKey, distance } from './board/hex.ts';
 import { canSee, areaHexes, checkArea, type Area } from './sight.ts';
 import { spendSlot, type UsedSlots } from './sheetState.ts';
@@ -45,6 +48,13 @@ export function reachFt(range: string | null | undefined): number {
     const m = String(range ?? '').match(/(\d+)\s*(?:\/\s*(\d+))?/);
     if (!m) return 5;
     return Number(m[2] ?? m[1]) || 5;
+}
+
+// A weapon's normal range when it has a long one ("80/320 ft" -> 80): past it, attacks have disadvantage.
+// null when there is only one number ("5 ft", "10 ft (reach)").
+export function normalRangeFt(range: string | null | undefined): number | null {
+    const m = String(range ?? '').match(/(\d+)\s*\/\s*(\d+)/);
+    return m ? Number(m[1]) : null;
 }
 
 // A spell's range in feet. 0 = self; none given = touch (5 ft).
@@ -103,7 +113,8 @@ export type Outcome = {
     tokenId: number; name: string;
     result: 'hit' | 'miss' | 'saved' | 'failed' | 'damage' | 'heal';
     toHit: { natural: number; total: number } | null;      // attacks
-    save: { stat: string; natural: number; total: number; dc: number } | null;   // saves
+    save: { stat: string; natural: number; total: number; dc: number; fail?: string } | null;   // saves (fail: failed on its own, and why)
+    edge?: { why: EdgeWhy; dice: [number, number] | null } | null;  // advantage / disadvantage and its reasons (none: no edge)
     crit: boolean;
     damage: number;                                         // taken off HP (temporary HP first)
     heal: number;                                           // added to HP (up to max)
@@ -116,7 +127,10 @@ export type ActResolved = {
     outcomes: Outcome[];
 };
 
-const blank = (p: Placed): Outcome => ({ tokenId: p.tokenId, name: p.name, result: 'damage', toHit: null, save: null, crit: false, damage: 0, heal: 0, beams: null });
+const blank = (p: Placed): Outcome => ({ tokenId: p.tokenId, name: p.name, result: 'damage', toHit: null, save: null, edge: null, crit: false, damage: 0, heal: 0, beams: null });
+// What the feed needs about an edge: kept only when there was a reason
+const edgeNote = (why: EdgeWhy, roll: ToHitRoll | null): Outcome['edge'] =>
+    why.advantage.length + why.disadvantage.length ? { why, dice: roll?.dice ?? null } : null;
 const beats = (r: ToHitRoll, ac: number) => !r.fail && (r.crit || r.total >= ac);
 
 export function resolveTableAct(
@@ -126,6 +140,8 @@ export function resolveTableAct(
     const weapon = [...me.actions, ...me.bonusActions].find((a) => a.key === request.actionKey);
     const spell = weapon ? undefined : me.spells.find((s) => s.key === request.actionKey);
     if (!weapon && !spell) return { error: `That isn't one of ${me.name}'s actions` };
+    const cant = whyCantAct(me, weapon ?? null);
+    if (cant) return { error: cant };
 
     // ---- who is in reach (checked before anything is rolled or spent) ----
     let targets: Placed[];
@@ -160,7 +176,12 @@ export function resolveTableAct(
     }
 
     // ---- weapons ----
-    if (weapon) return { actionName: weapon.name, kind: 'weapon', castLevel: null, usedSlots: null, area: null, outcomes: targets.map((t) => weaponAttack(weapon, t, rng)) };
+    const feetTo = (t: Placed) => distance(actor.hex, t.hex) * 5;
+    if (weapon) {
+        const normalFt = normalRangeFt(weapon.range);
+        const outcomes = targets.map((t) => weaponAttack(weapon, t, attackEdge(me, t.creature!, feetTo(t), normalFt), rng));
+        return { actionName: weapon.name, kind: 'weapon', castLevel: null, usedSlots: null, area: null, outcomes };
+    }
 
     // ---- spells: the level and the slot ----
     const s = spell!;
@@ -181,16 +202,23 @@ export function resolveTableAct(
 
     if (s.attack_type) {
         // an attack spell: every target is rolled against separately
-        for (const t of targets) outcomes.push(spellAttack(s, dice, dmgMod, t, rng));
+        for (const t of targets) outcomes.push(spellAttack(s, dice, dmgMod, t, attackEdge(me, t.creature!, feetTo(t), null), rng));
     } else if (s.opponent_save_roll) {
         // a save spell: one damage roll for everyone; each target that fails takes it, a success takes none
         const damage = dice ? Math.max(0, rollDice(dice, rng).total + dmgMod) : 0;
         const stat = statKey(s.opponent_save_roll);
         for (const t of targets) {
-            const save = rollToHit(stat ? (t.creature!.saves[stat] ?? 0) : 0, rng);
+            const why = saveEdge(t.creature!, stat ?? null);
+            const statLabel = statName(s.opponent_save_roll);
+            if (why.fail) {
+                // fails on its own (Paralyzed, Unconscious, Weakened, Exhaustion 4): no die is rolled
+                outcomes.push({ ...blank(t), result: 'failed', damage, save: { stat: statLabel, natural: 0, total: 0, dc: s.saveDc, fail: why.fail } });
+                continue;
+            }
+            const save = rollToHit(stat ? (t.creature!.saves[stat] ?? 0) : 0, rng, why.edge);
             const saved = save.total >= s.saveDc;
-            outcomes.push({ ...blank(t), result: saved ? 'saved' : 'failed', damage: saved ? 0 : damage,
-                save: { stat: statName(s.opponent_save_roll), natural: save.natural, total: save.total, dc: s.saveDc } });
+            outcomes.push({ ...blank(t), result: saved ? 'saved' : 'failed', damage: saved ? 0 : damage, edge: edgeNote(why, save),
+                save: { stat: statLabel, natural: save.natural, total: save.total, dc: s.saveDc } });
         }
     } else if (dice) {
         // damage that always lands
@@ -206,30 +234,31 @@ export function resolveTableAct(
 
 const isHealSpell = (s: SpellAction, level: number) => !s.attack_type && !s.opponent_save_roll && !spellDiceAt(s, level) && !!spellHealAt(s, level);
 
-function weaponAttack(a: WeaponAction, t: Placed, rng: Rng): Outcome {
-    const r = rollToHit(a.hit, rng);
-    const out: Outcome = { ...blank(t), toHit: { natural: r.natural, total: r.total }, crit: r.crit };
+function weaponAttack(a: WeaponAction, t: Placed, why: EdgeWhy, rng: Rng): Outcome {
+    const r = rollToHit(a.hit, rng, why.edge);
+    const out: Outcome = { ...blank(t), toHit: { natural: r.natural, total: r.total }, crit: r.crit, edge: edgeNote(why, r) };
     if (!beats(r, t.creature!.armorClass.value)) return { ...out, result: 'miss' };
     const base = Math.max(0, rollDice(a.dice, rng, r.crit).total + a.dmgMod);
     const riders = a.riders.reduce((sum, x) => sum + rollDice(x.dice, rng, r.crit).total, 0);
     return { ...out, result: 'hit', damage: base + riders };
 }
 
-function spellAttack(s: SpellAction, dice: string | null, dmgMod: number, t: Placed, rng: Rng): Outcome {
+function spellAttack(s: SpellAction, dice: string | null, dmgMod: number, t: Placed, why: EdgeWhy, rng: Rng): Outcome {
     const ac = t.creature!.armorClass.value;
     if (s.beams > 1) {
         // several beams: each rolls to hit on its own, and each that hits deals its own damage
         const beams = Array.from({ length: s.beams }, () => {
-            const r = rollToHit(s.toHit, rng);
+            const r = rollToHit(s.toHit, rng, why.edge);
             const hit = beats(r, ac);
             return { hit, total: r.total, damage: hit && dice ? Math.max(0, rollDice(dice, rng, r.crit).total + dmgMod) : 0, crit: r.crit && hit };
         });
         const damage = beams.reduce((sum, b) => sum + b.damage, 0);
-        return { ...blank(t), result: beams.some((b) => b.hit) ? 'hit' : 'miss', damage, crit: beams.some((b) => b.crit),
+        // every beam rolls with the same edge; the feed gives the reasons once, not each beam's two dice
+        return { ...blank(t), result: beams.some((b) => b.hit) ? 'hit' : 'miss', damage, crit: beams.some((b) => b.crit), edge: edgeNote(why, null),
             beams: beams.map(({ hit, total }) => ({ hit, total })) };
     }
-    const r = rollToHit(s.toHit, rng);
-    const out: Outcome = { ...blank(t), toHit: { natural: r.natural, total: r.total }, crit: r.crit };
+    const r = rollToHit(s.toHit, rng, why.edge);
+    const out: Outcome = { ...blank(t), toHit: { natural: r.natural, total: r.total }, crit: r.crit, edge: edgeNote(why, r) };
     if (!beats(r, ac)) return { ...out, result: 'miss' };
     return { ...out, result: 'hit', damage: dice ? Math.max(0, rollDice(dice, rng, r.crit).total + dmgMod) : 0 };
 }
@@ -241,11 +270,15 @@ function spellAttack(s: SpellAction, dice: string | null, dmgMod: number, t: Pla
 export function outcomeLine(o: Outcome, numbers: boolean): string {
     const roll = (n: number) => (numbers ? ` (${n})` : '');
     const crit = o.crit ? ' CRIT!' : '';
+    // why the roll had advantage or disadvantage; the two dice only for whoever sees the numbers
+    const edge = o.edge ? edgeText(o.edge.why, numbers ? o.edge.dice : null) : '';
     switch (o.result) {
-        case 'hit': return `${o.name}: hit${o.toHit ? roll(o.toHit.total) : ''}${crit}, ${o.damage} damage${beamText(o, numbers)}`;
-        case 'miss': return `${o.name}: miss${o.toHit ? roll(o.toHit.total) : ''}${beamText(o, numbers)}`;
-        case 'saved': return `${o.name}: saved${roll(o.save!.total)}, no damage`;
-        case 'failed': return `${o.name}: failed the ${o.save!.stat} save${roll(o.save!.total)}, ${o.damage} damage`;
+        case 'hit': return `${o.name}: hit${o.toHit ? roll(o.toHit.total) : ''}${edge}${crit}, ${o.damage} damage${beamText(o, numbers)}`;
+        case 'miss': return `${o.name}: miss${o.toHit ? roll(o.toHit.total) : ''}${edge}${beamText(o, numbers)}`;
+        case 'saved': return `${o.name}: saved${roll(o.save!.total)}${edge}, no damage`;
+        case 'failed':
+            if (o.save!.fail) return `${o.name}: failed the ${o.save!.stat} save on its own (${o.save!.fail}), ${o.damage} damage`;
+            return `${o.name}: failed the ${o.save!.stat} save${roll(o.save!.total)}${edge}, ${o.damage} damage`;
         case 'damage': return `${o.name}: ${o.damage} damage`;
         case 'heal': return `${o.name}: healed ${o.heal}`;
     }

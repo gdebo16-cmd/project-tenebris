@@ -3,6 +3,7 @@
 // a sheet shows on the token at once. Kept apart from sceneController so the sheet controllers can use it without
 // importing each other.
 import { monsterToCreature, healthWord } from '@tenebris/rules/monster';
+import { cleanConditions } from '@tenebris/rules/afflictions';
 import { initiativeOf } from '@tenebris/rules/initiative';
 import { wallsOf, sightOf, hexKey, boardOf } from '@tenebris/rules/board';
 import { visibleFrom, areaHexes } from '@tenebris/rules/sight';
@@ -34,7 +35,7 @@ export function tokenView(row) {
     if (row.kind === 'character' && row.character_max_hp != null) {
         view.hp = { current: Number(row.character_hp), max: Number(row.character_max_hp), temp: Number(row.character_temp_hp ?? 0) };
         view.health = healthWord(view.hp.current, view.hp.max);
-        view.conditions = onConditions(row.character_conditions);
+        view.conditions = onConditions(cleanConditions(row.character_conditions));   // an old 'sleep' reads as 'grabbed'
     } else if (pack) {
         const creature = monsterToCreature(pack, row.monster_row);
         view.health = healthWord(creature.hp.current, creature.hp.max);

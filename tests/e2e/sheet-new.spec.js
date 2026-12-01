@@ -123,7 +123,7 @@ test('new sheet: conditions and exhaustion change through the server', async ({ 
 
   // Refusals answer 400 and change nothing
   expect((await page.request.post(`${base}/conditions`, { data: { conditions: { flying: true } } })).status()).toBe(400);
-  expect((await page.request.post(`${base}/conditions`, { data: { exhaustion: 11 } })).status()).toBe(400);
+  expect((await page.request.post(`${base}/conditions`, { data: { exhaustion: 9 } })).status()).toBe(400);
   expect((await page.request.post(`${base}/conditions`, { data: {} })).status()).toBe(400);
   // The old owner-only state route is gone
   expect((await page.request.patch(`/api/characters/${id}/state`, { data: { exhaustion: 1 } })).status()).toBe(404);
@@ -137,7 +137,7 @@ test('new sheet: conditions and exhaustion change through the server', async ({ 
   await bleed.click();
   await expect(bleed).toHaveAttribute('aria-pressed', String(wasBleeding));
 
-  const up = start.exhaustion < 10;
+  const up = start.exhaustion < 8;
   await block.getByRole('button', { name: up ? 'More exhaustion' : 'Less exhaustion' }).click();
   await expect(block).toContainText(`Exhaustion ${start.exhaustion + (up ? 1 : -1)}`);
   await block.getByRole('button', { name: up ? 'Less exhaustion' : 'More exhaustion' }).click();

@@ -4,7 +4,7 @@ Gabriel asked (2026-12-01): "We can add the DnD features for disengage and hide 
 others)". This track follows the turn-economy track (docs/specs/turn-economy.md): Dash is built there, and every action
 here uses the action that track keeps (`uses` in `campaigns.initiative`, `chargeOf`, `spendAct`).
 
-**Status: A1 done (2026-12-01, branch `feat/board-tune`); A2–A9 not started.** Ask Gabriel before each step.
+**Status: A1 and A2 done (2026-12-01, branch `feat/board-tune`); A2b and A3–A9 not started.** Ask Gabriel before each step.
 
 ## What is there today (checked 2026-12-01)
 
@@ -44,6 +44,59 @@ The 2024 rules rename some (Utilize, Study, Influence, Magic) and add nothing a 
   `/api/roll`'s `d20` takes `edge`. Crit and natural 1 are judged on the kept die. No caller passes an edge yet: A2 does.
 - **A2 Where an edge comes from (server):** one place (`edgeOf(attacker, target, …)`) collects the reasons: Dodge,
   Help, hidden, and later conditions and long range. The feed says why ("with advantage: Helped by Pip").
+  **Done 2026-12-01 (Claude), conditions, exhaustion and long range.** Gabriel filled in what each condition does in a
+  chart (claude.ai artifact "Tenebris Condition Rules"); it is now data in `packages/rules/src/afflictions.ts`
+  (`AFFLICTIONS`, `EXHAUSTION_LEVELS`) with `attackEdge()`, `saveEdge()`, `whyCantAct()` and `edgeText()`.
+  `resolveTableAct` (`combat.ts`) uses them for weapon attacks, attack spells (every beam), save spells and the
+  reactions that strike back. Dodge, Help and hidden add their reasons to `attackEdge()` in A3 and A6.
+  Feed: "Hound: miss (9) with disadvantage (rolled 18 and 1; Pip: Blinded)"; players who don't see a roll's numbers get
+  the reasons without the dice. Both kinds of reason: "(advantage and disadvantage cancel: ...)".
+  Also in this round (Gabriel's OK): `sleep` renamed **`grabbed`**, and the exhaustion cap is **8** (was 10 since R5.5;
+  8 is the homebrew's). Old stored data is read through `cleanConditions()` / `cleanExhaustion()`; the migration
+  `1796159537552_conditions-grabbed-exhaustion-8` tidies it and sets the monsters table's check to 0–8. **Not run yet:
+  run `npm run migrate` after `feat/board-tune` is merged into `main`.**
+
+  | Condition (stored id) | Its attacks | Attacks against it | Its saves |
+  |---|---|---|---|
+  | Blinded (`blind`) | disadvantage | — | — |
+  | Charmed (`charm`) | — | — | — |
+  | Deafened (`deaf`) | — | advantage | CHA disadvantage |
+  | Paralyzed (`lock`) | can't act | advantage | STR, DEX fail |
+  | Mad (`mad`) | — | — | STR, CON advantage |
+  | Poisoned (`disease`) | disadvantage | — | STR, DEX, CON, INT disadvantage |
+  | Panicked (`panic`) | disadvantage | — | — |
+  | Unconscious (`out`) | can't act | advantage | STR, DEX fail |
+  | Bleeding (`bleed`) | — | — | DEX disadvantage |
+  | Grounded (`ground`) | disadvantage | advantage from 5 ft, disadvantage further | — |
+  | Weakened (`weak`) | no weapons (Fists and spells only) | — | STR, CON fail; INT, WIS, CHA disadvantage |
+  | Grabbed (`grabbed`, was `sleep`) | — | advantage | STR, DEX disadvantage |
+  | Exhaustion 1 | — | — | all eight disadvantage |
+  | Exhaustion 2 | disadvantage | — | — |
+  | Exhaustion 3 | — | advantage | — |
+  | Exhaustion 4 | — | — | all eight fail |
+  | Exhaustion 5 | can't act | — | — |
+  | Any weapon past its first range number | disadvantage | | |
+
+  Exhaustion levels add up (level 3 has 1, 2 and 3). "Can't act" refuses every table act (attacks, spells, healing)
+  before anything is spent.
+
+  Decisions made while building (Gabriel to keep or change):
+  - "All saves" (Exhaustion 1 and 4) includes Speed and Luck, the game's seventh and eighth stats.
+  - A Weakened **monster** keeps all its attacks: the pack doesn't say which monster attacks are weapons and which are
+    claws or bites. A character keeps Fists.
+  - Paralyzed, Unconscious and Exhaustion 5 block every act, not only attacks (the chart said "can't attack at all";
+    Exhaustion 5's note said "unable to move or take action").
+  - Rolls made from the sheet (not on the table) have no edge yet: they have no target.
+  - The sheet's tiles still show the short ids ("Lock", "Disease"); only `grabbed` reads as its new name.
+
+- **A2b What else the conditions do (later, not built):** from Gabriel's chart notes, none of these is a d20 edge:
+  Blinded halves speed; Charmed can't attack whoever charmed it; Paralyzed and Grabbed can't move, Grabbed makes a Might
+  check each turn to break free; Mad: every hit is a crit, and each turn it picks a target and an attack at random,
+  friend or foe; Poisoned: 25% each turn to spread to pieces within 10 ft; Panicked must move as far as it can from
+  the caster while the caster is in sight; Unconscious: a melee hit from 5 ft is a crit (5e); Bleeding: after 3 turns a
+  Resistance save every turn until cured, bandaged or Unconscious; Grounded spends half its movement to get up;
+  Weakened drops its weapon when it starts and picks it up again with a Might roll. Exhaustion 3 halves movement,
+  6 drops HP to 0, 7 gives disadvantage on death rolls, 8 is dead.
 - **A3 Dodge and Help:** buttons in the action block (and the DM window for monsters); both use the action. A mark in
   the turn record that lasts until the creature's next turn (Dodge) or until used / its next turn (Help).
 - **A4 Opportunity attacks:** a new reaction trigger, "a foe leaves your reach", asked with the existing pop-up; the
@@ -62,6 +115,7 @@ The 2024 rules rename some (Utilize, Study, Influence, Magic) and add nothing a 
    **Answered 2026-12-01:** 5e: roll two d20s, keep the higher (advantage) or the lower (disadvantage); both cancel.
 2. (A2) Should conditions change rolls now (e.g. blind = disadvantage on attacks, ground = melee attacks against have
    advantage), or later with the spell work? And long range (past a bow's first number) = disadvantage?
+   **Answered 2026-12-01:** yes, conditions change rolls now; and yes, long range = disadvantage. What each condition does: see A2.
 3. (A4) Opportunity attacks: only when leaving reach by walking (5e), or also when moved past? Do monsters get them
    automatically or does the DM get the pop-up like other monster reactions?
 4. (A6) Does a hidden creature show to its own side as a faint ghost? Does the DM's TV board (players' view) hide it?

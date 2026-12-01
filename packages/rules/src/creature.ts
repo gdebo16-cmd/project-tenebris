@@ -10,6 +10,7 @@ import { STATS, SKILLS, statKey, statName, type StatKey } from './stats.ts';
 import { getSpellCaps } from './spellLimits.ts';
 import { purseOf, type Purse } from './money.ts';
 import { featureKey, perRestUses, featureDiceAt, type PerRest, type RestUses } from './features.ts';
+import { cleanConditions, cleanExhaustion } from './afflictions.ts';
 import { weaponRuneEffects, armorRuneEffects, runicStrikeDice, utilityRuneEffects, type Rider, type Rune } from './runes.ts';
 import { RUNE_CALLING } from './runeLimits.ts';
 import type { MonsterInfo } from './monster.ts';
@@ -242,8 +243,8 @@ export function characterToCreature(data: SheetData): Creature {
             const proficient = proficientSkills.includes(s.name);
             return { id: s.id, name: s.name, proficient, value: mod(s.stats[0]) + mod(s.stats[1]) + (proficient ? prof : 0) };
         }),
-        conditions: ch.conditions ?? {},
-        exhaustion: Number(ch.exhaustion ?? 0),
+        conditions: cleanConditions(ch.conditions),
+        exhaustion: cleanExhaustion(ch.exhaustion),
         spellcasting: { toHit: spellToHit, saveDc: spellSave, slots: getSpellSlots(level, ch.spell_slots), usedSlots: ch.used_slots ?? {} },
         spellLimits: getSpellCaps(ch.class_name, level, ch.subclass_name ?? null),
         restUses,

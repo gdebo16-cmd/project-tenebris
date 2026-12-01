@@ -11,6 +11,7 @@ import { modOf, healthInit, proficiencyBonus } from './math.ts';
 import { STATS, SKILLS, statKey, type StatKey } from './stats.ts';
 import { purseOf } from './money.ts';
 import { utilityRuneEffects } from './runes.ts';
+import { cleanConditions, cleanExhaustion } from './afflictions.ts';
 import type { HpRequest, TempHpRequest } from './health.ts';
 import type { Creature, CreatureFeature, WeaponAction } from './creature.ts';
 
@@ -151,8 +152,8 @@ export function monsterToCreature(m: PackMonster, row: CampaignMonsterRow): Crea
             const bonus = Number(skillBonuses[s.id] ?? 0);
             return { id: s.id, name: s.name, proficient: bonus !== 0, value: mod(s.stats[0]) + mod(s.stats[1]) + bonus };
         }),
-        conditions: row.conditions ?? {},
-        exhaustion: Number(row.exhaustion ?? 0),
+        conditions: cleanConditions(row.conditions),
+        exhaustion: cleanExhaustion(row.exhaustion),
         spellcasting: { toHit: spellMod + prof, saveDc: 8 + spellMod + prof, slots: [], usedSlots: {} },
         spellLimits: null,
         restUses: {},

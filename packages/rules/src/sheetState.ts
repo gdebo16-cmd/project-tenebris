@@ -7,6 +7,7 @@ import { beamRollText } from './spellSlots.ts';
 import { spellDiceAt, spellHealAt, type Creature, type SheetFeature } from './creature.ts';
 import { featureKey, recoversOn, perRestUses, featureDiceAt, type RestType, type RestUses } from './features.ts';
 import { statName } from './stats.ts';
+import { CONDITIONS, MAX_EXHAUSTION, cleanConditions, type ConditionName } from './afflictions.ts';
 
 export type { RestType, RestUses };
 export type UsedSlots = Record<string, number>;
@@ -175,14 +176,12 @@ export function castSpell(creature: Creature, request: CastRequest, rng: Rng): C
 
 // ---- Conditions and exhaustion ----
 
-// The 12 conditions a character can have (characters.conditions keys)
-export const CONDITIONS = ['blind', 'charm', 'deaf', 'lock', 'mad', 'disease', 'panic', 'out', 'bleed', 'ground', 'weak', 'sleep'] as const;
-export type ConditionName = (typeof CONDITIONS)[number];
-export const MAX_EXHAUSTION = 10;
+// The 12 conditions (characters.conditions keys) and the exhaustion cap live with what they do (afflictions.ts)
+export { CONDITIONS, MAX_EXHAUSTION, type ConditionName };
 
 export type ConditionsRequest = { conditions?: Partial<Record<ConditionName, boolean>>; exhaustion?: number };
 
-// { conditions?: { blind: true, ... }, exhaustion?: 0..10 }. Only known conditions, true/false; at least one change.
+// { conditions?: { blind: true, ... }, exhaustion?: 0..8 }. Only known conditions, true/false; at least one change.
 export function checkConditionsRequest(body: unknown): { error: string } | { request: ConditionsRequest } {
     const b = (body ?? {}) as Record<string, unknown>;
     const request: ConditionsRequest = {};
@@ -208,7 +207,7 @@ export function checkConditionsRequest(body: unknown): { error: string } | { req
 // The saved state after a change: named conditions are set, the others stay as they are
 export function applyConditions(current: { conditions: Record<string, boolean>; exhaustion: number }, request: ConditionsRequest) {
     return {
-        conditions: { ...current.conditions, ...request.conditions },
+        conditions: { ...cleanConditions(current.conditions), ...request.conditions },
         exhaustion: request.exhaustion ?? current.exhaustion,
     };
 }
