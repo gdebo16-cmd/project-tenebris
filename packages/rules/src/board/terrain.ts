@@ -16,7 +16,7 @@ export const isTerrainKind = (value: unknown): value is TerrainKind => TERRAIN_K
 export const BLOCKING_TERRAIN: readonly TerrainKind[] = ['block'];
 export type TerrainKind = (typeof TERRAIN_KINDS)[number];
 
-export const FEATURE_KINDS = ['light', 'brazier', 'torch', 'gate', 'door', 'building', 'tree', 'bush', 'boulder', 'pillar', 'crate', 'barrel', 'rubble', 'thinTree', 'model'] as const;   // tree = a thick tree; model = a library .glb
+export const FEATURE_KINDS = ['light', 'brazier', 'torch', 'gate', 'door', 'building', 'tower', 'roofTower', 'tree', 'bush', 'boulder', 'pillar', 'crate', 'barrel', 'rubble', 'thinTree', 'model'] as const;   // tree = a thick tree; model = a library .glb
 export type FeatureKind = (typeof FEATURE_KINDS)[number];
 export const SHAPE_FEATURE_KINDS = FEATURE_KINDS.filter((k) => k !== 'model' && k !== 'building');   // buildings have their own buttons
 export const isFeatureKind = (value: unknown): value is FeatureKind => FEATURE_KINDS.includes(value as FeatureKind);
@@ -26,7 +26,7 @@ export const isFeatureKind = (value: unknown): value is FeatureKind => FEATURE_K
 export type Feature = { kind: FeatureKind; size?: number; color?: string; model?: string; building?: string; turn?: number; anchor?: number };   // building: which shape (buildings.ts)
 // Objects that open a wall: placed on a Block hex, they take the Block paint off it (T9 / T10)
 export const WALL_OPENINGS: readonly FeatureKind[] = ['gate', 'door'];
-export const BLOCKING_FEATURES: readonly FeatureKind[] = ['tree', 'boulder', 'pillar'];
+export const BLOCKING_FEATURES: readonly FeatureKind[] = ['tree', 'boulder', 'pillar', 'tower', 'roofTower'];   // towers: W4 (castle set)
 export const LIGHT_FEATURES: readonly FeatureKind[] = ['light', 'brazier', 'torch'];   // torch: a wall torch (Gabriel, 2026-11-30)
 export const MAX_LIGHTS = 8;
 
@@ -112,6 +112,7 @@ export type PlacedObject = { kind: ObjectKind; size?: number; color?: string; mo
 export type ObjectRule = 'block' | 'climb' | 'rough' | 'none';
 export const OBJECT_RULES: Readonly<Record<ObjectKind, ObjectRule>> = {
     wall: 'block', tree: 'block', boulder: 'block', pillar: 'block',
+    tower: 'block', roofTower: 'block',   // W4: a castle tower (crenellated top, or a slate pyramid roof), placed on a wall
     thinTree: 'rough', bush: 'rough', rubble: 'rough',
     crate: 'climb', barrel: 'climb', brazier: 'climb',
     light: 'none', torch: 'none',   // a wall torch hangs on a side: nothing to walk round

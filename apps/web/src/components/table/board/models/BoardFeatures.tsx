@@ -22,6 +22,8 @@ export const FEATURE_LOOK: Record<Feature['kind'], { label: string; color?: stri
     torch:   { label: 'Wall torch' },
     gate:    { label: 'Gate' },          // drawn with the walls it joins (TableScenery.tsx)
     door:    { label: 'Door' },          // the same, house-sized, with an open wooden door
+    tower:    { label: 'Tower' },        // W4: drawn by Towers.tsx (crenellated top)
+    roofTower: { label: 'Roofed tower' }, // W4: the same, with a slate pyramid roof
     building: { label: 'Building' },     // one object over several hexes (buildings.ts); drawn by Houses.tsx (R2)
     tree:    { label: 'Tree' },
     bush:    { label: 'Bush' },

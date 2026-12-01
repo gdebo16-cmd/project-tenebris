@@ -23,3 +23,12 @@ test('wall types are trimmed with the board, and change no rule', () => {
     assert.deepEqual(findWalk({ q: 0, r: 0 }, { q: 2, r: 0 }, plain, 10), findWalk({ q: 0, r: 0 }, { q: 2, r: 0 }, { terrain }, 10));
     assert.ok(sightOf(terrain).has('1,0'));
 });
+
+// W4: towers are objects that block like a wall (placed on a wall's corner, or standing alone)
+test('a tower or a roofed tower blocks walking and sight on its hex', () => {
+    for (const kind of ['tower', 'roofTower'] as const) {
+        const features = { '1,0': { kind } };
+        assert.ok(sightOf({}, features).has('1,0'), kind);
+        assert.equal(findWalk({ q: 0, r: 0 }, { q: 1, r: 0 }, { features }, 10), null, kind);
+    }
+});

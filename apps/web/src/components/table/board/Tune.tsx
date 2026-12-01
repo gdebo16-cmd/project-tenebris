@@ -78,6 +78,10 @@ export const TUNE = {
     //   moss / mossAmount: the moss on upward faces; wood: palisade stakes; plaster / timber: the plaster wall
     'Walls': { stone: '#7c8591', stoneTint: 0.16, mortar: '#2a2d33', moss: '#53683a', mossAmount: 0.75, castleThick: 0.62, courseHigh: 0.2, wood: '#4a3a2c', plaster: '#a99f8d', timber: '#2f241b' },
 
+    // ---- castle towers (W4, Towers.tsx): the stone is the Walls group's ----
+    //   tall: how tall (the walls are 1.2); side: how wide; roofHigh / roofOverhang: the slate roof on a Roofed tower
+    'Towers': { tall: 2.4, side: 1.35, slate: '#363c46', roofHigh: 1.7, roofOverhang: 0.18 },
+
     // ---- buildings, drawn as houses (Houses.tsx): plaster and timber walls, lit windows, a chimney ----
     //   wallThick: how thick a wall is; doorWide / doorHigh: the doorway; windowWide / windowHigh / windowLow: each window,
     //   and how high its bottom is; beam: how thick the timber beams are; chimneyHigh: how far it stands above the walls
@@ -121,6 +125,7 @@ const LIMITS: Record<string, [number, number]> = {
     'View: top.turn': [-180, 180], 'View: top.fit': [0.3, 2], 'View: top.lens': [10, 90],
     'Grid.edgeInner': [0.5, 1], 'Grid.edgeOuter': [1, 1.3],
     'Room.tableTop': [-2, 1], 'Room.floorY': [-60, 0], 'Doors.open': [0, 180],
+    'Towers.tall': [1.2, 5], 'Towers.side': [0.8, 2.2], 'Towers.roofHigh': [0.3, 4], 'Towers.roofOverhang': [0, 0.6],
     'Walls.stoneTint': [0, 0.5], 'Walls.mossAmount': [0, 1], 'Walls.castleThick': [0.3, 1.2], 'Walls.courseHigh': [0.1, 0.4],
     'Houses.wallThick': [0.05, 0.5], 'Houses.doorWide': [0.3, 1.4], 'Houses.doorHigh': [0.4, 1.15], 'Houses.windowWide': [0.1, 1],
     'Houses.windowHigh': [0.1, 0.6], 'Houses.windowLow': [0.2, 0.8], 'Houses.beam': [0, 0.2], 'Houses.chimneyHigh': [0, 3], 'Houses.glowStrength': [0, 6],

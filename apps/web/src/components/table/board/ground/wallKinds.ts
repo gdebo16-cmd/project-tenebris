@@ -32,7 +32,7 @@ export function seededRandom(seed: number) {
 export const seedOf = (q: number, r: number, salt = 0) => (q * 73856093) ^ (r * 19349663) ^ (salt * 83492791);
 
 // A box `long` along a->b, `thick` across, from y0 to y1, its middle `at` metres from a; painted one colour
-function block(a: Point, dir: Point, at: number, long: number, thick: number, y0: number, y1: number, color: Color, side = 0) {
+export function block(a: Point, dir: Point, at: number, long: number, thick: number, y0: number, y1: number, color: Color, side = 0) {
     const g = new BoxGeometry(long, y1 - y0, thick).toNonIndexed();
     g.rotateY(-Math.atan2(dir.z, dir.x));
     // side: pushed across the line (a block a hair proud of or sunk into the wall face)
@@ -53,7 +53,7 @@ const dirOf = (a: Point, b: Point): [Point, number] => {
 const shade = (base: Color, rnd: () => number, tint: number) => base.clone().multiplyScalar(1 + (rnd() - 0.5) * 2 * tint);
 
 // ---- castle and ruin: ashlar blocks in courses ----
-function ashlarRun(p: WallBuckets, a: Point, b: Point, base: number, top: number, look: WallLook, rnd: () => number, ruin: boolean, plain: boolean) {
+export function ashlarRun(p: WallBuckets, a: Point, b: Point, base: number, top: number, look: WallLook, rnd: () => number, ruin: boolean, plain: boolean) {
     const [dir, len] = dirOf(a, b);
     if (len < 0.02) return;
     const stone = new Color(look.stone), mortar = new Color(look.mortar);
@@ -154,6 +154,39 @@ export function typedWallHex(p: WallBuckets, type: Exclude<WallType, 'stone'>, c
         p.timber.push(post);
         for (const end of ends) plasterRun(p, centre, end, base, top, look, rnd);
     }
+}
+
+// ---- towers (W4): a square shell of ashlar, a stone band under the top, arrow slits; merlons or a slate roof ----
+export type TowerLook = { tall: number; side: number; roofHigh: number; roofOverhang: number };
+export function towerPieces(p: WallBuckets, slate: BufferGeometry[], centre: Point, base: number, look: WallLook, tower: TowerLook, seed: number, roofed: boolean, turn: number) {
+    const rnd = seededRandom(seed);
+    const top = base + tower.tall;
+    const half = tower.side / 2;
+    const angle = (turn * Math.PI) / 3;
+    const at = (x: number, z: number): Point => ({ x: centre.x + x * Math.cos(angle) - z * Math.sin(angle), z: centre.z + x * Math.sin(angle) + z * Math.cos(angle) });
+    const corners = [at(-half, -half), at(half, -half), at(half, half), at(-half, half)];
+    const shell = { ...look, castleThick: 0.34 };
+    const stone = new Color(look.stone), mortar = new Color(look.mortar);
+    for (let i = 0; i < 4; i++) {
+        const a = corners[i], b = corners[(i + 1) % 4];
+        const [dir, len] = dirOf(a, b);
+        ashlarRun(p, a, b, base, top, shell, rnd, false, roofed);                 // the face; merlons unless it has a roof
+        // the stone band under the top, standing a little proud of the face
+        p.blocks.push(block(a, dir, len / 2, len + 0.14, shell.castleThick + 0.14, top - 0.42, top - 0.28, shade(stone, rnd, look.stoneTint * 0.6)));
+        // an arrow slit in the middle of the face
+        p.blocks.push(block(a, dir, len / 2, 0.08, shell.castleThick + 0.03, base + tower.tall * 0.45, base + tower.tall * 0.45 + 0.38, mortar));
+    }
+    // a floor across the top, so it isn't hollow seen from above
+    const [d0] = dirOf(corners[0], corners[1]);
+    const mid0 = { x: (corners[0].x + corners[3].x) / 2, z: (corners[0].z + corners[3].z) / 2 };
+    p.blocks.push(block(mid0, d0, half, tower.side, tower.side, top - 0.12, top - 0.02, shade(stone, rnd, look.stoneTint)));
+    if (!roofed) return;
+    // a steep four-sided slate roof, its corners over the tower's corners
+    const reach = (half + tower.roofOverhang) * Math.SQRT2;
+    const roof = new ConeGeometry(reach, tower.roofHigh, 4, 1).toNonIndexed();
+    roof.rotateY(Math.PI / 4 - angle);
+    roof.translate(centre.x, top + tower.roofHigh / 2 - 0.05, centre.z);
+    slate.push(roof);
 }
 
 // Moss on whatever faces up (and a little way down the sides), broken up with noise. Added to a standard material.

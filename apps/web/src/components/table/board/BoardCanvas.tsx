@@ -3,6 +3,7 @@ import { styleOf, gridOf } from '@tenebris/rules/board'
 import { Terrain, WALL_TALL } from './ground/TableScenery.tsx'
 import { Roofs } from './ground/Roofs.tsx'
 import { Houses, buildingRoofs } from './models/Houses.tsx'
+import { Towers } from './models/Towers.tsx'
 import { BoardFeatures } from './models/BoardFeatures.tsx'
 import { TurnSpotlight, TurnRing } from './moments/BoardMoments.tsx'
 import { MapPicture } from './lighting/BoardWorld.tsx'
@@ -57,6 +58,8 @@ export function BoardCanvas({ c }: { c: TableController }) {
             <HexGrid frame={frame} heights={heights} cliffs={look.cliffs} mode={gridOf(look)} />
             {/* buildings: one object each, drawn as a house (Houses.tsx) */}
             <Houses features={features} heights={heights} onHexClick={onHexClick} />
+            {/* castle towers (W4, Towers.tsx) */}
+            <Towers features={features} heights={heights} onHexClick={onHexClick} />
             {/* what the DM placed: lights, trees, pillars, crates... (BoardFeatures.tsx) */}
             <StillFeatures features={features} heights={heights} onHexClick={onHexClick} style={style} />
             {/* object editor (O3): the selected object's hexes tinted, a ring on its anchor hex */}
