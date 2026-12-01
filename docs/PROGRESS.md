@@ -36,6 +36,14 @@ See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
 
+### 2026-11-30 — Claude (camera C1–C2, buildings rework R1–R2, wall types W1–W2, towers W4; Gabriel: "Yes, start C1" … "Yes, start W4", "Looks right, commit", "Looks great")
+Branch **`feat/board-tune`**, not merged, not pushed. T11 ticked on Gabriel's word (`80fa19b`).
+- **Camera** (spec `docs/specs/board-camera.md`): C1 `6b0e7e3` the camera lives in `Tune.tsx` (`TuneCamera`, orthographic or perspective, Tune → Camera); C2 `a22f107` four angles (Overview / Across / Close on the turn / Top-down), each a 'View: …' group in Tune, a picker by the board; editor starts top-down, play on Overview. Left: C3 world around the board, C4 first person.
+- **Buildings rework** (spec `docs/specs/real-terrain-t10.md`, "Rework"): R1 `93a7574` a building is **one object** (`kind: 'building'`) with a part per hex (wall blocks, door / floor don't); R2 `be5c230` drawn as plaster-and-timber houses with windows, door, chimney, and the fading roof (`models/Houses.tsx`). Left: **R3** (Object → Buildings still lays down the old paint version) and R4 check.
+- **Wall types and castle set** (spec `docs/specs/wall-types-castle.md`, with an **Art style** section: keep to Gabriel's Prism diorama): W1 `ccb4545` the type on the Block brush (`look.wallTypes`, looks only); W2 `4c7f575` castle (ashlar blocks, capped merlons), ruin, palisade, plaster, with moss (`ground/wallKinds.ts`); W4 `b891950` towers (crenellated / slate roof, `models/Towers.tsx`). Left: **W3** textures (waiting on Gabriel's Prism stone and wood pictures), W5 gatehouse, W6 check.
+- **Tune.tsx:** Gabriel keeps uncommitted experiments in it; every commit of mine took only my own lines (the committed file plus my change, staged as a blob). Other AIs: do the same, or ask him first.
+- Scene 11 (scratch) holds test pieces of all of the above.
+
 ### 2026-11-30 — Claude (T10 Buildings done and ticked; Gabriel: "Yes, start T10.2" … "Yes, start T10.5", "Yes, go ahead", "Looks right, commit")
 Branch **`feat/board-tune`** (stacks on T8 → T9 → T10.1 → Tune): `75089b0` Door, `19b66e9` roof, `6265bce` fade, `0773ef0` ready-made buildings, plus this docs commit. Not merged, not pushed. **T10 ticked.**
 - Door object (opens a wall like the Gate), a sloped roof over each Roof patch that fades while a token is under it (faint in the Map Editor), plain wall tops under roofs, and Hut / House / Long hall in Object → Buildings. Spec "As built" in `docs/specs/real-terrain-t10.md`.
