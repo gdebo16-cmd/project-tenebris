@@ -10,7 +10,7 @@ Gabriel asked (2026-11-30) whether a token's speed limits how far it goes. Today
 - **Moves aren't tied to whose turn it is.**
 - The token's card is step 17's **Act menu**: it lists the token's attacks and spells and the board takes the target.
 
-**Status: E1 (rules) and E2 (server) built; E3–E8 not started.**
+**Status: E1–E8 built and checked (2026-11-30, branch `feat/board-tune`); see "As built" at the end.**
 
 ## Decided by Gabriel (2026-11-30)
 
@@ -104,3 +104,29 @@ Gabriel asked (2026-11-30) whether a token's speed limits how far it goes. Today
 ## Not in this track
 
 - Opportunity attacks, Disengage / Dodge as buttons, readied actions, legendary actions.
+
+## As built (2026-11-30, Claude)
+
+| Step | Commit | Where |
+|---|---|---|
+| E1 | `c9a7f00` | `packages/rules/src/turns.ts` |
+| E2 | `0fa3efa` | `uses` in `campaigns.initiative` (no migration); `withTurnOrder` (row lock) in `dmModel.js`; `turnKeeper.js` (`chargeOf`); `POST /api/tokens/:id/dash` |
+| E2c | `967b412` | a summon is a campaign monster (stat block from the pack) owned by the player: `monster:<id>` in the turn order; the summon form asks "What is it?" |
+| E2b | `8c20400` | `packages/rules/src/reactions.ts` (`REACTIONS`: when each reaction happens and what it does, by name); `reactionAsk.js` (10 s, room `user:<id>` or the DM room); `POST /api/reactions/:id`; `ReactionAsk.tsx` |
+| E3 | `75e4219` | `ActCard.tsx` (movement left, Dash, marks, Attack, Sheet); `turnBudget.ts`; the path preview is back **in a fight, on the token's turn only**, red past what's left |
+| E4 | `cea0402` | `ActionBlock.tsx` (by action / bonus / reactions ready, Dash); `SheetDash.tsx` + `POST /api/characters/:id/dash` |
+| E5 | `6e7972a` | `/campaign/:id/dm-window` (`DmWindowPage.tsx`, `Minimap.tsx`); "DM sheet" button on the board |
+| E6 | `6259b8e` | "Players' view" on the DM's board (`?tv=1`): `GET …/scene?view=players`, `join-campaign` with `{ view: 'players' }` leaves the DM room |
+| E7 | `4a0ff92` | `EyeCamera.tsx`; "Eyes" view button; the board hides what that token can't see (`visibleFrom`) |
+| E8 | see Log | `tests/e2e/turns.spec.js` (2 tests, local, smoke accounts, a throwaway tale) |
+
+Decisions made while building (Gabriel can change any):
+- **Who is charged** (`chargeOf`): a player off their turn in a fight is refused; on a creature's own turn its moves and acts
+  are counted, **the DM's too** (a monster has a real budget and can Dash); the DM off a creature's turn is free (fixing a
+  token's place doesn't eat its next turn); out of a fight nothing is counted (one speed per move for a player).
+- **Reactions not in `REACTIONS` are never offered.** Left out on purpose: Downy Descent (falling), Rimeward and Ride
+  the Bolt (need damage types), Crushing Undertow (moving away), Ochre's five (no effect written). A "damaged" reaction
+  is decided on the act before armour reactions change it.
+- **Nobody connected, no question**: a reaction's owner with no screen open isn't waited for.
+- **The DM window's monster HP** comes from the DM page's data; the board itself still never sends monster HP.
+- **First person** hides on this screen what the token can't see; the server's own fog still decides what reaches a player.

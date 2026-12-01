@@ -18,6 +18,7 @@ Every AI reads this first and adds a Log entry last. Newest entry on top.
 - **Side track, Object editor:** **O1–O5 are done and ticked** (`adac0a4`, plus the fixes in `d00b84a`, all on `main`). Gabriel saw a second window follow an object turn on 2026-11-30, which ticked O4. The DM can use it in a Play Session as well as the Map Editor (his decision, 2026-11-30); its controls are a card by the board (TB4). O6 (anchor for uneven pieces) is not started: the spec says it can wait for the first model that covers more than one hex, and he has not said build or wait.
 - **Side track, Board shapes:** **B1–B4 are done and ticked**, merged into `main` by Gabriel (not pushed). A board can be a hexagon, a rectangle or a square, picked in Settings → Board shape. Spec `docs/specs/board-shapes.md`. Gabriel saw a second window follow a shape change on the live board on 2026-11-30, which ticked B4. Unseen: the tilted view on a rectangle (he has an uncommitted `TILT` change in `BoardCamera.tsx`), weather on a rectangle, the token refusal in the picker.
 - **Side track, Table toolbar rebuild:** **TB1–TB6 are done and ticked**, on branch `feat/toolbar-rebuild` (not merged, not pushed; Gabriel merges). The buttons are Move, Select, Delete (tools: they never change the panel), then Paint, Object, Character, Settings (tabs). Spec `docs/specs/table-toolbar.md`. Gabriel saw the mood change, an object turn and a token Delete in a Play Session, each followed by a second window. Open in the spec: remember the open tab; keys for the tools. Shapes and Measure icons are placeholders.
+- **Side track, Turn economy:** **E1–E8 built and checked** on branch `feat/board-tune` (not merged, not pushed), plus E2b (reactions) and E2c (summons). Spec `docs/specs/turn-economy.md`; check `tests/e2e/turns.spec.js`. Not yet seen by Gabriel on a real board.
 - **In progress:** nothing claimed.
 
 ## Next
@@ -35,6 +36,14 @@ Every AI reads this first and adds a Log entry last. Newest entry on top.
 See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
+
+### 2026-11-30 — Claude (turns E2b, E2c, E3–E8; Gabriel: "10 seconds. And yes. Continue through all of e")
+Branch **`feat/board-tune`**, not merged, not pushed. All of the turn-economy track is built; the table in `docs/specs/turn-economy.md` ("As built") says where each step lives.
+- **E2c** `967b412` summons are creatures (stat block from the pack, own initiative and turn, owner plays it). **E2b** `8c20400` reactions ask their owner when set off (10 s pop-up; monsters ask the DM). **E3** `75e4219` the card (movement left, Dash, marks, Attack, Sheet; path preview back in a fight only). **E4** `cea0402` the action block beside the board; Dash on the character sheet. **E5** `6e7972a` the DM window with the minimap. **E6** `6259b8e` "Players' view" for the TV. **E7** `4a0ff92` first person ("Eyes").
+- **E8 check:** `tests/e2e/turns.spec.js`, 2 tests against the local servers (Gabriel's, ports 4000/5173, in watch mode), smoke accounts, a throwaway tale deleted at the end, the character's HP put back. Both pass (and passed 4 runs in a row one at a time). Covered: budgets refuse overlong moves, a short move is counted, attack uses the action (second refused, Dash refused), off-turn move refused, the DM's monster attacks on its turn, round 2 resets, Dash allows more than a speed, the TV view has no monster HP, the DM window and its minimap open, a summon takes its own turn, a monster reaction's pop-up in the DM window is answered and shows in the feed, the table page draws without errors in both views.
+- **Not seen by a person yet:** how the card, the action block, the path preview, the minimap and first person LOOK and feel (the tests check they work, not that they look right); a player's reaction pop-up on a phone; first person on a big board.
+- **Choices Gabriel may want to change** are listed in the spec under "Decisions made while building" (who is charged, which reactions are known, the 10 s wait skipped when nobody is connected).
+- The E8 runs restarted nothing of Gabriel's; once his server was mid-restart (watch mode) and a run got a 502, so run it again if that happens. Gabriel's `Tune.tsx` was never touched or committed.
 
 ### 2026-11-30 — Claude (turns E2, the server side; Gabriel: "Start E2", "No learn by doing. Get it done")
 Branch **`feat/board-tune`**, not merged, not pushed.
