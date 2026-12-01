@@ -238,10 +238,12 @@ function layStoneAcrossWorld(g: BufferGeometry) {
 
 // One run of wall from (ax, az) for `long` towards (bx, bz), with its battlements. `skip` = how much of each end the
 // posts or the gate cover, so no tooth sits inside them. `withWall: false` = only the battlements (over a gate).
-function wallRun(pieces: BufferGeometry[], ax: number, az: number, bx: number, bz: number, long: number, top: number, skipStart: number, skipEnd: number, withWall = true) {
+// `plain`: no battlements (a house wall under a roof, T10).
+function wallRun(pieces: BufferGeometry[], ax: number, az: number, bx: number, bz: number, long: number, top: number, skipStart: number, skipEnd: number, withWall = true, plain = false) {
     const full = Math.hypot(bx - ax, bz - az);
     const ex = ax + ((bx - ax) / full) * long, ez = az + ((bz - az) / full) * long;     // where this run ends
     if (withWall) pieces.push(boxAlong(ax, az, ex, ez, long, WALL_THICK, WALL_BASE, top));
+    if (plain) return;
     const free = long - skipStart - skipEnd;
     if (free <= MERLON.along) return;
     const step = MERLON.along + MERLON.gap;
@@ -262,7 +264,7 @@ const OPENINGS: Record<OpeningKind, { half: number; post: number; low: number; p
 };
 export type Opening = { hex: Hex; kind: OpeningKind; turn: number };
 const DOOR_THICK = 0.06;
-function openingPieces(stone: BufferGeometry[], wood: BufferGeometry[], o: Opening, dir: { x: number; z: number }, lift: number, doorOpen: number) {
+function openingPieces(stone: BufferGeometry[], wood: BufferGeometry[], o: Opening, dir: { x: number; z: number }, lift: number, doorOpen: number, plain: boolean) {
     const size = OPENINGS[o.kind];
     const [x, , z] = hexToWorld(o.hex, 1);
     const top = lift + WALL_TALL;
@@ -271,10 +273,10 @@ function openingPieces(stone: BufferGeometry[], wood: BufferGeometry[], o: Openi
     const b = { x: x + dir.x * reach, z: z + dir.z * reach };
     for (const side of [-1, 1]) {
         const px = x + dir.x * side * size.half, pz = z + dir.z * side * size.half;
-        stone.push(boxAlong(px - dir.x, pz - dir.z, px + dir.x, pz + dir.z, size.post, WALL_THICK + size.postOut, WALL_BASE, top + size.postTop));
+        stone.push(boxAlong(px - dir.x, pz - dir.z, px + dir.x, pz + dir.z, size.post, WALL_THICK + size.postOut, WALL_BASE, top + (plain ? 0 : size.postTop)));
     }
     stone.push(boxAlong(a.x, a.z, b.x, b.z, 2 * reach, WALL_THICK, lift + size.low, top));
-    wallRun(stone, a.x, a.z, b.x, b.z, 2 * reach, top, size.post, size.post, false);   // battlements only: the lintel is the wall here
+    wallRun(stone, a.x, a.z, b.x, b.z, 2 * reach, top, size.post, size.post, false, plain);   // battlements only: the lintel is the wall here
     if (o.kind !== 'door') return;
     // the door: hinged on the inner side of one post, swung `doorOpen` degrees away from the wall's line
     const width = 2 * size.half - size.post;                // the gap between the two posts
@@ -287,8 +289,10 @@ function openingPieces(stone: BufferGeometry[], wood: BufferGeometry[], o: Openi
 // Where a wall's top is on a hex (a Wall torch and the old torches use it)
 export const wallTop = (_hex: Hex) => WALL_TALL;
 
-function buildWalls(walls: Hex[], openings: Opening[], heights: Record<string, number>, doorOpen: number): { stone: BufferGeometry; wood: BufferGeometry | null } | null {
+function buildWalls(walls: Hex[], openings: Opening[], heights: Record<string, number>, doorOpen: number, roofs: Record<string, 1>): { stone: BufferGeometry; wood: BufferGeometry | null } | null {
     if (walls.length === 0 && openings.length === 0) return null;
+    // T10: a wall hex next to a roof hex is a house wall: a plain top the roof sits on (no battlements, no taller post)
+    const underRoof = (hex: Hex) => HEX_DIRECTIONS.some((d) => roofs[hexKey({ q: hex.q + d.q, r: hex.r + d.r })]);
     const isWall = new Set(walls.map(hexKey));
     const openingAt = new Map(openings.map((o) => [hexKey(o.hex), o]));
     const pieces: BufferGeometry[] = [], wood: BufferGeometry[] = [];
@@ -298,7 +302,7 @@ function buildWalls(walls: Hex[], openings: Opening[], heights: Record<string, n
         const lift = liftOf(heights, hex);
         // the post
         const post = POST_PIECE.clone();
-        post.scale(1, lift + WALL_TALL + POST_EXTRA - WALL_BASE, 1);
+        post.scale(1, lift + WALL_TALL + (underRoof(hex) ? 0 : POST_EXTRA) - WALL_BASE, 1);
         post.translate(x, WALL_BASE, z);
         pieces.push(post);
         // a wall to each Block neighbour, counted once (only the first three directions)
@@ -307,7 +311,7 @@ function buildWalls(walls: Hex[], openings: Opening[], heights: Record<string, n
             if (!isWall.has(hexKey(next))) continue;
             const [nx, , nz] = hexToWorld(next, 1);
             const top = Math.max(lift, liftOf(heights, next)) + WALL_TALL;
-            wallRun(pieces, x, z, nx, nz, Math.hypot(nx - x, nz - z), top, postFace, postFace);
+            wallRun(pieces, x, z, nx, nz, Math.hypot(nx - x, nz - z), top, postFace, postFace, true, underRoof(hex) || underRoof(next));
         }
         // a wall from this post up to the nearer post of each neighbouring gate or door (every direction: they aren't walls)
         for (const d of HEX_DIRECTIONS) {
@@ -317,7 +321,7 @@ function buildWalls(walls: Hex[], openings: Opening[], heights: Record<string, n
             const size = OPENINGS[opening.kind];
             const [nx, , nz] = hexToWorld(next, 1);
             const top = Math.max(lift, liftOf(heights, next)) + WALL_TALL;
-            wallRun(pieces, x, z, nx, nz, Math.hypot(nx - x, nz - z) - size.half, top, postFace, size.post / 2);
+            wallRun(pieces, x, z, nx, nz, Math.hypot(nx - x, nz - z) - size.half, top, postFace, size.post / 2, true, underRoof(hex) || underRoof(next));
         }
     }
     // the openings: each faces along the wall it joins, or its own facing when it stands alone
@@ -334,7 +338,7 @@ function buildWalls(walls: Hex[], openings: Opening[], heights: Record<string, n
             const angle = Math.PI / 6 - opening.turn * (Math.PI / 3);
             dir = { x: Math.cos(angle), z: -Math.sin(angle) };
         }
-        openingPieces(pieces, wood, opening, dir, liftOf(heights, gate), doorOpen);
+        openingPieces(pieces, wood, opening, dir, liftOf(heights, gate), doorOpen, underRoof(gate));
     }
     const joined = mergeGeometries(pieces);
     pieces.forEach((p) => p.dispose());
@@ -357,7 +361,8 @@ function StoneWalls({ geometry, onClick }: { geometry: BufferGeometry; onClick: 
     );
 }
 
-function Walls({ walls, features, heights, onHexClick }: { walls: Hex[]; features?: Record<string, Feature>; heights: Record<string, number>; onHexClick: TerrainProps['onHexClick'] }) {
+const NO_ROOFS: Record<string, 1> = {};
+function Walls({ walls, features, roofs = NO_ROOFS, heights, onHexClick }: { walls: Hex[]; features?: Record<string, Feature>; roofs?: Record<string, 1>; heights: Record<string, number>; onHexClick: TerrainProps['onHexClick'] }) {
     const doors = useTune()['Doors'];
     // the gates and doors, and the way each one faces (its saved turn) for one with no wall beside it.
     // As one text, so painting elsewhere (a new features object, same openings) doesn't rebuild the walls.
@@ -370,8 +375,8 @@ function Walls({ walls, features, heights, onHexClick }: { walls: Hex[]; feature
             const hex = hexFromKey(key);
             if (hex) openings.push({ hex, kind: kind as OpeningKind, turn: Number(turn) });
         }
-        return buildWalls(walls, openings, heights, doors.open);
-    }, [walls, openingKeys, heights, doors.open]);
+        return buildWalls(walls, openings, heights, doors.open, roofs);
+    }, [walls, openingKeys, heights, doors.open, roofs]);
     useEffect(() => () => { built?.stone.dispose(); built?.wood?.dispose(); }, [built]);       // free the old shapes when the walls change
     if (!built) return null;
     const geometry = built.stone;
@@ -476,7 +481,7 @@ function BoardHexes({ hexes, terrain, surfaces, heights, cliffs, features, roofs
             ))}
 
             {/* walls: one joined stone mass standing up from the board */}
-            <Walls walls={sorted.walls} features={features} heights={heights} onHexClick={onHexClick} />
+            <Walls walls={sorted.walls} features={features} roofs={roofs} heights={heights} onHexClick={onHexClick} />
             <CliffFaces hexes={hexes} heights={heights} cliffs={cliffs} />
             <Roofs roofs={roofs} heights={heights} top={WALL_TALL} />
 
@@ -543,7 +548,7 @@ function NaturalBoard(props: TerrainProps) {
     return (
         <>
             <NaturalGround hexes={hexes} terrain={terrain} surfaces={surfaces} heights={heights} cliffs={props.cliffs} radius={radius} frame={props.frame} />
-            <Walls walls={walls} features={props.features} heights={heights} onHexClick={onHexClick} />
+            <Walls walls={walls} features={props.features} roofs={props.roofs} heights={heights} onHexClick={onHexClick} />
             <CliffFaces hexes={hexes} heights={heights} cliffs={props.cliffs} />
             <Roofs roofs={props.roofs} heights={heights} top={WALL_TALL} />
         </>

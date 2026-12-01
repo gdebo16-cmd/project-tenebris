@@ -66,6 +66,11 @@ export const TUNE = {
     // ---- whose turn it is ----
     'Turn': { spotStrength: 500, spotAngle: 0.14, spotColor: '#fff0c8', ringColor: '#ffd966', ringGlow: 2.4 },
 
+    // ---- roofs (T10): sloped on every side over each patch of Roof hexes, sitting on the walls ----
+    //   slope: how steep; maxRise: the highest a ridge gets; overhang: how far the eaves reach out past the roof hexes
+    //   (about 0.87 reaches the middle of the walls around them); eaveDrop: how far the eaves dip; eaveLift: above the walls
+    'Roofs': { color: '#7a3f2c', roughness: 0.8, slope: 0.6, maxRise: 1.8, overhang: 1.1, eaveDrop: 0.12, eaveLift: 0.02 },
+
     // ---- doors in walls (T10): the wooden door, and how far it stands open (degrees) ----
     'Doors': { wood: '#6b4a2b', open: 100 },
 
@@ -165,7 +170,7 @@ function Lights({ mood, moodName, radius, shadowMapSize, castShadow }: { mood: M
             )}
             {t['Show'].lights && (
                 <>
-                    <hemisphereLight args={[mood.sky, mood.ground, Math.max(L.fillMin, mood.roomPower * L.fillScale)]} />
+                    <hemisphereLight />
                     <directionalLight position={vec3(mood.sunPosition)} intensity={mood.sunPower * L.sunScale} color={mood.sun} castShadow={castShadow}
                         shadow-mapSize={[shadowSize, shadowSize]} shadow-camera-near={1} shadow-camera-far={90}
                         shadow-camera-left={-reach} shadow-camera-right={reach} shadow-camera-top={reach} shadow-camera-bottom={-reach}
