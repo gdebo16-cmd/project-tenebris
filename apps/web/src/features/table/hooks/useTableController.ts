@@ -250,7 +250,8 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
         } else if (painting) {
             strokeOn(brushAround(hex, brush, frame.board), hex);   // a click on a wall or a placed tree (clicks on open ground come as strokes)
         } else if (tool.type === 'building' && isDm) {
-            paint.mutate({ sceneId, hexes: [hex], building: { id: tool.id, turn: tool.turn } }, done);   // T10.5: one click, one building
+            // a building is one object, standing on its middle (select, move, turn, copy and delete it like any object)
+            paint.mutate({ sceneId, hexes: [hex], feature: { kind: 'building', building: tool.id, turn: tool.turn } }, done);
         } else if (tool.type === 'place' && isDm) {
             const request = placeRequest();
             if (!request) return setMessage('Choose what to place first');

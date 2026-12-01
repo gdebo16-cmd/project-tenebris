@@ -14,7 +14,7 @@ export type Tool =
     | { type: 'height'; height: number }                 // raise the ground (0 = flat)
     | { type: 'cliff'; cliff: boolean }                  // T8: mark hexes as cliffs (true) or take the mark off (false)
     | { type: 'roof'; roof: boolean }                    // T10: mark hexes as under a roof (true) or take the mark off (false)
-    | { type: 'building'; id: string; turn: number }     // T10.5: click a hex to put a ready-made building's middle there
+    | { type: 'building'; id: string; turn: number }     // click a hex to place a building object there, its middle on the hex
     | { type: 'shape'; kind: AreaKind; sizeFt: number; turns: number; name: string }    // draw a shape (anyone)
     | { type: 'measure' };                               // drag from one hex to another: how far (anyone, play session)
 

@@ -2,7 +2,7 @@
 // The server decides everything (hard rule): painting, placing and removing are DM only; moving is the token's
 // owner or the DM, and a move must have a path around walls (findPath from @tenebris/rules/hex).
 // Spec: docs/specs/table.md.
-import { isTerrainKind, isSurface, isFeatureKind, LIGHT_FEATURES, WALL_OPENINGS, MAX_LIGHTS, MAX_HEIGHT, checkLookChange, applyLookChange, boardOf, keepOnBoard, paintCliffs, paintRoofs, paintWallTypes, isWallType, checkBuilding, buildingById, findWalk, wallsOf, hexKey, hexFromKey, hexesForSpeed, onBoard, modelById, checkFacing, checkFeatureChange, footprintOnBoard, coversToken, ON_A_TOKEN } from '@tenebris/rules/board';
+import { isTerrainKind, isSurface, isFeatureKind, LIGHT_FEATURES, WALL_OPENINGS, MAX_LIGHTS, MAX_HEIGHT, checkLookChange, applyLookChange, boardOf, keepOnBoard, paintCliffs, paintRoofs, paintWallTypes, isWallType, buildingById, findWalk, wallsOf, hexKey, hexFromKey, hexesForSpeed, onBoard, modelById, checkFacing, checkFeatureChange, footprintOnBoard, coversToken, ON_A_TOKEN } from '@tenebris/rules/board';
 import { characterToCreature } from '@tenebris/rules/creature';
 import * as Scenes from '../models/sceneModel.js';
 import * as Monsters from '../models/monsterModel.js';   // for memberRole(campId, userId)
@@ -70,7 +70,7 @@ export async function getActiveScene(req, res) {
 // POST /api/scenes/:id/paint  body: the hexes, then ONE brush  -> { terrain, surfaces, features, look }
 //   hexes: [{ q, r }, ...] (a whole drag stroke, up to MAX_STROKE), or a single q, r
 //   brush: { terrain } the rules (wall, water...; a Block wall may add { wallType: 'castle' ... }) | { surface } the look (grass, cobble...) | { feature } a tree, a light...
-//          | { height } raised ground 0..3 | { cliff } / { roof } true or false (marks, looks only) | { building: { id, turn } } on one hex | { clear: true } everything on those hexes goes | { clear: 'paint' } what is
+//          | { height } raised ground 0..3 | { cliff } / { roof } true or false (marks, looks only) | { clear: true } everything on those hexes goes | { clear: 'paint' } what is
 //          painted goes and objects stay (the Delete tool's drag). null erases that one brush.
 // The whole stroke is checked first, then saved once and sent to the table once.
 const MAX_STROKE = 1000;
@@ -113,22 +113,6 @@ export async function paint(req, res) {
     } else if ('cliff' in body) {                         // T8: mark hexes as cliffs (looks only)
         if (typeof body.cliff !== 'boolean') return res.status(400).json({ error: 'cliff must be true or false' });
         scene.look = { ...scene.look, cliffs: paintCliffs(scene.look.cliffs, keys, body.cliff) };
-        await Scenes.saveLook(scene.id, scene.look);
-    } else if ('building' in body) {                      // T10.5: a ready-made building, its middle on the one hex given
-        if (keys.length !== 1) return res.status(400).json({ error: 'Place a building on one hex' });
-        const tokenKeys = new Set((await Scenes.listTokens(scene.id)).map((t) => hexKey({ q: t.q, r: t.r })));
-        const stamp = checkBuilding(body.building?.id, hexFromKey(keys[0]), body.building?.turn, boardOf(scene.look), tokenKeys);
-        if ('error' in stamp) return res.status(400).json({ error: stamp.error });
-        // it lays down ordinary paint and objects: Block walls (clearing what stood there), a Door, Roof marks inside
-        for (const hex of stamp.walls) { const key = hexKey(hex); scene.terrain[key] = 'block'; delete scene.features[key]; }
-        const doorKey = hexKey(stamp.door);
-        if (scene.terrain[doorKey] === 'block') delete scene.terrain[doorKey];
-        scene.features[doorKey] = { kind: 'door', size: 1 };
-        const roofKeys = stamp.roof.map(hexKey);
-        for (const key of roofKeys) if (scene.terrain[key] === 'block') delete scene.terrain[key];
-        scene.look = { ...scene.look, roofs: paintRoofs(scene.look.roofs, roofKeys, true) };
-        await Scenes.saveTerrain(scene.id, scene.terrain);
-        await Scenes.saveFeatures(scene.id, scene.features);
         await Scenes.saveLook(scene.id, scene.look);
     } else if ('roof' in body) {                          // T10: mark hexes as under a roof (looks only)
         if (typeof body.roof !== 'boolean') return res.status(400).json({ error: 'roof must be true or false' });
@@ -193,7 +177,7 @@ export async function paint(req, res) {
         scene.look = { ...scene.look, wallTypes: paintWallTypes(scene.look.wallTypes, keys, wallType) };
         await Scenes.saveLook(scene.id, scene.look);
     } else {
-        return res.status(400).json({ error: 'Pick a brush: terrain, surface, feature, height, cliff, roof, building or clear' });
+        return res.status(400).json({ error: 'Pick a brush: terrain, surface, feature, height, cliff, roof or clear' });
     }
     res.json({ terrain: scene.terrain, surfaces: scene.surfaces, features: scene.features, look: scene.look });
     await tellTable(req, scene.campaign_id, scene);

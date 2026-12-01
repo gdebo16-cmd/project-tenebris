@@ -1,48 +1,36 @@
-// T10.5 ready-made buildings (spec: docs/specs/real-terrain-t10.md)
+// Buildings (spec: docs/specs/real-terrain-t10.md, "Rework: buildings as objects")
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BUILDINGS, buildingById, stampBuilding, checkBuilding, hexKey, findWalk, type Board } from '../src/board.ts';
+import { BUILDINGS, buildingById, buildingCells, footprintOnBoard, hexKey, findWalk, type Board } from '../src/board.ts';
 
-const keys = (hexes: { q: number; r: number }[]) => hexes.map(hexKey).sort();
+const near = (a: { q: number; r: number }, b: { q: number; r: number }) => Math.max(Math.abs(a.q - b.q), Math.abs(a.r - b.r), Math.abs(a.q + a.r - b.q - b.r)) === 1;
 
-test('each building: its door is in its wall line, and the walls close the roof in', () => {
+test('each shape: one door in its wall ring, leading inside, and walls all round the floor', () => {
     for (const shape of BUILDINGS) {
-        const stamp = stampBuilding(shape, { q: 0, r: 0 });
-        const doorKey = hexKey(stamp.door);
-        const roof = new Set(keys(stamp.roof));
-        assert.ok(!roof.has(doorKey), `${shape.id}: the door is not under the roof`);
-        assert.ok(!keys(stamp.walls).includes(doorKey), `${shape.id}: no wall on the door`);
-        // the door touches the roof, so it leads inside
-        const touches = stamp.roof.some((h) => Math.max(Math.abs(h.q - stamp.door.q), Math.abs(h.r - stamp.door.r), Math.abs(h.q + h.r - stamp.door.q - stamp.door.r)) === 1);
-        assert.ok(touches, `${shape.id}: the door opens into the building`);
+        const cells = buildingCells(shape);
+        const floor = cells.filter((c) => c.part === 'floor').map((c) => c.hex);
+        const doors = cells.filter((c) => c.part === 'door').map((c) => c.hex);
+        const walls = new Set(cells.filter((c) => c.part === 'wall').map((c) => hexKey(c.hex)));
+        assert.equal(doors.length, 1, `${shape.id}: one door`);
+        assert.ok(floor.some((h) => near(h, doors[0])), `${shape.id}: the door opens into the building`);
+        assert.ok(!walls.has(hexKey(doors[0])), `${shape.id}: no wall on the door`);
+        assert.deepEqual(cells[0].hex, { q: 0, r: 0 }, `${shape.id}: it stands on its middle`);
     }
-    assert.equal(stampBuilding(buildingById('hut')!, { q: 0, r: 0 }).walls.length, 5);       // 6 around, one is the door
-    assert.equal(stampBuilding(buildingById('house')!, { q: 0, r: 0 }).walls.length, 11);    // 12 around, one is the door
+    const wallCount = (id: string) => buildingCells(buildingById(id)!).filter((c) => c.part === 'wall').length;
+    assert.equal(wallCount('hut'), 5);        // 6 around, one is the door
+    assert.equal(wallCount('house'), 11);     // 12 around, one is the door
 });
 
-test('a building turns and moves with its middle on the clicked hex', () => {
-    const hut = buildingById('hut')!;
-    assert.deepEqual(stampBuilding(hut, { q: 3, r: -1 }).roof, [{ q: 3, r: -1 }]);
-    assert.deepEqual(stampBuilding(hut, { q: 0, r: 0 }, 1).door, { q: 0, r: 1 });              // one step round from 1,0
-    assert.deepEqual(keys(stampBuilding(hut, { q: 0, r: 0 }, 6).walls), keys(stampBuilding(hut, { q: 0, r: 0 }, 0).walls));
+test('a building is refused where part of it would be off the board', () => {
+    assert.equal(footprintOnBoard({ q: 6, r: 0 }, { kind: 'building', building: 'house' }, 6), false);
+    assert.equal(footprintOnBoard({ q: 0, r: 0 }, { kind: 'building', building: 'house' }, 6), true);
 });
 
-test('placing is refused off the board, on a token, or for a shape that does not exist', () => {
-    assert.ok('error' in checkBuilding('castle', { q: 0, r: 0 }, 0, 6, new Set()));
-    assert.ok('error' in checkBuilding('house', { q: 6, r: 0 }, 0, 6, new Set()));            // its walls go past the edge
-    assert.ok('error' in checkBuilding('hut', { q: 0, r: 0 }, 0, 6, new Set(['0,-1'])));      // a token where a wall goes
-    assert.ok(!('error' in checkBuilding('hut', { q: 0, r: 0 }, 0, 6, new Set(['0,0', '1,0']))));   // inside and in the door is fine
-    assert.ok('error' in checkBuilding('hut', { q: 0, r: 0 }, 7, 6, new Set()));
-});
-
-test('a placed house: a token walks in only through the door', () => {
-    const stamp = stampBuilding(buildingById('house')!, { q: 0, r: 0 });
-    const terrain: Record<string, string> = {};
-    for (const hex of stamp.walls) terrain[hexKey(hex)] = 'block';
-    const board: Board = { terrain, features: { [hexKey(stamp.door)]: { kind: 'door' } } };
+test('a building object: a token walks in only through the door', () => {
+    const board: Board = { features: { '0,0': { kind: 'building', building: 'house' } } };
     const walk = findWalk({ q: 4, r: -2 }, { q: 0, r: 0 }, board, 20);
     assert.ok(walk);
-    assert.ok(walk.path.some((h) => hexKey(h) === hexKey(stamp.door)), 'the way in goes through the door');
+    assert.ok(walk.path.some((h) => hexKey(h) === '2,-1'), 'the way in goes through the door');
 });
 
 // ---- buildings as ONE object (rework R1): a rule per hex, and the object editor moves, turns and deletes it ----

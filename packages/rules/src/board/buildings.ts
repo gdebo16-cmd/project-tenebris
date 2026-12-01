@@ -7,7 +7,7 @@
 // Each shape is written as its floor hexes (around 0,0) and where its door is; the walls are every hex next to the
 // floor that isn't floor or door. The middle hex (0,0) comes first, so a building stands on its middle.
 // This file only knows shapes; turning and placing go through the object code (models.ts), like any other object.
-import { type Hex, type BoardOutline, hexKey, onBoard, HEX_DIRECTIONS } from './hex.ts';
+import { type Hex, hexKey, HEX_DIRECTIONS } from './hex.ts';
 
 export type BuildingShape = { id: string; name: string; roof: Hex[]; door: Hex };
 export type BuildingPart = 'floor' | 'wall' | 'door';
@@ -45,35 +45,4 @@ export function buildingCells(shape: BuildingShape): { hex: Hex; part: BuildingP
     }
     for (const hex of walls.values()) cells.push({ hex, part: 'wall' });
     return cells;
-}
-
-// ---- the old "lay down paint" building brush (T10.5), until R3 swaps the buttons over ----
-const TURNS_HERE = 6;
-const turnOnce = (hex: Hex): Hex => ({ q: 0 - hex.r, r: hex.q + hex.r });   // as turnHex in models.ts (kept apart: no import loop)
-
-export type BuildingStamp = { walls: Hex[]; door: Hex; roof: Hex[] };
-export function stampBuilding(shape: BuildingShape, origin: Hex, turn = 0): BuildingStamp {
-    const steps = ((Math.round(turn) % TURNS_HERE) + TURNS_HERE) % TURNS_HERE;
-    const place = (cell: Hex): Hex => {
-        let hex = cell;
-        for (let i = 0; i < steps; i++) hex = turnOnce(hex);
-        return { q: origin.q + hex.q, r: origin.r + hex.r };
-    };
-    const cells = buildingCells(shape);
-    return {
-        walls: cells.filter((c) => c.part === 'wall').map((c) => place(c.hex)),
-        door: place(shape.door),
-        roof: cells.filter((c) => c.part === 'floor').map((c) => place(c.hex)),
-    };
-}
-
-// Can it go there? Every hex on the board, and no wall on a token (the door and the inside may have tokens).
-export function checkBuilding(id: unknown, origin: Hex, turn: unknown, board: BoardOutline | number, tokenKeys: ReadonlySet<string>): { error: string } | BuildingStamp {
-    const shape = buildingById(id);
-    if (!shape) return { error: 'Unknown building' };
-    if (turn !== undefined && (!Number.isInteger(turn) || (turn as number) < 0 || (turn as number) >= TURNS_HERE)) return { error: `turn must be a whole number from 0 to ${TURNS_HERE - 1}` };
-    const stamp = stampBuilding(shape, origin, (turn as number | undefined) ?? 0);
-    if (![...stamp.walls, stamp.door, ...stamp.roof].every((hex) => onBoard(hex, board))) return { error: "That would put part of it off the board" };
-    if (stamp.walls.some((hex) => tokenKeys.has(hexKey(hex)))) return { error: 'A token is standing where a wall would go: move it first' };
-    return stamp;
 }

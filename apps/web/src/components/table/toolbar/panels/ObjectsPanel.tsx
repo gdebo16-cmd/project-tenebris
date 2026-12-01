@@ -83,7 +83,7 @@ export function ObjectsPanel({ tool, setTool, brush, setBrush }: PanelProps) {
                         )}
                     </ButtonRow>
 
-                    {/* T10.5: a ready-made building lays down its walls, door and roof in one click (its middle on the hex) */}
+                    {/* buildings: one object each (a house over several hexes), its middle on the clicked hex; Select moves and turns it */}
                     <h3 className={styles.sectionTitle}>Buildings</h3>
                     <ButtonRow>
                         {BUILDINGS.map((b) => (
