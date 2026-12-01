@@ -3,7 +3,7 @@
 A building the DM makes on the board: walls, a door a token walks through, and a roof that fades while a token is
 inside. Built in code, like the T8 cliffs and the T9 walls.
 
-**Status: decisions made, nothing built.**
+**Status: done, T10 ticked 2026-11-30.**
 
 ## Decided by Gabriel (2026-11-30)
 
@@ -60,6 +60,24 @@ fades while it's inside.
 - **T10.5 Ready-made buildings:** a few set shapes in the Object tab (hut, house, long hall), turnable; placing one
   paints its walls, door and roof in one go (one server call, checked on the board and against tokens first).
 - **T10.6 Check:** a building with a door on scene 11; a token walks in through the door and the roof fades.
+
+## As built (2026-11-30)
+
+- **T10.1 Roof brush** (`4790894`): `look.roofs` (`paintRoofs`), Paint → Effects → Roof (Add roof / Remove); the eraser,
+  Clear Map and a smaller board remove roofs too.
+- **T10.2 Door** (`75089b0`): `door` object, rule `'none'`; `WALL_OPENINGS = ['gate', 'door']` open a wall when placed.
+  The gate code became "openings" with a size table; a door has a wooden door hinged on one post. Tune → Doors.
+- **T10.3 Roof** (`19b66e9`): `ground/Roofs.tsx`, one hip roof per joined patch: height = distance to the patch's
+  edge × slope (capped), eaves pushed out over the walls. Walls next to a roof hex have a plain top. Tune → Roofs.
+- **T10.4 Fade** (`6265bce`): one shape per patch, drawn from `BoardCanvas`; see-through while any token stands on it
+  (for everyone), faint in the Map Editor. Tune → Roofs (`insideOpacity`, `editorOpacity`, `fadeSpeed`).
+- **T10.5 Ready-made buildings** (`0773ef0`): `packages/rules/src/board/buildings.ts` (Hut, House, Long hall: roof
+  hexes + a door; walls = every neighbour of the roof that isn't roof). Paint brush `{ building: { id, turn } }` lays
+  down Block walls, a Door and Roof marks. Object tab → Buildings, Turn left / right. Tests in `buildings.test.ts`.
+- **T10.6 Check:** scene 11 put live: a token onto a wall was refused; a token walked into the house through its door
+  (path 1,0 → 0,0 → -1,0 door → -2,0, from the server's own path-finding on the saved board); its roof was open in
+  the Play Session while it was inside and solid again after it left. "Test" put back as the live board.
+- Not done: no outline of a building under the mouse before it's placed.
 
 ## Not in T10 (later)
 

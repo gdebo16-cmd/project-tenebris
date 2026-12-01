@@ -36,6 +36,13 @@ See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
 
+### 2026-11-30 — Claude (T10 Buildings done and ticked; Gabriel: "Yes, start T10.2" … "Yes, start T10.5", "Yes, go ahead", "Looks right, commit")
+Branch **`feat/board-tune`** (stacks on T8 → T9 → T10.1 → Tune): `75089b0` Door, `19b66e9` roof, `6265bce` fade, `0773ef0` ready-made buildings, plus this docs commit. Not merged, not pushed. **T10 ticked.**
+- Door object (opens a wall like the Gate), a sloped roof over each Roof patch that fades while a token is under it (faint in the Map Editor), plain wall tops under roofs, and Hut / House / Long hall in Object → Buildings. Spec "As built" in `docs/specs/real-terrain-t10.md`.
+- Check: scene 11 was put live with Gabriel's OK, then **"Test" (scene 5) put back live**. Scene 11 now holds a small house (door -1,0) and a long hall (door 5,2).
+- **Gabriel's uncommitted `Tune.tsx` experiment** (no sky light; bare `<directionalLight />` / `<pointLight />`, so the sun and lamp ignore the Lights and mood values; MeshTransmissionMaterial) stays his; my commits only took my own lines from that file.
+- Next: T11 (performance check), or a building outline under the mouse.
+
 ### 2026-11-30 — Claude (T10.1 Roof brush; Board look in Tune.tsx; Gabriel: "go for it", "Yes, start T10.1", "We can get rid of all three", "Looks right, commit")
 Branches stack: `feat/t10-buildings` (from `feat/t9-walls`) → `feat/board-tune`. Not merged, not pushed.
 - **T10 spec** `docs/specs/real-terrain-t10.md` with his answers (paint a building **or** place a ready-made one that lays down the same walls / door / roof; Door like the Gate; roof sloped on every side; it fades for everyone while a token is inside; plain-topped walls under roofs). **T10.1 Roof brush** done: `4790894` (`look.roofs`, Paint → Effects → Roof; flat slate plates until T10.3). T10.2–T10.6 not started.
