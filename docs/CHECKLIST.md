@@ -112,7 +112,7 @@ Full step wording: https://claude.ai/artifact/UbeSb4hBMicUMUZ5tpwYL6
   - note: commit `fb07c96` (2026-11-26). The asset source is changing from Poly Haven (Gabriel, 2026-11-29): see `docs/PROGRESS.md`.
 - [x] **T8** Slopes and cliffs — Done when: heights rise as smooth hills, cliffs appear only where marked, and movement and sight give the same results as before — ✓ 2026-11-30 · Claude + Gabriel · commit 0504412, 4ff9c23
   - note: a Cliff brush (Paint → Effects) marks hexes; they drop sheer to lower neighbours as rock walls in both styles, every other rise stays a smooth hill; a level is drawn 0.6 tall. Rules unchanged (tests in `cliffs.test.ts`). Spec `docs/specs/real-terrain-t8.md`. Left for polish: a sliver in some inward corners, a smeared band on a cliff's top edge in Natural.
-- [ ] **T9** Code-built city walls — Done when: a painted wall line with a bend and a gate makes one joined wall that blocks movement and sight
+- [x] **T9** Code-built city walls — Done when: a painted wall line with a bend and a gate makes one joined wall that blocks movement and sight — ✓ 2026-11-30 · Claude · commits e37159c, 7b49965, cd8caaf (Gabriel: "Looks right, commit")
 - [ ] **T10** Buildings — Done when: a multi-hex building stands on the board, a token walks in through its door, and its roof fades while it's inside
 - [ ] **T11** Performance check — Done when: a full city board holds a steady 60 frames a second on the laptop, plugged in, at 4K on the TV
 

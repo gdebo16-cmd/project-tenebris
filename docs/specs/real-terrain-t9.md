@@ -3,7 +3,7 @@
 A line of Block hexes becomes one joined wall that looks like a wall, in both board styles, with a gate where the DM
 wants one. Built in code, like the T8 cliffs. Picking the wall's look (stone, brick, wooden palisade...) comes later.
 
-**Status: decisions made, T9.1 in progress.**
+**Status: done, T9 ticked 2026-11-30.**
 
 Done when (CHECKLIST.md): a painted wall line with a bend and a gate makes one joined wall that blocks movement and
 sight.
@@ -51,6 +51,20 @@ sight.
    *Claude's suggestion: battlements on walls; they make it read as a defended wall at a glance.*
 5. **Tiles style.** Same new walls in Tiles, or keep Tiles' whole-hex blocks as the game-board look?
    *Claude's suggestion: the same new walls in both, so the DM sees one board in both styles (as with cliffs).*
+
+## As built (2026-11-30)
+
+- **T9.1 / T9.2** (`e37159c`): `buildWalls` in `ground/TableScenery.tsx`. A six-sided post on each Block hex, a wall to each
+  Block neighbour, battlements on top; 1.2 tall, 0.5 thick; one shape with the stone picture laid across the world.
+  Same walls in Tiles and Natural. A Block hex keeps its ground tile under the wall.
+- **T9.3** (`7b49965`): `gate` object, rule `'none'` (walk through at plain cost, sight passes). Drawn by the wall
+  builder: two gate posts and a lintel (opening 0.9 tall) with battlements, facing along the wall it joins, or its own
+  turn when alone. Walls from neighbouring Block hexes run up to the gate posts. Tests: `packages/rules/test/gates.test.ts`.
+- **T9.4** (`cd8caaf`): checked on scene 11 with the server's own rule calls: walking through the gate, the wall beside
+  it and the bend blocking, sight through the gate but not the wall. The check found that **a Gate placed on a Block
+  hex** left the wall's paint, so it still blocked. Gabriel chose: **a Gate replaces the wall** (the server takes the
+  Block paint off; other paint stays). Removing the gate leaves a gap; repaint Block to close it.
+- Not done: painting Block onto a gate hex keeps the gate (the hex is then blocked, with the gate drawn in the wall).
 
 ## Not in T9 (later)
 

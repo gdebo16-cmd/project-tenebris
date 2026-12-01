@@ -8,7 +8,7 @@ Every AI reads this first and adds a Log entry last. Newest entry on top.
 
 - **Stages 0–2:** done through Gate 2 (ticked 2026-11-23). Cutover: 0.11 and 0.12 done; **0.13 (move eldridtales.com) and 0.14 are open** (Gabriel, Render dashboard).
 - **Stage 3, live play:** 14, 15, 16 ticked; **17 and 18 ticked 2026-11-30** (Claude, after a check; fixes on branch `fix/table-act-fog`). Gate 3 (a one-shot of three or four encounters) is next, and only Gabriel ticks it.
-- **Side track, Real terrain:** **T0–T7 are built and on `main`** (T0–T3 `cdf1669`, T4–T5 `67b8ed5`, T6–T7 `fb07c96`, all 2026-11-26, Gabriel + grokbot). T4–T7 are ticked; T0–T3 are not ticked yet. T8–T11 not started.
+- **Side track, Real terrain:** **T0–T7 are built and on `main`** (T0–T3 `cdf1669`, T4–T5 `67b8ed5`, T6–T7 `fb07c96`, all 2026-11-26, Gabriel + grokbot). T4–T7 are ticked; T0–T3 are not ticked yet. **T8 and T9 are done and ticked** on branches `feat/t8-slopes-cliffs` and `feat/t9-walls` (not merged, not pushed). T10 and T11 not started.
 - **Asset source changed (2026-11-29):** Gabriel removed the Poly Haven models and library paints (they didn't render / broke the table). Board models are now **his own, made with Eclipse** (image-to-3D in his Illumination-Intelligence suite; figures in `C:\Users\gdebo\.cursor\Illumination-Intelligence\apps\suite\data\eclipse\`), cleaned with `npm run model` and listed by hand in `packages/rules/src/board/modelsOwn.ts`. Three pilot models are in: `eclipse_boulder`, `eclipse_wall_straight`, `eclipse_pine`. **Still Poly Haven:** the 14 base ground textures (`assets/textures/surfaces`, `terrain`, `wall`) and the 5 sky lights (`assets/hdri`), kept until replaced.
 - **Web restructure (MAJ-30):** batches 1–11 and 14–16 landed on `main` 2026-11-27 (12 and 13 skipped); see `docs/restructure-plan.md`.
 - **Also landed 2026-11-26:** separate mobile sheet layout (blocks move between phone tabs), mobile page layout fixes, Calling box fix.
@@ -26,7 +26,7 @@ Every AI reads this first and adds a Log entry last. Newest entry on top.
 2. Gabriel: look at the three Eclipse pilot models on a board (Map Editor → Objects → Eclipse Pilot) and decide if the look is right. Then make more with Eclipse; fix the light step in `scripts/model.mjs`.
 3. Check and tick T0–T3, then 17 and 18 (their "Done when" lines are in `docs/CHECKLIST.md`). Run `npm run typecheck` on Windows first.
 4. Gate 3: play a one-shot of three or four encounters on the table.
-5. T8 (slopes and cliffs) → T9 (city walls) → T10 (buildings) → T11 (performance check), on the new asset set.
+5. Gabriel: merge `feat/t8-slopes-cliffs` and `feat/t9-walls`. Then T10 (buildings) → T11 (performance check).
 6. Cutover 0.13 (move the domain; the old site is broken until then), then 0.14.
 - Small: delete merged branches (`major/t0-t3`, `coder/t0`, `coder/t2`, `aider/t1`); `coder/t0-10` (4 commits) and `coder/t3` (3 commits) are not in `main`: keep or delete; `git worktree prune`; staging auto-deploy; Neon branch `scratch-r7-drop-test`; PNG→WebP still open.
 
@@ -35,6 +35,15 @@ Every AI reads this first and adds a Log entry last. Newest entry on top.
 See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
+
+### 2026-11-30 — Claude (Wall torch; T8 height; Real terrain T9 walls and gates; Gabriel: "Torches as objects", "Yes, start walls", "Yes, start the gate", "Yes, start T9.4", "Looks right, commit")
+Branch **`feat/t9-walls`** (from the T8 branch): `5a572cd` Wall torch, `e37159c` walls, `7b49965` gate, `cd8caaf` gate opens the wall, plus this docs commit. Not merged, not pushed. **T9 ticked.**
+- **Wall torch** (`5a572cd`): a new `torch` object hung on a hex side; the automatic torches on Block walls are gone. Light and Brazier stay as they were.
+- **Walls** (spec `docs/specs/real-terrain-t9.md`, his five answers): a Block line is one joined stone wall with posts and battlements, 1.2 tall, the same in Tiles and Natural. Rules unchanged.
+- **Gate**: a `gate` object, walkable, sight passes, drawn as an arch joined to the wall. Placing it on a Block hex now removes that Block paint (his choice).
+- **Scene 11** (scratch) has a bent wall with a gate at -4,-1 and a gate in the q = 2 wall at 2,-3.
+- **Kept out of my commits, still in Gabriel's folder:** his `BoardCanvas.tsx` cleanup (it also drops `<AreaFlash>`, the step 17 hit flash, worth a look), `BoardWorld.tsx` (his look beyond the board, ask 3), `package.json`/lock, his 0.13/0.14 ticks in `CHECKLIST.md`, `assets/models/pine_tree_01/`, `docs/flicker-briefs/`.
+- Left for polish: painting Block on a gate keeps the gate; T8 slivers in inward cliff corners; Gabriel does not want "Learn by Doing" code tasks.
 
 ### 2026-11-30 — Claude (Real terrain T8: cliffs; Gabriel: "Lets start T8", "Yes, use them", "Looks right, commit")
 Branch **`feat/t8-slopes-cliffs`**, commit `0504412`, not merged, not pushed. Spec `docs/specs/real-terrain-t8.md` with his four answers (Cliff brush; a level about 0.6 tall, by eye; rock sides in Tiles too; plain rock first).
