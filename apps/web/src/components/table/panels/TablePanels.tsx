@@ -36,7 +36,8 @@ export function TablePanels({ c }: { c: TableController }) {
     };
     return (
         <>
-            <Toolbar
+            {/* E6: the players' view (the TV) has no tools panel: the DM works from the DM window */}
+            {!c.tv && <Toolbar
                 mode={mode}
                 data={data}
                 tool={tool}
@@ -67,7 +68,7 @@ export function TablePanels({ c }: { c: TableController }) {
                     <ShapeList overlays={overlays} userId={data?.userId ?? 0} isDm={isDm}
                         onRemove={(id) => removeOverlay.mutate(id, { onError: (err) => setMessage(messageOf(err)) })} />
                 )}
-            </Toolbar>
+            </Toolbar>}
             {/* step 17: what just happened (play session) */}
             {!editing && <Feed entries={feed} />}
             {/* E2b: "use your reaction?" when someone else's act sets one off (play session) */}
@@ -111,7 +112,7 @@ export function TablePanels({ c }: { c: TableController }) {
                 {!editing && (c.eyesToken || (selectedToken && canMove(selectedToken))) && (
                     <button type="button" className={styles.viewButton} aria-pressed={!!c.eyesToken}
                         title={c.eyesToken ? `Looking through ${c.eyesToken.name}'s eyes: drag to look around` : `Look through ${selectedToken?.name}'s eyes`}
-                        onClick={() => c.lookThrough(c.eyesToken ? null : selectedToken)}>{c.eyesToken ? `Eyes: ${c.eyesToken.name}` : 'Eyes'}</button>
+                        onClick={() => c.lookThrough(c.eyesToken ? null : selectedToken)}>{c.eyesToken ? 'Eyes: on' : 'Eyes'}</button>
                 )}
                 <button type="button" className={styles.viewButton} onClick={() => setFitKey(fitKey + 1)}>Fit</button>
             </div>

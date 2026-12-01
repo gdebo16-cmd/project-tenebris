@@ -3,7 +3,7 @@
 .feed {
     position: fixed;
     left: 2.5dvw;
-    bottom: 2.5dvh;
+    bottom: calc(2.5dvh + 52px);     /* one row above the view buttons, which sit on the bottom line */
     z-index: 1;
     display: flex;
     flex-direction: column;

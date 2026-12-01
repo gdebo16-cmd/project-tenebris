@@ -1,7 +1,7 @@
 /* The selected-object card: over the bottom of the board, in the middle (the view buttons are bottom left) */
 .card {
     position: fixed;
-    bottom: 2.5dvh;
+    bottom: calc(2.5dvh + 52px);     /* above the view buttons' line, so a long row of them never runs under it */
     left: 50%;
     transform: translateX(-50%);
     z-index: 1;

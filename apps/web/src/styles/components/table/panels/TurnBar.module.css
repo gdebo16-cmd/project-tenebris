@@ -1,9 +1,8 @@
-/* The turn bar (TurnBar.tsx): centred across the top, sized for a TV across the room */
+/* The turn bar (TurnBar.tsx): across the top left, sized for a TV across the room */
 .bar {
     position: fixed;
     top: 2dvh;
-    left: 10%;
-    transform: translateX(-50%);
+    left: 2vw;                       /* it was left 10% with a -50% shift (made for centring), which cut "Round 1" off */
     z-index: 1;
     display: flex;
     align-items: center;

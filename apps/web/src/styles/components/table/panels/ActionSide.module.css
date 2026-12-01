@@ -1,9 +1,10 @@
-/* A token's action block, beside the board on the right (turn economy E3/E4) */
+/* A token's action block, beside the board on the left, under the turn bar (turn economy E3/E4). On the right it sat
+   over the tools panel. */
 .side {
     position: fixed;
-    top: 12dvh;
-    right: 12px;
-    bottom: 14dvh;
+    top: 18dvh;
+    left: 12px;
+    max-height: 50dvh;
     z-index: 2;
     width: min(340px, 86vw);
     overflow-y: auto;
