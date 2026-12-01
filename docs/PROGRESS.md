@@ -36,6 +36,15 @@ See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
 
+### 2026-11-30 — Claude (buildings R3–R4, wall types W3/W6, camera C3, town houses H1–H5; Gabriel: "Do all three", "Yes, do all of H", "Download whatever you need")
+Branch **`feat/board-tune`**, not merged, not pushed. Specs: `real-terrain-t10.md` (rework), `wall-types-castle.md`, `board-camera.md`, `town-houses.md` (all with "As built").
+- **Buildings:** the Object tab places one building object (R3 `07ff200`); a building opens painted walls under its door and floor (R4 `f686098`).
+- **Castle set done:** stone / wood pictures (W3 `166d509`, Poly Haven CC0), check passed (W6 `0417a2c`).
+- **World around the board** (C3 `c53d15b`): land, distance fade, hills, sky; Tune → World.
+- **Token scale and town houses** (H1 `58018ea`, H2–H4 `bcdc9fd`, slate `bcb519c`): walls 2.6 tall; buildings are two-storey medieval town houses with a cutaway. **A token is ~1.6 tall: size new pieces to that.**
+- New picture sets (CC0, credited in `assets/textures/CREDITS.md`): `wood/medieval`, `wood/dark-planks`, `roof/slate`.
+- Left: camera **C4** (first person) needs Gabriel's answers (whose eyes, fog of war, how it moves). Gabriel's own `Tune.tsx` changes are uncommitted; my commits took only my lines.
+
 ### 2026-11-30 — Claude (camera C1–C2, buildings rework R1–R2, wall types W1–W2, towers W4; Gabriel: "Yes, start C1" … "Yes, start W4", "Looks right, commit", "Looks great")
 Branch **`feat/board-tune`**, not merged, not pushed. T11 ticked on Gabriel's word (`80fa19b`).
 - **Camera** (spec `docs/specs/board-camera.md`): C1 `6b0e7e3` the camera lives in `Tune.tsx` (`TuneCamera`, orthographic or perspective, Tune → Camera); C2 `a22f107` four angles (Overview / Across / Close on the turn / Top-down), each a 'View: …' group in Tune, a picker by the board; editor starts top-down, play on Overview. Left: C3 world around the board, C4 first person.

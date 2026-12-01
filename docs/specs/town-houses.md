@@ -4,7 +4,7 @@ Gabriel wants houses and buildings like his medieval-town references (2026-11-30
 street, his Prism diorama): two storeys, a stone ground floor, a half-timbered upper floor jutting over the street,
 steep dark slate roofs with gable ends, chimneys, lit windows. And everything **tall enough for a token to pass**.
 
-**Status: decisions made, nothing built.**
+**Status: done (H1–H5), 2026-11-30.**
 
 ## Scale today
 
@@ -43,6 +43,18 @@ steep dark slate roofs with gable ends, chimneys, lit windows. And everything **
   Haven slate picture (asked for before downloading).
 - **H4 Cutaway:** upper floor and roof fade while a token is inside; faint in the Map Editor.
 - **H5 Check:** a token walks in through a house door and a gatehouse without sticking out; roofs and upper floors fade.
+
+## As built (2026-11-30)
+
+- **H1** `58018ea`: wall height is Tune → Walls → tall (2.6); gate way 1.3 × 2.1, door 1.1 × 1.95, gatehouse 3.3,
+  towers 4.6; bigger battlements; wall torch at head height.
+- **H2–H4** `bcdc9fd`: `models/Houses.tsx`: each building is a rectangle from its floor hexes; stone ground floor
+  with a token doorway, jetty with beam ends, plaster-and-timber upper floor with braces and lit windows, steep slate
+  gables with timber-framed ends, chimney, dormer; cutaway fade while a token is inside (switching a material to
+  see-through rebuilds its shader). Tune → Houses.
+- **H3 slate** `bcb519c`: Poly Haven Roof Slates 02 on house and tower roofs, laid in world space.
+- **H5 check** on scene 11: a token fits the gatehouse arch; the Bandit walked into a House on the live board and its
+  upper floor and roof faded around him; "Test" put back live.
 
 ## Not in this track
 
