@@ -16,11 +16,11 @@ Source of truth for decisions. Change a decision here first. Full step wording i
 | **Sheets as blocks** in Character / Monster / DM layouts; spec in `docs/specs/sheet.md` | Locked | 2026-11-19 |
 | Permissions: **DM edits everything; players edit only their own sheet** | Locked | 2026-11-19 |
 | Data loading: **TanStack Query** + one `api.ts` (replaces raw fetch / `useFetch` / `sendJson`) | Locked | 2026-11-19 |
-| Dice: **only the server rolls** (`POST /api/roll`, `crypto.randomInt`); rules in `@tenebris/rules/dice` take the random source as a parameter so tests are predictable | Locked | 2026-11-19 |
+| Dice: **only the server rolls** (`POST /api/roll`, `crypto.randomInt`); rules in `@tenebris/rules/dice` take the random source as a parameter so tests are predictable | Design, no longer a rule (Gabriel 2026-12-01) | 2026-12-01 |
 | Rules unit tests: **Node's built-in test runner** (`node --test`, no extra package) | Locked | 2026-11-19 |
 | Styling: **CSS Modules** per component (replaces 393 KB legacy page CSS + `usePageStyle`) | Plan | 2026-11-19 |
 | Migrations: **node-pg-migrate**, JS migrations; baseline adopted on `rework` | Locked | 2026-11-19 |
-| Server is authoritative for rules, rolls, movement and vision | Plan | 2026-11-18 |
+| Server is authoritative for rules, rolls, movement and vision | Design, no longer a rule (Gabriel 2026-12-01) | 2026-12-01 |
 | Keep stack: Express + Postgres (Neon) + Socket.IO + React/Vite | Plan | 2026-11-18 |
 | Tests: accounts `smoketest` (DM) + `smoketest2` (player), campaign `Smoke Test Campaign`; local + staging, Neon `rework` only | Locked | 2026-11-19 |
 | Risky migrations on throwaway child branches of `rework` | Locked | 2026-11-19 |

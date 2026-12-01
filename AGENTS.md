@@ -53,16 +53,26 @@ Make a missing one from the main folder: `.\scripts\new-worktree.ps1 -Name grokb
 - Commit small and often, one area per commit. Never rewrite history (`push --force`, rebasing shared branches) unless the owner says so.
 - If you disagree with something another AI did, tell the owner — don't silently undo it.
 
-## Hard rules (never break)
+## The owner's rules (Gabriel, 2026-12-01: "my only three real rules")
 
-- **Server is authoritative** for rules, rolls, movement and vision. Clients send intents and show results.
-- **Only the server rolls dice** (`POST /api/roll`, `crypto.randomInt` in `apps/server/src/dice.js`). Rules in `@tenebris/rules` take the random source as a parameter.
+1. **Quality and ease of use above all.**
+2. **Performance matters only as far as it makes this a smooth experience.**
+3. **The code is simple, component based where possible, and so easy to follow by its file paths that a brand new
+   coder could figure it out.**
+
+## Facts and safety (never break)
+
 - **Grid is hex, flat-top, 5 ft per hex.**
 - **Never touch** the Neon `production` branch or the live Render service `elldridtales` without asking first.
   Work on Neon branch `rework` and Render `tenebris-staging`. Risky migrations go on a throwaway child branch of `rework`.
 - Never commit secrets (`.env`, connection strings, `SESSION_SECRET`).
 
 ## Stack and layout
+
+- **How it works today (a design, not a rule):** the server rolls the fight dice (`crypto.randomInt` in
+  `apps/server/src/dice.js`; rules in `@tenebris/rules` take the random source as a parameter so tests are
+  predictable) and checks moves and sight; screens send what a person wants and show the result. Gabriel dropped
+  "only the server rolls" as a rule on 2026-12-01; change this design only when he asks.
 
 - TypeScript everywhere (TS 7, `noEmit`; Node runs `.ts` directly, no server build step).
 - npm workspaces: `apps/server` (Express 5 + Socket.IO + `pg`), `apps/web` (React 19 + Vite), `packages/rules` (pure rules, unit-tested), `packages/content` (JSON pack), `assets/` (one image home), `db/migrations/` (node-pg-migrate).
