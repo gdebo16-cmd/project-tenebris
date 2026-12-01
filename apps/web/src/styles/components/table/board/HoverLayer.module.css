@@ -1,0 +1,10 @@
+/* The feet a walk would use, by the end of the path preview (turn economy E3); shaped like the Measure tool's label */
+.walk {
+    padding: 2px 8px;
+    border-radius: 8px;
+    background: color-mix(in srgb, #0c0907 80%, transparent);
+    color: #f5e6c0;
+    font: 700 clamp(12px, 1vw, 20px) Georgia, serif;
+    white-space: nowrap;
+}
+.tooFar { background: #7a1610; color: #ffe1dc; }

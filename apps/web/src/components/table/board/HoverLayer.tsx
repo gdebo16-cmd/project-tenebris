@@ -4,10 +4,12 @@ import { type Hex, type BoardOutline, type Board, hexKey, onBoard, findWalk, ste
 import { type ThreeEvent } from '@react-three/fiber'
 import { type AreaKind, hexLine } from '@tenebris/rules/sight'
 import { brushAround, hexUnder } from '../../../features/table/hooks/tableUtils.ts'
-import { worldToHex, rimOuter } from './ground/TableScenery.tsx'
+import { Html } from '@react-three/drei'
+import { worldToHex, rimOuter, hexToWorld, liftOf } from './ground/TableScenery.tsx'
 import { HoverGlow, PathPreview } from './moments/BoardMoments.tsx'
 import { HexPatches, AreaPreview } from './overlays/BoardActs.tsx'
 import { MeasureLine } from '../panels/BoardLibrary.tsx'
+import styles from '../../../styles/components/table/board/HoverLayer.module.css'
 
 // The hex under the mouse, and the footprints to it. Kept in its own small component on purpose: the mouse crosses
 // hexes many times a second, and only this little piece needs to redraw when it does (not the whole board).
@@ -72,7 +74,8 @@ export function HoverLayer({ radius, board, heights, walls, walker, walkPlan, pr
             spent += stepCost(walkPlan.board, hexKey(w.path[i - 1]), hexKey(w.path[i]), { radius: board }) ?? 0;
             if (spent <= walkPlan.budget) reach = i;
         }
-        return { path: w.path, reach };
+        // feet: each step's cost is in hexes of 5 ft (rough ground costs more); budget is the movement left, in hexes
+        return { path: w.path, reach, ft: spent * 5, overFt: Math.max(0, spent - walkPlan.budget) * 5 };
     }, [walkPlan, board, hover?.q, hover?.r]);
     return (
         <>
@@ -119,6 +122,7 @@ export function HoverLayer({ radius, board, heights, walls, walker, walkPlan, pr
             </mesh>
             <HoverGlow hex={hover} heights={heights} />
             {walk && <PathPreview path={walk.path} reach={walk.reach} heights={heights} />}
+            {walk && <WalkLabel end={walk.path[walk.path.length - 1]} ft={walk.ft} overFt={walk.overFt} heights={heights} labels={labels} />}
             {/* painting: the brush under the mouse, and the stroke so far */}
             {brush !== null && <HexPatches hexes={footprint} color="#ffe08a" opacity={0.22} heights={heights} y={0.113} />}
             {strokeHexes.length > 0 && <HexPatches hexes={strokeHexes} color="#ffd060" opacity={0.42} heights={heights} y={0.114} />}
@@ -126,5 +130,18 @@ export function HoverLayer({ radius, board, heights, walls, walker, walkPlan, pr
             <AreaPreview area={preview && hover ? { kind: preview.kind, at: hover, sizeFt: preview.sizeFt } : null}
                 from={preview?.from ? { q: preview.from.q, r: preview.from.r } : null} heights={heights} />
         </>
+    );
+}
+
+// How far the walk to the hex under the mouse is, by the end of its footprints (turn economy E3): "25 ft", or
+// "50 ft · 5 ft too far" in red past the movement left. The same kind of label as the Measure tool's.
+function WalkLabel({ end, ft, overFt, heights, labels }: { end: Hex; ft: number; overFt: number; heights: Record<string, number>; labels: RefObject<HTMLDivElement | null> }) {
+    const [x, , z] = hexToWorld(end, 1);
+    return (
+        <Html position={[x, 0.6 + liftOf(heights, end), z]} center pointerEvents="none" portal={labels as RefObject<HTMLElement>}>
+            <span className={overFt > 0 ? `${styles.walk} ${styles.tooFar}` : styles.walk}>
+                {ft} ft{overFt > 0 ? ` · ${overFt} ft too far` : ''}
+            </span>
+        </Html>
     );
 }
