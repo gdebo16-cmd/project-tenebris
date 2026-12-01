@@ -3,7 +3,7 @@
 // advantage, disadvantage, saves that fail on their own, and who can't act. Everything else a condition does
 // (half speed, madness picking targets, poison spreading, bleeding saves...) is listed in docs/specs/actions.md
 // as later work.
-import { edgeFrom, type Edge } from './dice.ts';
+import { edgeFrom, rollToHit, rollDice, type Edge, type Rng } from './dice.ts';
 import { STATS, type StatKey } from './stats.ts';
 import type { Creature, WeaponAction } from './creature.ts';
 
@@ -21,10 +21,12 @@ export const CONDITION_WORDS: Record<ConditionName, string> = {
 
 // Who caused a condition (A2b-4): the creature's turn-order key ("character:3", "monster:5"), its name, and the DC its
 // victim rolls against to shake it off (the turn buttons, A2b-2). A condition switched on by hand has no cause.
-export type Cause = { by: string; name: string; dc: number };
+// The same object keeps a little of the condition's own state (A2b-2): Bleeding's turns so far, and whether a Weakened
+// creature has picked its weapon up again. So every field is optional.
+export type Cause = { by?: string; name?: string; dc?: number; turns?: number; held?: boolean };
 // How conditions are stored: true / false, or the cause (which also means "on")
 export type StoredConditions = Record<string, boolean | Cause>;
-const isCause = (v: unknown): v is Cause => !!v && typeof v === 'object' && typeof (v as Cause).by === 'string';
+const isCause = (v: unknown): v is Cause => !!v && typeof v === 'object' && !Array.isArray(v);
 export const causerKey = (c: { kind: string; id: number }) => `${c.kind}:${c.id}`;
 // The cause a creature leaves when it causes a condition: its spell save DC
 export const causeFrom = (c: Creature): Cause => ({ by: causerKey(c), name: c.name, dc: c.spellcasting.saveDc });
@@ -141,7 +143,7 @@ export function closeCritOf(target: Creature, feet: number): string | null {
 // Charmed (A2b-4): it can't attack whoever charmed it. The charmer's name, or null.
 export function charmedBy(c: Creature, target: Creature): string | null {
     const cause = c.conditions.charm ? c.causes.charm : undefined;
-    return cause && cause.by === causerKey(target) ? cause.name : null;
+    return cause?.by && cause.by === causerKey(target) ? (cause.name ?? 'someone') : null;
 }
 
 // Why this creature can't use this act on the table, or null when it can. A Weakened creature has dropped its
@@ -150,7 +152,7 @@ export function charmedBy(c: Creature, target: Creature): string | null {
 export function whyCantAct(c: Creature, weapon: WeaponAction | null): string | null {
     for (const { why, fx } of effectsOf(c)) {
         if (fx.cantAct) return `${c.name} can't act (${why})`;
-        if (fx.noWeapons && weapon && c.kind === 'character' && weapon.key !== 'fists') return `${c.name} has dropped their weapon (${why}): only Fists or spells`;
+        if (fx.noWeapons && !c.causes.weak?.held && weapon && c.kind === 'character' && weapon.key !== 'fists') return `${c.name} has dropped their weapon (${why}): only Fists or spells`;
     }
     return null;
 }
@@ -208,4 +210,87 @@ export function edgeText(w: EdgeWhy, dice: [number, number] | null): string {
     if (!w.edge) return ` (advantage and disadvantage cancel: ${reasons.join('; ')})`;
     const rolled = dice ? `rolled ${dice[0]} and ${dice[1]}; ` : '';
     return ` with ${w.edge} (${rolled}${(w.edge === 'advantage' ? w.advantage : w.disadvantage).join('; ')})`;
+}
+
+// ---- turn buttons and the start of a turn (A2b-2) ----
+
+// The DC to shake a condition off: its causer's, or 10 when nothing caused it
+export const dcOf = (c: Creature, name: string): number => c.causes[name]?.dc ?? 10;
+export const BLEED_SAVE_FROM_TURN = 4;           // Bleeding: the Endurance save starts on its 4th turn
+export const POISON_SPREAD_PERCENT = 25;         // Poisoned: the chance, each of its turns, to spread to each piece
+export const POISON_SPREAD_FT = 10;              //   ... within this many feet
+
+export type ConditionRollKey = 'breakFree' | 'pickUp' | 'bleed';
+export type ConditionRollChoice = { key: ConditionRollKey; name: string; detail: string; cost: 'action' | null };
+
+// The buttons its conditions give it now. The bleeding save is due from its 4th bleeding turn, once a turn (the
+// turn record's bleedSaved says it was made; the caller greys it out).
+export function conditionRollsOf(c: Creature): ConditionRollChoice[] {
+    const out: ConditionRollChoice[] = [];
+    if (c.conditions.grabbed) out.push({ key: 'breakFree', name: 'Break free', detail: `Might check, DC ${dcOf(c, 'grabbed')}: no longer Grabbed`, cost: 'action' });
+    if (c.conditions.weak && !c.causes.weak?.held && c.kind === 'character') {
+        out.push({ key: 'pickUp', name: 'Pick up weapon', detail: `Might check, DC ${dcOf(c, 'weak')}: weapons again`, cost: 'action' });
+    }
+    if (c.conditions.bleed && (c.causes.bleed?.turns ?? 0) >= BLEED_SAVE_FROM_TURN) {
+        out.push({ key: 'bleed', name: 'Bleeding save', detail: `Endurance save, DC ${dcOf(c, 'bleed')}: a fail costs 1d4 HP`, cost: null });
+    }
+    return out;
+}
+
+const statModOf = (c: Creature, key: StatKey) => c.stats.find((s) => s.key === key)?.mod ?? 0;
+
+// One button pressed: the roll, what it changes, and a line for the feed.
+//   conditions: the whole stored list after it (null: nothing changed)   damage: HP it loses (the bleeding save)
+export type ConditionRollResult = { error: string } | {
+    success: boolean; total: number; dc: number; line: string; conditions: StoredConditions | null; damage: number;
+};
+
+export function rollCondition(c: Creature, key: ConditionRollKey, rng: Rng): ConditionRollResult {
+    const choice = conditionRollsOf(c).find((x) => x.key === key);
+    if (!choice) return { error: `${c.name} has nothing to roll for that now` };
+    const stored = storeConditions(c.conditions, c.causes);
+    if (key === 'breakFree' || key === 'pickUp') {
+        const name = key === 'breakFree' ? 'grabbed' : 'weak';
+        const dc = dcOf(c, name);
+        const r = rollToHit(statModOf(c, 'str'), rng);
+        const success = r.total >= dc;
+        if (success) stored[name] = key === 'breakFree' ? false : { ...c.causes.weak, held: true };
+        const line = key === 'breakFree'
+            ? `${c.name} tries to break free: Might ${r.total} against DC ${dc}, ${success ? 'free' : 'still Grabbed'}`
+            : `${c.name} reaches for their weapon: Might ${r.total} against DC ${dc}, ${success ? 'it is back in hand' : 'still out of reach'}`;
+        return { success, total: r.total, dc, line, conditions: success ? stored : null, damage: 0 };
+    }
+    // the bleeding save: Endurance, with its own edges (Poisoned gives disadvantage, ...)
+    const dc = dcOf(c, 'bleed');
+    const why = saveEdge(c, 'con');
+    if (why.fail) {
+        const damage = rollDice('1d4', rng).total;
+        return { success: false, total: 0, dc, damage, conditions: null, line: `${c.name} fails the bleeding save on its own (${why.fail}) and loses ${damage} HP` };
+    }
+    const r = rollToHit(c.saves.con ?? 0, rng, why.edge);
+    const success = r.total >= dc;
+    const damage = success ? 0 : rollDice('1d4', rng).total;
+    const line = `${c.name}'s bleeding save: Endurance ${r.total}${edgeText(why, r.dice ?? null)} against DC ${dc}, ${success ? 'holds on' : `loses ${damage} HP`}`;
+    return { success, total: r.total, dc, line, conditions: null, damage };
+}
+
+// What happens to its conditions as its turn starts: Bleeding counts one more turn, and stops when it is Unconscious.
+// The stored list after it (null: nothing changed) and lines for the feed.
+export function turnStartOf(c: Creature): { conditions: StoredConditions | null; lines: string[] } {
+    if (!c.conditions.bleed) return { conditions: null, lines: [] };
+    const stored = storeConditions(c.conditions, c.causes);
+    if (c.conditions.out) {
+        stored.bleed = false;
+        return { conditions: stored, lines: [`${c.name} stops bleeding (Unconscious)`] };
+    }
+    const turns = (c.causes.bleed?.turns ?? 0) + 1;
+    stored.bleed = { ...c.causes.bleed, turns };
+    const lines = turns >= BLEED_SAVE_FROM_TURN ? [`${c.name} is still bleeding: an Endurance save is due this turn`] : [];
+    return { conditions: stored, lines };
+}
+
+// Poisoned spreading: which of the creatures near it catch it (each rolls 1-100; up to 25 catches it). nearby: the
+// creatures within 10 ft that aren't Poisoned yet. The poison carries its cause (the same DC).
+export function poisonSpreads<T>(nearby: T[], rng: Rng): T[] {
+    return nearby.filter(() => rng(100) <= POISON_SPREAD_PERCENT);
 }

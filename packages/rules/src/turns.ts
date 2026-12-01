@@ -13,6 +13,7 @@ export type TurnUse = {
     // Marks that last until this creature's next turn starts (actions A3). Left out when not set.
     dodging?: true;                  // took the Dodge: attacks against it have disadvantage, its Precision saves advantage
     helping?: number;                // took the Help against this token: the next attack on it by someone else has advantage
+    bleedSaved?: true;               // made its bleeding save this turn (A2b-2)
 };
 export type TurnUses = Record<string, TurnUse>;                 // by combatant key ("character:12", "monster:3")
 export type ActCost = 'action' | 'bonus' | 'reaction';
@@ -87,6 +88,7 @@ export function turnUsesOf(raw: unknown): TurnUses {
         out[key] = { movedFt: num(u.movedFt), dashes: Math.floor(num(u.dashes)), action: u.action === true, bonus: u.bonus === true, reaction: u.reaction === true };
         if (u.dodging === true) out[key].dodging = true;
         if (Number.isInteger(u.helping)) out[key].helping = u.helping as number;
+        if (u.bleedSaved === true) out[key].bleedSaved = true;
     }
     return out;
 }

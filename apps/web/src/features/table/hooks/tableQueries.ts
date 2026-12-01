@@ -1,5 +1,6 @@
 // Server data for the table (steps 12–13). Every change answers with the new state, which goes straight into the
 // stored scene (setQueryData): one trip per click instead of two.
+import type { ConditionRollChoice, ConditionRollKey } from '@tenebris/rules/afflictions'
 import { useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { Feature, FeatureChange, SceneLook, Hex } from '@tenebris/rules/board';
@@ -246,7 +247,8 @@ export function useTableFeed(campId: string) {
 
 // What a token can do: its weapons and spells, with how far each reaches (only its owner or the DM may ask)
 export type TokenActions = { tokenId: number; name: string; choices: ActChoice[]; slots: number[]; usedSlots: Record<string, number>; speedFt: number;
-    reactions: { key: string; name: string; level: number }[] };     // ready, offered when their moment comes (E2b)
+    reactions: { key: string; name: string; level: number }[];       // ready, offered when their moment comes (E2b)
+    conditionRolls: ConditionRollChoice[] };                         // Break free, Pick up weapon, Bleeding save (A2b-2)
 
 export function useTokenActions(tokenId: number | null) {
     return useQuery({
@@ -289,6 +291,33 @@ export function useDodge(campId: string) {
         onSuccess: ({ turns, entry }) => {
             queryClient.setQueryData<SceneData>(sceneKey(campId), (old) => (old ? { ...old, turns } : old));
             addToFeed(queryClient, campId, entry);
+        },
+    });
+}
+
+// The conditions' buttons (A2b-2): Break free, Pick up weapon, the bleeding save. The answer is the feed line; the
+// token's buttons change with its conditions, so they are asked for again.
+export function useConditionRoll(campId: string) {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: ({ tokenId, roll }: { tokenId: number; roll: ConditionRollKey }) =>
+            api<FeedEntry>(`/api/tokens/${tokenId}/condition-roll`, { method: 'POST', body: { roll } }),
+        onSuccess: (entry, { tokenId }) => {
+            addToFeed(queryClient, campId, entry);
+            queryClient.invalidateQueries({ queryKey: ['token-actions', tokenId] });
+        },
+    });
+}
+
+// The DM puts an affliction on a token, and says which token caused it (A2b-2). by: null when nothing did.
+export function useAddAffliction(campId: string) {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: ({ tokenId, condition, by }: { tokenId: number; condition: string; by: number | null }) =>
+            api<FeedEntry>(`/api/tokens/${tokenId}/affliction`, { method: 'POST', body: { condition, by } }),
+        onSuccess: (entry, { tokenId }) => {
+            addToFeed(queryClient, campId, entry);
+            queryClient.invalidateQueries({ queryKey: ['token-actions', tokenId] });
         },
     });
 }

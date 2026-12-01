@@ -23,7 +23,7 @@ export default function ConditionsBlock({ creature, canEdit, onChange }: Props) 
                 <div className={styles.grid}>
                     {shown.map((name) => (
                         <button key={name} type="button" disabled={!canEdit} aria-pressed={!!on[name]}
-                            title={on[name] && creature.causes?.[name] ? `Caused by ${creature.causes[name].name}` : undefined}
+                            title={on[name] && creature.causes?.[name]?.name ? `Caused by ${creature.causes[name].name}` : undefined}
                             className={`${styles.tile} ${on[name] ? styles.tileOn : ''}`}
                             onClick={() => onChange({ conditions: { [name]: !on[name] } })}>
                             <span className={styles.tileLabel}>{label(name)}</span>

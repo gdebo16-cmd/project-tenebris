@@ -94,9 +94,24 @@ test('actions: Help gives the next attack advantage, Dodge gives disadvantage', 
     const second = await dm.request.post(`/api/tokens/${b.id}/act`, { data: { actionKey: bSwing.key, target: a.id } });
     expect(second.ok(), await second.text()).toBeTruthy();
     expect((await second.json()).lines.join(' ')).toMatch(/with disadvantage \(rolled \d+ and \d+; .*Dodging\)/);
+
+    // ---- A2b-2: the DM adds afflictions with who caused them; the hero's Break free button ----
+    expect((await player.request.post(`/api/tokens/${a.id}/affliction`, { data: { condition: 'grabbed', by: null } })).status()).toBe(403);
+    const grabbed = await dm.request.post(`/api/tokens/${hero.id}/affliction`, { data: { condition: 'grabbed', by: a.id } });
+    expect(grabbed.ok(), await grabbed.text()).toBeTruthy();
+    expect((await grabbed.json()).lines.join(' ')).toMatch(/Caused by .+ \(DC \d+\)/);
+    expect((await dm.request.post(`/api/tokens/${b.id}/affliction`, { data: { condition: 'disease', by: null } })).ok()).toBeTruthy();
+    await turnOf(`character:${pc.id}`);                    // turns move on: the start of each runs (the poison may spread)
+    const rolls = (await (await player.request.get(`/api/tokens/${hero.id}/actions`)).json()).conditionRolls;
+    expect(rolls.map((r) => r.key)).toEqual(['breakFree']);
+    const tried = await player.request.post(`/api/tokens/${hero.id}/condition-roll`, { data: { roll: 'breakFree' } });
+    expect(tried.ok(), await tried.text()).toBeTruthy();
+    expect((await tried.json()).lines[0]).toMatch(/tries to break free: Might -?\d+ against DC \d+, (free|still Grabbed)/);
+    expect((await turnsNow()).uses[`character:${pc.id}`].action).toBe(true);
+    expect((await player.request.post(`/api/tokens/${hero.id}/condition-roll`, { data: { roll: 'pickUp' } })).status()).toBe(400);
   } finally {
     // the test character's conditions go back to how they were, then the tale goes
-    await conditions({ ground: !!startConditions.ground, grabbed: !!startConditions.grabbed });
+    await conditions({ ground: !!startConditions.ground, grabbed: !!startConditions.grabbed, disease: !!startConditions.disease });
     expect((await dm.request.delete(`/api/campaigns/${campaignId}`)).ok()).toBeTruthy();
   }
 });

@@ -5,7 +5,9 @@
 // "click where the area goes"); the server rolls it and marks the action used.
 // One piece on purpose: the table shows it beside the board (ActionSide.tsx), the DM window beside the minimap, and the
 // phone remote (Stage 4) will show the same thing.
-import { type Token, type Turns, useTokenActions, useDash, useDodge } from '../../../features/table/hooks/tableQueries.ts'
+import { useState } from 'react'
+import { type Token, type Turns, useTokenActions, useDash, useDodge, useConditionRoll, useAddAffliction, useScene } from '../../../features/table/hooks/tableQueries.ts'
+import { CONDITIONS, CONDITION_WORDS } from '@tenebris/rules/afflictions'
 import { type Acting, SIZE_WORD, SIZES_FT } from '../../../features/table/hooks/tableTypes.ts'
 import { turnBudgetOf } from '../../../features/table/hooks/turnBudget.ts'
 import { messageOf } from '../../../features/table/hooks/tableUtils.ts'
@@ -23,6 +25,11 @@ export function ActionBlock({ campId, token, turns, acting, setActing, setMessag
     const { data, error } = useTokenActions(token.id);
     const dash = useDash(campId);
     const dodge = useDodge(campId);
+    const conditionRoll = useConditionRoll(campId);
+    const addAffliction = useAddAffliction(campId);
+    const scene = useScene(campId);
+    const [affliction, setAffliction] = useState<string>(CONDITIONS[0]);
+    const [causedBy, setCausedBy] = useState<string>('');
     if (error) return <p className={styles.note}>{messageOf(error)}</p>;
     if (!data) return <p className={styles.note}>Loading…</p>;
 
@@ -82,9 +89,29 @@ export function ActionBlock({ campId, token, turns, acting, setActing, setMessag
         </>
     );
 
+    // the conditions' buttons (A2b-2): what they use, greyed out when it's gone
+    const rollButtons = (data.conditionRolls ?? []).map((r) => {
+        const used = waiting || (r.cost === 'action' ? spent('action') : !b.counted || !!b.use.bleedSaved);
+        return (
+            <button key={r.key} type="button" className={styles.item} disabled={used || conditionRoll.isPending}
+                title={used ? (waiting ? 'Not its turn' : r.cost === 'action' ? 'The action is used' : 'Once a turn, in a fight') : r.detail}
+                onClick={() => conditionRoll.mutate({ tokenId: token.id, roll: r.key }, done)}>
+                <strong>{r.name}</strong>
+                <span className={styles.detail}>{r.detail}{r.cost === 'action' ? ' · uses the action' : ''}</span>
+            </button>
+        );
+    });
+    const others = (scene.data?.tokens ?? []).filter((t) => t.id !== token.id);
+
     return (
         <div className={styles.block}>
             {waiting && <p className={styles.note}>Not {token.name}'s turn: it acts on its turn.</p>}
+            {rollButtons.length > 0 && (
+                <section className={styles.group} aria-label="Afflictions">
+                    <h3 className={styles.groupTitle}>Afflictions</h3>
+                    {rollButtons}
+                </section>
+            )}
             {group('Action', 'action', turnActs)}
             {group('Bonus action', 'bonus')}
             {data.reactions.length > 0 && (
@@ -130,6 +157,29 @@ export function ActionBlock({ campId, token, turns, acting, setActing, setMessag
                             </label>
                         </div>
                     )}
+                </section>
+            )}
+            {/* the DM: put an affliction on this creature, with who caused it (their DC is what it rolls against) */}
+            {dm && (
+                <section className={styles.group} aria-label="Add affliction">
+                    <h3 className={styles.groupTitle}>Add affliction</h3>
+                    <div className={styles.row}>
+                        <label className={styles.field}>Affliction{' '}
+                            <select value={affliction} onChange={(e) => setAffliction(e.target.value)}>
+                                {CONDITIONS.map((c) => <option key={c} value={c}>{CONDITION_WORDS[c]}</option>)}
+                            </select>
+                        </label>
+                        <label className={styles.field}>Caused by{' '}
+                            <select value={causedBy} onChange={(e) => setCausedBy(e.target.value)}>
+                                <option value="">Nobody (DC 10)</option>
+                                {others.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                            </select>
+                        </label>
+                        <button type="button" className={styles.chip} disabled={addAffliction.isPending}
+                            onClick={() => addAffliction.mutate({ tokenId: token.id, condition: affliction, by: causedBy ? Number(causedBy) : null }, done)}>
+                            Add
+                        </button>
+                    </div>
                 </section>
             )}
             {acting && <p className={styles.note}>{acting.mode === 'target' ? `${acting.choice.name}: click the target on the board.` : `${acting.choice.name}: click where the ${acting.kind} goes.`} Pick it again to cancel.</p>}

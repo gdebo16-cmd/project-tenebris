@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { characterToCreature, type SheetData, type Creature } from '../src/creature.ts';
 import { attackEdge, saveEdge, whyCantAct, whyCantMove, standUpCostFt, closeCritOf, edgeText, cleanConditions, cleanExhaustion, MAX_EXHAUSTION,
-    causesOf, storeConditions, causeFrom, charmedBy, SPELL_CAUSES } from '../src/afflictions.ts';
+    causesOf, storeConditions, causeFrom, charmedBy, SPELL_CAUSES, conditionRollsOf, rollCondition, turnStartOf, poisonSpreads } from '../src/afflictions.ts';
 import { applyConditions } from '../src/sheetState.ts';
 import { resolveTableAct, outcomeLine, normalRangeFt, type Placed } from '../src/combat.ts';
 import { fixedDice } from './helpers.ts';
@@ -268,4 +268,62 @@ test('a spell in SPELL_CAUSES leaves its condition on whoever failed the save', 
     } finally {
         delete SPELL_CAUSES.Blaze;
     }
+});
+
+// ---- turn buttons and the start of a turn (A2b-2) ----
+
+test('the buttons a creature\'s afflictions give it', () => {
+    assert.deepEqual(conditionRollsOf(make('Pip')), []);
+    assert.deepEqual(conditionRollsOf(make('Pip', ['grabbed', 'weak'])).map((r) => r.key), ['breakFree', 'pickUp']);
+    const bleeding = (turns: number) => characterToCreature(sheet(1, 'Pip', { conditions: { bleed: { turns } } }));
+    assert.deepEqual(conditionRollsOf(bleeding(3)), []);
+    assert.deepEqual(conditionRollsOf(bleeding(4)).map((r) => r.key), ['bleed']);
+    const vex = characterToCreature(sheet(9, 'Vex'));
+    const held = characterToCreature(sheet(1, 'Pip', { conditions: { grabbed: causeFrom(vex) } }));
+    assert.match(conditionRollsOf(held)[0].detail, new RegExp(`DC ${vex.spellcasting.saveDc}`));   // the causer's DC
+});
+
+test('Break free: a Might check against the DC; success ends Grabbed', () => {
+    const pip = make('Pip', ['grabbed']);
+    const might = pip.stats.find((s) => s.key === 'str')!.mod;
+    const win = rollCondition(pip, 'breakFree', fixedDice(10));
+    assert.ok(!('error' in win));
+    assert.equal(win.success, 10 + might >= 10);
+    assert.equal(win.conditions!.grabbed, false);
+    const lose = rollCondition(pip, 'breakFree', fixedDice(1));
+    assert.ok(!('error' in lose) && !lose.success && lose.conditions === null && /still Grabbed/.test(lose.line));
+    assert.ok('error' in rollCondition(make('Pip'), 'breakFree', fixedDice()));
+});
+
+test('Pick up weapon: success keeps Weakened but the weapon is back', () => {
+    const pip = make('Pip', ['weak']);
+    const r = rollCondition(pip, 'pickUp', fixedDice(20));
+    assert.ok(!('error' in r) && r.success);
+    const after = characterToCreature(sheet(1, 'Pip', { conditions: r.conditions! }));
+    assert.equal(after.conditions.weak, true);
+    assert.equal(whyCantAct(after, after.actions.find((a) => a.name === 'Sword')!), null);
+    assert.deepEqual(conditionRollsOf(after), []);
+});
+
+test('the bleeding save: Endurance against the DC; a fail costs 1d4', () => {
+    const pip = characterToCreature(sheet(1, 'Pip', { conditions: { bleed: { turns: 4 } } }));
+    const fail = rollCondition(pip, 'bleed', fixedDice(1, 3));
+    assert.ok(!('error' in fail) && !fail.success);
+    assert.equal(fail.damage, 3);
+    const ok = rollCondition(pip, 'bleed', fixedDice(19));
+    assert.ok(!('error' in ok) && ok.success && ok.damage === 0);
+});
+
+test('the start of a turn: Bleeding counts, and stops when Unconscious', () => {
+    const one = turnStartOf(make('Pip', ['bleed']));
+    assert.deepEqual(one.conditions!.bleed, { turns: 1 });
+    assert.deepEqual(one.lines, []);
+    const fourth = turnStartOf(characterToCreature(sheet(1, 'Pip', { conditions: { bleed: { turns: 3 } } })));
+    assert.match(fourth.lines[0], /save is due/);
+    assert.equal(turnStartOf(make('Pip', ['bleed', 'out'])).conditions!.bleed, false);
+    assert.equal(turnStartOf(make('Pip')).conditions, null);
+});
+
+test('poison spreads to each nearby creature on 1-25 of a d100', () => {
+    assert.deepEqual(poisonSpreads(['a', 'b', 'c'], fixedDice(25, 26, 1)), ['a', 'c']);
 });

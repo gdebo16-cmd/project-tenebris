@@ -422,7 +422,7 @@ async function panicRefusal(token, creature, to) {
     const from = { q: token.q, r: token.r };
     const sees = canSee(from, scarer, sightOf(token.terrain ?? {}, token.features ?? {}));
     if (!sees || distance(to, scarer) >= distance(from, scarer)) return null;
-    return `${creature.name} is Panicked: it can't move closer to ${cause.name} while it can see them`;
+    return `${creature.name} is Panicked: it can't move closer to ${cause.name ?? tokenView(scarer).name} while it can see them`;
 }
 
 // POST /api/characters/:id/dash  -> { turns }

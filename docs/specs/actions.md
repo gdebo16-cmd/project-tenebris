@@ -124,6 +124,21 @@ The 2024 rules rename some (Utilize, Study, Influence, Magic) and add nothing a 
   Solar Flare (Blinded), Slow Rot (Poisoned), Prism Burst (Blinded), Hexcurse (Weakened), Deepquake (Deafened),
   Nightmare Shade (Panicked), Skyfall Bolt (Grounded, Deafened), Sapping Beam (Weakened). Left out because their text
   names a condition they cure or guard against (Antivenom, Valor, Purge Ailment ...) — 59 spells mention one in all.
+- **A2b-2 Turn buttons and "Add affliction": done 2026-12-01 (Claude).** Gabriel (2026-12-01): wait on the spells;
+  let the DM add afflictions for now. So `SPELL_CAUSES` stays empty (parked), and the **DM** has **Add affliction** at
+  the bottom of a creature's action block (table and DM window): an affliction and who caused it (any token on the
+  board, or nobody = DC 10); `POST /api/tokens/:id/affliction`. The buttons (`conditionRollsOf()`, `rollCondition()`
+  in `afflictions.ts`; `POST /api/tokens/:id/condition-roll`), all against the causer's DC (`dcOf()`):
+  **Break free** (Grabbed: a Might check, uses the action; success ends Grabbed), **Pick up weapon** (Weakened, a
+  character: a Might check, uses the action; success sets `held` on Weakened, which keeps its saves but lets weapons
+  attack again), **Bleeding save** (from the 4th bleeding turn, once a turn in a fight, `bleedSaved` in the turn record;
+  an Endurance save with its own edges; a fail costs 1d4 HP). At the start of each turn (`startOfTurn` in
+  `tableActController.js`, after the DM's Next or the initiative roll): Bleeding counts its turns (kept on the stored
+  condition, `{ turns }`) and stops when Unconscious; Poisoned spreads to each creature within 10 ft on 1-25 of a d100,
+  carrying its cause. Decisions made while building: Break free and Pick up weapon use the action (5e's escape is an
+  action); out of a fight they cost nothing; the bleeding save is only in a fight. **Bandage:** Gabriel wants it to be
+  an inventory item that uses the action, on yourself or a creature next to you: built with A7 (Use an Object); there
+  is no plain Bandage item in the content yet (Bandage Brew is a potion).
 - **A2b What else the conditions do:** from Gabriel's chart notes, none of these is a d20 edge:
   Blinded halves speed; Charmed can't attack whoever charmed it; Paralyzed and Grabbed can't move, Grabbed makes a Might
   check each turn to break free; Mad: every hit is a crit, and each turn it picks a target and an attack at random,

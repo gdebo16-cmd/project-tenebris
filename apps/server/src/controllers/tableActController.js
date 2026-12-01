@@ -4,7 +4,8 @@
 // ('table-feed') and sends everyone the new table (the tokens' HP, and any spell area left on the board).
 import { checkTableAct, resolveTableAct, actChoices, outcomeLine, actCostOf } from '@tenebris/rules/combat';
 import { useOf, spendAct, dodge, help } from '@tenebris/rules/turns';
-import { whyCantAct, storeConditions, causeFrom } from '@tenebris/rules/afflictions';
+import { whyCantAct, storeConditions, causeFrom, conditionRollsOf, rollCondition, turnStartOf, poisonSpreads, POISON_SPREAD_FT, CONDITIONS, CONDITION_WORDS } from '@tenebris/rules/afflictions';
+import { currentKey } from '@tenebris/rules/initiative';
 import { saveConditionsOf } from '../models/conditionStore.js';
 import { reactionOptions, reactionOffers, applyReactions, strikeDamage } from '@tenebris/rules/reactions';
 import { spendSlot } from '@tenebris/rules/sheetState';
@@ -26,7 +27,7 @@ import { rng } from '../dice.js';
 
 // A token's sheet as a Creature: a character's, or a stat block (a monster's or a summon's, E2c). An old summon
 // placed before E2c has none (null).
-async function creatureOfToken(row) {
+export async function creatureOfToken(row) {
     if (row.kind === 'character' && row.character_id && row.owner_id) {
         const data = await loadSheetData(row.character_id, row.owner_id);
         return data ? characterToCreature(data) : null;
@@ -60,7 +61,8 @@ export async function getActions(req, res) {
     if (!who) return;
     const c = who.creature;
     res.json({ tokenId: who.token.id, name: c.name, choices: actChoices(c), slots: c.spellcasting.slots, usedSlots: c.spellcasting.usedSlots, speedFt: c.speedFt,
-        reactions: reactionOptions(c).map((o) => ({ key: o.key, name: o.name, level: o.level })) });
+        reactions: reactionOptions(c).map((o) => ({ key: o.key, name: o.name, level: o.level })),
+        conditionRolls: conditionRollsOf(c) });       // A2b-2: Break free, Pick up weapon, Bleeding save
 }
 
 // POST /api/tokens/:id/act  body { actionKey, castLevel?, target?: tokenId, area?: { kind, at, sizeFt }, keepTurns? }
@@ -194,19 +196,126 @@ function spendMark(raw, who, rows, name, mark) {
     return { initiative: { ...turn.state, uses: { ...turn.state.uses, [turn.key]: marked } } };
 }
 
-// A feed entry with no rolls (Dodge, Help). Players don't see it when they can't see the creature.
-async function tellPlainFeed(req, who, scene, rows, title, lines) {
+// A feed entry with no rolls (Dodge, Help, the condition buttons). Players don't see it when they can't see the creature.
+// Sends it, and answers the entry as the DM (dm true) or a player sees it.
+async function sendPlainFeed(io, token, scene, rows, title, lines) {
     const vision = await visionOf(scene, rows);
-    const seen = !vision || vision.visible.has(hexKey(who.token));
-    const id = `act-${Date.now()}-${who.token.id}`;                 // one id: the actor gets this entry twice (news + answer)
+    const seen = !vision || vision.visible.has(hexKey(token));
+    const id = `act-${Date.now()}-${token.id}`;                     // one id: the actor gets this entry twice (news + answer)
     const at = Date.now();
     const entry = (dm) => ({ id, at, title: dm || seen ? title : 'Something unseen acts',
-        lines: dm || seen ? lines : [], area: null, outcomes: [], actorTokenId: dm || seen ? who.token.id : null });
-    const io = req.app.get('io');
-    const room = `campaign:${who.token.campaign_id}`;
+        lines: dm || seen ? lines : [], area: null, outcomes: [], actorTokenId: dm || seen ? token.id : null });
+    const room = `campaign:${token.campaign_id}`;
     io?.to(`${room}:dm`).emit('table-feed', entry(true));
     io?.to(room).except(`${room}:dm`).emit('table-feed', entry(false));
-    return entry(who.isDm);
+    return entry;
+}
+async function tellPlainFeed(req, who, scene, rows, title, lines) {
+    return (await sendPlainFeed(req.app.get('io'), who.token, scene, rows, title, lines))(who.isDm);
+}
+
+// ---- the conditions' turn buttons, the DM's "Add affliction", the start of a turn (A2b-2) ----
+
+// POST /api/tokens/:id/condition-roll  body { roll: 'breakFree' | 'pickUp' | 'bleed' }  -> the feed entry
+// Break free and Pick up weapon use the action on its turn in a fight (free out of one); the bleeding save is once a
+// turn, in a fight. A failed bleeding save costs 1d4 HP.
+export async function conditionRoll(req, res) {
+    const who = await actorOf(req, res);
+    if (!who) return;
+    const key = req.body?.roll;
+    if (!['breakFree', 'pickUp', 'bleed'].includes(key)) return res.status(400).json({ error: 'roll must be breakFree, pickUp or bleed' });
+    const choice = conditionRollsOf(who.creature).find((c) => c.key === key);
+    if (!choice) return res.status(400).json({ error: `${who.creature.name} has nothing to roll for that now` });
+    const scene = await Scenes.getScene(who.token.scene_id);
+    const rows = await Scenes.listTokens(scene.id);
+    const out = await Dm.withTurnOrder(who.token.campaign_id, async (raw) => {
+        const turn = turnOfToken(raw, who.token, rows);
+        const charge = chargeOf({ isDm: who.isDm, ...turn });
+        if (charge === 'refuse') return { status: 403, error: "It isn't your turn" };
+        let use = charge === 'spend' ? useOf(turn.state.uses, turn.key) : null;
+        if (key === 'bleed') {
+            if (!use) return { status: 400, error: 'The bleeding save is made on its own turn in a fight' };
+            if (use.bleedSaved) return { status: 400, error: 'The bleeding save is already made this turn' };
+            use = { ...use, bleedSaved: true };
+        } else if (use) {
+            const spent = spendAct(use, 'action');
+            if ('error' in spent) return { status: 400, error: spent.error };
+            use = spent;
+        }
+        const rolled = rollCondition(who.creature, key, rng);
+        if ('error' in rolled) return { status: 400, error: rolled.error };
+        return use ? { initiative: { ...turn.state, uses: { ...turn.state.uses, [turn.key]: use } }, rolled } : { rolled };
+    });
+    if (out.error) return res.status(out.status ?? 400).json({ error: out.error });
+    if (out.rolled.conditions) await saveConditionsOf(who.token, out.rolled.conditions);
+    if (out.rolled.damage > 0) await changeHpOf(who.token, { damage: out.rolled.damage, heal: 0 });
+    const entry = await tellPlainFeed(req, who, scene, rows, `${who.creature.name}: ${choice.name}`, [out.rolled.line]);
+    res.json(entry);
+    const io = req.app.get('io');
+    if (out.initiative) tellTurns(io, who.token.campaign_id, out.initiative);
+    await tellTable(io, who.token.campaign_id, await Scenes.getScene(scene.id));
+}
+
+// POST /api/tokens/:id/affliction  body { condition, by: tokenId | null }  -> the feed entry   (DM)
+// The DM puts an affliction on a creature and says who caused it (the causer's DC is what the turn buttons roll
+// against; Charmed and Panicked follow the causer). Spells that cause them will do this later.
+export async function addAffliction(req, res) {
+    const who = await actorOf(req, res);
+    if (!who) return;
+    if (!who.isDm) return res.status(403).json({ error: 'Only the DM adds afflictions here (players switch them on their sheet)' });
+    const condition = req.body?.condition;
+    if (!CONDITIONS.includes(condition)) return res.status(400).json({ error: `There is no affliction called "${condition}"` });
+    const byId = req.body?.by ?? null;
+    if (byId != null && !Number.isInteger(byId)) return res.status(400).json({ error: 'by must be a token id, or null' });
+    const scene = await Scenes.getScene(who.token.scene_id);
+    const rows = await Scenes.listTokens(scene.id);
+    const byRow = byId != null ? rows.find((r) => r.id === byId) : null;
+    if (byId != null && !byRow) return res.status(400).json({ error: "The one who caused it isn't on this scene" });
+    const causer = byRow ? await creatureOfToken(byRow) : null;
+    if (byRow && !causer) return res.status(400).json({ error: `${tokenView(byRow).name} has no sheet to take a DC from` });
+    const stored = storeConditions(who.creature.conditions, who.creature.causes);
+    stored[condition] = causer ? causeFrom(causer) : true;
+    await saveConditionsOf(who.token, stored);
+    const word = CONDITION_WORDS[condition];
+    const entry = await tellPlainFeed(req, who, scene, rows, `${who.creature.name} is ${word}`,
+        [causer ? `Caused by ${causer.name} (DC ${causer.spellcasting.saveDc})` : 'Added by the DM']);
+    res.json(entry);
+    await tellTable(req.app.get('io'), who.token.campaign_id, await Scenes.getScene(scene.id));
+}
+
+// The start of a creature's turn (called after the DM moves the turn on, or rolls initiative): Bleeding counts a turn
+// (or stops when it is Unconscious), and Poisoned may spread to each creature within 10 ft (25% each).
+export async function startOfTurn(io, campId, rawState) {
+    const state = initiativeOf(rawState);
+    const key = state ? currentKey(state) : null;
+    if (!key) return;
+    const scene = await Scenes.activeScene(campId);
+    if (!scene) return;
+    const rows = await Scenes.listTokens(scene.id);
+    const row = rows.find((r) => keyOfToken(r) === key);
+    const creature = row ? await creatureOfToken(row) : null;
+    if (!creature) return;
+    const lines = [];
+    const start = turnStartOf(creature);
+    if (start.conditions) await saveConditionsOf(row, start.conditions);
+    lines.push(...start.lines);
+    if (creature.conditions.disease) {
+        const near = [];
+        for (const r of rows) {
+            if (r.id === row.id || distance(row, r) * 5 > POISON_SPREAD_FT) continue;
+            const c = await creatureOfToken(r);
+            if (c && !c.conditions.disease) near.push({ row: r, creature: c });
+        }
+        for (const n of poisonSpreads(near, rng)) {
+            const stored = storeConditions(n.creature.conditions, n.creature.causes);
+            stored.disease = creature.causes.disease ?? true;
+            await saveConditionsOf(n.row, stored);
+            lines.push(`The poison spreads from ${creature.name} to ${n.creature.name}`);
+        }
+    }
+    if (lines.length === 0) return;
+    await sendPlainFeed(io, row, scene, rows, `${creature.name}'s turn starts`, lines);
+    await tellTable(io, campId, await Scenes.getScene(scene.id));
 }
 
 // POST /api/tokens/:id/dodge  -> { turns, entry }
