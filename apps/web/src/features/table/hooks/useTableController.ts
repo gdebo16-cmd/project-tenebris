@@ -48,6 +48,7 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
     const [placing, setPlacing] = useState('');                       // 'character:3', 'monster:7' or 'summon'
     const [summonName, setSummonName] = useState('');
     const [summonOwner, setSummonOwner] = useState('');               // a player's user id, or '' for the DM
+    const [summonKind, setSummonKind] = useState('');                 // the stat block it gets: a monster's id from the pack (E2c)
     const [message, setMessage] = useState('');
     // Token names are page elements drawn over the board. They go in the board's own box: without a box named
     // here, drei puts them next to the canvas, and the first one can be made before that spot exists and get lost.
@@ -225,7 +226,7 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
         const [kind, id] = placing.split(':');
         if (kind === 'character') return { kind, characterId: Number(id) };
         if (kind === 'monster') return { kind, campaignMonsterId: Number(id) };
-        if (kind === 'summon') return { kind, name: summonName, ownerId: summonOwner ? Number(summonOwner) : null };
+        if (kind === 'summon') return summonKind ? { kind, monsterId: Number(summonKind), name: summonName, ownerId: summonOwner ? Number(summonOwner) : null } : null;
         return null;
     }
 
@@ -294,7 +295,7 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
 
 
     return {
-        hexes, radius, frame, campId, editing, data, error, terrain, move, remove, view, setView, fitKey, setFitKey, surfaces, features, walls, look, heights, setLook, dpr, showPerf, noEffects, tool, setTool, selected, setSelected, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, message, setMessage, boardRef, lines, isDm, tokens, overlays, fog, feed, removeOverlay, resetFog, acting, setActing, brush, setBrush, clearMap, painting, shapeOrigin, newest, notices, selectedToken, turns, currentAt, selectedAt, canMove, done, onHexClick, onStroke, onTokenClick, mode, selectedObject, turnObject, sizeObject, objectMode, setObjectMode, deleteObject,
+        hexes, radius, frame, campId, editing, data, error, terrain, move, remove, view, setView, fitKey, setFitKey, surfaces, features, walls, look, heights, setLook, dpr, showPerf, noEffects, tool, setTool, selected, setSelected, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, summonKind, setSummonKind, message, setMessage, boardRef, lines, isDm, tokens, overlays, fog, feed, removeOverlay, resetFog, acting, setActing, brush, setBrush, clearMap, painting, shapeOrigin, newest, notices, selectedToken, turns, currentAt, selectedAt, canMove, done, onHexClick, onStroke, onTokenClick, mode, selectedObject, turnObject, sizeObject, objectMode, setObjectMode, deleteObject,
     };
 }
 

@@ -11,6 +11,7 @@ export type ToolbarProps = {
         placing: string; setPlacing: (v: string) => void;
         summonName: string; setSummonName: (v: string) => void;
         summonOwner: string; setSummonOwner: (v: string) => void;
+        summonKind: string; setSummonKind: (v: string) => void;
         selectedToken: Token | null;
         selectedObject: SelectedObject | null;      // object editor (O3): what the Select tool has picked
         onTurnObject: (steps: 1 | -1) => void;      // O4: one 60 degree step, right (1) or left (-1)

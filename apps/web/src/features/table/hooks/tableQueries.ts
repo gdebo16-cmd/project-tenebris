@@ -71,7 +71,7 @@ export type SceneData = {
 export type PlaceRequest =
     | { kind: 'character'; characterId: number }
     | { kind: 'monster'; campaignMonsterId: number }
-    | { kind: 'summon'; name: string; ownerId: number | null };
+    | { kind: 'summon'; monsterId: number; name: string; ownerId: number | null };      // monsterId: its stat block (E2c)
 
 // Which board a page shows: "41" = campaign 41's live board (play session); "41@7" = board 7 in the map editor.
 // Every hook below takes this "board" string, so the editor and the session keep separate copies of what they show.

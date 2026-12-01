@@ -33,10 +33,12 @@ export function tokenView(row) {
         view.hp = { current: Number(row.character_hp), max: Number(row.character_max_hp), temp: Number(row.character_temp_hp ?? 0) };
         view.health = healthWord(view.hp.current, view.hp.max);
         view.conditions = onConditions(row.character_conditions);
-    } else if (row.kind === 'monster' && pack) {
+    } else if (pack) {
         const creature = monsterToCreature(pack, row.monster_row);
         view.health = healthWord(creature.hp.current, creature.hp.max);
         view.conditions = onConditions(creature.conditions);
+        // a summon is on the party's side (E2c): its HP shows like a character's. A monster's never does.
+        if (row.kind === 'summon') view.hp = { current: creature.hp.current, max: creature.hp.max, temp: creature.hp.temp };
     }
     return view;
 }

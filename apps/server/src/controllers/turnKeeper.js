@@ -4,10 +4,11 @@
 import { initiativeOf, currentKey } from '@tenebris/rules/initiative';
 import { combatantKey, mayActNow } from '@tenebris/rules/turns';
 
-// The token's key in the turn order ("character:12", "monster:3"), or null: summons aren't in it
+// The token's key in the turn order ("character:12", "monster:3"), or null for an old summon (no stat block).
+// A summon with a stat block (E2c) is a campaign monster, so it is in the order as "monster:<id>".
 export function keyOfToken(token) {
     if (token.kind === 'character' && token.character_id) return combatantKey('character', token.character_id);
-    if (token.kind === 'monster' && token.campaign_monster_id) return combatantKey('monster', token.campaign_monster_id);
+    if (token.campaign_monster_id) return combatantKey('monster', token.campaign_monster_id);
     return null;
 }
 
@@ -15,15 +16,15 @@ export function keyOfToken(token) {
 //   state     : the turn order (null when no fight is running)
 //   fight     : a turn order is running
 //   key       : the token's own key, or null (a summon)
-//   theirTurn : it is this token's turn. A summon has no turn of its own: it goes on its owner's character's turn,
-//               so sceneTokens (the scene's tokens) is needed to find that character.
+//   theirTurn : it is this token's turn. An old summon (no stat block) has no turn of its own: it goes on its
+//               owner's character's turn, so sceneTokens (the scene's tokens) is needed to find that character.
 export function turnOfToken(raw, token, sceneTokens = []) {
     const state = initiativeOf(raw);
     const fight = !!state && state.order.length > 0;
     const key = keyOfToken(token);
     const now = fight ? currentKey(state) : null;
     let theirTurn = key != null && key === now;
-    if (!theirTurn && token.kind === 'summon' && now) {
+    if (!theirTurn && token.kind === 'summon' && key == null && now) {
         theirTurn = sceneTokens.some((t) => keyOfToken(t) === now && t.kind === 'character' && t.owner_id === token.owner_id);
     }
     return { state, fight, key, theirTurn };

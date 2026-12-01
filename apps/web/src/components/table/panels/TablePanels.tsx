@@ -15,7 +15,7 @@ import styles from '../../../styles/components/table/panels/TablePanels.module.c
 
 // The tools, the feed, the turn order and the view buttons laid over the board (the Canvas itself is BoardCanvas.tsx).
 export function TablePanels({ c }: { c: TableController }) {
-    const { campId, editing, data, move, remove, view, setView, fitKey, setFitKey, look, setLook, tool, setTool, setSelected, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, message, setMessage, isDm, tokens, overlays, feed, removeOverlay, resetFog, acting, setActing, brush, setBrush, clearMap, shapeOrigin, selectedToken, turns, canMove, done, mode } = c;
+    const { campId, editing, data, move, remove, view, setView, fitKey, setFitKey, look, setLook, tool, setTool, setSelected, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, summonKind, setSummonKind, message, setMessage, isDm, tokens, overlays, feed, removeOverlay, resetFog, acting, setActing, brush, setBrush, clearMap, shapeOrigin, selectedToken, turns, canMove, done, mode } = c;
     const scene = data?.scene;
     // Changes to the board's look are sent one at a time, each after the one before has come back. The server saves
     // the whole look on every change, so two sent together would each save over the other (pick Dusk, then Rain
@@ -35,6 +35,7 @@ export function TablePanels({ c }: { c: TableController }) {
                 placing={placing} setPlacing={setPlacing}
                 summonName={summonName} setSummonName={setSummonName}
                 summonOwner={summonOwner} setSummonOwner={setSummonOwner}
+                summonKind={summonKind} setSummonKind={setSummonKind}
                 selectedToken={selectedToken}
                 selectedObject={c.selectedObject}
                 onTurnObject={c.turnObject}

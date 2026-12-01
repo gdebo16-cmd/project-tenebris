@@ -60,7 +60,7 @@ Gabriel asked (2026-11-30) whether a token's speed limits how far it goes. Today
       nothing that says when). Each needs one, e.g. `trigger: 'targeted' | 'ally_targeted' | 'spell_cast'`, plus a
       range for "another person" (an ally within N ft). The pause needs a time limit (so a player who walked away
       doesn't hold up the table) and an answer the server waits on; the act's dice are rolled only after it.
-      Open for Gabriel: how long the pop-up waits; whether monsters' reactions ask the DM the same way.
+      Gabriel (2026-11-30): the pop-up waits **10 seconds**; **monsters' reactions ask the DM the same way**.
 12. **A summon gets its own turn and sheet** (Gabriel, 2026-11-30): its sheet is a **monster stat block from the
     pack**, picked when it's placed, and owned by the player who summoned it; it **rolls its own initiative** and
     takes its own turn, with its own movement, action, bonus action and reaction.

@@ -245,9 +245,11 @@ export async function clearMap(req, res) {
     await tellTable(req, scene.campaign_id, scene);
 }
 
-// POST /api/scenes/:id/tokens  body { kind, characterId?, campaignMonsterId?, name?, ownerId?, q, r }  -> the scene answer
+// POST /api/scenes/:id/tokens  body { kind, characterId?, campaignMonsterId?, monsterId?, name?, ownerId?, q, r }  -> the scene answer
 // token.place: DM only. A character's token belongs to its player; a monster's to the DM (no owner);
-// a summon gets the owner the DM picks (or none).
+// a summon gets the owner the DM picks (or none). Turn economy E2c: a summon is a creature of its own: it gets a stat
+// block from the monster pack (monsterId), kept as a campaign monster like any other (its HP, conditions), so it rolls
+// initiative, takes its own turn and acts from its own sheet. Its owner moves it and acts with it.
 export async function placeToken(req, res) {
     if (!req.session.userId) return res.status(401).json({ error: 'Not logged in' });
     const scene = await Scenes.getScene(Number(req.params.id));
@@ -255,7 +257,7 @@ export async function placeToken(req, res) {
     const role = await Monsters.memberRole(scene.campaign_id, req.session.userId);
     if (role !== 'dm') return res.status(403).json({ error: 'Only the DM can place tokens' });
 
-    const { kind, characterId, campaignMonsterId, name, ownerId, q, r } = req.body ?? {};
+    const { kind, characterId, campaignMonsterId, monsterId, name, ownerId, q, r } = req.body ?? {};
     if (!isWholeNumber(q) || !isWholeNumber(r)) return res.status(400).json({ error: 'q and r must be whole numbers' });
     if (!onBoard({ q, r }, boardOf(scene.look))) return res.status(400).json({ error: "That hex isn't on the board" });
     if (wallsOf(scene.terrain, scene.features).has(hexKey({ q, r }))) return res.status(400).json({ error: "A token can't stand there (a wall, tree, boulder or pillar)" });
@@ -270,12 +272,13 @@ export async function placeToken(req, res) {
         if (!monster || monster.campaign_id !== scene.campaign_id) return res.status(400).json({ error: "That monster isn't in this campaign" });
         token = { kind, campaignMonsterId, ownerId: null };
     } else if (kind === 'summon') {
-        const cleanName = typeof name === 'string' ? name.trim().slice(0, 60) : '';
-        if (!cleanName) return res.status(400).json({ error: 'A summon needs a name' });
+        const pack = Number.isInteger(monsterId) ? getMonster(monsterId) : null;
+        if (!pack) return res.status(400).json({ error: 'Pick what the summon is (a creature from the monster list)' });
+        const cleanName = (typeof name === 'string' ? name.trim().slice(0, 60) : '') || pack.name;
         if (ownerId != null && !(isWholeNumber(ownerId) && await Monsters.memberRole(scene.campaign_id, ownerId))) {
             return res.status(400).json({ error: "The owner isn't in this campaign" });
         }
-        token = { kind, name: cleanName, ownerId: ownerId ?? null };
+        token = { kind, name: cleanName, ownerId: ownerId ?? null, monsterPackId: pack.id, hp: pack.max_hp };
     } else {
         return res.status(400).json({ error: 'kind must be character, monster or summon' });
     }
@@ -287,9 +290,13 @@ export async function placeToken(req, res) {
         return res.status(409).json({ error: 'That one is already on the table' });
     }
 
+    if (existing.some((t) => t.q === q && t.r === r)) return res.status(409).json({ error: 'Another token is already on that hex' });
+    // a summon's stat block: its own campaign monster (its HP and conditions live there, as a monster's do)
+    if (token.monsterPackId) token.campaignMonsterId = (await Monsters.add(scene.campaign_id, token.monsterPackId, token.name, token.hp)).id;
     try {
         await Scenes.addToken(scene.id, { ...token, q, r });
     } catch (err) {
+        if (token.monsterPackId) await Monsters.remove(token.campaignMonsterId);
         if (err.code === TAKEN) return res.status(409).json({ error: 'Another token is already on that hex' });
         throw err;
     }
@@ -297,13 +304,14 @@ export async function placeToken(req, res) {
     await tellTable(req, scene.campaign_id, scene);
 }
 
-// A token's walking speed in feet: the character's sheet, the monster's stat block, 30 ft for a summon
+// A token's walking speed in feet: the character's sheet, the stat block (a monster's or a summon's), 30 ft for an
+// old summon placed before E2c (a name and nothing else)
 async function speedFtOf(token) {
     if (token.kind === 'character' && token.character_id && token.owner_id) {
         const data = await loadSheetData(token.character_id, token.owner_id);
         return data ? characterToCreature(data).speedFt : 0;
     }
-    if (token.kind === 'monster' && token.campaign_monster_id) {
+    if (token.campaign_monster_id) {
         const row = await Monsters.getOne(token.campaign_monster_id);
         const creature = row ? creatureOfRow(row) : null;
         return creature ? creature.speedFt : 0;
@@ -323,8 +331,8 @@ async function moverOf(req, res) {
     return { token, role, isDm };
 }
 
-// A summon goes on its owner's character's turn, which needs the scene's other tokens to find
-const tokensForTurn = (token) => (token.kind === 'summon' ? Scenes.listTokens(token.scene_id) : []);
+// An old summon (no stat block) goes on its owner's character's turn, which needs the scene's other tokens to find
+const tokensForTurn = (token) => (token.kind === 'summon' && !token.campaign_monster_id ? Scenes.listTokens(token.scene_id) : []);
 
 // POST /api/tokens/:id/move  body { q, r }  -> the scene answer
 // token.move: the token's owner, or the DM. The walk must go around walls and objects that block, and pays for the
@@ -415,6 +423,7 @@ export async function removeToken(req, res) {
     const role = await Monsters.memberRole(token.campaign_id, req.session.userId);
     if (role !== 'dm') return res.status(403).json({ error: 'Only the DM can remove tokens' });
     await Scenes.removeToken(token.id);
+    if (token.kind === 'summon' && token.campaign_monster_id) await Monsters.remove(token.campaign_monster_id);     // a summon is gone for good
     const scene = await Scenes.getScene(token.scene_id);
     res.json(await sceneAnswer(token.campaign_id, role, req.session.userId, scene));
     await tellTable(req, token.campaign_id, scene);

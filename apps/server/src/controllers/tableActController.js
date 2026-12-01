@@ -18,13 +18,14 @@ import * as Dm from '../models/dmModel.js';
 import { turnOfToken, chargeOf } from './turnKeeper.js';
 import { rng } from '../dice.js';
 
-// A token's sheet as a Creature: a character's or a monster's. Summons have no sheet yet (null).
+// A token's sheet as a Creature: a character's, or a stat block (a monster's or a summon's, E2c). An old summon
+// placed before E2c has none (null).
 async function creatureOfToken(row) {
     if (row.kind === 'character' && row.character_id && row.owner_id) {
         const data = await loadSheetData(row.character_id, row.owner_id);
         return data ? characterToCreature(data) : null;
     }
-    if (row.kind === 'monster' && row.campaign_monster_id) {
+    if (row.campaign_monster_id) {
         const m = await Monsters.getOne(row.campaign_monster_id);
         return m ? creatureOfRow(m) : null;
     }
@@ -109,7 +110,7 @@ export async function act(req, res) {
         const target = everyone.find((p) => p.tokenId === o.tokenId).creature;
         if (row.kind === 'character') {
             await Characters.changeHp(row.character_id, row.owner_id, o.heal - o.damage);    // temporary HP first, healing up to max
-        } else if (row.kind === 'monster') {
+        } else if (row.campaign_monster_id) {        // a monster or a summon
             const now = { current_hp: target.hp.current, temp_hp: target.hp.temp };
             const change = o.heal > 0 ? { action: 'heal', amount: o.heal } : { action: 'damage', amount: o.damage };
             await Monsters.saveState(row.campaign_monster_id, applyMonsterHp(now, target.hp.max, change));
