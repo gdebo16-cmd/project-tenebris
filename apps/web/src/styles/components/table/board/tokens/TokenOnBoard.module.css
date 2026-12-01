@@ -1,35 +1,4 @@
 
-/* A token's name, drawn over the board. Neither it nor drei's box around it takes clicks: they go to the board. */
-.labelWrap { pointer-events: none; }
-
-
-.label {
-    pointer-events: none;
-    display: flex;
-    flex-direction: row;          /* one line: name · health (two lines overlapped their neighbours' in a melee) */
-    align-items: baseline;
-    gap: 6px;
-    line-height: 1.2;
-    padding: 1px 6px;
-    border-radius: 6px;
-    background: color-mix(in srgb, var(--background-color, #141414) 88%, transparent);
-    color: var(--text, #000000);
-    font-size: 12px;
-    white-space: nowrap;
-}
-
-
-.labelName { font-size: clamp(12px, 1.1vw, 22px); font-weight: 600; }   /* grows with the screen: readable on a TV */
-.labelDetails { font-size: clamp(10px, 0.85vw, 17px); opacity: 0.85; }
-.labelDetails::before { content: '· '; }
-
-/* everyone but the selected token, whoever's turn it is and the one under the mouse: a small name tag */
-.labelShort { padding: 0 4px; opacity: 0.85; }
-.labelShort .labelName { font-size: clamp(10px, 0.8vw, 16px); font-weight: 500; }
-
-
-
-
 
 /* hurt or healed: the change floats up over the token and fades (TokenPiece) */
 .hit {

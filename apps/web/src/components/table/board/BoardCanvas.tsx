@@ -65,7 +65,7 @@ export function BoardCanvas({ c }: { c: TableController }) {
             <SelectedObjectMark object={c.selectedObject} heights={heights} />
             {c.shownTokens.map((token) => (
                 <TokenOnBoard key={token.id} token={token} mine={token.ownerId === data?.userId} labels={boardRef}
-                    walls={walls} heights={heights} selected={token.id === selected} theirTurn={token.id === c.currentId}
+                    walls={walls} heights={heights} selected={token.id === selected}
                     notice={notices.get(token.id) ?? null} onPick={onTokenClick} />
             ))}
 

@@ -107,8 +107,8 @@ function FigureModel({ figure, onClick }: { figure: Figure; onClick: (e: ThreeEv
 
 // One token: a coin-edged base with the portrait card (or a 3D figure) on top, a health ring, and its name above it.
 // It walks along its path when moved, and lifts off the board when selected.
-function TokenPiece({ token, mine, selected, theirTurn, labels, walls, heights, notice, onClick }: {
-    token: Token; mine: boolean; selected: boolean; theirTurn: boolean; labels: RefObject<HTMLDivElement | null>;
+function TokenPiece({ token, mine, selected, labels, walls, heights, notice, onClick }: {
+    token: Token; mine: boolean; selected: boolean; labels: RefObject<HTMLDivElement | null>;
     walls: Set<string>; heights: Record<string, number>; notice: Notice | null; onClick: (e: ThreeEvent<MouseEvent>) => void;
 }) {
     // ---- walking ----
@@ -226,28 +226,10 @@ function TokenPiece({ token, mine, selected, theirTurn, labels, walls, heights, 
         return () => clearTimeout(timer);
     }, [token.hp?.current, token.health]);
 
-    // under the name: a character's HP, a monster's health word (players never see its numbers), and conditions
-    const health = token.hp ? `${token.hp.current}/${token.hp.max}${token.hp.temp > 0 ? ` +${token.hp.temp}` : ''}` : token.health;
-    const details = [health, ...token.conditions].filter(Boolean).join(' · ');
-    // Full label (name · health · conditions) only for the selected token, whoever's turn it is, and the one under
-    // the mouse; everyone else gets a small name tag, so a melee's labels don't pile up (their health is on the
-    // ring at their feet). On a touch screen a tap selects, which shows the full label too.
-    const [hovered, setHovered] = useState(false);
-    const full = selected || theirTurn || hovered;
-    // The full labels are on top (drei sets z-index by distance inside zIndexRange: theirs is above everyone else's).
-    const label = (at: [number, number, number]) => (
-        <Html position={at} center className={full ? styles.label : `${styles.label} ${styles.labelShort}`} wrapperClass={styles.labelWrap}
-            zIndexRange={full ? [16777271, 16777200] : [16777100, 0]}
-            pointerEvents="none" portal={labels as RefObject<HTMLElement>}>
-            <span className={styles.labelName}>{token.name}</span>
-            {full && details && <span className={styles.labelDetails}>{details}</span>}
-        </Html>
-    );
+    // No name or health floats over a token (Gabriel, 2026-12-01): names and health are on the character sheet and
+    // the turn bar, and the health ring at its feet shows how hurt it is.
     // a 3D figure in place of the card, if this token has one (figures.ts)
     const figure = figureFor(token);
-    // the label floats this far above the token's base: just over the card, or over the figure's head
-    const labelHeight = CARD_H + 0.35;
-    const figureLabelHeight = (figure?.height ?? CARD_H) + 0.3;
 
     // the card: always turned to face the camera. When they're down, it falls over flat.
     const card = down ? (
@@ -257,8 +239,6 @@ function TokenPiece({ token, mine, selected, theirTurn, labels, walls, heights, 
     ) : (
         <Billboard position={[0, 0.12, 0]}>
             <StandeeCard portrait={portrait} name={token.name} color={color} onClick={onClick} />
-            {/* the name rides on the card, so it's always just above it on screen */}
-            {label([0, labelHeight, 0])}
         </Billboard>
     );
 
@@ -280,7 +260,7 @@ function TokenPiece({ token, mine, selected, theirTurn, labels, walls, heights, 
                 </mesh>
             )}
 
-            <group ref={lift} onPointerOver={() => setHovered(true)} onPointerOut={() => setHovered(false)}>
+            <group ref={lift}>
                 {/* the stand: a metal disc in the owner's colour */}
                 <mesh position={[0, 0.06, 0]} castShadow receiveShadow onClick={onClick}>
                     <cylinderGeometry args={[0.5, 0.55, 0.12, 40]} />
@@ -303,13 +283,9 @@ function TokenPiece({ token, mine, selected, theirTurn, labels, walls, heights, 
                                 <FigureModel figure={figure} onClick={onClick} />
                             </group>
                         </group>
-                        {!down && label([0, 0.12 + figureLabelHeight, 0])}
                     </Suspense>
                 ) : card}
             </group>
-
-            {/* a fallen standee's name sits just beyond it */}
-            {down && label([0, 0.5, -0.9])}
         </group>
     );
 }
