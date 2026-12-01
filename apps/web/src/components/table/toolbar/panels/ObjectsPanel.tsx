@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { SHAPE_FEATURE_KINDS, BOARD_MODELS } from '@tenebris/rules/board'
+import { SHAPE_FEATURE_KINDS, BOARD_MODELS, BUILDINGS, TURNS } from '@tenebris/rules/board'
 import { FEATURE_LOOK } from '../../board/models/BoardFeatures.tsx'
 import { type Tool } from '../../../../features/table/hooks/tableTypes.ts'
 import { type PanelProps } from '../../../../features/table/hooks/toolbarTypes.ts'
@@ -83,6 +83,21 @@ export function ObjectsPanel({ tool, setTool, brush, setBrush }: PanelProps) {
                         )}
                     </ButtonRow>
 
+                    {/* T10.5: a ready-made building lays down its walls, door and roof in one click (its middle on the hex) */}
+                    <h3 className={styles.sectionTitle}>Buildings</h3>
+                    <ButtonRow>
+                        {BUILDINGS.map((b) => (
+                            <ToggleButton className={styles.objectButton} key={b.id} pressed={tool.type === 'building' && tool.id === b.id}
+                                onClick={() => setTool({ type: 'building', id: b.id, turn: tool.type === 'building' ? tool.turn : 0 })}>{b.name}</ToggleButton>
+                        ))}
+                    </ButtonRow>
+                    {tool.type === 'building' && (
+                        <ButtonRow>
+                            <ToggleButton className={styles.objectButton} pressed={false} onClick={() => setTool({ ...tool, turn: (tool.turn + TURNS - 1) % TURNS })}>Turn left</ToggleButton>
+                            <ToggleButton className={styles.objectButton} pressed={false} onClick={() => setTool({ ...tool, turn: (tool.turn + 1) % TURNS })}>Turn right</ToggleButton>
+                            <span>Facing {tool.turn + 1} of {TURNS}: click a hex for its middle</span>
+                        </ButtonRow>
+                    )}
                 </section>
         </Section>
     );

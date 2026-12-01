@@ -249,6 +249,8 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
             setMessage('');
         } else if (painting) {
             strokeOn(brushAround(hex, brush, frame.board), hex);   // a click on a wall or a placed tree (clicks on open ground come as strokes)
+        } else if (tool.type === 'building' && isDm) {
+            paint.mutate({ sceneId, hexes: [hex], building: { id: tool.id, turn: tool.turn } }, done);   // T10.5: one click, one building
         } else if (tool.type === 'place' && isDm) {
             const request = placeRequest();
             if (!request) return setMessage('Choose what to place first');
