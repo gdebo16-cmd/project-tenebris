@@ -1,0 +1,5 @@
+/* The DM window's minimap (turn economy E5) */
+.map { width: 100%; height: 100%; display: block; user-select: none; touch-action: none; }
+.token { cursor: grab; }
+.initial { font-size: 6px; fill: #fff; font-weight: 700; pointer-events: none; }
+.hp { font-size: 5px; fill: #ffd8d0; pointer-events: none; paint-order: stroke; stroke: #000; stroke-width: 1.2px; }

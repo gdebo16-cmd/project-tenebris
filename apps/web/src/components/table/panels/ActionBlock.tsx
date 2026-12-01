@@ -14,8 +14,9 @@ import { AREA_KINDS } from '@tenebris/rules/sight'
 import { titled } from '../toolbar/parts/ToolParts.tsx'
 import styles from '../../../styles/components/table/panels/ActionBlock.module.css'
 
-export function ActionBlock({ campId, token, turns, acting, setActing, setMessage }: {
+export function ActionBlock({ campId, token, turns, acting, setActing, setMessage, dm = false }: {
     campId: string; token: Token; turns: Turns | null;
+    dm?: boolean;                        // the DM: may act with anything at any time (only its own turn is counted)
     acting: Acting | null; setActing: (a: Acting | null) => void;
     setMessage: (m: string) => void;
 }) {
@@ -25,7 +26,7 @@ export function ActionBlock({ campId, token, turns, acting, setActing, setMessag
     if (!data) return <p className={styles.note}>Loading…</p>;
 
     const b = turnBudgetOf(token, turns, data.speedFt);
-    const waiting = b.fight && !b.theirTurn;                   // not its turn: everything waits (reactions still come)
+    const waiting = b.fight && !b.theirTurn && !dm;            // a player off its turn: everything waits (reactions still come)
     const spent = (cost: 'action' | 'bonus') => b.counted && b.use[cost];
     const pick = (c: ActChoice) => setActing(acting?.choice.key === c.key ? null
         : { choice: c, castLevel: c.baseLevel, mode: 'target', kind: 'circle', sizeFt: 10, keepTurns: 0 });

@@ -83,12 +83,17 @@ export function TablePanels({ c }: { c: TableController }) {
             )}
             {/* E3/E4: its action block beside the board, opened by Attack */}
             {showCard && selectedToken && attackOpen && (
-                <ActionSide campId={campId} token={selectedToken} turns={turns} acting={acting} setMessage={setMessage}
+                <ActionSide campId={campId} token={selectedToken} turns={turns} acting={acting} setMessage={setMessage} dm={isDm}
                     setActing={(a) => { setActing(a); setMessage(''); }} onClose={() => { setAttackOpen(false); setActing(null); }} />
             )}
             <div className={styles.viewButtons}>
                 {/* play session: which board is on the table (the DM can switch it) */}
                 {!editing && <BoardSelector campId={campId} isDm={isDm} />}
+                {/* E5: the DM sheet in a window of its own (the laptop), while this board can be on the TV */}
+                {!editing && isDm && (
+                    <button type="button" className={styles.viewButton}
+                        onClick={() => window.open(`/campaign/${campId}/dm-window`, `tenebris-dm-${campId}`, 'popup,width=1280,height=820')}>DM sheet</button>
+                )}
                 {/* C2: the camera angles (their values: Tune.tsx -> 'View: …') */}
                 {BOARD_VIEWS.map((v) => (
                     <button key={v.view} type="button" className={styles.viewButton} aria-pressed={view === v.view} onClick={() => setView(v.view)}>{v.label}</button>

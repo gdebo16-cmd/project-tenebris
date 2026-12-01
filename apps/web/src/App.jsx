@@ -23,6 +23,7 @@ import Loader from './components/ui/Loader.jsx';
 const TablePage = lazy(() => import('./features/table/pages/TablePage.tsx'));
 const MapEditorPage = lazy(() => import('./features/table/pages/MapEditorPage.tsx'));
 const DiceLab = lazy(() => import('./features/dice/DiceLab.tsx'));
+const DmWindowPage = lazy(() => import('./features/dm/DmWindowPage.tsx'));
 
 function ThemeWatcher() {
     usePageTheme();
@@ -39,6 +40,8 @@ function App() {
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />
                 <Route element={<RequireLogin />}>
+                    {/* turn economy E5: the DM window opens in a window of its own, without the app's sidebar */}
+                    <Route path="/campaign/:campId/dm-window" element={<Suspense fallback={<Loader />}><DmWindowPage /></Suspense>} />
                     <Route element={<AppLayout />}>
                         <Route path="/home" element={<HomePage />} />
                         <Route path="/campaign/:campId" element={<CampaignPage />} />
