@@ -22,7 +22,8 @@ export function tokenView(row) {
         r: row.r,
         ownerId: row.owner_id,
         name: row.name ?? row.character_name ?? row.monster_row?.nickname ?? pack?.name ?? 'Token',
-        portrait: row.character_portrait ?? null,
+        portrait: row.character_portrait ?? pack?.art_url ?? null,   // a character's picture, or the monster's from the pack
+        monsterName: pack?.name ?? null,                      // what it is in the pack ("Bandit"), even when nicknamed: picks its figure
         size: row.character_size ?? pack?.size_id ?? null,   // the pack's size id (1 Tiny … 6 Titanic): how big the piece is drawn
         characterId: row.character_id ?? null,        // which creature this is, to match the turn order
         monsterId: row.campaign_monster_id ?? null,

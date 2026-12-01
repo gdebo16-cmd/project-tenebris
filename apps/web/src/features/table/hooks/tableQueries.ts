@@ -31,6 +31,7 @@ export type Token = {
     ownerId: number | null;     // null = the DM's
     name: string;
     portrait: string | null;
+    monsterName: string | null;  // a monster's or summon's name in the pack ("Bandit"), even when nicknamed
     size: number | null;         // the pack's size id (1 Tiny, 2 Small, 3 Medium, 4 Large, 5 Enormous, 6 Titanic)
     characterId: number | null;  // which creature: to match the turn order
     monsterId: number | null;

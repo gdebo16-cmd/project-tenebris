@@ -1,0 +1,5 @@
+Bandit figure
+Made by Gabriel with Eclipse (Illumination Intelligence), image-to-3D, from a Prism picture (Eldrid Tales style, Qwen)
+Own work
+Eclipse figure ecb98bed-9531-438b-98ed-d957987c61a5 (Best quality); Prism picture 6f6a21c8-8343-406e-94fd-694e787037f0
+2026-12-01: npm run model (high), then --light run on the high file.

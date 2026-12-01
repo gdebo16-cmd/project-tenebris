@@ -1,5 +1,6 @@
 // Which 3D figure stands on a token, in place of its portrait card.
-// For now a list written by hand, by portrait: a token whose portrait is one of these pictures gets that figure.
+// For now a list written by hand, by portrait picture (a character's, or a monster's art from the pack). A monster
+// with no picture yet can be matched by its name in the pack instead; the picture wins once it has one.
 // Later a player will pick their own figure on their sheet; figureFor() will look at that choice first, and nothing
 // else on the board needs to change.
 //
@@ -27,8 +28,14 @@ const BY_PORTRAIT: Record<string, Figure> = {
     'race-vellari-amethyst.png': figure('fig_vellari_amethyst', 1.5),
 };
 
+// a monster's name in the pack → figure (monsters have no portrait on the board)
+const BY_MONSTER: Record<string, Figure> = {
+    Bandit: figure('fig_bandit', 1.6),
+};
+
 export function figureFor(token: Token): Figure | null {
     // "/portraits/race-wyrdling.png?v=2" → "race-wyrdling.png"
     const picture = token.portrait?.split(/[?#]/)[0].split('/').pop();
-    return picture ? BY_PORTRAIT[picture] ?? null : null;
+    if (picture && BY_PORTRAIT[picture]) return BY_PORTRAIT[picture];
+    return token.monsterName ? BY_MONSTER[token.monsterName] ?? null : null;
 }
