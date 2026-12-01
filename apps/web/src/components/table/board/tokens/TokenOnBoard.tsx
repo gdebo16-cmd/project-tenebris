@@ -18,6 +18,11 @@ const TOKEN_COLORS = { mine: '#3fae6a', player: '#4d8fe0', monster: '#d0503c', s
 // How full the health ring is. Monsters only send a word, so players never learn their real HP.
 const HEALTH_SHARE: Record<string, number> = { Unhurt: 1, Wounded: 0.75, Bloodied: 0.5, 'Near death': 0.25, Down: 0 };
 
+// How big a token's piece is drawn, by the pack's size id (1 Tiny, 2 Small, 3 Medium, 4 Large, 5 Enormous, 6 Titanic).
+// Every size stands on one hex: the base is 1.1 across and a hex 1.73 across its flat sides, so 1.5 is the most that
+// still fits. Enormous and Titanic will take 3 and 7 hexes later (Gabriel, 2026-12-01), and grow then.
+const PIECE_SCALE: Record<number, number> = { 1: 0.6, 2: 0.85, 3: 1, 4: 1.3, 5: 1.5, 6: 1.5 };
+
 // Load a portrait picture. Broken or blocked links give null (the token shows its colour) instead of crashing the board.
 function usePortrait(url: string | null) {
     const [texture, setTexture] = useState<Texture | null>(null);
@@ -230,6 +235,8 @@ function TokenPiece({ token, mine, selected, labels, walls, heights, notice, onC
     // the turn bar, and the health ring at its feet shows how hurt it is.
     // a 3D figure in place of the card, if this token has one (figures.ts)
     const figure = figureFor(token);
+    // how big the whole piece is drawn (base, health ring, card or figure), by the creature's size
+    const scale = PIECE_SCALE[token.size ?? 3] ?? 1;
 
     // the card: always turned to face the camera. When they're down, it falls over flat.
     const card = down ? (
@@ -247,7 +254,7 @@ function TokenPiece({ token, mine, selected, labels, walls, heights, notice, onC
             {hits.map((h) => (
                 <group key={h.id}>
                     {!h.plain && <HitBurst heal={h.heal} />}
-                    <Html position={[0, (figure?.height ?? CARD_H) + 0.8, 0]} center pointerEvents="none" portal={labels as RefObject<HTMLElement>}>
+                    <Html position={[0, (figure?.height ?? CARD_H) * scale + 0.8, 0]} center pointerEvents="none" portal={labels as RefObject<HTMLElement>}>
                         <span className={h.plain ? `${styles.hit} ${styles.hitPlain}` : h.heal ? `${styles.hit} ${styles.hitHeal}` : styles.hit}>{h.text}</span>
                     </Html>
                 </group>
@@ -260,31 +267,34 @@ function TokenPiece({ token, mine, selected, labels, walls, heights, notice, onC
                 </mesh>
             )}
 
-            <group ref={lift}>
-                {/* the stand: a metal disc in the owner's colour */}
-                <mesh position={[0, 0.06, 0]} castShadow receiveShadow onClick={onClick}>
-                    <cylinderGeometry args={[0.5, 0.55, 0.12, 40]} />
-                    <meshPhysicalMaterial color={color} metalness={0.6} roughness={0.35} clearcoat={1} clearcoatRoughness={0.2} />
-                </mesh>
-
-                {/* the health ring around the foot of the card: starts at the top and goes round as far as their health */}
-                {share > 0 && (
-                    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.122, 0]}>
-                        <ringGeometry args={[0.38, 0.48, 40, 1, Math.PI / 2, share * Math.PI * 2]} />
-                        <meshStandardMaterial color={ringColor} emissive={ringColor} emissiveIntensity={0.4} />
+            {/* everything on the base grows or shrinks with the creature's size; the selection ring stays the hex's size */}
+            <group scale={scale}>
+                <group ref={lift}>
+                    {/* the stand: a metal disc in the owner's colour */}
+                    <mesh position={[0, 0.06, 0]} castShadow receiveShadow onClick={onClick}>
+                        <cylinderGeometry args={[0.5, 0.55, 0.12, 40]} />
+                        <meshPhysicalMaterial color={color} metalness={0.6} roughness={0.35} clearcoat={1} clearcoatRoughness={0.2} />
                     </mesh>
-                )}
 
-                {/* a figure stands on the base (the card shows while its file loads); when they're down, it lies down */}
-                {figure ? (
-                    <Suspense fallback={card}>
-                        <group ref={facing} position={[0, 0.12, 0]}>
-                            <group rotation={down ? [-Math.PI / 2, 0, 0] : [0, 0, 0]} position={down ? [0, 0.1, 0] : [0, 0, 0]}>
-                                <FigureModel figure={figure} onClick={onClick} />
+                    {/* the health ring around the foot of the card: starts at the top and goes round as far as their health */}
+                    {share > 0 && (
+                        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.122, 0]}>
+                            <ringGeometry args={[0.38, 0.48, 40, 1, Math.PI / 2, share * Math.PI * 2]} />
+                            <meshStandardMaterial color={ringColor} emissive={ringColor} emissiveIntensity={0.4} />
+                        </mesh>
+                    )}
+
+                    {/* a figure stands on the base (the card shows while its file loads); when they're down, it lies down */}
+                    {figure ? (
+                        <Suspense fallback={card}>
+                            <group ref={facing} position={[0, 0.12, 0]}>
+                                <group rotation={down ? [-Math.PI / 2, 0, 0] : [0, 0, 0]} position={down ? [0, 0.1, 0] : [0, 0, 0]}>
+                                    <FigureModel figure={figure} onClick={onClick} />
+                                </group>
                             </group>
-                        </group>
-                    </Suspense>
-                ) : card}
+                        </Suspense>
+                    ) : card}
+                </group>
             </group>
         </group>
     );

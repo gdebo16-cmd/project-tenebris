@@ -31,6 +31,7 @@ export type Token = {
     ownerId: number | null;     // null = the DM's
     name: string;
     portrait: string | null;
+    size: number | null;         // the pack's size id (1 Tiny, 2 Small, 3 Medium, 4 Large, 5 Enormous, 6 Titanic)
     characterId: number | null;  // which creature: to match the turn order
     monsterId: number | null;
     hp: { current: number; max: number; temp: number } | null;   // characters only

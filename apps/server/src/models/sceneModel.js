@@ -54,7 +54,7 @@ export async function saveLook(sceneId, look) {
 export async function listTokens(sceneId) {
     const { rows } = await pool.query(
         `SELECT t.id, t.kind, t.q, t.r, t.owner_id, t.character_id, t.campaign_monster_id, t.name,
-                ch.name AS character_name, ch.portrait_url AS character_portrait,
+                ch.name AS character_name, ch.portrait_url AS character_portrait, ch.size_id AS character_size,
                 ch.current_hp AS character_hp, ch.max_hp AS character_max_hp, ch.temp_hp AS character_temp_hp,
                 ch.conditions AS character_conditions,
                 to_jsonb(cm) AS monster_row
