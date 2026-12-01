@@ -37,6 +37,14 @@ See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
 
+### 2026-12-01 — Claude (turn economy looked at as a person would, then fixed; Gabriel picked all four groups of fixes)
+Branch **`feat/board-tune`**, not merged, not pushed. A throwaway tale **"Look Check (Claude, delete me)"** (campaign 60: `smoketest2` the DM, `smoketest` the player, a Gloam Stalker, a Bandit, the summon Pip) is still up for Gabriel to try; delete it when done (the test character's HP is untouched).
+- **Looked at** with screenshots at real sizes: the DM's board in Players' view at 1920×1080, the DM window at 1440×900 and 1366×768, the player's board at 1440×900 (card, action block, red path, minimap, reaction pop-up, Eyes).
+- **Fixed:** `46c5e5b` the minimap fits the window (the page grew past the screen). `fd84bd2` the reaction pop-up named the attacker "Token". `5b999a9` Eyes opens facing the nearest creature it sees (a token on the board's middle faced nothing). `ce549b2` path footprints: far ones lost to the grass (z-fighting, 0.005 above the tiles), a longer path's extra prints never drawn (drei `Instances` keeps its first `limit`), brighter red. `0241160` "60 ft · 15 ft too far" by the path's end. `faf91a6` "Waiting for the DM to react… 6s" on the attacker's screen (`reaction-waiting`; a monster's reactor is named only "the DM"). `c25b783` turn bar no longer cut off at the left, action block on the left (it covered the tools panel), feed and card one row above the view buttons, "Eyes: on", no tools panel in the players' view. `4ff1803` token labels on one line, the selected one on top.
+- **Checks:** typecheck clean; `npm test` 245 pass; `tests/e2e/turns.spec.js` 2 pass.
+- **Still open:** labels in a tight melee still overlap a little (the selected one is always readable). Fists show the Battleaxe's numbers (to hit +9, 1d8+2): probably a rules bug outside this track. Long dark streaks seen twice, in the headless test browser only: check on a real screen. How it FEELS on the TV and a phone is still Gabriel's to judge.
+- Gabriel's `Tune.tsx` was never committed.
+
 ### 2026-11-30 — Claude (turns E2b, E2c, E3–E8; Gabriel: "10 seconds. And yes. Continue through all of e")
 Branch **`feat/board-tune`**, not merged, not pushed. All of the turn-economy track is built; the table in `docs/specs/turn-economy.md` ("As built") says where each step lives.
 - **E2c** `967b412` summons are creatures (stat block from the pack, own initiative and turn, owner plays it). **E2b** `8c20400` reactions ask their owner when set off (10 s pop-up; monsters ask the DM). **E3** `75e4219` the card (movement left, Dash, marks, Attack, Sheet; path preview back in a fight only). **E4** `cea0402` the action block beside the board; Dash on the character sheet. **E5** `6e7972a` the DM window with the minimap. **E6** `6259b8e` "Players' view" for the TV. **E7** `4a0ff92` first person ("Eyes").

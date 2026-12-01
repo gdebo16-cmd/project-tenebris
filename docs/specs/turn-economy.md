@@ -118,6 +118,7 @@ Gabriel asked (2026-11-30) whether a token's speed limits how far it goes. Today
 | E5 | `6e7972a` | `/campaign/:id/dm-window` (`DmWindowPage.tsx`, `Minimap.tsx`); "DM sheet" button on the board |
 | E6 | `6259b8e` | "Players' view" on the DM's board (`?tv=1`): `GET …/scene?view=players`, `join-campaign` with `{ view: 'players' }` leaves the DM room |
 | E7 | `4a0ff92` | `EyeCamera.tsx`; "Eyes" view button; the board hides what that token can't see (`visibleFrom`) |
+| Look-through (2026-12-01) | `46c5e5b`…`4ff1803` | fixes after looking at it at real screen sizes: see the Log in docs/PROGRESS.md |
 | E8 | see Log | `tests/e2e/turns.spec.js` (2 tests, local, smoke accounts, a throwaway tale) |
 
 Decisions made while building (Gabriel can change any):
