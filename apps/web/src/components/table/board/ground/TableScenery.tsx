@@ -8,7 +8,7 @@
 import { Component, Suspense, useEffect, useMemo, type ReactNode } from 'react'
 import { type ThreeEvent } from '@react-three/fiber'
 import { Instances, Instance, useTexture } from '@react-three/drei'
-import { type Hex, type Feature, hexKey, hexFromKey, HEX_DIRECTIONS, neighbors, waterShoreEdges, SURFACES, DEFAULT_SURFACE, isCoreSurface, isSurface, type CoreSurface, type Surface, type BoardStyle } from '@tenebris/rules/board'
+import { type Hex, type Feature, type WallType, hexKey, hexFromKey, HEX_DIRECTIONS, neighbors, waterShoreEdges, SURFACES, DEFAULT_SURFACE, isCoreSurface, isSurface, type CoreSurface, type Surface, type BoardStyle } from '@tenebris/rules/board'
 import { paintById } from '@tenebris/rules/board'
 import { surfaceSet, textureUrl } from './groundTextures.ts'
 import { CliffFaces } from './CliffFaces.tsx'
@@ -20,6 +20,7 @@ import { paintTiles, paintStone, waterLookFor, iceLook } from './boardLooks.ts'
 import { useCssColor } from '../../../../hooks/useCssColor.ts'
 import { NaturalGround, radiusOfHexes } from './TableNatural.tsx'
 import { useTune } from '../Tune.tsx'
+import { typedWallHex, emptyBuckets, seedOf, mossShader, type WallLook, type WallBuckets } from './wallKinds.ts'
 
 const backgroundColor = useCssColor('--background-color', '#0e1815');
 
@@ -158,6 +159,7 @@ type TerrainProps = {
     cliffs?: Record<string, 1>;          // T8: hexes marked Cliff (sheer rock down to lower neighbours)
     features?: Record<string, Feature>;  // what is placed on the hexes: the walls join up with any Gate (T9)
     roofs?: Record<string, 1>;           // T10: hexes under a roof
+    wallTypes?: Record<string, WallType>; // what each Block wall looks like (W1); missing = stone
     onHexClick: (hex: Hex, e: ThreeEvent<MouseEvent>) => void;
     style?: BoardStyle;                  // T1: 'tiles' (hex tiles, the default) or 'natural' (one blended ground, T3)
     radius?: number;                     // the board's size (worked out from the hexes when missing)
@@ -288,8 +290,12 @@ function openingPieces(stone: BufferGeometry[], wood: BufferGeometry[], o: Openi
 // Where a wall's top is on a hex (a Wall torch and the old torches use it)
 export const wallTop = (_hex: Hex) => WALL_TALL;
 
-function buildWalls(walls: Hex[], openings: Opening[], heights: Record<string, number>, doorOpen: number, roofs: Record<string, 1>): { stone: BufferGeometry; wood: BufferGeometry | null } | null {
+type BuiltWalls = { stone: BufferGeometry | null; wood: BufferGeometry | null; typed: { [K in keyof WallBuckets]: BufferGeometry | null } };
+function buildWalls(walls: Hex[], openings: Opening[], heights: Record<string, number>, doorOpen: number, roofs: Record<string, 1>,
+    wallTypes: Record<string, WallType>, look: WallLook): BuiltWalls | null {
     if (walls.length === 0 && openings.length === 0) return null;
+    const typeOf = (hex: Hex): WallType => wallTypes[hexKey(hex)] ?? 'stone';
+    const typed = emptyBuckets();
     // T10: a wall hex next to a roof hex is a house wall: a plain top the roof sits on (no battlements, no taller post)
     const underRoof = (hex: Hex) => HEX_DIRECTIONS.some((d) => roofs[hexKey({ q: hex.q + d.q, r: hex.r + d.r })]);
     const isWall = new Set(walls.map(hexKey));
@@ -299,18 +305,40 @@ function buildWalls(walls: Hex[], openings: Opening[], heights: Record<string, n
     for (const hex of walls) {
         const [x, , z] = hexToWorld(hex, 1);
         const lift = liftOf(heights, hex);
+        const type = typeOf(hex);
+        if (type !== 'stone') {
+            // W2: a typed wall draws its own middle, and its half of every stretch towards a neighbour
+            // (up to the nearer post of a gate or door)
+            const ends: { x: number; z: number }[] = [];
+            for (const d of HEX_DIRECTIONS) {
+                const next = { q: hex.q + d.q, r: hex.r + d.r };
+                const [nx, , nz] = hexToWorld(next, 1);
+                const opening = openingAt.get(hexKey(next));
+                if (isWall.has(hexKey(next))) ends.push({ x: (x + nx) / 2, z: (z + nz) / 2 });
+                else if (opening) {
+                    const reach = Math.hypot(nx - x, nz - z) - OPENINGS[opening.kind].half;
+                    const len = Math.hypot(nx - x, nz - z);
+                    ends.push({ x: x + ((nx - x) / len) * reach, z: z + ((nz - z) / len) * reach });
+                }
+            }
+            typedWallHex(typed, type, { x, z }, ends, lift + WALL_BASE, lift + WALL_TALL, look, seedOf(hex.q, hex.r), underRoof(hex));
+            continue;
+        }
         // the post
         const post = POST_PIECE.clone();
         post.scale(1, lift + WALL_TALL + (underRoof(hex) ? 0 : POST_EXTRA) - WALL_BASE, 1);
         post.translate(x, WALL_BASE, z);
         pieces.push(post);
-        // a wall to each Block neighbour, counted once (only the first three directions)
-        for (const d of HEX_DIRECTIONS.slice(0, 3)) {
+        // a wall to each stone neighbour, counted once (only the first three directions);
+        // to a neighbour of another type, only this hex's half (the other half is drawn in its own type)
+        for (const [i, d] of HEX_DIRECTIONS.entries()) {
             const next = { q: hex.q + d.q, r: hex.r + d.r };
             if (!isWall.has(hexKey(next))) continue;
             const [nx, , nz] = hexToWorld(next, 1);
             const top = Math.max(lift, liftOf(heights, next)) + WALL_TALL;
-            wallRun(pieces, x, z, nx, nz, Math.hypot(nx - x, nz - z), top, postFace, postFace, true, underRoof(hex) || underRoof(next));
+            const plain = underRoof(hex) || underRoof(next);
+            if (typeOf(next) !== 'stone') wallRun(pieces, x, z, nx, nz, Math.hypot(nx - x, nz - z) / 2, top, postFace, 0, true, plain);
+            else if (i < 3) wallRun(pieces, x, z, nx, nz, Math.hypot(nx - x, nz - z), top, postFace, postFace, true, plain);
         }
         // a wall from this post up to the nearer post of each neighbouring gate or door (every direction: they aren't walls)
         for (const d of HEX_DIRECTIONS) {
@@ -339,14 +367,18 @@ function buildWalls(walls: Hex[], openings: Opening[], heights: Record<string, n
         }
         openingPieces(pieces, wood, opening, dir, liftOf(heights, gate), doorOpen, underRoof(gate));
     }
-    const joined = mergeGeometries(pieces);
+    const joined = pieces.length > 0 ? mergeGeometries(pieces) : null;
     pieces.forEach((p) => p.dispose());
-    if (!joined) return null;
-    joined.computeVertexNormals();
-    layStoneAcrossWorld(joined);
-    const doors = wood.length > 0 ? mergeGeometries(wood) : null;
-    wood.forEach((p) => p.dispose());
-    return { stone: joined, wood: doors };
+    if (joined) { joined.computeVertexNormals(); layStoneAcrossWorld(joined); }
+    const merge = (list: BufferGeometry[]) => {
+        if (list.length === 0) return null;
+        const g = mergeGeometries(list);
+        list.forEach((p) => p.dispose());
+        if (g) g.computeVertexNormals();
+        return g;
+    };
+    const doors = merge(wood);
+    return { stone: joined, wood: doors, typed: { blocks: merge(typed.blocks), stakes: merge(typed.stakes), plaster: merge(typed.plaster), timber: merge(typed.timber) } };
 }
 
 // The stone picture for the walls: always on, like the wooden rim (the walls are the main thing a DM builds with)
@@ -361,8 +393,11 @@ function StoneWalls({ geometry, onClick }: { geometry: BufferGeometry; onClick: 
 }
 
 const NO_ROOFS: Record<string, 1> = {};
-function Walls({ walls, features, roofs = NO_ROOFS, heights, onHexClick }: { walls: Hex[]; features?: Record<string, Feature>; roofs?: Record<string, 1>; heights: Record<string, number>; onHexClick: TerrainProps['onHexClick'] }) {
-    const doors = useTune()['Doors'];
+const NO_TYPES: Record<string, WallType> = {};
+function Walls({ walls, features, roofs = NO_ROOFS, wallTypes = NO_TYPES, heights, onHexClick }: { walls: Hex[]; features?: Record<string, Feature>; roofs?: Record<string, 1>; wallTypes?: Record<string, WallType>; heights: Record<string, number>; onHexClick: TerrainProps['onHexClick'] }) {
+    const tune = useTune();
+    const doors = tune['Doors'];
+    const look = tune['Walls'];
     // the gates and doors, and the way each one faces (its saved turn) for one with no wall beside it.
     // As one text, so painting elsewhere (a new features object, same openings) doesn't rebuild the walls.
     const openingKeys = useMemo(() => Object.entries(features ?? {}).filter(([, f]) => f.kind === 'gate' || f.kind === 'door')
@@ -374,9 +409,11 @@ function Walls({ walls, features, roofs = NO_ROOFS, heights, onHexClick }: { wal
             const hex = hexFromKey(key);
             if (hex) openings.push({ hex, kind: kind as OpeningKind, turn: Number(turn) });
         }
-        return buildWalls(walls, openings, heights, doors.open, roofs);
-    }, [walls, openingKeys, heights, doors.open, roofs]);
-    useEffect(() => () => { built?.stone.dispose(); built?.wood?.dispose(); }, [built]);       // free the old shapes when the walls change
+        return buildWalls(walls, openings, heights, doors.open, roofs, wallTypes, look);
+    }, [walls, openingKeys, heights, doors.open, roofs, wallTypes, look.stone, look.stoneTint, look.mortar, look.castleThick, look.courseHigh, look.plaster]);   // eslint-disable-line react-hooks/exhaustive-deps
+    useEffect(() => () => { built?.stone?.dispose(); built?.wood?.dispose(); Object.values(built?.typed ?? {}).forEach((g) => g?.dispose()); }, [built]);   // free the old shapes
+    const moss = useMemo(() => mossShader(look.moss, look.mossAmount), [look.moss, look.mossAmount]);
+    const mossKey = `${look.moss}:${look.mossAmount}`;
     if (!built) return null;
     const geometry = built.stone;
     // which hex was clicked: step a hair back inside the wall from where the click landed
@@ -386,16 +423,26 @@ function Walls({ walls, features, roofs = NO_ROOFS, heights, onHexClick }: { wal
         e.stopPropagation();
         onHexClick(hex, e);
     };
-    const plain = (
+    const plain = geometry && (
         <mesh geometry={geometry} castShadow receiveShadow onPointerDown={(e) => e.stopPropagation()} onClick={onClick}>
             <meshPhysicalMaterial color="#6b665e" roughness={1} onBeforeCompile={paintStone} />
         </mesh>
     );
+    const typedMesh = (g: BufferGeometry | null, material: React.ReactNode) => g && (
+        <mesh geometry={g} castShadow receiveShadow onPointerDown={(e) => e.stopPropagation()} onClick={onClick}>{material}</mesh>
+    );
     return (
         <>
-            <Fallback plain={plain}>
-                <Suspense fallback={plain}><StoneWalls geometry={geometry} onClick={onClick} /></Suspense>
-            </Fallback>
+            {geometry && plain && (
+                <Fallback plain={plain}>
+                    <Suspense fallback={plain}><StoneWalls geometry={geometry} onClick={onClick} /></Suspense>
+                </Fallback>
+            )}
+            {/* W2: the other wall types (wallKinds.ts): stone blocks with their own shades and moss, stakes, plaster, timber */}
+            {typedMesh(built.typed.blocks, <meshStandardMaterial key={mossKey} vertexColors roughness={0.95} onBeforeCompile={moss} />)}
+            {typedMesh(built.typed.stakes, <meshStandardMaterial key={mossKey} color={look.wood} roughness={0.9} onBeforeCompile={moss} />)}
+            {typedMesh(built.typed.plaster, <meshStandardMaterial color={look.plaster} roughness={0.95} />)}
+            {typedMesh(built.typed.timber, <meshStandardMaterial color={look.timber} roughness={0.85} />)}
             {/* the wooden doors (T10.2), standing open */}
             {built.wood && (
                 <mesh geometry={built.wood} castShadow receiveShadow onPointerDown={(e) => e.stopPropagation()} onClick={onClick}>
@@ -453,7 +500,7 @@ function LibrarySurfacePictures({ surface, children }: { surface: string; childr
 }
 
 // Everything on the grid. tex = the loaded pictures, or null for plain colours (same shapes either way).
-function BoardHexes({ hexes, terrain, surfaces, heights, cliffs, features, roofs, onHexClick, tex }: TerrainProps & { tex: Pictures }) {
+function BoardHexes({ hexes, terrain, surfaces, heights, cliffs, features, roofs, wallTypes, onHexClick, tex }: TerrainProps & { tex: Pictures }) {
     const sorted = useMemo(() => sortHexes(hexes, terrain, surfaces), [hexes, terrain, surfaces]);
     const depths = useMemo(() => waterDepths(sorted.water), [sorted.water]);
     const waterGroups = useMemo(() => groupWater(sorted.water, depths), [sorted.water, depths]);
@@ -480,7 +527,7 @@ function BoardHexes({ hexes, terrain, surfaces, heights, cliffs, features, roofs
             ))}
 
             {/* walls: one joined stone mass standing up from the board */}
-            <Walls walls={sorted.walls} features={features} roofs={roofs} heights={heights} onHexClick={onHexClick} />
+            <Walls walls={sorted.walls} features={features} roofs={roofs} wallTypes={wallTypes} heights={heights} onHexClick={onHexClick} />
             <CliffFaces hexes={hexes} heights={heights} cliffs={cliffs} />
 
             {/* water: custom water in place of the ground, a little lower, with moving ripples; clear by the shore with
@@ -546,7 +593,7 @@ function NaturalBoard(props: TerrainProps) {
     return (
         <>
             <NaturalGround hexes={hexes} terrain={terrain} surfaces={surfaces} heights={heights} cliffs={props.cliffs} radius={radius} frame={props.frame} />
-            <Walls walls={walls} features={props.features} roofs={props.roofs} heights={heights} onHexClick={onHexClick} />
+            <Walls walls={walls} features={props.features} roofs={props.roofs} wallTypes={props.wallTypes} heights={heights} onHexClick={onHexClick} />
             <CliffFaces hexes={hexes} heights={heights} cliffs={props.cliffs} />
         </>
     );

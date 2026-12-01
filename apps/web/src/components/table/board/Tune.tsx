@@ -73,6 +73,11 @@ export const TUNE = {
     //   insideOpacity: how solid a roof is while a token stands under it; editorOpacity: in the Map Editor; fadeSpeed: how quickly
     'Roofs': { color: '#7a3f2c', roughness: 0.8, slope: 0.6, maxRise: 1.8, overhang: 1.1, eaveDrop: 0.12, eaveLift: 0.02, insideOpacity: 0.15, editorOpacity: 0.35, fadeSpeed: 6 },
 
+    // ---- wall types (W2, wallKinds.ts), in the style of Gabriel's Prism diorama: cool blue-grey ashlar, dark mortar, moss ----
+    //   stoneTint: how much each block's shade differs; castleThick: a castle wall's thickness; courseHigh: one row of blocks;
+    //   moss / mossAmount: the moss on upward faces; wood: palisade stakes; plaster / timber: the plaster wall
+    'Walls': { stone: '#7c8591', stoneTint: 0.16, mortar: '#2a2d33', moss: '#53683a', mossAmount: 0.75, castleThick: 0.62, courseHigh: 0.2, wood: '#4a3a2c', plaster: '#a99f8d', timber: '#2f241b' },
+
     // ---- buildings, drawn as houses (Houses.tsx): plaster and timber walls, lit windows, a chimney ----
     //   wallThick: how thick a wall is; doorWide / doorHigh: the doorway; windowWide / windowHigh / windowLow: each window,
     //   and how high its bottom is; beam: how thick the timber beams are; chimneyHigh: how far it stands above the walls
@@ -116,6 +121,7 @@ const LIMITS: Record<string, [number, number]> = {
     'View: top.turn': [-180, 180], 'View: top.fit': [0.3, 2], 'View: top.lens': [10, 90],
     'Grid.edgeInner': [0.5, 1], 'Grid.edgeOuter': [1, 1.3],
     'Room.tableTop': [-2, 1], 'Room.floorY': [-60, 0], 'Doors.open': [0, 180],
+    'Walls.stoneTint': [0, 0.5], 'Walls.mossAmount': [0, 1], 'Walls.castleThick': [0.3, 1.2], 'Walls.courseHigh': [0.1, 0.4],
     'Houses.wallThick': [0.05, 0.5], 'Houses.doorWide': [0.3, 1.4], 'Houses.doorHigh': [0.4, 1.15], 'Houses.windowWide': [0.1, 1],
     'Houses.windowHigh': [0.1, 0.6], 'Houses.windowLow': [0.2, 0.8], 'Houses.beam': [0, 0.2], 'Houses.chimneyHigh': [0, 3], 'Houses.glowStrength': [0, 6],
     'Vignette.offset': [0, 1], 'Bloom.threshold': [0, 1], 'Bloom.smoothing': [0, 1],

@@ -37,7 +37,7 @@ export function BoardCanvas({ c }: { c: TableController }) {
             {showPerf && <StatsGl />}
 
             {/* the hexes: terrain, walls, raised ground (TableScenery.tsx); Natural = one blended ground (TableNatural.tsx) */}
-            <StillTerrain hexes={hexes} terrain={terrain} surfaces={surfaces} heights={heights} cliffs={look.cliffs} features={features} roofs={look.roofs} onHexClick={onHexClick} style={style} radius={radius} frame={frame} />
+            <StillTerrain hexes={hexes} terrain={terrain} surfaces={surfaces} heights={heights} cliffs={look.cliffs} features={features} roofs={look.roofs} wallTypes={look.wallTypes} onHexClick={onHexClick} style={style} radius={radius} frame={frame} />
             {/* T10: a roof over each patch of Roof hexes; it fades while a token is under it, and is faint in the Map Editor */}
             <Roofs roofs={roofs} heights={heights} top={WALL_TALL} tokensAt={tokensAt} editing={c.editing} />
             {/* the DM's map picture over the hexes, if there is one */}
