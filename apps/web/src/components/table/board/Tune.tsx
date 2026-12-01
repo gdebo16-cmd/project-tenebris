@@ -32,7 +32,7 @@ import { startZoom } from '../../../features/table/hooks/tableUtils.ts'
 // ======================================================================================================
 export const TUNE = {
     // ---- what is drawn at all (handy for finding which piece causes a problem) ----
-    'Show': { sky: true, lights: true, effects: true, weather: true, dust: true, grid: true, turnSpotlight: true, objectLights: true, alwaysRoom: false },
+    'Show': { sky: true, lights: true, effects: true, weather: true, dust: true, grid: true, turnSpotlight: true, objectLights: true },
 
     // ---- one group per mood: the scene's mood (Settings) picks which one is used ----
     'Mood: day':     { background: '#14110d', skyLight: 0.3,  lamp: '#ffe6c4', lampPower: 0.41, sun: '#fff4e0', sunPower: 0.4,  sunPosition: [6, 20, 9],   sky: '#ffe9cc', ground: '#ffe49c', roomPower: 0.23, dust: '#ffdcae', vignette: 0.3 },
@@ -272,7 +272,7 @@ function TuneStage({ look, radius, frame, noEffects, children }: { look: SceneLo
     const moodName: SceneMood = look.mood && `Mood: ${look.mood}` in values ? look.mood : 'day';
     const mood = values[`Mood: ${moodName}`];
     const show = values['Show'];
-    const room = look.room || show.alwaysRoom;
+    const room = look.room;                     // the scene's own Room setting (Settings → Room and candles)
     return (
         <TuneContext.Provider value={values}>
             <Clock />
