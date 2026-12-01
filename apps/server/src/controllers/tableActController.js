@@ -194,7 +194,8 @@ async function reactionsTo(req, who, rows, everyone, result, blockers) {
             free: !state || !key || !useOf(state.uses, key).reaction, options: reactionOptions(sheets.get(r.id)),
         };
     });
-    const actorName = tokenView(who.token).name;
+    // the bare token row has no character name joined in (it read "Token"): take it from the fight's creatures, as the feed does
+    const actorName = everyone.find((p) => p.tokenId === who.token.id)?.name ?? tokenView(who.token).name;
     const offers = reactionOffers({ actorTokenId: who.token.id, actorHex: { q: who.token.q, r: who.token.r }, kind: result.kind, outcomes: result.outcomes }, reactors);
     if (offers.length === 0) return none;
 
