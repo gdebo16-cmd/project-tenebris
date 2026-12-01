@@ -147,6 +147,11 @@ export async function paint(req, res) {
                 if (coversToken(hexFromKey(key), placed, tokenKeys)) return res.status(400).json({ error: ON_A_TOKEN });
             }
             for (const key of keys) scene.features[key] = { ...placed };
+            // T9: a Gate put on a wall opens the wall there (Gabriel, 2026-11-30)
+            if (placed.kind === 'gate') {
+                for (const key of keys) if (scene.terrain[key] === 'block') delete scene.terrain[key];
+                await Scenes.saveTerrain(scene.id, scene.terrain);
+            }
         }
         await Scenes.saveFeatures(scene.id, scene.features);
     } else if ('surface' in body) {                       // the look
