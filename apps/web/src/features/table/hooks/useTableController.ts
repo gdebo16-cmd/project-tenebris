@@ -244,6 +244,22 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
     }, [eyesToken?.q, eyesToken?.r, terrain, features, frame]);
     const shownTokens = useMemo(() => (eyesSees ? tokens.filter((t) => t.id === eyesId || eyesSees.has(hexKey(t))) : tokens), [tokens, eyesSees, eyesId]);
     const shownFog = useMemo(() => (eyesSees ? { visible: [...eyesSees], explored: fog?.explored ?? hexes.map(hexKey) } : fog), [eyesSees, fog, hexes]);
+    // Which way Eyes faces when it opens: the nearest creature it can see, a foe before a friend (a monster for the party,
+    // the party for a monster); the board's middle if it sees nobody. Facing the middle alone left a token standing ON
+    // the middle looking at empty ground. Worked out once per token: walking doesn't turn the head.
+    const eyesFace = useMemo<[number, number, number] | null>(() => {
+        if (!eyesToken || !eyesAt) return null;
+        const foeOf = (t: Token) => (t.kind === 'monster') !== (eyesToken.kind === 'monster');
+        const others = shownTokens.filter((t) => t.id !== eyesToken.id);
+        const pool = others.some(foeOf) ? others.filter(foeOf) : others;
+        let best: [number, number, number] | null = null, bestD = Infinity;
+        for (const t of pool) {
+            const [x, , z] = hexToWorld(t, 1);
+            const d = Math.hypot(x - eyesAt[0], z - eyesAt[2]);
+            if (d > 0 && d < bestD) { bestD = d; best = [x, 0, z]; }
+        }
+        return best;
+    }, [eyesId]);   // eslint-disable-line react-hooks/exhaustive-deps -- on purpose: only when Eyes opens on a token
     const lookThrough = (t: Token | null) => setEyesId(t && canMove(t) ? t.id : null);
     // E3: in a fight, on the selected token's own turn, the way it would walk is shown, red past the movement it has
     // left (HoverLayer). Out of a fight, or off its turn, nothing is drawn (the board stays clean, as before).
@@ -331,7 +347,7 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
 
 
     return {
-        hexes, radius, frame, campId, editing, tv, eyesToken, eyesAt, shownTokens, shownFog, lookThrough, data, error, terrain, walkPlan, move, remove, view, setView, fitKey, setFitKey, surfaces, features, walls, look, heights, setLook, dpr, showPerf, noEffects, tool, setTool, selected, setSelected, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, summonKind, setSummonKind, message, setMessage, boardRef, lines, isDm, tokens, overlays, fog, feed, removeOverlay, resetFog, acting, setActing, brush, setBrush, clearMap, painting, shapeOrigin, newest, notices, selectedToken, turns, currentAt, selectedAt, canMove, done, onHexClick, onStroke, onTokenClick, mode, selectedObject, turnObject, sizeObject, objectMode, setObjectMode, deleteObject,
+        hexes, radius, frame, campId, editing, tv, eyesToken, eyesAt, eyesFace, shownTokens, shownFog, lookThrough, data, error, terrain, walkPlan, move, remove, view, setView, fitKey, setFitKey, surfaces, features, walls, look, heights, setLook, dpr, showPerf, noEffects, tool, setTool, selected, setSelected, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, summonKind, setSummonKind, message, setMessage, boardRef, lines, isDm, tokens, overlays, fog, feed, removeOverlay, resetFog, acting, setActing, brush, setBrush, clearMap, painting, shapeOrigin, newest, notices, selectedToken, turns, currentAt, selectedAt, canMove, done, onHexClick, onStroke, onTokenClick, mode, selectedObject, turnObject, sizeObject, objectMode, setObjectMode, deleteObject,
     };
 }
 
