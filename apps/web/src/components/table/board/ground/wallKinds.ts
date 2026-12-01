@@ -14,7 +14,7 @@ import { type WallType } from '@tenebris/rules/board'
 type Shader = Parameters<Material['onBeforeCompile']>[0];      // as in boardLooks.ts
 
 export type Point = { x: number; z: number };
-export type WallLook = { stone: string; stoneTint: number; mortar: string; castleThick: number; courseHigh: number; plaster: string };
+export type WallLook = { stone: string; stoneTint: number; mortar: string; castleThick: number; courseHigh: number; plaster: string; gateHigh: number; iron: string };
 export type WallBuckets = { blocks: BufferGeometry[]; stakes: BufferGeometry[]; plaster: BufferGeometry[]; timber: BufferGeometry[] };
 export const emptyBuckets = (): WallBuckets => ({ blocks: [], stakes: [], plaster: [], timber: [] });
 
@@ -187,6 +187,72 @@ export function towerPieces(p: WallBuckets, slate: BufferGeometry[], centre: Poi
     roof.rotateY(Math.PI / 4 - angle);
     roof.translate(centre.x, top + tower.roofHigh / 2 - 0.05, centre.z);
     slate.push(roof);
+}
+
+// ---- the gatehouse (W5): a Gate in a castle or ruin wall ----
+// A thicker, taller block of ashlar across the wall's line, a round stone arch over the way through (wedge stones
+// around a half circle), capped merlons on top, and two heavy wooden doors with iron bands standing open.
+// centre: the gate hex's middle; dir: along the wall; reach: from the middle to each end; opening: the way's width.
+export function gatehousePieces(p: WallBuckets, doors: BufferGeometry[], centre: Point, dir: Point, base: number, look: WallLook, seed: number, doorOpen: number, reach: number, opening: number) {
+    const rnd = seededRandom(seed);
+    const stone = new Color(look.stone), mortar = new Color(look.mortar), iron = new Color(look.iron);
+    const thick = look.castleThick + 0.2;
+    const top = base + look.gateHigh;
+    const a = { x: centre.x - dir.x * reach, z: centre.z - dir.z * reach };   // one end; everything is measured along from here
+    const span = 2 * reach, mid = reach, r = opening / 2;
+    const spring = base + Math.min(look.gateHigh * 0.45, look.gateHigh - r - 0.35);   // where the arch starts to curve
+    const gap = 0.025;
+    // the mortar core, with the way through left open
+    p.blocks.push(block(a, dir, (mid - r) / 2, mid - r, thick - 0.05, base, top, mortar));
+    p.blocks.push(block(a, dir, span - (mid - r) / 2, mid - r, thick - 0.05, base, top, mortar));
+    p.blocks.push(block(a, dir, mid, opening, thick - 0.05, spring + r + 0.16, top, mortar));
+    // blocks in courses, leaving the arch's shape open
+    const fill = (from: number, to: number, y0: number, y1: number) => {
+        let at = from;
+        while (at < to - 0.03) {
+            const end = Math.min(at + 0.24 + rnd() * 0.18, to);
+            p.blocks.push(block(a, dir, (at + end) / 2, end - at - gap, thick + (rnd() - 0.5) * 0.05, y0 + gap / 2, y1 - gap / 2, shade(stone, rnd, look.stoneTint)));
+            at = end;
+        }
+    };
+    const courses = Math.max(3, Math.round(look.gateHigh / look.courseHigh));
+    const course = look.gateHigh / courses;
+    for (let c = 0; c < courses; c++) {
+        const y0 = base + c * course, y1 = y0 + course;
+        const ring = r + 0.18;                                                   // the arch stones' outer edge
+        const open = y0 < spring ? r : y0 < spring + ring ? Math.sqrt(Math.max(0, ring * ring - (y0 - spring) ** 2)) : 0;
+        if (open <= 0) fill(0, span, y0, y1);
+        else { fill(0, mid - open, y0, y1); fill(mid + open, span, y0, y1); }
+    }
+    // the arch: wedge stones around a half circle, each turned to follow the curve
+    const stones = 9;
+    for (let i = 0; i < stones; i++) {
+        const angle = (Math.PI * (i + 0.5)) / stones;
+        const along = mid - Math.cos(angle) * (r + 0.09), y = spring + Math.sin(angle) * (r + 0.09);
+        const g = new BoxGeometry((Math.PI * (r + 0.09)) / stones - gap, 0.17, thick + 0.05).toNonIndexed();
+        g.rotateZ(Math.PI / 2 - angle);
+        g.rotateY(-Math.atan2(dir.z, dir.x));
+        g.translate(a.x + dir.x * along, y, a.z + dir.z * along);
+        paint(g, shade(stone, rnd, look.stoneTint * 0.7));
+        p.blocks.push(g);
+    }
+    // capped merlons along the top
+    ashlarRun(p, a, { x: a.x + dir.x * span, z: a.z + dir.z * span }, top - look.courseHigh, top, { ...look, castleThick: thick }, rnd, false, false);
+    // two heavy doors, hinged at the sides of the way, both standing open to the same side, with iron bands
+    const turn = (doorOpen * Math.PI) / 180, high = spring - base + r * 0.6;
+    for (const side of [-1, 1]) {
+        const hinge = { x: centre.x + dir.x * side * r, z: centre.z + dir.z * side * r };
+        const v = { x: -dir.x * side, z: -dir.z * side };                      // from the hinge towards the middle
+        const angle = side * turn;
+        const swing = { x: v.x * Math.cos(angle) - v.z * Math.sin(angle), z: v.x * Math.sin(angle) + v.z * Math.cos(angle) };
+        const end = { x: hinge.x + swing.x * r, z: hinge.z + swing.z * r };
+        const [d, len] = dirOf(hinge, end);
+        const leaf = new BoxGeometry(len, high, 0.09).toNonIndexed();
+        leaf.rotateY(-Math.atan2(d.z, d.x));
+        leaf.translate((hinge.x + end.x) / 2, base + high / 2, (hinge.z + end.z) / 2);
+        doors.push(leaf);
+        for (const h of [0.25, 0.7]) p.blocks.push(block(hinge, d, len / 2, len, 0.11, base + high * h, base + high * h + 0.05, iron));
+    }
 }
 
 // Moss on whatever faces up (and a little way down the sides), broken up with noise. Added to a standard material.

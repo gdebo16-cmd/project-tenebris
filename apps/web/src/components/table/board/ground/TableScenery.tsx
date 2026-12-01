@@ -20,7 +20,7 @@ import { paintTiles, paintStone, waterLookFor, iceLook } from './boardLooks.ts'
 import { useCssColor } from '../../../../hooks/useCssColor.ts'
 import { NaturalGround, radiusOfHexes } from './TableNatural.tsx'
 import { useTune } from '../Tune.tsx'
-import { typedWallHex, emptyBuckets, seedOf, mossShader, type WallLook, type WallBuckets } from './wallKinds.ts'
+import { typedWallHex, gatehousePieces, emptyBuckets, seedOf, mossShader, type WallLook, type WallBuckets } from './wallKinds.ts'
 
 const backgroundColor = useCssColor('--background-color', '#0e1815');
 
@@ -365,6 +365,13 @@ function buildWalls(walls: Hex[], openings: Opening[], heights: Record<string, n
             const angle = Math.PI / 6 - opening.turn * (Math.PI / 3);
             dir = { x: Math.cos(angle), z: -Math.sin(angle) };
         }
+        // W5: a Gate in a castle or ruin wall is a gatehouse (an arch, heavy doors, taller, merlons on top)
+        const castleWall = ends.some((d) => ['castle', 'ruin'].includes(typeOf({ q: gate.q + d.q, r: gate.r + d.r })));
+        if (opening.kind === 'gate' && castleWall) {
+            const size = OPENINGS.gate;
+            gatehousePieces(typed, wood, { x, z }, dir, liftOf(heights, gate) + WALL_BASE, look, seedOf(gate.q, gate.r, 3), doorOpen, size.half + size.post / 2, 2 * size.half - size.post);
+            continue;
+        }
         openingPieces(pieces, wood, opening, dir, liftOf(heights, gate), doorOpen, underRoof(gate));
     }
     const joined = pieces.length > 0 ? mergeGeometries(pieces) : null;
@@ -410,7 +417,7 @@ function Walls({ walls, features, roofs = NO_ROOFS, wallTypes = NO_TYPES, height
             if (hex) openings.push({ hex, kind: kind as OpeningKind, turn: Number(turn) });
         }
         return buildWalls(walls, openings, heights, doors.open, roofs, wallTypes, look);
-    }, [walls, openingKeys, heights, doors.open, roofs, wallTypes, look.stone, look.stoneTint, look.mortar, look.castleThick, look.courseHigh, look.plaster]);   // eslint-disable-line react-hooks/exhaustive-deps
+    }, [walls, openingKeys, heights, doors.open, roofs, wallTypes, look.stone, look.stoneTint, look.mortar, look.castleThick, look.courseHigh, look.plaster, look.gateHigh, look.iron]);   // eslint-disable-line react-hooks/exhaustive-deps
     useEffect(() => () => { built?.stone?.dispose(); built?.wood?.dispose(); Object.values(built?.typed ?? {}).forEach((g) => g?.dispose()); }, [built]);   // free the old shapes
     const moss = useMemo(() => mossShader(look.moss, look.mossAmount), [look.moss, look.mossAmount]);
     const mossKey = `${look.moss}:${look.mossAmount}`;
