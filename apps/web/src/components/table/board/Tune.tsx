@@ -92,11 +92,12 @@ export const TUNE = {
     //   tall: how tall (the walls are 1.2); side: how wide; roofHigh / roofOverhang: the slate roof on a Roofed tower
     'Towers': { tall: 4.6, side: 1.6, slate: '#363c46', roofHigh: 1.7, roofOverhang: 0.18 },
 
-    // ---- buildings, drawn as houses (Houses.tsx): plaster and timber walls, lit windows, a chimney ----
-    //   wallThick: how thick a wall is; doorWide / doorHigh: the doorway; windowWide / windowHigh / windowLow: each window,
-    //   and how high its bottom is; beam: how thick the timber beams are; chimneyHigh: how far it stands above the walls
-    //   The roof is the Roofs group's (it fades the same way); the door's wood and opening are the Doors group's.
-    'Houses': { plaster: '#d8cbb0', timber: '#3b2a1e', windowGlow: '#ffb35c', glowStrength: 1.6, chimney: '#6b6259', wallThick: 0.18, doorWide: 1.1, doorHigh: 1.95, windowWide: 0.42, windowHigh: 0.45, windowLow: 1.1, beam: 0.07, chimneyHigh: 1.1 },
+    // ---- buildings, drawn as medieval town houses (Houses.tsx, town houses H2–H4): stone below, timber and plaster above ----
+    //   groundHigh: the stone floor; upperHigh: the timber floor; jetty: how far it juts out; roofPitch: degrees (steep);
+    //   roofOverhang: the eaves; pad: how far the walls stand out from the floor hexes' middles; slate: the roof
+    //   doorWide / doorHigh: the doorway (a token is ~1 x 1.6); windowWide / windowHigh: a window; beam: timber thickness
+    //   The stone is the Walls group's; the door's wood and opening the Doors group's; the cutaway fade the Roofs group's.
+    'Houses': { plaster: '#c9bda3', timber: '#2f241b', windowGlow: '#ffb35c', glowStrength: 1.6, slate: '#3a404a', chimney: '#6b6259', groundHigh: 2.4, upperHigh: 2.0, jetty: 0.22, roofPitch: 52, roofOverhang: 0.35, pad: 1.35, doorWide: 1.1, doorHigh: 1.95, windowWide: 0.42, windowHigh: 0.45, beam: 0.07, chimneyHigh: 1.0 },
 
     // ---- doors in walls (T10): the wooden door, and how far it stands open (degrees) ----
     'Doors': { wood: '#6b4a2b', open: 100 },
@@ -138,8 +139,9 @@ const LIMITS: Record<string, [number, number]> = {
     'World.patches': [0, 1], 'World.fadeFrom': [0.8, 3], 'World.fadeTo': [1.2, 8], 'World.hills': [0, 120], 'World.hillHigh': [0, 12], 'World.hillFar': [1.2, 6], 'World.hillFade': [0, 1],
     'Towers.tall': [2, 9], 'Towers.side': [0.8, 2.6], 'Towers.roofHigh': [0.3, 4], 'Towers.roofOverhang': [0, 0.6],
     'Walls.stoneTint': [0, 0.5], 'Walls.mossAmount': [0, 1], 'Walls.castleThick': [0.3, 1.2], 'Walls.courseHigh': [0.1, 0.4], 'Walls.gateHigh': [2, 6], 'Walls.tall': [1, 5], 'Walls.pictureBoost': [0.5, 4],
-    'Houses.wallThick': [0.05, 0.5], 'Houses.doorWide': [0.5, 1.5], 'Houses.doorHigh': [1, 2.4], 'Houses.windowWide': [0.1, 1],
-    'Houses.windowHigh': [0.1, 1], 'Houses.windowLow': [0.2, 2], 'Houses.beam': [0, 0.2], 'Houses.chimneyHigh': [0, 3], 'Houses.glowStrength': [0, 6],
+    'Houses.groundHigh': [1.8, 4], 'Houses.upperHigh': [1, 4], 'Houses.jetty': [0, 0.6], 'Houses.roofPitch': [25, 70], 'Houses.roofOverhang': [0, 1],
+    'Houses.pad': [0.8, 2], 'Houses.doorWide': [0.5, 1.5], 'Houses.doorHigh': [1, 2.4], 'Houses.windowWide': [0.1, 1], 'Houses.windowHigh': [0.1, 1],
+    'Houses.beam': [0, 0.2], 'Houses.chimneyHigh': [0, 3], 'Houses.glowStrength': [0, 6],
     'Vignette.offset': [0, 1], 'Bloom.threshold': [0, 1], 'Bloom.smoothing': [0, 1],
 };
 // Settings that are a choice from a list
