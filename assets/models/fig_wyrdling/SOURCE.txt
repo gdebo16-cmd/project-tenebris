@@ -1,0 +1,5 @@
+Wyrdling figure
+Made by Gabriel with Eclipse (Illumination Intelligence), image-to-3D, from portraits/race-wyrdling.png
+Own work
+Eclipse figure 5cd66a4e-d283-4404-b84c-11dc48dc30c9 (Best quality, 700K triangles)
+2026-12-01: npm run model (high), then --light run on the high file.

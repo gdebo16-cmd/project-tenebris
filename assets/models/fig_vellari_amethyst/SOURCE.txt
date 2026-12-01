@@ -1,0 +1,5 @@
+Amethyst Vellari figure
+Made by Gabriel with Eclipse (Illumination Intelligence), image-to-3D, from portraits/race-vellari-amethyst.png
+Own work
+Eclipse figure f2d94884-eb60-4727-b5b4-1bfefa2b115c (Standard quality, 400K triangles)
+2026-12-01: npm run model (high), then --light run on the high file.
