@@ -20,6 +20,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { paintTiles, paintStone, waterLookFor, iceLook } from './boardLooks.ts'
 import { useCssColor } from '../../../../hooks/useCssColor.ts'
 import { NaturalGround, radiusOfHexes } from './TableNatural.tsx'
+import { useTune } from '../Tune.tsx'
 
 const backgroundColor = useCssColor('--background-color', '#0e1815');
 
@@ -249,33 +250,48 @@ function wallRun(pieces: BufferGeometry[], ax: number, az: number, bx: number, b
     for (let i = 0; i < count; i++) pieces.push(boxAlong(ax, az, ex, ez, MERLON.along, WALL_THICK, top, top + MERLON.tall, (first + i * step) / long));
 }
 
-// A gate (T9.3): two gate posts across the wall's line and a stone lintel over the way through, with battlements.
-// It faces along the wall it sits in: towards its Block neighbours, or its own facing when it stands alone.
-const GATE_HALF = 0.62;            // from the gate's middle to each gate post's middle, along the wall
-const GATE_POST = 0.3;             // a gate post's width along the wall
-const ARCH_LOW = 0.9;              // the way through is this tall
-function gatePieces(pieces: BufferGeometry[], hex: Hex, dir: { x: number; z: number }, lift: number) {
-    const [x, , z] = hexToWorld(hex, 1);
+// Openings in a wall (T9.3 gate, T10.2 door): two posts across the wall's line and a stone lintel over the way
+// through, with battlements. A door is smaller, and has a wooden door standing open on one post.
+// Each faces along the wall it sits in: towards its Block neighbours, or its own facing when it stands alone.
+type OpeningKind = 'gate' | 'door';
+const OPENINGS: Record<OpeningKind, { half: number; post: number; low: number; postOut: number; postTop: number }> = {
+    //    half: from the middle to each post's middle, along the wall; post: a post's width along the wall
+    //    low: the way through is this tall; postOut: how much wider than the wall a post is; postTop: above the wall
+    gate: { half: 0.62, post: 0.3,  low: 0.9,  postOut: 0.12, postTop: POST_EXTRA },
+    door: { half: 0.42, post: 0.22, low: 0.78, postOut: 0.04, postTop: 0 },
+};
+export type Opening = { hex: Hex; kind: OpeningKind; turn: number };
+const DOOR_THICK = 0.06;
+function openingPieces(stone: BufferGeometry[], wood: BufferGeometry[], o: Opening, dir: { x: number; z: number }, lift: number, doorOpen: number) {
+    const size = OPENINGS[o.kind];
+    const [x, , z] = hexToWorld(o.hex, 1);
     const top = lift + WALL_TALL;
-    const a = { x: x - dir.x * (GATE_HALF + GATE_POST / 2), z: z - dir.z * (GATE_HALF + GATE_POST / 2) };
-    const b = { x: x + dir.x * (GATE_HALF + GATE_POST / 2), z: z + dir.z * (GATE_HALF + GATE_POST / 2) };
+    const reach = size.half + size.post / 2;                 // from the middle to each post's outer side
+    const a = { x: x - dir.x * reach, z: z - dir.z * reach };
+    const b = { x: x + dir.x * reach, z: z + dir.z * reach };
     for (const side of [-1, 1]) {
-        const px = x + dir.x * side * GATE_HALF, pz = z + dir.z * side * GATE_HALF;
-        pieces.push(boxAlong(px - dir.x, pz - dir.z, px + dir.x, pz + dir.z, GATE_POST, WALL_THICK + 0.12, WALL_BASE, top + POST_EXTRA));
+        const px = x + dir.x * side * size.half, pz = z + dir.z * side * size.half;
+        stone.push(boxAlong(px - dir.x, pz - dir.z, px + dir.x, pz + dir.z, size.post, WALL_THICK + size.postOut, WALL_BASE, top + size.postTop));
     }
-    const span = 2 * GATE_HALF + GATE_POST;
-    pieces.push(boxAlong(a.x, a.z, b.x, b.z, span, WALL_THICK, lift + ARCH_LOW, top));
-    wallRun(pieces, a.x, a.z, b.x, b.z, span, top, GATE_POST, GATE_POST, false);   // battlements only: the lintel is the wall here
+    stone.push(boxAlong(a.x, a.z, b.x, b.z, 2 * reach, WALL_THICK, lift + size.low, top));
+    wallRun(stone, a.x, a.z, b.x, b.z, 2 * reach, top, size.post, size.post, false);   // battlements only: the lintel is the wall here
+    if (o.kind !== 'door') return;
+    // the door: hinged on the inner side of one post, swung `doorOpen` degrees away from the wall's line
+    const width = 2 * size.half - size.post;                // the gap between the two posts
+    const hinge = { x: x - dir.x * width / 2, z: z - dir.z * width / 2 };
+    const turn = (doorOpen * Math.PI) / 180;
+    const swing = { x: dir.x * Math.cos(turn) - dir.z * Math.sin(turn), z: dir.x * Math.sin(turn) + dir.z * Math.cos(turn) };
+    wood.push(boxAlong(hinge.x, hinge.z, hinge.x + swing.x * width, hinge.z + swing.z * width, width, DOOR_THICK, lift, lift + size.low - 0.02));
 }
 
 // Where a wall's top is on a hex (a Wall torch and the old torches use it)
 export const wallTop = (_hex: Hex) => WALL_TALL;
 
-function buildWalls(walls: Hex[], gates: Hex[], gateFacing: Record<string, number>, heights: Record<string, number>): BufferGeometry | null {
-    if (walls.length === 0 && gates.length === 0) return null;
+function buildWalls(walls: Hex[], openings: Opening[], heights: Record<string, number>, doorOpen: number): { stone: BufferGeometry; wood: BufferGeometry | null } | null {
+    if (walls.length === 0 && openings.length === 0) return null;
     const isWall = new Set(walls.map(hexKey));
-    const isGate = new Set(gates.map(hexKey));
-    const pieces: BufferGeometry[] = [];
+    const openingAt = new Map(openings.map((o) => [hexKey(o.hex), o]));
+    const pieces: BufferGeometry[] = [], wood: BufferGeometry[] = [];
     const postFace = POST_RADIUS * 0.866;                     // from a post's middle to its flat side
     for (const hex of walls) {
         const [x, , z] = hexToWorld(hex, 1);
@@ -293,17 +309,20 @@ function buildWalls(walls: Hex[], gates: Hex[], gateFacing: Record<string, numbe
             const top = Math.max(lift, liftOf(heights, next)) + WALL_TALL;
             wallRun(pieces, x, z, nx, nz, Math.hypot(nx - x, nz - z), top, postFace, postFace);
         }
-        // a wall from this post up to the gate post of each neighbouring gate (every direction: gates aren't walls)
+        // a wall from this post up to the nearer post of each neighbouring gate or door (every direction: they aren't walls)
         for (const d of HEX_DIRECTIONS) {
             const next = { q: hex.q + d.q, r: hex.r + d.r };
-            if (!isGate.has(hexKey(next))) continue;
+            const opening = openingAt.get(hexKey(next));
+            if (!opening) continue;
+            const size = OPENINGS[opening.kind];
             const [nx, , nz] = hexToWorld(next, 1);
             const top = Math.max(lift, liftOf(heights, next)) + WALL_TALL;
-            wallRun(pieces, x, z, nx, nz, Math.hypot(nx - x, nz - z) - GATE_HALF, top, postFace, GATE_POST / 2);
+            wallRun(pieces, x, z, nx, nz, Math.hypot(nx - x, nz - z) - size.half, top, postFace, size.post / 2);
         }
     }
-    // the gates: each faces along the wall it joins, or its own facing when it stands alone
-    for (const gate of gates) {
+    // the openings: each faces along the wall it joins, or its own facing when it stands alone
+    for (const opening of openings) {
+        const gate = opening.hex;
         const [x, , z] = hexToWorld(gate, 1);
         const ends = HEX_DIRECTIONS.filter((d) => isWall.has(hexKey({ q: gate.q + d.q, r: gate.r + d.r })));
         let dir: { x: number; z: number };
@@ -312,17 +331,19 @@ function buildWalls(walls: Hex[], gates: Hex[], gateFacing: Record<string, numbe
             const len = Math.hypot(nx - x, nz - z);
             dir = { x: (nx - x) / len, z: (nz - z) / len };
         } else {
-            const angle = Math.PI / 6 - (gateFacing[hexKey(gate)] ?? 0) * (Math.PI / 3);
+            const angle = Math.PI / 6 - opening.turn * (Math.PI / 3);
             dir = { x: Math.cos(angle), z: -Math.sin(angle) };
         }
-        gatePieces(pieces, gate, dir, liftOf(heights, gate));
+        openingPieces(pieces, wood, opening, dir, liftOf(heights, gate), doorOpen);
     }
     const joined = mergeGeometries(pieces);
     pieces.forEach((p) => p.dispose());
     if (!joined) return null;
     joined.computeVertexNormals();
     layStoneAcrossWorld(joined);
-    return joined;
+    const doors = wood.length > 0 ? mergeGeometries(wood) : null;
+    wood.forEach((p) => p.dispose());
+    return { stone: joined, wood: doors };
 }
 
 // The stone picture for the walls: always on, like the wooden rim (the walls are the main thing a DM builds with)
@@ -337,19 +358,23 @@ function StoneWalls({ geometry, onClick }: { geometry: BufferGeometry; onClick: 
 }
 
 function Walls({ walls, features, heights, onHexClick }: { walls: Hex[]; features?: Record<string, Feature>; heights: Record<string, number>; onHexClick: TerrainProps['onHexClick'] }) {
-    // the gates, and the way each one faces (its saved turn) for a gate with no wall beside it
-    const gateKeys = useMemo(() => Object.entries(features ?? {}).filter(([, f]) => f.kind === 'gate').map(([k, f]) => `${k}:${f.turn ?? 0}`).join(' '), [features]);
-    const geometry = useMemo(() => {
-        const gates: Hex[] = [], facing: Record<string, number> = {};
-        for (const entry of gateKeys ? gateKeys.split(' ') : []) {
-            const [key, turn] = entry.split(':');
+    const doors = useTune()['Doors'];
+    // the gates and doors, and the way each one faces (its saved turn) for one with no wall beside it.
+    // As one text, so painting elsewhere (a new features object, same openings) doesn't rebuild the walls.
+    const openingKeys = useMemo(() => Object.entries(features ?? {}).filter(([, f]) => f.kind === 'gate' || f.kind === 'door')
+        .map(([k, f]) => `${k}:${f.kind}:${f.turn ?? 0}`).join(' '), [features]);
+    const built = useMemo(() => {
+        const openings: Opening[] = [];
+        for (const entry of openingKeys ? openingKeys.split(' ') : []) {
+            const [key, kind, turn] = entry.split(':');
             const hex = hexFromKey(key);
-            if (hex) { gates.push(hex); facing[key] = Number(turn); }
+            if (hex) openings.push({ hex, kind: kind as OpeningKind, turn: Number(turn) });
         }
-        return buildWalls(walls, gates, facing, heights);
-    }, [walls, gateKeys, heights]);
-    useEffect(() => () => geometry?.dispose(), [geometry]);       // free the old shape when the walls change
-    if (!geometry) return null;
+        return buildWalls(walls, openings, heights, doors.open);
+    }, [walls, openingKeys, heights, doors.open]);
+    useEffect(() => () => { built?.stone.dispose(); built?.wood?.dispose(); }, [built]);       // free the old shapes when the walls change
+    if (!built) return null;
+    const geometry = built.stone;
     // which hex was clicked: step a hair back inside the wall from where the click landed
     const onClick = (e: ThreeEvent<MouseEvent>) => {
         const n = e.face?.normal;
@@ -363,9 +388,17 @@ function Walls({ walls, features, heights, onHexClick }: { walls: Hex[]; feature
         </mesh>
     );
     return (
-        <Fallback plain={plain}>
-            <Suspense fallback={plain}><StoneWalls geometry={geometry} onClick={onClick} /></Suspense>
-        </Fallback>
+        <>
+            <Fallback plain={plain}>
+                <Suspense fallback={plain}><StoneWalls geometry={geometry} onClick={onClick} /></Suspense>
+            </Fallback>
+            {/* the wooden doors (T10.2), standing open */}
+            {built.wood && (
+                <mesh geometry={built.wood} castShadow receiveShadow onPointerDown={(e) => e.stopPropagation()} onClick={onClick}>
+                    <meshStandardMaterial color={doors.wood} roughness={0.85} />
+                </mesh>
+            )}
+        </>
     );
 }
 

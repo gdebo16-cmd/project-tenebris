@@ -16,7 +16,7 @@ export const isTerrainKind = (value: unknown): value is TerrainKind => TERRAIN_K
 export const BLOCKING_TERRAIN: readonly TerrainKind[] = ['block'];
 export type TerrainKind = (typeof TERRAIN_KINDS)[number];
 
-export const FEATURE_KINDS = ['light', 'brazier', 'torch', 'gate', 'tree', 'bush', 'boulder', 'pillar', 'crate', 'barrel', 'rubble', 'thinTree', 'model'] as const;   // tree = a thick tree; model = a library .glb
+export const FEATURE_KINDS = ['light', 'brazier', 'torch', 'gate', 'door', 'tree', 'bush', 'boulder', 'pillar', 'crate', 'barrel', 'rubble', 'thinTree', 'model'] as const;   // tree = a thick tree; model = a library .glb
 export type FeatureKind = (typeof FEATURE_KINDS)[number];
 export const SHAPE_FEATURE_KINDS = FEATURE_KINDS.filter((k) => k !== 'model');
 export const isFeatureKind = (value: unknown): value is FeatureKind => FEATURE_KINDS.includes(value as FeatureKind);
@@ -24,6 +24,8 @@ export const isFeatureKind = (value: unknown): value is FeatureKind => FEATURE_K
 // turn: 0–5, steps of 60 degrees clockwise (missing = never turned: the old random facing, and the plain footprint)
 // anchor: which hex of the model's footprint sits on the object's own hex (missing = the first, 0)
 export type Feature = { kind: FeatureKind; size?: number; color?: string; model?: string; turn?: number; anchor?: number };
+// Objects that open a wall: placed on a Block hex, they take the Block paint off it (T9 / T10)
+export const WALL_OPENINGS: readonly FeatureKind[] = ['gate', 'door'];
 export const BLOCKING_FEATURES: readonly FeatureKind[] = ['tree', 'boulder', 'pillar'];
 export const LIGHT_FEATURES: readonly FeatureKind[] = ['light', 'brazier', 'torch'];   // torch: a wall torch (Gabriel, 2026-11-30)
 export const MAX_LIGHTS = 8;
@@ -109,6 +111,7 @@ export const OBJECT_RULES: Readonly<Record<ObjectKind, ObjectRule>> = {
     crate: 'climb', barrel: 'climb', brazier: 'climb',
     light: 'none', torch: 'none',   // a wall torch hangs on a side: nothing to walk round
     gate: 'none',    // T9: an open gate in a wall: walk through it and see through it (open / closed comes later)
+    door: 'none',    // T10: a house door, standing open: the same as a gate, only smaller
     model: 'none',   // real cost comes from the library flags via objectMoveRule
 };
 export const ROUGH_COST = 1;      // rough: +1 movement (Gabriel, 2026-11-25)

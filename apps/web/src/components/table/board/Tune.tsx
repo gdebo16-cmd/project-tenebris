@@ -66,6 +66,9 @@ export const TUNE = {
     // ---- whose turn it is ----
     'Turn': { spotStrength: 500, spotAngle: 0.14, spotColor: '#fff0c8', ringColor: '#ffd966', ringGlow: 2.4 },
 
+    // ---- doors in walls (T10): the wooden door, and how far it stands open (degrees) ----
+    'Doors': { wood: '#6b4a2b', open: 100 },
+
     // ---- lights the DM places as objects ----
     'Object lights': { lightPower: 10, brazierPower: 10, torchPower: 7, fireColor: '#ff9a45' },
 };
@@ -78,7 +81,7 @@ const LIMITS: Record<string, [number, number]> = {
     'Lights.shadowBias': [-0.005, 0.005], 'Lights.shadowNormalBias': [0, 0.2],
     'Canvas.multisampling': [0, 8],
     'Grid.edgeInner': [0.5, 1], 'Grid.edgeOuter': [1, 1.3],
-    'Room.tableTop': [-2, 1], 'Room.floorY': [-60, 0],
+    'Room.tableTop': [-2, 1], 'Room.floorY': [-60, 0], 'Doors.open': [0, 180],
     'Vignette.offset': [0, 1], 'Bloom.threshold': [0, 1], 'Bloom.smoothing': [0, 1],
 };
 // Settings that are a choice from a list

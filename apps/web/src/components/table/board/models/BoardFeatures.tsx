@@ -21,6 +21,7 @@ export const FEATURE_LOOK: Record<Feature['kind'], { label: string; color?: stri
     brazier: { label: 'Brazier' },
     torch:   { label: 'Wall torch' },
     gate:    { label: 'Gate' },          // drawn with the walls it joins (TableScenery.tsx)
+    door:    { label: 'Door' },          // the same, house-sized, with an open wooden door
     tree:    { label: 'Tree' },
     bush:    { label: 'Bush' },
     boulder: { label: 'Boulder' },
