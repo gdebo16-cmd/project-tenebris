@@ -31,13 +31,35 @@ export function rollDice(dice: string | number | null | undefined, rng: Rng, cri
     return { total: rolls.reduce((sum, n) => sum + n, parts.bonus), rolls };
 }
 
-// A d20 plus a bonus. natural = the die itself; 20 is a crit, 1 is a fail.
-export type ToHitRoll = { natural: number; total: number; crit: boolean; fail: boolean };
+// Advantage: roll two d20s, keep the higher. Disadvantage: keep the lower. (5e, kept by Gabriel 2026-12-01)
+export type Edge = 'advantage' | 'disadvantage';
+export const EDGES: readonly Edge[] = ['advantage', 'disadvantage'];
 
-export function rollToHit(bonus: number, rng: Rng): ToHitRoll {
-    const natural = rng(20);
-    return { natural, total: natural + bonus, crit: natural === 20, fail: natural === 1 };
+// Turns "any reason for advantage? any reason for disadvantage?" into one edge.
+// Having both cancels out to a normal roll, however many reasons each side has (5e).
+export function edgeFrom(advantage: boolean, disadvantage: boolean): Edge | null {
+    if (advantage === disadvantage) return null;
+    return advantage ? 'advantage' : 'disadvantage';
 }
+
+// A d20 plus a bonus. natural = the die that counts; 20 is a crit, 1 is a fail.
+// With an edge, edge says which and dice holds both d20s in the order rolled (natural is one of them).
+export type ToHitRoll = { natural: number; total: number; crit: boolean; fail: boolean; edge?: Edge; dice?: [number, number] };
+
+export function rollToHit(bonus: number, rng: Rng, edge: Edge | null = null): ToHitRoll {
+    const first = rng(20);
+    let natural = first;
+    let extra: Pick<ToHitRoll, 'edge' | 'dice'> = {};
+    if (edge) {
+        const second = rng(20);
+        natural = edge === 'advantage' ? Math.max(first, second) : Math.min(first, second);
+        extra = { edge, dice: [first, second] };
+    }
+    return { natural, total: natural + bonus, crit: natural === 20, fail: natural === 1, ...extra };
+}
+
+// " with advantage (7, 15)" for the feed; nothing for a plain roll
+export const edgeMark = (r: ToHitRoll): string => (r.edge && r.dice ? ` with ${r.edge} (${r.dice[0]}, ${r.dice[1]})` : '');
 
 // " CRIT!" after a natural 20, " (natural 1)" after a 1, nothing otherwise
 export const critMark = (r: ToHitRoll): string => (r.crit ? ' CRIT!' : r.fail ? ' (natural 1)' : '');
@@ -71,7 +93,7 @@ export function rollBeams(beams: number, toHit: number, dice: string | null | un
 
 export type RollSpec =
     | { type: 'dice'; dice: string; crit?: boolean }
-    | { type: 'd20'; bonus?: number }
+    | { type: 'd20'; bonus?: number; edge?: Edge | null }
     | { type: 'stat' }
     | { type: 'percent' }                     // 1 to 100
     | { type: 'beams'; beams: number; toHit: number; dice?: string | null; dmgMod?: number };
@@ -108,7 +130,9 @@ function specError(name: string, spec: unknown): string | null {
             if (typeof s.dice !== 'string' && typeof s.dice !== 'number') return `${name}: dice missing`;
             return checkDice(s.dice, s.crit);
         case 'd20':
-            return s.bonus === undefined || isWhole(s.bonus, ROLL_LIMITS.bonus) ? null : `${name}: bonus must be a whole number`;
+            if (s.bonus !== undefined && !isWhole(s.bonus, ROLL_LIMITS.bonus)) return `${name}: bonus must be a whole number`;
+            if (s.edge != null && !EDGES.includes(s.edge as Edge)) return `${name}: edge must be "advantage" or "disadvantage"`;
+            return null;
         case 'stat':
         case 'percent':
             return null;
@@ -145,7 +169,7 @@ export function checkRollRequest(body: unknown): { rolls: Record<string, RollSpe
 export function resolveRoll(spec: RollSpec, rng: Rng): RollResultOf<RollSpec> {
     switch (spec.type) {
         case 'dice': return rollDice(spec.dice, rng, !!spec.crit);
-        case 'd20': return rollToHit(spec.bonus ?? 0, rng);
+        case 'd20': return rollToHit(spec.bonus ?? 0, rng, spec.edge ?? null);
         case 'stat': return roll4d6DropLowest(rng);
         case 'percent': return rng(100);
         case 'beams': return rollBeams(spec.beams, spec.toHit, spec.dice, spec.dmgMod ?? 0, rng);

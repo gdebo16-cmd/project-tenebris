@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseDice, rollDice, rollToHit, roll4d6DropLowest, rollBeams, checkRollRequest, rollAll } from '../src/dice.ts';
+import { parseDice, rollDice, rollToHit, edgeFrom, edgeMark, roll4d6DropLowest, rollBeams, checkRollRequest, rollAll } from '../src/dice.ts';
 import { fixedDice, maxDice, minDice } from './helpers.ts';
 
 test('parseDice reads dice text', () => {
@@ -30,6 +30,45 @@ test('rollToHit: 20 is a crit, 1 is a fail', () => {
     assert.deepEqual(rollToHit(5, maxDice), { natural: 20, total: 25, crit: true, fail: false });
     assert.deepEqual(rollToHit(5, minDice), { natural: 1, total: 6, crit: false, fail: true });
     assert.deepEqual(rollToHit(-1, fixedDice(12)), { natural: 12, total: 11, crit: false, fail: false });
+});
+
+test('advantage rolls two d20s and keeps the higher', () => {
+    assert.deepEqual(rollToHit(3, fixedDice(7, 15), 'advantage'),
+        { natural: 15, total: 18, crit: false, fail: false, edge: 'advantage', dice: [7, 15] });
+    assert.equal(rollToHit(0, fixedDice(20, 4), 'advantage').crit, true);    // either die can crit
+    assert.equal(rollToHit(0, fixedDice(1, 9), 'advantage').fail, false);    // the 1 is not kept
+});
+
+test('disadvantage rolls two d20s and keeps the lower', () => {
+    assert.deepEqual(rollToHit(3, fixedDice(7, 15), 'disadvantage'),
+        { natural: 7, total: 10, crit: false, fail: false, edge: 'disadvantage', dice: [7, 15] });
+    assert.equal(rollToHit(0, fixedDice(20, 3), 'disadvantage').crit, false); // the 20 is not kept
+    assert.equal(rollToHit(0, fixedDice(1, 18), 'disadvantage').fail, true);
+});
+
+test('no edge rolls one die, as before', () => {
+    // fixedDice(12) has only one die: a second roll would throw
+    assert.deepEqual(rollToHit(0, fixedDice(12), null), { natural: 12, total: 12, crit: false, fail: false });
+});
+
+test('edgeFrom: advantage and disadvantage together cancel out', () => {
+    assert.equal(edgeFrom(true, false), 'advantage');
+    assert.equal(edgeFrom(false, true), 'disadvantage');
+    assert.equal(edgeFrom(true, true), null);
+    assert.equal(edgeFrom(false, false), null);
+});
+
+test('edgeMark says which edge and shows both dice', () => {
+    assert.equal(edgeMark(rollToHit(0, fixedDice(7, 15), 'advantage')), ' with advantage (7, 15)');
+    assert.equal(edgeMark(rollToHit(0, fixedDice(7))), '');
+});
+
+test('the /api/roll d20 takes an edge', () => {
+    const out = rollAll({ hit: { type: 'd20', bonus: 2, edge: 'disadvantage' } }, fixedDice(16, 5));
+    assert.equal(out.hit.total, 7);
+    assert.deepEqual(out.hit.dice, [16, 5]);
+    assert.ok('rolls' in checkRollRequest({ rolls: { a: { type: 'd20', edge: 'advantage' } } }));
+    assert.ok('rolls' in checkRollRequest({ rolls: { a: { type: 'd20', edge: null } } }));
 });
 
 test('roll4d6DropLowest drops the lowest die', () => {
@@ -65,6 +104,7 @@ test('checkRollRequest refuses bad requests', () => {
         { rolls: { a: { type: 'dice', dice: '500d6' } } },
         { rolls: { a: { type: 'dice', dice: '1d99999' } } },
         { rolls: { a: { type: 'd20', bonus: 2.5 } } },
+        { rolls: { a: { type: 'd20', edge: 'lucky' } } },
         { rolls: { a: { type: 'beams', beams: 0, toHit: 3 } } },
         { rolls: { a: { type: 'nuke' } } },
         { rolls: Object.fromEntries(Array.from({ length: 51 }, (_, i) => [`r${i}`, { type: 'percent' }])) },

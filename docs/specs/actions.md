@@ -4,7 +4,7 @@ Gabriel asked (2026-12-01): "We can add the DnD features for disengage and hide 
 others)". This track follows the turn-economy track (docs/specs/turn-economy.md): Dash is built there, and every action
 here uses the action that track keeps (`uses` in `campaigns.initiative`, `chargeOf`, `spendAct`).
 
-**Status: planned, nothing built.** Ask Gabriel before each step.
+**Status: A1 done (2026-12-01, branch `feat/board-tune`); A2–A9 not started.** Ask Gabriel before each step.
 
 ## What is there today (checked 2026-12-01)
 
@@ -38,6 +38,10 @@ The 2024 rules rename some (Utilize, Study, Influence, Magic) and add nothing a 
 
 - **A1 Advantage and disadvantage (rules):** `rollToHit` takes an edge (`'advantage' | 'disadvantage' | null`): roll two
   d20s and keep the higher or the lower; both = neither (5e). The feed shows both dice. Pure functions with tests.
+  **Done 2026-12-01 (Claude).** In `packages/rules/src/dice.ts`: `Edge`, `edgeFrom(advantage, disadvantage)` (both
+  cancel), `rollToHit(bonus, rng, edge = null)` (with an edge the result also has `edge` and `dice: [first, second]`;
+  a plain roll is unchanged and still rolls one die), `edgeMark(r)` for the feed (" with advantage (7, 15)"), and
+  `/api/roll`'s `d20` takes `edge`. Crit and natural 1 are judged on the kept die. No caller passes an edge yet: A2 does.
 - **A2 Where an edge comes from (server):** one place (`edgeOf(attacker, target, …)`) collects the reasons: Dodge,
   Help, hidden, and later conditions and long range. The feed says why ("with advantage: Helped by Pip").
 - **A3 Dodge and Help:** buttons in the action block (and the DM window for monsters); both use the action. A mark in
@@ -55,6 +59,7 @@ The 2024 rules rename some (Utilize, Study, Influence, Magic) and add nothing a 
 ## Questions only Gabriel can answer (before the step that needs them)
 
 1. (A1) Does your homebrew keep 5e's advantage (roll two, keep the higher), or something else (e.g. +2 / -2)?
+   **Answered 2026-12-01:** 5e: roll two d20s, keep the higher (advantage) or the lower (disadvantage); both cancel.
 2. (A2) Should conditions change rolls now (e.g. blind = disadvantage on attacks, ground = melee attacks against have
    advantage), or later with the spell work? And long range (past a bow's first number) = disadvantage?
 3. (A4) Opportunity attacks: only when leaving reach by walking (5e), or also when moved past? Do monsters get them

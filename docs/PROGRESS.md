@@ -20,7 +20,7 @@ Every AI reads this first and adds a Log entry last. Newest entry on top.
 - **Side track, Table toolbar rebuild:** **TB1–TB6 are done and ticked**, on branch `feat/toolbar-rebuild` (not merged, not pushed; Gabriel merges). The buttons are Move, Select, Delete (tools: they never change the panel), then Paint, Object, Character, Settings (tabs). Spec `docs/specs/table-toolbar.md`. Gabriel saw the mood change, an object turn and a token Delete in a Play Session, each followed by a second window. Open in the spec: remember the open tab; keys for the tools. Shapes and Measure icons are placeholders.
 - **Side track, Turn economy:** **E1–E8 built and checked** on branch `feat/board-tune` (not merged, not pushed), plus E2b (reactions) and E2c (summons). Spec `docs/specs/turn-economy.md`; check `tests/e2e/turns.spec.js`. Gabriel kept all five "Decisions made while building" (2026-12-01). Not yet seen by Gabriel on a real board.
 - **Board tokens (2026-12-01, same branch):** no floating name/health labels (Gabriel); 3D **figures** stand on the base in place of the card (`tokens/figures.ts`: by portrait, a monster without a picture by its pack name; Wyrdling, Amethyst Vellari, Bandit); the piece is **sized** by the creature (Tiny … Titanic, all on one hex for now).
-- **Next track planned, not started:** the other 5e actions (Dodge, Help, Disengage, Hide, Search, Use an Object, Ready), spec `docs/specs/actions.md`, steps A1–A9 starting with advantage / disadvantage (none exists yet).
+- **Side track, Actions:** the other 5e actions (Dodge, Help, Disengage, Hide, Search, Use an Object, Ready), spec `docs/specs/actions.md`, steps A1–A9. **A1 (advantage / disadvantage, rules only) done** on `feat/board-tune`; A2 (where an edge comes from, server) is next, after Gabriel answers the spec's question 2.
 - **In progress:** nothing claimed.
 
 ## Next
@@ -38,6 +38,13 @@ Every AI reads this first and adds a Log entry last. Newest entry on top.
 See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
+
+### 2026-12-01 (evening) — Claude (actions A1, advantage / disadvantage; Gabriel: "5e: roll two, keep one", "Do it")
+Branch **`feat/board-tune`**, not merged, not pushed. Gabriel's `Tune.tsx` is still uncommitted and in no commit.
+- **A1:** `packages/rules/src/dice.ts` has `Edge`, `edgeFrom()` (advantage and disadvantage together cancel), `rollToHit(bonus, rng, edge = null)` (two d20s, keep the higher or lower; the result then carries `edge` and both `dice`), `edgeMark()` for the feed, and `/api/roll`'s `d20` accepts `edge` (anything but the two words is refused). A plain roll is exactly as before (one die, same result shape), so no caller changed; nothing passes an edge yet. Six new tests in `packages/rules/test/dice.test.ts`.
+- **Question 1 answered** in the spec: 5e's way.
+- **Checks:** typecheck clean, `npm test` 251 pass, both `turns.spec.js` tests pass (run one at a time on 4000/5173). The first run stopped in the login set-up before any test ran; the rerun logged in and passed.
+- **Next:** A2 (`edgeOf()` on the server, the feed says why). Ask Gabriel the spec's question 2 first (conditions and long range now or later).
 
 ### 2026-12-01 (later) — Claude (labels, figures, sizes, the decisions, the actions spec; Gabriel: "Go for it")
 Branch **`feat/board-tune`**, not merged, not pushed. Gabriel's `Tune.tsx` is still uncommitted and in no commit.
