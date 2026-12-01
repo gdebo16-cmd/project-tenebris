@@ -122,7 +122,7 @@ Gabriel asked (2026-11-30) whether a token's speed limits how far it goes. Today
 | E8 | see Log | `tests/e2e/turns.spec.js` (2 tests, local, smoke accounts, a throwaway tale) |
 
 Decisions made while building (Gabriel can change any):
-- **Who is charged** (`chargeOf`): a player off their turn in a fight is refused; on a creature's own turn its moves and acts
+- **Who is charged** (`chargeOf`) — **kept by Gabriel 2026-12-01** ("used on the player/monster's own turn"): a player off their turn in a fight is refused; on a creature's own turn its moves and acts
   are counted, **the DM's too** (a monster has a real budget and can Dash); the DM off a creature's turn is free (fixing a
   token's place doesn't eat its next turn); out of a fight nothing is counted (one speed per move for a player).
 - **Reactions not in `REACTIONS` are never offered.** Left out on purpose: Downy Descent (falling), Rimeward and Ride
