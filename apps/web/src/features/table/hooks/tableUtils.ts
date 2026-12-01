@@ -69,7 +69,7 @@ export function brushAround(hex: Hex, rings: number, board: BoardOutline | numbe
 // What the current tool paints, as the server's brush
 export function brushOf(tool: Tool): Brush | null {
     switch (tool.type) {
-        case 'paint': return { terrain: tool.terrain };
+        case 'paint': return tool.terrain === 'block' ? { terrain: tool.terrain, wallType: tool.wallType ?? 'stone' } : { terrain: tool.terrain };
         case 'erase': return { clear: true };
         case 'surface': return { surface: tool.surface };
         case 'feature': return { feature: tool.kind ? { kind: tool.kind, size: tool.size, ...(tool.kind === 'light' ? { color: tool.color } : {}), ...(tool.kind === 'model' && tool.model ? { model: tool.model } : {}) } : null };

@@ -6,7 +6,7 @@ export const SCENE_WEATHERS = ['clear', 'fog', 'rain', 'snow'] as const;
 export type SceneWeather = (typeof SCENE_WEATHERS)[number];
 export const MAX_HEIGHT = 5;
 export type SceneMap = { url: string; size: number };      // size: how many world units wide the picture is (10–80)
-export type SceneLook = { mood?: SceneMood; weather?: SceneWeather; room?: boolean; fog?: boolean; map?: SceneMap | null; heights?: Record<string, number>; cliffs?: Record<string, 1>; roofs?: Record<string, 1>; radius?: number; style?: BoardStyle; grid?: GridMode; shape?: BoardShape; cols?: number; rows?: number };   // radius: rings of hexes around the centre (one of BOARD_SIZES); missing = DEFAULT_BOARD_RADIUS. shape, cols, rows: the outline (B1, see boardOf); missing = a hexagon
+export type SceneLook = { mood?: SceneMood; weather?: SceneWeather; room?: boolean; fog?: boolean; map?: SceneMap | null; heights?: Record<string, number>; cliffs?: Record<string, 1>; roofs?: Record<string, 1>; wallTypes?: Record<string, WallType>; radius?: number; style?: BoardStyle; grid?: GridMode; shape?: BoardShape; cols?: number; rows?: number };   // radius: rings of hexes around the centre (one of BOARD_SIZES); missing = DEFAULT_BOARD_RADIUS. shape, cols, rows: the outline (B1, see boardOf); missing = a hexagon
 export const BOARD_STYLES = ['tiles', 'natural'] as const;
 export type BoardStyle = (typeof BOARD_STYLES)[number];
 export const DEFAULT_BOARD_STYLE: BoardStyle = 'tiles';
@@ -25,6 +25,20 @@ export function paintCliffs(cliffs: Record<string, 1> | null | undefined, keys: 
 // T10 roofs: the hexes under a roof, as { "q,r": 1 }, marked with the Roof brush the same way as cliffs. Each joined
 // patch of roof hexes gets one roof, which fades while a token is under it. Looks only: no rule reads it.
 export const paintRoofs = paintCliffs;
+
+// Wall types (spec: docs/specs/wall-types-castle.md): what a painted Block wall looks like, per hex, as
+// { "q,r": 'castle' }. A Block hex with no type is 'stone' (the T9 wall). Looks only: every type blocks the same way.
+export const WALL_TYPES = ['stone', 'castle', 'palisade', 'plaster', 'ruin'] as const;
+export type WallType = (typeof WALL_TYPES)[number];
+export const DEFAULT_WALL_TYPE: WallType = 'stone';
+export const isWallType = (value: unknown): value is WallType => WALL_TYPES.includes(value as WallType);
+// Set (or with null, take off) the type on these hexes. 'stone' is the default, so it's saved as no mark at all.
+export function paintWallTypes(types: Record<string, WallType> | null | undefined, keys: string[], type: WallType | null): Record<string, WallType> {
+    const out: Record<string, WallType> = { ...(types ?? {}) };
+    for (const key of keys) { if (type === null || type === DEFAULT_WALL_TYPE) delete out[key]; else out[key] = type; }
+    return out;
+}
+export const wallTypeAt = (look: SceneLook | null | undefined, key: string): WallType => look?.wallTypes?.[key] ?? DEFAULT_WALL_TYPE;
 
 // A board's radius: its own, or the old default for boards made before sizes existed
 export const radiusOf = (look?: SceneLook | null): number => (isBoardSize(look?.radius) ? look.radius : DEFAULT_BOARD_RADIUS);

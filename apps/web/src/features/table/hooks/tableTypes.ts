@@ -1,11 +1,11 @@
-import { type TerrainKind, type Surface, type FeatureKind } from '@tenebris/rules/board'
+import { type TerrainKind, type Surface, type FeatureKind, type WallType } from '@tenebris/rules/board'
 import { type AreaKind } from '@tenebris/rules/sight'
 import { type ActChoice } from '@tenebris/rules/combat'
 
 // What a click on a hex does
 export type Tool =
     | { type: 'move' }
-    | { type: 'paint'; terrain: TerrainKind | null }     // the rules (wall, water...)
+    | { type: 'paint'; terrain: TerrainKind | null; wallType?: WallType }     // the rules (wall, water...); a Block wall's type (looks only)
     | { type: 'erase' }                                  // the eraser: terrain, ground, what's placed and height all go
     | { type: 'surface'; surface: Surface | null }       // the look; null = back to the default ground
     | { type: 'feature'; kind: FeatureKind | null; size: number; color: string; model?: string }   // place a light, tree, or library model; null = remove

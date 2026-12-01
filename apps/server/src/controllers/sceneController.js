@@ -2,7 +2,7 @@
 // The server decides everything (hard rule): painting, placing and removing are DM only; moving is the token's
 // owner or the DM, and a move must have a path around walls (findPath from @tenebris/rules/hex).
 // Spec: docs/specs/table.md.
-import { isTerrainKind, isSurface, isFeatureKind, LIGHT_FEATURES, WALL_OPENINGS, MAX_LIGHTS, MAX_HEIGHT, checkLookChange, applyLookChange, boardOf, keepOnBoard, paintCliffs, paintRoofs, checkBuilding, buildingById, findWalk, wallsOf, hexKey, hexFromKey, hexesForSpeed, onBoard, modelById, checkFacing, checkFeatureChange, footprintOnBoard, coversToken, ON_A_TOKEN } from '@tenebris/rules/board';
+import { isTerrainKind, isSurface, isFeatureKind, LIGHT_FEATURES, WALL_OPENINGS, MAX_LIGHTS, MAX_HEIGHT, checkLookChange, applyLookChange, boardOf, keepOnBoard, paintCliffs, paintRoofs, paintWallTypes, isWallType, checkBuilding, buildingById, findWalk, wallsOf, hexKey, hexFromKey, hexesForSpeed, onBoard, modelById, checkFacing, checkFeatureChange, footprintOnBoard, coversToken, ON_A_TOKEN } from '@tenebris/rules/board';
 import { characterToCreature } from '@tenebris/rules/creature';
 import * as Scenes from '../models/sceneModel.js';
 import * as Monsters from '../models/monsterModel.js';   // for memberRole(campId, userId)
@@ -69,7 +69,7 @@ export async function getActiveScene(req, res) {
 
 // POST /api/scenes/:id/paint  body: the hexes, then ONE brush  -> { terrain, surfaces, features, look }
 //   hexes: [{ q, r }, ...] (a whole drag stroke, up to MAX_STROKE), or a single q, r
-//   brush: { terrain } the rules (wall, water...) | { surface } the look (grass, cobble...) | { feature } a tree, a light...
+//   brush: { terrain } the rules (wall, water...; a Block wall may add { wallType: 'castle' ... }) | { surface } the look (grass, cobble...) | { feature } a tree, a light...
 //          | { height } raised ground 0..3 | { cliff } / { roof } true or false (marks, looks only) | { building: { id, turn } } on one hex | { clear: true } everything on those hexes goes | { clear: 'paint' } what is
 //          painted goes and objects stay (the Delete tool's drag). null erases that one brush.
 // The whole stroke is checked first, then saved once and sent to the table once.
@@ -98,7 +98,7 @@ export async function paint(req, res) {
             delete scene.terrain[key]; delete scene.surfaces[key]; delete heights[key];      // cliffs and roofs are paint too (below)
             if (!paintOnly) delete scene.features[key];
         }
-        scene.look = { ...scene.look, heights, cliffs: paintCliffs(scene.look.cliffs, keys, false), roofs: paintRoofs(scene.look.roofs, keys, false) };
+        scene.look = { ...scene.look, heights, cliffs: paintCliffs(scene.look.cliffs, keys, false), roofs: paintRoofs(scene.look.roofs, keys, false), wallTypes: paintWallTypes(scene.look.wallTypes, keys, null) };
         await Scenes.saveTerrain(scene.id, scene.terrain);
         await Scenes.saveSurfaces(scene.id, scene.surfaces);
         if (!paintOnly) await Scenes.saveFeatures(scene.id, scene.features);
@@ -185,8 +185,13 @@ export async function paint(req, res) {
     } else if ('terrain' in body) {                       // the rules
         const { terrain } = body;
         if (terrain !== null && !isTerrainKind(terrain)) return res.status(400).json({ error: 'Invalid terrain' });
+        // a Block wall can carry a type (castle, palisade...): looks only, saved in the look; anything else drops it
+        const wallType = terrain === 'block' ? (body.wallType ?? 'stone') : null;
+        if (wallType !== null && !isWallType(wallType)) return res.status(400).json({ error: 'Invalid wall type' });
         for (const key of keys) { if (terrain === null) delete scene.terrain[key]; else scene.terrain[key] = terrain; }
         await Scenes.saveTerrain(scene.id, scene.terrain);
+        scene.look = { ...scene.look, wallTypes: paintWallTypes(scene.look.wallTypes, keys, wallType) };
+        await Scenes.saveLook(scene.id, scene.look);
     } else {
         return res.status(400).json({ error: 'Pick a brush: terrain, surface, feature, height, cliff, roof, building or clear' });
     }
@@ -223,7 +228,7 @@ export async function clearMap(req, res) {
     if (!scene) return res.status(404).json({ error: 'Scene not found' });
     if (await Monsters.memberRole(scene.campaign_id, req.session.userId) !== 'dm') return res.status(403).json({ error: 'You are not the DM' });
     scene.terrain = {}; scene.surfaces = {}; scene.features = {};
-    scene.look = { ...scene.look, heights: {}, cliffs: {}, roofs: {} };
+    scene.look = { ...scene.look, heights: {}, cliffs: {}, roofs: {}, wallTypes: {} };
     scene.explored = {};
     await Scenes.saveTerrain(scene.id, {});
     await Scenes.saveSurfaces(scene.id, {});
@@ -374,7 +379,7 @@ export async function setLook(req, res) {
         scene.surfaces = keepOnBoard(scene.surfaces, board);
         scene.features = keepOnBoard(scene.features, board);
         scene.explored = keepOnBoard(scene.explored, board);
-        scene.look = { ...scene.look, heights: keepOnBoard(scene.look?.heights, board), cliffs: keepOnBoard(scene.look?.cliffs, board), roofs: keepOnBoard(scene.look?.roofs, board) };
+        scene.look = { ...scene.look, heights: keepOnBoard(scene.look?.heights, board), cliffs: keepOnBoard(scene.look?.cliffs, board), roofs: keepOnBoard(scene.look?.roofs, board), wallTypes: keepOnBoard(scene.look?.wallTypes, board) };
         await Scenes.saveTerrain(scene.id, scene.terrain);
         await Scenes.saveSurfaces(scene.id, scene.surfaces);
         await Scenes.saveFeatures(scene.id, scene.features);

@@ -2,7 +2,7 @@
 //   Effects  : the rules of a hex (rough, deep, block, slick, steep), raised ground, and the Cliff and Roof marks
 //   Surfaces : the look of a hex (grass, cobble, the library paints)
 // One brush size serves both, shown at the top while a paint brush is the tool.
-import { TERRAIN_KINDS, MAX_HEIGHT, SURFACES, LIBRARY_PAINTS } from '@tenebris/rules/board'
+import { TERRAIN_KINDS, MAX_HEIGHT, SURFACES, LIBRARY_PAINTS, WALL_TYPES } from '@tenebris/rules/board'
 import { surfaceLook } from '../../board/ground/TableScenery.tsx'
 import { type PanelProps } from '../../../../features/table/hooks/toolbarTypes.ts'
 import { ToolButton } from '../parts/ToolButton.tsx'
@@ -32,7 +32,8 @@ export function PaintPanel({ tool, setTool, brush, setBrush }: PanelProps) {
             {/* Effects: what a hex does to whoever walks on it */}
             <h3 className={styles.sectionTitle}>Effects</h3>
             <ButtonRow>
-                {TERRAIN_KINDS.map((kind) => <span key={kind}><ToolButton className={styles.toolButton} label={titled(kind)} t={{ type: 'paint', terrain: kind }} tool={tool} setTool={setTool} /></span>)}
+                {TERRAIN_KINDS.map((kind) => <span key={kind}><ToolButton className={styles.toolButton} label={titled(kind)}
+                    t={kind === 'block' && tool.type === 'paint' && tool.terrain === 'block' ? tool : { type: 'paint', terrain: kind }} tool={tool} setTool={setTool} /></span>)}
                 <ToolButton className={styles.toolButton} label="Height" t={tool.type === 'height' ? tool : { type: 'height', height: 1 }} tool={tool} setTool={setTool} />
                 <ToolButton className={styles.toolButton} label="Cliff" t={tool.type === 'cliff' ? tool : { type: 'cliff', cliff: true }} tool={tool} setTool={setTool} />
                 <ToolButton className={styles.toolButton} label="Roof" t={tool.type === 'roof' ? tool : { type: 'roof', roof: true }} tool={tool} setTool={setTool} />
@@ -42,6 +43,14 @@ export function PaintPanel({ tool, setTool, brush, setBrush }: PanelProps) {
                 <ButtonRow>
                     <ToggleButton pressed={tool.cliff} onClick={() => setTool({ type: 'cliff', cliff: true })}>Mark cliff</ToggleButton>
                     <ToggleButton pressed={!tool.cliff} onClick={() => setTool({ type: 'cliff', cliff: false })}>Unmark</ToggleButton>
+                </ButtonRow>
+            )}
+            {/* the Block wall's type: how it looks (stone, castle, palisade...); every type blocks the same */}
+            {tool.type === 'paint' && tool.terrain === 'block' && (
+                <ButtonRow>
+                    {WALL_TYPES.map((w) => (
+                        <ToggleButton key={w} pressed={(tool.wallType ?? 'stone') === w} onClick={() => setTool({ type: 'paint', terrain: 'block', wallType: w })}>{titled(w)}</ToggleButton>
+                    ))}
                 </ButtonRow>
             )}
             {/* T10: hexes under a roof; each joined patch gets one roof (looks only) */}
