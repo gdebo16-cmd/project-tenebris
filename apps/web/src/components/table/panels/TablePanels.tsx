@@ -10,6 +10,7 @@ import { TurnBar } from './TurnBar.tsx'
 import { BoardSelector } from './BoardLibrary.tsx'
 import { BoardSize } from '../toolbar/BoardSize.tsx'
 import { SelectedObjectCard } from './SelectedObjectCard.tsx'
+import { ReactionAsk } from './ReactionAsk.tsx'
 import { BOARD_VIEWS } from '../board/BoardCamera.tsx'
 import styles from '../../../styles/components/table/panels/TablePanels.module.css'
 
@@ -61,6 +62,8 @@ export function TablePanels({ c }: { c: TableController }) {
             </Toolbar>
             {/* step 17: what just happened (play session) */}
             {!editing && <Feed entries={feed} />}
+            {/* E2b: "use your reaction?" when someone else's act sets one off (play session) */}
+            {!editing && <ReactionAsk />}
             {/* the turn order, portraits across the top (TurnBar.tsx) */}
             <TurnBar turns={turns} tokens={tokens} />
             {/* the selected object's controls (table toolbar TB4): there whatever tab is open */}

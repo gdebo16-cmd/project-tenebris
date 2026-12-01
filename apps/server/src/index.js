@@ -66,6 +66,7 @@ io.on('connection', (socket) => {
 	const userId = socket.request.session?.userId;
 	if (!userId) return socket.disconnect(true);
 	console.log(`User ${userId} connected`);
+	socket.join(`user:${userId}`);     // questions for this person alone: "use your reaction?" (turn economy E2b)
 	socket.on('join-sheet', async (characterId) => {
 		const { rows } = await pool.query(
 			`SELECT cm.campaign_id, ch.name

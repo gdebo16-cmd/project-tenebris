@@ -1,0 +1,40 @@
+/* "Use your reaction?": in the middle of the screen, over everything, for the few seconds it lasts */
+.box {
+    position: fixed;
+    top: 30%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    width: min(92vw, 420px);
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 2px solid var(--accent, #e0a040);
+    background: var(--background-color, #141414);
+    color: var(--text, #eee);
+    box-shadow: 0 8px 30px rgb(0 0 0 / 60%);
+}
+
+.title { margin: 0 0 4px; font-size: 14px; opacity: 0.85; }
+.ask { margin: 0 0 10px; font-size: 16px; font-weight: 600; display: flex; justify-content: space-between; }
+.left { font-variant-numeric: tabular-nums; color: var(--accent, #e0a040); }
+.options { display: flex; flex-direction: column; gap: 6px; }
+
+.option, .no {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border, #b27f50);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.option:hover, .no:hover { background: color-mix(in srgb, var(--accent, #e0a040) 18%, transparent); }
+.no { align-items: center; opacity: 0.8; }
+.detail { font-size: 12px; opacity: 0.8; }
+.error { margin: 8px 0 0; color: #f08080; font-size: 13px; }

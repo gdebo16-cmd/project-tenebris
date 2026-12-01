@@ -3,6 +3,7 @@ import { Router } from 'express';
 import { getActiveScene, paint, changeFeature, setLook, placeToken, moveToken, dashToken, removeToken, resetFog, addOverlay, removeOverlay, clearMap,
     listBoards, createBoard, editBoard, renameBoard, deleteBoard, setLiveBoard } from '../controllers/sceneController.js';
 import { getActions, act } from '../controllers/tableActController.js';
+import { answerReaction } from '../controllers/reactionAsk.js';
 
 const router = Router();
 
@@ -27,5 +28,6 @@ router.post('/scenes/:id/overlays', addOverlay);             // step 17: spell a
 router.delete('/overlays/:id', removeOverlay);
 router.get('/tokens/:id/actions', getActions);               // step 17: acting on the table
 router.post('/tokens/:id/act', act);
+router.post('/reactions/:id', answerReaction);              // turn economy E2b: the answer to "use your reaction?"
 
 export default router;

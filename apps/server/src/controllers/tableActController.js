@@ -4,6 +4,9 @@
 // ('table-feed') and sends everyone the new table (the tokens' HP, and any spell area left on the board).
 import { checkTableAct, resolveTableAct, actChoices, outcomeLine, actCostOf } from '@tenebris/rules/combat';
 import { useOf, spendAct } from '@tenebris/rules/turns';
+import { reactionOptions, reactionOffers, applyReactions, strikeDamage } from '@tenebris/rules/reactions';
+import { spendSlot } from '@tenebris/rules/sheetState';
+import { initiativeOf } from '@tenebris/rules/initiative';
 import { areaHexes } from '@tenebris/rules/sight';
 import { sightOf, hexKey } from '@tenebris/rules/board';
 import { characterToCreature } from '@tenebris/rules/creature';
@@ -15,7 +18,8 @@ import { loadSheetData } from './sheetController.js';
 import { creatureOfRow } from './apiMonsterController.js';
 import { tokenView, tellTable, tellTurns, visionOf } from './tableNews.js';
 import * as Dm from '../models/dmModel.js';
-import { turnOfToken, chargeOf } from './turnKeeper.js';
+import { turnOfToken, chargeOf, keyOfToken } from './turnKeeper.js';
+import { ask } from './reactionAsk.js';
 import { rng } from '../dice.js';
 
 // A token's sheet as a Creature: a character's, or a stat block (a monster's or a summon's, E2c). An old summon
@@ -88,6 +92,7 @@ export async function act(req, res) {
         if (charge === 'refuse') return { status: 403, error: "It isn't your turn" };
         let initiative;
         const cost = actCostOf(who.creature, request.actionKey);
+        if (cost === 'reaction') return { status: 400, error: 'A reaction is used when its moment comes: you will be asked' };
         if (charge === 'spend' && cost) {
             const spent = spendAct(useOf(turn.state.uses, turn.key), cost);
             if ('error' in spent) return { status: 400, error: spent.error };
@@ -98,23 +103,18 @@ export async function act(req, res) {
         return initiative ? { initiative, result } : { result };
     });
     if (out.error) return res.status(out.status ?? 400).json({ error: out.error });
-    const { result } = out;
+
+    // ---- reactions it sets off (E2b): ask, wait up to 10 seconds, then change the result ----
+    const reacted = await reactionsTo(req, who, rows, everyone, out.result, blockers);
+    const result = reacted.result;
 
     // ---- save what happened ----
     if (result.usedSlots && who.token.kind === 'character') {
         await Characters.updateSheetState(who.token.character_id, who.token.owner_id, { used_slots: result.usedSlots });
     }
-    for (const o of result.outcomes) {
+    for (const o of [...result.outcomes, ...reacted.backfire]) {
         if (o.damage === 0 && o.heal === 0) continue;
-        const row = rows.find((r) => r.id === o.tokenId);
-        const target = everyone.find((p) => p.tokenId === o.tokenId).creature;
-        if (row.kind === 'character') {
-            await Characters.changeHp(row.character_id, row.owner_id, o.heal - o.damage);    // temporary HP first, healing up to max
-        } else if (row.campaign_monster_id) {        // a monster or a summon
-            const now = { current_hp: target.hp.current, temp_hp: target.hp.temp };
-            const change = o.heal > 0 ? { action: 'heal', amount: o.heal } : { action: 'damage', amount: o.damage };
-            await Monsters.saveState(row.campaign_monster_id, applyMonsterHp(now, target.hp.max, change));
-        }
+        await changeHpOf(rows.find((r) => r.id === o.tokenId), o);
     }
     // an area the caster leaves on the board, counted down over their turns
     if (request.area && request.keepTurns > 0) {
@@ -125,14 +125,16 @@ export async function act(req, res) {
     // ---- tell the table ----
     const vision = await visionOf(scene, rows);
     const id = `act-${Date.now()}-${who.token.id}`;
-    const forDm = feedEntry(id, result, who.token, actor.name, rows, vision, true);
-    const forPlayers = feedEntry(id, result, who.token, actor.name, rows, vision, false);
+    const told = { ...result, outcomes: [...result.outcomes, ...reacted.backfire], reactionLines: reacted.lines };
+    const forDm = feedEntry(id, told, who.token, actor.name, rows, vision, true);
+    const forPlayers = feedEntry(id, told, who.token, actor.name, rows, vision, false);
     const io = req.app.get('io');
     const room = `campaign:${who.token.campaign_id}`;
     io?.to(`${room}:dm`).emit('table-feed', forDm);
     io?.to(room).except(`${room}:dm`).emit('table-feed', forPlayers);
     res.json(who.isDm ? forDm : forPlayers);
-    if (out.initiative) tellTurns(io, who.token.campaign_id, out.initiative);     // the action (or bonus / reaction) shows as used
+    const turnsNow = reacted.initiative ?? out.initiative;
+    if (turnsNow) tellTurns(io, who.token.campaign_id, turnsNow);     // the action (or bonus / reaction) shows as used
     await tellTable(io, who.token.campaign_id, await Scenes.getScene(scene.id));
 }
 
@@ -148,9 +150,120 @@ function feedEntry(id, result, actorRow, actorName, rows, vision, dm) {
     return {
         id, at: Date.now(),
         title: `${actorSeen ? actorName : 'Something unseen'} uses ${result.actionName}${level}`,
-        lines: outcomes.length ? outcomes.map((o) => outcomeLine(o, numbers(o))) : [result.area ? 'Nobody in the area' : 'No effect'],
+        lines: [...(result.reactionLines ?? []), ...(outcomes.length ? outcomes.map((o) => outcomeLine(o, numbers(o))) : [result.area ? 'Nobody in the area' : 'No effect'])],
         area: result.area ? result.area.map(hexKey).filter((key) => dm || !vision || vision.visible.has(key)) : null,
         outcomes: outcomes.map(({ tokenId, result: r, damage, heal }) => ({ tokenId, result: r, damage, heal })),
         actorTokenId: actorSeen ? actorRow.id : null,
     };
+}
+
+// A token's HP goes up or down by one outcome. A monster's (or summon's) row is read fresh each time, so two changes
+// to the same creature in one act (a hit, then a strike back) both count.
+async function changeHpOf(row, o) {
+    if (!row) return;
+    if (row.kind === 'character') {
+        await Characters.changeHp(row.character_id, row.owner_id, o.heal - o.damage);    // temporary HP first, healing up to max
+    } else if (row.campaign_monster_id) {        // a monster or a summon
+        const m = await Monsters.getOne(row.campaign_monster_id);
+        const target = m ? creatureOfRow(m) : null;
+        if (!target) return;
+        const now = { current_hp: target.hp.current, temp_hp: target.hp.temp };
+        const change = o.heal > 0 ? { action: 'heal', amount: o.heal } : { action: 'damage', amount: o.damage };
+        await Monsters.saveState(row.campaign_monster_id, applyMonsterHp(now, target.hp.max, change));
+    }
+}
+
+// Reactions an act sets off (turn economy E2b, spec item 11). Finds whose unspent reactions the act's result sets off
+// (@tenebris/rules/reactions), asks each owner at once (a player on their screens, the DM for a monster; up to 10
+// seconds), spends the reaction (and its spell slot) of each "yes" under the turn order's lock, and changes the result:
+// armour, cut damage, a spell that fizzles. Strikes back and retort spells hurt the actor: `backfire` outcomes.
+// Answers { result, lines, backfire, initiative? } (initiative: the turn order after the reactions were spent).
+async function reactionsTo(req, who, rows, everyone, result, blockers) {
+    const none = { result, lines: [], backfire: [] };
+    const campId = who.token.campaign_id;
+    const state = initiativeOf((await Dm.getDmState(campId))?.initiative);
+    const sheets = new Map(everyone.map((p) => [p.tokenId, p.creature]));
+    for (const r of rows) if (!sheets.get(r.id)) sheets.set(r.id, await creatureOfToken(r));
+    const reactors = rows.filter((r) => sheets.get(r.id)).map((r) => {
+        const key = keyOfToken(r);
+        return {
+            tokenId: r.id, hex: { q: r.q, r: r.r }, name: tokenView(r).name, side: r.kind === 'monster' ? 'foe' : 'party',
+            free: !state || !key || !useOf(state.uses, key).reaction, options: reactionOptions(sheets.get(r.id)),
+        };
+    });
+    const actorName = tokenView(who.token).name;
+    const offers = reactionOffers({ actorTokenId: who.token.id, actorHex: { q: who.token.q, r: who.token.r }, kind: result.kind, outcomes: result.outcomes }, reactors);
+    if (offers.length === 0) return none;
+
+    // ask everyone at once
+    const io = req.app.get('io');
+    const named = (ids) => ids.map((id) => rows.find((r) => r.id === id)).filter(Boolean).map((r) => tokenView(r).name).join(', ');
+    const title = result.kind === 'spell' ? `${actorName} casts ${result.actionName}` : `${actorName} attacks ${named(result.outcomes.map((o) => o.tokenId))} (${result.actionName})`;
+    const answers = await Promise.all(offers.map(async (offer) => {
+        const row = rows.find((r) => r.id === offer.tokenId);
+        const to = row.owner_id ? { userId: row.owner_id } : { dmOf: campId };
+        const key = await ask(io, to, {
+            title, reactor: tokenView(row).name,
+            options: offer.options.map((o) => ({ key: o.key, name: o.name, detail: reactionDetail(o, named([o.forTokenId])) })),
+        });
+        const option = offer.options.find((o) => o.key === key);
+        return option ? { row, option } : null;
+    }));
+
+    // spend each "yes": the reaction (in a fight) and a reaction spell's slot
+    const chosen = [];
+    let initiative;
+    for (const a of answers.filter(Boolean)) {
+        const key = keyOfToken(a.row);
+        const spent = await Dm.withTurnOrder(campId, async (raw) => {
+            const now = initiativeOf(raw);
+            if (!now || !key) return {};
+            const use = spendAct(useOf(now.uses, key), 'reaction');
+            if ('error' in use) return { error: use.error };
+            return { initiative: { ...now, uses: { ...now.uses, [key]: use } } };
+        });
+        if (spent.error) continue;
+        if (spent.initiative) initiative = spent.initiative;
+        const sheet = sheets.get(a.row.id);
+        if (a.option.source === 'spell' && a.option.level > 0 && !a.option.rule.retort && a.row.kind === 'character') {
+            const slot = spendSlot(sheet.spellcasting.slots, sheet.spellcasting.usedSlots, a.option.level);
+            if ('error' in slot) continue;
+            await Characters.updateSheetState(a.row.character_id, a.row.owner_id, { used_slots: slot.usedSlots });
+        }
+        chosen.push({ reactorName: tokenView(a.row).name, option: a.option, row: a.row });
+    }
+    if (chosen.length === 0) return { ...none, initiative };
+
+    const applied = applyReactions(result, chosen, (id) => sheets.get(id)?.armorClass.value ?? 10);
+    const lines = [...applied.lines];
+    const backfire = [];
+    for (const c of chosen) {
+        if (c.option.rule.strike) {
+            const damage = strikeDamage(c.option.rule.strike, rng);
+            backfire.push({ tokenId: who.token.id, name: actorName, result: 'damage', toHit: null, save: null, crit: false, damage, heal: 0, beams: null });
+            lines.push(`${c.reactorName} strikes back: ${actorName} takes ${damage} damage`);
+        }
+        if (c.option.rule.retort) {
+            const placed = (r) => ({ tokenId: r.id, hex: { q: r.q, r: r.r }, name: tokenView(r).name, creature: sheets.get(r.id) ?? null });
+            const back = resolveTableAct(placed(c.row), { actionKey: c.option.key, target: who.token.id, keepTurns: 0 }, rows.map(placed), blockers, rng);
+            if ('error' in back) { lines.push(`${c.reactorName}'s ${c.option.name} can't reach: ${back.error}`); continue; }
+            if (back.usedSlots && c.row.kind === 'character') await Characters.updateSheetState(c.row.character_id, c.row.owner_id, { used_slots: back.usedSlots });
+            backfire.push(...back.outcomes);
+            lines.push(`${c.reactorName} answers with ${c.option.name}`);
+        }
+    }
+    return { result: applied.result, lines, backfire, initiative };
+}
+
+// One line under a reaction's name in the pop-up: what it would do
+function reactionDetail(option, forName) {
+    const r = option.rule;
+    const bits = [];
+    if (r.counter) bits.push('the spell does nothing');
+    if (r.ac) bits.push(`+${r.ac} AC against it`);
+    if (r.reduce) bits.push(`${r.reduce} less damage`);
+    if (r.strike) bits.push(`${r.strike} damage back`);
+    if (r.retort) bits.push('cast it back at them');
+    const level = option.source === 'spell' && option.level > 0 ? ` (uses a level ${option.level} slot)` : '';
+    return `${bits.join(', ') || 'use it'}${forName ? ` (for ${forName})` : ''}${level}`;
 }

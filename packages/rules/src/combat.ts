@@ -63,12 +63,13 @@ export type ActChoice = {
     baseLevel: number | null;         // spells: the lowest level it can be cast at (null for weapons)
     detail: string;                   // a short line: "to hit +5, 1d8+3" / "DEX save, 8d6"
 };
+// Reactions aren't on it: they are offered when their moment comes (turn economy E2b, rules/reactions.ts).
 export function actChoices(c: Creature): ActChoice[] {
-    const weapons = [...c.actions, ...c.bonusActions].map((a): ActChoice => ({
+    const weapons = [...c.actions, ...c.bonusActions].filter((a) => a.hands !== 'Reaction').map((a): ActChoice => ({
         key: a.key, name: a.name, kind: 'weapon', rangeFt: reachFt(a.range), area: false, heals: false, baseLevel: null,
         detail: `to hit ${a.hit >= 0 ? '+' : ''}${a.hit}, ${a.dice}${a.dmgMod ? (a.dmgMod > 0 ? `+${a.dmgMod}` : a.dmgMod) : ''}`,
     }));
-    const spells = c.spells.filter(hasTableEffect).map((s): ActChoice => {
+    const spells = c.spells.filter((s) => hasTableEffect(s) && s.tile !== 'reaction').map((s): ActChoice => {
         const heal = !s.attack_type && !s.opponent_save_roll && !spellDiceAt(s, s.base_level) && !!spellHealAt(s, s.base_level);
         const how = s.attack_type ? `to hit +${s.toHit}` : s.opponent_save_roll ? `${statName(s.opponent_save_roll)} save` : heal ? 'heals' : 'always hits';
         const dice = heal ? spellHealAt(s, s.base_level) : spellDiceAt(s, s.base_level);
@@ -84,7 +85,8 @@ const hasTableEffect = (s: SpellAction) =>
 // What an act spends of the turn (turn economy E2): a weapon listed as a bonus action spends the bonus action; a spell
 // spends what it is cast with (its tile); everything else the action. null when it isn't one of the creature's.
 export function actCostOf(c: Creature, actionKey: string): 'action' | 'bonus' | 'reaction' | null {
-    if (c.actions.some((a) => a.key === actionKey)) return 'action';
+    const weapon = c.actions.find((a) => a.key === actionKey);
+    if (weapon) return weapon.hands === 'Reaction' ? 'reaction' : 'action';
     if (c.bonusActions.some((a) => a.key === actionKey)) return 'bonus';
     return c.spells.find((s) => s.key === actionKey)?.tile ?? null;
 }
