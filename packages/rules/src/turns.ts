@@ -1,0 +1,70 @@
+// What each creature has used of its turn (spec: docs/specs/turn-economy.md, step E1). Pure functions: the server
+// keeps one record per creature in the fight, next to the turn order (initiative.ts), and asks these before it lets a
+// move or an act through.
+//   movement : feet moved this turn, out of its speed; each Dash adds another full speed
+//   action, bonus action : one of each per turn
+//   reaction : one per round; it comes back at the start of the creature's own turn
+// All four reset when the creature's turn starts. Who may act now: a player only on their creature's turn (or freely
+// when no fight is running); the DM always.
+import { FEET_PER_HEX } from './board/movement.ts';
+
+export type TurnUse = { movedFt: number; dashes: number; action: boolean; bonus: boolean; reaction: boolean };
+export type TurnUses = Record<string, TurnUse>;                 // by combatant key ("character:12", "monster:3")
+export type ActCost = 'action' | 'bonus' | 'reaction';
+
+export const FRESH_TURN: TurnUse = Object.freeze({ movedFt: 0, dashes: 0, action: false, bonus: false, reaction: false });
+export const combatantKey = (kind: 'character' | 'monster', id: number) => `${kind}:${id}`;
+
+// This creature's record (a fresh one if it hasn't done anything yet)
+export const useOf = (uses: TurnUses | null | undefined, key: string): TurnUse => uses?.[key] ?? FRESH_TURN;
+
+// How far it can still move this turn, in feet
+export function movementLeftFt(use: TurnUse, speedFt: number): number {
+    return Math.max(0, speedFt * (1 + use.dashes) - use.movedFt);
+}
+
+// A move that costs `costHexes` of movement (the walk's cost: rough, climbing and water already counted in)
+export function spendMove(use: TurnUse, costHexes: number, speedFt: number): { error: string } | TurnUse {
+    const feet = costHexes * FEET_PER_HEX;
+    const left = movementLeftFt(use, speedFt);
+    if (feet > left) return { error: `Not enough movement left: that costs ${feet} ft, ${left} ft left this turn` };
+    return { ...use, movedFt: use.movedFt + feet };
+}
+
+// An attack, a spell or anything else that takes the action, the bonus action or the reaction
+export function spendAct(use: TurnUse, cost: ActCost): { error: string } | TurnUse {
+    const name = cost === 'action' ? 'action' : cost === 'bonus' ? 'bonus action' : 'reaction';
+    if (use[cost]) return { error: `The ${name} is already used this ${cost === 'reaction' ? 'round' : 'turn'}` };
+    return { ...use, [cost]: true };
+}
+
+// Dash: uses the action, and adds another full speed of movement this turn
+export function dash(use: TurnUse): { error: string } | TurnUse {
+    const spent = spendAct(use, 'action');
+    if ('error' in spent) return spent;
+    return { ...spent, dashes: use.dashes + 1 };
+}
+
+// The creature's turn starts: everything it used comes back
+export function startTurn(uses: TurnUses | null | undefined, key: string): TurnUses {
+    return { ...(uses ?? {}), [key]: { ...FRESH_TURN } };
+}
+
+// May this person move or act with this creature now?
+//   fight: a turn order is running; theirTurn: it's this creature's turn; dm: the person is the DM
+export function mayActNow({ fight, theirTurn, dm }: { fight: boolean; theirTurn: boolean; dm: boolean }): { error: string } | { ok: true } {
+    if (dm || !fight || theirTurn) return { ok: true };
+    return { error: "It isn't your turn" };
+}
+
+// A saved record from the database, or a clean one (never trust a stored blob's shape)
+export function turnUsesOf(raw: unknown): TurnUses {
+    const out: TurnUses = {};
+    if (!raw || typeof raw !== 'object') return out;
+    for (const [key, v] of Object.entries(raw as Record<string, unknown>)) {
+        const u = (v ?? {}) as Record<string, unknown>;
+        const num = (x: unknown) => (Number.isFinite(x) && (x as number) >= 0 ? (x as number) : 0);
+        out[key] = { movedFt: num(u.movedFt), dashes: Math.floor(num(u.dashes)), action: u.action === true, bonus: u.bonus === true, reaction: u.reaction === true };
+    }
+    return out;
+}
