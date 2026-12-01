@@ -65,6 +65,16 @@ Looks only: every type blocks walking and sight the same way (rules unchanged).
 - **W5 Gatehouse:** in a castle wall a Gate becomes an arched gateway with heavy wooden doors.
 - **W6 Check:** a castle with towers, a gatehouse and a palisade on one board; movement and sight unchanged.
 
+## As built (2026-11-30)
+
+- **W1** `ccb4545`: `look.wallTypes`, the type row under Paint → Block. **W2** `4c7f575`: `ground/wallKinds.ts` (castle
+  blocks, ruin, palisade, plaster; moss shader; each hex draws its own half). **W4** `b891950`: `tower` / `roofTower`
+  objects, `models/Towers.tsx`. **W5** `ba17838`: a Gate between castle or ruin walls draws as a gatehouse.
+- **W6 check** on scene 11 as saved, with the server's own rule calls: through the gatehouse (-2,6 > -2,7 > -2,8)
+  walks and sees; the castle, ruin and plaster walls and both towers refuse a step and block sight; the palisade
+  blocks sight and the walk goes round its end. Wall types change no rule.
+- **W3** (textures) waits for Gabriel's Prism stone and wood pictures.
+
 ## Not in this track
 
 - Climbing walls, walking on the wall-walk, doors that open and close, siege damage.
