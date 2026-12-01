@@ -38,3 +38,21 @@
 .no { align-items: center; opacity: 0.8; }
 .detail { font-size: 12px; opacity: 0.8; }
 .error { margin: 8px 0 0; color: #f08080; font-size: 13px; }
+
+/* "Waiting for the DM to react… 7s": the actor's side of the question, small, under the top of the screen */
+.wait {
+    position: fixed;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    margin: 0;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--accent, #e0a040);
+    background: var(--background-color, #141414);
+    color: var(--text, #eee);
+    font-size: 14px;
+    box-shadow: 0 4px 16px rgb(0 0 0 / 50%);
+    white-space: nowrap;
+}

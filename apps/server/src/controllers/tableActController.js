@@ -19,7 +19,7 @@ import { creatureOfRow } from './apiMonsterController.js';
 import { tokenView, tellTable, tellTurns, visionOf } from './tableNews.js';
 import * as Dm from '../models/dmModel.js';
 import { turnOfToken, chargeOf, keyOfToken } from './turnKeeper.js';
-import { ask } from './reactionAsk.js';
+import { ask, ASK_SECONDS } from './reactionAsk.js';
 import { rng } from '../dice.js';
 
 // A token's sheet as a Creature: a character's, or a stat block (a monster's or a summon's, E2c). An old summon
@@ -203,16 +203,25 @@ async function reactionsTo(req, who, rows, everyone, result, blockers) {
     const io = req.app.get('io');
     const named = (ids) => ids.map((id) => rows.find((r) => r.id === id)).filter(Boolean).map((r) => tokenView(r).name).join(', ');
     const title = result.kind === 'spell' ? `${actorName} casts ${result.actionName}` : `${actorName} attacks ${named(result.outcomes.map((o) => o.tokenId))} (${result.actionName})`;
+    // the actor's own screens hear that the act is waiting, and on whom: a player by their creature's name, a monster's
+    // reaction only as "the DM" (so a reaction the DM turns down isn't given away). 'reaction-waiting' with done: true
+    // when every answer is in.
+    const actorRoom = `user:${req.session.userId}`;
+    const waitingOn = new Set();
     const answers = await Promise.all(offers.map(async (offer) => {
         const row = rows.find((r) => r.id === offer.tokenId);
         const to = row.owner_id ? { userId: row.owner_id } : { dmOf: campId };
         const key = await ask(io, to, {
             title, reactor: tokenView(row).name,
             options: offer.options.map((o) => ({ key: o.key, name: o.name, detail: reactionDetail(o, named([o.forTokenId])) })),
+        }, () => {
+            waitingOn.add(row.owner_id ? tokenView(row).name : 'the DM');
+            io.to(actorRoom).emit('reaction-waiting', { on: [...waitingOn], seconds: ASK_SECONDS });
         });
         const option = offer.options.find((o) => o.key === key);
         return option ? { row, option } : null;
     }));
+    if (waitingOn.size > 0) io.to(actorRoom).emit('reaction-waiting', { done: true });
 
     // spend each "yes": the reaction (in a fight) and a reaction spell's slot
     const chosen = [];

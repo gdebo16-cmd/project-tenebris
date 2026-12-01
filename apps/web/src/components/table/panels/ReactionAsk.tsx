@@ -56,3 +56,30 @@ export function ReactionAsk() {
         </div>
     );
 }
+
+// The other side of the question (turn economy, Gabriel's look-through 2026-12-01): while your act waits on someone's
+// reaction, your screen says so ("Waiting for the DM… 7s") instead of hanging with no word. The server sends
+// 'reaction-waiting' only when a question really went out, and { done: true } when every answer is in.
+export function ReactionWait() {
+    const [wait, setWait] = useState<{ on: string[]; until: number } | null>(null);
+    const [now, setNow] = useState(() => Date.now());
+    useEffect(() => {
+        const onWaiting = (w: { on?: string[]; seconds?: number; done?: boolean }) =>
+            setWait(w.done ? null : { on: w.on ?? [], until: Date.now() + (w.seconds ?? 10) * 1000 });
+        socket.on('reaction-waiting', onWaiting);
+        return () => { socket.off('reaction-waiting', onWaiting); };
+    }, []);
+    useEffect(() => {
+        if (!wait) return;
+        const timer = setInterval(() => setNow(Date.now()), 250);
+        const giveUp = setTimeout(() => setWait(null), wait.until - Date.now() + 3000);   // never stuck if "done" is lost
+        return () => { clearInterval(timer); clearTimeout(giveUp); };
+    }, [wait]);
+    if (!wait) return null;
+    const left = Math.max(0, Math.ceil((wait.until - now) / 1000));
+    return (
+        <p className={styles.wait} role="status">
+            Waiting for {wait.on.join(' and ')} to react… <span className={styles.left}>{left}s</span>
+        </p>
+    );
+}

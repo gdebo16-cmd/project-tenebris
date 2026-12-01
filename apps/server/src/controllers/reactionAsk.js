@@ -12,10 +12,12 @@ const roomOf = (to) => (to.userId ? `user:${to.userId}` : `campaign:${to.dmOf}:d
 
 // to: { userId } (a player) or { dmOf: campId } (the DM). question: { title, reactor, options: [{ key, name, detail }] }
 // Answers the key of the reaction picked, or null (no, no answer in time, or nobody there to ask).
-export async function ask(io, to, question) {
+// onAsked (optional): called once the question has really gone out, so the actor's screens can say they're waiting.
+export async function ask(io, to, question, onAsked = () => {}) {
     if (!io) return null;
     const room = roomOf(to);
     if ((await io.in(room).fetchSockets()).length === 0) return null;
+    onAsked();
     const id = crypto.randomUUID();
     return new Promise((resolve) => {
         const done = (key) => {

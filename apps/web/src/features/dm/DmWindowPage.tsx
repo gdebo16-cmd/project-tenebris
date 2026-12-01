@@ -15,7 +15,7 @@ import { tokenFor } from '../../components/table/panels/TurnBar.tsx'
 import { useDmPage, useDmChange, dmKey } from './dmQueries.ts'
 import { Minimap, type MinimapToken } from '../../components/dm/Minimap.tsx'
 import { ActionBlock } from '../../components/table/panels/ActionBlock.tsx'
-import { ReactionAsk } from '../../components/table/panels/ReactionAsk.tsx'
+import { ReactionAsk, ReactionWait } from '../../components/table/panels/ReactionAsk.tsx'
 import styles from '../../styles/features/dm/DmWindow.module.css'
 
 export default function DmWindowPage() {
@@ -125,6 +125,7 @@ export default function DmWindowPage() {
             </main>
             {/* E2b: monsters' reactions ask the DM here too */}
             <ReactionAsk />
+            <ReactionWait />
         </div>
     );
 }
