@@ -2,7 +2,7 @@
 // The server decides everything (hard rule): painting, placing and removing are DM only; moving is the token's
 // owner or the DM, and a move must have a path around walls (findPath from @tenebris/rules/hex).
 // Spec: docs/specs/table.md.
-import { isTerrainKind, isSurface, isFeatureKind, LIGHT_FEATURES, WALL_OPENINGS, MAX_LIGHTS, MAX_HEIGHT, checkLookChange, applyLookChange, boardOf, keepOnBoard, paintCliffs, paintRoofs, paintWallTypes, isWallType, buildingById, findWalk, wallsOf, hexKey, hexFromKey, hexesForSpeed, onBoard, modelById, checkFacing, checkFeatureChange, footprintOnBoard, coversToken, ON_A_TOKEN } from '@tenebris/rules/board';
+import { isTerrainKind, isSurface, isFeatureKind, LIGHT_FEATURES, WALL_OPENINGS, MAX_LIGHTS, MAX_HEIGHT, checkLookChange, applyLookChange, boardOf, keepOnBoard, paintCliffs, paintRoofs, paintWallTypes, isWallType, buildingById, buildingParts, findWalk, wallsOf, hexKey, hexFromKey, hexesForSpeed, onBoard, modelById, checkFacing, checkFeatureChange, footprintOnBoard, coversToken, ON_A_TOKEN } from '@tenebris/rules/board';
 import { characterToCreature } from '@tenebris/rules/creature';
 import * as Scenes from '../models/sceneModel.js';
 import * as Monsters from '../models/monsterModel.js';   // for memberRole(campId, userId)
@@ -159,6 +159,7 @@ export async function paint(req, res) {
                 for (const key of keys) if (scene.terrain[key] === 'block') delete scene.terrain[key];
                 await Scenes.saveTerrain(scene.id, scene.terrain);
             }
+            if (placed.kind === 'building' && openBuildings(scene, keys)) await Scenes.saveTerrain(scene.id, scene.terrain);
         }
         await Scenes.saveFeatures(scene.id, scene.features);
     } else if ('surface' in body) {                       // the look
@@ -199,8 +200,26 @@ export async function changeFeature(req, res) {
     if ('error' in checked) return res.status(400).json({ error: checked.error });
     scene.features = checked.features;
     await Scenes.saveFeatures(scene.id, scene.features);
+    // a building moved or turned onto painted walls opens them under its door and floor, as when it was placed
+    const to = req.body?.moveTo ? hexKey(req.body.moveTo) : req.params.hexKey;
+    if (scene.features[to]?.kind === 'building' && openBuildings(scene, [to])) await Scenes.saveTerrain(scene.id, scene.terrain);
     res.json({ terrain: scene.terrain, surfaces: scene.surfaces, features: scene.features, look: scene.look });
     await tellTable(req, scene.campaign_id, scene);
+}
+
+// A building's door and floor are walkable: Block paint under them would seal the house, so it comes off (like a Gate
+// put on a wall; Gabriel's rule for openings, 2026-11-30). Its own walls block anyway. Answers whether anything changed.
+function openBuildings(scene, keys) {
+    let changed = false;
+    for (const key of keys) {
+        const feature = scene.features[key], origin = hexFromKey(key);
+        if (feature?.kind !== 'building' || !origin) continue;
+        for (const { hex, part } of buildingParts(origin, feature)) {
+            const k = hexKey(hex);
+            if (part !== 'wall' && scene.terrain[k] === 'block') { delete scene.terrain[k]; changed = true; }
+        }
+    }
+    return changed;
 }
 
 // POST /api/scenes/:id/clear  (DM) -> { terrain, surfaces, features, look }
