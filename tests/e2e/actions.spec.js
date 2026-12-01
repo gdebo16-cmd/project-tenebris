@@ -1,4 +1,5 @@
-// Actions track (spec: docs/specs/actions.md), A3: Dodge and Help through the real routes.
+// Actions track (spec: docs/specs/actions.md), A3 and A2b-1: Dodge, Help and the conditions' movement, through the real routes.
+// On the hero's turn it is Grounded: its first move costs half its speed more, and gets it up; Grabbed, it can't move.
 // The second smoke account makes a throwaway tale and is its DM; the first joins with its character. Two bandits stand
 // in a row beside the hero. On the hero's turn it Helps against the first bandit (a bandit two hexes away is refused);
 // the DM's second bandit then attacks the first with advantage, which uses the Help up. On the first bandit's own turn
@@ -19,6 +20,9 @@ test('actions: Help gives the next attack advantage, Dodge gives disadvantage', 
   const created = await dm.request.post('/api/campaigns', { data: { name: `Smoke Actions ${Date.now()}`, description: 'Created by the smoke tests (actions).' } });
   expect(created.ok()).toBeTruthy();
   const campaignId = (await created.json()).id;
+  const sheetUrl = `/api/sheets/character/${pc.id}`;
+  const conditions = (c) => player.request.post(`${sheetUrl}/conditions`, { data: { conditions: c } });
+  const startConditions = (await (await player.request.get(sheetUrl)).json()).creature.conditions;
   try {
     const code = (await (await dm.request.get(`/api/campaigns/${campaignId}`)).json()).campaign.invite_code;
     expect((await player.request.post('/api/campaigns/join', { data: { code } })).ok()).toBeTruthy();
@@ -48,8 +52,23 @@ test('actions: Help gives the next attack advantage, Dodge gives disadvantage', 
     expect((await player.request.post(`/api/tokens/${hero.id}/dodge`)).status()).toBe(400);
     expect((await initiative('roll')).ok()).toBeTruthy();
 
-    // ---- the hero Helps against bandit A ----
+    // ---- the hero, Grounded: getting up costs half its speed (A2b-1); Grabbed, it can't move ----
     await turnOf(`character:${pc.id}`);
+    expect((await conditions({ ground: true, grabbed: false })).ok()).toBeTruthy();
+    const speedFt = (await (await player.request.get(`/api/tokens/${hero.id}/actions`)).json()).speedFt;
+    const standFt = Math.ceil(speedFt / 2 / 5) * 5;
+    test.skip(speedFt - standFt < 5, 'The hero is too hurt to get up and walk');
+    const getUp = await player.request.post(`/api/tokens/${hero.id}/move`, { data: { q: 0, r: 1 } });     // still next to bandit A
+    expect(getUp.ok(), await getUp.text()).toBeTruthy();
+    expect((await turnsNow()).uses[`character:${pc.id}`].movedFt).toBe(standFt + 5);
+    expect((await (await player.request.get(sheetUrl)).json()).creature.conditions.ground).toBe(false);
+    expect((await conditions({ grabbed: true })).ok()).toBeTruthy();
+    const stuck = await player.request.post(`/api/tokens/${hero.id}/move`, { data: { q: 0, r: 0 } });
+    expect(stuck.status()).toBe(400);
+    expect(await stuck.text()).toMatch(/can't move \(Grabbed\)/);
+    expect((await conditions({ grabbed: false })).ok()).toBeTruthy();
+
+    // ---- the hero Helps against bandit A ----
     const tooFar = await player.request.post(`/api/tokens/${hero.id}/act`, { data: { actionKey: 'help', target: b.id } });
     expect(tooFar.status()).toBe(400);
     expect(await tooFar.text()).toMatch(/next to/);
@@ -76,6 +95,8 @@ test('actions: Help gives the next attack advantage, Dodge gives disadvantage', 
     expect(second.ok(), await second.text()).toBeTruthy();
     expect((await second.json()).lines.join(' ')).toMatch(/with disadvantage \(rolled \d+ and \d+; .*Dodging\)/);
   } finally {
+    // the test character's conditions go back to how they were, then the tale goes
+    await conditions({ ground: !!startConditions.ground, grabbed: !!startConditions.grabbed });
     expect((await dm.request.delete(`/api/campaigns/${campaignId}`)).ok()).toBeTruthy();
   }
 });

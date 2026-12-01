@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { characterToCreature, type SheetData, type Creature } from '../src/creature.ts';
-import { attackEdge, saveEdge, whyCantAct, edgeText, cleanConditions, cleanExhaustion, MAX_EXHAUSTION } from '../src/afflictions.ts';
+import { attackEdge, saveEdge, whyCantAct, whyCantMove, standUpCostFt, closeCritOf, edgeText, cleanConditions, cleanExhaustion, MAX_EXHAUSTION } from '../src/afflictions.ts';
 import { resolveTableAct, outcomeLine, normalRangeFt, type Placed } from '../src/combat.ts';
 import { fixedDice } from './helpers.ts';
 
@@ -177,4 +177,41 @@ test('Help: the next attack by someone else has advantage, and is used up', () =
     assert.ok(!('error' in r2));
     assert.deepEqual(r2.usedHelp, []);
     assert.equal(r2.outcomes[0].edge, null);
+});
+
+// ---- movement (A2b-1) ----
+
+test('speed: Blinded or Exhaustion 3 halves it, once', () => {
+    const base = make('Pip').speedFt;
+    assert.ok(base > 0);
+    assert.equal(make('Pip', ['blind']).speedFt, Math.floor(base / 2));
+    assert.equal(make('Pip', [], 3).speedFt, Math.floor(base / 2));
+    assert.equal(make('Pip', ['blind'], 3).speedFt, Math.floor(base / 2));   // not a quarter
+});
+
+test('who can move, and what getting up costs', () => {
+    for (const c of ['lock', 'grabbed', 'out']) assert.match(whyCantMove(make('Pip', [c]))!, /can't move/, c);
+    assert.match(whyCantMove(make('Pip', [], 5))!, /Exhaustion 5/);
+    assert.equal(whyCantMove(make('Pip', ['ground', 'blind'])), null);
+    const down = make('Pip', ['ground']);
+    assert.equal(standUpCostFt(down), Math.ceil(down.speedFt / 2 / 5) * 5);
+    assert.equal(standUpCostFt(make('Pip')), 0);
+});
+
+test('an attack that hits an Unconscious creature from 5 ft is a crit; a miss stays a miss', () => {
+    const pip = make('Pip');
+    const sword = pip.actions.find((a) => a.name === 'Sword')!;
+    const me = at(1, 0, pip);
+    const out = at(2, 1, make('Hound', ['out']));
+    assert.equal(closeCritOf(out.creature, 5), 'Hound: Unconscious, 5 ft away');
+    assert.equal(closeCritOf(out.creature, 10), null);
+    // advantage (Unconscious): two d20s, 19 kept; damage 1d8 doubled = 3 + 4
+    const hit = resolveTableAct(me, { actionKey: sword.key, target: 2, keepTurns: 0 }, [me, out], new Set(), fixedDice(2, 19, 3, 4));
+    assert.ok(!('error' in hit));
+    assert.equal(hit.outcomes[0].crit, true);
+    assert.equal(hit.outcomes[0].damage, 7 + sword.dmgMod);
+    const miss = resolveTableAct(me, { actionKey: sword.key, target: 2, keepTurns: 0 }, [me, out], new Set(), fixedDice(1, 1));
+    assert.ok(!('error' in miss));
+    assert.equal(miss.outcomes[0].result, 'miss');
+    assert.equal(miss.outcomes[0].crit, false);
 });

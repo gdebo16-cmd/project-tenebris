@@ -10,7 +10,7 @@ import { STATS, SKILLS, statKey, statName, type StatKey } from './stats.ts';
 import { getSpellCaps } from './spellLimits.ts';
 import { purseOf, type Purse } from './money.ts';
 import { featureKey, perRestUses, featureDiceAt, type PerRest, type RestUses } from './features.ts';
-import { cleanConditions, cleanExhaustion } from './afflictions.ts';
+import { cleanConditions, cleanExhaustion, speedAfter } from './afflictions.ts';
 import { weaponRuneEffects, armorRuneEffects, runicStrikeDice, utilityRuneEffects, type Rider, type Rune } from './runes.ts';
 import { RUNE_CALLING } from './runeLimits.ts';
 import type { MonsterInfo } from './monster.ts';
@@ -203,7 +203,8 @@ export function characterToCreature(data: SheetData): Creature {
     // Distance: (species speed + Speed stat + Fleet Rune 5 ft) scaled by how healthy you are
     const utilityRunes = utilityRuneEffects(ownedArmor, ownedWeapons);
     const fleetFt = utilityRunes.fleet ? 5 : 0;
-    const speedFt = Math.round((Number(ch.race_base_speed ?? 0) + Number(ch.spd ?? 0) + fleetFt) * (hpMax ? hpNow / hpMax : 1));
+    // Blinded and Exhaustion 3 halve it (A2b-1)
+    const speedFt = speedAfter(ch, Math.round((Number(ch.race_base_speed ?? 0) + Number(ch.spd ?? 0) + fleetFt) * (hpMax ? hpNow / hpMax : 1)));
 
     // Stolen Radiance (has_embers): ceil(level / 2) + INT mod (min 1), + CON mod from level 17
     const embersMax = ch.has_embers ? Math.max(1, Math.ceil(level / 2) + mod('int') + (level >= 17 ? mod('con') : 0)) : 0;

@@ -38,23 +38,27 @@ type Effect = {
     saves?: Partial<Record<StatKey, SaveEffect>>;
     cantAct?: true;                           // takes no actions on the table
     noWeapons?: true;                         // can't attack with a weapon (fists and spells still work)
+    // movement (A2b-1)
+    halfSpeed?: true;                         // its speed is halved (once, however many say so)
+    noMove?: true;                            // can't move at all
+    closeCrits?: true;                        // an attack that hits it from 5 ft is a crit
 };
 // "All saves" means all eight stats, Speed and Luck included
 const ALL = (e: SaveEffect): Record<StatKey, SaveEffect> => Object.fromEntries(STATS.map((s) => [s.key, e])) as Record<StatKey, SaveEffect>;
 
 export const AFFLICTIONS: Record<ConditionName, Effect> = {
-    blind:   { attacks: 'disadvantage' },
+    blind:   { attacks: 'disadvantage', halfSpeed: true },
     charm:   {},
     deaf:    { against: 'advantage', saves: { cha: 'disadvantage' } },
-    lock:    { against: 'advantage', saves: { str: 'fail', dex: 'fail' }, cantAct: true },
+    lock:    { against: 'advantage', saves: { str: 'fail', dex: 'fail' }, cantAct: true, noMove: true },
     mad:     { saves: { str: 'advantage', con: 'advantage' } },
     disease: { attacks: 'disadvantage', saves: { str: 'disadvantage', dex: 'disadvantage', con: 'disadvantage', int: 'disadvantage' } },
     panic:   { attacks: 'disadvantage' },
-    out:     { against: 'advantage', saves: { str: 'fail', dex: 'fail' }, cantAct: true },
+    out:     { against: 'advantage', saves: { str: 'fail', dex: 'fail' }, cantAct: true, noMove: true, closeCrits: true },
     bleed:   { saves: { dex: 'disadvantage' } },
     ground:  { attacks: 'disadvantage', against: 'close' },
     weak:    { noWeapons: true, saves: { str: 'fail', con: 'fail', int: 'disadvantage', wis: 'disadvantage', cha: 'disadvantage' } },
-    grabbed: { against: 'advantage', saves: { str: 'disadvantage', dex: 'disadvantage' } },
+    grabbed: { against: 'advantage', saves: { str: 'disadvantage', dex: 'disadvantage' }, noMove: true },
 };
 
 // Exhaustion: each level keeps everything from the levels below it. 6 (HP to 0), 7 (death rolls) and 8 (dead)
@@ -62,19 +66,47 @@ export const AFFLICTIONS: Record<ConditionName, Effect> = {
 export const EXHAUSTION_LEVELS: Record<number, Effect> = {
     1: { saves: ALL('disadvantage') },
     2: { attacks: 'disadvantage' },
-    3: { against: 'advantage' },
+    3: { against: 'advantage', halfSpeed: true },
     4: { saves: ALL('fail') },
-    5: { cantAct: true },
+    5: { cantAct: true, noMove: true },
 };
 
-// Every effect a creature has right now, each with the words that say why ("Blinded", "Exhaustion 2")
-function effectsOf(c: Creature): { why: string; fx: Effect }[] {
+// Every effect a creature has right now, each with the words that say why ("Blinded", "Exhaustion 2").
+// Takes only what it reads, so a sheet can use it while it is still working out the creature (its speed).
+type Afflicted = { conditions?: Record<string, boolean> | null; exhaustion?: unknown };
+function effectsOf(c: Afflicted): { why: string; fx: Effect }[] {
     const out: { why: string; fx: Effect }[] = [];
     const on = cleanConditions(c.conditions);
     for (const name of CONDITIONS) if (on[name]) out.push({ why: CONDITION_WORDS[name], fx: AFFLICTIONS[name] });
     const level = cleanExhaustion(c.exhaustion);
     for (let n = 1; n <= level; n++) if (EXHAUSTION_LEVELS[n]) out.push({ why: `Exhaustion ${n}`, fx: EXHAUSTION_LEVELS[n] });
     return out;
+}
+
+// ---- movement (A2b-1) ----
+
+// Its speed after conditions: halved once if anything halves it (Blinded, Exhaustion 3)
+export function speedAfter(c: Afflicted, speedFt: number): number {
+    return effectsOf(c).some((e) => e.fx.halfSpeed) ? Math.floor(speedFt / 2) : speedFt;
+}
+
+// Why it can't move, or null when it can
+export function whyCantMove(c: Creature): string | null {
+    const stuck = effectsOf(c).find((e) => e.fx.noMove);
+    return stuck ? `${c.name} can't move (${stuck.why})` : null;
+}
+
+// What getting up costs a Grounded creature: half its speed, in whole hexes (5 ft each), rounded up. 0 when standing.
+export function standUpCostFt(c: Creature): number {
+    if (!cleanConditions(c.conditions).ground) return 0;
+    return Math.ceil(c.speedFt / 2 / 5) * 5;
+}
+
+// An attack that hits from 5 ft is a crit (Unconscious): the reason, or null
+export function closeCritOf(target: Creature, feet: number): string | null {
+    if (feet > 5) return null;
+    const e = effectsOf(target).find((x) => x.fx.closeCrits);
+    return e ? `${target.name}: ${e.why}, 5 ft away` : null;
 }
 
 // ---- asking the table ----

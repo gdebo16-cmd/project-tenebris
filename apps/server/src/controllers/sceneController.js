@@ -4,8 +4,10 @@
 // Spec: docs/specs/table.md.
 import { isTerrainKind, isSurface, isFeatureKind, LIGHT_FEATURES, WALL_OPENINGS, MAX_LIGHTS, MAX_HEIGHT, checkLookChange, applyLookChange, boardOf, keepOnBoard, paintCliffs, paintRoofs, paintWallTypes, isWallType, buildingById, buildingParts, findWalk, wallsOf, hexKey, hexFromKey, hexesForSpeed, onBoard, modelById, checkFacing, checkFeatureChange, footprintOnBoard, coversToken, ON_A_TOKEN, FEET_PER_HEX } from '@tenebris/rules/board';
 import { characterToCreature } from '@tenebris/rules/creature';
+import { whyCantMove, standUpCostFt } from '@tenebris/rules/afflictions';
 import * as Scenes from '../models/sceneModel.js';
 import * as Monsters from '../models/monsterModel.js';   // for memberRole(campId, userId)
+import * as Characters from '../models/characterModel.js';
 import { getMonster } from '../models/monsterPack.js';
 import { tokenView, tellTable as sendTable, turnsView, tellTurns, visionOf, tableView, overlayView } from './tableNews.js';
 import { useOf, movementLeftFt, spendMove, dash } from '@tenebris/rules/turns';
@@ -309,17 +311,27 @@ export async function placeToken(req, res) {
 
 // A token's walking speed in feet: the character's sheet, the stat block (a monster's or a summon's), 30 ft for an
 // old summon placed before E2c (a name and nothing else)
-async function speedFtOf(token) {
+async function moverSheetOf(token) {
     if (token.kind === 'character' && token.character_id && token.owner_id) {
         const data = await loadSheetData(token.character_id, token.owner_id);
-        return data ? characterToCreature(data).speedFt : 0;
+        const creature = data ? characterToCreature(data) : null;
+        return { creature, speedFt: creature?.speedFt ?? 0 };
     }
     if (token.campaign_monster_id) {
         const row = await Monsters.getOne(token.campaign_monster_id);
         const creature = row ? creatureOfRow(row) : null;
-        return creature ? creature.speedFt : 0;
+        return { creature, speedFt: creature?.speedFt ?? 0 };
     }
-    return SUMMON_SPEED_FT;
+    return { creature: null, speedFt: SUMMON_SPEED_FT };
+}
+
+// Saves a creature's conditions after the table changed one (getting up from Grounded, A2b-1)
+async function saveConditionsOf(token, conditions) {
+    if (token.kind === 'character' && token.character_id && token.owner_id) {
+        await Characters.updateSheetState(token.character_id, token.owner_id, { conditions });
+    } else if (token.campaign_monster_id) {
+        await Monsters.saveState(token.campaign_monster_id, { conditions });
+    }
 }
 
 // The token, after checking the person may move it (its owner, or the DM). Answers { token, role, isDm } or null
@@ -355,7 +367,12 @@ export async function moveToken(req, res) {
 
     const walls = wallsOf(token.terrain, token.features);
     if (walls.has(hexKey({ q, r }))) return res.status(400).json({ error: "A token can't stand there (a wall, tree, boulder or pillar)" });
-    const speedFt = await speedFtOf(token);
+    // A2b-1: Paralyzed, Grabbed, Unconscious (and Exhaustion 5) can't move; a Grounded creature gets up first, which
+    // costs half its speed in a fight, and then it isn't Grounded any more
+    const { creature, speedFt } = await moverSheetOf(token);
+    const stuck = creature ? whyCantMove(creature) : null;
+    if (stuck) return res.status(400).json({ error: stuck });
+    const standFt = creature ? standUpCostFt(creature) : 0;
     const others = await tokensForTurn(token);
     const board = { terrain: token.terrain, features: token.features, heights: token.look?.heights };
 
@@ -365,7 +382,12 @@ export async function moveToken(req, res) {
             const turn = turnOfToken(raw, token, others);
             const charge = chargeOf({ isDm, ...turn });
             if (charge === 'refuse') return { status: 403, error: "It isn't your turn" };
-            const use = charge === 'spend' ? useOf(turn.state.uses, turn.key) : null;
+            let use = charge === 'spend' ? useOf(turn.state.uses, turn.key) : null;
+            if (use && standFt > 0) {
+                const before = movementLeftFt(use, speedFt);
+                if (before < standFt) return { status: 400, error: `Getting up costs ${standFt} ft; ${before} ft of movement left this turn` };
+                use = { ...use, movedFt: use.movedFt + standFt };
+            }
             const leftFt = use ? movementLeftFt(use, speedFt) : null;
             const maxSteps = use ? Math.floor(leftFt / FEET_PER_HEX) : isDm ? DM_MAX_STEPS : hexesForSpeed(speedFt);
             const walk = findWalk({ q: token.q, r: token.r }, { q, r }, board, maxSteps, { radius: boardOf(token.look) });
@@ -388,6 +410,7 @@ export async function moveToken(req, res) {
         throw err;
     }
     if (out.error) return res.status(out.status ?? 400).json({ error: out.error });
+    if (standFt > 0) await saveConditionsOf(token, { ...creature.conditions, ground: false });     // it got up
 
     const scene = await Scenes.getScene(token.scene_id);
     res.json(await sceneAnswer(token.campaign_id, role, req.session.userId, scene));

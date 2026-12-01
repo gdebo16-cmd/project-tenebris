@@ -11,7 +11,7 @@ import { modOf, healthInit, proficiencyBonus } from './math.ts';
 import { STATS, SKILLS, statKey, type StatKey } from './stats.ts';
 import { purseOf } from './money.ts';
 import { utilityRuneEffects } from './runes.ts';
-import { cleanConditions, cleanExhaustion } from './afflictions.ts';
+import { cleanConditions, cleanExhaustion, speedAfter } from './afflictions.ts';
 import type { HpRequest, TempHpRequest } from './health.ts';
 import type { Creature, CreatureFeature, WeaponAction } from './creature.ts';
 
@@ -145,7 +145,7 @@ export function monsterToCreature(m: PackMonster, row: CampaignMonsterRow): Crea
         armorClass: { value: Number(m.armor ?? 10), resist: unique(m.resistances) },
         initiative: init,
         proficiency: prof,
-        speedFt: Math.round(walk * (hpMax ? hpNow / hpMax : 1)),
+        speedFt: speedAfter(row, Math.round(walk * (hpMax ? hpNow / hpMax : 1))),     // Blinded and Exhaustion 3 halve it
         stats: STATS.map((s) => ({ key: s.key, label: s.label, score: score(s.key), mod: mod(s.key) })),
         saves: Object.fromEntries(STATS.map((s) => [s.key, mod(s.key) + (saves.includes(s.key) ? prof : 0)])),
         skills: SKILLS.map((s) => {

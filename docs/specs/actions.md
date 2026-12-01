@@ -89,7 +89,20 @@ The 2024 rules rename some (Utilize, Study, Influence, Magic) and add nothing a 
   - Rolls made from the sheet (not on the table) have no edge yet: they have no target.
   - The sheet's tiles still show the short ids ("Lock", "Disease"); only `grabbed` reads as its new name.
 
-- **A2b What else the conditions do (later, not built):** from Gabriel's chart notes, none of these is a d20 edge:
+- **A2b-1 Movement: done 2026-12-01 (Claude).** In `afflictions.ts`: `speedAfter()` halves speed once for Blinded or
+  Exhaustion 3 (used where a character's and a monster's speed are worked out, so the card, moves and Dash follow);
+  `whyCantMove()` for Paralyzed, Grabbed, Unconscious and Exhaustion 5; `standUpCostFt()`: a Grounded creature's move
+  first gets it up, which costs half its speed (rounded up to whole hexes) in a fight, and then Grounded is switched off
+  (`moveToken` in `sceneController.js`); out of a fight getting up costs nothing. `closeCritOf()`: an attack that hits
+  an Unconscious creature from 5 ft is a crit (it never turns a miss into a hit). Check: `tests/e2e/actions.spec.js`.
+- Gabriel's answers for the rest of A2b (2026-12-01): turn rolls (Break free, Pick up weapon, the Bleeding save) are
+  **buttons**, against **the DC of whoever caused the condition** (DC 10 when nobody did); Poisoned spreading rolls by
+  itself; the Bleeding save is an **Endurance** save; Charmed and Panicked can still be switched by hand, and a spell or
+  item that causes one asks for targets and records the caster; madness is **a wheel** of the pieces in range (a friend:
+  its turn is played for it; a foe: the player plays the turn); at 0 HP a creature makes **death rolls** (3 successes:
+  up with 1 HP; 3 failures: dead; a natural 20 counts two successes, a natural 1 two failures). Built in this order:
+  A2b-4 who caused it, A2b-2 turn buttons, A2b-3 death rolls, A2b-5 the madness wheel.
+- **A2b What else the conditions do:** from Gabriel's chart notes, none of these is a d20 edge:
   Blinded halves speed; Charmed can't attack whoever charmed it; Paralyzed and Grabbed can't move, Grabbed makes a Might
   check each turn to break free; Mad: every hit is a crit, and each turn it picks a target and an attack at random,
   friend or foe; Poisoned: 25% each turn to spread to pieces within 10 ft; Panicked must move as far as it can from

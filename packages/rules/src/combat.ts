@@ -10,7 +10,7 @@
 //   - advantage / disadvantage (A2, 2026-12-01): conditions, exhaustion and long range, from afflictions.ts.
 //     A creature that can't act (Paralyzed, Unconscious, Exhaustion 5) is refused before anything is spent.
 import { rollDice, rollToHit, type Rng, type ToHitRoll } from './dice.ts';
-import { attackEdge, saveEdge, whyCantAct, edgeText, type EdgeWhy, type AttackMarks } from './afflictions.ts';
+import { attackEdge, saveEdge, whyCantAct, edgeText, closeCritOf, type EdgeWhy, type AttackMarks } from './afflictions.ts';
 import { type Hex, hexKey, distance } from './board/hex.ts';
 import { canSee, areaHexes, checkArea, type Area } from './sight.ts';
 import { spendSlot, type UsedSlots } from './sheetState.ts';
@@ -193,7 +193,7 @@ export function resolveTableAct(
     const feetTo = (t: Placed) => distance(actor.hex, t.hex) * 5;
     if (weapon) {
         const normalFt = normalRangeFt(weapon.range);
-        const outcomes = targets.map((t) => weaponAttack(weapon, t, attackEdge(me, t.creature!, feetTo(t), normalFt, marksOn(t)), rng));
+        const outcomes = targets.map((t) => weaponAttack(weapon, t, attackEdge(me, t.creature!, feetTo(t), normalFt, marksOn(t)), closeCritOf(t.creature!, feetTo(t)), rng));
         return { actionName: weapon.name, kind: 'weapon', castLevel: null, usedSlots: null, area: null, outcomes, usedHelp };
     }
 
@@ -216,7 +216,7 @@ export function resolveTableAct(
 
     if (s.attack_type) {
         // an attack spell: every target is rolled against separately
-        for (const t of targets) outcomes.push(spellAttack(s, dice, dmgMod, t, attackEdge(me, t.creature!, feetTo(t), null, marksOn(t)), rng));
+        for (const t of targets) outcomes.push(spellAttack(s, dice, dmgMod, t, attackEdge(me, t.creature!, feetTo(t), null, marksOn(t)), closeCritOf(t.creature!, feetTo(t)), rng));
     } else if (s.opponent_save_roll) {
         // a save spell: one damage roll for everyone; each target that fails takes it, a success takes none
         const damage = dice ? Math.max(0, rollDice(dice, rng).total + dmgMod) : 0;
@@ -248,23 +248,28 @@ export function resolveTableAct(
 
 const isHealSpell = (s: SpellAction, level: number) => !s.attack_type && !s.opponent_save_roll && !spellDiceAt(s, level) && !!spellHealAt(s, level);
 
-function weaponAttack(a: WeaponAction, t: Placed, why: EdgeWhy, rng: Rng): Outcome {
+// closeCrit (A2b-1): an attack that HITS an Unconscious target from 5 ft is a crit. It never turns a miss into a hit.
+const isCrit = (r: ToHitRoll, hit: boolean, closeCrit: string | null) => r.crit || (hit && !!closeCrit);
+
+function weaponAttack(a: WeaponAction, t: Placed, why: EdgeWhy, closeCrit: string | null, rng: Rng): Outcome {
     const r = rollToHit(a.hit, rng, why.edge);
     const out: Outcome = { ...blank(t), toHit: { natural: r.natural, total: r.total }, crit: r.crit, edge: edgeNote(why, r) };
     if (!beats(r, t.creature!.armorClass.value)) return { ...out, result: 'miss' };
-    const base = Math.max(0, rollDice(a.dice, rng, r.crit).total + a.dmgMod);
-    const riders = a.riders.reduce((sum, x) => sum + rollDice(x.dice, rng, r.crit).total, 0);
-    return { ...out, result: 'hit', damage: base + riders };
+    const crit = isCrit(r, true, closeCrit);
+    const base = Math.max(0, rollDice(a.dice, rng, crit).total + a.dmgMod);
+    const riders = a.riders.reduce((sum, x) => sum + rollDice(x.dice, rng, crit).total, 0);
+    return { ...out, result: 'hit', crit, damage: base + riders };
 }
 
-function spellAttack(s: SpellAction, dice: string | null, dmgMod: number, t: Placed, why: EdgeWhy, rng: Rng): Outcome {
+function spellAttack(s: SpellAction, dice: string | null, dmgMod: number, t: Placed, why: EdgeWhy, closeCrit: string | null, rng: Rng): Outcome {
     const ac = t.creature!.armorClass.value;
     if (s.beams > 1) {
         // several beams: each rolls to hit on its own, and each that hits deals its own damage
         const beams = Array.from({ length: s.beams }, () => {
             const r = rollToHit(s.toHit, rng, why.edge);
             const hit = beats(r, ac);
-            return { hit, total: r.total, damage: hit && dice ? Math.max(0, rollDice(dice, rng, r.crit).total + dmgMod) : 0, crit: r.crit && hit };
+            const crit = hit && isCrit(r, hit, closeCrit);
+            return { hit, total: r.total, damage: hit && dice ? Math.max(0, rollDice(dice, rng, crit).total + dmgMod) : 0, crit };
         });
         const damage = beams.reduce((sum, b) => sum + b.damage, 0);
         // every beam rolls with the same edge; the feed gives the reasons once, not each beam's two dice
@@ -274,7 +279,8 @@ function spellAttack(s: SpellAction, dice: string | null, dmgMod: number, t: Pla
     const r = rollToHit(s.toHit, rng, why.edge);
     const out: Outcome = { ...blank(t), toHit: { natural: r.natural, total: r.total }, crit: r.crit, edge: edgeNote(why, r) };
     if (!beats(r, ac)) return { ...out, result: 'miss' };
-    return { ...out, result: 'hit', damage: dice ? Math.max(0, rollDice(dice, rng, r.crit).total + dmgMod) : 0 };
+    const crit = isCrit(r, true, closeCrit);
+    return { ...out, result: 'hit', crit, damage: dice ? Math.max(0, rollDice(dice, rng, crit).total + dmgMod) : 0 };
 }
 
 // ---- telling the table ----
