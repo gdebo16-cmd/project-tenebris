@@ -3,7 +3,7 @@
 // call the same ones to preview. Each answers { error } with a reason, or the checked result.
 import { type Hex, type BoardOutline, hexKey, hexFromKey, onBoard } from './hex.ts';
 import { type Feature, featureBlocksMovement } from './terrain.ts';
-import { TURNS, footprintOf, modelFootprint } from './models.ts';
+import { TURNS, footprintOf, modelFootprint, buildingParts } from './models.ts';
 
 export const MIN_FEATURE_SIZE = 0.5;
 export const MAX_FEATURE_SIZE = 2;
@@ -36,7 +36,10 @@ export function footprintOnBoard(origin: Hex, feature: Feature, board: BoardOutl
 // Would this object stand on a token? Only an object that blocks movement can't share a hex with one
 // (Gabriel, 2026-11-29); a bush or a light can. tokenKeys: the hexKeys the board's tokens stand on.
 export function coversToken(origin: Hex, feature: Feature, tokenKeys: ReadonlySet<string>): boolean {
-    if (tokenKeys.size === 0 || !featureBlocksMovement(feature)) return false;
+    if (tokenKeys.size === 0) return false;
+    // a building: only its walls (a token may stand in its door or inside it)
+    if (feature.kind === 'building') return buildingParts(origin, feature).some((p) => p.part === 'wall' && tokenKeys.has(hexKey(p.hex)));
+    if (!featureBlocksMovement(feature)) return false;
     return modelFootprint(origin, feature).some((hex) => tokenKeys.has(hexKey(hex)));
 }
 export const ON_A_TOKEN = "A token is standing there: move it first";

@@ -44,3 +44,58 @@ test('a placed house: a token walks in only through the door', () => {
     assert.ok(walk);
     assert.ok(walk.path.some((h) => hexKey(h) === hexKey(stamp.door)), 'the way in goes through the door');
 });
+
+// ---- buildings as ONE object (rework R1): a rule per hex, and the object editor moves, turns and deletes it ----
+import { buildingParts, objectKeyAt, wallsOf, sightOf, stepCost, checkFeatureChange, coversToken, type Feature } from '../src/board.ts';
+import { canSee } from '../src/sight.ts';
+
+const house: Feature = { kind: 'building', building: 'house', size: 1 };
+const partsAt = (origin: { q: number; r: number }, f: Feature) => new Map(buildingParts(origin, f).map((p) => [hexKey(p.hex), p.part]));
+
+test('a building object covers its whole shape: 7 floor, a door and 11 walls, standing on its middle', () => {
+    const parts = buildingParts({ q: 0, r: 0 }, house);
+    assert.equal(parts.length, 19);
+    assert.deepEqual(parts[0], { hex: { q: 0, r: 0 }, part: 'floor' });
+    assert.equal(parts.filter((p) => p.part === 'floor').length, 7);
+    assert.equal(parts.filter((p) => p.part === 'door').length, 1);
+    assert.equal(parts.filter((p) => p.part === 'wall').length, 11);
+});
+
+test('its walls block walking and sight; its door and inside do not', () => {
+    const board: Board = { features: { '0,0': house } };
+    const parts = partsAt({ q: 0, r: 0 }, house);
+    const wall = [...parts].find(([, p]) => p === 'wall')![0];
+    const blockers = wallsOf({}, board.features!);
+    assert.ok(blockers.has(wall));
+    assert.ok(!blockers.has('0,0') && !blockers.has('2,-1'));                   // the middle and the door
+    assert.equal(stepCost(board, '3,-2', '2,-1'), 1);                           // into the doorway
+    assert.equal(stepCost(board, '2,-1', '1,-1'), 1);                           // and on inside
+    const walk = findWalk({ q: 4, r: -2 }, { q: 0, r: 0 }, board, 20);
+    assert.ok(walk && walk.path.some((h) => hexKey(h) === '2,-1'), 'the way in is the door');
+    assert.equal(canSee({ q: 3, r: -1 }, { q: 1, r: -1 }, sightOf({}, board.features!)), true);   // through the door
+    assert.equal(canSee({ q: -3, r: 0 }, { q: 0, r: 0 }, sightOf({}, board.features!)), false);   // through a wall
+});
+
+test('one object: any of its hexes picks it, and taking it away takes the whole building', () => {
+    const features: Record<string, Feature> = { '0,0': house, '5,5': { kind: 'tree' } };
+    const wall = [...partsAt({ q: 0, r: 0 }, house)].find(([, p]) => p === 'wall')![0];
+    assert.equal(objectKeyAt(features, wall), '0,0');
+    assert.equal(objectKeyAt(features, '2,-1'), '0,0');                         // the door
+    const { '0,0': _gone, ...rest } = features;
+    assert.equal(wallsOf({}, rest).has(wall), false);
+});
+
+test('the object editor moves and turns a building as one; its walls may not land on a token, its inside may', () => {
+    const features: Record<string, Feature> = { '0,0': house };
+    const moved = checkFeatureChange(features, '0,0', { moveTo: { q: 3, r: 0 } }, 12);
+    assert.ok(!('error' in moved));
+    assert.ok('features' in moved && moved.features['3,0']?.kind === 'building' && !moved.features['0,0']);
+    const turned = checkFeatureChange(features, '0,0', { turn: 1 }, 12);
+    assert.ok('features' in turned);
+    const door = buildingParts({ q: 0, r: 0 }, turned.features['0,0']).find((p) => p.part === 'door')!.hex;
+    assert.notDeepEqual(door, { q: 2, r: -1 });                                  // the door went round with it
+    assert.equal(coversToken({ q: 0, r: 0 }, house, new Set(['0,0', '2,-1'])), false);   // inside and in the door: fine
+    const wall = [...partsAt({ q: 0, r: 0 }, house)].find(([, p]) => p === 'wall')![0];
+    assert.equal(coversToken({ q: 0, r: 0 }, house, new Set([wall])), true);
+    assert.ok('error' in checkFeatureChange(features, '0,0', { moveTo: { q: 11, r: 0 } }, 12));   // part off the board
+});

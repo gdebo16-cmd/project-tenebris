@@ -2,7 +2,7 @@
 // The server decides everything (hard rule): painting, placing and removing are DM only; moving is the token's
 // owner or the DM, and a move must have a path around walls (findPath from @tenebris/rules/hex).
 // Spec: docs/specs/table.md.
-import { isTerrainKind, isSurface, isFeatureKind, LIGHT_FEATURES, WALL_OPENINGS, MAX_LIGHTS, MAX_HEIGHT, checkLookChange, applyLookChange, boardOf, keepOnBoard, paintCliffs, paintRoofs, checkBuilding, findWalk, wallsOf, hexKey, hexFromKey, hexesForSpeed, onBoard, modelById, checkFacing, checkFeatureChange, footprintOnBoard, coversToken, ON_A_TOKEN } from '@tenebris/rules/board';
+import { isTerrainKind, isSurface, isFeatureKind, LIGHT_FEATURES, WALL_OPENINGS, MAX_LIGHTS, MAX_HEIGHT, checkLookChange, applyLookChange, boardOf, keepOnBoard, paintCliffs, paintRoofs, checkBuilding, buildingById, findWalk, wallsOf, hexKey, hexFromKey, hexesForSpeed, onBoard, modelById, checkFacing, checkFeatureChange, footprintOnBoard, coversToken, ON_A_TOKEN } from '@tenebris/rules/board';
 import { characterToCreature } from '@tenebris/rules/creature';
 import * as Scenes from '../models/sceneModel.js';
 import * as Monsters from '../models/monsterModel.js';   // for memberRole(campId, userId)
@@ -152,6 +152,9 @@ export async function paint(req, res) {
             if (feature.kind === 'model') {
                 if (typeof feature.model !== 'string' || !modelById(feature.model)) return res.status(400).json({ error: 'Invalid model' });
                 placed = { kind: 'model', model: feature.model, size };
+            } else if (feature.kind === 'building') {       // one object over several hexes; which shape: buildings.ts
+                if (!buildingById(feature.building)) return res.status(400).json({ error: 'Unknown building' });
+                placed = { kind: 'building', building: feature.building, size: 1 };
             } else {
                 placed = { kind: feature.kind, size, ...(color ? { color } : {}) };
             }

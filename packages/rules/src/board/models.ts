@@ -1,4 +1,5 @@
 import { type Hex, hexKey, hexFromKey } from './hex.ts';
+import { buildingById, buildingCells, type BuildingPart } from './buildings.ts';
 import { LIBRARY_MODELS } from './modelsLibrary.ts';
 import { OWN_MODELS } from './modelsOwn.ts';
 import { type BoardStyle } from './scene.ts';
@@ -24,7 +25,7 @@ const BY_ID = new Map(BOARD_MODELS.map((m) => [m.id, m]));
 const BY_KIND = new Map(BOARD_MODELS.filter((m) => m.kind).map((m) => [m.kind, m]));
 
 // turn and anchor (object editor, O1): see footprintHexes below
-export type Modeled = { kind: string; model?: string; turn?: number; anchor?: number };
+export type Modeled = { kind: string; model?: string; building?: string; turn?: number; anchor?: number };
 
 // Tests only: put a made-up model in the list (today's real models are one hex each). Answers a function that takes it out again.
 export function addTestModel(model: BoardModel): () => void {
@@ -81,8 +82,12 @@ export function footprintHexes(origin: Hex, footprint: readonly Hex[] = ONE_HEX,
     });
 }
 
-// A feature's footprint, before it is placed: its model's, or one hex
+// A feature's footprint, before it is placed: a building's shape, its model's, or one hex
 export function footprintOf(feature: Modeled): readonly Hex[] {
+    if (feature.kind === 'building') {
+        const shape = buildingById(feature.building);
+        return shape ? buildingCells(shape).map((c) => c.hex) : ONE_HEX;
+    }
     return modelOf(feature)?.footprint ?? ONE_HEX;
 }
 
@@ -91,6 +96,14 @@ const stepsOf = (turn: unknown): number => (Number.isInteger(turn) ? (((turn as 
 
 export function modelFootprint(origin: Hex, feature: Modeled): Hex[] {
     return footprintHexes(origin, footprintOf(feature), stepsOf(feature.turn), feature.anchor ?? 0);
+}
+
+// A placed building's hexes with their parts (wall / door / floor), in the same order as modelFootprint
+export function buildingParts(origin: Hex, feature: Modeled): { hex: Hex; part: BuildingPart }[] {
+    const shape = feature.kind === 'building' ? buildingById(feature.building) : undefined;
+    if (!shape) return [];
+    const cells = buildingCells(shape);
+    return modelFootprint(origin, feature).map((hex, i) => ({ hex, part: cells[i].part }));
 }
 
 // Which object is on this hex? Answers the hexKey the object is saved under (its own hex), or null.

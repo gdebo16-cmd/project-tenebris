@@ -79,6 +79,30 @@ fades while it's inside.
   the Play Session while it was inside and solid again after it left. "Test" put back as the live board.
 - Not done: no outline of a building under the mouse before it's placed.
 
+## Rework: buildings as objects (Gabriel, 2026-11-30)
+
+After trying T10.5: placed buildings were **very hard to delete** (loose wall paint, a door and roof marks, each erased
+on its own) and **looked like walls with doors** (the castle walls with their posts, no house look). His answers:
+
+- **A building is one object.** One click selects it; Delete removes all of it; Select moves, turns and copies it
+  (the object editor already does this for objects that cover several hexes). Its walls block movement and sight;
+  its inside and its door are walkable. Painted Block walls stay walls; buildings are their own thing.
+- **Built in code now, his Eclipse models later:** a proper house: thin plaster walls with dark timber beams,
+  windows, a wooden door, a tiled roof with a ridge and eaves, a chimney; colours and sizes in Tune. Later some
+  buildings can use an Eclipse model instead.
+
+### Steps
+
+- **R1 Rules:** a `building` object (`{ kind: 'building', building: 'house', turn }`) whose footprint is the
+  shape's hexes; each hex has its own rule: wall hexes block movement and sight, the inside and the door don't.
+  Placing checks the board edge and tokens (only under walls); select / move / turn / copy / delete use the object
+  editor. Tests.
+- **R2 The look:** the house built in code over its footprint (walls along the outline, timber, windows, door, tiled
+  roof that fades while a token is inside, chimney); a 'Houses' group in Tune.
+- **R3 Swap the buttons:** Object → Buildings places the object; the old "lay down paint" building brush goes.
+  Buildings already stamped as paint on scene 11 stay as paint (erase them by hand once).
+- **R4 Check:** place, walk in through the door, roof fades, then move, turn and delete a building in one go each.
+
 ## Not in T10 (later)
 
 - Doors that open and close or lock; windows; floors inside; several storeys; buildings as models from Eclipse.
