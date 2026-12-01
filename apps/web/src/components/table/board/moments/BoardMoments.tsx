@@ -86,8 +86,9 @@ export function HoverGlow({ hex, heights }: { hex: Hex | null; heights: Heights 
 // ---- where a token would walk ----
 
 // Footprints along the path: alternating left and right, turned the way they're walking. The last hex gets a ring.
-// reach (turn economy E3): the steps up to path[reach] fit in the movement left; the ones after it are red.
-const PATH_OK = '#f5e6c0', PATH_TOO_FAR = '#e05a4a';
+// reach (turn economy E3): the steps up to path[reach] fit in the movement left; the ones after it are red, brighter
+// and bigger, so they stand out on green grass (the first red was a dark dot that hardly showed).
+const PATH_OK = '#f5e6c0', PATH_TOO_FAR = '#ff3b2f';
 export function PathPreview({ path, heights, reach = Infinity }: { path: Hex[] | null; heights: Heights; reach?: number }) {
     const prints = useMemo(() => {
         if (!path || path.length < 2) return [];
@@ -96,14 +97,14 @@ export function PathPreview({ path, heights, reach = Infinity }: { path: Hex[] |
             const [ax, , az] = hexToWorld(path[i - 1], 1);
             const [bx, , bz] = hexToWorld(path[i], 1);
             const turn = Math.atan2(bx - ax, bz - az);
-            const y = 0.105 + liftOf(heights, path[i]);
+            const y = 0.114 + liftOf(heights, path[i]);   // clear of the tile tops (0.1): at 0.105 the far prints lost to the grass (z-fighting)
             for (const [t, side] of [[0.35, -1], [0.75, 1]] as const) {      // two steps per hex
                 const sx = Math.cos(turn) * 0.13 * side, sz = -Math.sin(turn) * 0.13 * side;
                 out.push({ x: ax + (bx - ax) * t + sx, y, z: az + (bz - az) * t + sz, turn, far: i > reach });
             }
         }
         return out;
-    }, [path, heights]);
+    }, [path, heights, reach]);
     if (!path || path.length < 2) return null;
     const end = path[path.length - 1];
     const [ex, , ez] = hexToWorld(end, 1);
@@ -112,16 +113,18 @@ export function PathPreview({ path, heights, reach = Infinity }: { path: Hex[] |
             {([false, true] as const).map((far) => {
                 const some = prints.filter((p) => p.far === far);
                 return some.length > 0 && (
-                    <Instances key={String(far)} limit={some.length} raycast={() => null}>
+                    // keyed by the count too: Instances keeps the room it was first given (limit), so a longer path
+                    // would leave its extra footprints undrawn
+                    <Instances key={`${far}:${some.length}`} limit={some.length} raycast={() => null}>
                         <circleGeometry args={[1, 12]} />
-                        <meshBasicMaterial color={far ? PATH_TOO_FAR : PATH_OK} transparent opacity={far ? 0.75 : 0.55} depthWrite={false} />
+                        <meshBasicMaterial color={far ? PATH_TOO_FAR : PATH_OK} transparent opacity={far ? 0.95 : 0.55} depthWrite={false} />
                         {some.map((p, i) => (
-                            <Instance key={i} position={[p.x, p.y, p.z]} rotation={[-Math.PI / 2, 0, p.turn]} scale={[0.07, 0.12, 1]} />
+                            <Instance key={i} position={[p.x, p.y, p.z]} rotation={[-Math.PI / 2, 0, p.turn]} scale={far ? [0.1, 0.16, 1] : [0.07, 0.12, 1]} />
                         ))}
                     </Instances>
                 );
             })}
-            <mesh position={[ex, 0.106 + liftOf(heights, end), ez]} rotation={[-Math.PI / 2, 0, 0]}>
+            <mesh position={[ex, 0.115 + liftOf(heights, end), ez]} rotation={[-Math.PI / 2, 0, 0]}>
                 <ringGeometry args={[0.55, 0.68, 40]} />
                 <meshBasicMaterial color={path.length - 1 > reach ? PATH_TOO_FAR : PATH_OK} transparent opacity={0.6} depthWrite={false} />
             </mesh>
