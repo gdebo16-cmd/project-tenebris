@@ -36,6 +36,15 @@ See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
 
+### 2026-11-30 — Claude (turns E1, the turn-economy plan, first-person answers; Gabriel: "Both", "Yes", "Minimap", "Do 1 and 2")
+Branch **`feat/board-tune`**, not merged, not pushed. Moving to a new chat to save usage; this entry is the handoff.
+- **Plan:** `docs/specs/turn-economy.md`, Gabriel's decisions in items 1–10, steps **E1–E8**. In short: a player moves / acts only on their creature's turn (or freely out of a fight); movement, action, bonus action, reaction are tracked per turn; **Dash** on the card and the sheet; the table card holds only movement plus an **Attack** button that opens the player's own **action block** beside the board; **monster abilities never show on the table (VTT)**: the DM opens a **DM window** (separate window, laptop screen) with the **minimap** (flat top-down view of everything, hidden monsters, HP, the party's fog as a shade), the monster sheets and controls; the **TV board is the players' view** (their fog, no monster HP). The phone remote (Stage 4) reuses the action block.
+- **Today's leak to fix in E3:** step 17's card shows a monster's attacks to the DM on the table page.
+- **E1 done** (this commit): `packages/rules/src/turns.ts` (`movementLeftFt`, `spendMove`, `spendAct`, `dash`, `startTurn`, `mayActNow`, `turnUsesOf`) and 7 tests in `packages/rules/test/turns.test.ts` (238 in all).
+- **Next: E2** (server: the per-turn record lives with the turn order in `campaigns.initiative`; `moveToken` checks whose turn and what's left; acts spend the action / bonus / reaction; a Dash route; reset when the turn moves on in `dmController.initiative`).
+- **First person (camera C4 / turn step E7):** answers in `docs/specs/board-camera.md` (DM any token, players their own; fog of war applies; follows the token and can look around).
+- **Gabriel's `Tune.tsx`** has uncommitted changes of his own: commit only your own lines from it (committed file + your change, staged as a blob), as every commit today did.
+
 ### 2026-11-30 — Claude (buildings R3–R4, wall types W3/W6, camera C3, town houses H1–H5; Gabriel: "Do all three", "Yes, do all of H", "Download whatever you need")
 Branch **`feat/board-tune`**, not merged, not pushed. Specs: `real-terrain-t10.md` (rework), `wall-types-castle.md`, `board-camera.md`, `town-houses.md` (all with "As built").
 - **Buildings:** the Object tab places one building object (R3 `07ff200`); a building opens painted walls under its door and floor (R4 `f686098`).

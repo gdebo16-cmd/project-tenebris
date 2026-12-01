@@ -34,7 +34,10 @@ angles (play will almost never be top-down), and a world around the board (groun
 - **C2 Angles:** the presets above in Tune (lean, turn, distance, lens each); a view picker by the board replaces the
   Tilted / Top-down button; Map Editor starts top-down, a Play Session starts on Overview; Close on the turn follows.
 - **C3 World around the board:** Ground, Distance (fog), Horizon and Sky groups in Tune, each with a Show switch.
-- **C4 First person:** later; questions first (whose eyes, does fog of war decide what shows, how it moves).
+- **C4 First person:** answered by Gabriel (2026-11-30):
+  1. **Whose eyes: both.** The DM can look through any token; each player through their own.
+  2. **Fog of war: yes.** First person shows only what that token can see.
+  3. **Moving: it follows the token, and you can also look around** (turn the view while standing).
 
 ## Not in this track
 
