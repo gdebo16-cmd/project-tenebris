@@ -10,7 +10,7 @@
 //   - advantage / disadvantage (A2, 2026-12-01): conditions, exhaustion and long range, from afflictions.ts.
 //     A creature that can't act (Paralyzed, Unconscious, Exhaustion 5) is refused before anything is spent.
 import { rollDice, rollToHit, type Rng, type ToHitRoll } from './dice.ts';
-import { attackEdge, saveEdge, whyCantAct, edgeText, type EdgeWhy } from './afflictions.ts';
+import { attackEdge, saveEdge, whyCantAct, edgeText, type EdgeWhy, type AttackMarks } from './afflictions.ts';
 import { type Hex, hexKey, distance } from './board/hex.ts';
 import { canSee, areaHexes, checkArea, type Area } from './sight.ts';
 import { spendSlot, type UsedSlots } from './sheetState.ts';
@@ -67,7 +67,7 @@ export function spellRangeFt(spell: SpellAction): number {
 
 // What the table's Act menu shows for one creature: each action, how far it reaches, and whether it can target an area
 export type ActChoice = {
-    key: string; name: string; kind: 'weapon' | 'spell'; rangeFt: number;
+    key: string; name: string; kind: 'weapon' | 'spell' | 'help'; rangeFt: number;   // 'help': the Help action (A3)
     area: boolean;                    // spells can be cast on an area; weapons hit one target
     heals: boolean;                   // a healing spell (pick a friend)
     baseLevel: number | null;         // spells: the lowest level it can be cast at (null for weapons)
@@ -125,6 +125,7 @@ export type ActResolved = {
     usedSlots: UsedSlots | null;                            // the caster's new spent slots (null = nothing spent)
     area: Hex[] | null;                                     // the hexes an area covered
     outcomes: Outcome[];
+    usedHelp?: number[];                                    // tokens whose Help was used up by this act (actions A3)
 };
 
 const blank = (p: Placed): Outcome => ({ tokenId: p.tokenId, name: p.name, result: 'damage', toHit: null, save: null, edge: null, crit: false, damage: 0, heal: 0, beams: null });
@@ -133,10 +134,23 @@ const edgeNote = (why: EdgeWhy, roll: ToHitRoll | null): Outcome['edge'] =>
     why.advantage.length + why.disadvantage.length ? { why, dice: roll?.dice ?? null } : null;
 const beats = (r: ToHitRoll, ac: number) => !r.fail && (r.crit || r.total >= ac);
 
+// The marks in the turn record that change rolls (actions A3), by token id: who took the Dodge, and who someone took
+// the Help against (with the helper). The server reads them from the turn order.
+export type TableMarks = { dodging?: Set<number>; helped?: Map<number, { helperTokenId: number; name: string }> };
+
 export function resolveTableAct(
     actor: Placed & { creature: Creature }, request: TableAct, everyone: Placed[], blockers: Set<string>, rng: Rng,
+    marks: TableMarks = {},
 ): { error: string } | ActResolved {
     const me = actor.creature;
+    // the marks on one target. A Help counts for anyone but the helper, and is used up by the attack.
+    const usedHelp: number[] = [];
+    const marksOn = (t: Placed): AttackMarks => {
+        const h = marks.helped?.get(t.tokenId);
+        const helpedBy = h && h.helperTokenId !== actor.tokenId ? h.name : null;
+        if (helpedBy) usedHelp.push(t.tokenId);
+        return { dodging: marks.dodging?.has(t.tokenId) ?? false, helpedBy };
+    };
     const weapon = [...me.actions, ...me.bonusActions].find((a) => a.key === request.actionKey);
     const spell = weapon ? undefined : me.spells.find((s) => s.key === request.actionKey);
     if (!weapon && !spell) return { error: `That isn't one of ${me.name}'s actions` };
@@ -179,8 +193,8 @@ export function resolveTableAct(
     const feetTo = (t: Placed) => distance(actor.hex, t.hex) * 5;
     if (weapon) {
         const normalFt = normalRangeFt(weapon.range);
-        const outcomes = targets.map((t) => weaponAttack(weapon, t, attackEdge(me, t.creature!, feetTo(t), normalFt), rng));
-        return { actionName: weapon.name, kind: 'weapon', castLevel: null, usedSlots: null, area: null, outcomes };
+        const outcomes = targets.map((t) => weaponAttack(weapon, t, attackEdge(me, t.creature!, feetTo(t), normalFt, marksOn(t)), rng));
+        return { actionName: weapon.name, kind: 'weapon', castLevel: null, usedSlots: null, area: null, outcomes, usedHelp };
     }
 
     // ---- spells: the level and the slot ----
@@ -202,13 +216,13 @@ export function resolveTableAct(
 
     if (s.attack_type) {
         // an attack spell: every target is rolled against separately
-        for (const t of targets) outcomes.push(spellAttack(s, dice, dmgMod, t, attackEdge(me, t.creature!, feetTo(t), null), rng));
+        for (const t of targets) outcomes.push(spellAttack(s, dice, dmgMod, t, attackEdge(me, t.creature!, feetTo(t), null, marksOn(t)), rng));
     } else if (s.opponent_save_roll) {
         // a save spell: one damage roll for everyone; each target that fails takes it, a success takes none
         const damage = dice ? Math.max(0, rollDice(dice, rng).total + dmgMod) : 0;
         const stat = statKey(s.opponent_save_roll);
         for (const t of targets) {
-            const why = saveEdge(t.creature!, stat ?? null);
+            const why = saveEdge(t.creature!, stat ?? null, marks.dodging?.has(t.tokenId) ?? false);
             const statLabel = statName(s.opponent_save_roll);
             if (why.fail) {
                 // fails on its own (Paralyzed, Unconscious, Weakened, Exhaustion 4): no die is rolled
@@ -229,7 +243,7 @@ export function resolveTableAct(
         const heal = Math.max(0, rollDice(spellHealAt(s, level), rng).total + s.healMod);
         for (const t of targets) outcomes.push({ ...blank(t), result: 'heal', heal });
     }
-    return { actionName: s.name, kind: 'spell', castLevel: level, usedSlots, area, outcomes };
+    return { actionName: s.name, kind: 'spell', castLevel: level, usedSlots, area, outcomes, usedHelp };
 }
 
 const isHealSpell = (s: SpellAction, level: number) => !s.attack_type && !s.opponent_save_roll && !spellDiceAt(s, level) && !!spellHealAt(s, level);

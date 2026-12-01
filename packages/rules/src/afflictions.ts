@@ -95,9 +95,15 @@ export function whyCantAct(c: Creature, weapon: WeaponAction | null): string | n
 // number when it has two ("80/320 ft" -> 80), else null (spells and melee weapons have no long range).
 export type EdgeWhy = { edge: Edge | null; advantage: string[]; disadvantage: string[] };
 
-export function attackEdge(attacker: Creature, target: Creature, feet: number, normalFt: number | null): EdgeWhy {
+// marks (actions A3): the target took the Dodge; helpedBy names whoever took the Help against the target.
+// A Dodge counts only while the dodger can act (5e: it ends when the creature is incapacitated).
+export type AttackMarks = { dodging?: boolean; helpedBy?: string | null };
+
+export function attackEdge(attacker: Creature, target: Creature, feet: number, normalFt: number | null, marks: AttackMarks = {}): EdgeWhy {
     const advantage: string[] = [];
     const disadvantage: string[] = [];
+    if (marks.dodging && !whyCantAct(target, null)) disadvantage.push(`${target.name}: Dodging`);
+    if (marks.helpedBy) advantage.push(`helped by ${marks.helpedBy}`);
     for (const { why, fx } of effectsOf(attacker)) {
         if (fx.attacks === 'disadvantage') disadvantage.push(`${attacker.name}: ${why}`);
     }
@@ -112,10 +118,12 @@ export function attackEdge(attacker: Creature, target: Creature, feet: number, n
 // A saving throw: fails on its own (fail names why), or rolls with an edge
 export type SaveWhy = EdgeWhy & { fail: string | null };
 
-export function saveEdge(c: Creature, stat: StatKey | null): SaveWhy {
+// dodging (actions A3): a creature that took the Dodge has advantage on Precision (DEX) saves
+export function saveEdge(c: Creature, stat: StatKey | null, dodging = false): SaveWhy {
     const advantage: string[] = [];
     const disadvantage: string[] = [];
     let fail: string | null = null;
+    if (dodging && stat === 'dex' && !whyCantAct(c, null)) advantage.push(`${c.name}: Dodging`);
     if (stat) {
         for (const { why, fx } of effectsOf(c)) {
             const e = fx.saves?.[stat];

@@ -280,6 +280,19 @@ export function useDash(campId: string) {
     });
 }
 
+// Dodge (actions A3): on the token's turn, uses its action; attacks against it have disadvantage until its next turn.
+// The answer carries the new turn order and the feed line.
+export function useDodge(campId: string) {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (tokenId: number) => api<{ turns: Turns | null; entry: FeedEntry }>(`/api/tokens/${tokenId}/dodge`, { method: 'POST' }),
+        onSuccess: ({ turns, entry }) => {
+            queryClient.setQueryData<SceneData>(sceneKey(campId), (old) => (old ? { ...old, turns } : old));
+            addToFeed(queryClient, campId, entry);
+        },
+    });
+}
+
 // Shapes on the board (overlay.add / overlay.remove). The board updates from the 'table' news.
 export function useAddOverlay() {
     return useMutation({

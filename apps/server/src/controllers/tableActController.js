@@ -3,12 +3,13 @@
 // rolls, the saves, the damage, the spell slot. Then it saves the HP changes, tells the table's feed what happened
 // ('table-feed') and sends everyone the new table (the tokens' HP, and any spell area left on the board).
 import { checkTableAct, resolveTableAct, actChoices, outcomeLine, actCostOf } from '@tenebris/rules/combat';
-import { useOf, spendAct } from '@tenebris/rules/turns';
+import { useOf, spendAct, dodge, help } from '@tenebris/rules/turns';
+import { whyCantAct } from '@tenebris/rules/afflictions';
 import { reactionOptions, reactionOffers, applyReactions, strikeDamage } from '@tenebris/rules/reactions';
 import { spendSlot } from '@tenebris/rules/sheetState';
 import { initiativeOf } from '@tenebris/rules/initiative';
 import { areaHexes } from '@tenebris/rules/sight';
-import { sightOf, hexKey } from '@tenebris/rules/board';
+import { sightOf, hexKey, distance } from '@tenebris/rules/board';
 import { characterToCreature } from '@tenebris/rules/creature';
 import { applyMonsterHp } from '@tenebris/rules/monster';
 import * as Scenes from '../models/sceneModel.js';
@@ -16,7 +17,7 @@ import * as Monsters from '../models/monsterModel.js';
 import * as Characters from '../models/characterModel.js';
 import { loadSheetData } from './sheetController.js';
 import { creatureOfRow } from './apiMonsterController.js';
-import { tokenView, tellTable, tellTurns, visionOf } from './tableNews.js';
+import { tokenView, tellTable, tellTurns, turnsView, visionOf } from './tableNews.js';
 import * as Dm from '../models/dmModel.js';
 import { turnOfToken, chargeOf, keyOfToken } from './turnKeeper.js';
 import { ask, ASK_SECONDS } from './reactionAsk.js';
@@ -69,6 +70,7 @@ export async function act(req, res) {
     const checked = checkTableAct(req.body);
     if ('error' in checked) return res.status(400).json({ error: checked.error });
     const request = checked.request;
+    if (request.actionKey === 'help') return helpAct(req, res, who, request);
 
     const scene = await Scenes.getScene(who.token.scene_id);
     const rows = await Scenes.listTokens(scene.id);
@@ -101,8 +103,10 @@ export async function act(req, res) {
             if ('error' in spent) return { status: 400, error: spent.error };
             initiative = { ...turn.state, uses: { ...turn.state.uses, [turn.key]: spent } };
         }
-        const result = resolveTableAct(actor, request, everyone, blockers, rng);
+        const result = resolveTableAct(actor, request, everyone, blockers, rng, marksOf(turn.state, rows));
         if ('error' in result) return { status: 400, error: result.error };
+        // a Help that was used up is gone (A3): the helper's mark is cleared
+        if (result.usedHelp?.length && turn.state) initiative = withoutHelp(initiative ?? turn.state, result.usedHelp);
         return initiative ? { initiative, result } : { result };
     });
     if (out.error) return res.status(out.status ?? 400).json({ error: out.error });
@@ -139,6 +143,98 @@ export async function act(req, res) {
     const turnsNow = reacted.initiative ?? out.initiative;
     if (turnsNow) tellTurns(io, who.token.campaign_id, turnsNow);     // the action (or bonus / reaction) shows as used
     await tellTable(io, who.token.campaign_id, await Scenes.getScene(scene.id));
+}
+
+// ---- Dodge and Help (actions A3) ----
+
+// The marks in the turn order that change rolls, by token id (rules: TableMarks in combat.ts)
+function marksOf(state, rows) {
+    const dodging = new Set();
+    const helped = new Map();
+    if (!state) return { dodging, helped };
+    for (const r of rows) {
+        const use = state.uses[keyOfToken(r) ?? ''];
+        if (use?.dodging) dodging.add(r.id);
+        if (use?.helping != null) helped.set(use.helping, { helperTokenId: r.id, name: tokenView(r).name });
+    }
+    return { dodging, helped };
+}
+
+// The turn order with the Help against these tokens cleared
+function withoutHelp(state, foeTokenIds) {
+    const uses = { ...state.uses };
+    for (const [key, use] of Object.entries(uses)) {
+        if (use.helping != null && foeTokenIds.includes(use.helping)) {
+            const { helping: _gone, ...rest } = use;
+            uses[key] = rest;
+        }
+    }
+    return { ...state, uses };
+}
+
+// Dodge and Help both use the action on the creature's own turn, in a fight (they last until its next turn).
+// Answers { initiative } or { status, error }.
+function spendMark(raw, who, rows, name, mark) {
+    const turn = turnOfToken(raw, who.token, rows);
+    if (!turn.fight) return { status: 400, error: `No fight is running: ${name} lasts until the creature's next turn, so it only works in a fight` };
+    const charge = chargeOf({ isDm: who.isDm, ...turn });
+    if (charge === 'refuse') return { status: 403, error: "It isn't your turn" };
+    if (charge !== 'spend') return { status: 400, error: `${tokenView(who.token).name} can only ${name} on its own turn` };
+    const marked = mark(useOf(turn.state.uses, turn.key));
+    if ('error' in marked) return { status: 400, error: marked.error };
+    return { initiative: { ...turn.state, uses: { ...turn.state.uses, [turn.key]: marked } } };
+}
+
+// A feed entry with no rolls (Dodge, Help). Players don't see it when they can't see the creature.
+async function tellPlainFeed(req, who, scene, rows, title, lines) {
+    const vision = await visionOf(scene, rows);
+    const seen = !vision || vision.visible.has(hexKey(who.token));
+    const id = `act-${Date.now()}-${who.token.id}`;                 // one id: the actor gets this entry twice (news + answer)
+    const at = Date.now();
+    const entry = (dm) => ({ id, at, title: dm || seen ? title : 'Something unseen acts',
+        lines: dm || seen ? lines : [], area: null, outcomes: [], actorTokenId: dm || seen ? who.token.id : null });
+    const io = req.app.get('io');
+    const room = `campaign:${who.token.campaign_id}`;
+    io?.to(`${room}:dm`).emit('table-feed', entry(true));
+    io?.to(room).except(`${room}:dm`).emit('table-feed', entry(false));
+    return entry(who.isDm);
+}
+
+// POST /api/tokens/:id/dodge  -> { turns, entry }
+export async function dodgeAct(req, res) {
+    const who = await actorOf(req, res);
+    if (!who) return;
+    const cant = whyCantAct(who.creature, null);
+    if (cant) return res.status(400).json({ error: cant });
+    const scene = await Scenes.getScene(who.token.scene_id);
+    const rows = await Scenes.listTokens(scene.id);
+    const out = await Dm.withTurnOrder(who.token.campaign_id, async (raw) => spendMark(raw, who, rows, 'Dodge', dodge));
+    if (out.error) return res.status(out.status ?? 400).json({ error: out.error });
+    const name = who.creature.name;
+    const entry = await tellPlainFeed(req, who, scene, rows, `${name} takes the Dodge`,
+        [`Attacks against ${name} have disadvantage, and its Precision saves advantage, until its next turn`]);
+    res.json({ turns: turnsView(out.initiative), entry });
+    tellTurns(req.app.get('io'), who.token.campaign_id, out.initiative);
+}
+
+// The Help (POST /api/tokens/:id/act with actionKey 'help' and a target): against a foe next to the helper
+async function helpAct(req, res, who, request) {
+    if (request.target == null) return res.status(400).json({ error: 'Help: pick the foe next to you' });
+    const cant = whyCantAct(who.creature, null);
+    if (cant) return res.status(400).json({ error: cant });
+    const scene = await Scenes.getScene(who.token.scene_id);
+    const rows = await Scenes.listTokens(scene.id);
+    const foe = rows.find((r) => r.id === request.target);
+    if (!foe) return res.status(400).json({ error: "That token isn't on this scene" });
+    if (foe.id === who.token.id) return res.status(400).json({ error: 'Help is against a foe next to you: pick one' });
+    const foeName = tokenView(foe).name;
+    if (distance(who.token, foe) > 1) return res.status(400).json({ error: `${foeName} must be next to ${who.creature.name} (5 ft) to Help against it` });
+    const out = await Dm.withTurnOrder(who.token.campaign_id, async (raw) => spendMark(raw, who, rows, 'Help', (use) => help(use, foe.id)));
+    if (out.error) return res.status(out.status ?? 400).json({ error: out.error });
+    const entry = await tellPlainFeed(req, who, scene, rows, `${who.creature.name} helps against ${foeName}`,
+        [`The next attack on ${foeName} by someone else has advantage (until ${who.creature.name}'s next turn)`]);
+    res.json(entry);
+    tellTurns(req.app.get('io'), who.token.campaign_id, out.initiative);
 }
 
 // One entry for the table's feed. The DM sees every number. Players see their own rolls but never a monster's

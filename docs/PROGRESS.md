@@ -39,6 +39,11 @@ See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
 
+### 2026-12-01 (late night) — Claude (actions A3 and A2b; Gabriel: "Do both", then his answers on rolls, causes, madness and death rolls, "Yes, all six")
+Branch **`feat/board-tune`**, not merged, not pushed. Gabriel's `Tune.tsx` is still uncommitted and in no commit.
+Order agreed: A3, A2b-1 movement, A2b-4 who caused it, A2b-2 turn buttons, A2b-3 death rolls, A2b-5 the madness wheel (one commit each).
+- **A3 Dodge and Help** done: see `docs/specs/actions.md` A3. New `tests/e2e/actions.spec.js` passes; `turns.spec.js` both pass.
+
 ### 2026-12-01 (night) — Claude (actions A2, the Grabbed rename, exhaustion 8; Gabriel: "Yes, and yes", the chart, "A2 + Grabbed + max 8")
 Branch **`feat/board-tune`**, not merged, not pushed. Gabriel's `Tune.tsx` is still uncommitted and in no commit.
 - **What each condition does** came from Gabriel through a chart (claude.ai artifact "Tenebris Condition Rules", https://claude.ai/artifact/S3EFL7dzgUjQbavKVxtHsT, private to him). The rule table and the decisions made while building are in `docs/specs/actions.md` under A2; the effects that are not d20 edges are listed as A2b.

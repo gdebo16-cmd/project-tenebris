@@ -8,7 +8,12 @@
 // when no fight is running); the DM always.
 import { FEET_PER_HEX } from './board/movement.ts';
 
-export type TurnUse = { movedFt: number; dashes: number; action: boolean; bonus: boolean; reaction: boolean };
+export type TurnUse = {
+    movedFt: number; dashes: number; action: boolean; bonus: boolean; reaction: boolean;
+    // Marks that last until this creature's next turn starts (actions A3). Left out when not set.
+    dodging?: true;                  // took the Dodge: attacks against it have disadvantage, its Precision saves advantage
+    helping?: number;                // took the Help against this token: the next attack on it by someone else has advantage
+};
 export type TurnUses = Record<string, TurnUse>;                 // by combatant key ("character:12", "monster:3")
 export type ActCost = 'action' | 'bonus' | 'reaction';
 
@@ -45,6 +50,21 @@ export function dash(use: TurnUse): { error: string } | TurnUse {
     return { ...spent, dashes: use.dashes + 1 };
 }
 
+// Dodge (actions A3): uses the action; until its next turn, attacks against it have disadvantage
+export function dodge(use: TurnUse): { error: string } | TurnUse {
+    const spent = spendAct(use, 'action');
+    if ('error' in spent) return spent;
+    return { ...spent, dodging: true };
+}
+
+// Help (actions A3): uses the action, against one foe next to the helper (checked by the caller); until the helper's
+// next turn, the next attack on that foe by someone else has advantage
+export function help(use: TurnUse, foeTokenId: number): { error: string } | TurnUse {
+    const spent = spendAct(use, 'action');
+    if ('error' in spent) return spent;
+    return { ...spent, helping: foeTokenId };
+}
+
 // The creature's turn starts: everything it used comes back
 export function startTurn(uses: TurnUses | null | undefined, key: string): TurnUses {
     return { ...(uses ?? {}), [key]: { ...FRESH_TURN } };
@@ -65,6 +85,8 @@ export function turnUsesOf(raw: unknown): TurnUses {
         const u = (v ?? {}) as Record<string, unknown>;
         const num = (x: unknown) => (Number.isFinite(x) && (x as number) >= 0 ? (x as number) : 0);
         out[key] = { movedFt: num(u.movedFt), dashes: Math.floor(num(u.dashes)), action: u.action === true, bonus: u.bonus === true, reaction: u.reaction === true };
+        if (u.dodging === true) out[key].dodging = true;
+        if (Number.isInteger(u.helping)) out[key].helping = u.helping as number;
     }
     return out;
 }

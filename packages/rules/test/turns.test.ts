@@ -1,7 +1,7 @@
 // What a creature has used of its turn (spec: docs/specs/turn-economy.md, E1)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FRESH_TURN, combatantKey, useOf, movementLeftFt, spendMove, spendAct, dash, startTurn, mayActNow, turnUsesOf, type TurnUse } from '../src/turns.ts';
+import { FRESH_TURN, combatantKey, useOf, movementLeftFt, spendMove, spendAct, dash, dodge, help, startTurn, mayActNow, turnUsesOf, type TurnUse } from '../src/turns.ts';
 
 const ok = (r: { error: string } | TurnUse): TurnUse => { if ('error' in r) throw new Error(r.error); return r; };
 
@@ -62,4 +62,18 @@ test('a stored record is cleaned up: bad numbers become 0, anything but true is 
     assert.deepEqual(clean['character:1'], { movedFt: 0, dashes: 1, action: false, bonus: true, reaction: false });
     assert.deepEqual(clean.junk, FRESH_TURN);
     assert.deepEqual(turnUsesOf('nonsense'), {});
+});
+
+test('Dodge and Help use the action and leave a mark until the next turn (actions A3)', () => {
+    const dodged = dodge({ ...FRESH_TURN });
+    assert.ok(!('error' in dodged));
+    assert.deepEqual(dodged, { ...FRESH_TURN, action: true, dodging: true });
+    assert.ok('error' in dodge(dodged as TurnUse));                        // the action is gone
+    const helped = help({ ...FRESH_TURN }, 7);
+    assert.deepEqual(helped, { ...FRESH_TURN, action: true, helping: 7 });
+    assert.deepEqual(useOf(startTurn({ a: dodged as TurnUse }, 'a'), 'a'), FRESH_TURN);   // its next turn clears it
+    const kept = turnUsesOf({ a: { ...FRESH_TURN, dodging: true, helping: 4 }, b: { dodging: 'yes', helping: 1.5 } });
+    assert.equal(kept.a.dodging, true);
+    assert.equal(kept.a.helping, 4);
+    assert.deepEqual(kept.b, FRESH_TURN);
 });

@@ -1,0 +1,81 @@
+// Actions track (spec: docs/specs/actions.md), A3: Dodge and Help through the real routes.
+// The second smoke account makes a throwaway tale and is its DM; the first joins with its character. Two bandits stand
+// in a row beside the hero. On the hero's turn it Helps against the first bandit (a bandit two hexes away is refused);
+// the DM's second bandit then attacks the first with advantage, which uses the Help up. On the first bandit's own turn
+// the DM has it Dodge, and the second bandit's next attack on it has disadvantage. The tale is deleted at the end.
+import { test, expect } from '@playwright/test';
+import { login } from './helpers.js';
+
+test('actions: Help gives the next attack advantage, Dodge gives disadvantage', async ({ browser }) => {
+  test.setTimeout(90_000);
+  const dm = await (await browser.newContext()).newPage();
+  const player = await (await browser.newContext()).newPage();
+  await login(player, 'smoketest');
+  const theirs = (await (await player.request.get('/api/home')).json()).characters ?? [];
+  test.skip(!theirs.length, 'The test account has no finished character');
+  const pc = theirs[0];
+  await login(dm, 'smoketest2');
+
+  const created = await dm.request.post('/api/campaigns', { data: { name: `Smoke Actions ${Date.now()}`, description: 'Created by the smoke tests (actions).' } });
+  expect(created.ok()).toBeTruthy();
+  const campaignId = (await created.json()).id;
+  try {
+    const code = (await (await dm.request.get(`/api/campaigns/${campaignId}`)).json()).campaign.invite_code;
+    expect((await player.request.post('/api/campaigns/join', { data: { code } })).ok()).toBeTruthy();
+    expect((await player.request.put(`/api/campaigns/${campaignId}/character`, { data: { characterId: pc.id } })).ok()).toBeTruthy();
+    const catalog = await (await dm.request.get('/api/monsters')).json();
+    const pick = catalog.find((m) => m.name === 'Bandit') ?? catalog[0];
+    const addMonster = async () => (await (await dm.request.post(`/api/campaigns/${campaignId}/monsters`, { data: { monster_id: pick.id } })).json()).id;
+    const aId = await addMonster();
+    const bId = await addMonster();
+
+    const sceneId = (await (await dm.request.get(`/api/campaigns/${campaignId}/scene`)).json()).scene.id;
+    const place = (body) => dm.request.post(`/api/scenes/${sceneId}/tokens`, { data: body });
+    expect((await place({ kind: 'character', characterId: pc.id, q: 0, r: 0 })).ok()).toBeTruthy();
+    expect((await place({ kind: 'monster', campaignMonsterId: aId, q: 1, r: 0 })).ok()).toBeTruthy();
+    expect((await place({ kind: 'monster', campaignMonsterId: bId, q: 2, r: 0 })).ok()).toBeTruthy();
+    const tokens = (await (await dm.request.get(`/api/campaigns/${campaignId}/scene`)).json()).tokens;
+    const hero = tokens.find((t) => t.characterId === pc.id);
+    const a = tokens.find((t) => t.monsterId === aId);
+    const b = tokens.find((t) => t.monsterId === bId);
+
+    const initiative = (op) => dm.request.post(`/api/campaigns/${campaignId}/initiative`, { data: { op } });
+    const turnsNow = async () => (await (await dm.request.get(`/api/campaigns/${campaignId}/scene`)).json()).turns;
+    const whose = (t) => `${t.order[t.turn].kind}:${t.order[t.turn].id}`;
+    const turnOf = async (key) => { for (let i = 0; i < 4 && whose(await turnsNow()) !== key; i++) expect((await initiative('next')).ok()).toBeTruthy(); };
+
+    // Dodge and Help need a fight
+    expect((await player.request.post(`/api/tokens/${hero.id}/dodge`)).status()).toBe(400);
+    expect((await initiative('roll')).ok()).toBeTruthy();
+
+    // ---- the hero Helps against bandit A ----
+    await turnOf(`character:${pc.id}`);
+    const tooFar = await player.request.post(`/api/tokens/${hero.id}/act`, { data: { actionKey: 'help', target: b.id } });
+    expect(tooFar.status()).toBe(400);
+    expect(await tooFar.text()).toMatch(/next to/);
+    const helped = await player.request.post(`/api/tokens/${hero.id}/act`, { data: { actionKey: 'help', target: a.id } });
+    expect(helped.ok(), await helped.text()).toBeTruthy();
+    expect((await helped.json()).title).toMatch(/helps against/);
+    expect((await turnsNow()).uses[`character:${pc.id}`]).toMatchObject({ action: true, helping: a.id });
+
+    // bandit B (the DM, off its turn) attacks A: advantage, and the Help is used up
+    const bSwing = (await (await dm.request.get(`/api/tokens/${b.id}/actions`)).json()).choices.find((c) => c.kind === 'weapon' && c.rangeFt <= 10);
+    test.skip(!bSwing, 'The bandit has no melee attack');
+    const first = await dm.request.post(`/api/tokens/${b.id}/act`, { data: { actionKey: bSwing.key, target: a.id } });
+    expect(first.ok(), await first.text()).toBeTruthy();
+    expect((await first.json()).lines.join(' ')).toMatch(/with advantage \(rolled \d+ and \d+; helped by /);
+    expect((await turnsNow()).uses[`character:${pc.id}`].helping).toBeUndefined();
+
+    // ---- bandit A takes the Dodge on its own turn; B's next attack on it has disadvantage ----
+    await turnOf(`monster:${aId}`);
+    const dodged = await dm.request.post(`/api/tokens/${a.id}/dodge`);
+    expect(dodged.ok(), await dodged.text()).toBeTruthy();
+    expect((await dodged.json()).entry.title).toMatch(/takes the Dodge/);
+    expect((await dm.request.post(`/api/tokens/${a.id}/dodge`)).status()).toBe(400);      // the action is used
+    const second = await dm.request.post(`/api/tokens/${b.id}/act`, { data: { actionKey: bSwing.key, target: a.id } });
+    expect(second.ok(), await second.text()).toBeTruthy();
+    expect((await second.json()).lines.join(' ')).toMatch(/with disadvantage \(rolled \d+ and \d+; .*Dodging\)/);
+  } finally {
+    expect((await dm.request.delete(`/api/campaigns/${campaignId}`)).ok()).toBeTruthy();
+  }
+});

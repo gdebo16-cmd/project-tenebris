@@ -149,3 +149,32 @@ test('on the table: a Paralyzed target fails a DEX save on its own; a Paralyzed 
     const r2 = resolveTableAct(at(1, 0, frozen), { actionKey: blaze.key, target: 2, keepTurns: 0 }, [at(1, 0, frozen), stuck], new Set(), fixedDice());
     assert.ok('error' in r2 && /can't act/.test(r2.error));
 });
+
+// ---- Dodge and Help (actions A3) ----
+
+test('Dodge: attacks against it have disadvantage and its Precision saves advantage, while it can act', () => {
+    const me = make('Pip');
+    assert.deepEqual(attackEdge(me, make('Hound'), 5, null, { dodging: true }).disadvantage, ['Hound: Dodging']);
+    assert.equal(attackEdge(me, make('Hound', ['out']), 5, null, { dodging: true }).edge, 'advantage');   // an Unconscious dodger isn't dodging
+    assert.equal(saveEdge(make('A'), 'dex', true).edge, 'advantage');
+    assert.equal(saveEdge(make('A'), 'con', true).edge, null);
+});
+
+test('Help: the next attack by someone else has advantage, and is used up', () => {
+    const pip = make('Pip');
+    const me = at(1, 0, pip);
+    const foe = at(2, 1, make('Hound'));
+    const sword = pip.actions.find((a) => a.name === 'Sword')!;
+    const helped = new Map([[2, { helperTokenId: 3, name: 'Bram' }]]);
+    const r = resolveTableAct(me, { actionKey: sword.key, target: 2, keepTurns: 0 }, [me, foe], new Set(), fixedDice(4, 15, 3), { helped });
+    assert.ok(!('error' in r));
+    assert.equal(r.outcomes[0].toHit!.natural, 15);
+    assert.deepEqual(r.usedHelp, [2]);
+    assert.match(outcomeLine(r.outcomes[0], false), /with advantage \(helped by Bram\)/);
+    // the helper's own attack gets no advantage from its own Help, and doesn't use it up
+    const own = new Map([[2, { helperTokenId: 1, name: 'Pip' }]]);
+    const r2 = resolveTableAct(me, { actionKey: sword.key, target: 2, keepTurns: 0 }, [me, foe], new Set(), fixedDice(4, 3), { helped: own });
+    assert.ok(!('error' in r2));
+    assert.deepEqual(r2.usedHelp, []);
+    assert.equal(r2.outcomes[0].edge, null);
+});

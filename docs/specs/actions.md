@@ -4,7 +4,7 @@ Gabriel asked (2026-12-01): "We can add the DnD features for disengage and hide 
 others)". This track follows the turn-economy track (docs/specs/turn-economy.md): Dash is built there, and every action
 here uses the action that track keeps (`uses` in `campaigns.initiative`, `chargeOf`, `spendAct`).
 
-**Status: A1 and A2 done (2026-12-01, branch `feat/board-tune`); A2b and A3–A9 not started.** Ask Gabriel before each step.
+**Status: A1, A2 and A3 done (2026-12-01, branch `feat/board-tune`); A2b being built; A4–A9 not started.** Ask Gabriel before each step.
 
 ## What is there today (checked 2026-12-01)
 
@@ -99,6 +99,15 @@ The 2024 rules rename some (Utilize, Study, Influence, Magic) and add nothing a 
   6 drops HP to 0, 7 gives disadvantage on death rolls, 8 is dead.
 - **A3 Dodge and Help:** buttons in the action block (and the DM window for monsters); both use the action. A mark in
   the turn record that lasts until the creature's next turn (Dodge) or until used / its next turn (Help).
+  **Done 2026-12-01 (Claude).** The turn record (`TurnUse` in `turns.ts`) has two optional marks, `dodging` and
+  `helping` (the foe's token id), set by `dodge()` / `help()`; both go when the creature's next turn starts. Dodge:
+  `POST /api/tokens/:id/dodge`; attacks against it have disadvantage and its Precision saves advantage, while it can
+  act. Help: `POST /api/tokens/:id/act` with `actionKey: 'help'` and a foe next to the helper (5 ft); the next attack on
+  that foe by anyone but the helper has advantage ("helped by Pip") and uses it up (`usedHelp` in the act's result).
+  Both need a fight and the creature's own turn, like Dash, and write a line in the feed. The action block (table and
+  DM window) has Dodge and Help beside Dash; the turn card shows "Dodging" / "Helping". Check: `tests/e2e/actions.spec.js`.
+  Not done: Dodge and Help from the character sheet (only Dash is there); the 5e rule that Dodge needs the attacker to
+  be seen.
 - **A4 Opportunity attacks:** a new reaction trigger, "a foe leaves your reach", asked with the existing pop-up; the
   server pauses the move at the hex it leaves. Also unlocks Crushing Undertow later.
 - **A5 Disengage:** a button; uses the action; no opportunity attacks against that creature this turn.

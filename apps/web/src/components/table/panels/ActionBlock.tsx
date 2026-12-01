@@ -1,11 +1,11 @@
 // A token's action block (turn economy E4, spec: docs/specs/turn-economy.md): what it can do this turn, grouped the way
-// the character sheet groups it, by what it uses: the action (attacks, spells, Dash), the bonus action, and the
+// the character sheet groups it, by what it uses: the action (attacks, spells, Dash, Dodge, Help), the bonus action, and the
 // reactions it has ready (shown, never picked: they are offered when their moment comes, E2b). In a fight, on its
 // turn, what's already used is greyed out. Picking an attack or a spell turns the board into "click the target" (or
 // "click where the area goes"); the server rolls it and marks the action used.
 // One piece on purpose: the table shows it beside the board (ActionSide.tsx), the DM window beside the minimap, and the
 // phone remote (Stage 4) will show the same thing.
-import { type Token, type Turns, useTokenActions, useDash } from '../../../features/table/hooks/tableQueries.ts'
+import { type Token, type Turns, useTokenActions, useDash, useDodge } from '../../../features/table/hooks/tableQueries.ts'
 import { type Acting, SIZE_WORD, SIZES_FT } from '../../../features/table/hooks/tableTypes.ts'
 import { turnBudgetOf } from '../../../features/table/hooks/turnBudget.ts'
 import { messageOf } from '../../../features/table/hooks/tableUtils.ts'
@@ -22,6 +22,7 @@ export function ActionBlock({ campId, token, turns, acting, setActing, setMessag
 }) {
     const { data, error } = useTokenActions(token.id);
     const dash = useDash(campId);
+    const dodge = useDodge(campId);
     if (error) return <p className={styles.note}>{messageOf(error)}</p>;
     if (!data) return <p className={styles.note}>Loading…</p>;
 
@@ -59,19 +60,32 @@ export function ActionBlock({ campId, token, turns, acting, setActing, setMessag
         );
     };
 
-    const dashButton = b.counted && (
-        <button type="button" className={styles.item} disabled={b.use.action || dash.isPending}
-            title={b.use.action ? 'The action is used' : 'Move another full speed this turn'}
-            onClick={() => dash.mutate(token.id, { onSuccess: () => setMessage(''), onError: (err) => setMessage(messageOf(err)) })}>
-            <strong>Dash</strong>
-            <span className={styles.detail}>another {data.speedFt} ft of movement this turn</span>
-        </button>
+    // Dash, Dodge and Help: only in a fight, on its turn (they are about this turn and the next)
+    const done = { onSuccess: () => setMessage(''), onError: (err: unknown) => setMessage(messageOf(err)) };
+    const helpChoice: ActChoice = { key: 'help', name: 'Help', kind: 'help', rangeFt: 5, area: false, heals: false, baseLevel: null,
+        detail: 'the next attack on a foe next to you has advantage', cost: 'action' };
+    const turnActs = b.counted && (
+        <>
+            <button type="button" className={styles.item} disabled={b.use.action || dash.isPending}
+                title={b.use.action ? 'The action is used' : 'Move another full speed this turn'}
+                onClick={() => dash.mutate(token.id, done)}>
+                <strong>Dash</strong>
+                <span className={styles.detail}>another {data.speedFt} ft of movement this turn</span>
+            </button>
+            <button type="button" className={styles.item} disabled={b.use.action || dodge.isPending}
+                title={b.use.action ? 'The action is used' : 'Until its next turn: attacks against it have disadvantage'}
+                onClick={() => dodge.mutate(token.id, done)}>
+                <strong>Dodge{b.use.dodging ? ' (dodging)' : ''}</strong>
+                <span className={styles.detail}>attacks against it have disadvantage until its next turn</span>
+            </button>
+            {button(helpChoice)}
+        </>
     );
 
     return (
         <div className={styles.block}>
             {waiting && <p className={styles.note}>Not {token.name}'s turn: it acts on its turn.</p>}
-            {group('Action', 'action', dashButton)}
+            {group('Action', 'action', turnActs)}
             {group('Bonus action', 'bonus')}
             {data.reactions.length > 0 && (
                 <section className={styles.group} aria-label="Reactions">
@@ -80,7 +94,7 @@ export function ActionBlock({ campId, token, turns, acting, setActing, setMessag
                     <p className={styles.note}>You'll be asked when one can be used.</p>
                 </section>
             )}
-            {data.choices.length === 0 && !dashButton && <p className={styles.note}>Nothing to act with.</p>}
+            {data.choices.length === 0 && !turnActs && <p className={styles.note}>Nothing to act with.</p>}
 
             {/* a spell picked: its level, and one target or an area */}
             {acting && acting.choice.kind === 'spell' && (

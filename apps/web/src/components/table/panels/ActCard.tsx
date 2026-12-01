@@ -42,6 +42,8 @@ export function ActCard({ campId, token, turns, acting, attackOpen, onAttack, me
             {b.counted && (
                 <div className={styles.row} aria-label="Used this turn">
                     {mark(b.use.action, 'Action')}{mark(b.use.bonus, 'Bonus')}{mark(b.use.reaction, 'Reaction')}
+                    {b.use.dodging && <span className={styles.ready} title="Attacks against it have disadvantage until its next turn">Dodging</span>}
+                    {b.use.helping != null && <span className={styles.ready} title="The next attack on that foe by someone else has advantage">Helping</span>}
                 </div>
             )}
             <div className={styles.row}>
