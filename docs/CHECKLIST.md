@@ -115,7 +115,7 @@ Full step wording: https://claude.ai/artifact/UbeSb4hBMicUMUZ5tpwYL6
 - [x] **T9** Code-built city walls — Done when: a painted wall line with a bend and a gate makes one joined wall that blocks movement and sight — ✓ 2026-11-30 · Claude · commits e37159c, 7b49965, cd8caaf (Gabriel: "Looks right, commit")
 - [x] **T10** Buildings — Done when: a multi-hex building stands on the board, a token walks in through its door, and its roof fades while it's inside — ✓ 2026-11-30 · Claude · commits 4790894, 75089b0, 19b66e9, 6265bce, 0773ef0 (Gabriel: "Looks right, commit")
   - note: checked on scene 11 put live (with Gabriel's OK, then "Test" put back): the server refused a token onto a wall and walked it into the house only through its door; the roof was open in the Play Session while it was inside and solid again once it left. Spec `docs/specs/real-terrain-t10.md`.
-- [ ] **T11** Performance check — Done when: a full city board holds a steady 60 frames a second on the laptop, plugged in, at 4K on the TV
+- [x] **T11** Performance check — Done when: a full city board holds a steady 60 frames a second on the laptop, plugged in, at 4K on the TV — ✓ 2026-11-30 · Gabriel (ran it on the TV) · ticked by Claude on his word, no code change
 
 ## Side track — Object editor (Map Editor, DM only)
 
