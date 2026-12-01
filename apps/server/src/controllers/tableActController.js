@@ -50,13 +50,15 @@ async function actorOf(req, res) {
     return { token, isDm, creature };
 }
 
-// GET /api/tokens/:id/actions -> { tokenId, name, choices, slots, usedSlots, speedFt }   what the Act menu offers, and
-// the creature's speed (the card shows the movement left from it, turn economy E3)
+// GET /api/tokens/:id/actions -> { tokenId, name, choices, slots, usedSlots, speedFt, reactions }   what the action
+// block offers, the creature's speed (the card shows the movement left from it, turn economy E3), and the reactions it
+// has ready (shown, not picked: they are offered when their moment comes, E2b)
 export async function getActions(req, res) {
     const who = await actorOf(req, res);
     if (!who) return;
     const c = who.creature;
-    res.json({ tokenId: who.token.id, name: c.name, choices: actChoices(c), slots: c.spellcasting.slots, usedSlots: c.spellcasting.usedSlots, speedFt: c.speedFt });
+    res.json({ tokenId: who.token.id, name: c.name, choices: actChoices(c), slots: c.spellcasting.slots, usedSlots: c.spellcasting.usedSlots, speedFt: c.speedFt,
+        reactions: reactionOptions(c).map((o) => ({ key: o.key, name: o.name, level: o.level })) });
 }
 
 // POST /api/tokens/:id/act  body { actionKey, castLevel?, target?: tokenId, area?: { kind, at, sizeFt }, keepTurns? }

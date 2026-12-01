@@ -1,0 +1,123 @@
+// A token's action block (turn economy E4, spec: docs/specs/turn-economy.md): what it can do this turn, grouped the way
+// the character sheet groups it, by what it uses: the action (attacks, spells, Dash), the bonus action, and the
+// reactions it has ready (shown, never picked: they are offered when their moment comes, E2b). In a fight, on its
+// turn, what's already used is greyed out. Picking an attack or a spell turns the board into "click the target" (or
+// "click where the area goes"); the server rolls it and marks the action used.
+// One piece on purpose: the table shows it beside the board (ActionSide.tsx), the DM window beside the minimap, and the
+// phone remote (Stage 4) will show the same thing.
+import { type Token, type Turns, useTokenActions, useDash } from '../../../features/table/hooks/tableQueries.ts'
+import { type Acting, SIZE_WORD, SIZES_FT } from '../../../features/table/hooks/tableTypes.ts'
+import { turnBudgetOf } from '../../../features/table/hooks/turnBudget.ts'
+import { messageOf } from '../../../features/table/hooks/tableUtils.ts'
+import { type ActChoice } from '@tenebris/rules/combat'
+import { AREA_KINDS } from '@tenebris/rules/sight'
+import { titled } from '../toolbar/parts/ToolParts.tsx'
+import styles from '../../../styles/components/table/panels/ActionBlock.module.css'
+
+export function ActionBlock({ campId, token, turns, acting, setActing, setMessage }: {
+    campId: string; token: Token; turns: Turns | null;
+    acting: Acting | null; setActing: (a: Acting | null) => void;
+    setMessage: (m: string) => void;
+}) {
+    const { data, error } = useTokenActions(token.id);
+    const dash = useDash(campId);
+    if (error) return <p className={styles.note}>{messageOf(error)}</p>;
+    if (!data) return <p className={styles.note}>Loading…</p>;
+
+    const b = turnBudgetOf(token, turns, data.speedFt);
+    const waiting = b.fight && !b.theirTurn;                   // not its turn: everything waits (reactions still come)
+    const spent = (cost: 'action' | 'bonus') => b.counted && b.use[cost];
+    const pick = (c: ActChoice) => setActing(acting?.choice.key === c.key ? null
+        : { choice: c, castLevel: c.baseLevel, mode: 'target', kind: 'circle', sizeFt: 10, keepTurns: 0 });
+    const left = (level: number) => (data.slots[level - 1] ?? 0) - Number(data.usedSlots[level] ?? 0);
+    const levels = acting?.choice.kind === 'spell' && acting.choice.baseLevel
+        ? Array.from({ length: 10 - acting.choice.baseLevel }, (_, i) => acting.choice.baseLevel! + i).filter((l) => (data.slots[l - 1] ?? 0) > 0)
+        : [];
+
+    const button = (c: ActChoice) => {
+        const used = spent(c.cost) || waiting;
+        const on = acting?.choice.key === c.key;
+        return (
+            <button key={c.key} type="button" className={on ? `${styles.item} ${styles.on}` : styles.item} aria-pressed={on} disabled={used}
+                title={used ? (waiting ? 'Not its turn' : `The ${c.cost === 'bonus' ? 'bonus action' : 'action'} is used`) : `${c.detail} · ${c.rangeFt ? `${c.rangeFt} ft` : 'self'}`}
+                onClick={() => pick(c)}>
+                <strong>{c.name}</strong>
+                <span className={styles.detail}>{c.detail}{c.rangeFt ? ` · ${c.rangeFt} ft` : ''}{c.kind === 'spell' && c.baseLevel ? ` · level ${c.baseLevel}` : ''}</span>
+            </button>
+        );
+    };
+    const group = (title: string, cost: 'action' | 'bonus', extra?: React.ReactNode) => {
+        const list = data.choices.filter((c) => c.cost === cost);
+        if (list.length === 0 && !extra) return null;
+        return (
+            <section className={styles.group} aria-label={title}>
+                <h3 className={styles.groupTitle}>{title}{spent(cost) && <span className={styles.usedTag}>used</span>}</h3>
+                {list.map(button)}
+                {extra}
+            </section>
+        );
+    };
+
+    const dashButton = b.counted && (
+        <button type="button" className={styles.item} disabled={b.use.action || dash.isPending}
+            title={b.use.action ? 'The action is used' : 'Move another full speed this turn'}
+            onClick={() => dash.mutate(token.id, { onSuccess: () => setMessage(''), onError: (err) => setMessage(messageOf(err)) })}>
+            <strong>Dash</strong>
+            <span className={styles.detail}>another {data.speedFt} ft of movement this turn</span>
+        </button>
+    );
+
+    return (
+        <div className={styles.block}>
+            {waiting && <p className={styles.note}>Not {token.name}'s turn: it acts on its turn.</p>}
+            {group('Action', 'action', dashButton)}
+            {group('Bonus action', 'bonus')}
+            {data.reactions.length > 0 && (
+                <section className={styles.group} aria-label="Reactions">
+                    <h3 className={styles.groupTitle}>Reactions{b.fight && b.use.reaction && <span className={styles.usedTag}>used</span>}</h3>
+                    {data.reactions.map((r) => <p key={r.key} className={styles.reaction}>{r.name}{r.level ? ` (level ${r.level})` : ''}</p>)}
+                    <p className={styles.note}>You'll be asked when one can be used.</p>
+                </section>
+            )}
+            {data.choices.length === 0 && !dashButton && <p className={styles.note}>Nothing to act with.</p>}
+
+            {/* a spell picked: its level, and one target or an area */}
+            {acting && acting.choice.kind === 'spell' && (
+                <section className={styles.group} aria-label={`${acting.choice.name}: how`}>
+                    <h3 className={styles.groupTitle}>{acting.choice.name}</h3>
+                    <div className={styles.row}>
+                        {levels.length > 0 && (
+                            <label className={styles.field}>Level{' '}
+                                <select value={acting.castLevel ?? ''} onChange={(e) => setActing({ ...acting, castLevel: Number(e.target.value) })}>
+                                    {levels.map((l) => <option key={l} value={l}>{l} ({left(l)} left)</option>)}
+                                </select>
+                            </label>
+                        )}
+                        {(['target', 'area'] as const).map((m) => (
+                            <button key={m} type="button" aria-pressed={acting.mode === m} className={acting.mode === m ? `${styles.chip} ${styles.on}` : styles.chip}
+                                onClick={() => setActing({ ...acting, mode: m })}>{m === 'target' ? 'One target' : 'Area'}</button>
+                        ))}
+                    </div>
+                    {acting.mode === 'area' && (
+                        <div className={styles.row}>
+                            {AREA_KINDS.map((k) => (
+                                <button key={k} type="button" aria-pressed={acting.kind === k} className={acting.kind === k ? `${styles.chip} ${styles.on}` : styles.chip}
+                                    onClick={() => setActing({ ...acting, kind: k })}>{titled(k)}</button>
+                            ))}
+                            <label className={styles.field}>{SIZE_WORD[acting.kind]}{' '}
+                                <select value={acting.sizeFt} onChange={(e) => setActing({ ...acting, sizeFt: Number(e.target.value) })}>
+                                    {SIZES_FT.map((f) => <option key={f} value={f}>{f} ft</option>)}
+                                </select>
+                            </label>
+                            <label className={styles.field}>Stays{' '}
+                                <input type="number" min={0} max={100} value={acting.keepTurns} className={styles.number}
+                                    onChange={(e) => setActing({ ...acting, keepTurns: Math.max(0, Math.min(100, Number(e.target.value) || 0)) })} /> turns
+                            </label>
+                        </div>
+                    )}
+                </section>
+            )}
+            {acting && <p className={styles.note}>{acting.mode === 'target' ? `${acting.choice.name}: click the target on the board.` : `${acting.choice.name}: click where the ${acting.kind} goes.`} Pick it again to cancel.</p>}
+        </div>
+    );
+}

@@ -392,6 +392,21 @@ export async function moveToken(req, res) {
     await tellTable(req, token.campaign_id, scene);
 }
 
+// POST /api/characters/:id/dash  -> { turns }
+// Dash from the character sheet (E4): the character's token on the board in play, Dashed as the card does it.
+export async function dashCharacter(req, res) {
+    if (!req.session.userId) return res.status(401).json({ error: 'Not logged in' });
+    const characterId = Number(req.params.id);
+    for (const scene of await Scenes.scenesWith({ characterId })) {
+        if (await Scenes.activeSceneId(scene.campaign_id) !== scene.id) continue;
+        const row = (await Scenes.listTokens(scene.id)).find((t) => t.character_id === characterId);
+        if (!row) continue;
+        req.params.id = String(row.id);          // from here it is the token's Dash (who may: its owner or the DM)
+        return dashToken(req, res);
+    }
+    res.status(400).json({ error: "This character isn't on a board in play" });
+}
+
 // POST /api/tokens/:id/dash  -> { turns }
 // Dash (turn economy E2, spec item 3): on the token's turn in a fight, uses its action and gives it another full speed
 // of movement this turn. Out of a fight movement isn't counted, so there is nothing to Dash for.

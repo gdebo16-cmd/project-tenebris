@@ -240,7 +240,8 @@ export function useTableFeed(campId: string) {
 }
 
 // What a token can do: its weapons and spells, with how far each reaches (only its owner or the DM may ask)
-export type TokenActions = { tokenId: number; name: string; choices: ActChoice[]; slots: number[]; usedSlots: Record<string, number>; speedFt: number };
+export type TokenActions = { tokenId: number; name: string; choices: ActChoice[]; slots: number[]; usedSlots: Record<string, number>; speedFt: number;
+    reactions: { key: string; name: string; level: number }[] };     // ready, offered when their moment comes (E2b)
 
 export function useTokenActions(tokenId: number | null) {
     return useQuery({

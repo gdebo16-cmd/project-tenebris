@@ -1,6 +1,6 @@
 // The table (steps 12–13): scenes, terrain and tokens. Who may do what is in sceneController.js.
 import { Router } from 'express';
-import { getActiveScene, paint, changeFeature, setLook, placeToken, moveToken, dashToken, removeToken, resetFog, addOverlay, removeOverlay, clearMap,
+import { getActiveScene, paint, changeFeature, setLook, placeToken, moveToken, dashToken, dashCharacter, removeToken, resetFog, addOverlay, removeOverlay, clearMap,
     listBoards, createBoard, editBoard, renameBoard, deleteBoard, setLiveBoard } from '../controllers/sceneController.js';
 import { getActions, act } from '../controllers/tableActController.js';
 import { answerReaction } from '../controllers/reactionAsk.js';
@@ -22,6 +22,7 @@ router.put('/scenes/:id/look', setLook);
 router.post('/scenes/:id/tokens', placeToken);
 router.post('/tokens/:id/move', moveToken);
 router.post('/tokens/:id/dash', dashToken);                 // turn economy E2: Dash
+router.post('/characters/:id/dash', dashCharacter);         // E4: Dash from the character sheet
 router.delete('/tokens/:id', removeToken);
 router.post('/scenes/:id/fog/reset', resetFog);              // step 18
 router.post('/scenes/:id/overlays', addOverlay);             // step 17: spell areas and other shapes

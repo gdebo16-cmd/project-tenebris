@@ -13,6 +13,7 @@ import ConditionsBlock from './ConditionsBlock.tsx';
 import RestBlock from './RestBlock.tsx';
 import ActionPanel from './ActionPanel.tsx';
 import ActionsBlock from './ActionsBlock.tsx';
+import { SheetDash } from './SheetDash.tsx';
 import SpellsBlock from './SpellsBlock.tsx';
 import SpellBookBlock from './SpellBookBlock.tsx';
 import PurseBlock from './PurseBlock.tsx';
@@ -123,8 +124,8 @@ const SHEET_BLOCK_DEFS = {
         Component: () => {
             const t = useSheetTools();
             return t.kind === 'character'
-                ? <ActionsBlock creature={t.creature} canEdit={t.canEdit} onAct={t.act} onNote={t.note} id={t.id} onCast={cast(t)} onUse={featureUser(t)}
-                    onRune={(runeKey) => t.run({ path: 'rune', body: { runeKey } })} />
+                ? <>{t.canEdit && <SheetDash id={t.id} onNote={t.note} />}<ActionsBlock creature={t.creature} canEdit={t.canEdit} onAct={t.act} onNote={t.note} id={t.id} onCast={cast(t)} onUse={featureUser(t)}
+                    onRune={(runeKey) => t.run({ path: 'rune', body: { runeKey } })} /></>
                 : <ActionsBlock creature={t.creature} canEdit={t.canEdit} onAct={t.act} onNote={t.note} id={t.id} onCast={noop} onUse={noop} onRune={noop} />;
         },
     },

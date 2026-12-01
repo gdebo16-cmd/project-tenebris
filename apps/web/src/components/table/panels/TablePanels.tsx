@@ -83,7 +83,7 @@ export function TablePanels({ c }: { c: TableController }) {
             )}
             {/* E3/E4: its action block beside the board, opened by Attack */}
             {showCard && selectedToken && attackOpen && (
-                <ActionSide campId={campId} token={selectedToken} turns={turns} acting={acting}
+                <ActionSide campId={campId} token={selectedToken} turns={turns} acting={acting} setMessage={setMessage}
                     setActing={(a) => { setActing(a); setMessage(''); }} onClose={() => { setAttackOpen(false); setActing(null); }} />
             )}
             <div className={styles.viewButtons}>

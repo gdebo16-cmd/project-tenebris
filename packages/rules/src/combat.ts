@@ -62,18 +62,21 @@ export type ActChoice = {
     heals: boolean;                   // a healing spell (pick a friend)
     baseLevel: number | null;         // spells: the lowest level it can be cast at (null for weapons)
     detail: string;                   // a short line: "to hit +5, 1d8+3" / "DEX save, 8d6"
+    cost: 'action' | 'bonus';         // what it uses of the turn (turn economy E4: the action block groups by it)
 };
 // Reactions aren't on it: they are offered when their moment comes (turn economy E2b, rules/reactions.ts).
 export function actChoices(c: Creature): ActChoice[] {
+    const bonusKeys = new Set(c.bonusActions.map((a) => a.key));
     const weapons = [...c.actions, ...c.bonusActions].filter((a) => a.hands !== 'Reaction').map((a): ActChoice => ({
         key: a.key, name: a.name, kind: 'weapon', rangeFt: reachFt(a.range), area: false, heals: false, baseLevel: null,
+        cost: bonusKeys.has(a.key) ? 'bonus' : 'action',
         detail: `to hit ${a.hit >= 0 ? '+' : ''}${a.hit}, ${a.dice}${a.dmgMod ? (a.dmgMod > 0 ? `+${a.dmgMod}` : a.dmgMod) : ''}`,
     }));
     const spells = c.spells.filter((s) => hasTableEffect(s) && s.tile !== 'reaction').map((s): ActChoice => {
         const heal = !s.attack_type && !s.opponent_save_roll && !spellDiceAt(s, s.base_level) && !!spellHealAt(s, s.base_level);
         const how = s.attack_type ? `to hit +${s.toHit}` : s.opponent_save_roll ? `${statName(s.opponent_save_roll)} save` : heal ? 'heals' : 'always hits';
         const dice = heal ? spellHealAt(s, s.base_level) : spellDiceAt(s, s.base_level);
-        return { key: s.key, name: s.name, kind: 'spell', rangeFt: spellRangeFt(s), area: true, heals: heal, baseLevel: s.base_level, detail: `${how}${dice ? `, ${dice}` : ''}` };
+        return { key: s.key, name: s.name, kind: 'spell', rangeFt: spellRangeFt(s), area: true, heals: heal, baseLevel: s.base_level, detail: `${how}${dice ? `, ${dice}` : ''}`, cost: s.tile === 'bonus' ? 'bonus' : 'action' };
     });
     return [...weapons, ...spells];
 }

@@ -1,0 +1,4 @@
+/* The Dash button above the sheet's Actions (turn economy E4) */
+.row { display: flex; justify-content: flex-end; margin-bottom: 6px; }
+.dash { padding: 4px 12px; border-radius: 8px; border: 1px solid var(--border, #b27f50); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.dash:hover:not(:disabled) { border-color: var(--accent, #d4af37); }
