@@ -20,6 +20,9 @@
     "sharp": "^0.35.5",
     "typescript": "^7.0.2"
   },
+  "overrides": {
+    "ws": "^8.23.1"
+  },
   "scripts": {
     "test:e2e": "playwright test",
     "textures:check": "node scripts/check-textures.mjs",
