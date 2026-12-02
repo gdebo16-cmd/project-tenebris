@@ -4,7 +4,7 @@ Gabriel asked (2026-12-01): "We can add the DnD features for disengage and hide 
 others)". This track follows the turn-economy track (docs/specs/turn-economy.md): Dash is built there, and every action
 here uses the action that track keeps (`uses` in `campaigns.initiative`, `chargeOf`, `spendAct`).
 
-**Status: A1, A2, A2b, A3 and A4 done (2026-12-01 to 12-02, branch `feat/board-tune`); A5–A9 not started.** Ask Gabriel before each step.
+**Status: A1, A2, A2b, A3, A4 and A5 done (2026-12-01 to 12-02, branch `feat/board-tune`); A6–A9 not started.** Ask Gabriel before each step.
 
 ## What is there today (checked 2026-12-01)
 
@@ -209,7 +209,7 @@ The 2024 rules rename some (Utilize, Study, Influence, Magic) and add nothing a 
   "Waiting for … to react"). Each yes is one attack through **`runAct()`** with `who.reaction`: allowed off its turn,
   paid with the reaction (refused if it is already spent), and the feed's first line says "Opportunity attack: Pip
   moves out of reach". Then the next leg carries on from there. The move's answer has `stopped` when it ended short
-  ("Pip is down"); the table shows it. **Disengage (A5):** `const disengaged = false` in `walkLeg` is the switch.
+  ("Pip is down"); the table shows it. **Disengage (A5)** switches it off in `walkLeg`.
   Tests: `packages/rules/test/opportunity.test.ts`, `tests/e2e/actions.spec.js` (the DM's pop-up says yes for a
   bandit; a bandit leaving the hero asks the player).
   Decisions made while building (Gabriel to keep or change):
@@ -230,6 +230,17 @@ The 2024 rules rename some (Utilize, Study, Influence, Magic) and add nothing a 
     (it answers every 3-4 s), so the e2e answers the player's question through the pop-up's route; the DM side clicks
     the real pop-up. Worth a look on a real screen that a player sees it.
 - **A5 Disengage:** a button; uses the action; no opportunity attacks against that creature this turn.
+  **Done 2026-12-02 (Claude).** A **Disengage** button beside Dodge in the action block (table and DM window). On the
+  creature's own turn in a fight it uses the action and marks the turn record (`disengaged`, `disengage()` in
+  `packages/rules/src/turns.ts`), through `POST /api/tokens/:id/disengage` (`disengageAct` in `tableActController.js`,
+  built like Dodge with `spendMark`). `walkLeg` in `sceneController.js` passes the mark to `firstLeaving()`, so its
+  moves for the rest of that turn provoke nothing. The turn card shows "Disengaged"; the feed says "Pip disengages".
+  Refused like Dodge: out of a fight, off its turn, when the action is used, when it can't act, and while Mad holds the
+  action. The next turn clears the mark. Tests: `packages/rules/test/turns.test.ts`, `tests/e2e/actions.spec.js`.
+  Decisions made while building (Gabriel to keep or change):
+  - Like Dash and Dodge, only in a fight (out of one nothing provokes anyway). Not on the character sheet yet (Dodge isn't
+    either).
+  - It covers only the moves made after it is pressed (as in 5e): a move made earlier that turn was already asked about.
 - **A6 Hide and Search:** Hide rolls Stealth against each foe's passive Awareness (10 + Awareness); the server leaves a
   hidden creature out of what the other side receives, as the fog does. Attacking or being found ends it; the first
   attack from hiding has advantage. Search rolls Awareness against the hider's Stealth.

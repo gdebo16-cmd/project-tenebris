@@ -20,7 +20,7 @@ Every AI reads this first and adds a Log entry last. Newest entry on top.
 - **Side track, Table toolbar rebuild:** **TB1–TB6 are done and ticked**, on branch `feat/toolbar-rebuild` (not merged, not pushed; Gabriel merges). The buttons are Move, Select, Delete (tools: they never change the panel), then Paint, Object, Character, Settings (tabs). Spec `docs/specs/table-toolbar.md`. Gabriel saw the mood change, an object turn and a token Delete in a Play Session, each followed by a second window. Open in the spec: remember the open tab; keys for the tools. Shapes and Measure icons are placeholders.
 - **Side track, Turn economy:** **E1–E8 built and checked** on branch `feat/board-tune` (not merged, not pushed), plus E2b (reactions) and E2c (summons). Spec `docs/specs/turn-economy.md`; check `tests/e2e/turns.spec.js`. Gabriel kept all five "Decisions made while building" (2026-12-01). Not yet seen by Gabriel on a real board.
 - **Board tokens (2026-12-01, same branch):** no floating name/health labels (Gabriel); 3D **figures** stand on the base in place of the card (`tokens/figures.ts`: by portrait, a monster without a picture by its pack name; Wyrdling, Amethyst Vellari, Bandit); the piece is **sized** by the creature (Tiny … Titanic, all on one hex for now).
-- **Side track, Actions:** the other 5e actions (Dodge, Help, Disengage, Hide, Search, Use an Object, Ready), spec `docs/specs/actions.md`, steps A1–A9. **A1, A2, A2b (all the conditions' effects, death rolls, the madness wheel), A3 (Dodge, Help) and A4 (opportunity attacks) done** on `feat/board-tune`, with `sleep` renamed `grabbed` and exhaustion capped at 8. **After merging into `main`, run `npm run migrate`** (`1796159537552_conditions-grabbed-exhaustion-8`; written, not run). Next: A5 Disengage (ask Gabriel first).
+- **Side track, Actions:** the other 5e actions (Dodge, Help, Disengage, Hide, Search, Use an Object, Ready), spec `docs/specs/actions.md`, steps A1–A9. **A1, A2, A2b (all the conditions' effects, death rolls, the madness wheel), A3 (Dodge, Help), A4 (opportunity attacks) and A5 (Disengage) done** on `feat/board-tune`, with `sleep` renamed `grabbed` and exhaustion capped at 8. **After merging into `main`, run `npm run migrate`** (`1796159537552_conditions-grabbed-exhaustion-8`; written, not run). Next: A6 Hide and Search, which needs Gabriel's answers to spec question 4 first.
 - **In progress:** nothing claimed.
 
 ## Next
@@ -38,6 +38,14 @@ Every AI reads this first and adds a Log entry last. Newest entry on top.
 See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
+
+### 2026-12-02 (evening) — Claude (actions A5 Disengage; Gabriel: "Yes")
+Branch **`feat/board-tune`**, not merged, not pushed.
+- **`f16749f` A5-1 Disengage:** a button beside Dodge; uses the action; marks the turn (`disengaged`); `walkLeg` then provokes no opportunity attacks for the rest of that turn. `POST /api/tokens/:id/disengage`. See `docs/specs/actions.md` A5.
+- **`778f379` A5-2 e2e:** `actions.spec.js` checks Disengage, and its A4 checks no longer depend on the dice (they skipped or failed about 1 run in 3: the 9 HP test hero was often dropped by the bandit's strike, and a hurt bandit walks too slowly to step away, since a monster's speed shrinks with its HP). Now 4 of 4 runs pass with nothing skipped.
+- Checks: typecheck clean, `npm test` 303 pass, `actions.spec.js` and `turns.spec.js` pass.
+- **Gabriel is editing at the same time:** `packages/rules/src/creature.ts`, `monster.ts` (monster to-hit), `test/creature.test.ts`, `test/madness.test.ts`, `test/monster.test.ts` and seven new `packages/content/import/factions/*.json` are his, uncommitted, and in no commit of mine.
+- **Next:** A6 Hide and Search. Spec question 4 needs Gabriel's answers first (a ghost for its own side? the TV hides it? passive Awareness = 10 + Awareness?).
 
 ### 2026-12-02 (later) — Claude (actions A4 opportunity attacks; Gabriel: "Go", his answers to spec question 3)
 Branch **`feat/board-tune`**, not merged, not pushed. `packages/rules/src/monster.ts` and `packages/rules/test/monster.test.ts` are still Gabriel's uncommitted changes, left alone.
