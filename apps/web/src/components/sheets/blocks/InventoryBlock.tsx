@@ -5,12 +5,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { ITEM_SLOTS, weaponOptions, wielderPowers, type ItemRune, type RuneInfo } from '@tenebris/rules/equipment';
-import { EMPTY_WEAPON_FILTER, RARITIES, WEAPON_CATEGORIES, filterSortWeapons, type WeaponFilter, type WeaponSort } from '@tenebris/rules/weapons';
+import { EMPTY_GEAR_FILTER, filterGear, type GearFilter as Filter, type GearKind, type GearRow } from '@tenebris/rules/gearFilter';
 import type { SheetArmor, SheetItem, SheetWeapon } from '@tenebris/rules/creature';
 import { activePotions, wornText, VENOM_DICE, type ItemWorn } from '@tenebris/rules/items';
 import styles from '../../../styles/components/sheets/blocks/InventoryBlock.module.css';
 import panelCss from '../../../styles/components/sheets/blocks/ActionPanel.module.css';
 import { useGear, useRuneInfo } from '../../../features/sheets/queries.ts';
+import GearFilter from '../../ui/GearFilter.tsx';
 import RuneControl from './RuneControl.tsx';
 import DetailsPanel from './DetailsPanel.tsx';
 import { ArmorInfo } from './ArmorInfo.tsx';
@@ -23,26 +24,14 @@ type Props = Pick<BlockProps, 'creature' | 'canEdit' | 'onNote'> & { id: string;
 const runesOf = (item: SheetArmor | SheetWeapon) => (item.runes ?? []) as unknown as ItemRune[];
 const armorLabel = (a: SheetArmor) => `${a.armor_type ?? 'armor'}, +${String(a.ac_bonus ?? 0)} AC`;
 const weaponLabel = (w: SheetWeapon) => [w.damage_dice, w.weapon_category ?? w.category].filter(Boolean).join(' ');
-// Category / rarity filters and a sort for the weapon list, the same picks as the old sheet's filter
-function WeaponFilterBar({ value, onChange }: { value: WeaponFilter; onChange: (next: WeaponFilter) => void }) {
-    return (
-        <div className={styles.filters}>
-            <select className={styles.input} aria-label="Weapon category" value={value.category} onChange={(e) => onChange({ ...value, category: e.target.value })}>
-                <option value="">All categories</option>
-                {WEAPON_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-            </select>
-            <select className={styles.input} aria-label="Rarity" value={value.rarity} onChange={(e) => onChange({ ...value, rarity: e.target.value })}>
-                <option value="">All rarities</option>
-                {RARITIES.map((r) => <option key={r} value={r}>{r}</option>)}
-            </select>
-            <select className={styles.input} aria-label="Sort weapons" value={value.sort} onChange={(e) => onChange({ ...value, sort: e.target.value as WeaponSort })}>
-                <option value="best">Sort: Best first</option>
-                <option value="name">Sort: Name</option>
-                <option value="category">Sort: Category</option>
-                <option value="rarity">Sort: Rarity</option>
-            </select>
-        </div>
-    );
+// A list gets the search and filter once it has this many pieces (a short list is easier to just read)
+const FILTER_FROM = 5;
+
+// The rows that match the filter as one list. Best first keeps the types together (Healing, then Camping…);
+// A to Z sorts the whole list, since the sheet has no type headings to sort under
+function filtered<R extends GearRow>(kind: GearKind, rows: readonly R[], filter: Filter): R[] {
+    const list = filterGear(kind, rows, filter).flatMap(([, group]) => group);
+    return filter.sort === 'name' ? list.sort((a, b) => a.name.localeCompare(b.name)) : list;
 }
 
 // "Magical ×3 · +1 armour": tier, how many, and what a worn item adds
@@ -65,7 +54,8 @@ export default function InventoryBlock({ creature, canEdit, id, onNote, onUseIte
     const runeInfo = useRuneInfo(id, canEdit && powers.runes);
     const info: RuneInfo | undefined = runeInfo.data?.isRuneCaller ? runeInfo.data : undefined;
     const [error, setError] = useState('');
-    const [weaponFilter, setWeaponFilter] = useState<WeaponFilter>(EMPTY_WEAPON_FILTER);
+    // one search and filter per list (the same one as the shop and the character form)
+    const [filters, setFilters] = useState<Record<GearKind, Filter>>({ armor: EMPTY_GEAR_FILTER, weapon: EMPTY_GEAR_FILTER, item: EMPTY_GEAR_FILTER });
     // The armor, weapon or item whose name was clicked (shown in the details panel)
     const [openGear, setOpenGear] = useState<{ kind: 'armor' | 'weapon' | 'item'; id: number } | null>(null);
     const busy = gear.isPending;
@@ -101,11 +91,25 @@ export default function InventoryBlock({ creature, canEdit, id, onNote, onUseIte
     const magicItems = items.filter((it) => it.item_category === 'magical_item');
     const slotsUsed = magicItems.filter((it) => it.is_equipped).length;
     const potions = activePotions(creature.restUses);
-    const shownWeapons = filterSortWeapons(weapons, weaponFilter);
+    const ownedItems = items as (SheetItem & GearRow)[];
+    const shown = {
+        armor: filtered('armor', armor, filters.armor),
+        weapon: filtered('weapon', weapons, filters.weapon),
+        item: filtered('item', ownedItems, filters.item),
+    };
     const openArmor = openGear?.kind === 'armor' ? armor.find((a) => a.id === openGear.id) : undefined;
     const openWeapon = openGear?.kind === 'weapon' ? weapons.find((w) => w.id === openGear.id) : undefined;
     const openItem = openGear?.kind === 'item' ? items.find((it) => it.id === openGear.id) : undefined;
     const openName = openArmor?.name ?? openWeapon?.name ?? openItem?.name;
+
+    // The filter over a list, and "Nothing matches." when it hides everything; nothing for a short list
+    const filterFor = (kind: GearKind, rows: readonly GearRow[], count: number) => rows.length >= FILTER_FROM && (
+        <>
+            <GearFilter kind={kind} rows={rows} value={filters[kind]} shown={count}
+                onChange={(next) => setFilters({ ...filters, [kind]: next })} />
+            {count === 0 && <span className={styles.muted}>Nothing matches.</span>}
+        </>
+    );
 
     return (
         <section className={styles.block} aria-label="Gear">
@@ -114,7 +118,8 @@ export default function InventoryBlock({ creature, canEdit, id, onNote, onUseIte
 
             <h3 className={styles.subheading}>Armor</h3>
             {armor.length === 0 && <span className={styles.muted}>No armor yet.</span>}
-            {armor.map((a) => (
+            {filterFor('armor', armor, shown.armor.length)}
+            {shown.armor.map((a) => (
                 <div key={`a${a.id}`} className={`${styles.row} ${styles.gearRow} ${panelCss.row}`}>
                     <div className={styles.gearLine}>
                         <div className={styles.rowText}>
@@ -132,9 +137,8 @@ export default function InventoryBlock({ creature, canEdit, id, onNote, onUseIte
 
             <h3 className={styles.subheading}>Weapons</h3>
             {weapons.length === 0 && <span className={styles.muted}>No weapons yet.</span>}
-            {weapons.length > 0 && <WeaponFilterBar value={weaponFilter} onChange={setWeaponFilter} />}
-            {weapons.length > 0 && shownWeapons.length === 0 && <span className={styles.muted}>No weapons match.</span>}
-            {shownWeapons.map((w) => {
+            {filterFor('weapon', weapons, shown.weapon.length)}
+            {shown.weapon.map((w) => {
                 const opts = weaponOptions(creature, w);
                 const dice = opts.twoHands ? w.versatile_dice : w.damage_dice;
                 return (
@@ -188,7 +192,8 @@ export default function InventoryBlock({ creature, canEdit, id, onNote, onUseIte
                 </p>
             )}
             {items.length === 0 && <span className={styles.muted}>No items yet.</span>}
-            {items.map((it) => (
+            {filterFor('item', ownedItems, shown.item.length)}
+            {shown.item.map((it) => (
                 <div key={`i${it.id}`} className={`${styles.row} ${panelCss.row}`}>
                     <div className={styles.rowText}>
                         <button type="button" className={`${styles.nameButton} ${panelCss.name}`} onClick={() => setOpenGear({ kind: 'item', id: it.id })}>{it.name}</button>

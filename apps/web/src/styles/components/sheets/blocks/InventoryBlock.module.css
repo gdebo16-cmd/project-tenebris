@@ -30,15 +30,6 @@
     font-size: 13px;
 }
 
-.input {
-    height: 40px;
-    padding: 0 8px;
-    border-radius: 8px;
-    border: 1px solid var(--border, #b27f50);
-    background: var(--bg, #0d042c);
-    color: inherit;
-    font: inherit;
-}
 
 .button {
     min-height: 44px;
@@ -120,11 +111,6 @@
     accent-color: var(--accent, #d4af37);
 }
 
-.filters {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: 6px;
-}
 
 .nameButton {
     display: block;
