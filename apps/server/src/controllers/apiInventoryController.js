@@ -14,7 +14,7 @@ export async function getInventory(req, res) {
         character: { id: ch.id, name: ch.name },
         armor: await Inventory.listArmorForCharacter(ch.role_id, ch.calling_id, ch.level),
         weapons: await Inventory.listWeaponsForCharacter(ch.role_id, ch.calling_id, ch.level),
-        items: await Inventory.listItems(),
+        items: await Inventory.listItems(ch.level),
         ...(await Inventory.getOwnedIds(charId)),
     });
 }

@@ -7,6 +7,7 @@ import { Link } from 'react-router';
 import { ITEM_SLOTS, weaponOptions, wielderPowers, type ItemRune, type RuneInfo } from '@tenebris/rules/equipment';
 import { EMPTY_WEAPON_FILTER, RARITIES, WEAPON_CATEGORIES, filterSortWeapons, type WeaponFilter, type WeaponSort } from '@tenebris/rules/weapons';
 import type { SheetArmor, SheetItem, SheetWeapon } from '@tenebris/rules/creature';
+import { activePotions, wornText, VENOM_DICE, type ItemWorn } from '@tenebris/rules/items';
 import styles from '../../../styles/components/sheets/blocks/InventoryBlock.module.css';
 import panelCss from '../../../styles/components/sheets/blocks/ActionPanel.module.css';
 import { useGear, useRuneInfo } from '../../../features/sheets/queries.ts';
@@ -17,7 +18,7 @@ import { ItemInfo } from './ItemInfo.tsx';
 import { WeaponInfo } from './WeaponInfo.tsx';
 import type { BlockProps } from '../../../features/sheets/types.ts';
 
-type Props = Pick<BlockProps, 'creature' | 'canEdit' | 'onNote'> & { id: string };
+type Props = Pick<BlockProps, 'creature' | 'canEdit' | 'onNote'> & { id: string; onUseItem: (itemId: number) => void };
 
 const runesOf = (item: SheetArmor | SheetWeapon) => (item.runes ?? []) as unknown as ItemRune[];
 const armorLabel = (a: SheetArmor) => `${a.armor_type ?? 'armor'}, +${String(a.ac_bonus ?? 0)} AC`;
@@ -44,9 +45,21 @@ function WeaponFilterBar({ value, onChange }: { value: WeaponFilter; onChange: (
     );
 }
 
-const itemLabel = (it: SheetItem) => `${String(it.rarity ?? '')}${Number(it.quantity) > 1 ? ` ×${String(it.quantity)}` : ''}`.trim();
+// "Magical ×3 · +1 armour": tier, how many, and what a worn item adds
+const itemLabel = (it: SheetItem) => [
+    `${String(it.rarity ?? '')}${Number(it.quantity) > 1 ? ` ×${String(it.quantity)}` : ''}`.trim(),
+    wornText(it.worn as ItemWorn | null),
+].filter(Boolean).join(' · ');
 
-export default function InventoryBlock({ creature, canEdit, id, onNote }: Props) {
+// The potions working until the next rest
+const POTION_TEXT: Record<string, (n: number) => string> = {
+    strength: (n) => `Strength +${n} to hit and damage`,
+    speed: (n) => `Speed +${n} ft`,
+    warding: (n) => `Warding +${n} armour`,
+    venom: (n) => `Blade Poison +${VENOM_DICE[n] ?? ''} poison`,
+};
+
+export default function InventoryBlock({ creature, canEdit, id, onNote, onUseItem }: Props) {
     const gear = useGear(id);
     const powers = wielderPowers(creature);
     const runeInfo = useRuneInfo(id, canEdit && powers.runes);
@@ -87,6 +100,7 @@ export default function InventoryBlock({ creature, canEdit, id, onNote }: Props)
     const { armor, weapons, items } = creature.gear;
     const magicItems = items.filter((it) => it.item_category === 'magical_item');
     const slotsUsed = magicItems.filter((it) => it.is_equipped).length;
+    const potions = activePotions(creature.restUses);
     const shownWeapons = filterSortWeapons(weapons, weaponFilter);
     const openArmor = openGear?.kind === 'armor' ? armor.find((a) => a.id === openGear.id) : undefined;
     const openWeapon = openGear?.kind === 'weapon' ? weapons.find((w) => w.id === openGear.id) : undefined;
@@ -168,6 +182,11 @@ export default function InventoryBlock({ creature, canEdit, id, onNote }: Props)
             })}
 
             <h3 className={styles.subheading}>Items: {slotsUsed}/{ITEM_SLOTS} slots</h3>
+            {potions.length > 0 && (
+                <p className={styles.muted} aria-label="Potions working">
+                    Until your next rest: {potions.map((p) => POTION_TEXT[p.kind](p.strength)).join(' · ')}
+                </p>
+            )}
             {items.length === 0 && <span className={styles.muted}>No items yet.</span>}
             {items.map((it) => (
                 <div key={`i${it.id}`} className={`${styles.row} ${panelCss.row}`}>
@@ -176,6 +195,12 @@ export default function InventoryBlock({ creature, canEdit, id, onNote }: Props)
                         <span className={styles.muted}>{itemLabel(it)}{it.is_equipped ? `${itemLabel(it) ? ' · ' : ''}Equipped` : ''}</span>
                     </div>
                     {it.item_category === 'magical_item' && equipButton('item', it.id, it.name, !!it.is_equipped)}
+                    {canEdit && !!it.use && (
+                        <button type="button" className={`${styles.button} ${styles.primary}`} disabled={busy}
+                            aria-label={`Use ${it.name}`} onClick={() => onUseItem(it.id)}>
+                            Use
+                        </button>
+                    )}
                 </div>
             ))}
 

@@ -61,6 +61,7 @@ export type BlockDef = {
 const noop = () => {};
 const cast = (t: SheetTools) => (actionKey: string, castLevel: number) => t.run({ path: 'cast', body: { actionKey, castLevel } });
 const featureUser = (t: SheetTools) => (featureKey: string) => t.run({ path: 'feature', body: { featureKey } });
+const itemUser = (t: SheetTools) => (itemId: number) => t.run({ path: 'item', body: { itemId } });
 
 // The sheet blocks (character and monster sheets)
 const SHEET_BLOCK_DEFS = {
@@ -148,7 +149,7 @@ const SHEET_BLOCK_DEFS = {
             return (
                 <>
                     <PurseBlock creature={t.creature} canEdit={t.canEdit} id={t.id} onNote={t.note} />
-                    <InventoryBlock creature={t.creature} canEdit={t.canEdit} id={t.id} onNote={t.note} />
+                    <InventoryBlock creature={t.creature} canEdit={t.canEdit} id={t.id} onNote={t.note} onUseItem={itemUser(t)} />
                 </>
             );
         },

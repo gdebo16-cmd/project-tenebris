@@ -1,11 +1,14 @@
 // GET /api/sheets/character/:id -> { creature, canEdit, access }
 // The server builds the Creature (the one shape every sheet block reads) with the same rules code the tests check.
 // canEdit: the owner and the campaign's DM may change the sheet; other players in the campaign only look.
-import { cleanConditions, exhaustionReached } from '@tenebris/rules/afflictions';
+import { cleanConditions, exhaustionReached, storeConditions } from '@tenebris/rules/afflictions';
 import { characterToCreature } from '@tenebris/rules/creature';
 import { checkActRequest, resolveAct } from '@tenebris/rules/actions';
 import { spendFeatureUse, takeRest, checkRestRequest, castSpell, checkCastRequest, checkConditionsRequest, applyConditions, checkRuneRequest, useMendingRune } from '@tenebris/rules/sheetState';
 import { checkSpellbookRequest } from '@tenebris/rules/spellbook';
+import { useItem, checkUseItemRequest } from '@tenebris/rules/items';
+import { scrollSpellRoll } from '@tenebris/rules/sheetState';
+import { getSpell, getUpcasts } from '../models/spellPack.js';
 import { checkMoneyRequest, shortCoinMessage, purseOf } from '@tenebris/rules/money';
 import { checkHpRequest, checkTempHpRequest, hpChange } from '@tenebris/rules/health';
 import * as Money from '../models/moneyModel.js';
@@ -131,6 +134,35 @@ export async function useRune(req, res) {
     if ('error' in result) return res.status(400).json({ error: result.error });
     if (result.restUses !== creature.restUses) await Characters.updateSheetState(who.charId, who.ownerId, { rest_uses: result.restUses });
     res.json({ text: result.text });
+}
+
+// POST /api/sheets/character/:id/item   body: { itemId }
+// Use a potion, bomb or scroll (@tenebris/rules/items): heal, give back a slot, cure, boost until the next rest,
+// roll a bomb or cast a scroll's spell. One is used up. Nothing is used up when it's refused.
+export async function useItemRoute(req, res) {
+    const who = await editorOf(req, res);
+    if (!who) return;
+    const checked = checkUseItemRequest(req.body);
+    if ('error' in checked) return res.status(400).json({ error: checked.error });
+    const creature = await creatureOf(res, who.charId, who.ownerId);
+    if (!creature) return;
+    const item = creature.gear.items.find((i) => Number(i.id) === checked.itemId);
+    if (!item) return res.status(404).json({ error: "This character doesn't carry that item" });
+
+    const spellRow = item.spell_id != null ? getSpell(item.spell_id) : null;
+    const spell = spellRow ? { ...spellRow, upcasts: getUpcasts(spellRow.id) } : null;
+    const result = useItem(creature, item, rng, { spell, roll: scrollSpellRoll });
+    if ('error' in result) return res.status(400).json({ error: result.error });
+
+    if (result.heal) await Characters.changeHp(who.charId, who.ownerId, result.heal);
+    const patch = {};
+    if (result.usedSlots) patch.used_slots = result.usedSlots;
+    if (result.conditions) patch.conditions = storeConditions(result.conditions, creature.causes);   // the ones still on keep their cause
+    if (result.restUses) patch.rest_uses = result.restUses;
+    await Characters.updateSheetState(who.charId, who.ownerId, patch);
+    await Inventory.useUpItem(who.charId, checked.itemId);
+    res.json({ text: result.text });
+    await tellTablesAbout(req, { characterId: who.charId });
 }
 
 // POST /api/sheets/character/:id/rest   body: { type: 'short' | 'long' }

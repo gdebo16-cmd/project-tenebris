@@ -14,6 +14,7 @@ import { cleanConditions, causesOf, cleanExhaustion, speedAfter, type Cause } fr
 import { weaponRuneEffects, armorRuneEffects, runicStrikeDice, utilityRuneEffects, type Rider, type Rune } from './runes.ts';
 import { RUNE_CALLING } from './runeLimits.ts';
 import type { MonsterInfo } from './monster.ts';
+import { boostsFrom, type Boosts } from './items.ts';
 
 // ---- What the server sends (only the fields this file reads) ----
 
@@ -123,6 +124,7 @@ export type Creature = {
     allSpells: SheetSpell[];          // every learned spell (the spell book), prepared or not
     features: CreatureFeature[];
     utilityRunes: ReturnType<typeof utilityRuneEffects>;
+    boosts: Boosts;                 // what worn magic items and potions add right now (items.ts); already counted in the numbers above
     monster?: MonsterInfo;          // only on a monster (monsterToCreature)
 };
 
@@ -154,7 +156,10 @@ export function characterToCreature(data: SheetData): Creature {
     // spell_stat = the role's primary stat (weapons); casting_stat = its spellcasting stat (spells)
     const primaryMod = mod(statKey(ch.spell_stat));
     const spellMod = mod(statKey(ch.casting_stat || ch.spell_stat));
-    const spellToHit = spellMod + prof;
+    // Worn magic items and potions drunk since the last rest (items.ts)
+    const restUses: RestUses = ch.rest_uses ?? {};
+    const boosts = boostsFrom(data.ownedItems ?? [], restUses);
+    const spellToHit = spellMod + prof + boosts.spell;
     const spellSave = 8 + spellToHit;
 
     const isReaver = ch.class_name === 'Reaver';
@@ -162,6 +167,7 @@ export function characterToCreature(data: SheetData): Creature {
     const isWraith = ch.class_name === 'Wraith';
     const cracks = Number(ch.cracks ?? 0);
 
+    const venom = boosts.venom ? [{ name: 'Blade Poison', dice: boosts.venom, type: 'poison' }] : [];
     const weapons: WeaponAction[] = ownedWeapons.filter((w) => w.is_equipped).map((w) => {
         const properties = w.properties ?? [];
         const ranged = w.category === 'ranged';
@@ -178,14 +184,14 @@ export function characterToCreature(data: SheetData): Creature {
         const twoHand = versatile && !dual && !!w.two_handed;   // versatile weapons in two hands use their versatile die
         // its tier's bonus (Magical +1 … MasterCraft +4) adds to hit and damage (Gabriel, 2026-12-02; it used to be shown only)
         const magic = Number(w.attack_bonus) || 0;
-        const hit = band + abilityMod + prof + magic + runeFx.hitBonus;
+        const hit = band + abilityMod + prof + magic + runeFx.hitBonus + boosts.hit;
         return {
             key: `w${w.id}`, weaponId: w.id, name: w.name,
             dice: (twoHand ? w.versatile_dice : w.damage_dice) ?? '1',
             // Seal Cracks: +1 radiant per Crack on sigil hits. Off-hand damage drops the ability mod.
-            dmgMod: (dual ? 0 : abilityMod) + magic + (sigil ? cracks : 0),
+            dmgMod: (dual ? 0 : abilityMod) + magic + boosts.damage + (sigil ? cracks : 0),
             hit: dual && DUAL_WIELD_DROPS_HIT_MOD ? hit - abilityMod : hit,
-            riders: [...runeFx.riders, ...(w.rider ? [{ name: w.name, dice: w.rider.dice, type: w.rider.type }] : [])],
+            riders: [...runeFx.riders, ...(w.rider ? [{ name: w.name, dice: w.rider.dice, type: w.rider.type }] : []), ...venom],
             stat: branded ? 'CHA' : (runed || marked) ? 'INT' : ranged ? 'DEX' : (statKey(ch.spell_stat) || 'str').toUpperCase(),
             hands: twoHand ? 'Two hands' : oneHanded ? (properties.includes('versatile') ? 'One or two hands' : 'One hand') : 'Two hands',
             range: w.range_normal ? `${w.range_normal}/${w.range_long ?? w.range_normal} ft` : (properties.includes('reach') ? '10 ft (reach)' : '5 ft'),
@@ -196,7 +202,7 @@ export function characterToCreature(data: SheetData): Creature {
     });
 
     const fists: WeaponAction = {
-        key: 'fists', weaponId: null, name: 'Fists', hit: band + strMod + prof, dice: FIST_DICE[band], dmgMod: strMod, riders: [],
+        key: 'fists', weaponId: null, name: 'Fists', hit: band + strMod + prof + boosts.hit, dice: FIST_DICE[band], dmgMod: strMod + boosts.damage, riders: [],
         stat: 'STR', hands: 'Unarmed', range: '5 ft', damageType: 'bludgeoning',
         oneHanded: true, dual: false, versatile: false, twoHand: false, branded: false, runed: false, marked: false, sigil: false,
         rarity: null, description: null, category: null,
@@ -215,12 +221,11 @@ export function characterToCreature(data: SheetData): Creature {
     const utilityRunes = utilityRuneEffects(ownedArmor, ownedWeapons);
     const fleetFt = utilityRunes.fleet ? 5 : 0;
     // Blinded and Exhaustion 3 halve it (A2b-1)
-    const speedFt = speedAfter(ch, Math.round((Number(ch.race_base_speed ?? 0) + Number(ch.spd ?? 0) + fleetFt) * (hpMax ? hpNow / hpMax : 1)));
+    const speedFt = speedAfter(ch, Math.round((Number(ch.race_base_speed ?? 0) + Number(ch.spd ?? 0) + fleetFt + boosts.speed) * (hpMax ? hpNow / hpMax : 1)));
 
     // Stolen Radiance (has_embers): ceil(level / 2) + INT mod (min 1), + CON mod from level 17
     const embersMax = ch.has_embers ? Math.max(1, Math.ceil(level / 2) + mod('int') + (level >= 17 ? mod('con') : 0)) : 0;
 
-    const restUses: RestUses = ch.rest_uses ?? {};
     const proficientSkills = ch.skill_proficiencies ?? [];
     const spells = (data.learnedSpells ?? []).filter((s) => s.is_action && s.is_prepared).map((s): SpellAction => {
         const tile = s.action_type === 'bonus' ? 'bonus' : s.action_type === 'reaction' ? 'reaction' : 'action';
@@ -245,12 +250,12 @@ export function characterToCreature(data: SheetData): Creature {
         role: ch.class_name ?? null,
         calling: ch.subclass_name ?? null,
         hp: { current: hpNow, max: hpMax, temp: Number(ch.temp_hp ?? 0), band },
-        armorClass: { value: 10 + conMod + armorBonus + shieldBonus + armorRunes.acBonus, resist: [...new Set([...armorRunes.resist, ...wornResist])] },
+        armorClass: { value: 10 + conMod + armorBonus + shieldBonus + armorRunes.acBonus + boosts.armor, resist: [...new Set([...armorRunes.resist, ...wornResist, ...boosts.resist])] },
         initiative: init,
         proficiency: prof,
         speedFt,
         stats: STATS.map((s) => ({ key: s.key, label: s.label, score: score(s.key), mod: mod(s.key) })),
-        saves: Object.fromEntries(STATS.map((s) => [s.key, mod(s.key) + ((ch.class_saving_throws ?? []).map((x) => statKey(x)).includes(s.key) ? prof : 0)])),
+        saves: Object.fromEntries(STATS.map((s) => [s.key, mod(s.key) + boosts.saves + ((ch.class_saving_throws ?? []).map((x) => statKey(x)).includes(s.key) ? prof : 0)])),
         skills: SKILLS.map((s) => {
             const proficient = proficientSkills.includes(s.name);
             return { id: s.id, name: s.name, proficient, value: mod(s.stats[0]) + mod(s.stats[1]) + (proficient ? prof : 0) };
@@ -278,6 +283,7 @@ export function characterToCreature(data: SheetData): Creature {
         allSpells: data.learnedSpells ?? [],
         features: (data.actionFeatures ?? []).map((f) => ({ ...f, key: featureKey(f), perRest: perRestUses(f, level, restUses), diceNow: featureDiceAt(f, level) })),
         utilityRunes,
+        boosts,
     };
 }
 

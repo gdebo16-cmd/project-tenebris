@@ -22,7 +22,7 @@ type Props = {
     id: string;                                                   // the character's id (for gear, runes and the spell book)
     onAct: (request: ActRequest, prefix?: string) => void;       // ask the server to roll
     onNote: (text: string) => void;                              // a message in the roll feed, no roll
-    onDo: (request: SheetDo, prefix?: string) => void;           // cast, use a feature or rune (the server saves it)
+    onDo: (request: SheetDo, prefix?: string) => void;           // cast, use a feature, rune or item (the server saves it)
     tabs?: readonly PanelTab[];                                  // which tabs, in order (the layout chooses, L6); all four if missing
 };
 
@@ -56,7 +56,8 @@ export default function ActionPanel({ creature, canEdit, id, onAct, onNote, onDo
                 {tab === 'gear' && (
                     <>
                         <PurseBlock creature={creature} canEdit={canEdit} id={id} onNote={onNote} />
-                        <InventoryBlock creature={creature} canEdit={canEdit} id={id} onNote={onNote} />
+                        <InventoryBlock creature={creature} canEdit={canEdit} id={id} onNote={onNote}
+                            onUseItem={(itemId) => onDo({ path: 'item', body: { itemId } })} />
                     </>
                 )}
                 {tab === 'features' && <FeaturesBlock creature={creature} canEdit={canEdit} onUse={useFeature} />}

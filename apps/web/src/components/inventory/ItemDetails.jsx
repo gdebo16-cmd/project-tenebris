@@ -1,6 +1,7 @@
 import { createPortal } from 'react-dom';
 import styles from '../../styles/components/inventory/ItemDetails.module.css';
 import { enduranceText } from '../../utils/armor';
+import { wornText } from '@tenebris/rules/items';
 
 // Shared details popup for armor, weapons and items (shop and inventory).
 // item = { kind: 'armor' | 'weapon' | 'item', data }; children render under the stats (e.g. rune controls).
@@ -32,7 +33,8 @@ function ItemDetails({ item, onClose, typeLabel, children }) {
                             <article className="combat-box-title"><h4>Item Details</h4></article>
                             <article className="combat-box-content">
                                 <p>Type: <strong>{typeLabel ? typeLabel(item.data) : (item.data.item_category ?? '-')}</strong></p>
-                                <p>Rarity: <strong>{item.data.rarity}</strong></p>
+                                <p>Tier: <strong>{item.data.rarity}</strong>{item.data.level > 1 ? ` (level ${item.data.level})` : ''}</p>
+                                {wornText(item.data.worn) && <p>While worn: <strong>{wornText(item.data.worn)}</strong></p>}
                                 {item.data.spell_name && <p>Spell: <strong>{item.data.spell_name}</strong></p>}
                                 {item.data.uses != null && <p>Uses: <strong>{item.data.uses}{item.data.recharge ? ` (${item.data.recharge})` : ''}</strong></p>}
                                 {item.data.consumable && <p>Consumable: <strong>Yes</strong></p>}

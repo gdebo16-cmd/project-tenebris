@@ -43,13 +43,14 @@ export function useSheetChange(id: string) {
     };
 }
 
-// Changes the server decides and saves (R5): use a feature, take a rest, cast a spell (spends the slot).
+// Changes the server decides and saves (R5): use a feature or an item, take a rest, cast a spell (spends the slot).
 // The browser names what it wants; the answer is the roll-feed text. The sheet reloads after each one.
 export type SheetDo =
     | { path: 'feature'; body: { featureKey: string } }
     | { path: 'rest'; body: { type: 'short' | 'long' } }
     | { path: 'cast'; body: { actionKey: string; castLevel?: number } }
-    | { path: 'rune'; body: { runeKey: string } };
+    | { path: 'rune'; body: { runeKey: string } }
+    | { path: 'item'; body: { itemId: number } };     // use a potion, bomb or scroll
 
 export function useSheetDo(id: string) {
     const queryClient = useQueryClient();

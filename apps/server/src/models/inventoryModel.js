@@ -147,10 +147,11 @@ export async function getOwnedWeapons(charId) {
         .sort((x, y) => String(x.name).localeCompare(String(y.name)));
 }
 
-// every item (potions, scrolls, magical and common items); scrolls carry their linked spell name
-export async function listItems() {
+// every item (potions, bombs, scrolls, magic items and gear) up to this level (all of them without one);
+// scrolls carry their linked spell name
+export async function listItems(level = null) {
     return (content.items ?? [])
-        .slice()
+        .filter((i) => level == null || Number(i.level ?? 1) <= Number(level))
         .sort((a, b) => String(a.item_category).localeCompare(String(b.item_category))
             || String(a.item_subtype ?? '').localeCompare(String(b.item_subtype ?? ''))
             || String(a.name).localeCompare(String(b.name)))
@@ -175,8 +176,11 @@ export async function getOwnedItems(charId) {
                 item_category: i.item_category,
                 item_subtype: i.item_subtype,
                 rarity: i.rarity,
+                level: i.level ?? 1,
                 description: i.description,
                 effects: i.effects,
+                worn: i.worn ?? null,       // what it adds while equipped (@tenebris/rules/items)
+                use: i.use ?? null,         // what Use does (potions, bombs, scrolls)
                 consumable: i.consumable,
                 uses: i.uses,
                 recharge: i.recharge,
@@ -253,6 +257,12 @@ export async function addItem(charId, itemId) {
          ON CONFLICT (character_id, item_id) DO UPDATE SET quantity = character_items.quantity + 1`,
         [charId, itemId]
     );
+}
+
+// One is used up (Use on a potion, bomb or scroll): the last one leaves the bag
+export async function useUpItem(charId, itemId) {
+    await pool.query(`UPDATE character_items SET quantity = quantity - 1 WHERE character_id = $1 AND item_id = $2`, [charId, itemId]);
+    await pool.query(`DELETE FROM character_items WHERE character_id = $1 AND item_id = $2 AND quantity <= 0`, [charId, itemId]);
 }
 
 export async function removeItem(charId, itemId) {

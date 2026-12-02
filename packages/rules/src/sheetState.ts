@@ -3,8 +3,8 @@
 // "cast this spell at level 2"); these functions decide what happens, and the server saves the result.
 // Ported from the old sheet (CharacterSheet.jsx rest(), spendSlot() and Actions.jsx activateFeature()).
 import { rollDice, rollToHit, rollBeams, critMark, type Rng } from './dice.ts';
-import { beamRollText } from './spellSlots.ts';
-import { spellDiceAt, spellHealAt, type Creature, type SheetFeature } from './creature.ts';
+import { beamRollText, beamsAt } from './spellSlots.ts';
+import { spellDiceAt, spellHealAt, type Creature, type SheetFeature, type SheetSpell, type SpellAction } from './creature.ts';
 import { featureKey, recoversOn, perRestUses, featureDiceAt, type RestType, type RestUses } from './features.ts';
 import { statName } from './stats.ts';
 import { CONDITIONS, MAX_EXHAUSTION, storeConditions, cleanConditions, type ConditionName, type Cause } from './afflictions.ts';
@@ -159,19 +159,39 @@ export function castSpell(creature: Creature, request: CastRequest, rng: Rng): C
     if ('error' in spent) return spent;
 
     const start = `${creature.name} casts ${s.name}${level > s.base_level ? ` at level ${level}` : ''}! `;
+    const r = rollSpell(s, level, rng);
+    return { text: `${start}${r.text}`.trim(), critKey: r.crit ? s.key : null, usedSlots: spent.usedSlots };
+}
+
+// What a spell does when it's cast: to hit for an attack, the target's save for a save spell, else damage, else healing.
+// A cast spell rolls its damage later with the sheet's Damage button; a scroll has no button, so it rolls it now (withDamage).
+export function rollSpell(s: SpellAction, level: number, rng: Rng, withDamage = false): { text: string; crit: boolean } {
     const dice = spellDiceAt(s, level);
     const heal = spellHealAt(s, level);
-    const done = (text: string, critKey: string | null = null): CastResult => ({ text: `${start}${text}`.trim(), critKey, usedSlots: spent.usedSlots });
-
     if (s.attack_type) {
-        if (s.beams > 1) return done(beamRollText(rollBeams(s.beams, s.toHit, dice, s.dmgMod ?? 0, rng)));
+        if (s.beams > 1) return { text: beamRollText(rollBeams(s.beams, s.toHit, dice, s.dmgMod ?? 0, rng)), crit: false };
         const r = rollToHit(s.toHit, rng);
-        return done(`Chance to hit: ${r.total}${critMark(r)}`, r.crit ? s.key : null);
+        const dmg = withDamage && dice ? ` Damage on a hit: ${Math.max(0, rollDice(dice, rng, r.crit).total + (s.dmgMod ?? 0))}.` : '';
+        return { text: `Chance to hit: ${r.total}${critMark(r)}${dmg}`, crit: r.crit };
     }
-    if (s.opponent_save_roll) return done(`Target makes a ${statName(s.opponent_save_roll)} roll against ${s.saveDc}.`);
-    if (dice) return done(`Damage dealt: ${Math.max(0, rollDice(dice, rng).total + (s.dmgMod ?? 0))}`);
-    if (heal) return done(`Healed: ${Math.max(0, rollDice(heal, rng).total + s.healMod)}`);
-    return done('');
+    if (s.opponent_save_roll) {
+        const dmg = withDamage && dice ? ` Damage: ${Math.max(0, rollDice(dice, rng).total + (s.dmgMod ?? 0))}.` : '';
+        return { text: `Target makes a ${statName(s.opponent_save_roll)} roll against ${s.saveDc}.${dmg}`, crit: false };
+    }
+    if (dice) return { text: `Damage dealt: ${Math.max(0, rollDice(dice, rng).total + (s.dmgMod ?? 0))}`, crit: false };
+    if (heal) return { text: `Healed: ${Math.max(0, rollDice(heal, rng).total + s.healMod)}`, crit: false };
+    return { text: '', crit: false };
+}
+
+// A spell scroll: its spell at its own level, with the reader's spell to-hit and save DC, no slot spent
+export function scrollSpellRoll(creature: Creature, spell: SheetSpell, rng: Rng): string {
+    const s: SpellAction = {
+        ...spell, key: `scroll${spell.id}`, tile: 'action', healMod: 0,
+        toHit: creature.spellcasting.toHit + (spell.base_to_hit_modifier || 0),
+        saveDc: creature.spellcasting.saveDc,
+        beams: beamsAt(spell, spell.base_level),
+    };
+    return `${spell.name} (level ${spell.base_level}): ${rollSpell(s, spell.base_level, rng, true).text}`;
 }
 
 // ---- Conditions and exhaustion ----

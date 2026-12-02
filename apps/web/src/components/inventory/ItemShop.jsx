@@ -16,14 +16,17 @@ const TABS = [
     { id: 'items', label: 'Items' },
 ];
 
-// 'potion' + 'health' -> 'Health Potions'; scrolls and common items have no subtype
-const CATEGORY_LABELS = { potion: 'Potions', spell_scroll: 'Spell Scrolls', magical_item: 'Magical Items', common_item: 'Common Items' };
+// Item groups in the order the shop shows them, by item_subtype (items.json). Objects of Power get their own group.
+const ITEM_GROUPS = {
+    health: 'Healing', mana: 'Mana', cure: 'Antidotes', boost: 'Boost Potions', bomb: 'Bombs', poison: 'Poisons',
+    scroll: 'Spell Scrolls', ring: 'Rings', necklace: 'Amulets', boots: 'Boots', gloves: 'Gauntlets', gem: 'Focus Gems', gear: 'Gear',
+};
+const GROUP_ORDER = [...Object.values(ITEM_GROUPS).slice(0, -1), 'Objects of Power', 'Gear'];
 // item filter: same shape as the armor/weapon filters ({ category, rarity, sort })
 const EMPTY_ITEM_FILTER = { category: '', rarity: '', sort: 'name' };
 const ITEM_RARITIES = ['Common', 'Magical', 'Arcane', 'Mythical', 'Object of Power'];
 const rank = (list, v) => { const i = list.indexOf(v); return i < 0 ? list.length : i; };
-const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-const itemGroupLabel = (it) => (it.item_subtype ? `${cap(it.item_subtype)} ${CATEGORY_LABELS[it.item_category] ?? ''}`.trim() : (CATEGORY_LABELS[it.item_category] ?? cap(it.item_category ?? 'Other')));
+const itemGroupLabel = (it) => (it.item_category === 'magical_item' && it.rarity === 'Object of Power' ? 'Objects of Power' : (ITEM_GROUPS[it.item_subtype] ?? 'Other'));
 
 // The "shop": every armor and weapon, with Add / Remove buttons.
 // Used on the /inventory page.
@@ -69,8 +72,8 @@ function ItemShop({ characterId, onDone }) {
     if (error) return <p>Failure is upon us: {error}</p>;
 
     const { armor, weapons, items = [], ownedArmorIds, ownedWeaponIds, ownedItemIds = [] } = data;
-    // filter options come from the data; group order follows the server's category/subtype sort
-    const itemTypes = [...new Set(items.map(itemGroupLabel))];
+    // filter options come from the data (only what this character's level can use)
+    const itemTypes = [...new Set(items.map(itemGroupLabel))].sort((a, b) => rank(GROUP_ORDER, a) - rank(GROUP_ORDER, b));
     const itemRarities = [...new Set(items.map((it) => it.rarity))].sort((a, b) => rank(ITEM_RARITIES, a) - rank(ITEM_RARITIES, b));
     const setItem = (key) => (e) => setItemFilter({ ...itemFilter, [key]: e.target.value });
     const shownItems = items
@@ -133,13 +136,13 @@ function ItemShop({ characterId, onDone }) {
                         <option value="">All types</option>
                         {itemTypes.map((c) => <option key={c} value={c}>{c}</option>)}
                     </select>
-                    <select className={styles.field} aria-label="Rarity" value={itemFilter.rarity} onChange={setItem('rarity')}>
-                        <option value="">All rarities</option>
+                    <select className={styles.field} aria-label="Tier" value={itemFilter.rarity} onChange={setItem('rarity')}>
+                        <option value="">All tiers</option>
                         {itemRarities.map((r) => <option key={r} value={r}>{r}</option>)}
                     </select>
                     <select className={styles.field} aria-label="Sort items" value={itemFilter.sort} onChange={setItem('sort')}>
                         <option value="name">Sort: Name</option>
-                        <option value="rarity">Sort: Rarity</option>
+                        <option value="rarity">Sort: Tier</option>
                     </select>
                 </div>
                 {itemGroups.map(([group, list]) => (
