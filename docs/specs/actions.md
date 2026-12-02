@@ -4,7 +4,7 @@ Gabriel asked (2026-12-01): "We can add the DnD features for disengage and hide 
 others)". This track follows the turn-economy track (docs/specs/turn-economy.md): Dash is built there, and every action
 here uses the action that track keeps (`uses` in `campaigns.initiative`, `chargeOf`, `spendAct`).
 
-**Status: A1, A2, A2b, A3, A4 and A5 done (2026-12-01 to 12-02, branch `feat/board-tune`); A6–A9 not started.** Ask Gabriel before each step.
+**Status: A1, A2, A2b, A3, A4, A5 and A6 done (2026-12-01 to 12-02, branch `feat/board-tune`); A7–A9 not started.** Ask Gabriel before each step.
 
 ## What is there today (checked 2026-12-01)
 
@@ -244,6 +244,39 @@ The 2024 rules rename some (Utilize, Study, Influence, Magic) and add nothing a 
 - **A6 Hide and Search:** Hide rolls Stealth against each foe's passive Awareness (10 + Awareness); the server leaves a
   hidden creature out of what the other side receives, as the fog does. Attacking or being found ends it; the first
   attack from hiding has advantage. Search rolls Awareness against the hider's Stealth.
+  **Done 2026-12-02 (Claude).** Gabriel (2026-12-02): no passive Awareness; each foe has a **bar** of its Awareness +
+  its proficiency bonus (added even when it is trained in Awareness); a creature can hide only **out of every foe's
+  sight**; hiding ends when it **attacks or casts**, or is **found by a Search**; a hidden creature shows to its own
+  side as a faint ghost, and the TV (players' view) hides it.
+  Rules in **`packages/rules/src/hiding.ts`**: `hideBarOf()`, `whoSees()`, `rollHide()` (d20 + Stealth must reach
+  every watching foe's bar), `rollSearch()` (d20 + Awareness, against each hidden foe it could see), and the record
+  `hidden` (token id -> Stealth total) in the turn order (`InitiativeState`, cleaned by `hiddenOf()`). `attackEdge()`
+  gains two reasons: "Pip: hidden" (advantage) and "Pip is hidden" (disadvantage).
+  Server: `POST /api/tokens/:id/hide` and `/search` (`hideAct`, `searchAct` in `tableActController.js`); both use
+  the action on its own turn in a fight, like Dodge. `tableView()` in `tableNews.js` leaves a hidden monster out of
+  what players and the TV get, and marks hidden tokens (`hidden: true`) for whoever does get them; `runAct()` ends
+  hiding after an attack or a spell ("Pip comes out of hiding" in the feed); `walkLeg` lets a hidden creature walk
+  away with no opportunity attacks; the DM's roll and clear re-send the table, so the hidden come back. Web: Hide and
+  Search buttons beside Disengage (table and DM window), "Hidden" on the turn card, and the piece drawn at 35% (the
+  `Ghost` wrapper in `TokenOnBoard.tsx`). Tests: `packages/rules/test/hiding.test.ts`, `tests/e2e/actions.spec.js`
+  ("Hide and Search (A6)": a wall, a hide that may need retrying, a hidden bandit missing from the player's and the
+  TV's data, a Search through the wall that finds nothing, the walk round the wall and the attack from hiding). The
+  ghost was checked by screenshot on a player's table.
+  Decisions made while building (Gabriel to keep or change):
+  - Ties go to the one rolling: a Stealth roll equal to a foe's bar hides; an Awareness roll equal to the Stealth
+    total finds.
+  - A foe that is down, dead, Unconscious or Blinded neither stops a Hide nor sets a bar.
+  - Only in a fight (like Dodge), and the fight's end ends all hiding (it is kept in the turn order).
+  - Walking out into the open keeps it hidden; only an attack, a spell or a Search ends it. Help, Dodge, Dash and the
+    condition buttons don't give it away.
+  - A hidden creature can still make an opportunity attack (with advantage), and that gives it away.
+  - Search finds only foes it could see if they weren't hidden (walls block it), at any distance.
+  - A monster's Stealth and Awareness numbers are the DM's alone; players read "Noticed by Pip", "Finds Pip" or
+    nothing at all (a hidden monster's feed lines become "Something unseen acts").
+  - The DM attacking a hidden hero has disadvantage ("Pip is hidden"). Players can't pick a hidden monster: it isn't on
+    their board.
+  - Not covered: an area spell that catches a hidden monster names it in the players' feed; armour's Stealth
+    disadvantage still changes no roll; Hide and Search aren't on the character sheet.
 - **A7 Use an Object:** a button that uses the action (and later the bonus action for things that say so).
 - **A8 Ready:** pick an act and a trigger; the reaction pop-up asks when the trigger happens. Last, and only if wanted.
 - **A9 Check:** e2e, as E8 did.
@@ -261,6 +294,8 @@ The 2024 rules rename some (Utilize, Study, Influence, Magic) and add nothing a 
    is a pop-up for the DM, like its other reactions.
 4. (A6) Does a hidden creature show to its own side as a faint ghost? Does the DM's TV board (players' view) hide it?
    Is passive Awareness 10 + Awareness, as in 5e?
+   **Answered 2026-12-02:** yes, a ghost; yes, the TV hides it; no passives: each foe's bar is Awareness + proficiency.
+   Also: only out of every foe's sight; it ends by attacking or casting, or being found.
 5. (A8) Build Ready at all?
 
 ## Not in this track

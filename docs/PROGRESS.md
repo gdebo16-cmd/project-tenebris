@@ -20,7 +20,7 @@ Every AI reads this first and adds a Log entry last. Newest entry on top.
 - **Side track, Table toolbar rebuild:** **TB1–TB6 are done and ticked**, on branch `feat/toolbar-rebuild` (not merged, not pushed; Gabriel merges). The buttons are Move, Select, Delete (tools: they never change the panel), then Paint, Object, Character, Settings (tabs). Spec `docs/specs/table-toolbar.md`. Gabriel saw the mood change, an object turn and a token Delete in a Play Session, each followed by a second window. Open in the spec: remember the open tab; keys for the tools. Shapes and Measure icons are placeholders.
 - **Side track, Turn economy:** **E1–E8 built and checked** on branch `feat/board-tune` (not merged, not pushed), plus E2b (reactions) and E2c (summons). Spec `docs/specs/turn-economy.md`; check `tests/e2e/turns.spec.js`. Gabriel kept all five "Decisions made while building" (2026-12-01). Not yet seen by Gabriel on a real board.
 - **Board tokens (2026-12-01, same branch):** no floating name/health labels (Gabriel); 3D **figures** stand on the base in place of the card (`tokens/figures.ts`: by portrait, a monster without a picture by its pack name; Wyrdling, Amethyst Vellari, Bandit); the piece is **sized** by the creature (Tiny … Titanic, all on one hex for now).
-- **Side track, Actions:** the other 5e actions (Dodge, Help, Disengage, Hide, Search, Use an Object, Ready), spec `docs/specs/actions.md`, steps A1–A9. **A1, A2, A2b (all the conditions' effects, death rolls, the madness wheel), A3 (Dodge, Help), A4 (opportunity attacks) and A5 (Disengage) done** on `feat/board-tune`, with `sleep` renamed `grabbed` and exhaustion capped at 8. **After merging into `main`, run `npm run migrate`** (`1796159537552_conditions-grabbed-exhaustion-8`; written, not run). Next: A6 Hide and Search, which needs Gabriel's answers to spec question 4 first.
+- **Side track, Actions:** the other 5e actions (Dodge, Help, Disengage, Hide, Search, Use an Object, Ready), spec `docs/specs/actions.md`, steps A1–A9. **A1, A2, A2b (all the conditions' effects, death rolls, the madness wheel), A3 (Dodge, Help), A4 (opportunity attacks), A5 (Disengage) and A6 (Hide and Search) done** on `feat/board-tune`, with `sleep` renamed `grabbed` and exhaustion capped at 8. **After merging into `main`, run `npm run migrate`** (`1796159537552_conditions-grabbed-exhaustion-8`; written, not run). Next: A7 Use an Object (ask Gabriel first).
 - **In progress:** nothing claimed.
 
 ## Next
@@ -38,6 +38,21 @@ Every AI reads this first and adds a Log entry last. Newest entry on top.
 See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
+
+### 2026-12-02 (late night) — Claude (actions A6 Hide and Search; Gabriel's answers to spec question 4)
+Branch **`feat/board-tune`**, not merged, not pushed.
+- Gabriel's rules: no passive Awareness; each foe's bar = Awareness + proficiency (always added); hide only out of
+  every foe's sight; it ends by attacking or casting, or being found; a ghost for its own side; the TV hides it.
+- **`5ae3b1f` A6-1 the rules:** `packages/rules/src/hiding.ts` + `test/hiding.test.ts` (7 tests). The turn order
+  keeps `hidden` (token id -> Stealth total); `attackEdge()` has the hidden reasons.
+- **`38addf9` A6-2 the table:** `POST /api/tokens/:id/hide` and `/search`; a hidden monster never reaches a player's or
+  the TV's browser (`tableView`); hidden tokens are drawn as a ghost; attacking ends hiding; a hidden mover provokes
+  nothing; ending the fight brings everyone back. E2e: a second test in `actions.spec.js`.
+- Checks: typecheck clean, `npm test` 313 pass; the A6 e2e 4 of 4 runs; the older `actions.spec.js` test and the
+  first `turns.spec.js` test pass. **`turns.spec.js`'s summon test now skips:** it looks for a "Gloam Stalker", which
+  the monster remake (`fe99d92`) removed. Give it a monster from the new pack to bring it back.
+- Spec: `docs/specs/actions.md` A6 has what was built and ten "Decisions made while building" for Gabriel.
+- **Next:** A7 Use an Object — ask Gabriel first.
 
 ### 2026-12-02 (night) — Claude, a second session (board look, monster remake, to-hit rule; Gabriel drove it step by step)
 Branch **`feat/board-tune`**, not merged, not pushed. The "monster to-hit" and `import/factions` files the A5 entry below calls Gabriel's were this session's work, done at his request.
