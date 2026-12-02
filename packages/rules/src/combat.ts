@@ -138,7 +138,8 @@ const beats = (r: ToHitRoll, ac: number) => !r.fail && (r.crit || r.total >= ac)
 
 // The marks in the turn record that change rolls (actions A3), by token id: who took the Dodge, and who someone took
 // the Help against (with the helper). The server reads them from the turn order.
-export type TableMarks = { dodging?: Set<number>; helped?: Map<number, { helperTokenId: number; name: string }> };
+// hidden (A6): the token ids hidden now
+export type TableMarks = { dodging?: Set<number>; helped?: Map<number, { helperTokenId: number; name: string }>; hidden?: Set<number> };
 
 export function resolveTableAct(
     actor: Placed & { creature: Creature }, request: TableAct, everyone: Placed[], blockers: Set<string>, rng: Rng,
@@ -151,7 +152,8 @@ export function resolveTableAct(
         const h = marks.helped?.get(t.tokenId);
         const helpedBy = h && h.helperTokenId !== actor.tokenId ? h.name : null;
         if (helpedBy) usedHelp.push(t.tokenId);
-        return { dodging: marks.dodging?.has(t.tokenId) ?? false, helpedBy };
+        return { dodging: marks.dodging?.has(t.tokenId) ?? false, helpedBy,
+            attackerHidden: marks.hidden?.has(actor.tokenId) ?? false, targetHidden: marks.hidden?.has(t.tokenId) ?? false };
     };
     const weapon = [...me.actions, ...me.bonusActions].find((a) => a.key === request.actionKey);
     const spell = weapon ? undefined : me.spells.find((s) => s.key === request.actionKey);

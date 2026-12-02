@@ -178,13 +178,16 @@ export type EdgeWhy = { edge: Edge | null; advantage: string[]; disadvantage: st
 
 // marks (actions A3): the target took the Dodge; helpedBy names whoever took the Help against the target.
 // A Dodge counts only while the dodger can act (5e: it ends when the creature is incapacitated).
-export type AttackMarks = { dodging?: boolean; helpedBy?: string | null };
+// hiding (A6): the attacker is hidden (advantage), or the target is (disadvantage: it can't be seen)
+export type AttackMarks = { dodging?: boolean; helpedBy?: string | null; attackerHidden?: boolean; targetHidden?: boolean };
 
 export function attackEdge(attacker: Creature, target: Creature, feet: number, normalFt: number | null, marks: AttackMarks = {}): EdgeWhy {
     const advantage: string[] = [];
     const disadvantage: string[] = [];
     if (marks.dodging && !whyCantAct(target, null)) disadvantage.push(`${target.name}: Dodging`);
     if (marks.helpedBy) advantage.push(`helped by ${marks.helpedBy}`);
+    if (marks.attackerHidden) advantage.push(`${attacker.name}: hidden`);
+    if (marks.targetHidden) disadvantage.push(`${target.name} is hidden`);
     for (const { why, fx } of effectsOf(attacker)) {
         if (fx.attacks === 'disadvantage') disadvantage.push(`${attacker.name}: ${why}`);
     }

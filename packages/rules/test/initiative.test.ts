@@ -28,7 +28,7 @@ test('nextTurn wraps to a new round', () => {
     assert.deepEqual([s.round, s.turn], [1, 2]);
     s = nextTurn(s);
     assert.deepEqual([s.round, s.turn], [2, 0]);
-    assert.deepEqual(nextTurn({ round: 1, turn: 0, order: [], uses: {} }), { round: 1, turn: 0, order: [], uses: {} });
+    assert.deepEqual(nextTurn({ round: 1, turn: 0, order: [], uses: {}, hidden: {} }), { round: 1, turn: 0, order: [], uses: {}, hidden: {} });
 });
 
 test('checkInitiativeRequest and initiativeOf', () => {
@@ -36,7 +36,7 @@ test('checkInitiativeRequest and initiativeOf', () => {
     assert.ok('error' in checkInitiativeRequest({ op: 'skip' }));
     assert.equal(initiativeOf(null), null);
     assert.equal(initiativeOf({ order: 'x' }), null);
-    assert.deepEqual(initiativeOf({ round: 2, turn: 9, order: [{ name: 'a' }] }), { round: 2, turn: 0, order: [{ name: 'a' }], uses: {} });
+    assert.deepEqual(initiativeOf({ round: 2, turn: 9, order: [{ name: 'a' }] }), { round: 2, turn: 0, order: [{ name: 'a' }], uses: {}, hidden: {} });
     // a stored record is cleaned on the way in
     assert.deepEqual(initiativeOf({ round: 1, turn: 0, order: [], uses: { 'character:1': { movedFt: -5, action: 'yes' } } })!.uses,
         { 'character:1': { movedFt: 0, dashes: 0, action: false, bonus: false, reaction: false } });
@@ -51,5 +51,5 @@ test('the turn moving on resets only the creature whose turn starts (E2)', () =>
     assert.equal(currentKey(s), 'monster:7');
     assert.deepEqual(s.uses['monster:7'], { movedFt: 0, dashes: 0, action: false, bonus: false, reaction: false });
     assert.deepEqual(s.uses['character:2'], used);                   // Bram's reaction stays spent until his own turn
-    assert.equal(currentKey({ round: 1, turn: 0, order: [], uses: {} }), null);
+    assert.equal(currentKey({ round: 1, turn: 0, order: [], uses: {}, hidden: {} }), null);
 });
