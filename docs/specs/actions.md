@@ -4,7 +4,7 @@ Gabriel asked (2026-12-01): "We can add the DnD features for disengage and hide 
 others)". This track follows the turn-economy track (docs/specs/turn-economy.md): Dash is built there, and every action
 here uses the action that track keeps (`uses` in `campaigns.initiative`, `chargeOf`, `spendAct`).
 
-**Status: A1, A2 and A3 done (2026-12-01, branch `feat/board-tune`); A2b being built; A4–A9 not started.** Ask Gabriel before each step.
+**Status: A1, A2, A2b, A3 and A4 done (2026-12-01 to 12-02, branch `feat/board-tune`); A5–A9 not started.** Ask Gabriel before each step.
 
 ## What is there today (checked 2026-12-01)
 
@@ -196,6 +196,39 @@ The 2024 rules rename some (Utilize, Study, Influence, Magic) and add nothing a 
   be seen.
 - **A4 Opportunity attacks:** a new reaction trigger, "a foe leaves your reach", asked with the existing pop-up; the
   server pauses the move at the hex it leaves. Also unlocks Crushing Undertow later.
+  **Done 2026-12-02 (Claude).** Gabriel (2026-12-02): when a creature moves out of a foe's reach by its own move (5e);
+  pushed or pulled doesn't count; a monster's is a pop-up for the DM, a player's for that player.
+  Rules in **`packages/rules/src/opportunity.ts`**: `meleeReachFt()` (a character: 5 ft, 10 ft with a reach weapon,
+  never a bow, `ranged` on its WeaponAction; a monster: any attack reaching up to `MONSTER_MELEE_MAX_FT` = 25 ft),
+  `opportunityAttacksOf()` (none when down or dead, unable to act, or Charmed by the mover), `firstLeaving()` (the
+  first step of a walk that leaves a watcher's reach, the hex to pause on, and everyone left at that step; the watcher
+  must see the mover where it leaves from). Server: `moveToken` in `sceneController.js` walks in legs (`walkLeg`, each
+  one locked and paid for like any move); a leg stops on the last hex inside the reach, and
+  **`apps/server/src/controllers/opportunity.js`** `askAndStrike()` asks every foe left there at once (the reaction
+  pop-up, 10 s; "Opportunity attack: Scimitar", one option per melee attack that reaches; the mover's screens say
+  "Waiting for … to react"). Each yes is one attack through **`runAct()`** with `who.reaction`: allowed off its turn,
+  paid with the reaction (refused if it is already spent), and the feed's first line says "Opportunity attack: Pip
+  moves out of reach". Then the next leg carries on from there. The move's answer has `stopped` when it ended short
+  ("Pip is down"); the table shows it. **Disengage (A5):** `const disengaged = false` in `walkLeg` is the switch.
+  Tests: `packages/rules/test/opportunity.test.ts`, `tests/e2e/actions.spec.js` (the DM's pop-up says yes for a
+  bandit; a bandit leaving the hero asks the player).
+  Decisions made while building (Gabriel to keep or change):
+  - Only in a fight, and only a move counted against the mover's turn: the DM dragging a token off its turn (fixing its
+    place) provokes nothing, nor does any move outside a fight.
+  - Madness walking a creature (A2b-5) doesn't provoke yet: it uses its own walk. Easy to add if wanted.
+  - Monster attacks reaching 25 ft or less count as melee. A few of those are thrown (Slag Javelin, Hand Axe at 20 ft);
+    the pack doesn't say which.
+  - A character's thrown melee weapons (daggers, "20/60 ft") strike at 5 ft; Fists count.
+  - Only attacks that take the action: a dual-wield off-hand weapon (a bonus attack) isn't offered.
+  - Each foe is asked once per move: saying "Don't" (or no answer) means it won't be asked again until the next move.
+  - When another token stands on the hex it leaves from, the walk pauses on the free hex before; if that one is out of
+    the foe's reach, that foe gets no attack (rare).
+  - Strikes are made one after another, and stop when the mover is down (a later "yes" then does nothing and keeps its
+    reaction).
+  - The move is held while the foes are asked, so a move that provokes takes up to 10 s more.
+  - Not checked live by a person yet. In a test browser the player's 3D table page is too slow to click the pop-up
+    (it answers every 3-4 s), so the e2e answers the player's question through the pop-up's route; the DM side clicks
+    the real pop-up. Worth a look on a real screen that a player sees it.
 - **A5 Disengage:** a button; uses the action; no opportunity attacks against that creature this turn.
 - **A6 Hide and Search:** Hide rolls Stealth against each foe's passive Awareness (10 + Awareness); the server leaves a
   hidden creature out of what the other side receives, as the fog does. Attacking or being found ends it; the first

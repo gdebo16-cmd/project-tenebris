@@ -20,7 +20,7 @@ Every AI reads this first and adds a Log entry last. Newest entry on top.
 - **Side track, Table toolbar rebuild:** **TB1–TB6 are done and ticked**, on branch `feat/toolbar-rebuild` (not merged, not pushed; Gabriel merges). The buttons are Move, Select, Delete (tools: they never change the panel), then Paint, Object, Character, Settings (tabs). Spec `docs/specs/table-toolbar.md`. Gabriel saw the mood change, an object turn and a token Delete in a Play Session, each followed by a second window. Open in the spec: remember the open tab; keys for the tools. Shapes and Measure icons are placeholders.
 - **Side track, Turn economy:** **E1–E8 built and checked** on branch `feat/board-tune` (not merged, not pushed), plus E2b (reactions) and E2c (summons). Spec `docs/specs/turn-economy.md`; check `tests/e2e/turns.spec.js`. Gabriel kept all five "Decisions made while building" (2026-12-01). Not yet seen by Gabriel on a real board.
 - **Board tokens (2026-12-01, same branch):** no floating name/health labels (Gabriel); 3D **figures** stand on the base in place of the card (`tokens/figures.ts`: by portrait, a monster without a picture by its pack name; Wyrdling, Amethyst Vellari, Bandit); the piece is **sized** by the creature (Tiny … Titanic, all on one hex for now).
-- **Side track, Actions:** the other 5e actions (Dodge, Help, Disengage, Hide, Search, Use an Object, Ready), spec `docs/specs/actions.md`, steps A1–A9. **A1 (advantage / disadvantage) and A2 (edges from conditions, exhaustion and long range on the table) done** on `feat/board-tune`, with `sleep` renamed `grabbed` and exhaustion capped at 8. **After merging into `main`, run `npm run migrate`** (`1796159537552_conditions-grabbed-exhaustion-8`; written, not run). Next: A3 (Dodge and Help), or A2b (the conditions' other effects) if Gabriel prefers.
+- **Side track, Actions:** the other 5e actions (Dodge, Help, Disengage, Hide, Search, Use an Object, Ready), spec `docs/specs/actions.md`, steps A1–A9. **A1, A2, A2b (all the conditions' effects, death rolls, the madness wheel), A3 (Dodge, Help) and A4 (opportunity attacks) done** on `feat/board-tune`, with `sleep` renamed `grabbed` and exhaustion capped at 8. **After merging into `main`, run `npm run migrate`** (`1796159537552_conditions-grabbed-exhaustion-8`; written, not run). Next: A5 Disengage (ask Gabriel first).
 - **In progress:** nothing claimed.
 
 ## Next
@@ -38,6 +38,17 @@ Every AI reads this first and adds a Log entry last. Newest entry on top.
 See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
+
+### 2026-12-02 (later) — Claude (actions A4 opportunity attacks; Gabriel: "Go", his answers to spec question 3)
+Branch **`feat/board-tune`**, not merged, not pushed. `packages/rules/src/monster.ts` and `packages/rules/test/monster.test.ts` are still Gabriel's uncommitted changes, left alone.
+- **First, A2b-5's missing checks:** `turns.spec.js` and `actions.spec.js` both pass against the local servers (4000/5173). `turns.spec.js`'s first test failed twice out of six runs at "Players' view: on" (it waits 5 s while the 3D table reloads): a slow page, not a bug; it passed on every rerun, and the TV view showed no page errors on the Look Check tale. The madness wheel still hasn't been seen live by a person.
+- **`ba6704b` A4-1 the rules:** `packages/rules/src/opportunity.ts` + `test/opportunity.test.ts` (11 tests); a character's WeaponAction now has `ranged`.
+- **`0e055f1` A4-2 the table:** `moveToken` walks in legs (`walkLeg` in `sceneController.js`), stops where it leaves a foe's reach, `controllers/opportunity.js` asks and strikes through `runAct()` (`who.reaction`: off-turn, paid with the reaction). The move's answer has `stopped` when it ended short; the table shows it.
+- **`91218df` A4-3 e2e:** `actions.spec.js` now also checks both directions (DM asked and clicks the real pop-up; the player asked on their table page). Its time limit is 120 s.
+- Checks: typecheck clean, `npm test` 302 pass, `actions.spec.js` and `turns.spec.js` pass.
+- **Found on the way (not A4):** in the test browser the player's 3D table page answers only every 3-4 s (measured with a trivial `evaluate`), even at 640×400, so a player's reaction pop-up can't be clicked there in a test. The e2e answers it through `POST /api/reactions/:id` instead. On a real screen with a graphics card this is likely fine, but nobody has seen a player's reaction pop-up on the table yet (E2b's e2e only tested the DM window).
+- Spec: `docs/specs/actions.md` A4 has what was built and nine "Decisions made while building" for Gabriel.
+- **Next:** A5 Disengage — ask Gabriel first. The switch is ready: `const disengaged = false` in `walkLeg`.
 
 ### 2026-12-02 — Claude (Gabriel's work committed; actions A2b-5 the madness wheel; Gabriel: "Commit everything but monster rules", "Ok continue with the project", his four answers on the wheel)
 Branch **`feat/board-tune`**, not merged, not pushed.
