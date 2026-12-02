@@ -15,6 +15,7 @@ export type TurnUse = {
     helping?: number;                // took the Help against this token: the next attack on it by someone else has advantage
     bleedSaved?: true;               // made its bleeding save this turn (A2b-2)
     deathRolled?: true;              // made its death roll this turn (A2b-3)
+    madTarget?: number;              // Mad (A2b-5): the token the wheel landed on; its attacks this turn must be on it
 };
 export type TurnUses = Record<string, TurnUse>;                 // by combatant key ("character:12", "monster:3")
 export type ActCost = 'action' | 'bonus' | 'reaction';
@@ -91,6 +92,7 @@ export function turnUsesOf(raw: unknown): TurnUses {
         if (Number.isInteger(u.helping)) out[key].helping = u.helping as number;
         if (u.bleedSaved === true) out[key].bleedSaved = true;
         if (u.deathRolled === true) out[key].deathRolled = true;
+        if (Number.isInteger(u.madTarget)) out[key].madTarget = u.madTarget as number;
     }
     return out;
 }

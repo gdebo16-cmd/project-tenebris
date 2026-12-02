@@ -1,0 +1,48 @@
+/* The madness wheel: in the middle of the screen, over everything, while it turns and a moment after */
+.box {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 21;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 18px;
+    border-radius: 14px;
+    border: 2px solid var(--accent, #e0a040);
+    background: var(--background-color, #141414);
+    color: var(--text, #eee);
+    box-shadow: 0 8px 30px rgb(0 0 0 / 60%);
+    pointer-events: none;            /* the board stays usable under it */
+}
+
+.title { margin: 0; font-size: 18px; font-weight: 700; }
+.stage { position: relative; }
+.pointer {
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1;
+    font-size: 22px;
+    color: var(--accent, #e0a040);
+    text-shadow: 0 2px 4px rgb(0 0 0 / 70%);
+}
+.wheel {
+    display: block;
+    border-radius: 50%;
+    transition-property: transform;
+    transition-timing-function: cubic-bezier(0.12, 0.8, 0.18, 1);    /* fast, then a long slow settle */
+}
+
+.friend { fill: #2f5f7a; stroke: rgb(0 0 0 / 50%); stroke-width: 1; }
+.foe { fill: #7a2f2f; stroke: rgb(0 0 0 / 50%); stroke-width: 1; }
+.odd { filter: brightness(1.25); }
+.label { fill: #fff; font-size: 12px; font-weight: 600; }
+
+.result { margin: 0; font-size: 15px; min-height: 1.4em; }
+.key { margin: 0; font-size: 11px; opacity: 0.75; }
+.friendKey { color: #2f5f7a; }
+.foeKey { color: #7a2f2f; margin-left: 6px; }

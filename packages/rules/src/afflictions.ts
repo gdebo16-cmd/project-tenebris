@@ -147,6 +147,11 @@ export function closeCritOf(target: Creature, feet: number): string | null {
     return e ? `${target.name}: ${e.why}, 5 ft away` : null;
 }
 
+// Mad (A2b-5): every hit it lands is a crit. The reason, or null.
+export function madCritOf(attacker: Creature): string | null {
+    return attacker.conditions.mad ? `${attacker.name}: Mad` : null;
+}
+
 // ---- asking the table ----
 
 // Charmed (A2b-4): it can't attack whoever charmed it. The charmer's name, or null.

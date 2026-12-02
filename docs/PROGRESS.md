@@ -39,6 +39,13 @@ See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
 
+### 2026-12-02 — Claude (Gabriel's work committed; actions A2b-5 the madness wheel; Gabriel: "Commit everything but monster rules", "Ok continue with the project", his four answers on the wheel)
+Branch **`feat/board-tune`**, not merged, not pushed.
+- **`00572a2`** Gabriel's uncommitted work (his `Tune.tsx` included, on his word; board pieces, sheet styles, `docs/flicker-briefs`, `packages/content/import/factions`). **Left uncommitted on purpose:** `packages/rules/src/monster.ts` and `packages/rules/test/monster.test.ts`. The 42 MB `pine_tree_01.full.glb` was **deleted** (his choice), not committed.
+- **Note for any AI committing from the Linux shell (device_bash):** git there doesn't convert line endings; use `git -c core.autocrlf=true add/commit`, or every CRLF file shows as changed. Its `tsc` in `node_modules` is the Windows build: a Linux `typescript@7.0.2` in a scratch folder works; `apps/web` needs a `paths` entry for `@tenebris/rules/*` there (the workspace link is a Windows junction). It can't reach the local servers either (no e2e from there).
+- **A2b-5 the madness wheel** done: see `docs/specs/actions.md` A2b-5 (rules `madness.ts`, server `controllers/madness.js`, `runAct()` split out of `act()`, web `MadnessWheel.tsx`). Checks: typecheck clean (rules, rules tests, server, web), `npm test` 291 pass. **Not run:** `turns.spec.js` / `actions.spec.js`, and the wheel has not been seen live: run them from Windows, and try it on the Look Check tale (DM window → Add affliction → Mad on the Bandit or the hero, then Next turn).
+- **A2b is finished.** Next on the actions track: A4 opportunity attacks (spec question 3 first), A5, A6, A7 (Bandage), A8, A9.
+
 ### 2026-12-01 (late night) — Claude (actions A3 and A2b; Gabriel: "Do both", then his answers on rolls, causes, madness and death rolls, "Yes, all six")
 Branch **`feat/board-tune`**, not merged, not pushed. Gabriel's `Tune.tsx` is still uncommitted and in no commit.
 Order agreed: A3, A2b-1 movement, A2b-4 who caused it, A2b-2 turn buttons, A2b-3 death rolls, A2b-5 the madness wheel (one commit each).

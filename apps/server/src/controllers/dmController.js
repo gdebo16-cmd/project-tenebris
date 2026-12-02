@@ -11,6 +11,7 @@ import { creatureOfRow, monsterSummary } from './apiMonsterController.js';
 import { rng } from '../dice.js';
 import { tellTurns, endOfTurn } from './tableNews.js';
 import { startOfTurn } from './tableActController.js';
+import { madnessTurn } from './madness.js';
 
 // Answers the campaign id, or null after sending 401/403/404
 async function dmOf(req, res) {
@@ -90,6 +91,7 @@ export async function initiative(req, res) {
     tellTurns(req.app.get('io'), campId, saved.initiative);     // the table's portrait bar and spotlight follow along
     if (ended) await endOfTurn(req.app.get('io'), campId, ended);     // overlays counting that creature's turns go down by one
     if (next) await startOfTurn(req.app.get('io'), campId, saved.initiative);     // A2b-2: bleeding counts, poison spreads
+    if (next) await madnessTurn(req.app.get('io'), campId, saved.initiative);     // A2b-5: a Mad creature's wheel spins
 }
 
 // PUT /api/campaigns/:id/dm-notes   body: { notes }

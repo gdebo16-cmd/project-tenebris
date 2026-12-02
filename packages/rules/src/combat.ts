@@ -8,9 +8,10 @@
 //   - range is enforced: out of range (or out of sight) is refused before anything is rolled or spent.
 //   - damage goes straight onto the target's HP (temporary HP first); the DM can still fix HP by hand on the sheet.
 //   - advantage / disadvantage (A2, 2026-12-01): conditions, exhaustion and long range, from afflictions.ts.
+//   - a hit is also a crit when the target is Unconscious and 5 ft away (A2b-1) or the attacker is Mad (A2b-5).
 //     A creature that can't act (Paralyzed, Unconscious, Exhaustion 5) is refused before anything is spent.
 import { rollDice, rollToHit, type Rng, type ToHitRoll } from './dice.ts';
-import { attackEdge, saveEdge, whyCantAct, edgeText, closeCritOf, charmedBy, SPELL_CAUSES, CONDITION_WORDS, type EdgeWhy, type AttackMarks, type ConditionName } from './afflictions.ts';
+import { attackEdge, saveEdge, whyCantAct, edgeText, closeCritOf, madCritOf, charmedBy, SPELL_CAUSES, CONDITION_WORDS, type EdgeWhy, type AttackMarks, type ConditionName } from './afflictions.ts';
 import { type Hex, hexKey, distance } from './board/hex.ts';
 import { canSee, areaHexes, checkArea, type Area } from './sight.ts';
 import { spendSlot, type UsedSlots } from './sheetState.ts';
@@ -194,9 +195,11 @@ export function resolveTableAct(
 
     // ---- weapons ----
     const feetTo = (t: Placed) => distance(actor.hex, t.hex) * 5;
+    // why a hit on this target is a crit whatever the die says (Unconscious from 5 ft, or a Mad attacker), or null
+    const critWhy = (t: Placed) => closeCritOf(t.creature!, feetTo(t)) ?? madCritOf(me);
     if (weapon) {
         const normalFt = normalRangeFt(weapon.range);
-        const outcomes = targets.map((t) => weaponAttack(weapon, t, attackEdge(me, t.creature!, feetTo(t), normalFt, marksOn(t)), closeCritOf(t.creature!, feetTo(t)), rng));
+        const outcomes = targets.map((t) => weaponAttack(weapon, t, attackEdge(me, t.creature!, feetTo(t), normalFt, marksOn(t)), critWhy(t), rng));
         return { actionName: weapon.name, kind: 'weapon', castLevel: null, usedSlots: null, area: null, outcomes, usedHelp };
     }
 
@@ -219,7 +222,7 @@ export function resolveTableAct(
 
     if (s.attack_type) {
         // an attack spell: every target is rolled against separately
-        for (const t of targets) outcomes.push(spellAttack(s, dice, dmgMod, t, attackEdge(me, t.creature!, feetTo(t), null, marksOn(t)), closeCritOf(t.creature!, feetTo(t)), rng));
+        for (const t of targets) outcomes.push(spellAttack(s, dice, dmgMod, t, attackEdge(me, t.creature!, feetTo(t), null, marksOn(t)), critWhy(t), rng));
     } else if (s.opponent_save_roll) {
         // a save spell: one damage roll for everyone; each target that fails takes it, a success takes none
         const damage = dice ? Math.max(0, rollDice(dice, rng).total + dmgMod) : 0;
@@ -259,7 +262,8 @@ export function resolveTableAct(
 
 const isHealSpell = (s: SpellAction, level: number) => !s.attack_type && !s.opponent_save_roll && !spellDiceAt(s, level) && !!spellHealAt(s, level);
 
-// closeCrit (A2b-1): an attack that HITS an Unconscious target from 5 ft is a crit. It never turns a miss into a hit.
+// closeCrit: why a hit is a crit whatever the die says (an Unconscious target from 5 ft, A2b-1; a Mad attacker, A2b-5).
+// It never turns a miss into a hit.
 const isCrit = (r: ToHitRoll, hit: boolean, closeCrit: string | null) => r.crit || (hit && !!closeCrit);
 
 function weaponAttack(a: WeaponAction, t: Placed, why: EdgeWhy, closeCrit: string | null, rng: Rng): Outcome {

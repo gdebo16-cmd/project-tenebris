@@ -16,6 +16,7 @@ import { useDmPage, useDmChange, dmKey } from './dmQueries.ts'
 import { Minimap, type MinimapToken } from '../../components/dm/Minimap.tsx'
 import { ActionBlock } from '../../components/table/panels/ActionBlock.tsx'
 import { ReactionAsk, ReactionWait } from '../../components/table/panels/ReactionAsk.tsx'
+import { MadnessWheel } from '../../components/table/panels/MadnessWheel.tsx'
 import styles from '../../styles/features/dm/DmWindow.module.css'
 
 export default function DmWindowPage() {
@@ -126,6 +127,8 @@ export default function DmWindowPage() {
             {/* E2b: monsters' reactions ask the DM here too */}
             <ReactionAsk />
             <ReactionWait />
+            {/* A2b-5: a Mad creature's wheel */}
+            <MadnessWheel />
         </div>
     );
 }

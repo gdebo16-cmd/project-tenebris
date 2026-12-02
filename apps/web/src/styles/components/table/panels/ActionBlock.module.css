@@ -24,6 +24,7 @@
 .detail { font-size: 11px; opacity: 0.8; }
 .reaction { margin: 0; padding: 2px 9px; font-size: 13px; opacity: 0.9; }
 .note { margin: 0; font-size: 12px; opacity: 0.75; }
+.mad { margin: 0; padding: 4px 8px; border-radius: 8px; font-size: 13px; font-weight: 600; background: rgb(122 47 47 / 45%); }   /* A2b-5 */
 .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .field { font-size: 12px; display: flex; gap: 4px; align-items: center; }
 .number { width: 52px; }

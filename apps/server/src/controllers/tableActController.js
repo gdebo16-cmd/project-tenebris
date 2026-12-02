@@ -3,6 +3,7 @@
 // rolls, the saves, the damage, the spell slot. Then it saves the HP changes, tells the table's feed what happened
 // ('table-feed') and sends everyone the new table (the tokens' HP, and any spell area left on the board).
 import { checkTableAct, resolveTableAct, actChoices, outcomeLine, actCostOf } from '@tenebris/rules/combat';
+import { madRefusal } from '@tenebris/rules/madness';
 import { useOf, spendAct, dodge, help } from '@tenebris/rules/turns';
 import { whyCantAct, storeConditions, causeFrom, hitWhileDying, conditionRollsOf, rollCondition, turnStartOf, poisonSpreads, POISON_SPREAD_FT, CONDITIONS, CONDITION_WORDS } from '@tenebris/rules/afflictions';
 import { currentKey } from '@tenebris/rules/initiative';
@@ -21,7 +22,7 @@ import { loadSheetData } from './sheetController.js';
 import { creatureOfRow } from './apiMonsterController.js';
 import { tokenView, tellTable, tellTurns, turnsView, visionOf } from './tableNews.js';
 import * as Dm from '../models/dmModel.js';
-import { turnOfToken, chargeOf, keyOfToken } from './turnKeeper.js';
+import { turnOfToken, chargeOf, keyOfToken, madHeld } from './turnKeeper.js';
 import { ask, ASK_SECONDS } from './reactionAsk.js';
 import { rng } from '../dice.js';
 
@@ -74,7 +75,16 @@ export async function act(req, res) {
     if ('error' in checked) return res.status(400).json({ error: checked.error });
     const request = checked.request;
     if (request.actionKey === 'help') return helpAct(req, res, who, request);
+    const out = await runAct({ ...who, io: req.app.get('io'), userId: req.session.userId }, request);
+    if (out.error) return res.status(out.status ?? 400).json({ error: out.error });
+    res.json(who.isDm ? out.forDm : out.forPlayers);
+}
 
+// One act on the table, from start to end: checked, paid for, rolled, reactions asked, saved, and told to everyone.
+// Used by act() (someone clicked) and by madness (madness.js: the wheel landed on a friend and the game plays the turn).
+//   who: { io, userId, token, isDm, creature }   userId: whose screens hear "waiting for a reaction" (null: the DM's)
+// Answers { forDm, forPlayers } (the feed entry each side was sent), or { status, error } when it is refused.
+export async function runAct(who, request) {
     const scene = await Scenes.getScene(who.token.scene_id);
     const rows = await Scenes.listTokens(scene.id);
     const me = { q: who.token.q, r: who.token.r };
@@ -98,6 +108,11 @@ export async function act(req, res) {
         const turn = turnOfToken(raw, who.token, rows);
         const charge = chargeOf({ isDm: who.isDm, ...turn });
         if (charge === 'refuse') return { status: 403, error: "It isn't your turn" };
+        // Mad (A2b-5): on its own turn, its attacks must be on the creature the wheel landed on
+        const madTarget = charge === 'spend' ? useOf(turn.state.uses, turn.key).madTarget : undefined;
+        const held = madRefusal(who.creature.name, madTarget, everyone.find((p) => p.tokenId === madTarget)?.name ?? 'the one the wheel chose',
+            { target: request.target, inArea: inArea ? everyone.filter((p) => inArea.has(hexKey(p.hex))).map((p) => p.tokenId) : undefined });
+        if (held) return { status: 400, error: held };
         let initiative;
         const cost = actCostOf(who.creature, request.actionKey);
         if (cost === 'reaction') return { status: 400, error: 'A reaction is used when its moment comes: you will be asked' };
@@ -112,10 +127,10 @@ export async function act(req, res) {
         if (result.usedHelp?.length && turn.state) initiative = withoutHelp(initiative ?? turn.state, result.usedHelp);
         return initiative ? { initiative, result } : { result };
     });
-    if (out.error) return res.status(out.status ?? 400).json({ error: out.error });
+    if (out.error) return out;
 
     // ---- reactions it sets off (E2b): ask, wait up to 10 seconds, then change the result ----
-    const reacted = await reactionsTo(req, who, rows, everyone, out.result, blockers);
+    const reacted = await reactionsTo(who, rows, everyone, out.result, blockers);
     const result = reacted.result;
 
     // ---- save what happened ----
@@ -143,7 +158,7 @@ export async function act(req, res) {
     }
     // an area the caster leaves on the board, counted down over their turns
     if (request.area && request.keepTurns > 0) {
-        await Scenes.addOverlay(scene.id, { name: result.actionName, ownerId: req.session.userId,
+        await Scenes.addOverlay(scene.id, { name: result.actionName, ownerId: who.userId,
             shape: { area: request.area, from: me }, turnsLeft: request.keepTurns, countsTokenId: who.token.id });
     }
 
@@ -153,14 +168,14 @@ export async function act(req, res) {
     const told = { ...result, outcomes: [...result.outcomes, ...reacted.backfire], reactionLines: reacted.lines };
     const forDm = feedEntry(id, told, who.token, actor.name, rows, vision, true);
     const forPlayers = feedEntry(id, told, who.token, actor.name, rows, vision, false);
-    const io = req.app.get('io');
+    const io = who.io;
     const room = `campaign:${who.token.campaign_id}`;
     io?.to(`${room}:dm`).emit('table-feed', forDm);
     io?.to(room).except(`${room}:dm`).emit('table-feed', forPlayers);
-    res.json(who.isDm ? forDm : forPlayers);
     const turnsNow = reacted.initiative ?? out.initiative;
     if (turnsNow) tellTurns(io, who.token.campaign_id, turnsNow);     // the action (or bonus / reaction) shows as used
     await tellTable(io, who.token.campaign_id, await Scenes.getScene(scene.id));
+    return { forDm, forPlayers };
 }
 
 // ---- Dodge and Help (actions A3) ----
@@ -198,6 +213,8 @@ function spendMark(raw, who, rows, name, mark) {
     const charge = chargeOf({ isDm: who.isDm, ...turn });
     if (charge === 'refuse') return { status: 403, error: "It isn't your turn" };
     if (charge !== 'spend') return { status: 400, error: `${tokenView(who.token).name} can only ${name} on its own turn` };
+    const mad = madHeld(useOf(turn.state.uses, turn.key), who.creature.name);
+    if (mad) return { status: 400, error: mad };
     const marked = mark(useOf(turn.state.uses, turn.key));
     if ('error' in marked) return { status: 400, error: marked.error };
     return { initiative: { ...turn.state, uses: { ...turn.state.uses, [turn.key]: marked } } };
@@ -205,7 +222,7 @@ function spendMark(raw, who, rows, name, mark) {
 
 // A feed entry with no rolls (Dodge, Help, the condition buttons). Players don't see it when they can't see the creature.
 // Sends it, and answers the entry as the DM (dm true) or a player sees it.
-async function sendPlainFeed(io, token, scene, rows, title, lines) {
+export async function sendPlainFeed(io, token, scene, rows, title, lines) {
     const vision = await visionOf(scene, rows);
     const seen = !vision || vision.visible.has(hexKey(token));
     const id = `act-${Date.now()}-${token.id}`;                     // one id: the actor gets this entry twice (news + answer)
@@ -248,6 +265,8 @@ export async function conditionRoll(req, res) {
             if (use[flag]) return { status: 400, error: `The ${what} is already made this turn` };
             use = { ...use, [flag]: true };
         } else if (use) {
+            const mad = madHeld(use, who.creature.name);
+            if (mad) return { status: 400, error: mad };
             const spent = spendAct(use, 'action');
             if ('error' in spent) return { status: 400, error: spent.error };
             use = spent;
@@ -406,7 +425,7 @@ async function changeHpOf(row, o) {
 // seconds), spends the reaction (and its spell slot) of each "yes" under the turn order's lock, and changes the result:
 // armour, cut damage, a spell that fizzles. Strikes back and retort spells hurt the actor: `backfire` outcomes.
 // Answers { result, lines, backfire, initiative? } (initiative: the turn order after the reactions were spent).
-async function reactionsTo(req, who, rows, everyone, result, blockers) {
+async function reactionsTo(who, rows, everyone, result, blockers) {
     const none = { result, lines: [], backfire: [] };
     const campId = who.token.campaign_id;
     const state = initiativeOf((await Dm.getDmState(campId))?.initiative);
@@ -425,13 +444,13 @@ async function reactionsTo(req, who, rows, everyone, result, blockers) {
     if (offers.length === 0) return none;
 
     // ask everyone at once
-    const io = req.app.get('io');
+    const io = who.io;
     const named = (ids) => ids.map((id) => rows.find((r) => r.id === id)).filter(Boolean).map((r) => tokenView(r).name).join(', ');
     const title = result.kind === 'spell' ? `${actorName} casts ${result.actionName}` : `${actorName} attacks ${named(result.outcomes.map((o) => o.tokenId))} (${result.actionName})`;
     // the actor's own screens hear that the act is waiting, and on whom: a player by their creature's name, a monster's
     // reaction only as "the DM" (so a reaction the DM turns down isn't given away). 'reaction-waiting' with done: true
     // when every answer is in.
-    const actorRoom = `user:${req.session.userId}`;
+    const actorRoom = who.userId ? `user:${who.userId}` : `campaign:${campId}:dm`;
     const waitingOn = new Set();
     const answers = await Promise.all(offers.map(async (offer) => {
         const row = rows.find((r) => r.id === offer.tokenId);

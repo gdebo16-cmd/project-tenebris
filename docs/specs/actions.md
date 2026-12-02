@@ -150,6 +150,31 @@ The 2024 rules rename some (Utilize, Study, Influence, Magic) and add nothing a 
   `changeHp` in `characterModel.js` clears the marks whenever HP crosses 0, and clears `dead` when HP goes above 0:
   healing a dead character is how the DM brings them back. Not done: damage from the sheet's Damage button doesn't count
   as a hit while dying (only the table's attacks do).
+- **A2b-5 The madness wheel: done 2026-12-02 (Claude).** Gabriel (2026-12-02): a friend's turn is played by the game,
+  a foe's by the player but held to that foe; the wheel holds whoever it can reach this turn; everyone sees it (the TV
+  too); monsters go mad the same way. Rules in **`packages/rules/src/madness.ts`**: `madAttacksOf()` (its weapon
+  attacks and attack cantrips that take the action), `madnessWheel()` (each creature it can reach with one of them
+  after walking, using `reachableHexes()` in `board/terrain.ts`, with the cheapest free hex to stand on), `spinWheel()`,
+  `madPlan()` (a random attack among those that reach), `madRefusal()`. **`madCritOf()`** in `afflictions.ts`: every hit
+  a Mad creature lands is a crit (`combat.ts`, next to the Unconscious close crit). Server:
+  **`apps/server/src/controllers/madness.js`** `madnessTurn()`, after `startOfTurn` when the DM moves the turn on:
+  keeps the choice as `madTarget` in the turn record, sends every screen **`madness-wheel`** (players only when the
+  party can see the Mad creature; a slice they can't see reads "Someone unseen"), waits 4 s while it turns, writes the
+  feed line, and on a friend walks (paid out of its movement) and attacks through **`runAct()`** in
+  `tableActController.js` (the same code as a click; reactions are asked as usual). While `madTarget` stands, an act
+  on anyone else is refused, and until the action is used Dash, Dodge, Help and the action's condition buttons are
+  refused (`madHeld()` in `turnKeeper.js`). Web: `components/table/panels/MadnessWheel.tsx` (table, TV, DM window);
+  the card and the action block say "Mad: its attack this turn must be on …". Tests: `packages/rules/test/madness.test.ts`.
+  Decisions made while building (Gabriel to keep or change):
+  - Madness never spends a spell slot: the wheel's attacks are weapons (a monster's attacks) and attack cantrips that
+    take the action. A foe result still lets the player pick any act, as long as it lands on that foe.
+  - Nobody in reach: no wheel; the feed says so and the turn is played as usual.
+  - A creature at 0 HP or dead is never on the wheel; an old summon with no stat block isn't either.
+  - Sides: characters and players' summons are one side, monsters the other.
+  - The wheel spins only when the DM moves the turn on (or rolls initiative); switching Mad on mid-turn waits for the
+    next turn. A Paralyzed / Unconscious Mad creature gets no wheel (it can't act).
+  - Panicked isn't taken into account when madness walks it.
+  - Not checked live yet (no e2e run: this session couldn't reach the local servers).
 - **A2b What else the conditions do:** from Gabriel's chart notes, none of these is a d20 edge:
   Blinded halves speed; Charmed can't attack whoever charmed it; Paralyzed and Grabbed can't move, Grabbed makes a Might
   check each turn to break free; Mad: every hit is a crit, and each turn it picks a target and an attack at random,

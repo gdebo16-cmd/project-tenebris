@@ -214,6 +214,31 @@ export function findWalk(start: Hex, goal: Hex, board: Board, budget: number, wa
     return null;
 }
 
+// Every hex a token can walk to for no more than budget (hexes of movement), with what the cheapest walk there costs.
+// The start is in it at 0. Other tokens aren't walls (a walk may pass them); the caller leaves out the hexes they stand on
+// when it picks where to stop. Used by madness (A2b-5) to find who a Mad creature can reach this turn.
+export function reachableHexes(start: Hex, board: Board, budget: number, walker: Walker = {}): Map<string, number> {
+    const best = new Map<string, number>([[hexKey(start), 0]]);
+    const buckets: Hex[][] = [[start]];
+    for (let c = 0; c < buckets.length; c++) {
+        for (const hex of buckets[c] ?? []) {
+            const key = hexKey(hex);
+            if (best.get(key) !== c) continue;
+            for (const next of neighbors(hex)) {
+                if (walker.radius !== undefined && !onBoard(next, walker.radius)) continue;
+                const nextKey = hexKey(next);
+                const step = stepCost(board, key, nextKey, walker);
+                if (step === null) continue;
+                const total = c + step;
+                if (total > budget || total >= (best.get(nextKey) ?? Infinity)) continue;
+                best.set(nextKey, total);
+                (buckets[total] ??= []).push(next);
+            }
+        }
+    }
+    return best;
+}
+
 function walkTo(goal: Hex, cost: number, cameFrom: Map<string, Hex | null>, board: Board): Walk {
     const path: Hex[] = [];
     for (let step: Hex | null = goal; step; step = cameFrom.get(hexKey(step)) ?? null) path.push(step);

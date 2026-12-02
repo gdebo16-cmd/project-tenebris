@@ -4,7 +4,7 @@
 // card links to its full sheet. Monsters have no card on the table (the DM moves and acts with them from the DM
 // window), so the table never shows a monster's abilities. Play Session only.
 import { Link } from 'react-router'
-import { type Token, type Turns, useTokenActions, useDash } from '../../../features/table/hooks/tableQueries.ts'
+import { type Token, type Turns, useTokenActions, useDash, useScene } from '../../../features/table/hooks/tableQueries.ts'
 import { turnBudgetOf } from '../../../features/table/hooks/turnBudget.ts'
 import { messageOf } from '../../../features/table/hooks/tableUtils.ts'
 import { type Acting } from '../../../features/table/hooks/tableTypes.ts'
@@ -23,6 +23,10 @@ export function ActCard({ campId, token, turns, acting, attackOpen, onAttack, me
     const actions = useTokenActions(token.id);
     const dash = useDash(campId);
     const b = turnBudgetOf(token, turns, actions.data?.speedFt ?? null);
+    // Mad (A2b-5): who the wheel chose; until it has attacked, the action is kept for that
+    const scene = useScene(campId);
+    const madOn = b.counted && b.use.madTarget != null ? (scene.data?.tokens.find((t) => t.id === b.use.madTarget)?.name ?? 'the one the wheel chose') : null;
+    const madHeld = madOn != null && !b.use.action;
     const speed = b.speedFt != null ? `${b.speedFt} ft` : '…';
 
     const movement = b.counted ? `Movement: ${b.leftFt ?? '…'} of ${b.speedFt != null ? b.speedFt * (1 + b.use.dashes) : '…'} ft left`
@@ -46,10 +50,11 @@ export function ActCard({ campId, token, turns, acting, attackOpen, onAttack, me
                     {b.use.helping != null && <span className={styles.ready} title="The next attack on that foe by someone else has advantage">Helping</span>}
                 </div>
             )}
+            {madOn && <p className={styles.error}>Mad: its attack this turn must be on {madOn}</p>}
             <div className={styles.row}>
                 {b.counted && (
-                    <button type="button" className={styles.button} disabled={b.use.action || dash.isPending}
-                        title={b.use.action ? 'The action is already used' : 'Use the action to move another full speed'}
+                    <button type="button" className={styles.button} disabled={b.use.action || madHeld || dash.isPending}
+                        title={madHeld ? `Mad: the action is the attack on ${madOn}` : b.use.action ? 'The action is already used' : 'Use the action to move another full speed'}
                         onClick={() => dash.mutate(token.id, { onSuccess: () => setMessage(''), onError: (err) => setMessage(messageOf(err)) })}>
                         Dash
                     </button>

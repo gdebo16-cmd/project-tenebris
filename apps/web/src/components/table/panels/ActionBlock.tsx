@@ -35,6 +35,9 @@ export function ActionBlock({ campId, token, turns, acting, setActing, setMessag
 
     const b = turnBudgetOf(token, turns, data.speedFt);
     const waiting = b.fight && !b.theirTurn && !dm;            // a player off its turn: everything waits (reactions still come)
+    // Mad (A2b-5): the wheel chose who it attacks this turn; until it has, the action is kept for that (the server says so too)
+    const madOn = b.counted && b.use.madTarget != null ? (scene.data?.tokens.find((t) => t.id === b.use.madTarget)?.name ?? 'the one the wheel chose') : null;
+    const madHeld = madOn != null && !b.use.action;
     const spent = (cost: 'action' | 'bonus') => b.counted && b.use[cost];
     const pick = (c: ActChoice) => setActing(acting?.choice.key === c.key ? null
         : { choice: c, castLevel: c.baseLevel, mode: 'target', kind: 'circle', sizeFt: 10, keepTurns: 0 });
@@ -73,26 +76,26 @@ export function ActionBlock({ campId, token, turns, acting, setActing, setMessag
         detail: 'the next attack on a foe next to you has advantage', cost: 'action' };
     const turnActs = b.counted && (
         <>
-            <button type="button" className={styles.item} disabled={b.use.action || dash.isPending}
-                title={b.use.action ? 'The action is used' : 'Move another full speed this turn'}
+            <button type="button" className={styles.item} disabled={b.use.action || madHeld || dash.isPending}
+                title={madHeld ? `Mad: the action is the attack on ${madOn}` : b.use.action ? 'The action is used' : 'Move another full speed this turn'}
                 onClick={() => dash.mutate(token.id, done)}>
                 <strong>Dash</strong>
                 <span className={styles.detail}>another {data.speedFt} ft of movement this turn</span>
             </button>
-            <button type="button" className={styles.item} disabled={b.use.action || dodge.isPending}
-                title={b.use.action ? 'The action is used' : 'Until its next turn: attacks against it have disadvantage'}
+            <button type="button" className={styles.item} disabled={b.use.action || madHeld || dodge.isPending}
+                title={madHeld ? `Mad: the action is the attack on ${madOn}` : b.use.action ? 'The action is used' : 'Until its next turn: attacks against it have disadvantage'}
                 onClick={() => dodge.mutate(token.id, done)}>
                 <strong>Dodge{b.use.dodging ? ' (dodging)' : ''}</strong>
                 <span className={styles.detail}>attacks against it have disadvantage until its next turn</span>
             </button>
-            {button(helpChoice)}
+            {!madHeld && button(helpChoice)}
         </>
     );
 
     // the conditions' buttons (A2b-2): what they use, greyed out when it's gone
     const rollButtons = (data.conditionRolls ?? []).map((r) => {
         const onceDone = r.key === 'death' ? b.use.deathRolled : b.use.bleedSaved;      // once a turn, in a fight
-        const used = waiting || (r.cost === 'action' ? spent('action') : !b.counted || !!onceDone);
+        const used = waiting || (r.cost === 'action' ? spent('action') || madHeld : !b.counted || !!onceDone);
         return (
             <button key={r.key} type="button" className={styles.item} disabled={used || conditionRoll.isPending}
                 title={used ? (waiting ? 'Not its turn' : r.cost === 'action' ? 'The action is used' : 'Once a turn, in a fight') : r.detail}
@@ -107,6 +110,7 @@ export function ActionBlock({ campId, token, turns, acting, setActing, setMessag
     return (
         <div className={styles.block}>
             {waiting && <p className={styles.note}>Not {token.name}'s turn: it acts on its turn.</p>}
+            {madOn && <p className={styles.mad}>Mad: its attack this turn must be on {madOn}</p>}
             {rollButtons.length > 0 && (
                 <section className={styles.group} aria-label="Afflictions">
                     <h3 className={styles.groupTitle}>Afflictions</h3>

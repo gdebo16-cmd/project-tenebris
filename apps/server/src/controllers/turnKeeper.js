@@ -44,3 +44,10 @@ export function chargeOf({ isDm, fight, theirTurn, key }) {
     if ('error' in mayActNow({ fight, theirTurn, dm: isDm })) return 'refuse';
     return fight && theirTurn && key ? 'spend' : 'free';
 }
+
+// Mad (A2b-5): while the wheel's choice stands (madTarget in the turn record) and the action isn't used yet, the
+// action is kept for that attack: Dash, Dodge, Help and the condition buttons that use the action are refused.
+// The refusal, or null.
+export function madHeld(use, name) {
+    return use?.madTarget != null && !use.action ? `${name} is Mad: its action this turn is the attack the wheel chose` : null;
+}

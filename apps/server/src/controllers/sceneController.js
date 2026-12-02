@@ -12,7 +12,7 @@ import * as Monsters from '../models/monsterModel.js';   // for memberRole(campI
 import { getMonster } from '../models/monsterPack.js';
 import { tokenView, tellTable as sendTable, turnsView, tellTurns, visionOf, tableView, overlayView } from './tableNews.js';
 import { useOf, movementLeftFt, spendMove, dash } from '@tenebris/rules/turns';
-import { turnOfToken, chargeOf, keyOfToken } from './turnKeeper.js';
+import { turnOfToken, chargeOf, keyOfToken, madHeld } from './turnKeeper.js';
 import { checkArea } from '@tenebris/rules/sight';
 import * as Dm from '../models/dmModel.js';
 import { loadSheetData } from './sheetController.js';
@@ -454,6 +454,8 @@ export async function dashToken(req, res) {
         const charge = chargeOf({ isDm, ...turn });
         if (charge === 'refuse') return { status: 403, error: "It isn't your turn" };
         if (charge !== 'spend') return { status: 400, error: `${tokenView(token).name} can only Dash on its own turn` };
+        const mad = madHeld(useOf(turn.state.uses, turn.key), tokenView(token).name);
+        if (mad) return { status: 400, error: mad };
         const dashed = dash(useOf(turn.state.uses, turn.key));
         if ('error' in dashed) return { status: 400, error: dashed.error };
         return { initiative: { ...turn.state, uses: { ...turn.state.uses, [turn.key]: dashed } } };
