@@ -39,6 +39,15 @@ See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
 
+### 2026-12-02 (night) — Claude, a second session (board look, monster remake, to-hit rule; Gabriel drove it step by step)
+Branch **`feat/board-tune`**, not merged, not pushed. The "monster to-hit" and `import/factions` files the A5 entry below calls Gabriel's were this session's work, done at his request.
+- **`6e29787` rules: to-hit = health band + the attack's own stat + proficiency**, for character weapons, Fists and monster attacks (was initiative + stat: Precision counted twice for Precision attacks, and attacks didn't grow with level). Gabriel's decision. Tests updated; `npm test` 303 pass, typecheck clean.
+- **`fe99d92` monsters: the old 322 are replaced by 278** in `source/monsters.json` (+ `content.json` rebuilt). Every monster has a `faction` and a `rank` (Chorus, Rook, Whisper, Sentry, Bishop, Herald, Legend, Origin): 18 story factions, a faction per species (with `species_id`), the four gods in elven and dragon form, and a bestiary by creature type. New ids start at 1001, so campaign monsters saved with old ids (1–322) show as missing; the shared DB was not touched. The drafts folder `import/factions` is deleted: `source/monsters.json` is the one place to edit.
+- Gabriel's lore and decisions from this session (gods, Hearthtrees, Hollows and spell rot, Gehenna's houses and King Molokai, the rank names) are written into the monster descriptions.
+- **For whoever runs e2e next:** `actions.spec.js` and `turns.spec.js` pick the monster named "Bandit". It still exists (id 1101, same stats as the old one), but to-hit numbers changed for every attack, so re-run them once.
+- Earlier in the session (already in `00572a2`): the board look work in `components/table/board/` (Tune.tsx as the one place for every look value, the gliding sun, the World ground photo and haze, the Tiles refresh fix keyed by board size).
+- **Left:** the old `import/new-monsters-*.json` and `scripts/import-monsters.mjs` only served the old 322 and can go when Gabriel says. `docs/rules-class-system.md` still names the anchors "Umbria (Umber), Null"; Gabriel says the gods are Ochre, Umbra, Sable, Vaelith. The DM's monster list doesn't group by faction yet.
+
 ### 2026-12-02 (evening) — Claude (actions A5 Disengage; Gabriel: "Yes")
 Branch **`feat/board-tune`**, not merged, not pushed.
 - **`f16749f` A5-1 Disengage:** a button beside Dodge; uses the action; marks the turn (`disengaged`); `walkLeg` then provokes no opportunity attacks for the rest of that turn. `POST /api/tokens/:id/disengage`. See `docs/specs/actions.md` A5.
