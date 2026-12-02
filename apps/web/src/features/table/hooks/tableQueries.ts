@@ -39,6 +39,7 @@ export type Token = {
     hp: { current: number; max: number; temp: number } | null;   // characters only
     health: string | null;      // 'Unhurt' | 'Wounded' | 'Bloodied' | 'Near death' | 'Down' (monsters show only this)
     conditions: string[];
+    hidden?: true;              // hidden (actions A6): only its own side gets it, drawn faintly
 }
 
 // What the DM can put on the table (only sent to the DM)
@@ -287,9 +288,14 @@ export function useDash(campId: string) {
 export const useDodge = (campId: string) => useTurnMark(campId, 'dodge');
 // Disengage (actions A5): on the token's turn, uses its action; its movement provokes no opportunity attacks this turn.
 export const useDisengage = (campId: string) => useTurnMark(campId, 'disengage');
+// Hide and Search (actions A6): each uses the action. Hide works only out of every foe's sight; Search finds hidden foes.
+// Who is hidden then comes with the table (Token.hidden).
+export const useHide = (campId: string) => useTurnMark(campId, 'hide');
+export const useSearch = (campId: string) => useTurnMark(campId, 'search');
 
-// An action that only leaves a mark on the turn (Dodge, Disengage). The answer carries the new turn order and the feed line.
-function useTurnMark(campId: string, route: 'dodge' | 'disengage') {
+// An action that only uses the action on the turn (Dodge, Disengage, Hide, Search). The answer carries the new turn
+// order and the feed line.
+function useTurnMark(campId: string, route: 'dodge' | 'disengage' | 'hide' | 'search') {
     const queryClient = useQueryClient();
     return useMutation({
         mutationFn: (tokenId: number) => api<{ turns: Turns | null; entry: FeedEntry }>(`/api/tokens/${tokenId}/${route}`, { method: 'POST' }),

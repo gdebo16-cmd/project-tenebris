@@ -48,6 +48,7 @@ export function ActCard({ campId, token, turns, acting, attackOpen, onAttack, me
                     {mark(b.use.action, 'Action')}{mark(b.use.bonus, 'Bonus')}{mark(b.use.reaction, 'Reaction')}
                     {b.use.dodging && <span className={styles.ready} title="Attacks against it have disadvantage until its next turn">Dodging</span>}
                     {b.use.disengaged && <span className={styles.ready} title="Moving away provokes no opportunity attacks this turn">Disengaged</span>}
+                    {token.hidden && <span className={styles.ready} title="Foes can't see it until it attacks, casts or is found. Its first attack has advantage">Hidden</span>}
                     {b.use.helping != null && <span className={styles.ready} title="The next attack on that foe by someone else has advantage">Helping</span>}
                 </div>
             )}

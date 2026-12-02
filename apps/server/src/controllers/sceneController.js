@@ -10,7 +10,7 @@ import { saveConditionsOf } from '../models/conditionStore.js';
 import * as Scenes from '../models/sceneModel.js';
 import * as Monsters from '../models/monsterModel.js';   // for memberRole(campId, userId)
 import { getMonster } from '../models/monsterPack.js';
-import { tokenView, tellTable as sendTable, turnsView, tellTurns, visionOf, tableView, overlayView } from './tableNews.js';
+import { tokenView, tellTable as sendTable, turnsView, tellTurns, visionOf, tableView, overlayView, hiddenNow } from './tableNews.js';
 import { useOf, movementLeftFt, spendMove, dash } from '@tenebris/rules/turns';
 import { turnOfToken, chargeOf, keyOfToken, madHeld } from './turnKeeper.js';
 import { checkArea } from '@tenebris/rules/sight';
@@ -18,6 +18,7 @@ import * as Dm from '../models/dmModel.js';
 import { loadSheetData } from './sheetController.js';
 import { creatureOfRow } from './apiMonsterController.js';
 import { firstLeaving } from '@tenebris/rules/opportunity';
+import { isHidden } from '@tenebris/rules/hiding';
 import { watchersOf, stillReady, askAndStrike, isDown, nameOf } from './opportunity.js';
 
 const TAKEN = '23505';                // the database's "unique" error: one token per hex
@@ -43,7 +44,7 @@ async function sceneAnswer(campId, role, userId, scene) {
     if (scene) {
         // the table as this person may see it (the fog leaves out what the party hasn't seen: tableView)
         const rows = await Scenes.listTokens(scene.id);
-        const view = tableView(scene, rows, await Scenes.listOverlays(scene.id), await visionOf(scene, rows), role === 'dm');
+        const view = tableView(scene, rows, await Scenes.listOverlays(scene.id), await visionOf(scene, rows), role === 'dm', await hiddenNow(campId));
         answer.scene = { id: scene.id, name: scene.name, terrain: view.terrain, surfaces: view.surfaces, features: view.features, look: view.look };
         answer.tokens = view.tokens;
         answer.overlays = view.overlays;
@@ -441,8 +442,9 @@ async function walkLeg(from, { isDm, speedFt, standFt, others, goal, watchers, t
                     : `No way there with ${maxSteps} hexes of movement (walls block the way, rough ground, climbing and water cost extra, or it's too far)`,
             };
         }
-        // A4: only a counted move provokes (the DM fixing a token's place off its turn doesn't); A5: nor one after Disengage
-        const leaving = use ? firstLeaving(walk.path, stillReady(watchers, turn.state), taken, sightOf(from.terrain ?? {}, from.features ?? {}), { disengaged: !!use.disengaged }) : null;
+        // A4: only a counted move provokes (the DM fixing a token's place off its turn doesn't); A5: nor one after Disengage;
+        // A6: nor a hidden creature's (no foe sees it go)
+        const leaving = use && !isHidden(turn.state.hidden, from.id) ? firstLeaving(walk.path, stillReady(watchers, turn.state), taken, sightOf(from.terrain ?? {}, from.features ?? {}), { disengaged: !!use.disengaged }) : null;
         const to = leaving ? leaving.pauseAt : goal;
         if (leaving) walk = findWalk(start, to, board, maxSteps, { radius });      // pay only for the walk to where it stops
         if (hexKey(to) !== hexKey(start)) await Scenes.moveToken(from.id, to.q, to.r, client);

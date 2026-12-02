@@ -194,3 +194,119 @@ test('actions: Help gives the next attack advantage, Dodge gives disadvantage', 
     expect((await dm.request.delete(`/api/campaigns/${campaignId}`)).ok()).toBeTruthy();
   }
 });
+
+// A6, Hide and Search. A short wall stands between the hero and two bandits. The hero can't hide in the open; behind
+// the wall it rolls Stealth (tried again on later turns if a bandit notices it). Hidden, it shows to the party marked
+// hidden; bandit A hides too and is then left out of what the player and the TV get. The hero's Search finds nothing
+// through the wall. It walks round the wall (still hidden) and attacks bandit B with advantage, which gives it away.
+// Ending the fight ends all hiding.
+test('actions: Hide and Search (A6)', async ({ browser }) => {
+  test.setTimeout(90_000);
+  const dm = await (await browser.newContext()).newPage();
+  const player = await (await browser.newContext()).newPage();
+  await login(player, 'smoketest');
+  const theirs = (await (await player.request.get('/api/home')).json()).characters ?? [];
+  test.skip(!theirs.length, 'The test account has no finished character');
+  const pc = theirs[0];
+  await login(dm, 'smoketest2');
+
+  const created = await dm.request.post('/api/campaigns', { data: { name: `Smoke Hide ${Date.now()}`, description: 'Created by the smoke tests (hide).' } });
+  expect(created.ok()).toBeTruthy();
+  const campaignId = (await created.json()).id;
+  try {
+    const code = (await (await dm.request.get(`/api/campaigns/${campaignId}`)).json()).campaign.invite_code;
+    expect((await player.request.post('/api/campaigns/join', { data: { code } })).ok()).toBeTruthy();
+    expect((await player.request.put(`/api/campaigns/${campaignId}/character`, { data: { characterId: pc.id } })).ok()).toBeTruthy();
+    const catalog = await (await dm.request.get('/api/monsters')).json();
+    const pick = catalog.find((m) => m.name === 'Bandit') ?? catalog[0];
+    const addMonster = async () => (await (await dm.request.post(`/api/campaigns/${campaignId}/monsters`, { data: { monster_id: pick.id } })).json()).id;
+    const aId = await addMonster();
+    const bId = await addMonster();
+
+    const sceneUrl = `/api/campaigns/${campaignId}/scene`;
+    const sceneId = (await (await dm.request.get(sceneUrl)).json()).scene.id;
+    const place = (body) => dm.request.post(`/api/scenes/${sceneId}/tokens`, { data: body });
+    expect((await place({ kind: 'character', characterId: pc.id, q: 0, r: 0 })).ok()).toBeTruthy();
+    expect((await place({ kind: 'monster', campaignMonsterId: aId, q: 2, r: -1 })).ok()).toBeTruthy();
+    expect((await place({ kind: 'monster', campaignMonsterId: bId, q: 2, r: 1 })).ok()).toBeTruthy();
+    const tokensFor = async (page, view = '') => (await (await page.request.get(sceneUrl + view)).json()).tokens;
+    const tokens = await tokensFor(dm);
+    const hero = tokens.find((t) => t.characterId === pc.id);
+    const a = tokens.find((t) => t.monsterId === aId);
+    const b = tokens.find((t) => t.monsterId === bId);
+    const heroOf = async (page) => (await tokensFor(page)).find((t) => t.id === hero.id);
+
+    const initiative = (op) => dm.request.post(`/api/campaigns/${campaignId}/initiative`, { data: { op } });
+    const turnsNow = async () => (await (await dm.request.get(sceneUrl)).json()).turns;
+    const whose = (t) => `${t.order[t.turn].kind}:${t.order[t.turn].id}`;
+    const turnOf = async (key) => { for (let i = 0; i < 4 && whose(await turnsNow()) !== key; i++) expect((await initiative('next')).ok()).toBeTruthy(); };
+    const nextTurnOf = async (key) => { expect((await initiative('next')).ok()).toBeTruthy(); await turnOf(key); };
+    const heroKey = `character:${pc.id}`;
+
+    // Hide needs a fight, and a place out of every foe's sight
+    expect((await player.request.post(`/api/tokens/${hero.id}/hide`)).status()).toBe(400);
+    expect((await initiative('roll')).ok()).toBeTruthy();
+    await turnOf(heroKey);
+    const inSight = await player.request.post(`/api/tokens/${hero.id}/hide`);
+    expect(inSight.status()).toBe(400);
+    expect(await inSight.text()).toMatch(/can't hide here: .+ can see it/);
+    expect(!!(await turnsNow()).uses[heroKey]?.action).toBe(false);         // refused before anything was spent
+
+    // a short wall between the hero and both bandits; the hero hides behind it (a bandit may notice it: try again)
+    const wall = [{ q: 1, r: -1 }, { q: 1, r: 0 }, { q: 1, r: 1 }];
+    expect((await dm.request.post(`/api/scenes/${sceneId}/paint`, { data: { hexes: wall, terrain: 'block' } })).ok()).toBeTruthy();
+    let hidden = false;
+    for (let tries = 0; tries < 4 && !hidden; tries++) {
+      if (tries > 0) await nextTurnOf(heroKey);
+      const hid = await player.request.post(`/api/tokens/${hero.id}/hide`);
+      expect(hid.ok(), await hid.text()).toBeTruthy();
+      const entry = (await hid.json()).entry;
+      expect(entry.lines[0]).toMatch(/^Stealth \d+ \(rolled \d+\): /);
+      hidden = /hides$/.test(entry.title);
+      expect((await turnsNow()).uses[heroKey].action).toBe(true);
+    }
+    test.skip(!hidden, 'The bandits noticed the hero four times');
+    expect((await heroOf(player)).hidden).toBe(true);                     // the party sees it, marked hidden
+    expect((await heroOf(dm)).hidden).toBe(true);
+    expect((await player.request.post(`/api/tokens/${hero.id}/hide`)).status()).toBe(400);   // the action is used
+
+    // ---- bandit A hides behind the wall; players and the TV no longer get it ----
+    await turnOf(`monster:${aId}`);
+    const aHid = await dm.request.post(`/api/tokens/${a.id}/hide`);
+    expect(aHid.ok(), await aHid.text()).toBeTruthy();
+    const aHidden = /hides$/.test((await aHid.json()).entry.title);
+    if (aHidden) {
+      expect((await tokensFor(player)).some((t) => t.id === a.id)).toBe(false);
+      expect((await tokensFor(dm, '?view=players')).some((t) => t.id === a.id)).toBe(false);
+      expect((await tokensFor(dm)).find((t) => t.id === a.id).hidden).toBe(true);
+    }
+
+    // ---- the hero's Search finds nothing through the wall; then it walks round the wall, still hidden ----
+    await turnOf(heroKey);
+    const searched = await player.request.post(`/api/tokens/${hero.id}/search`);
+    expect(searched.ok(), await searched.text()).toBeTruthy();
+    expect((await searched.json()).entry.lines[0]).toMatch(/^Awareness \d+ \(rolled \d+\): finds nothing$/);
+    if (aHidden) expect((await tokensFor(dm)).find((t) => t.id === a.id).hidden).toBe(true);
+    const round = await player.request.post(`/api/tokens/${hero.id}/move`, { data: { q: 1, r: 2 } });     // round the wall (3 hexes), next to bandit B, in the open
+    expect(round.ok(), await round.text()).toBeTruthy();
+    expect((await heroOf(player)).hidden).toBe(true);
+
+    // ---- its next turn: an attack on B from hiding has advantage, and gives it away ----
+    await nextTurnOf(heroKey);
+    const swing = (await (await player.request.get(`/api/tokens/${hero.id}/actions`)).json()).choices.find((c) => c.kind === 'weapon' && c.rangeFt <= 5);
+    test.skip(!swing, 'The hero has no melee attack');
+    const struck = await player.request.post(`/api/tokens/${hero.id}/act`, { data: { actionKey: swing.key, target: b.id } });
+    expect(struck.ok(), await struck.text()).toBeTruthy();
+    const lines = (await struck.json()).lines.join(' ');
+    expect(lines).toMatch(/comes out of hiding/);
+    expect(lines).toMatch(/with advantage .*: hidden/);
+    expect((await heroOf(player)).hidden).toBeUndefined();
+
+    // ---- the fight ends: nobody is hidden any more ----
+    expect((await initiative('clear')).ok()).toBeTruthy();
+    expect((await tokensFor(player)).some((t) => t.id === a.id)).toBe(true);
+    expect((await tokensFor(dm)).every((t) => !t.hidden)).toBe(true);
+  } finally {
+    expect((await dm.request.delete(`/api/campaigns/${campaignId}`)).ok()).toBeTruthy();
+  }
+});

@@ -9,7 +9,8 @@ import * as Monsters from '../models/monsterModel.js';
 import { loadSheetData } from './sheetController.js';
 import { creatureOfRow, monsterSummary } from './apiMonsterController.js';
 import { rng } from '../dice.js';
-import { tellTurns, endOfTurn } from './tableNews.js';
+import { tellTurns, endOfTurn, tellTable } from './tableNews.js';
+import * as Scenes from '../models/sceneModel.js';
 import { startOfTurn } from './tableActController.js';
 import { madnessTurn } from './madness.js';
 
@@ -89,6 +90,8 @@ export async function initiative(req, res) {
     const saved = checked.op === 'next' ? { initiative: next } : await Dm.saveInitiative(campId, next);
     res.json({ initiative: initiativeOf(saved.initiative) });
     tellTurns(req.app.get('io'), campId, saved.initiative);     // the table's portrait bar and spotlight follow along
+    // A6: a new fight or no fight ends all hiding: the hidden come back on the players' boards
+    if (checked.op !== 'next') await tellTable(req.app.get('io'), campId, await Scenes.activeScene(campId));
     if (ended) await endOfTurn(req.app.get('io'), campId, ended);     // overlays counting that creature's turns go down by one
     if (next) await startOfTurn(req.app.get('io'), campId, saved.initiative);     // A2b-2: bleeding counts, poison spreads
     if (next) await madnessTurn(req.app.get('io'), campId, saved.initiative);     // A2b-5: a Mad creature's wheel spins

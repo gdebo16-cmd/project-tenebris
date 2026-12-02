@@ -7,7 +7,9 @@ import { cleanConditions } from '@tenebris/rules/afflictions';
 import { initiativeOf } from '@tenebris/rules/initiative';
 import { wallsOf, sightOf, hexKey, boardOf } from '@tenebris/rules/board';
 import { visibleFrom, areaHexes } from '@tenebris/rules/sight';
+import { isHidden } from '@tenebris/rules/hiding';
 import * as Scenes from '../models/sceneModel.js';
+import * as Dm from '../models/dmModel.js';
 import { getMonster } from '../models/monsterPack.js';
 
 const onConditions = (conditions) => Object.entries(conditions ?? {}).filter(([, on]) => on).map(([name]) => name);
@@ -77,20 +79,33 @@ export function overlayView(o) {
         turnsLeft: o.turns_left, countsTokenId: o.counts_token_id };
 }
 
+// ---- hiding (actions A6) ----
+// Who is hidden now (token id -> Stealth total), from the fight's turn order; {} out of a fight
+export async function hiddenNow(campId) {
+    return initiativeOf((await Dm.getDmState(campId))?.initiative)?.hidden ?? {};
+}
+// A hidden monster never reaches a player's (or the TV's) browser. A hidden character or summon still shows to its own
+// side, marked hidden (drawn faintly); the DM sees everyone, hidden ones marked.
+export const hiddenFromPlayers = (row, hidden) => row.kind === 'monster' && isHidden(hidden, row.id);
+const viewOf = (row, hidden) => (isHidden(hidden, row.id) ? { ...tokenView(row), hidden: true } : tokenView(row));
+
 // The table as one viewer sees it. dm: everything. A player with the fog on: only what the party has seen.
-export function tableView(scene, rows, overlays, vision, dm) {
+// hidden: who is hidden now (hiddenNow).
+export function tableView(scene, rows, overlays, vision, dm, hidden = {}) {
     const fog = vision ? { visible: [...vision.visible], explored: [...vision.explored] } : null;
     const full = {
         sceneId: scene.id, terrain: scene.terrain ?? {}, surfaces: scene.surfaces ?? {}, features: scene.features ?? {},
-        look: scene.look ?? {}, tokens: rows.map(tokenView), overlays: overlays.map(overlayView), fog,
+        look: scene.look ?? {}, tokens: rows.map((r) => viewOf(r, hidden)), overlays: overlays.map(overlayView), fog,
     };
-    if (!vision || dm) return full;
+    if (dm) return full;
+    const shown = rows.filter((r) => !hiddenFromPlayers(r, hidden));
+    if (!vision) return { ...full, tokens: shown.map((r) => viewOf(r, hidden)) };
     const known = (map) => Object.fromEntries(Object.entries(map ?? {}).filter(([key]) => vision.explored.has(key)));
     return {
         ...full,
         terrain: known(scene.terrain), surfaces: known(scene.surfaces), features: known(scene.features),
         look: { ...scene.look, heights: known(scene.look?.heights) },
-        tokens: rows.filter((r) => isEye(r) || vision.visible.has(hexKey(r))).map(tokenView),
+        tokens: shown.filter((r) => isEye(r) || vision.visible.has(hexKey(r))).map((r) => viewOf(r, hidden)),
         overlays: overlays.filter((o) => overlayKeys(o).some((key) => vision.explored.has(key))).map(overlayView),
     };
 }
@@ -102,9 +117,10 @@ export async function tellTable(io, campId, scene) {
     const rows = await Scenes.listTokens(scene.id);
     const overlays = await Scenes.listOverlays(scene.id);
     const vision = await visionOf(scene, rows);
+    const hidden = await hiddenNow(campId);
     const room = `campaign:${campId}`;
-    io.to(`${room}:dm`).emit('table', tableView(scene, rows, overlays, vision, true));
-    io.to(room).except(`${room}:dm`).emit('table', tableView(scene, rows, overlays, vision, false));
+    io.to(`${room}:dm`).emit('table', tableView(scene, rows, overlays, vision, true, hidden));
+    io.to(room).except(`${room}:dm`).emit('table', tableView(scene, rows, overlays, vision, false, hidden));
 }
 
 // A creature's turn just ended: count down the overlays that count its turns (step 17, spec: Overlays)

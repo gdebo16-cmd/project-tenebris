@@ -4,6 +4,7 @@
 // ('table-feed') and sends everyone the new table (the tokens' HP, and any spell area left on the board).
 import { checkTableAct, resolveTableAct, actChoices, outcomeLine, actCostOf } from '@tenebris/rules/combat';
 import { madRefusal } from '@tenebris/rules/madness';
+import { whoSees, rollHide, rollSearch, reveal, isHidden } from '@tenebris/rules/hiding';
 import { useOf, spendAct, dodge, disengage, help } from '@tenebris/rules/turns';
 import { whyCantAct, storeConditions, causeFrom, hitWhileDying, conditionRollsOf, rollCondition, turnStartOf, poisonSpreads, POISON_SPREAD_FT, CONDITIONS, CONDITION_WORDS } from '@tenebris/rules/afflictions';
 import { currentKey } from '@tenebris/rules/initiative';
@@ -20,7 +21,7 @@ import * as Monsters from '../models/monsterModel.js';
 import * as Characters from '../models/characterModel.js';
 import { loadSheetData } from './sheetController.js';
 import { creatureOfRow } from './apiMonsterController.js';
-import { tokenView, tellTable, tellTurns, turnsView, visionOf } from './tableNews.js';
+import { tokenView, tellTable, tellTurns, turnsView, visionOf, hiddenNow, hiddenFromPlayers } from './tableNews.js';
 import * as Dm from '../models/dmModel.js';
 import { turnOfToken, chargeOf, keyOfToken, madHeld } from './turnKeeper.js';
 import { ask, ASK_SECONDS } from './reactionAsk.js';
@@ -129,7 +130,11 @@ export async function runAct(who, request) {
         if ('error' in result) return { status: 400, error: result.error };
         // a Help that was used up is gone (A3): the helper's mark is cleared
         if (result.usedHelp?.length && turn.state) initiative = withoutHelp(initiative ?? turn.state, result.usedHelp);
-        return initiative ? { initiative, result } : { result };
+        // A6: an attack or a spell from hiding gives the hider away (its advantage has already counted)
+        const now = initiative ?? turn.state;
+        const revealed = !!now && isHidden(now.hidden, who.token.id);
+        if (revealed) initiative = { ...now, hidden: reveal(now.hidden, [who.token.id]) };
+        return initiative ? { initiative, result, revealed } : { result };
     });
     if (out.error) return out;
 
@@ -169,7 +174,8 @@ export async function runAct(who, request) {
     // ---- tell the table ----
     const vision = await visionOf(scene, rows);
     const id = `act-${Date.now()}-${who.token.id}`;
-    const told = { ...result, outcomes: [...result.outcomes, ...reacted.backfire], reactionLines: [...(who.reaction ? [who.reaction.line] : []), ...reacted.lines] };
+    const outOfHiding = out.revealed ? [`${actor.name} comes out of hiding`] : [];
+    const told = { ...result, outcomes: [...result.outcomes, ...reacted.backfire], reactionLines: [...(who.reaction ? [who.reaction.line] : []), ...outOfHiding, ...reacted.lines] };
     const forDm = feedEntry(id, told, who.token, actor.name, rows, vision, true);
     const forPlayers = feedEntry(id, told, who.token, actor.name, rows, vision, false);
     const io = who.io;
@@ -189,12 +195,13 @@ function marksOf(state, rows) {
     const dodging = new Set();
     const helped = new Map();
     if (!state) return { dodging, helped };
+    const hidden = new Set(Object.keys(state.hidden).map(Number));       // A6
     for (const r of rows) {
         const use = state.uses[keyOfToken(r) ?? ''];
         if (use?.dodging) dodging.add(r.id);
         if (use?.helping != null) helped.set(use.helping, { helperTokenId: r.id, name: tokenView(r).name });
     }
-    return { dodging, helped };
+    return { dodging, helped, hidden };
 }
 
 // The turn order with the Help against these tokens cleared
@@ -209,11 +216,11 @@ function withoutHelp(state, foeTokenIds) {
     return { ...state, uses };
 }
 
-// Dodge, Help and Disengage all use the action on the creature's own turn, in a fight (they last until its next turn).
-// Answers { initiative } or { status, error }.
+// Dodge, Help, Disengage, Hide and Search all use the action on the creature's own turn, in a fight (the first three
+// last until its next turn). Answers { initiative } or { status, error }.
 function spendMark(raw, who, rows, name, mark) {
     const turn = turnOfToken(raw, who.token, rows);
-    if (!turn.fight) return { status: 400, error: `No fight is running: ${name} lasts until the creature's next turn, so it only works in a fight` };
+    if (!turn.fight) return { status: 400, error: `No fight is running: ${name} only works in a fight` };
     const charge = chargeOf({ isDm: who.isDm, ...turn });
     if (charge === 'refuse') return { status: 403, error: "It isn't your turn" };
     if (charge !== 'spend') return { status: 400, error: `${tokenView(who.token).name} can only ${name} on its own turn` };
@@ -224,22 +231,23 @@ function spendMark(raw, who, rows, name, mark) {
     return { initiative: { ...turn.state, uses: { ...turn.state.uses, [turn.key]: marked } } };
 }
 
-// A feed entry with no rolls (Dodge, Help, the condition buttons). Players don't see it when they can't see the creature.
+// A feed entry with no rolls (Dodge, Help, the condition buttons). Players don't see it when they can't see the creature
+// (in the fog, or a hidden monster, A6). playerLines: what players get instead of lines (a monster's numbers left out).
 // Sends it, and answers the entry as the DM (dm true) or a player sees it.
-export async function sendPlainFeed(io, token, scene, rows, title, lines) {
+export async function sendPlainFeed(io, token, scene, rows, title, lines, playerLines = lines) {
     const vision = await visionOf(scene, rows);
-    const seen = !vision || vision.visible.has(hexKey(token));
+    const seen = (!vision || vision.visible.has(hexKey(token))) && !hiddenFromPlayers(token, await hiddenNow(token.campaign_id));
     const id = `act-${Date.now()}-${token.id}`;                     // one id: the actor gets this entry twice (news + answer)
     const at = Date.now();
     const entry = (dm) => ({ id, at, title: dm || seen ? title : 'Something unseen acts',
-        lines: dm || seen ? lines : [], area: null, outcomes: [], actorTokenId: dm || seen ? token.id : null });
+        lines: dm ? lines : seen ? playerLines : [], area: null, outcomes: [], actorTokenId: dm || seen ? token.id : null });
     const room = `campaign:${token.campaign_id}`;
     io?.to(`${room}:dm`).emit('table-feed', entry(true));
     io?.to(room).except(`${room}:dm`).emit('table-feed', entry(false));
     return entry;
 }
-async function tellPlainFeed(req, who, scene, rows, title, lines) {
-    return (await sendPlainFeed(req.app.get('io'), who.token, scene, rows, title, lines))(who.isDm);
+async function tellPlainFeed(req, who, scene, rows, title, lines, playerLines = lines) {
+    return (await sendPlainFeed(req.app.get('io'), who.token, scene, rows, title, lines, playerLines))(who.isDm);
 }
 
 // ---- the conditions' turn buttons, the DM's "Add affliction", the start of a turn (A2b-2) ----
@@ -386,6 +394,81 @@ export async function disengageAct(req, res) {
         [`${name} can move away this turn without opportunity attacks`]);
     res.json({ turns: turnsView(out.initiative), entry });
     tellTurns(req.app.get('io'), who.token.campaign_id, out.initiative);
+}
+
+// ---- Hide and Search (actions A6; the rules are in @tenebris/rules/hiding) ----
+
+// The other side's creatures on this scene (monsters against characters and summons), with their sheets
+async function foesOf(token, rows) {
+    const out = [];
+    for (const r of rows) {
+        if (r.id === token.id || (r.kind === 'monster') === (token.kind === 'monster')) continue;
+        const creature = await creatureOfToken(r);
+        if (creature) out.push({ tokenId: r.id, name: creature.name, hex: { q: r.q, r: r.r }, creature });
+    }
+    return out;
+}
+
+// POST /api/tokens/:id/hide  -> { turns, entry }
+// Hide: uses the action, only where no foe can see it. d20 + Stealth must reach every foe's bar (Awareness +
+// proficiency); then it is hidden until it attacks, casts or is found. A monster's roll is the DM's alone.
+export async function hideAct(req, res) {
+    const who = await actorOf(req, res);
+    if (!who) return;
+    const cant = whyCantAct(who.creature, null);
+    if (cant) return res.status(400).json({ error: cant });
+    const scene = await Scenes.getScene(who.token.scene_id);
+    const rows = await Scenes.listTokens(scene.id);
+    const foes = await foesOf(who.token, rows);
+    const name = who.creature.name;
+    const seers = whoSees({ q: who.token.q, r: who.token.r }, foes, sightOf(scene.terrain ?? {}, scene.features ?? {}));
+    if (seers.length) return res.status(400).json({ error: `${name} can't hide here: ${seers.map((f) => f.name).join(', ')} can see it. Get out of every foe's sight first.` });
+    let rolled;
+    const out = await Dm.withTurnOrder(who.token.campaign_id, async (raw) => {
+        const spent = spendMark(raw, who, rows, 'Hide', (use) => spendAct(use, 'action'));
+        if (spent.error) return spent;
+        rolled = rollHide(who.creature, foes, rng);
+        const st = spent.initiative;
+        return { initiative: rolled.hidden ? { ...st, hidden: { ...st.hidden, [who.token.id]: rolled.total } } : st };
+    });
+    if (out.error) return res.status(out.status ?? 400).json({ error: out.error });
+    const noticed = `Noticed by ${rolled.spottedBy.join(', ')}`;
+    const entry = await tellPlainFeed(req, who, scene, rows, rolled.hidden ? `${name} hides` : `${name} tries to hide`,
+        [rolled.line], who.token.kind === 'monster' ? [rolled.hidden ? 'It slips out of sight' : noticed] : [rolled.line]);
+    res.json({ turns: turnsView(out.initiative), entry });
+    const io = req.app.get('io');
+    tellTurns(io, who.token.campaign_id, out.initiative);
+    await tellTable(io, who.token.campaign_id, scene);
+}
+
+// POST /api/tokens/:id/search  -> { turns, entry }
+// Search: uses the action; d20 + Awareness finds every hidden foe it could see whose Stealth total it reaches.
+export async function searchAct(req, res) {
+    const who = await actorOf(req, res);
+    if (!who) return;
+    const cant = whyCantAct(who.creature, null);
+    if (cant) return res.status(400).json({ error: cant });
+    const scene = await Scenes.getScene(who.token.scene_id);
+    const rows = await Scenes.listTokens(scene.id);
+    const foes = await foesOf(who.token, rows);
+    const me = { tokenId: who.token.id, name: who.creature.name, hex: { q: who.token.q, r: who.token.r }, creature: who.creature };
+    let rolled;
+    const out = await Dm.withTurnOrder(who.token.campaign_id, async (raw) => {
+        const spent = spendMark(raw, who, rows, 'Search', (use) => spendAct(use, 'action'));
+        if (spent.error) return spent;
+        const st = spent.initiative;
+        const hiddenFoes = foes.filter((f) => isHidden(st.hidden, f.tokenId)).map((f) => ({ ...f, stealth: st.hidden[f.tokenId] }));
+        rolled = rollSearch(me, hiddenFoes, sightOf(scene.terrain ?? {}, scene.features ?? {}), rng);
+        return { initiative: { ...st, hidden: reveal(st.hidden, rolled.found) } };
+    });
+    if (out.error) return res.status(out.status ?? 400).json({ error: out.error });
+    const found = foes.filter((f) => rolled.found.includes(f.tokenId)).map((f) => f.name);
+    const entry = await tellPlainFeed(req, who, scene, rows, `${me.name} searches`,
+        [rolled.line], who.token.kind === 'monster' ? [found.length ? `Finds ${found.join(', ')}` : 'Finds nothing'] : [rolled.line]);
+    res.json({ turns: turnsView(out.initiative), entry });
+    const io = req.app.get('io');
+    tellTurns(io, who.token.campaign_id, out.initiative);
+    await tellTable(io, who.token.campaign_id, scene);
 }
 
 // The Help (POST /api/tokens/:id/act with actionKey 'help' and a target): against a foe next to the helper

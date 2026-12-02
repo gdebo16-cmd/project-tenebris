@@ -1,5 +1,5 @@
-import { useState, useEffect, useMemo, type RefObject, useRef, memo, useCallback, Suspense } from 'react'
-import { type Texture, TextureLoader, SRGBColorSpace, CanvasTexture, Group, type MeshStandardMaterial, Box3, type Mesh } from 'three'
+import { useState, useEffect, useMemo, type RefObject, useRef, memo, useCallback, Suspense, type ReactNode } from 'react'
+import { type Texture, TextureLoader, SRGBColorSpace, CanvasTexture, Group, type MeshStandardMaterial, Box3, type Mesh, type Material } from 'three'
 import { useGraphics } from '../../../../features/table/hooks/graphicsSettings.ts'
 import { figureFor, FIGURE_VERSION, type Figure } from './figures.ts'
 import { type ThreeEvent, useFrame } from '@react-three/fiber'
@@ -110,6 +110,43 @@ function FigureModel({ figure, onClick }: { figure: Figure; onClick: (e: ThreeEv
         return copy;
     }, [gltf, figure.height]);
     return <primitive object={model} onClick={onClick} />;
+}
+
+// A hidden creature (actions A6) is drawn as a faint ghost. Only its own side ever gets it (the server leaves a hidden
+// monster out of what players and the TV receive), so a player sees their hidden hero faintly, and the DM a hidden
+// monster. Each part gets its own see-through copy of its material (a figure's parts share theirs with every other
+// token of that kind); the real one comes back when it is seen again.
+const GHOST_OPACITY = 0.35;
+const faint = (m: Material) => {
+    const copy = m.clone();
+    copy.transparent = true;
+    copy.opacity = GHOST_OPACITY;
+    copy.depthWrite = false;
+    return copy;
+};
+function Ghost({ on, children }: { on: boolean; children: ReactNode }) {
+    const group = useRef<Group>(null);
+    // checked every frame, because a figure can finish loading after the token is already hidden
+    useFrame(() => {
+        if (!on || !group.current) return;
+        group.current.traverse((part) => {
+            const mesh = part as Mesh;
+            if (!mesh.isMesh || mesh.userData.solid) return;
+            mesh.userData.solid = mesh.material;
+            mesh.material = Array.isArray(mesh.material) ? mesh.material.map(faint) : faint(mesh.material);
+        });
+    });
+    useEffect(() => {
+        if (on || !group.current) return;
+        group.current.traverse((part) => {
+            const mesh = part as Mesh;
+            if (!mesh.isMesh || !mesh.userData.solid) return;
+            for (const m of [mesh.material].flat()) m.dispose();
+            mesh.material = mesh.userData.solid;
+            delete mesh.userData.solid;
+        });
+    }, [on]);
+    return <group ref={group}>{children}</group>;
 }
 
 // One token: a coin-edged base with the portrait card (or a 3D figure) on top, a health ring, and its name above it.
@@ -272,6 +309,7 @@ function TokenPiece({ token, mine, selected, labels, walls, heights, notice, onC
 
             {/* everything on the base grows or shrinks with the creature's size; the selection ring stays the hex's size */}
             <group scale={scale}>
+                <Ghost on={!!token.hidden}>
                 <group ref={lift}>
                     {/* the stand: a metal disc in the owner's colour */}
                     <mesh position={[0, 0.06, 0]} castShadow receiveShadow onClick={onClick}>
@@ -298,6 +336,7 @@ function TokenPiece({ token, mine, selected, labels, walls, heights, notice, onC
                         </Suspense>
                     ) : card}
                 </group>
+                </Ghost>
             </group>
         </group>
     );
