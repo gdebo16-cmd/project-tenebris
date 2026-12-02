@@ -17,6 +17,8 @@ import { checkArea } from '@tenebris/rules/sight';
 import * as Dm from '../models/dmModel.js';
 import { loadSheetData } from './sheetController.js';
 import { creatureOfRow } from './apiMonsterController.js';
+import { firstLeaving } from '@tenebris/rules/opportunity';
+import { watchersOf, stillReady, askAndStrike, isDown, nameOf } from './opportunity.js';
 
 const TAKEN = '23505';                // the database's "unique" error: one token per hex
 const DM_MAX_STEPS = 200;              // the DM isn't held to a speed, but the path search still needs a limit
@@ -342,13 +344,14 @@ async function moverOf(req, res) {
 // An old summon (no stat block) goes on its owner's character's turn, which needs the scene's other tokens to find
 const tokensForTurn = (token) => (token.kind === 'summon' && !token.campaign_monster_id ? Scenes.listTokens(token.scene_id) : []);
 
-// POST /api/tokens/:id/move  body { q, r }  -> the scene answer
+// POST /api/tokens/:id/move  body { q, r }  -> the scene answer, with `stopped` (why) when the move ended short
 // token.move: the token's owner, or the DM. The walk must go around walls and objects that block, and pays for the
 // ground on the way (findWalk, T0: rough +1, steep and short props +2, deep water costs double without a swim speed).
 // Turn economy E2: in a fight a player moves only on the token's turn, and the walk must fit in the movement it has
 // left this turn, which it then uses up (chargeOf in turnKeeper.js says when a move is counted). Out of a fight a
 // player walks up to one speed per move; the DM as far as they like. Ending on another token is refused (one per hex).
-// The check, the spending and the move are one locked transaction: two quick moves can't both spend the same feet.
+// The check, the spending and the move are one locked transaction (walkLeg): two quick moves can't both spend the same feet.
+// Opportunity attacks (A4, opportunity.js): leaving a foe's reach on its own turn pauses the move while that foe is asked.
 export async function moveToken(req, res) {
     const who = await moverOf(req, res);
     if (!who) return;
@@ -368,49 +371,87 @@ export async function moveToken(req, res) {
     const standFt = creature ? standUpCostFt(creature) : 0;
     const scared = creature ? await panicRefusal(token, creature, { q, r }) : null;
     if (scared) return res.status(400).json({ error: scared });
-    const others = await tokensForTurn(token);
-    const board = { terrain: token.terrain, features: token.features, heights: token.look?.heights };
+    const io = req.app.get('io');
+    const goal = { q, r };
+    const plan = {
+        isDm, speedFt, others: await tokensForTurn(token), goal,
+        watchers: creature ? await watchersOf(token, creature) : [],      // A4: foes who may strike as it leaves their reach
+        taken: new Set((await Scenes.listTokens(token.scene_id)).filter((t) => t.id !== token.id).map(hexKey)),
+    };
 
-    let out;
-    try {
-        out = await Dm.withTurnOrder(token.campaign_id, async (raw, client) => {
-            const turn = turnOfToken(raw, token, others);
-            const charge = chargeOf({ isDm, ...turn });
-            if (charge === 'refuse') return { status: 403, error: "It isn't your turn" };
-            let use = charge === 'spend' ? useOf(turn.state.uses, turn.key) : null;
-            if (use && standFt > 0) {
-                const before = movementLeftFt(use, speedFt);
-                if (before < standFt) return { status: 400, error: `Getting up costs ${standFt} ft; ${before} ft of movement left this turn` };
-                use = { ...use, movedFt: use.movedFt + standFt };
-            }
-            const leftFt = use ? movementLeftFt(use, speedFt) : null;
-            const maxSteps = use ? Math.floor(leftFt / FEET_PER_HEX) : isDm ? DM_MAX_STEPS : hexesForSpeed(speedFt);
-            const walk = findWalk({ q: token.q, r: token.r }, { q, r }, board, maxSteps, { radius: boardOf(token.look) });
-            if (!walk) {
-                return {
-                    status: 400,
-                    error: use ? `No way there with ${leftFt} ft of movement left this turn (walls block the way, rough ground, climbing and water cost extra, or it's too far)`
-                        : isDm ? 'No way around the walls to that hex'
-                        : `No way there with ${maxSteps} hexes of movement (walls block the way, rough ground, climbing and water cost extra, or it's too far)`,
-                };
-            }
-            await Scenes.moveToken(token.id, q, r, client);       // a taken hex throws here, and nothing is spent
-            if (!use) return {};
-            const spent = spendMove(use, walk.cost, speedFt);
-            if ('error' in spent) return { status: 400, error: spent.error };
-            return { initiative: { ...turn.state, uses: { ...turn.state.uses, [turn.key]: spent } } };
-        });
-    } catch (err) {
-        if (err.code === TAKEN) return res.status(409).json({ error: 'Another token is already on that hex' });
-        throw err;
+    // A4: the walk goes in legs. A leg stops early where the mover leaves a foe's reach; that foe is asked, may strike,
+    // and the next leg carries on from there (paid out of what movement is left). Each foe is asked once per move.
+    let here = token, stopped = null;
+    for (let leg = 0; leg < MAX_LEGS; leg++) {
+        let out;
+        try {
+            out = await walkLeg(here, { ...plan, standFt: leg === 0 ? standFt : 0 });
+        } catch (err) {
+            if (err.code !== TAKEN) throw err;
+            out = { status: 409, error: 'Another token is already on that hex' };
+        }
+        if (out.error && leg === 0) return res.status(out.status ?? 400).json({ error: out.error });
+        if (out.error) { stopped = `${nameOf(token, creature)} stopped: ${out.error}`; break; }
+        if (leg === 0 && standFt > 0) await saveConditionsOf(token, { ...storeConditions(creature.conditions, creature.causes), ground: false });     // it got up
+        if (out.initiative) tellTurns(io, token.campaign_id, out.initiative);     // movement left, for every card
+        if (!out.leaving) break;
+
+        // it stands where it leaves their reach: everyone sees it there, then they are asked
+        await tellTable(req, token.campaign_id, await Scenes.getScene(token.scene_id));
+        here = await Scenes.getToken(token.id);
+        await askAndStrike(io, here, nameOf(token, creature), out.leaving);
+        for (const w of out.leaving.watchers) plan.watchers = plan.watchers.filter((x) => x.tokenId !== w.tokenId);
+        if (await isDown(token.id)) { stopped = `${nameOf(token, creature)} is down`; break; }
     }
-    if (out.error) return res.status(out.status ?? 400).json({ error: out.error });
-    if (standFt > 0) await saveConditionsOf(token, { ...storeConditions(creature.conditions, creature.causes), ground: false });     // it got up
 
     const scene = await Scenes.getScene(token.scene_id);
-    res.json(await sceneAnswer(token.campaign_id, role, req.session.userId, scene));
-    if (out.initiative) tellTurns(req.app.get('io'), token.campaign_id, out.initiative);     // movement left, for every card
+    res.json({ ...await sceneAnswer(token.campaign_id, role, req.session.userId, scene), ...(stopped ? { stopped } : {}) });
     await tellTable(req, token.campaign_id, scene);
+}
+
+const MAX_LEGS = 20;            // A4: a move pauses once per foe it leaves, so this is far more than a board ever needs
+
+// One leg of a move, from where the token stands (`from`) towards plan.goal: checked, paid for and moved under the
+// turn order's lock, so two quick moves can't both spend the same feet. In a counted move (a fight, its own turn) the
+// leg stops early on the hex where it first leaves the reach of a foe in plan.watchers whose reaction is unspent (A4).
+// Answers { initiative?, leaving? } (leaving: firstLeaving's answer, when it stopped early) or { status, error }.
+// A taken hex throws the database's "unique" error, and nothing is spent.
+async function walkLeg(from, { isDm, speedFt, standFt, others, goal, watchers, taken }) {
+    const board = { terrain: from.terrain, features: from.features, heights: from.look?.heights };
+    const radius = boardOf(from.look);
+    return Dm.withTurnOrder(from.campaign_id, async (raw, client) => {
+        const turn = turnOfToken(raw, from, others);
+        const charge = chargeOf({ isDm, ...turn });
+        if (charge === 'refuse') return { status: 403, error: "It isn't your turn" };
+        let use = charge === 'spend' ? useOf(turn.state.uses, turn.key) : null;
+        if (use && standFt > 0) {
+            const before = movementLeftFt(use, speedFt);
+            if (before < standFt) return { status: 400, error: `Getting up costs ${standFt} ft; ${before} ft of movement left this turn` };
+            use = { ...use, movedFt: use.movedFt + standFt };
+        }
+        const leftFt = use ? movementLeftFt(use, speedFt) : null;
+        const maxSteps = use ? Math.floor(leftFt / FEET_PER_HEX) : isDm ? DM_MAX_STEPS : hexesForSpeed(speedFt);
+        const start = { q: from.q, r: from.r };
+        let walk = findWalk(start, goal, board, maxSteps, { radius });
+        if (!walk) {
+            return {
+                status: 400,
+                error: use ? `No way there with ${leftFt} ft of movement left this turn (walls block the way, rough ground, climbing and water cost extra, or it's too far)`
+                    : isDm ? 'No way around the walls to that hex'
+                    : `No way there with ${maxSteps} hexes of movement (walls block the way, rough ground, climbing and water cost extra, or it's too far)`,
+            };
+        }
+        // A4: only a counted move provokes (the DM fixing a token's place off its turn doesn't)
+        const disengaged = false;          // A5 Disengage: set this from the turn record
+        const leaving = use ? firstLeaving(walk.path, stillReady(watchers, turn.state), taken, sightOf(from.terrain ?? {}, from.features ?? {}), { disengaged }) : null;
+        const to = leaving ? leaving.pauseAt : goal;
+        if (leaving) walk = findWalk(start, to, board, maxSteps, { radius });      // pay only for the walk to where it stops
+        if (hexKey(to) !== hexKey(start)) await Scenes.moveToken(from.id, to.q, to.r, client);
+        if (!use) return {};
+        const spent = spendMove(use, walk.cost, speedFt);
+        if ('error' in spent) return { status: 400, error: spent.error };
+        return { initiative: { ...turn.state, uses: { ...turn.state.uses, [turn.key]: spent } }, leaving };
+    });
 }
 
 // Panicked (A2b-4): while it can see whoever scared it, a move may not end closer to them. A refusal, or null.

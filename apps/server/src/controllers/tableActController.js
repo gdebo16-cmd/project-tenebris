@@ -82,7 +82,10 @@ export async function act(req, res) {
 
 // One act on the table, from start to end: checked, paid for, rolled, reactions asked, saved, and told to everyone.
 // Used by act() (someone clicked) and by madness (madness.js: the wheel landed on a friend and the game plays the turn).
-//   who: { io, userId, token, isDm, creature }   userId: whose screens hear "waiting for a reaction" (null: the DM's)
+// Also by opportunity attacks (opportunity.js), as a reaction.
+//   who: { io, userId, token, isDm, creature, reaction? }   userId: whose screens hear "waiting for a reaction" (null: the DM's)
+//   reaction: { line } for an opportunity attack (A4): it comes on someone else's turn and is paid with the reaction,
+//             not the action; line goes on top of its feed entry
 // Answers { forDm, forPlayers } (the feed entry each side was sent), or { status, error } when it is refused.
 export async function runAct(who, request) {
     const scene = await Scenes.getScene(who.token.scene_id);
@@ -106,16 +109,17 @@ export async function runAct(who, request) {
     const blockers = sightOf(scene.terrain ?? {}, scene.features ?? {});
     const out = await Dm.withTurnOrder(who.token.campaign_id, async (raw) => {
         const turn = turnOfToken(raw, who.token, rows);
-        const charge = chargeOf({ isDm: who.isDm, ...turn });
+        if (who.reaction && (!turn.fight || !turn.key)) return { status: 400, error: 'The fight is over' };
+        const charge = who.reaction ? 'spend' : chargeOf({ isDm: who.isDm, ...turn });
         if (charge === 'refuse') return { status: 403, error: "It isn't your turn" };
         // Mad (A2b-5): on its own turn, its attacks must be on the creature the wheel landed on
-        const madTarget = charge === 'spend' ? useOf(turn.state.uses, turn.key).madTarget : undefined;
+        const madTarget = charge === 'spend' && !who.reaction ? useOf(turn.state.uses, turn.key).madTarget : undefined;
         const held = madRefusal(who.creature.name, madTarget, everyone.find((p) => p.tokenId === madTarget)?.name ?? 'the one the wheel chose',
             { target: request.target, inArea: inArea ? everyone.filter((p) => inArea.has(hexKey(p.hex))).map((p) => p.tokenId) : undefined });
         if (held) return { status: 400, error: held };
         let initiative;
-        const cost = actCostOf(who.creature, request.actionKey);
-        if (cost === 'reaction') return { status: 400, error: 'A reaction is used when its moment comes: you will be asked' };
+        const cost = who.reaction ? 'reaction' : actCostOf(who.creature, request.actionKey);
+        if (cost === 'reaction' && !who.reaction) return { status: 400, error: 'A reaction is used when its moment comes: you will be asked' };
         if (charge === 'spend' && cost) {
             const spent = spendAct(useOf(turn.state.uses, turn.key), cost);
             if ('error' in spent) return { status: 400, error: spent.error };
@@ -165,7 +169,7 @@ export async function runAct(who, request) {
     // ---- tell the table ----
     const vision = await visionOf(scene, rows);
     const id = `act-${Date.now()}-${who.token.id}`;
-    const told = { ...result, outcomes: [...result.outcomes, ...reacted.backfire], reactionLines: reacted.lines };
+    const told = { ...result, outcomes: [...result.outcomes, ...reacted.backfire], reactionLines: [...(who.reaction ? [who.reaction.line] : []), ...reacted.lines] };
     const forDm = feedEntry(id, told, who.token, actor.name, rows, vision, true);
     const forPlayers = feedEntry(id, told, who.token, actor.name, rows, vision, false);
     const io = who.io;

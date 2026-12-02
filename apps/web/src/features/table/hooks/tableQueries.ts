@@ -70,6 +70,7 @@ export type SceneData = {
     fog: Fog | null;
     placeable?: Placeable;
     turns: Turns | null;           // null = no fight going on
+    stopped?: string;              // a move only: why it ended short (A4: struck down by an opportunity attack)
 }
 
 // What token.place sends

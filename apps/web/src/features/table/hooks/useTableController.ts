@@ -311,7 +311,7 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
             place.mutate({ sceneId, q: hex.q, r: hex.r, place: request }, done);
         } else if (tool.type === 'move' && selectedToken) {
             move.mutate({ tokenId: selectedToken.id, q: hex.q, r: hex.r }, {
-                onSuccess: () => { setMessage(''); setSelected(null); },
+                onSuccess: (answer) => { setMessage(answer.stopped ?? ''); setSelected(null); },
                 onError: (err) => setMessage(messageOf(err)),
             });
         }
