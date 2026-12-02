@@ -21,7 +21,7 @@ Every AI reads this first and adds a Log entry last. Newest entry on top.
 - **Side track, Turn economy:** **E1–E8 built and checked** on branch `feat/board-tune` (not merged, not pushed), plus E2b (reactions) and E2c (summons). Spec `docs/specs/turn-economy.md`; check `tests/e2e/turns.spec.js`. Gabriel kept all five "Decisions made while building" (2026-12-01). Not yet seen by Gabriel on a real board.
 - **Board tokens (2026-12-01, same branch):** no floating name/health labels (Gabriel); 3D **figures** stand on the base in place of the card (`tokens/figures.ts`: by portrait, a monster without a picture by its pack name; Wyrdling, Amethyst Vellari, Bandit); the piece is **sized** by the creature (Tiny … Titanic, all on one hex for now).
 - **Side track, Actions:** the other 5e actions (Dodge, Help, Disengage, Hide, Search, Use an Object, Ready), spec `docs/specs/actions.md`, steps A1–A9. **A1, A2, A2b (all the conditions' effects, death rolls, the madness wheel), A3 (Dodge, Help), A4 (opportunity attacks), A5 (Disengage) and A6 (Hide and Search) done** on `feat/board-tune`, with `sleep` renamed `grabbed` and exhaustion capped at 8. **After merging into `main`, run `npm run migrate`** (`1796159537552_conditions-grabbed-exhaustion-8`, plus the gear rework's `simple-armor`, `simple-weapons` and `simple-items`; written, not run). Next: A7 Use an Object (ask Gabriel first).
-- **In progress:** nothing claimed.
+- **In progress:** Claude — role and calling talents (spec `docs/specs/talents.md`, Warrior pilot draft awaiting Gabriel's approval), branch `feat/board-tune`.
 
 ## Next
 
