@@ -4,7 +4,7 @@ Gabriel asked (2026-12-01): "We can add the DnD features for disengage and hide 
 others)". This track follows the turn-economy track (docs/specs/turn-economy.md): Dash is built there, and every action
 here uses the action that track keeps (`uses` in `campaigns.initiative`, `chargeOf`, `spendAct`).
 
-**Status: A1, A2, A2b, A3, A4, A5 and A6 done (2026-12-01 to 12-02, branch `feat/board-tune`); A7–A9 not started.** Ask Gabriel before each step.
+**Status: A1, A2, A2b, A3, A4, A5, A6 and A7 done (2026-12-01 to 12-02, branch `feat/board-tune`); A8 and A9 not started.** Ask Gabriel before each step.
 
 ## What is there today (checked 2026-12-01)
 
@@ -278,6 +278,18 @@ The 2024 rules rename some (Utilize, Study, Influence, Magic) and add nothing a 
   - Not covered: an area spell that catches a hidden monster names it in the players' feed; armour's Stealth
     disadvantage still changes no roll; Hide and Search aren't on the character sheet.
 - **A7 Use an Object:** a button that uses the action (and later the bonus action for things that say so).
+  **Done 2026-12-02 (Claude; Gabriel: "go for it").** A **Use an Object** button after Search in the action block (table
+  and DM window), with a small optional text box under it: "What it uses (optional)", up to 60 letters. It uses the
+  action on the creature's own turn in a fight (refused like Dodge), and the feed says "Pip uses an object" with the
+  words ("drinks a potion"), or "Its action is used" with none. `POST /api/tokens/:id/use-object` (`useObjectAct` in
+  `tableActController.js`); the words are checked by `objectWordsOf()` in `packages/rules/src/turns.ts`. Tests:
+  `packages/rules/test/turns.test.ts`, the A6/A7 test in `tests/e2e/actions.spec.js`. Seen by screenshot in the DM window.
+  Decisions made while building (Gabriel to keep or change):
+  - It only uses the action and writes the line: nothing happens by itself. A potion's healing is still done on the
+    sheet; the inventory isn't touched.
+  - Always the action. Nothing yet says an item is a bonus action, so there is no bonus-action version.
+  - It doesn't give a hidden creature away.
+  - Not on the character sheet (like Dodge and the others).
 - **A8 Ready:** pick an act and a trigger; the reaction pop-up asks when the trigger happens. Last, and only if wanted.
 - **A9 Check:** e2e, as E8 did.
 

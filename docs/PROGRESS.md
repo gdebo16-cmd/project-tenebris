@@ -20,7 +20,7 @@ Every AI reads this first and adds a Log entry last. Newest entry on top.
 - **Side track, Table toolbar rebuild:** **TB1–TB6 are done and ticked**, on branch `feat/toolbar-rebuild` (not merged, not pushed; Gabriel merges). The buttons are Move, Select, Delete (tools: they never change the panel), then Paint, Object, Character, Settings (tabs). Spec `docs/specs/table-toolbar.md`. Gabriel saw the mood change, an object turn and a token Delete in a Play Session, each followed by a second window. Open in the spec: remember the open tab; keys for the tools. Shapes and Measure icons are placeholders.
 - **Side track, Turn economy:** **E1–E8 built and checked** on branch `feat/board-tune` (not merged, not pushed), plus E2b (reactions) and E2c (summons). Spec `docs/specs/turn-economy.md`; check `tests/e2e/turns.spec.js`. Gabriel kept all five "Decisions made while building" (2026-12-01). Not yet seen by Gabriel on a real board.
 - **Board tokens (2026-12-01, same branch):** no floating name/health labels (Gabriel); 3D **figures** stand on the base in place of the card (`tokens/figures.ts`: by portrait, a monster without a picture by its pack name; Wyrdling, Amethyst Vellari, Bandit); the piece is **sized** by the creature (Tiny … Titanic, all on one hex for now).
-- **Side track, Actions:** the other 5e actions (Dodge, Help, Disengage, Hide, Search, Use an Object, Ready), spec `docs/specs/actions.md`, steps A1–A9. **A1, A2, A2b (all the conditions' effects, death rolls, the madness wheel), A3 (Dodge, Help), A4 (opportunity attacks), A5 (Disengage) and A6 (Hide and Search) done** on `feat/board-tune`, with `sleep` renamed `grabbed` and exhaustion capped at 8. **After merging into `main`, run `npm run migrate`** (`1796159537552_conditions-grabbed-exhaustion-8`, plus the gear rework's `simple-armor`, `simple-weapons` and `simple-items`; written, not run). Next: A7 Use an Object (ask Gabriel first).
+- **Side track, Actions:** the other 5e actions (Dodge, Help, Disengage, Hide, Search, Use an Object, Ready), spec `docs/specs/actions.md`, steps A1–A9. **A1, A2, A2b (all the conditions' effects, death rolls, the madness wheel), A3 (Dodge, Help), A4 (opportunity attacks), A5 (Disengage), A6 (Hide and Search) and A7 (Use an Object) done** on `feat/board-tune`, with `sleep` renamed `grabbed` and exhaustion capped at 8. **After merging into `main`, run `npm run migrate`** (`1796159537552_conditions-grabbed-exhaustion-8`, plus the gear rework's `simple-armor`, `simple-weapons` and `simple-items`; written, not run). Next: A8 Ready, which needs Gabriel's answer to spec question 5 (build it at all?).
 - **In progress:** Claude — role and calling talents (spec `docs/specs/talents.md`, all 16 roles done, T1–T7), branch `feat/talents-roles`, waiting for Gabriel's review and merge.
 
 ## Next
@@ -38,6 +38,18 @@ Every AI reads this first and adds a Log entry last. Newest entry on top.
 See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
+
+### 2026-12-02 (late night, later) — Claude (actions A7 Use an Object; Gabriel: "go for it")
+Branch **`feat/board-tune`**, not merged, not pushed.
+- **`829c516` A7:** a Use an Object button with an optional few words for the feed; uses the action. `POST
+  /api/tokens/:id/use-object`, `objectWordsOf()` in `@tenebris/rules/turns`. **`a76bb58`:** its text box was drawn at
+  2rem by the page-wide `input[type="text"]` rule in `styles/base/base.css`; its own rule now wins (seen by screenshot).
+- Checks: `npm test` 353 pass; typecheck clean except `apps/web/src/components/dice/PathTracer.tsx` (untracked dice
+  work in progress by someone else: no type file for `three-gpu-pathtracer`). The A6/A7 e2e passed 10 runs out of 11;
+  the one failure's message was lost and it didn't come back in 9 more runs.
+- Left alone: the uncommitted dice files (`DicePicker.tsx`, `PhysicsDie.tsx`, `DiceLab.tsx`, `PathTracer.tsx`,
+  `apps/web/package.json`, `package-lock.json`, `apps/web/src/types/`, `dice-*.tmp.*`).
+- **Next:** A8 Ready. Spec question 5 first: build it at all?
 
 ### 2026-12-02 — Claude (talents T7: all 15 other roles; the Wraith as an angelic warlock)
 Branch **`feat/talents-roles`** (from main after T5 was merged), not merged, not pushed.
