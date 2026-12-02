@@ -213,6 +213,8 @@ The 2024 rules rename some (Utilize, Study, Influence, Magic) and add nothing a 
    **Answered 2026-12-01:** yes, conditions change rolls now; and yes, long range = disadvantage. What each condition does: see A2.
 3. (A4) Opportunity attacks: only when leaving reach by walking (5e), or also when moved past? Do monsters get them
    automatically or does the DM get the pop-up like other monster reactions?
+   **Answered 2026-12-02:** when a creature moves out of reach (its own move, as in 5e); a monster's opportunity attack
+   is a pop-up for the DM, like its other reactions.
 4. (A6) Does a hidden creature show to its own side as a faint ghost? Does the DM's TV board (players' view) hide it?
    Is passive Awareness 10 + Awareness, as in 5e?
 5. (A8) Build Ready at all?
