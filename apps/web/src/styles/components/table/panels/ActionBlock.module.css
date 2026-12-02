@@ -29,5 +29,5 @@
 .field { font-size: 12px; display: flex; gap: 4px; align-items: center; }
 .number { width: 52px; }
 .chip { padding: 4px 8px; border-radius: 8px; border: 1px solid var(--border, #b27f50); background: transparent; color: inherit; font: inherit; font-size: 12px; cursor: pointer; }
-/* A7: the few words for Use an Object ("drinks a potion") */
-.objectWords { padding: 5px 9px; border-radius: 8px; border: 1px solid var(--border, #b27f50); background: transparent; color: inherit; font: inherit; font-size: 12px; }
+/* A7: the few words for Use an Object ("drinks a potion"). Written as input[type="text"] so it beats the 2rem rule in base.css */
+input.objectWords[type="text"] { padding: 5px 9px; border-radius: 8px; border: 1px solid var(--border, #b27f50); background: transparent; color: inherit; font: inherit; font-size: 12px; }
