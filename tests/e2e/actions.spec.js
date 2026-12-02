@@ -91,6 +91,8 @@ test('actions: Help gives the next attack advantage, Dodge gives disadvantage', 
     await dm.goto(`/campaign/${campaignId}/dm-window`);
     await expect(dm.getByRole('application', { name: 'Minimap of the board' })).toBeVisible();
     test.skip(speedFt - (await turnsNow()).uses[`character:${pc.id}`].movedFt < 5, 'The hero has no movement left to walk away');
+    // the test hero has few HP: a temporary 30 keeps the bandit's strike from dropping it (the end puts temp HP back)
+    expect((await player.request.post(`${sheetUrl}/temp-hp`, { data: { amount: 30 } })).ok()).toBeTruthy();
     const walking = player.request.post(`/api/tokens/${hero.id}/move`, { data: { q: -1, r: 1 } });     // (0, 1) is next to A, (-1, 1) isn't
     const dmAsk = dm.getByRole('alertdialog');
     await expect(dmAsk).toContainText('moves out of your reach', { timeout: 8_000 });
@@ -122,6 +124,8 @@ test('actions: Help gives the next attack advantage, Dodge gives disadvantage', 
       const m = String(f.payload).match(/^42(\["reaction-ask",.*\])$/);
       if (m) resolve(JSON.parse(m[1])[1]);
     })));
+    // a monster walks slower as it gets hurt, and B has hit A twice: A is healed to full first
+    expect((await dm.request.post(`/api/sheets/monster/${aId}/hp`, { data: { action: 'heal', amount: 99 } })).ok()).toBeTruthy();
     await player.goto(`/campaign/${campaignId}/table`);
     await expect(player.getByRole('button', { name: 'Overview' })).toBeVisible({ timeout: 30_000 });
     const near = await dm.request.post(`/api/tokens/${a.id}/move`, { data: { q: 0, r: 1 } });          // next to the hero: nobody asked
@@ -134,6 +138,22 @@ test('actions: Help gives the next attack advantage, Dodge gives disadvantage', 
     const awayDone = await away;
     expect(awayDone.ok(), await awayDone.text()).toBeTruthy();
     expect((await turnsNow()).uses[`character:${pc.id}`].reaction).toBe(true);
+
+    // ---- A5: on the hero's next turn it steps next to bandit A, Disengages and walks away: nobody is asked ----
+    await turnOf(`character:${pc.id}`);
+    const step =await player.request.post(`/api/tokens/${hero.id}/move`, { data: { q: 0, r: 1 } });          // next to A
+    expect(step.ok(), await step.text()).toBeTruthy();
+    const disengaged = await player.request.post(`/api/tokens/${hero.id}/disengage`);
+    expect(disengaged.ok(), await disengaged.text()).toBeTruthy();
+    expect((await disengaged.json()).entry.title).toMatch(/disengages/);
+    expect((await turnsNow()).uses[`character:${pc.id}`]).toMatchObject({ action: true, disengaged: true });
+    expect((await player.request.post(`/api/tokens/${hero.id}/disengage`)).status()).toBe(400);         // the action is used
+    const started = Date.now();
+    const free = await player.request.post(`/api/tokens/${hero.id}/move`, { data: { q: -1, r: 1 } });
+    expect(free.ok(), await free.text()).toBeTruthy();
+    expect(Date.now() - started).toBeLessThan(5_000);                   // nobody was asked (a question waits up to 10 s)
+    expect(!!(await turnsNow()).uses[`monster:${aId}`]?.reaction).toBe(false);
+    expect((await initiative('next')).ok()).toBeTruthy();               // its turn ends: the afflictions below come on its next one
 
     // ---- A2b-2: the DM adds afflictions with who caused them; the hero's Break free button ----
     expect((await player.request.post(`/api/tokens/${a.id}/affliction`, { data: { condition: 'grabbed', by: null } })).status()).toBe(403);
