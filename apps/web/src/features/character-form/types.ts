@@ -50,9 +50,10 @@ export type CharacterFormData = {
         armor_id: number | null;
         item_ids: number[];
         proficiencies: { armor: string[]; weapons: string[]; tools: string[] };
-        weapons: { id: number; name: string; proficient: boolean }[];
-        armor: { id: number; name: string; proficient: boolean }[];
-        items: { id: number; name: string }[];
+        // each with what the gear filter groups and searches by (@tenebris/rules/gearFilter)
+        weapons: { id: number; name: string; proficient: boolean; weapon_category: string | null; description: string | null }[];
+        armor: { id: number; name: string; proficient: boolean; armor_type: string; ac_bonus: number | null; description: string | null }[];
+        items: { id: number; name: string; item_category: string | null; item_subtype: string | null; description: string | null }[];
     };
     missing: string[];
     options: Options;

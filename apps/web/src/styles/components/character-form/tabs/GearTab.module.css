@@ -269,3 +269,17 @@
 
     .itemChips { max-height: none; overflow: visible; padding-right: 0; }
 }
+
+/* GearPicker: one type's chips under its small heading, the whole row wide */
+.chipGroup {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    width: 100%;
+}
+
+.chipGroup > .groupTitle {
+    width: 100%;
+    margin: 0.3rem 0 0;
+}

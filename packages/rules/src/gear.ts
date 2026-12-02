@@ -36,9 +36,9 @@ export function toolNamesFromProf(toolProf: string | null | undefined): string[]
     return parts(toolProf);
 }
 
-export type GearArmor = { id: number; name: string; armor_type: string; rarity?: string | null };
-export type GearWeapon = { id: number; name: string; category_id: number; rarity?: string | null; is_unique?: boolean };
-export type GearItem = { id: number; name: string; rarity?: string | null };
+export type GearArmor = { id: number; name: string; armor_type: string; rarity?: string | null; ac_bonus?: number | null; description?: string | null };
+export type GearWeapon = { id: number; name: string; category_id: number; rarity?: string | null; is_unique?: boolean; description?: string | null };
+export type GearItem = { id: number; name: string; rarity?: string | null; item_category?: string | null; item_subtype?: string | null; description?: string | null };
 export type GearPack = {
     armor?: GearArmor[];
     weapons?: GearWeapon[];
@@ -47,7 +47,8 @@ export type GearPack = {
 };
 export type GearRole = { armor_prof?: string | null; weapon_prof?: string | null; tool_prof?: string | null } | null | undefined;
 
-export type GearChoice = { id: number; name: string; proficient: boolean };
+// Each choice carries what the gear filter (gearFilter.ts) groups and searches by
+export type GearChoice = { id: number; name: string; proficient: boolean; description?: string | null };
 
 const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name);
 const isCommon = (row: { rarity?: string | null }) => String(row.rarity ?? 'common').toLowerCase() === 'common';
@@ -61,6 +62,7 @@ export function gearChoices(pack: GearPack, role: GearRole) {
             .filter((cat) => weaponNames.some((name) => name.toLowerCase() === cat.name.toLowerCase()))
             .map((cat) => cat.id)
     );
+    const categoryName = new Map((pack.weapon_category ?? []).map((cat) => [Number(cat.id), cat.name]));
     return {
         proficiencies: {
             armor: [...armorTypes],
@@ -72,13 +74,24 @@ export function gearChoices(pack: GearPack, role: GearRole) {
             id: armor.id,
             name: armor.name,
             proficient: true,
+            armor_type: armor.armor_type,
+            ac_bonus: armor.ac_bonus ?? null,
+            description: armor.description ?? null,
         })).sort(byName),
         weapons: (pack.weapons ?? []).filter((weapon) => isCommon(weapon) && !weapon.is_unique).map((weapon) => ({
             id: weapon.id,
             name: weapon.name,
             proficient: allowedCategories.has(Number(weapon.category_id)),
+            weapon_category: categoryName.get(Number(weapon.category_id)) ?? null,
+            description: weapon.description ?? null,
         })).sort(byName),
-        items: (pack.items ?? []).filter(isCommon).map((item) => ({ id: item.id, name: item.name })).sort(byName),
+        items: (pack.items ?? []).filter(isCommon).map((item) => ({
+            id: item.id,
+            name: item.name,
+            item_category: item.item_category ?? null,
+            item_subtype: item.item_subtype ?? null,
+            description: item.description ?? null,
+        })).sort(byName),
     };
 }
 

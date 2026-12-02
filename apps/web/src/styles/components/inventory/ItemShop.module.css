@@ -1,5 +1,5 @@
-/* ItemShop styles. Also styles the armor / weapon filters (WeaponFilter and ArmorFilter take
-   className and selectClassName) and adds its own class to the TabList bar. */
+/* ItemShop styles (the search and filter has its own: ui/GearFilter.module.css).
+   It also adds its own class to the TabList bar. */
 
 .actionContainer {
     padding: 2%;

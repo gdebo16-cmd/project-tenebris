@@ -1,0 +1,42 @@
+/* GearFilter: one search box on top, then type / tier / sort side by side. Wraps to one per line on a phone. */
+.filter {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.search {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.45rem 0.6rem;
+    font: inherit;
+    color: var(--txt-color-1);
+    background-color: var(--bgc-char-stat);
+    border: var(--tileBorder);
+    border-radius: var(--tile);
+}
+
+.selects {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.select {
+    flex: 1 1 8rem;
+    min-width: 0;
+    padding: 0.4rem 0.5rem;
+    font: inherit;
+    color: var(--txt-color-1);
+    background-color: var(--bgc-char-stat);
+    border: var(--tileBorder);
+    border-radius: var(--tile);
+    cursor: pointer;
+}
+
+.count {
+    font-size: 0.85em;
+    opacity: 0.75;
+}

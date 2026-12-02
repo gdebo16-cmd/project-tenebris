@@ -8,6 +8,7 @@ import { useCharacterForm, useDefaultGear, useFinish, useSaveTab } from '../../.
 import { COINS, MONEY_PRESETS, MONEY_PRESET_KEYS, type MoneyPresetKey, type Purse } from '@tenebris/rules/money';
 import type { CharacterFormData } from '../../../features/character-form/types.ts';
 import { messageOf } from '../../../features/character-form/messageOf.ts';
+import GearPicker from './GearPicker.tsx';
 
 type Props = { id: string };
 
@@ -108,26 +109,16 @@ function GearFields({ id }: { id: string }) {
                     <h2 className={styles.cardTitle}>Gear</h2>
                     <button type="button" className={styles.accentButton} disabled={fill.isPending} onClick={onDefault}>Auto default</button>
                 </div>
-                <label className={styles.field}>
-                    <span className={styles.fieldLabel}>Weapon</span>
-                    <select className={styles.select} aria-label="Weapon" value={weaponId} onChange={(event) => setWeaponId(event.target.value)}>
-                        <option value="">Choose a weapon</option>
-                        {gear.weapons.map((item) => (
-                            <option key={item.id} value={item.id}>{item.name} {item.proficient ? '✓' : '✗'}</option>
-                        ))}
-                    </select>
-                    {weapon && <span className={weapon.proficient ? styles.proficient : styles.notProficient}>{weapon.proficient ? 'Proficient' : 'Not proficient'}</span>}
-                </label>
-                <label className={styles.field}>
-                    <span className={styles.fieldLabel}>Armor</span>
-                    <select className={styles.select} aria-label="Armor" value={armorId} onChange={(event) => setArmorId(event.target.value)}>
-                        <option value="">No armor</option>
-                        {gear.armor.map((item) => (
-                            <option key={item.id} value={item.id}>{item.name} {item.proficient ? '✓' : '✗'}</option>
-                        ))}
-                    </select>
-                    {armor && <span className={armor.proficient ? styles.proficient : styles.notProficient}>{armor.proficient ? 'Proficient' : 'Not proficient'}</span>}
-                </label>
+                <GearPicker kind="weapon" title={weapon ? `Weapon: ${weapon.name}` : 'Weapon: choose one'} rows={gear.weapons}
+                    picked={weapon ? [weapon.id] : []} onPick={(pickedId) => setWeaponId(String(pickedId))}
+                    note={weapon
+                        ? <span className={weapon.proficient ? styles.proficient : styles.notProficient}>{weapon.proficient ? 'Proficient' : 'Not proficient'}</span>
+                        : <span className={styles.note}>✗ = your role isn't trained with it.</span>} />
+                <GearPicker kind="armor" title={armor ? `Armor: ${armor.name}` : 'Armor: none'} rows={gear.armor}
+                    picked={armor ? [armor.id] : []}
+                    // tap the picked armour again to go without
+                    onPick={(pickedId) => setArmorId(String(pickedId) === armorId ? '' : String(pickedId))}
+                    note={<span className={styles.note}>Only armour your role can wear. Tap it again to go without.</span>} />
                 {gear.can_pick_money ? (
                     <fieldset className={styles.money}>
                         <legend className={styles.fieldLabel}>Default money</legend>
@@ -148,16 +139,7 @@ function GearFields({ id }: { id: string }) {
             </section>
             <section className={styles.itemsCard}>
                 <h2 className={styles.cardTitle}>Items</h2>
-                <div className={styles.itemChips} role="group" aria-label="Items">
-                    {gear.items.map((item) => {
-                        const on = itemIds.includes(item.id);
-                        return (
-                            <button key={item.id} type="button" className={on ? styles.itemOn : styles.item} aria-pressed={on} onClick={() => toggleItem(item.id)}>
-                                {item.name}
-                            </button>
-                        );
-                    })}
-                </div>
+                <GearPicker kind="item" title={`Picked: ${itemIds.length}`} rows={gear.items} picked={itemIds} onPick={toggleItem} />
                 <p className={styles.note}>Auto default fills this tab only, with the role and calling starting kit.</p>
             </section>
             <div className={styles.actions}>
