@@ -3,12 +3,14 @@
 // The second smoke account makes a throwaway tale and is its DM; the first joins with its character. Two bandits stand
 // in a row beside the hero. On the hero's turn it Helps against the first bandit (a bandit two hexes away is refused);
 // the DM's second bandit then attacks the first with advantage, which uses the Help up. On the first bandit's own turn
-// the DM has it Dodge, and the second bandit's next attack on it has disadvantage. The tale is deleted at the end.
+// the DM has it Dodge, and the second bandit's next attack on it has disadvantage. A4, opportunity attacks: the hero
+// walks out of the first bandit's reach (the DM's pop-up says yes, the bandit strikes, the walk goes on); later that
+// bandit walks out of the hero's reach (the player's pop-up says yes). The tale is deleted at the end.
 import { test, expect } from '@playwright/test';
 import { login } from './helpers.js';
 
 test('actions: Help gives the next attack advantage, Dodge gives disadvantage', async ({ browser }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(120_000);           // the player's 3D table page (A4) is slow to load in a test browser
   const dm = await (await browser.newContext()).newPage();
   const player = await (await browser.newContext()).newPage();
   await login(player, 'smoketest');
@@ -85,6 +87,22 @@ test('actions: Help gives the next attack advantage, Dodge gives disadvantage', 
     expect((await first.json()).lines.join(' ')).toMatch(/with advantage \(rolled \d+ and \d+; helped by /);
     expect((await turnsNow()).uses[`character:${pc.id}`].helping).toBeUndefined();
 
+    // ---- A4: the hero walks out of bandit A's reach; the move waits while the DM is asked, A strikes, the walk goes on ----
+    await dm.goto(`/campaign/${campaignId}/dm-window`);
+    await expect(dm.getByRole('application', { name: 'Minimap of the board' })).toBeVisible();
+    test.skip(speedFt - (await turnsNow()).uses[`character:${pc.id}`].movedFt < 5, 'The hero has no movement left to walk away');
+    const walking = player.request.post(`/api/tokens/${hero.id}/move`, { data: { q: -1, r: 1 } });     // (0, 1) is next to A, (-1, 1) isn't
+    const dmAsk = dm.getByRole('alertdialog');
+    await expect(dmAsk).toContainText('moves out of your reach', { timeout: 8_000 });
+    await dmAsk.getByRole('button', { name: /Opportunity attack/ }).first().click();
+    const walked = await walking;
+    expect(walked.ok(), await walked.text()).toBeTruthy();
+    expect((await turnsNow()).uses[`monster:${aId}`].reaction).toBe(true);
+    await expect(dm.getByText(/Opportunity attack: .+ moves out of reach/)).toBeVisible();
+    const afterWalk = await walked.json();
+    test.skip(!!afterWalk.stopped, `The opportunity attack stopped the hero: ${afterWalk.stopped}`);
+    expect(afterWalk.tokens.find((t) => t.id === hero.id)).toMatchObject({ q: -1, r: 1 });
+
     // ---- bandit A takes the Dodge on its own turn; B's next attack on it has disadvantage ----
     await turnOf(`monster:${aId}`);
     const dodged = await dm.request.post(`/api/tokens/${a.id}/dodge`);
@@ -94,6 +112,28 @@ test('actions: Help gives the next attack advantage, Dodge gives disadvantage', 
     const second = await dm.request.post(`/api/tokens/${b.id}/act`, { data: { actionKey: bSwing.key, target: a.id } });
     expect(second.ok(), await second.text()).toBeTruthy();
     expect((await second.json()).lines.join(' ')).toMatch(/with disadvantage \(rolled \d+ and \d+; .*Dodging\)/);
+
+    // ---- A4: bandit A steps next to the hero, then away: now the player is asked, on their own screen ----
+    // The player's table page is open, so the question goes to their screens. A test browser draws the 3D table without
+    // a graphics card and the page answers only every 3-4 seconds, too slow to click the pop-up inside its 10 seconds:
+    // the question is caught as it arrives on the page's connection and answered through the pop-up's own route
+    // (POST /api/reactions/:id). The pop-up itself is clicked in the DM window above.
+    const asked = new Promise((resolve) => player.on('websocket', (ws) => ws.on('framereceived', (f) => {
+      const m = String(f.payload).match(/^42(\["reaction-ask",.*\])$/);
+      if (m) resolve(JSON.parse(m[1])[1]);
+    })));
+    await player.goto(`/campaign/${campaignId}/table`);
+    await expect(player.getByRole('button', { name: 'Overview' })).toBeVisible({ timeout: 30_000 });
+    const near = await dm.request.post(`/api/tokens/${a.id}/move`, { data: { q: 0, r: 1 } });          // next to the hero: nobody asked
+    expect(near.ok(), await near.text()).toBeTruthy();
+    const away = dm.request.post(`/api/tokens/${a.id}/move`, { data: { q: 1, r: 0 } });
+    const question = await asked;
+    expect(question.title).toMatch(/moves out of your reach/);
+    const strike = question.options.find((o) => /^Opportunity attack: /.test(o.name));
+    expect((await player.request.post(`/api/reactions/${question.id}`, { data: { key: strike.key } })).ok()).toBeTruthy();
+    const awayDone = await away;
+    expect(awayDone.ok(), await awayDone.text()).toBeTruthy();
+    expect((await turnsNow()).uses[`character:${pc.id}`].reaction).toBe(true);
 
     // ---- A2b-2: the DM adds afflictions with who caused them; the hero's Break free button ----
     expect((await player.request.post(`/api/tokens/${a.id}/affliction`, { data: { condition: 'grabbed', by: null } })).status()).toBe(403);
