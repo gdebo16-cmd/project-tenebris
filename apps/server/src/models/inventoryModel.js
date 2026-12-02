@@ -41,12 +41,14 @@ export async function listArmorForCharacter(roleId, callingId, level) {
         .map((a) => ({ ...a, armor_category: a.armor_type }));
 }
 
+// Weapons this character can use: a category its role is trained in, and a tier its level has reached
 export async function listWeaponsForCharacter(roleId, callingId, level) {
     const allowed = new Set(profRows(roleId, callingId, level, 'weapon').map((p) => String(p.match_value)));
+    const lvl = Number(level) || 1;
     return (content.weapons ?? [])
         .filter((w) => {
             const cat = weaponCategoryById(w.category_id);
-            return cat && allowed.has(String(cat.code));
+            return cat && allowed.has(String(cat.code)) && Number(w.level ?? 1) <= lvl;
         })
         .map((w) => ({
             ...w,
@@ -125,6 +127,8 @@ export async function getOwnedWeapons(charId) {
                 rarity: w.rarity,
                 damage_type: w.damage_type,
                 attack_bonus: w.attack_bonus,
+                level: w.level,
+                rider: w.rider ?? null,
                 range_normal: w.range_normal,
                 range_long: w.range_long,
                 weapon_category: weaponCategoryById(w.category_id)?.name ?? null,

@@ -171,3 +171,15 @@ test('worn armour adds its own resistances (MasterCraft); armour in the bag does
     assert.equal(armor(true).armorClass.value, 10 + 0 + 11);   // heavy: Endurance doesn't count
     assert.deepEqual(armor(false).armorClass.resist, []);
 });
+
+test('a weapon\'s tier bonus adds to hit and damage, and a MasterCraft weapon rolls its extra die', () => {
+    const sword = (extra: object) => characterToCreature({ ...warrior, ownedWeapons: [
+        { id: 305, name: 'Longsword', is_equipped: true, category: 'melee', damage_dice: '1d8', damage_type: 'slash', properties: ['versatile'], attack_bonus: 0, ...extra },
+    ] }).actions[0];
+    const plain = sword({});
+    const mythical = sword({ name: 'Mythical Longsword', attack_bonus: 3 });
+    assert.equal(mythical.hit, plain.hit + 3);
+    assert.equal(mythical.dmgMod, plain.dmgMod + 3);
+    const dawn = sword({ name: 'Dawnblade', attack_bonus: 4, rider: { dice: '1d8', type: 'radiant' } });
+    assert.deepEqual(dawn.riders, [{ name: 'Dawnblade', dice: '1d8', type: 'radiant' }]);
+});

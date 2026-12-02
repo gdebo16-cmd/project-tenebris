@@ -24,8 +24,9 @@ export function WeaponInfo({ weapon, action }: { weapon?: SheetWeapon; action?: 
                     {w.versatile_dice && <Fact label="Two hands" value={w.versatile_dice} />}
                     <Fact label="Hands" value={hands} />
                     <Fact label="Category" value={action?.category ?? text(w.weapon_category)} />
-                    {w.attack_bonus ? <Fact label="Magic" value={signed(Number(w.attack_bonus))} /> : null}
-                    <Fact label="Rarity" value={action?.rarity ?? text(w.rarity)} />
+                    {w.attack_bonus ? <Fact label="Magic" value={`${signed(Number(w.attack_bonus))} to hit and damage`} /> : null}
+                    {w.rider ? <Fact label="Extra damage" value={`${w.rider.dice} ${w.rider.type}`} /> : null}
+                    <Fact label="Tier" value={action?.rarity ?? text(w.rarity)} />
                 </DetailBox>
                 {action && (
                     <DetailBox heading="Attack">

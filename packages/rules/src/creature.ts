@@ -22,6 +22,8 @@ export type SheetWeapon = {
     damage_dice?: string | null; versatile_dice?: string | null; damage_type?: string | null;
     properties?: string[] | null; attack_bonus?: number | string | null; rarity?: string | null; description?: string | null;
     range_normal?: number | null; range_long?: number | null;
+    level?: number | null;                                   // the level its tier unlocks at
+    rider?: { dice: string; type: string } | null;           // a MasterCraft weapon's extra damage die
     dual_wield?: boolean; two_handed?: boolean; soul_branded?: boolean; is_runed?: boolean; sigil_marked?: boolean; sigil_weapon?: boolean;
     runes?: Rune[] | null;
 };
@@ -174,14 +176,16 @@ export function characterToCreature(data: SheetData): Creature {
         const dual = oneHanded && !!w.dual_wield;
         const versatile = oneHanded && !!w.versatile_dice;
         const twoHand = versatile && !dual && !!w.two_handed;   // versatile weapons in two hands use their versatile die
-        const hit = band + abilityMod + prof + runeFx.hitBonus;
+        // its tier's bonus (Magical +1 … MasterCraft +4) adds to hit and damage (Gabriel, 2026-12-02; it used to be shown only)
+        const magic = Number(w.attack_bonus) || 0;
+        const hit = band + abilityMod + prof + magic + runeFx.hitBonus;
         return {
             key: `w${w.id}`, weaponId: w.id, name: w.name,
             dice: (twoHand ? w.versatile_dice : w.damage_dice) ?? '1',
             // Seal Cracks: +1 radiant per Crack on sigil hits. Off-hand damage drops the ability mod.
-            dmgMod: (dual ? 0 : abilityMod) + (sigil ? cracks : 0),
+            dmgMod: (dual ? 0 : abilityMod) + magic + (sigil ? cracks : 0),
             hit: dual && DUAL_WIELD_DROPS_HIT_MOD ? hit - abilityMod : hit,
-            riders: runeFx.riders,
+            riders: [...runeFx.riders, ...(w.rider ? [{ name: w.name, dice: w.rider.dice, type: w.rider.type }] : [])],
             stat: branded ? 'CHA' : (runed || marked) ? 'INT' : ranged ? 'DEX' : (statKey(ch.spell_stat) || 'str').toUpperCase(),
             hands: twoHand ? 'Two hands' : oneHanded ? (properties.includes('versatile') ? 'One or two hands' : 'One hand') : 'Two hands',
             range: w.range_normal ? `${w.range_normal}/${w.range_long ?? w.range_normal} ft` : (properties.includes('reach') ? '10 ft (reach)' : '5 ft'),

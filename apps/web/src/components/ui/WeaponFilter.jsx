@@ -17,6 +17,7 @@ function WeaponFilter({ value, onChange, showRarity = true, className, selectCla
                 </select>
             )}
             <select className={selectClassName} aria-label="Sort weapons" value={value.sort} onChange={set('sort')}>
+                <option value="best">Sort: Best first</option>
                 <option value="name">Sort: Name</option>
                 <option value="category">Sort: Category</option>
                 {showRarity && <option value="rarity">Sort: Rarity</option>}

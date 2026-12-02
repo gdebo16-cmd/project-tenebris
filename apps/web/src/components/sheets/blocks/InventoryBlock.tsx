@@ -35,6 +35,7 @@ function WeaponFilterBar({ value, onChange }: { value: WeaponFilter; onChange: (
                 {RARITIES.map((r) => <option key={r} value={r}>{r}</option>)}
             </select>
             <select className={styles.input} aria-label="Sort weapons" value={value.sort} onChange={(e) => onChange({ ...value, sort: e.target.value as WeaponSort })}>
+                <option value="best">Sort: Best first</option>
                 <option value="name">Sort: Name</option>
                 <option value="category">Sort: Category</option>
                 <option value="rarity">Sort: Rarity</option>

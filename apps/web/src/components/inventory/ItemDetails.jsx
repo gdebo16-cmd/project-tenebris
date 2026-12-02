@@ -22,8 +22,9 @@ function ItemDetails({ item, onClose, typeLabel, children }) {
                                 <p>Damage: <strong>{item.data.damage_dice}{item.data.damage_type ? ` ${item.data.damage_type}` : ''}</strong>{item.data.versatile_dice ? <> ({item.data.versatile_dice} two hands)</> : null}</p>
                                 <p>Hands: <strong>{props(item.data).includes('two-handed') ? 'Two hands' : props(item.data).includes('versatile') ? 'One or two hands' : 'One hand'}</strong></p>
                                 {item.data.weapon_category && <p>Category: <strong>{item.data.weapon_category}</strong></p>}
-                                {item.data.attack_bonus ? <p>Magic: <strong>{signed(item.data.attack_bonus)}</strong></p> : null}
-                                {item.data.rarity && <p>Rarity: <strong>{item.data.rarity}</strong></p>}
+                                {item.data.attack_bonus ? <p>Magic: <strong>{signed(item.data.attack_bonus)}</strong> to hit and damage</p> : null}
+                                {item.data.rider && <p>Extra damage: <strong>{item.data.rider.dice} {item.data.rider.type}</strong></p>}
+                                {item.data.rarity && <p>Tier: <strong>{item.data.rarity}</strong>{item.data.level > 1 ? ` (level ${item.data.level})` : ''}</p>}
                             </article>
                         </>
                     ) : item.kind === 'item' ? (
