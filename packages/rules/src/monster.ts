@@ -14,6 +14,7 @@ import { STATS, SKILLS, statKey, type StatKey } from './stats.ts';
 import { purseOf } from './money.ts';
 import { utilityRuneEffects } from './runes.ts';
 import { NO_BOOSTS } from './items.ts';
+import { NO_TALENT_BONUSES } from './talents.ts';
 import { cleanConditions, causesOf, cleanExhaustion, speedAfter } from './afflictions.ts';
 import type { HpRequest, TempHpRequest } from './health.ts';
 import type { Creature, CreatureFeature, WeaponAction } from './creature.ts';
@@ -234,6 +235,8 @@ export function monsterToCreature(m: PackMonster, row: CampaignMonsterRow): Crea
         features,
         utilityRunes: utilityRuneEffects([], []),
         boosts: NO_BOOSTS,
+        talents: [],
+        talentBonuses: NO_TALENT_BONUSES,
         monster: {
             rowId: row.id,
             campaignId: row.campaign_id,

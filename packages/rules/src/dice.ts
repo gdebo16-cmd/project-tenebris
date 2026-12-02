@@ -46,7 +46,8 @@ export function edgeFrom(advantage: boolean, disadvantage: boolean): Edge | null
 // With an edge, edge says which and dice holds both d20s in the order rolled (natural is one of them).
 export type ToHitRoll = { natural: number; total: number; crit: boolean; fail: boolean; edge?: Edge; dice?: [number, number] };
 
-export function rollToHit(bonus: number, rng: Rng, edge: Edge | null = null): ToHitRoll {
+// critOn: the lowest natural roll that crits (20 unless a talent widens it, e.g. Superior Critical 19)
+export function rollToHit(bonus: number, rng: Rng, edge: Edge | null = null, critOn = 20): ToHitRoll {
     const first = rng(20);
     let natural = first;
     let extra: Pick<ToHitRoll, 'edge' | 'dice'> = {};
@@ -55,7 +56,7 @@ export function rollToHit(bonus: number, rng: Rng, edge: Edge | null = null): To
         natural = edge === 'advantage' ? Math.max(first, second) : Math.min(first, second);
         extra = { edge, dice: [first, second] };
     }
-    return { natural, total: natural + bonus, crit: natural === 20, fail: natural === 1, ...extra };
+    return { natural, total: natural + bonus, crit: natural >= critOn, fail: natural === 1, ...extra };
 }
 
 // " with advantage (7, 15)" for the feed; nothing for a plain roll

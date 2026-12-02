@@ -269,7 +269,7 @@ const isHealSpell = (s: SpellAction, level: number) => !s.attack_type && !s.oppo
 const isCrit = (r: ToHitRoll, hit: boolean, closeCrit: string | null) => r.crit || (hit && !!closeCrit);
 
 function weaponAttack(a: WeaponAction, t: Placed, why: EdgeWhy, closeCrit: string | null, rng: Rng): Outcome {
-    const r = rollToHit(a.hit, rng, why.edge);
+    const r = rollToHit(a.hit, rng, why.edge, a.critOn);
     const out: Outcome = { ...blank(t), toHit: { natural: r.natural, total: r.total }, crit: r.crit, edge: edgeNote(why, r) };
     if (!beats(r, t.creature!.armorClass.value)) return { ...out, result: 'miss' };
     const crit = isCrit(r, true, closeCrit);

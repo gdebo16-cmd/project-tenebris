@@ -41,7 +41,7 @@ export function resolveAct(creature: Creature, request: ActRequest, lastCritKey:
 
 function resolveWeapon(creature: Creature, a: WeaponAction, request: ActRequest, lastCritKey: string | null, rng: Rng): ActResult {
     if (request.kind === 'hit') {
-        const r = rollToHit(a.hit, rng);
+        const r = rollToHit(a.hit, rng, null, a.critOn);
         return { text: `Chance to hit: ${r.total}${critMark(r)}`, critKey: r.crit ? a.key : null };
     }
     if (request.kind !== 'damage') return { error: 'Weapons roll hit or damage' };

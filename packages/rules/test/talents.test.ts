@@ -2,7 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { CONDITIONS } from '../src/afflictions.ts';
-import { TALENT_POOLS, TALENT_WHEN, ROLE_TIERS, CALLING_TIERS, ROLE_CAPSTONE_LEVEL, CALLING_CAPSTONE_LEVEL, type Talent } from '../src/talents.ts';
+import { TALENT_POOLS, TALENT_WHEN, ROLE_TIERS, CALLING_TIERS, ROLE_CAPSTONE_LEVEL, CALLING_CAPSTONE_LEVEL, talentSlots, talentChoices,
+    pickedTalents, talentBonuses, weaponTalentBonus, talentUsesAt, type Talent } from '../src/talents.ts';
+import { characterToCreature, type SheetData } from '../src/creature.ts';
+import { rollToHit } from '../src/dice.ts';
+import { fixedDice } from './helpers.ts';
 
 const read = (file: string) => JSON.parse(fs.readFileSync(new URL(`../../content/source/${file}`, import.meta.url), 'utf8'));
 const TALENTS = read('talents.json') as Talent[];
@@ -57,4 +61,97 @@ test('the Warrior pilot: enough choice at every level', () => {
         // the first calling pick (level 3) always has 3 to choose from
         assert.equal(of(calling, 'talent').filter((t) => t.level === 3).length, 3, calling);
     }
+});
+
+// ---- T2 rules ----
+
+const REAPER = 'path_of_the_reaper';
+const byKey = (key: string) => TALENTS.find((t) => t.key === key)!;
+const ids = (level: number, calling: string | null = REAPER, picks = {}) => talentSlots(TALENTS, 'warrior', calling, level, picks).map((s) => s.id);
+
+test('talentSlots: a style at 1, role picks on even levels, calling picks on odd levels from 3, capstones at 19 and 20', () => {
+    assert.deepEqual(ids(1), ['style']);
+    assert.deepEqual(ids(2), ['style', 'role-2']);
+    assert.deepEqual(ids(5), ['style', 'role-2', 'calling-3', 'role-4', 'calling-5']);
+    assert.deepEqual(ids(3, null), ['style', 'role-2']);   // no calling chosen yet: no calling picks
+    const at20 = ids(20);
+    assert.equal(at20.filter((id) => id.startsWith('role-')).length, 10);     // 9 talents + the capstone
+    assert.equal(at20.filter((id) => id.startsWith('calling-')).length, 9);   // 8 talents + the capstone
+    assert.ok(at20.includes('calling-19') && at20.includes('role-20'));
+    // a role with no talents written yet gets no picks
+    assert.deepEqual(talentSlots(TALENTS, 'witch', null, 10), []);
+});
+
+test('talentSlots: Second Style opens one more Fighting Style pick', () => {
+    assert.ok(ids(2, null, { 'role-2': 'second_style' }).includes('extra-style'));
+    assert.ok(!ids(2, null, { 'role-2': 'hardy' }).includes('extra-style'));
+});
+
+test('talentChoices: only reached tiers, the right pool, and nothing picked twice', () => {
+    const slots = talentSlots(TALENTS, 'warrior', REAPER, 6);
+    const role6 = slots.find((s) => s.id === 'role-6')!;
+    const choices = talentChoices(TALENTS, role6, { 'role-2': 'hardy', 'role-6': 'iron_will' }, 6).map((t) => t.key);
+    assert.ok(choices.includes('iron_will'), 'the slot keeps its own pick');
+    assert.ok(!choices.includes('hardy'), 'picked in another slot');
+    assert.ok(choices.includes('second_swing'), 'a lower tier is fine');
+    assert.ok(!choices.includes('sever'), 'tier III opens at 10');
+    assert.ok(!choices.includes('defense'), 'styles are their own pool');
+    const calling3 = slots.find((s) => s.id === 'calling-3')!;
+    assert.deepEqual(talentChoices(TALENTS, calling3, {}, 6).map((t) => t.key).sort(), ['bloodletter', 'deaths_ward', 'dread_visage']);
+    assert.ok(talentChoices(TALENTS, calling3, {}, 7).some((t) => t.key === 'harvest'), 'calling tier II opens at 7');
+});
+
+test('talentBonuses: plain numbers add up; armour-only ones need the armour', () => {
+    const picked = pickedTalents(TALENTS, { style: 'defense', 'role-2': 'thick_skin', 'role-4': 'hardy', 'role-6': 'iron_will', 'role-10': 'superior_critical', 'role-12': 'steel_body' });
+    const none = talentBonuses(picked, { any: false, mediumOrHeavy: false });
+    assert.equal(none.armor, 0);
+    assert.equal(none.saves, 1);
+    assert.equal(none.hpPerLevel, 1);
+    assert.equal(none.critOn, 19);
+    assert.deepEqual(none.resist, ['poison']);
+    assert.deepEqual(none.immune, ['disease', 'bleed', 'weak']);
+    assert.equal(talentBonuses(picked, { any: true, mediumOrHeavy: false }).armor, 1);   // Defense only
+    assert.equal(talentBonuses(picked, { any: true, mediumOrHeavy: true }).armor, 2);    // + Thick Skin
+});
+
+test('weaponTalentBonus: Archery on ranged weapons, Dueling one-handed with the other hand empty', () => {
+    const picked = [byKey('archery'), byKey('dueling')];
+    assert.deepEqual(weaponTalentBonus(picked, { ranged: true, oneHanded: false, otherHandEmpty: true }), { hit: 2, damage: 0 });
+    assert.deepEqual(weaponTalentBonus(picked, { ranged: false, oneHanded: true, otherHandEmpty: true }), { hit: 0, damage: 2 });
+    assert.deepEqual(weaponTalentBonus(picked, { ranged: false, oneHanded: true, otherHandEmpty: false }), { hit: 0, damage: 0 });
+});
+
+test('talentUsesAt: proficiency, fixed counts and growth by level', () => {
+    assert.equal(talentUsesAt(byKey('second_swing'), 5, 3), 3);
+    assert.equal(talentUsesAt(byKey('indomitable'), 6, 3), 1);
+    assert.equal(talentUsesAt(byKey('indomitable'), 13, 5), 2);
+    assert.equal(talentUsesAt(byKey('indomitable'), 17, 6), 3);
+    assert.equal(talentUsesAt(byKey('hardy'), 10, 4), null);
+});
+
+test('characterToCreature: picked talents change armour, saves, speed, weapons and crits', () => {
+    const base: SheetData = {
+        character: {
+            id: 1, name: 'Brann', level: 10, max_hp: 80, current_hp: 80, str: 16, dex: 14, con: 14, spd: 0,
+            spell_stat: 'str', class_name: 'Warrior', race_base_speed: 30, class_saving_throws: ['STR', 'CON'],
+        },
+        ownedArmor: [{ id: 1, name: 'Plate', is_equipped: true, armor_type: 'heavy', ac_bonus: 6, con_cap: 0 }],
+        ownedWeapons: [{ id: 10, name: 'Longsword', is_equipped: true, category: 'melee', damage_dice: '1d8', properties: [] }],
+    };
+    const before = characterToCreature(base);
+    const after = characterToCreature({ ...base, talents: pickedTalents(TALENTS, {
+        style: 'dueling', 'role-2': 'thick_skin', 'role-4': 'fleet_footed', 'role-6': 'iron_will', 'role-10': 'superior_critical',
+    }) });
+    assert.equal(after.armorClass.value, before.armorClass.value + 1);   // Thick Skin in heavy armour
+    assert.equal(after.speedFt, before.speedFt + 10);                     // Fleet Footed
+    assert.equal(after.saves.str, before.saves.str! + 1);                 // Iron Will
+    const sword = (c: typeof after) => c.actions.find((a) => a.name === 'Longsword')!;
+    assert.equal(sword(after).dmgMod, sword(before).dmgMod + 2);          // Dueling: one sword, no shield
+    assert.equal(sword(after).critOn, 19);                                // Superior Critical
+    assert.equal(after.talents.length, 5);
+});
+
+test('rollToHit: a natural 19 crits only when critOn is 19', () => {
+    assert.equal(rollToHit(0, fixedDice(19)).crit, false);
+    assert.equal(rollToHit(0, fixedDice(19), null, 19).crit, true);
 });

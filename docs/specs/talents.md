@@ -177,6 +177,11 @@ modifier (1d10 at 10, 2d8 at 15). Uses = proficiency, long rest. [uses]
   the repeats are removed from `role_features.json` / `calling_features.json`.
 - **T2 Rules:** in `@tenebris/rules`, `talentSlots(level)` (which levels pick what), `talentChoices(...)` (what you may pick
   now: owner, tier, not taken), and the talent bonuses added in `characterToCreature` next to the item bonuses. Unit tests.
+  *Done (2026-12-02):* `talentSlots`, `talentChoices`, `pickedTalents`, `talentBonuses`, `weaponTalentBonus`,
+  `talentUsesAt` in `packages/rules/src/talents.ts`; `SheetData.talents` feeds armour, saves, speed, to-hit, damage,
+  resistances and the crit range (`WeaponAction.critOn`, `rollToHit`'s `critOn`). Left for T3 on the server: Hardy's
+  `hpPerLevel` goes into max HP where `hp_bonus` is added (`characterModel.js`), and `immune` stops those conditions
+  being switched on.
 - **T3 Picks:** stored in the existing `characters.feature_choices` (no new column). The character form and the level-up
   screen show each open slot as a picker, with the same search box as the gear lists.
 - **T4 Sheet:** talents listed in the Features tab with their use counters, like features today.

@@ -15,6 +15,7 @@ import { weaponRuneEffects, armorRuneEffects, runicStrikeDice, utilityRuneEffect
 import { RUNE_CALLING } from './runeLimits.ts';
 import type { MonsterInfo } from './monster.ts';
 import { boostsFrom, type Boosts } from './items.ts';
+import { talentBonuses, weaponTalentBonus, type Talent, type TalentBonuses } from './talents.ts';
 
 // ---- What the server sends (only the fields this file reads) ----
 
@@ -68,6 +69,7 @@ export type SheetData = {
     ownedItems?: SheetItem[];
     learnedSpells?: SheetSpell[];
     actionFeatures?: SheetFeature[];
+    talents?: Talent[];          // the talents this character picked (talents.ts pickedTalents)
 };
 
 // ---- The Creature ----
@@ -79,6 +81,7 @@ export type WeaponAction = {
     oneHanded: boolean; dual: boolean; versatile: boolean; twoHand: boolean;
     branded: boolean; runed: boolean; marked: boolean; sigil: boolean;
     rarity: string | null; description: string | null; category: string | null;
+    critOn?: number;      // crits on this natural d20 or higher (Superior Critical: 19); none = only 20
     ranged?: boolean;     // a character's bow or crossbow: never a melee attack (A4). A monster's attacks leave it out: their reach says.
 };
 // A feature as the sheet shows it: its rest_uses key, uses left (null = no limit) and its dice at this level
@@ -125,6 +128,8 @@ export type Creature = {
     features: CreatureFeature[];
     utilityRunes: ReturnType<typeof utilityRuneEffects>;
     boosts: Boosts;                 // what worn magic items and potions add right now (items.ts); already counted in the numbers above
+    talents: Talent[];              // picked talents (talents.ts)
+    talentBonuses: TalentBonuses;   // what they add right now; already counted in the numbers above
     monster?: MonsterInfo;          // only on a monster (monsterToCreature)
 };
 
@@ -160,6 +165,13 @@ export function characterToCreature(data: SheetData): Creature {
     const restUses: RestUses = ch.rest_uses ?? {};
     const boosts = boostsFrom(data.ownedItems ?? [], restUses);
     const spellToHit = spellMod + prof + boosts.spell;
+
+    // Picked talents (talents.ts): their numbers count like item boosts. Some only count in armour.
+    const talents = data.talents ?? [];
+    const wornBody = ownedArmor.filter((a) => a.is_equipped && a.armor_type !== 'shield');
+    const tb = talentBonuses(talents, { any: wornBody.length > 0, mediumOrHeavy: wornBody.some((a) => a.armor_type === 'medium' || a.armor_type === 'heavy') });
+    // Dueling needs the other hand empty: one weapon equipped and no shield
+    const otherHandEmpty = ownedWeapons.filter((w) => w.is_equipped).length === 1 && !ownedArmor.some((a) => a.is_equipped && a.armor_type === 'shield');
     const spellSave = 8 + spellToHit;
 
     const isReaver = ch.class_name === 'Reaver';
@@ -184,12 +196,13 @@ export function characterToCreature(data: SheetData): Creature {
         const twoHand = versatile && !dual && !!w.two_handed;   // versatile weapons in two hands use their versatile die
         // its tier's bonus (Magical +1 … MasterCraft +4) adds to hit and damage (Gabriel, 2026-12-02; it used to be shown only)
         const magic = Number(w.attack_bonus) || 0;
-        const hit = band + abilityMod + prof + magic + runeFx.hitBonus + boosts.hit;
+        const tw = weaponTalentBonus(talents, { ranged, oneHanded: oneHanded && !twoHand, otherHandEmpty });
+        const hit = band + abilityMod + prof + magic + runeFx.hitBonus + boosts.hit + tb.hit + tw.hit;
         return {
             key: `w${w.id}`, weaponId: w.id, name: w.name,
             dice: (twoHand ? w.versatile_dice : w.damage_dice) ?? '1',
             // Seal Cracks: +1 radiant per Crack on sigil hits. Off-hand damage drops the ability mod.
-            dmgMod: (dual ? 0 : abilityMod) + magic + boosts.damage + (sigil ? cracks : 0),
+            dmgMod: (dual ? 0 : abilityMod) + magic + boosts.damage + tb.damage + tw.damage + (sigil ? cracks : 0),
             hit: dual && DUAL_WIELD_DROPS_HIT_MOD ? hit - abilityMod : hit,
             riders: [...runeFx.riders, ...(w.rider ? [{ name: w.name, dice: w.rider.dice, type: w.rider.type }] : []), ...venom],
             stat: branded ? 'CHA' : (runed || marked) ? 'INT' : ranged ? 'DEX' : (statKey(ch.spell_stat) || 'str').toUpperCase(),
@@ -197,12 +210,12 @@ export function characterToCreature(data: SheetData): Creature {
             range: w.range_normal ? `${w.range_normal}/${w.range_long ?? w.range_normal} ft` : (properties.includes('reach') ? '10 ft (reach)' : '5 ft'),
             damageType: w.damage_type ?? null,
             oneHanded, dual, versatile, twoHand, branded, runed, marked, sigil,
-            rarity: w.rarity ?? null, description: w.description ?? null, category: w.weapon_category ?? null, ranged,
+            rarity: w.rarity ?? null, description: w.description ?? null, category: w.weapon_category ?? null, ranged, critOn: tb.critOn,
         };
     });
 
     const fists: WeaponAction = {
-        key: 'fists', weaponId: null, name: 'Fists', hit: band + strMod + prof + boosts.hit, dice: FIST_DICE[band], dmgMod: strMod + boosts.damage, riders: [],
+        key: 'fists', weaponId: null, name: 'Fists', hit: band + strMod + prof + boosts.hit + tb.hit, dice: FIST_DICE[band], dmgMod: strMod + boosts.damage + tb.damage, riders: [],
         stat: 'STR', hands: 'Unarmed', range: '5 ft', damageType: 'bludgeoning',
         oneHanded: true, dual: false, versatile: false, twoHand: false, branded: false, runed: false, marked: false, sigil: false,
         rarity: null, description: null, category: null,
@@ -221,7 +234,7 @@ export function characterToCreature(data: SheetData): Creature {
     const utilityRunes = utilityRuneEffects(ownedArmor, ownedWeapons);
     const fleetFt = utilityRunes.fleet ? 5 : 0;
     // Blinded and Exhaustion 3 halve it (A2b-1)
-    const speedFt = speedAfter(ch, Math.round((Number(ch.race_base_speed ?? 0) + Number(ch.spd ?? 0) + fleetFt + boosts.speed) * (hpMax ? hpNow / hpMax : 1)));
+    const speedFt = speedAfter(ch, Math.round((Number(ch.race_base_speed ?? 0) + Number(ch.spd ?? 0) + fleetFt + boosts.speed + tb.speed) * (hpMax ? hpNow / hpMax : 1)));
 
     // Stolen Radiance (has_embers): ceil(level / 2) + INT mod (min 1), + CON mod from level 17
     const embersMax = ch.has_embers ? Math.max(1, Math.ceil(level / 2) + mod('int') + (level >= 17 ? mod('con') : 0)) : 0;
@@ -250,12 +263,12 @@ export function characterToCreature(data: SheetData): Creature {
         role: ch.class_name ?? null,
         calling: ch.subclass_name ?? null,
         hp: { current: hpNow, max: hpMax, temp: Number(ch.temp_hp ?? 0), band },
-        armorClass: { value: 10 + conMod + armorBonus + shieldBonus + armorRunes.acBonus + boosts.armor, resist: [...new Set([...armorRunes.resist, ...wornResist, ...boosts.resist])] },
+        armorClass: { value: 10 + conMod + armorBonus + shieldBonus + armorRunes.acBonus + boosts.armor + tb.armor, resist: [...new Set([...armorRunes.resist, ...wornResist, ...boosts.resist, ...tb.resist])] },
         initiative: init,
         proficiency: prof,
         speedFt,
         stats: STATS.map((s) => ({ key: s.key, label: s.label, score: score(s.key), mod: mod(s.key) })),
-        saves: Object.fromEntries(STATS.map((s) => [s.key, mod(s.key) + boosts.saves + ((ch.class_saving_throws ?? []).map((x) => statKey(x)).includes(s.key) ? prof : 0)])),
+        saves: Object.fromEntries(STATS.map((s) => [s.key, mod(s.key) + boosts.saves + tb.saves + ((ch.class_saving_throws ?? []).map((x) => statKey(x)).includes(s.key) ? prof : 0)])),
         skills: SKILLS.map((s) => {
             const proficient = proficientSkills.includes(s.name);
             return { id: s.id, name: s.name, proficient, value: mod(s.stats[0]) + mod(s.stats[1]) + (proficient ? prof : 0) };
@@ -284,6 +297,8 @@ export function characterToCreature(data: SheetData): Creature {
         features: (data.actionFeatures ?? []).map((f) => ({ ...f, key: featureKey(f), perRest: perRestUses(f, level, restUses), diceNow: featureDiceAt(f, level) })),
         utilityRunes,
         boosts,
+        talents,
+        talentBonuses: tb,
     };
 }
 
