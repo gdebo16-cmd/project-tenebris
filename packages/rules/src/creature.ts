@@ -28,6 +28,9 @@ export type SheetWeapon = {
 export type SheetArmor = {
     id: number; name: string; is_equipped?: boolean; armor_type?: string | null; ac_bonus?: number | string | null;
     con_cap?: number | string | null; runes?: Rune[] | null;
+    resist?: string[] | null;          // damage types this armour resists while worn (MasterCraft pieces)
+    effect?: string | null;            // its one special ability, in words
+    rarity?: string | null; level?: number | null; description?: string | null; stealth_disadvantage?: boolean | null;
 };
 export type SheetSpell = {
     id: number; name: string; base_level: number; is_action?: boolean; is_prepared?: boolean; action_type?: string | null;
@@ -202,6 +205,7 @@ export function characterToCreature(data: SheetData): Creature {
     const caps = equippedArmor.filter((a) => a.armor_type !== 'shield' && a.con_cap != null).map((a) => Number(a.con_cap));
     const conMod = caps.length ? Math.min(mod('con'), ...caps) : mod('con');
     const armorRunes = armorRuneEffects(ownedArmor);
+    const wornResist = equippedArmor.flatMap((a) => a.resist ?? []);   // MasterCraft armour's own resistances
 
     // Distance: (species speed + Speed stat + Fleet Rune 5 ft) scaled by how healthy you are
     const utilityRunes = utilityRuneEffects(ownedArmor, ownedWeapons);
@@ -237,7 +241,7 @@ export function characterToCreature(data: SheetData): Creature {
         role: ch.class_name ?? null,
         calling: ch.subclass_name ?? null,
         hp: { current: hpNow, max: hpMax, temp: Number(ch.temp_hp ?? 0), band },
-        armorClass: { value: 10 + conMod + armorBonus + shieldBonus + armorRunes.acBonus, resist: armorRunes.resist },
+        armorClass: { value: 10 + conMod + armorBonus + shieldBonus + armorRunes.acBonus, resist: [...new Set([...armorRunes.resist, ...wornResist])] },
         initiative: init,
         proficiency: prof,
         speedFt,

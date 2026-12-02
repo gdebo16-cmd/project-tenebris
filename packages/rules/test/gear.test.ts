@@ -24,10 +24,10 @@ test('armor and weapon proficiencies read the role text', () => {
     assert.deepEqual(weaponCategoryNamesFromProf('none'), []);
 });
 
-test('gear choices mark proficient and not, and skip rare or unique rows', () => {
+test('gear choices: only armour the role can wear, weapons marked proficient or not, no rare or unique rows', () => {
     const choices = gearChoices(pack, { armor_prof: 'Light Armor', weapon_prof: 'Minor', tool_prof: 'Herbalism Kit' });
     assert.deepEqual(choices.proficiencies, { armor: ['light'], weapons: ['Minor'], tools: ['Herbalism Kit'] });
-    assert.deepEqual(choices.armor.map((armor) => [armor.name, armor.proficient]), [['Leather', true], ['Plate', false]]);
+    assert.deepEqual(choices.armor.map((armor) => [armor.name, armor.proficient]), [['Leather', true]]);   // Plate is heavy: not shown
     assert.deepEqual(choices.weapons.map((weapon) => weapon.name), ['Dagger', 'Greatsword']);
     assert.equal(choices.weapons[0].proficient, true);
     assert.equal(choices.weapons[1].proficient, false);

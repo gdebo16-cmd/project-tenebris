@@ -67,10 +67,11 @@ export function gearChoices(pack: GearPack, role: GearRole) {
             weapons: weaponNames,
             tools: toolNamesFromProf(role?.tool_prof),
         },
-        armor: (pack.armor ?? []).filter(isCommon).map((armor) => ({
+        // only armour the role can wear (Gabriel, 2026-12-02: gear a player can't wear doesn't show up)
+        armor: (pack.armor ?? []).filter((armor) => isCommon(armor) && armorTypes.has(String(armor.armor_type).toLowerCase())).map((armor) => ({
             id: armor.id,
             name: armor.name,
-            proficient: armorTypes.has(String(armor.armor_type).toLowerCase()),
+            proficient: true,
         })).sort(byName),
         weapons: (pack.weapons ?? []).filter((weapon) => isCommon(weapon) && !weapon.is_unique).map((weapon) => ({
             id: weapon.id,

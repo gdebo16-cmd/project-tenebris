@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom';
 import styles from '../../styles/components/inventory/ItemDetails.module.css';
+import { enduranceText } from '../../utils/armor';
 
 // Shared details popup for armor, weapons and items (shop and inventory).
 // item = { kind: 'armor' | 'weapon' | 'item', data }; children render under the stats (e.g. rune controls).
@@ -42,10 +43,12 @@ function ItemDetails({ item, onClose, typeLabel, children }) {
                             <article className="combat-box-title"><h4>Armor Details</h4></article>
                             <article className="combat-box-content">
                                 <p>Type: <strong>{item.data.armor_type ?? '-'}</strong></p>
-                                <p>AC: <strong>{item.data.ac_bonus ?? '-'}</strong></p>
-                                {item.data.con_cap != null && <p>Cap: <strong>{item.data.con_cap}</strong></p>}
+                                <p>Armour: <strong>+{item.data.ac_bonus ?? 0}</strong></p>
+                                {item.data.armor_type !== 'shield' && <p>Endurance counts: <strong>{enduranceText(item.data.con_cap)}</strong></p>}
                                 {item.data.stealth_disadvantage && <p>Stealth: <strong>Disadvantage</strong></p>}
-                                {item.data.rarity && <p>Rarity: <strong>{item.data.rarity}</strong></p>}
+                                {item.data.rarity && <p>Tier: <strong>{item.data.rarity}</strong>{item.data.level > 1 ? ` (level ${item.data.level})` : ''}</p>}
+                                {item.data.resist?.length > 0 && <p>Resists: <strong>{item.data.resist.join(', ')}</strong></p>}
+                                {item.data.effect && <p>{item.data.effect}</p>}
                             </article>
                         </>
                     )}

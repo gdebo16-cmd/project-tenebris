@@ -162,3 +162,12 @@ test('utility runes: lanterns and mending appear on the creature', () => {
     assert.equal(c.utilityRunes.lanterns[0].item, 'Leather');
     assert.deepEqual(c.utilityRunes.mending.map((m) => m.key), ['rune-9']);
 });
+
+test('worn armour adds its own resistances (MasterCraft); armour in the bag does not', () => {
+    const armor = (equipped: boolean) => characterToCreature({ ...warrior, ownedArmor: [
+        { id: 119, name: 'Dragonheart Plate', is_equipped: equipped, armor_type: 'heavy', ac_bonus: 11, con_cap: 0, resist: ['fire', 'slashing'] },
+    ] });
+    assert.deepEqual(armor(true).armorClass.resist, ['fire', 'slashing']);
+    assert.equal(armor(true).armorClass.value, 10 + 0 + 11);   // heavy: Endurance doesn't count
+    assert.deepEqual(armor(false).armorClass.resist, []);
+});

@@ -31,10 +31,13 @@ function profRows(roleId, callingId, level, kind) {
     );
 }
 
+// Armour this character can wear: a type its role is trained in, and a tier its level has reached (Gabriel,
+// 2026-12-02: gear a player can't wear doesn't show up at all)
 export async function listArmorForCharacter(roleId, callingId, level) {
     const allowed = new Set(profRows(roleId, callingId, level, 'armor').map((p) => String(p.match_value).toLowerCase()));
+    const lvl = Number(level) || 1;
     return (content.armor ?? [])
-        .filter((a) => allowed.has(String(a.armor_type).toLowerCase()))
+        .filter((a) => allowed.has(String(a.armor_type).toLowerCase()) && Number(a.level ?? 1) <= lvl)
         .map((a) => ({ ...a, armor_category: a.armor_type }));
 }
 
@@ -85,6 +88,11 @@ export async function getOwnedArmor(charId) {
                 ac_bonus: a.ac_bonus,
                 con_cap: a.con_cap,
                 stealth_disadvantage: a.stealth_disadvantage,
+                rarity: a.rarity,
+                level: a.level,
+                description: a.description,
+                resist: a.resist ?? [],
+                effect: a.effect ?? null,
                 runes: enrichOwnedRunes(r.runes),
             };
         })
