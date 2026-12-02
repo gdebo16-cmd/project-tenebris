@@ -1,0 +1,128 @@
+/* The talent picks on the Role tab: one row per pick; a list opens under the row being chosen. */
+
+.picker {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.count {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.slots {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.slot {
+    border: 1px solid var(--border, #b27f50);
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.7rem;
+    background: color-mix(in srgb, var(--bg, #d4af37) 15%, var(--surface, #1a1030));
+}
+
+.slotHead {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.slotLabel {
+    margin: 0;
+    font-size: 0.85rem;
+    opacity: 0.8;
+}
+
+.slotPick {
+    margin: 0;
+    font-weight: bold;
+}
+
+.slotEmpty {
+    margin: 0;
+    font-style: italic;
+    opacity: 0.8;
+}
+
+.slotButton {
+    flex: none;
+    border: 1px solid var(--border, #b27f50);
+    border-radius: 0.4rem;
+    padding: 0.25rem 0.7rem;
+    background: var(--surface, #1a1030);
+    color: inherit;
+    cursor: pointer;
+}
+
+.choices {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-top: 0.5rem;
+}
+
+.search {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.35rem 0.5rem;
+    border: 1px solid var(--border, #b27f50);
+    border-radius: 0.4rem;
+    background: var(--surface, #1a1030);
+    color: inherit;
+}
+
+.choiceList {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    max-height: 22rem;
+    overflow-y: auto;
+}
+
+.choice,
+.choiceSelected {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.3rem 0.5rem;
+    width: 100%;
+    text-align: left;
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--border, #b27f50);
+    border-radius: 0.4rem;
+    background: var(--surface, #1a1030);
+    color: inherit;
+    cursor: pointer;
+}
+
+.choiceSelected {
+    background: color-mix(in srgb, var(--bg, #d4af37) 45%, var(--surface, #1a1030));
+    outline: 2px solid var(--border, #b27f50);
+}
+
+.choiceName {
+    font-weight: bold;
+}
+
+.tag {
+    font-size: 0.75rem;
+    padding: 0 0.4rem;
+    border: 1px solid var(--border, #b27f50);
+    border-radius: 1rem;
+    opacity: 0.85;
+}
+
+.choiceText {
+    flex-basis: 100%;
+    font-size: 0.9rem;
+}

@@ -8,6 +8,7 @@ import styles from '../../../styles/components/character-form/tabs/RoleTab.modul
 import { useCharacterForm, useCharacterOptions, useSaveTab } from '../../../features/character-form/queries.ts';
 import type { Options } from '@tenebris/rules/characterForm';
 import { messageOf } from '../../../features/character-form/messageOf.ts';
+import TalentPicker from './TalentPicker.tsx';
 
 type RoleChoice = Options['roles'][number];
 type FeatureChoice = Options['features'][number];
@@ -246,6 +247,12 @@ function RoleFields({ id }: { id: string }) {
                         );
                     })}
                 </div>
+                {options.talents && options.talents.pool.length > 0 && (
+                    <div className={styles.featuresContainer}>
+                        <span className={styles.featuresTitle}>Talents</span>
+                        <TalentPicker pool={options.talents} picks={picks} onChange={setPicks} />
+                    </div>
+                )}
             </div>
             <div className={styles.buttonsContainer}>
                 <button type="submit" className={styles.save} disabled={save.isPending}>{save.isPending ? 'Saving…' : 'Save'}</button>
@@ -285,7 +292,7 @@ function GuideList({ id, guide, level, empty }: { id: string; guide: FeatureGuid
 function dropCallingPicks(picks: Record<string, string[]>): Record<string, string[]> {
     const next: Record<string, string[]> = {};
     for (const [key, values] of Object.entries(picks)) {
-        if (!key.startsWith('subclass:')) next[key] = values;
+        if (!key.startsWith('subclass:') && !key.startsWith('talent:calling-')) next[key] = values;
     }
     return next;
 }

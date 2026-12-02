@@ -184,6 +184,12 @@ modifier (1d10 at 10, 2d8 at 15). Uses = proficiency, long rest. [uses]
   being switched on.
 - **T3 Picks:** stored in the existing `characters.feature_choices` (no new column). The character form and the level-up
   screen show each open slot as a picker, with the same search box as the gear lists.
+  *Done (2026-12-02):* picks are `feature_choices` entries `"talent:<slot>": ["<talent key>"]`. The Role tab of the
+  character form shows a Talents box (`TalentPicker.tsx`): one row per open pick, a list with search, the same
+  `talentChoices` rule as the save check (`checkTalentPicks` in `checkRoleTab`). A level change keeps only the picks the
+  new level has (`trimTalentChoices`). The sheet data carries `talents`; Hardy's HP is added with the calling HP bonus
+  (`characterModel.js talentHp`); immune conditions never count on the creature. The character form is also where a
+  level-up happens today, so there is no separate level-up screen to change.
 - **T4 Sheet:** talents listed in the Features tab with their use counters, like features today.
 - **T5 Retrain:** at level-up, an optional "swap one talent" step.
 - **T6 Old characters:** existing Fighting Style and Battle Drills picks are kept as talent picks; empty slots show as

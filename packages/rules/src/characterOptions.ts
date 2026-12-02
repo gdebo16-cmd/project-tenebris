@@ -1,6 +1,7 @@
 // "What can this character pick?" — every choice the character form may show.
 // Pure: the pack and the picks go in, the choices come out. No database, no randomness.
 // The server calls it with the real content pack (+ looks.json); tests call it with a tiny fake pack.
+import type { Talent } from './talents.ts';
 
 // ---- The parts of the content pack this file reads ----
 
@@ -46,6 +47,7 @@ export type OptionsPack = {
     personality_options: PackPersonality[];
     spell_states?: PackSpellState[];   // live magic states, for a pick that may choose any of them
     looks: Looks;
+    talents?: Talent[];                // talents.json (talents.ts)
 };
 
 // What the player has picked so far. Anything missing just means "not picked yet".
@@ -233,6 +235,19 @@ export function checkChoicePicks(features: ChoiceFeature[], picks: unknown, leve
     return { choices };
 }
 
+// ---- Talents ----
+
+export type TalentPool = { roleKey: string; callingKey: string | null; level: number; pool: Talent[] };
+
+// The talents this role and calling can ever pick (a calling only from level 3). null when no role is picked.
+export function talentPoolFor(pack: OptionsPack, role: PackRole | undefined, picks: Picks): TalentPool | null {
+    if (!role?.key) return null;
+    const calling = picks.level >= CALLING_LEVEL ? role.callings?.find((c) => c.id === picks.calling_id) : undefined;
+    const callingKey = calling?.key ?? null;
+    const pool = (pack.talents ?? []).filter((t) => t.owner === role.key || (callingKey && t.owner === callingKey));
+    return { roleKey: role.key, callingKey, level: picks.level, pool };
+}
+
 // ---- The answer ----
 
 export function characterOptions(pack: OptionsPack, picks: Picks) {
@@ -274,6 +289,10 @@ export function characterOptions(pack: OptionsPack, picks: Picks) {
 
         // Pickers unlocked at this level, for this role and calling
         features: choiceFeaturesFor(role, picks.calling_id, picks.level),
+
+        // Talents (talents.ts): this role's and this calling's pool. The form works out the slots and choices from it
+        // with talentSlots / talentChoices, the same functions the save check uses.
+        talents: talentPoolFor(pack, role, picks),
 
         // Full progression for the Learn about your role / calling panels (all levels, not just current)
         roleGuide: roleGuideFor(role),

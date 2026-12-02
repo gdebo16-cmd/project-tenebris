@@ -5,6 +5,7 @@ import { getSpellCaps } from '@tenebris/rules/spellLimits';
 
 import content, { getRole, getCalling, scoreKey, hitDieSides } from './content.js';
 import { MAX_LEVEL } from '@tenebris/rules/characterForm';
+import { pickedTalents, talentPicksFrom, talentBonuses, trimTalentChoices } from '@tenebris/rules/talents';
 
 // a character can only have a subclass from this level up (creator + editor check this too)
 export const SUBCLASS_LEVEL = 3;
@@ -19,6 +20,21 @@ function personalityById(id) {
 function speciesById(id) {
     return (content.species ?? []).find((s) => Number(s.id) === Number(id));
 }
+// The talents a character picked (talents.ts), from its feature_choices
+export function talentsOf(ch) {
+    return pickedTalents(content.talents ?? [], talentPicksFrom(ch?.feature_choices));
+}
+// Extra max HP from talents (Hardy: +1 per level)
+function talentHp(ch, level = ch?.level) {
+    return talentBonuses(talentsOf(ch), { any: false, mediumOrHeavy: false }).hpPerLevel * (Number(level) || 1);
+}
+// feature_choices with only the talent picks a new level still has (a calling's only from SUBCLASS_LEVEL)
+function choicesAtLevel(ch, level) {
+    const role = getRole(ch.role_id);
+    const calling = level >= SUBCLASS_LEVEL ? getCalling(role, ch.calling_id) : undefined;
+    return trimTalentChoices(content.talents ?? [], role?.key, calling?.key ?? null, level, ch.feature_choices);
+}
+
 function hpBonusFromPack(callingId, level) {
     if (callingId == null || callingId === '') return 0;
     const lvl = Number(level) || 1;
@@ -104,7 +120,7 @@ export async function getSheetCharacter(charId, userId) {
     );
     if (rows[0]) {
         enrichSheetFields(rows[0]);
-        rows[0].hp_bonus = hpBonusFromPack(rows[0].calling_id, rows[0].level);
+        rows[0].hp_bonus = hpBonusFromPack(rows[0].calling_id, rows[0].level) + talentHp(rows[0]);
         rows[0].subclass_id = rows[0].calling_id;   // the sheet's older name for the calling
         const role = getRole(rows[0].role_id);
         const primary = scoreKey(role?.primary_stat);
@@ -163,7 +179,7 @@ export async function changeHp(charId, userId, change) {
     if (!found[0]) return undefined;
     const ch = found[0];
     const conBonus = await conHpBonus(ch);
-    const effMax = Number(ch.max_hp) + hpBonusFromPack(ch.calling_id, ch.level) + conBonus;
+    const effMax = Number(ch.max_hp) + hpBonusFromPack(ch.calling_id, ch.level) + talentHp(ch) + conBonus;
     const { rows } = await pool.query(
         `UPDATE characters c
             SET temp_hp = CASE WHEN $1::int < 0 THEN GREATEST(0, c.temp_hp + $1::int) ELSE c.temp_hp END,
@@ -227,18 +243,20 @@ export async function updateLevel(charId, userId, level, newMax) {
     const ch = found[0];
     const conBonus = ch ? await conHpBonus(ch, level) : 0;
     const callingForBonus = level < SUBCLASS_LEVEL ? null : ch?.calling_id;
-    const effMax = Number(newMax) + hpBonusFromPack(callingForBonus, level) + conBonus;
+    // talent picks above the new level go (and a calling's below SUBCLASS_LEVEL)
+    const choices = ch ? choicesAtLevel(ch, level) : {};
+    const effMax = Number(newMax) + hpBonusFromPack(callingForBonus, level) + talentHp({ feature_choices: choices }, level) + conBonus;
     // clamp to the effective max at the new level (subclass bonus only from SUBCLASS_LEVEL up)
     await pool.query(
         `UPDATE characters
             SET level = $1, max_hp = $2, current_hp = LEAST(current_hp, $5::int),
                 feature_choices = CASE WHEN $1::int < ${SUBCLASS_LEVEL} THEN
                         (SELECT COALESCE(jsonb_object_agg(k, v), '{}'::jsonb)
-                           FROM jsonb_each(feature_choices) AS e(k, v) WHERE k NOT LIKE 'subclass:%')
-                    ELSE feature_choices END,
+                           FROM jsonb_each($6::jsonb) AS e(k, v) WHERE k NOT LIKE 'subclass:%')
+                    ELSE $6::jsonb END,
                 calling_id = CASE WHEN $1::int < ${SUBCLASS_LEVEL} THEN NULL ELSE calling_id END
           WHERE id = $3 AND user_id = $4`,
-        [level, newMax, charId, userId, effMax]
+        [level, newMax, charId, userId, effMax, JSON.stringify(choices)]
     );
 }
 

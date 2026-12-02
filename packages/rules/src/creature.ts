@@ -273,7 +273,8 @@ export function characterToCreature(data: SheetData): Creature {
             const proficient = proficientSkills.includes(s.name);
             return { id: s.id, name: s.name, proficient, value: mod(s.stats[0]) + mod(s.stats[1]) + (proficient ? prof : 0) };
         }),
-        conditions: cleanConditions(ch.conditions),
+        // a condition a talent makes you immune to (Steel Body) never counts, even if it was switched on
+        conditions: Object.fromEntries(Object.entries(cleanConditions(ch.conditions)).map(([k, on]) => [k, on && !(tb.immune as string[]).includes(k)])),
         causes: causesOf(ch.conditions),
         exhaustion: cleanExhaustion(ch.exhaustion),
         spellcasting: { toHit: spellToHit, saveDc: spellSave, slots: getSpellSlots(level, ch.spell_slots), usedSlots: ch.used_slots ?? {} },

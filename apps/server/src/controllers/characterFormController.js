@@ -14,7 +14,8 @@ import { checkMoneyPreset, moneyPresetOf, purseOf, MONEY_PRESETS } from '@tenebr
 import { roll4d6DropLowest, rollDice } from '@tenebris/rules/dice';
 import { rng } from '../dice.js';
 import formPack from '../models/formPack.js';
-import { getRole, hitDieSides } from '../models/content.js';
+import { getRole, getCalling, hitDieSides } from '../models/content.js';
+import { trimTalentChoices } from '@tenebris/rules/talents';
 import * as Form from '../models/characterFormModel.js';
 import * as Characters from '../models/characterModel.js';
 
@@ -205,6 +206,14 @@ export async function saveTab(req, res) {
     // The server decides: below level 3 the calling is gone, even if the browser still sends one on the header.
     if (tab === 'header' && Number(checked.values.level) < CALLING_LEVEL) {
         Object.assign(checked.values, clearedCalling(ch.feature_choices));
+    }
+    // A level change keeps only the talent picks the new level has (and the calling's from level 3)
+    if (tab === 'header' && checked.values.level !== undefined) {
+        const level = Number(checked.values.level);
+        const role = getRole(ch.role_id);
+        const calling = level >= CALLING_LEVEL ? getCalling(role, ch.calling_id) : undefined;
+        checked.values.feature_choices = trimTalentChoices(formPack.talents ?? [], role?.key, calling?.key ?? null, level,
+            checked.values.feature_choices ?? ch.feature_choices);
     }
     if (tab === 'role') {
         const roleChanged = Number(ch.role_id) !== Number(checked.values.role_id);

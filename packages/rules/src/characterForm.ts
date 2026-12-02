@@ -3,6 +3,7 @@
 // where values are the clean, safe column values to save. The server never saves the body itself.
 import { moneyPresetOf, purseOf } from './money.ts';
 import { CALLING_LEVEL, checkChoicePicks, type characterOptions, type ChoiceFeature } from './characterOptions.ts';
+import { checkTalentPicks, isTalentKey } from './talents.ts';
 
 // What characterOptions() answers: the choices a check compares the body against
 export type Options = ReturnType<typeof characterOptions>;
@@ -93,7 +94,7 @@ export function clearedCalling(featureChoices: unknown): { calling_id: null; fea
     const kept: Record<string, string[]> = {};
     if (featureChoices && typeof featureChoices === 'object' && !Array.isArray(featureChoices)) {
         for (const [key, value] of Object.entries(featureChoices)) {
-            if (key.startsWith('subclass:')) continue;
+            if (key.startsWith('subclass:') || key.startsWith('talent:calling-')) continue;
             if (!Array.isArray(value)) continue;
             const texts = value.filter((item): item is string => typeof item === 'string');
             if (texts.length > 0) kept[key] = texts;
@@ -110,7 +111,7 @@ export function keepUnrelatedChoices(saved: unknown, next: Record<string, string
     const out: Record<string, string[]> = { ...next };
     if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return out;
     for (const [key, value] of Object.entries(saved)) {
-        if (owned.has(key) || key.startsWith('subclass:')) continue;
+        if (owned.has(key) || key.startsWith('subclass:') || isTalentKey(key)) continue;   // the role tab sends every talent pick
         if (!Array.isArray(value) || key in out) continue;
         const texts = value.filter((item): item is string => typeof item === 'string');
         if (texts.length > 0) out[key] = texts;
@@ -140,15 +141,25 @@ export function checkRoleTab(options: Options, body: Body): TabResult {
     if (new Set(chosen).size !== chosen.length) return { error: 'Each skill can only be picked once' };
     if (chosen.some((skill) => skills.fixed.includes(skill))) return { error: 'That skill is already given by your role' };
 
-    const picked = checkChoicePicks(options.features, body?.feature_choices);
+    // feature_choices holds the older pickers and the talent picks ("talent:…"); each is checked by its own rules
+    const sent = body?.feature_choices && typeof body.feature_choices === 'object' && !Array.isArray(body.feature_choices) ? body.feature_choices : {};
+    const older = Object.fromEntries(Object.entries(sent).filter(([key]) => !isTalentKey(key)));
+    const talentSent = Object.fromEntries(Object.entries(sent).filter(([key]) => isTalentKey(key)));
+    const picked = checkChoicePicks(options.features, older);
     if ('error' in picked) return { error: picked.error };
+    // The talents are checked against the role and calling in this save
+    const pool = options.talents;
+    const talentPicks = pool && pool.roleKey === role.key
+        ? checkTalentPicks(pool.pool, pool.roleKey, sentCalling != null ? pool.callingKey : null, pool.level, talentSent)
+        : { choices: {} };
+    if ('error' in talentPicks) return { error: talentPicks.error };
 
     return {
         values: {
             role_id: role.id,
             calling_id: sentCalling,
             skill_proficiencies: [...skills.fixed, ...chosen],
-            feature_choices: picked.choices,
+            feature_choices: { ...picked.choices, ...talentPicks.choices },
         },
     };
 }

@@ -159,3 +159,86 @@ export function talentUsesAt(t: Talent, level: number, proficiency: number): num
     for (const step of t.uses.more ?? []) if (level >= step.level) count = step.count;
     return count;
 }
+
+// ---- Saving picks (characters.feature_choices) ----
+// Talent picks sit in feature_choices next to the older pickers, one entry per slot:
+//   "talent:role-2": ["hardy"], "talent:calling-3": ["bloodletter"], "talent:style": ["defense"]
+// So no new column is needed, and a calling's picks are easy to drop ("talent:calling-…").
+export const TALENT_KEY_PREFIX = 'talent:';
+export const isTalentKey = (key: string) => key.startsWith(TALENT_KEY_PREFIX);
+
+// feature_choices -> { slot id: talent key }
+export function talentPicksFrom(featureChoices: unknown): TalentPicks {
+    const picks: TalentPicks = {};
+    if (!featureChoices || typeof featureChoices !== 'object' || Array.isArray(featureChoices)) return picks;
+    for (const [key, value] of Object.entries(featureChoices)) {
+        const first = Array.isArray(value) ? value[0] : value;
+        if (isTalentKey(key) && typeof first === 'string' && first) picks[key.slice(TALENT_KEY_PREFIX.length)] = first;
+    }
+    return picks;
+}
+
+// { slot id: talent key } -> feature_choices entries
+export function talentChoiceEntries(picks: TalentPicks): Record<string, string[]> {
+    return Object.fromEntries(Object.entries(picks).map(([slot, key]) => [`${TALENT_KEY_PREFIX}${slot}`, [key]]));
+}
+
+// Checks the talent picks the browser sent (the "talent:" entries of feature_choices). An empty slot is fine;
+// a pick in a slot the character doesn't have, or a talent that slot can't hold, is refused.
+export function checkTalentPicks(talents: readonly Talent[], roleKey: string, callingKey: string | null, level: number, sent: unknown):
+    { error: string } | { choices: Record<string, string[]> } {
+    const picks = talentPicksFrom(sent);
+    const slots = talentSlots(talents, roleKey, callingKey, level, picks);
+    for (const [slotId, key] of Object.entries(picks)) {
+        const slot = slots.find((s) => s.id === slotId);
+        if (!slot) return { error: 'One of those talent picks is not open at this level' };
+        const talent = talents.find((t) => t.key === key);
+        if (!talentChoices(talents, slot, picks, level).some((t) => t.key === key)) {
+            return { error: talent ? `${talent.name} can't be picked there` : 'That is not a talent' };
+        }
+    }
+    return { choices: talentChoiceEntries(picks) };
+}
+
+// After the level goes down: only the picks the new level still has (Second Style's extra pick goes with it)
+export function keepTalentsUpTo(talents: readonly Talent[], roleKey: string, callingKey: string | null, level: number, picks: TalentPicks): TalentPicks {
+    let kept = picks;
+    // twice: dropping Second Style can close the extra-style slot
+    for (let i = 0; i < 2; i++) {
+        const open = new Set(talentSlots(talents, roleKey, callingKey, level, kept).map((s) => s.id));
+        kept = Object.fromEntries(Object.entries(kept).filter(([slot]) => open.has(slot)));
+    }
+    return kept;
+}
+
+// feature_choices with only the talent picks this level still has (used when the level changes)
+export function trimTalentChoices(talents: readonly Talent[], roleKey: string | null | undefined, callingKey: string | null, level: number, featureChoices: unknown): Record<string, unknown> {
+    const all = featureChoices && typeof featureChoices === 'object' && !Array.isArray(featureChoices) ? featureChoices as Record<string, unknown> : {};
+    const others = Object.fromEntries(Object.entries(all).filter(([key]) => !isTalentKey(key)));
+    if (!roleKey) return others;
+    const kept = keepTalentsUpTo(talents, roleKey, callingKey, level, talentPicksFrom(all));
+    return { ...others, ...talentChoiceEntries(kept) };
+}
+
+// ---- Words for the screens ----
+
+// What a role calls its level-1 style pick
+const STYLE_NAMES: Record<string, string> = { warrior: 'Fighting Style' };
+
+// "Level 2 · Role talent", "Level 1 · Fighting Style", "Level 19 · Calling capstone"
+export function slotLabel(slot: TalentSlot, roleKey: string): string {
+    const whose = slot.owner === roleKey ? 'Role' : 'Calling';
+    const style = STYLE_NAMES[slot.owner] ?? 'Style';
+    const what = slot.id === 'extra-style' ? `Second ${style}`
+        : slot.pool === 'style' ? style
+            : slot.pool === 'capstone' ? `${whose} capstone` : `${whose} talent`;
+    return `Level ${slot.level} · ${what}`;
+}
+
+// Short tags for a talent: "On the sheet" when its numbers apply on their own, and its uses ("1 per long rest")
+export function talentTags(t: Talent): string[] {
+    const tags: string[] = [];
+    if (t.effect) tags.push('On the sheet');
+    if (t.uses) tags.push(`${t.uses.count === 'proficiency' ? 'Proficiency' : t.uses.count} per ${t.uses.rest} rest`);
+    return tags;
+}

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { CONDITIONS } from '../src/afflictions.ts';
 import { TALENT_POOLS, TALENT_WHEN, ROLE_TIERS, CALLING_TIERS, ROLE_CAPSTONE_LEVEL, CALLING_CAPSTONE_LEVEL, talentSlots, talentChoices,
-    pickedTalents, talentBonuses, weaponTalentBonus, talentUsesAt, type Talent } from '../src/talents.ts';
+    pickedTalents, talentBonuses, weaponTalentBonus, talentUsesAt, checkTalentPicks, trimTalentChoices, talentPicksFrom, slotLabel, type Talent } from '../src/talents.ts';
 import { characterToCreature, type SheetData } from '../src/creature.ts';
 import { rollToHit } from '../src/dice.ts';
 import { fixedDice } from './helpers.ts';
@@ -154,4 +154,44 @@ test('characterToCreature: picked talents change armour, saves, speed, weapons a
 test('rollToHit: a natural 19 crits only when critOn is 19', () => {
     assert.equal(rollToHit(0, fixedDice(19)).crit, false);
     assert.equal(rollToHit(0, fixedDice(19), null, 19).crit, true);
+});
+
+// ---- T3 saving picks ----
+
+test('checkTalentPicks: keeps good picks as "talent:" entries and refuses wrong ones', () => {
+    const ok = checkTalentPicks(TALENTS, 'warrior', REAPER, 6, { 'talent:style': ['defense'], 'talent:role-2': ['hardy'], 'talent:calling-3': ['bloodletter'], 'class:x': ['y'] });
+    assert.deepEqual(ok, { choices: { 'talent:style': ['defense'], 'talent:role-2': ['hardy'], 'talent:calling-3': ['bloodletter'] } });
+    assert.ok('error' in checkTalentPicks(TALENTS, 'warrior', REAPER, 6, { 'talent:role-8': ['hardy'] }), 'level 8 not reached');
+    assert.ok('error' in checkTalentPicks(TALENTS, 'warrior', REAPER, 6, { 'talent:role-2': ['sever'] }), 'tier III at level 6');
+    assert.ok('error' in checkTalentPicks(TALENTS, 'warrior', REAPER, 6, { 'talent:role-2': ['hardy'], 'talent:role-4': ['hardy'] }), 'twice');
+    assert.ok('error' in checkTalentPicks(TALENTS, 'warrior', REAPER, 6, { 'talent:role-2': ['harvest'] }), "a calling's talent in a role pick");
+    assert.ok('error' in checkTalentPicks(TALENTS, 'warrior', null, 6, { 'talent:calling-3': ['bloodletter'] }), 'no calling');
+    assert.ok('error' in checkTalentPicks(TALENTS, 'warrior', null, 6, { 'talent:extra-style': ['archery'] }), 'no Second Style');
+    assert.ok('choices' in checkTalentPicks(TALENTS, 'warrior', null, 6, { 'talent:role-2': ['second_style'], 'talent:extra-style': ['archery'] }));
+});
+
+test('trimTalentChoices: a lower level drops the picks above it (and Second Style takes its extra pick along)', () => {
+    const saved = { 'class:warrior:Preferred Arms:1': ['Great', 'Reach'], 'talent:style': ['defense'], 'talent:role-2': ['hardy'],
+        'talent:role-4': ['second_style'], 'talent:extra-style': ['archery'], 'talent:calling-3': ['bloodletter'] };
+    assert.deepEqual(talentPicksFrom(trimTalentChoices(TALENTS, 'warrior', REAPER, 3, saved)), { style: 'defense', 'role-2': 'hardy', 'calling-3': 'bloodletter' });
+    assert.deepEqual(trimTalentChoices(TALENTS, 'warrior', REAPER, 3, saved)['class:warrior:Preferred Arms:1'], ['Great', 'Reach']);
+    assert.deepEqual(talentPicksFrom(trimTalentChoices(TALENTS, 'warrior', null, 2, saved)), { style: 'defense', 'role-2': 'hardy' });
+});
+
+test('slotLabel names each pick', () => {
+    const slots = talentSlots(TALENTS, 'warrior', REAPER, 20, { 'role-2': 'second_style' });
+    const label = (id: string) => slotLabel(slots.find((s) => s.id === id)!, 'warrior');
+    assert.equal(label('style'), 'Level 1 · Fighting Style');
+    assert.equal(label('extra-style'), 'Level 2 · Second Fighting Style');
+    assert.equal(label('calling-3'), 'Level 3 · Calling talent');
+    assert.equal(label('role-20'), 'Level 20 · Role capstone');
+});
+
+test('characterToCreature: Steel Body keeps Poisoned off', () => {
+    const c = characterToCreature({
+        character: { id: 1, name: 'Brann', level: 4, max_hp: 30, current_hp: 30, conditions: { disease: true, blind: true } },
+        talents: [byKey('steel_body')],
+    });
+    assert.equal(c.conditions.disease, false);
+    assert.equal(c.conditions.blind, true);
 });

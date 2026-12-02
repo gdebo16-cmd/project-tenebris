@@ -35,7 +35,7 @@ export async function loadSheetData(charId, ownerId) {
         Characters.getActionFeatures(character.role_id, character.calling_id, character.level, character.species_id),
     ]);
     character.spell_slots = spellSlots;
-    return { character, ownedArmor, ownedWeapons, ownedItems, learnedSpells, actionFeatures };
+    return { character, ownedArmor, ownedWeapons, ownedItems, learnedSpells, actionFeatures, talents: Characters.talentsOf(character) };
 }
 
 export async function getCharacterSheet(req, res) {
