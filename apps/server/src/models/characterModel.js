@@ -24,6 +24,16 @@ function speciesById(id) {
 export function talentsOf(ch) {
     return pickedTalents(content.talents ?? [], talentPicksFrom(ch?.feature_choices));
 }
+// A role or calling feature row that is also one of its talents (e.g. a Wraith invocation that spends embers) only
+// shows on the sheet once that talent is picked. Species features always show.
+export function onlyPickedTalentFeatures(ch, features) {
+    const role = getRole(ch?.role_id);
+    const calling = getCalling(role, ch?.calling_id);
+    const owners = new Set([role?.key, calling?.key].filter(Boolean));
+    const pool = new Set((content.talents ?? []).filter((t) => owners.has(t.owner)).map((t) => t.name));
+    const picked = new Set(talentsOf(ch).map((t) => t.name));
+    return features.filter((f) => f.source === 'race' || !pool.has(f.name) || picked.has(f.name));
+}
 // Extra max HP from talents (Hardy: +1 per level)
 function talentHp(ch, level = ch?.level) {
     return talentBonuses(talentsOf(ch), { any: false, mediumOrHeavy: false }).hpPerLevel * (Number(level) || 1);
@@ -123,6 +133,7 @@ export async function getSheetCharacter(charId, userId) {
         rows[0].hp_bonus = hpBonusFromPack(rows[0].calling_id, rows[0].level) + talentHp(rows[0]);
         rows[0].subclass_id = rows[0].calling_id;   // the sheet's older name for the calling
         const role = getRole(rows[0].role_id);
+        rows[0].pact_magic = !!role?.pact_magic;   // Pact Magic: slots come back on a short rest
         const primary = scoreKey(role?.primary_stat);
         rows[0].spell_stat = primary ?? 'str';
         rows[0].casting_stat = scoreKey(role?.spell_stat)

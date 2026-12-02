@@ -44,7 +44,7 @@ test('weapon damage: riders, and a remembered crit doubles the dice', () => {
 
 test('Soul Strike adds its dice only on the branded weapon', () => {
     const r = resolveAct(creature, { actionKey: 'w10', kind: 'damage', extra: 'soulStrike' }, null, fixedDice(6, 3, 4, 5));
-    assert.deepEqual(r, { text: 'Damage dealt: 10 + 3 fire + Soul Strike 9 force = 22 (spend 1 Temper)', critKey: null });   // 2d8 at level 11
+    assert.deepEqual(r, { text: 'Damage dealt: 10 + 3 fire + Soul Strike 9 force = 22 (spend 1 Soul)', critKey: null });   // 2d8 at level 11
     assert.ok('error' in resolveAct(creature, { actionKey: 'fists', kind: 'damage', extra: 'soulStrike' }, null, fixedDice(1)));
     assert.ok('error' in resolveAct(creature, { actionKey: 'w10', kind: 'damage', extra: 'runicStrike' }, null, fixedDice(1)));
 });

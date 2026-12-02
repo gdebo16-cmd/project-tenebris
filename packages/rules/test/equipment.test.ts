@@ -8,7 +8,9 @@ import type { SheetWeapon } from '../src/creature.ts';
 
 const fighter = { role: 'Warrior', calling: null, level: 5 };
 const reaver = { role: 'Reaver', calling: null, level: 5 };
-const wraith = { role: 'Wraith', calling: null, level: 5 };
+// a Wraith marks a weapon only with the Pact of the Sigil Blade (its Pact Boon)
+const wraith = { role: 'Wraith', calling: null, level: 5, talents: [{ key: 'pact_of_the_sigil_blade' }] };
+const choirWraith = { role: 'Wraith', calling: null, level: 5, talents: [{ key: 'pact_of_the_choir' }] };
 const weaver = (level: number) => ({ role: 'Mage', calling: 'Tome of Inscription', level });
 const sword = (w: Partial<SheetWeapon> = {}): SheetWeapon => ({ id: 7, name: 'Longsword', is_equipped: true, properties: ['versatile'], versatile_dice: '1d10', ...w });
 
@@ -16,6 +18,7 @@ test('powers: Reaver brands, Wraith marks, Tome of Inscription inscribes from le
     assert.deepEqual(wielderPowers(fighter), { soulBrand: false, sigilMark: false, runes: false });
     assert.equal(wielderPowers(reaver).soulBrand, true);
     assert.equal(wielderPowers(wraith).sigilMark, true);
+    assert.equal(wielderPowers(choirWraith).sigilMark, false);
     assert.equal(wielderPowers(weaver(2)).runes, false);
     assert.equal(wielderPowers(weaver(3)).runes, true);
     assert.equal(wielderPowers({ role: 'Mage', calling: 'Tome of Inscription', level: 3 }).runes, true);

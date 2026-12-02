@@ -64,6 +64,7 @@ export type RestInput = {
     exhaustion: number;
     restUses: RestUses;
     features: SheetFeature[];
+    pactMagic?: boolean;   // Pact Magic (the Wraith): every spell slot comes back on a short rest too
 };
 
 export type RestResult = {
@@ -88,7 +89,8 @@ export function takeRest(type: RestType, s: RestInput, rng: Rng): RestResult {
     const share = percent / 100;
 
     const usedSlots: UsedSlots = {};
-    for (const [lvl, used] of Object.entries(s.usedSlots)) usedSlots[lvl] = Number(used) - Math.round(Number(used) * share);
+    const slotShare = s.pactMagic ? 1 : share;
+    for (const [lvl, used] of Object.entries(s.usedSlots)) usedSlots[lvl] = Number(used) - Math.round(Number(used) * slotShare);
 
     const conditions: Record<string, boolean> = {};
     for (const [name, on] of Object.entries(s.conditions)) {

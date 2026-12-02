@@ -16,6 +16,7 @@ export type TalentEffect = {
     speed?: number;
     hit?: number;
     damage?: number;
+    spell?: number;          // spell to-hit and spell save DC
     hp_per_level?: number;   // extra max HP for every level in the role
     crit?: number;           // weapon attacks crit on this roll or higher (19 = 19–20)
     resist?: string[];       // damage types
@@ -23,7 +24,7 @@ export type TalentEffect = {
 };
 
 // When an effect counts. No `when` means always.
-export const TALENT_WHEN = ['armored', 'medium_heavy', 'one_handed', 'ranged'] as const;
+export const TALENT_WHEN = ['armored', 'medium_heavy', 'unarmored', 'shield', 'one_handed', 'ranged'] as const;
 export type TalentWhen = (typeof TALENT_WHEN)[number];
 
 // A use counter: `count` uses (a number, or your proficiency), back on a short or long rest.
@@ -45,7 +46,7 @@ export type Talent = {
     when?: TalentWhen;
     uses?: TalentUses;
     more_uses?: { feature: string; count: number };   // adds uses to another feature (Relentless: Action Surge)
-    extra_pick?: string;                               // one more pick in another choice (Weapon Master: Preferred Arms)
+    extra_pick?: string;                               // 'style': one more style pick (Second Style); other text: a pick the table tracks (Weapon Master)
 };
 
 // The first level of each tier. A role's talents open at 2, 6, 10, 14; a calling's at 3, 7, 11, 15.
@@ -78,7 +79,7 @@ export function talentSlots(talents: readonly Talent[], roleKey: string, calling
     if (level >= CALLING_CAPSTONE_LEVEL && callingKey && has(talents, callingKey, 'capstone')) slots.push({ id: `calling-${CALLING_CAPSTONE_LEVEL}`, owner: callingKey, pool: 'capstone', level: CALLING_CAPSTONE_LEVEL });
     if (level >= ROLE_CAPSTONE_LEVEL && has(talents, roleKey, 'capstone')) slots.push({ id: `role-${ROLE_CAPSTONE_LEVEL}`, owner: roleKey, pool: 'capstone', level: ROLE_CAPSTONE_LEVEL });
     // Second Style: one more Fighting Style
-    const second = pickedTalents(talents, picks).find((t) => t.extra_pick === 'Fighting Style');
+    const second = pickedTalents(talents, picks).find((t) => t.extra_pick === 'style');
     if (second) slots.push({ id: 'extra-style', owner: second.owner, pool: 'style', level: second.level });
     // only the picks this level has reached
     return slots.filter((s) => s.level <= level).sort((a, b) => a.level - b.level);
@@ -103,15 +104,16 @@ export function pickedTalents(talents: readonly Talent[], picks: TalentPicks): T
 export type TalentBonuses = {
     armor: number; saves: number; speed: number;
     hit: number; damage: number;        // every weapon (and Fists)
+    spell: number;                       // spell to-hit and spell save DC
     hpPerLevel: number;
     critOn: number;                      // weapon attacks crit on this natural roll or higher (20 = only 20)
     resist: string[];
     immune: ConditionName[];
 };
-export const NO_TALENT_BONUSES: TalentBonuses = { armor: 0, saves: 0, speed: 0, hit: 0, damage: 0, hpPerLevel: 0, critOn: 20, resist: [], immune: [] };
+export const NO_TALENT_BONUSES: TalentBonuses = { armor: 0, saves: 0, speed: 0, hit: 0, damage: 0, spell: 0, hpPerLevel: 0, critOn: 20, resist: [], immune: [] };
 
 // What the character is wearing, for talents that only count in armour (Defense, Thick Skin)
-export type ArmorWorn = { any: boolean; mediumOrHeavy: boolean };
+export type ArmorWorn = { any: boolean; mediumOrHeavy: boolean; shield?: boolean };
 
 // The bonuses that don't depend on which weapon is used. Weapon-only ones (Dueling, Archery) are weaponTalentBonus.
 export function talentBonuses(picked: readonly Talent[], armor: ArmorWorn): TalentBonuses {
@@ -122,12 +124,15 @@ export function talentBonuses(picked: readonly Talent[], armor: ArmorWorn): Tale
         if (t.when === 'one_handed' || t.when === 'ranged') continue;          // counted per weapon
         if (t.when === 'armored' && !armor.any) continue;
         if (t.when === 'medium_heavy' && !armor.mediumOrHeavy) continue;
+        if (t.when === 'unarmored' && armor.any) continue;
+        if (t.when === 'shield' && !armor.shield) continue;
         out = {
             armor: out.armor + (e.armor ?? 0),
             saves: out.saves + (e.saves ?? 0),
             speed: out.speed + (e.speed ?? 0),
             hit: out.hit + (e.hit ?? 0),
             damage: out.damage + (e.damage ?? 0),
+            spell: out.spell + (e.spell ?? 0),
             hpPerLevel: out.hpPerLevel + (e.hp_per_level ?? 0),
             critOn: Math.min(out.critOn, e.crit ?? 20),
             resist: [...new Set([...out.resist, ...(e.resist ?? [])])],
@@ -223,7 +228,13 @@ export function trimTalentChoices(talents: readonly Talent[], roleKey: string | 
 // ---- Words for the screens ----
 
 // What a role calls its level-1 style pick
-const STYLE_NAMES: Record<string, string> = { warrior: 'Fighting Style' };
+const STYLE_NAMES: Record<string, string> = {
+    warrior: 'Fighting Style', assassin: 'Trade', berserker: 'Wrath', knight: 'Knightly Code', lancer: 'Stance',
+    mage: 'Discipline', priest: 'Rite', pugilist: 'Stance', ranger: "Hunter's Discipline", reaver: 'Brand Form',
+    seer: 'Gift', songsmith: 'Instrument', summoner: 'Seal', templar: 'Vow', witch: 'Rite', wraith: 'Pact Boon',
+};
+// What a role calls its role talents, when not "Role talent" (the Wraith's are its invocations)
+const TALENT_NAMES: Record<string, string> = { wraith: 'Invocation' };
 
 // "Level 2 · Role talent", "Level 1 · Fighting Style", "Level 19 · Calling capstone"
 export function slotLabel(slot: TalentSlot, roleKey: string): string {
@@ -231,7 +242,8 @@ export function slotLabel(slot: TalentSlot, roleKey: string): string {
     const style = STYLE_NAMES[slot.owner] ?? 'Style';
     const what = slot.id === 'extra-style' ? `Second ${style}`
         : slot.pool === 'style' ? style
-            : slot.pool === 'capstone' ? `${whose} capstone` : `${whose} talent`;
+            : slot.pool === 'capstone' ? `${whose} capstone`
+                : slot.owner === roleKey && TALENT_NAMES[roleKey] ? TALENT_NAMES[roleKey] : `${whose} talent`;
     return `Level ${slot.level} · ${what}`;
 }
 

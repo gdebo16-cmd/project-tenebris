@@ -9,13 +9,16 @@ export const ITEM_SLOTS = 3;
 
 // ---- Who may do what ----
 
-export type Wielder = { role: string | null; calling: string | null; level: number };
+export type Wielder = { role: string | null; calling: string | null; level: number; talents?: { key: string }[] };
 
-// Reaver: Soul Brand. Wraith: sigil mark. Tome of Inscription from level 3: runes.
+// The Wraith's sigil mark comes with its Pact Boon "Pact of the Sigil Blade" (talents.json)
+export const SIGIL_PACT = 'pact_of_the_sigil_blade';
+
+// Reaver: Soul Brand. Wraith with the Pact of the Sigil Blade: sigil mark. Tome of Inscription from level 3: runes.
 export function wielderPowers(w: Wielder) {
     return {
         soulBrand: w.role === 'Reaver',
-        sigilMark: w.role === 'Wraith',
+        sigilMark: w.role === 'Wraith' && (w.talents ?? []).some((t) => t.key === SIGIL_PACT),
         runes: w.calling === RUNE_CALLING && w.level >= 3,
     };
 }

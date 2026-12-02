@@ -1,5 +1,6 @@
 // Armor and weapon database reads and writes: catalog, owned items, add/remove, equip.
-import { ITEM_SLOTS } from '@tenebris/rules/equipment';
+import { ITEM_SLOTS, SIGIL_PACT } from '@tenebris/rules/equipment';
+import { talentPicksFrom } from '@tenebris/rules/talents';
 import pool from '../db.js';
 import content, { getRole } from './content.js';
 import { spellName } from './spellPack.js';
@@ -400,11 +401,12 @@ export async function setWeaponSoulBrand(charId, weaponId, on) {
 }
 
 // Sigil mark (Wraith only): one marked weapon, stored as characters.sigil_item_id.
-// Returns 'not-wraith', 'not-owned' or 'ok'.
+// Returns 'not-wraith', 'no-pact' (needs the Pact of the Sigil Blade), 'not-owned' or 'ok'.
 export async function setWeaponSigilMark(charId, weaponId, on) {
     const { rows: [ch] } = await pool.query(
-        `SELECT role_id FROM characters WHERE id = $1`, [charId]);
+        `SELECT role_id, feature_choices FROM characters WHERE id = $1`, [charId]);
     if (getRole(ch?.role_id)?.name !== 'Wraith') return 'not-wraith';
+    if (!Object.values(talentPicksFrom(ch.feature_choices)).includes(SIGIL_PACT)) return 'no-pact';
     const { rows: [row] } = await pool.query(
         `SELECT id FROM character_weapons WHERE character_id = $1 AND weapon_id = $2`, [charId, weaponId]);
     if (!row) return 'not-owned';

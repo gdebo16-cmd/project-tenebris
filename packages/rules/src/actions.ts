@@ -69,7 +69,7 @@ function resolveWeapon(creature: Creature, a: WeaponAction, request: ActRequest,
 function extraFor(creature: Creature, a: WeaponAction, request: ActRequest): { error: string } | { dice: string | null; label: string; type: string; note: string } {
     if (request.extra === 'soulStrike') {
         if (!a.branded) return { error: 'Soul Strike needs the soul-branded weapon' };
-        return { dice: creature.strikes.soulStrikeDice, label: 'Soul Strike', type: 'force', note: ' (spend 1 Temper)' };
+        return { dice: creature.strikes.soulStrikeDice, label: 'Soul Strike', type: 'force', note: ' (spend 1 Soul)' };
     }
     if (request.extra === 'runicStrike') {
         if (!a.runed) return { error: 'Runic Strike needs the runed weapon' };

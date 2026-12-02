@@ -155,3 +155,10 @@ test('useMendingRune rolls 1d6 plus Intellect and spends the long-rest use', () 
     assert.deepEqual(useMendingRune(used, 'rune-9', fixedDice(4)), { error: 'Mending Rune: used until your next long rest.' });
     assert.deepEqual(useMendingRune(c, 'rune-8', fixedDice(4)), { error: 'No Mending Rune on an equipped item' });
 });
+
+test('takeRest: Pact Magic gets every slot back on a short rest', () => {
+    const input: RestInput = { hp: { current: 10, max: 10, temp: 0 }, usedSlots: { 3: 2 }, conditions: {}, exhaustion: 0, restUses: {}, features: [] };
+    const low = () => 1;   // the smallest short rest: 20%
+    assert.equal(takeRest('short', input, low).usedSlots['3'], 2);                       // 20% of 2 rounds to 0 back
+    assert.equal(takeRest('short', { ...input, pactMagic: true }, low).usedSlots['3'], 0);
+});

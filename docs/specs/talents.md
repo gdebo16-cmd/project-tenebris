@@ -208,3 +208,10 @@ modifier (1d10 at 10, 2d8 at 15). Uses = proficiency, long rest. [uses]
   *Checked (2026-12-02):* nothing to move. The old Fighting Style / Battle Drills pickers were only in
   `role_features.json`, never on the form, so no character has saved picks for them; Preferred Arms is unchanged.
 - **T7 The other 15 roles**, a few at a time, each batch shown to Gabriel before it goes in.
+  *Done (2026-12-02):* Gabriel: "just do them all and try not to change the core idea of each role", and the Wraith as an
+  angelic 5e warlock. 1,256 more talents (1,341 in all); per role a style pick, about 30 role talents, 3 capstones, and
+  12 + 2 per calling. What changed per role, and the conflicts in the old text, are in `talents-roles-notes.md`.
+  Shared code: the `spell` effect, `when` `shield` / `unarmored`, `extra_pick: "style"` for every role, style and talent
+  names per role (`STYLE_NAMES`, `TALENT_NAMES` in talents.ts), a feature row that is also a talent shows only once
+  picked (`onlyPickedTalentFeatures`), Pact Magic for the Wraith (warlock slot table in role_spell_slots.json, every
+  slot back on a short rest, spells known), and the Wraith's sigil mark needs its Pact of the Sigil Blade.

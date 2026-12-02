@@ -21,7 +21,7 @@ Every AI reads this first and adds a Log entry last. Newest entry on top.
 - **Side track, Turn economy:** **E1–E8 built and checked** on branch `feat/board-tune` (not merged, not pushed), plus E2b (reactions) and E2c (summons). Spec `docs/specs/turn-economy.md`; check `tests/e2e/turns.spec.js`. Gabriel kept all five "Decisions made while building" (2026-12-01). Not yet seen by Gabriel on a real board.
 - **Board tokens (2026-12-01, same branch):** no floating name/health labels (Gabriel); 3D **figures** stand on the base in place of the card (`tokens/figures.ts`: by portrait, a monster without a picture by its pack name; Wyrdling, Amethyst Vellari, Bandit); the piece is **sized** by the creature (Tiny … Titanic, all on one hex for now).
 - **Side track, Actions:** the other 5e actions (Dodge, Help, Disengage, Hide, Search, Use an Object, Ready), spec `docs/specs/actions.md`, steps A1–A9. **A1, A2, A2b (all the conditions' effects, death rolls, the madness wheel), A3 (Dodge, Help), A4 (opportunity attacks), A5 (Disengage) and A6 (Hide and Search) done** on `feat/board-tune`, with `sleep` renamed `grabbed` and exhaustion capped at 8. **After merging into `main`, run `npm run migrate`** (`1796159537552_conditions-grabbed-exhaustion-8`, plus the gear rework's `simple-armor`, `simple-weapons` and `simple-items`; written, not run). Next: A7 Use an Object (ask Gabriel first).
-- **In progress:** Claude — role and calling talents (spec `docs/specs/talents.md`, Warrior pilot done T1–T6; T7 the other 15 roles waits for Gabriel), branch `feat/talents-retrain`.
+- **In progress:** Claude — role and calling talents (spec `docs/specs/talents.md`, all 16 roles done, T1–T7), branch `feat/talents-roles`, waiting for Gabriel's review and merge.
 
 ## Next
 
@@ -38,6 +38,23 @@ Every AI reads this first and adds a Log entry last. Newest entry on top.
 See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
+
+### 2026-12-02 — Claude (talents T7: all 15 other roles; the Wraith as an angelic warlock)
+Branch **`feat/talents-roles`** (from main after T5 was merged), not merged, not pushed.
+- Gabriel: "just do them all and try not to change the core idea of each role"; the Wraith "built like an angelic
+  version of dnds 5e warlock". Written by 5 helper agents from one brief, merged and checked by a script, then by hand.
+- Data: talents.json 85 -> 1,341; roles.json level guides rebuilt to each role's core (callings keep their signature);
+  role_features.json: core counters, old non-core rows no longer show; role_spell_slots.json: the Wraith's warlock table.
+- Code: talents.ts (`spell`, `shield`/`unarmored`, `extra_pick: "style"`, STYLE_NAMES / TALENT_NAMES), creature.ts
+  (spell bonus, sigil mark needs the pact, no double counters), sheetState.ts (`pactMagic`: all slots back on a short
+  rest), spellLimits.ts (Wraith known spells from 1), equipment.ts `SIGIL_PACT`, server `onlyPickedTalentFeatures`,
+  sigil-mark 403 without the pact; Soul Strike spends a Soul (the Temper pool folded into Souls).
+- `docs/specs/talents-roles-notes.md`: per role the style, the core and the notes, including **conflicts in the old
+  text for Gabriel** (e.g. Summoner and Witch casting tables, Reaver and Templar casting stats, Mark of Corruption).
+- Checks: 352 tests; typecheck clean except `DiceLab.tsx` (Gabriel's own work in progress, not committed here);
+  live: every role's Role tab at level 20 (20 picks, right names, no page errors); a finished Wraith: [0,0,2] slots at
+  5, pact flag, sigil mark refused without / allowed with the pact, unpicked ember invocations hidden.
+- Left uncommitted on purpose: Gabriel's `DiceLab.tsx`, `package.json` and `package-lock.json` changes.
 
 ### 2026-12-02 — Claude (talents T5: one swap per level)
 Branch **`feat/talents-retrain`** (cut from `fix/npm-audit`, so it holds that fix too), not merged, not pushed.

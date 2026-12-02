@@ -15,6 +15,7 @@ import { weaponRuneEffects, armorRuneEffects, runicStrikeDice, utilityRuneEffect
 import { RUNE_CALLING } from './runeLimits.ts';
 import type { MonsterInfo } from './monster.ts';
 import { boostsFrom, type Boosts } from './items.ts';
+import { SIGIL_PACT } from './equipment.ts';
 import { talentBonuses, weaponTalentBonus, talentFeatures, extraUsesFrom, type Talent, type TalentBonuses } from './talents.ts';
 
 // ---- What the server sends (only the fields this file reads) ----
@@ -57,6 +58,7 @@ export type SheetCharacter = {
     copper?: number | null; silver?: number | null; gold?: number | null; crowns?: number | null; oracles?: number | null;
     has_embers?: boolean; embers_spent?: number | null; cracks?: number | null; crack_max?: number | null;
     breach_dc?: number | null; breach_dc_scaling?: ScalingStep[] | null;
+    pact_magic?: boolean;    // the role's slots all come back on a short rest (Wraith)
 };
 // Items and features aren't calculated here; blocks show them as they come (typed loosely until R7 types the server)
 export type SheetItem = { id: number; name: string; is_equipped?: boolean; [field: string]: unknown };
@@ -111,7 +113,7 @@ export type Creature = {
     conditions: Record<string, boolean>;
     causes: Record<string, Cause>;    // who caused the conditions that are on (A2b-4); only some have one
     exhaustion: number;
-    spellcasting: { toHit: number; saveDc: number; slots: number[]; usedSlots: Record<string, number> };
+    spellcasting: { toHit: number; saveDc: number; slots: number[]; usedSlots: Record<string, number>; pact?: boolean };
     // The spell book caps (null = no cap): cantrips, prepared and known spells at this level
     spellLimits: { cantrips: number; prepared: number; known: number; shared?: boolean } | null;
     restUses: RestUses;             // per-rest feature uses spent (characters.rest_uses)
@@ -164,20 +166,25 @@ export function characterToCreature(data: SheetData): Creature {
     // Worn magic items and potions drunk since the last rest (items.ts)
     const restUses: RestUses = ch.rest_uses ?? {};
     const boosts = boostsFrom(data.ownedItems ?? [], restUses);
-    const spellToHit = spellMod + prof + boosts.spell;
-
-    // Picked talents (talents.ts): their numbers count like item boosts. Some only count in armour.
+    // Picked talents (talents.ts): their numbers count like item boosts. Some only count in armour or with a shield.
     const talents = data.talents ?? [];
     const wornBody = ownedArmor.filter((a) => a.is_equipped && a.armor_type !== 'shield');
-    const tb = talentBonuses(talents, { any: wornBody.length > 0, mediumOrHeavy: wornBody.some((a) => a.armor_type === 'medium' || a.armor_type === 'heavy') });
+    const hasShield = ownedArmor.some((a) => a.is_equipped && a.armor_type === 'shield');
+    const tb = talentBonuses(talents, {
+        any: wornBody.length > 0,
+        mediumOrHeavy: wornBody.some((a) => a.armor_type === 'medium' || a.armor_type === 'heavy'),
+        shield: hasShield,
+    });
     const extraUses = extraUsesFrom(talents);
     // Dueling needs the other hand empty: one weapon equipped and no shield
-    const otherHandEmpty = ownedWeapons.filter((w) => w.is_equipped).length === 1 && !ownedArmor.some((a) => a.is_equipped && a.armor_type === 'shield');
+    const otherHandEmpty = ownedWeapons.filter((w) => w.is_equipped).length === 1 && !hasShield;
+    const spellToHit = spellMod + prof + boosts.spell + tb.spell;
     const spellSave = 8 + spellToHit;
 
     const isReaver = ch.class_name === 'Reaver';
     const isRuneCaller = ch.subclass_name === RUNE_CALLING && level >= 3;   // Tome of Inscription
-    const isWraith = ch.class_name === 'Wraith';
+    // the sigil mark needs the Pact of the Sigil Blade (equipment.ts SIGIL_PACT)
+    const isWraith = ch.class_name === 'Wraith' && (data.talents ?? []).some((t) => t.key === SIGIL_PACT);
     const cracks = Number(ch.cracks ?? 0);
 
     const venom = boosts.venom ? [{ name: 'Blade Poison', dice: boosts.venom, type: 'poison' }] : [];
@@ -278,7 +285,7 @@ export function characterToCreature(data: SheetData): Creature {
         conditions: Object.fromEntries(Object.entries(cleanConditions(ch.conditions)).map(([k, on]) => [k, on && !(tb.immune as string[]).includes(k)])),
         causes: causesOf(ch.conditions),
         exhaustion: cleanExhaustion(ch.exhaustion),
-        spellcasting: { toHit: spellToHit, saveDc: spellSave, slots: getSpellSlots(level, ch.spell_slots), usedSlots: ch.used_slots ?? {} },
+        spellcasting: { toHit: spellToHit, saveDc: spellSave, slots: getSpellSlots(level, ch.spell_slots), usedSlots: ch.used_slots ?? {}, pact: !!ch.pact_magic },
         spellLimits: getSpellCaps(ch.class_name, level, ch.subclass_name ?? null),
         restUses,
         purse: purseOf(ch),
@@ -296,8 +303,10 @@ export function characterToCreature(data: SheetData): Creature {
         strikes: { soulStrikeDice: level >= 23 ? '3d8' : level >= 11 ? '2d8' : '1d8', runicStrikeDice: runicStrikeDice(level) },
         gear: { armor: ownedArmor, weapons: ownedWeapons, items: data.ownedItems ?? [] },
         allSpells: data.learnedSpells ?? [],
-        // Features with uses or dice, then the picked talents that have uses. Some talents add uses to a feature.
-        features: [...(data.actionFeatures ?? []), ...talentFeatures(talents, level, prof)].map((row) => {
+        // Features with uses or dice, then the picked talents that have uses (unless a feature row of that name already
+        // counts them, e.g. a Wraith invocation that spends embers). Some talents add uses to a feature.
+        features: [...(data.actionFeatures ?? []), ...talentFeatures(talents, level, prof)
+            .filter((t) => !(data.actionFeatures ?? []).some((f) => f.name === t.name))].map((row) => {
             const f = extraUses[row.name] ? { ...row, extra_uses: extraUses[row.name] } : row;
             return { ...f, key: featureKey(f), perRest: perRestUses(f, level, restUses), diceNow: featureDiceAt(f, level) };
         }),

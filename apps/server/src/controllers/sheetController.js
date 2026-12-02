@@ -35,7 +35,11 @@ export async function loadSheetData(charId, ownerId) {
         Characters.getActionFeatures(character.role_id, character.calling_id, character.level, character.species_id),
     ]);
     character.spell_slots = spellSlots;
-    return { character, ownedArmor, ownedWeapons, ownedItems, learnedSpells, actionFeatures, talents: Characters.talentsOf(character) };
+    return {
+        character, ownedArmor, ownedWeapons, ownedItems, learnedSpells,
+        actionFeatures: Characters.onlyPickedTalentFeatures(character, actionFeatures),
+        talents: Characters.talentsOf(character),
+    };
 }
 
 export async function getCharacterSheet(req, res) {
@@ -183,6 +187,7 @@ export async function rest(req, res) {
         exhaustion: creature.exhaustion,
         restUses: creature.restUses,
         features: creature.features,
+        pactMagic: creature.spellcasting.pact,
     }, rng);
     if (r.heal > 0) await Characters.changeHp(who.charId, who.ownerId, r.heal);
     if (r.clearTemp) await Characters.setTempHp(who.charId, who.ownerId, 0, true);

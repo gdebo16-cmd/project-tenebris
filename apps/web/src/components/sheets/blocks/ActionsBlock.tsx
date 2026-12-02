@@ -158,7 +158,7 @@ export default function ActionsBlock({ creature, canEdit, onAct, onNote, onCast,
                 <button type="button" className={styles.buttonPrimary} disabled={!canEdit} aria-label={`${a.name} damage`}
                     onClick={() => onAct({ actionKey: a.key, kind: 'damage' }, `${a.name}: `)}>{a.dice}{a.dmgMod ? signed(a.dmgMod) : ''}</button>
                 {a.branded && (
-                    <button type="button" className={styles.button} disabled={!canEdit} title="Soul Strike: on a hit, spend 1 Temper"
+                    <button type="button" className={styles.button} disabled={!canEdit} title="Soul Strike: on a hit, spend 1 Soul"
                         onClick={() => onAct({ actionKey: a.key, kind: 'damage', extra: 'soulStrike' }, `${a.name}: `)}>+{creature.strikes.soulStrikeDice} Soul</button>
                 )}
                 {a.runed && (

@@ -11,11 +11,13 @@ import { fixedDice } from './helpers.ts';
 
 const read = (file: string) => JSON.parse(fs.readFileSync(new URL(`../../content/source/${file}`, import.meta.url), 'utf8'));
 const TALENTS = read('talents.json') as Talent[];
-const ROLES = read('roles.json') as { key: string; callings: { key: string }[] }[];
+const ROLES = read('roles.json') as { key: string; levels: { features: { name: string }[] }[]; callings: { key: string; features?: { name: string }[] }[] }[];
+// Core and signature feature names (a "more uses" talent may point at one)
+const CORE_NAMES = new Set(ROLES.flatMap((r) => [...r.levels.flatMap((l) => l.features.map((f) => f.name)), ...r.callings.flatMap((c) => (c.features ?? []).map((f) => f.name))]));
 
 const roleKeys = new Set(ROLES.map((r) => r.key));
 const callingKeys = new Set(ROLES.flatMap((r) => r.callings.map((c) => c.key)));
-const EFFECT_KEYS = ['armor', 'saves', 'speed', 'hit', 'damage', 'hp_per_level', 'crit', 'resist', 'immune'];
+const EFFECT_KEYS = ['armor', 'saves', 'speed', 'hit', 'damage', 'spell', 'hp_per_level', 'crit', 'resist', 'immune'];
 
 test('every talent has a unique key and belongs to a real role or calling', () => {
     const keys = TALENTS.map((t) => t.key);
@@ -47,7 +49,19 @@ test('effects, conditions and use counters use words the game knows', () => {
             assert.ok(['short', 'long'].includes(t.uses.rest), t.name);
         }
         // "more uses" must point at a core feature or another talent
-        if (t.more_uses) assert.ok(['Action Surge', 'Draw Breath'].includes(t.more_uses.feature) || names.has(t.more_uses.feature), `${t.name}: ${t.more_uses.feature}`);
+        if (t.more_uses) assert.ok(CORE_NAMES.has(t.more_uses.feature) || names.has(t.more_uses.feature), `${t.name}: ${t.more_uses.feature}`);
+    }
+});
+
+test('every role: enough choice at every level', () => {
+    for (const role of ROLES) {
+        const of = (owner: string, pool: string) => TALENTS.filter((t) => t.owner === owner && t.pool === pool);
+        assert.ok(of(role.key, 'talent').length >= 27, `${role.key}: role pool`);
+        assert.equal(of(role.key, 'capstone').length, 3, role.key);
+        for (const c of role.callings) {
+            assert.equal(of(c.key, 'talent').length, 12, c.key);
+            assert.equal(of(c.key, 'capstone').length, 2, c.key);
+        }
     }
 });
 
@@ -80,7 +94,7 @@ test('talentSlots: a style at 1, role picks on even levels, calling picks on odd
     assert.equal(at20.filter((id) => id.startsWith('calling-')).length, 9);   // 8 talents + the capstone
     assert.ok(at20.includes('calling-19') && at20.includes('role-20'));
     // a role with no talents written yet gets no picks
-    assert.deepEqual(talentSlots(TALENTS, 'witch', null, 10), []);
+    assert.deepEqual(talentSlots(TALENTS, 'nobody', null, 10), []);
 });
 
 test('talentSlots: Second Style opens one more Fighting Style pick', () => {
@@ -252,4 +266,14 @@ test('lastSwapLevel reads the swap marker', () => {
     assert.equal(lastSwapLevel({}), 0);
     assert.equal(lastSwapLevel(null), 0);
     assert.deepEqual(talentPicksFrom({ 'talent-swap': ['7'], 'talent:style': ['defense'] }), { style: 'defense' });
+});
+
+// ---- T7 shared pieces: spell bonus, shield / unarmored, Pact Magic ----
+
+test('talentBonuses: spell bonus, and shield / unarmored talents', () => {
+    const fake = (when: Talent['when'], effect: Talent['effect']): Talent => ({ key: `k${when}`, name: 'x', owner: 'warrior', pool: 'talent', level: 2, text: 'x', effect, when });
+    const picked = [fake(undefined, { spell: 1 }), fake('shield', { armor: 1 }), fake('unarmored', { armor: 2 })];
+    assert.equal(talentBonuses(picked, { any: false, mediumOrHeavy: false }).spell, 1);
+    assert.equal(talentBonuses(picked, { any: false, mediumOrHeavy: false }).armor, 2);              // no armour, no shield
+    assert.equal(talentBonuses(picked, { any: true, mediumOrHeavy: false, shield: true }).armor, 1); // armour and a shield
 });
