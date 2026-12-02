@@ -16,7 +16,8 @@ import {
 } from 'three'
 import { surfaceSet, TERRAIN_SETS, textureUrl, type GroundSet } from './groundTextures.ts'
 import { useGraphics } from '../../../../features/table/hooks/graphicsSettings.ts'
-import { NOISE_GLSL, WHERE_GLSL, ICE_COLOUR, ICE_ROUGHNESS, WATER_COLOUR, WATER_FOAM, WATER_RIPPLES, waterTime } from './boardLooks.ts'
+import { NOISE_GLSL, WHERE_GLSL, ICE_COLOUR, ICE_ROUGHNESS, WATER_COLOUR, WATER_FOAM, WATER_RIPPLES, waterTime, addGroundColours, setGroundColours } from './boardLooks.ts'
+import { useTune } from '../Tune.tsx'
 import { HEIGHT_STEP, sheetOf, type BoardFrame } from './hexMath.ts'
 
 type Shader = Parameters<Material['onBeforeCompile']>[0];
@@ -264,8 +265,8 @@ for (int i = 0; i < 7; i++) {
         vec4 b = textureGrad(uGroundColour, vec3(uvB, float(li)), dFdx(uvB), dFdy(uvB));
         samp = mix(a, b, bomb);
         // lift and cool: the table's warm lamp would otherwise turn white snow pink
-        samp.rgb = mix(samp.rgb, vec3(0.93, 0.96, 1.0), 0.42);
-        samp.rgb = min(samp.rgb * vec3(0.98, 1.0, 1.06) + vec3(0.04, 0.045, 0.06), vec3(1.0));
+        samp.rgb = mix(samp.rgb, uSnowTint, uSnowTintAmount);
+        samp.rgb = min(samp.rgb * uSnowCool + uSnowLift, vec3(1.0));
         samp.a = mix(samp.a, 0.72, 0.35);
         vec3 na = textureGrad(uGroundNormal, vec3(uv, float(li)), dFdx(uv), dFdy(uv)).xyz * 2.0 - 1.0;
         vec3 nb = textureGrad(uGroundNormal, vec3(uvB, float(li)), dFdx(uvB), dFdy(uvB)).xyz * 2.0 - 1.0;
@@ -276,8 +277,8 @@ for (int i = 0; i < 7; i++) {
         nor = textureGrad(uGroundNormal, vec3(uv, float(li)), gdx, gdy).xyz * 2.0 - 1.0;
         if (isGrass > 0.5) {
             float luma = dot(samp.rgb, vec3(0.3, 0.59, 0.11));
-            vec3 green = vec3(0.22, 0.42, 0.16) * (0.5 + luma);
-            samp.rgb = mix(samp.rgb, green, 0.3) * vec3(0.88, 1.06, 0.78);
+            vec3 green = uGrassTint * (0.5 + luma);
+            samp.rgb = mix(samp.rgb, green, uGrassTintAmount) * uGrassGrade;
         }
     }
     // snow wins the blend: dark neighbour ground (dirt, dry grass) must not smear in as brown blotches
@@ -330,6 +331,7 @@ type Uniforms = Record<string, { value: unknown }>;
 function groundLook(uniforms: Uniforms) {
     return (shader: Shader) => {
         Object.assign(shader.uniforms, uniforms);
+        addGroundColours(shader);
         shapeGround(shader, 'uWaterDip', `${GROUND_TOP.toFixed(3)}`);
         shader.fragmentShader = 'varying vec3 vGroundN;\nuniform highp sampler2DArray uGroundColour;\nuniform highp sampler2DArray uGroundNormal;\nuniform float uTextureScale;\nuniform float uLayerKind[16];\n'
             + NOISE_GLSL + shader.fragmentShader
@@ -344,6 +346,7 @@ function naturalWaterLook(uniforms: Uniforms) {
     return (shader: Shader) => {
         Object.assign(shader.uniforms, uniforms);
         shader.uniforms.uWaterTime = waterTime;
+        addGroundColours(shader);
         shapeGround(shader, '0.0', `${(GROUND_TOP + 0.005).toFixed(3)}`);
         shader.fragmentShader = 'varying vec3 vGroundN;\nuniform float uWaterTime;\n' + NOISE_GLSL + shader.fragmentShader
             .replace('void main() {', HEX_GLSL + 'void main() {')
@@ -365,6 +368,8 @@ type NaturalProps = {
 
 // The Natural ground: loads only this board's pictures (it suspends until they're ready: wrap it in Suspense)
 export function NaturalGround({ hexes, terrain, surfaces, heights, cliffs = NO_CLIFFS, radius, frame }: NaturalProps) {
+    const tune = useTune();
+    setGroundColours({ water: tune['Water'], ice: tune['Ice'], natural: tune['Natural'] });   // water, ice, snow and grass colours (Tune.tsx)
     const graphics = useGraphics();
     const pictureSize = graphics.textureQuality === '2k' ? PICTURE_SIZE_HIGH : PICTURE_SIZE_LOW;
     const plan = useMemo(() => planGround(hexes, terrain, surfaces, heights), [hexes, terrain, surfaces, heights]);
@@ -410,6 +415,10 @@ export function NaturalGround({ hexes, terrain, surfaces, heights, cliffs = NO_C
         m.onBeforeCompile = naturalWaterLook(uniforms);
         return m;
     }, [uniforms]);
+    // how shiny the water is: 'Water' in Tune.tsx
+    water.roughness = tune['Water'].roughness;
+    water.clearcoat = tune['Water'].coat;
+    water.clearcoatRoughness = tune['Water'].coatRough;
     useEffect(() => () => { ground.dispose(); water.dispose(); }, [ground, water]);
 
     // one flat sheet over the board (laid flat in its own corners, so its positions are world positions), finely cut

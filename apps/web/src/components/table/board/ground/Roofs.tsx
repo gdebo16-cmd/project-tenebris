@@ -5,7 +5,8 @@
 // Built in code: each roof hex is 12 thin triangles around its middle; a point shared by two hexes gets the same
 // height from both, so the patch is one unbroken surface. Its colour and shape: the 'Roofs' group in Tune.tsx.
 // T10.4: each patch fades to see-through while a token stands under it (for everyone: fog of war still hides what a
-// player can't see), and in the Map Editor every roof is faint, so the DM can paint inside.
+// player can't see), and in the Map Editor while a paint tool is on, so the DM can paint inside. An empty roof is
+// otherwise solid, in the editor too (Gabriel, 2026-12-01).
 // Looks only: no rule reads roofs, and clicks go through it (the DM paints and picks inside).
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
@@ -130,8 +131,8 @@ function FadingRoof({ geometry, target }: { geometry: BufferGeometry; target: nu
 }
 
 // top: how tall the walls are (the roof sits on them). tokensAt: the hexes tokens stand on, as "q,r q,r ..."
-// (one text, so the roofs only look again when a token really moves). editing: the Map Editor (every roof faint).
-export function Roofs({ roofs, heights, tokensAt, editing }: { roofs?: Record<string, 1>; heights: Record<string, number>; tokensAt: string; editing: boolean }) {
+// (one text, so the roofs only look again when a token really moves). peek: the Map Editor with a paint tool on.
+export function Roofs({ roofs, heights, tokensAt, peek }: { roofs?: Record<string, 1>; heights: Record<string, number>; tokensAt: string; peek: boolean }) {
     const look = useTune()['Roofs'];
     const top = useTune()['Walls'].tall;          // H1: the roof sits on the walls, whatever their height
     const patches = useMemo(() => (roofs ? buildRoofs(roofs, heights, top, look) : []),
@@ -142,7 +143,7 @@ export function Roofs({ roofs, heights, tokensAt, editing }: { roofs?: Record<st
         <>
             {patches.map((patch, i) => {
                 const someoneInside = spots.some((key) => patch.keys.has(key));
-                const target = editing ? look.editorOpacity : someoneInside ? look.insideOpacity : 1;
+                const target = someoneInside ? look.insideOpacity : peek ? look.editorOpacity : 1;
                 return <FadingRoof key={i} geometry={patch.geometry} target={target} />;
             })}
         </>

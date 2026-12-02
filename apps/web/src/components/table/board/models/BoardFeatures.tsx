@@ -4,9 +4,9 @@
 //   others  : thin tree, bush, rubble (rough: +1 to walk in), crate, barrel (climbed over: +2): OBJECT_RULES in the rules
 // Every piece is built from simple shapes in code, in the same painted style as the board. Clicking a piece clicks
 // its hex, so the DM's brushes still work on top of it.
-import { useRef } from 'react'
+import { useMemo, useRef } from 'react'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
-import type { Mesh, PointLight } from 'three'
+import { Color, type Mesh, type PointLight } from 'three'
 import { type BoardStyle, type Hex, type Feature, pictureOf } from '@tenebris/rules/board'
 import { hexToWorld, fixedRandom, liftOf } from '../ground/TableScenery.tsx'
 import { paintStone } from '../ground/boardLooks.ts'
@@ -15,9 +15,9 @@ import { useTune } from '../Tune.tsx'
 
 type Click = (hex: Hex, e: ThreeEvent<MouseEvent>) => void;
 
-// What each feature is called on the DM's buttons, and its default colour where it has one
-export const FEATURE_LOOK: Record<Feature['kind'], { label: string; color?: string }> = {
-    light:   { label: 'Light', color: '#ffd08a' },
+// What each feature is called on the DM's buttons. (A new Light's colour: 'Object lights' -> newLightColor in Tune.tsx.)
+export const FEATURE_LOOK: Record<Feature['kind'], { label: string }> = {
+    light:   { label: 'Light' },
     brazier: { label: 'Brazier' },
     torch:   { label: 'Wall torch' },
     gate:    { label: 'Gate' },          // drawn with the walls it joins (TableScenery.tsx)
@@ -49,10 +49,16 @@ function useFlicker(light: React.RefObject<PointLight | null>, base: number, see
     });
 }
 
+// A flame's colour, brighter than white (colour x glow) so the bloom makes it glow. From 'Object lights' in Tune.tsx.
+function useFlameColor(color: string, glow: number) {
+    return useMemo(() => new Color(color).multiplyScalar(glow).toArray() as [number, number, number], [color, glow]);
+}
+
 function Light({ color, size, seed }: { color: string; size: number; seed: number }) {
     const light = useRef<PointLight>(null);
     const orb = useRef<Mesh>(null);
-    useFlicker(light, useTune()['Object lights'].lightPower, seed, false);
+    const look = useTune()['Object lights'];
+    useFlicker(light, look.lightPower, seed, false);
     useFrame(({ clock }) => { if (orb.current) orb.current.position.y = 1.2 + Math.sin(clock.elapsedTime * 1.1 + seed) * 0.06; });
     return (
         <>
@@ -61,7 +67,7 @@ function Light({ color, size, seed }: { color: string; size: number; seed: numbe
                 <meshBasicMaterial color={color} toneMapped={false} />
             </mesh>
             {/* size = how far the light reaches (in hexes, roughly) */}
-            <pointLight ref={light} position={[0, 1.2, 0]} color={color} distance={4 * size + 2} decay={2} intensity={0} />
+            <pointLight ref={light} position={[0, 1.2, 0]} color={color} distance={look.lightReach * size + look.lightReachBase} decay={2} intensity={0} />
         </>
     );
 }
@@ -74,6 +80,8 @@ function WallTorch({ seed }: { seed: number }) {
     const light = useRef<PointLight>(null);
     const flame = useRef<Mesh>(null);
     const look = useTune()['Object lights'];
+    const pieces = useTune()['Pieces'];
+    const flameRgb = useFlameColor(look.flameColor, look.flameGlow);
     useFlicker(light, look.torchPower, seed, true);
     useFrame(({ clock }) => {
         const t = clock.elapsedTime + seed;
@@ -85,17 +93,17 @@ function WallTorch({ seed }: { seed: number }) {
             {/* the iron bracket against the wall, and the torch leaning out of it */}
             <mesh position={[0, 1.7, 0]} castShadow>
                 <boxGeometry args={[0.05, 0.22, 0.12]} />
-                <meshStandardMaterial color="#26211c" metalness={0.6} roughness={0.5} />
+                <meshStandardMaterial color={pieces.iron} metalness={pieces.ironShine} roughness={pieces.ironRough} />
             </mesh>
             <mesh position={[0.07, 1.8, 0]} rotation={[0, 0, -0.35]} castShadow>
                 <cylinderGeometry args={[0.03, 0.025, 0.36, 8]} />
-                <meshStandardMaterial color="#5a3b22" roughness={0.9} />
+                <meshStandardMaterial color={pieces.torchWood} roughness={pieces.woodRough} />
             </mesh>
             <mesh ref={flame} position={[0.13, 2.0, 0]}>
                 <sphereGeometry args={[1, 10, 10]} />
-                <meshBasicMaterial color={[4, 1.8, 0.5]} toneMapped={false} />
+                <meshBasicMaterial color={flameRgb} toneMapped={false} />
             </mesh>
-            <pointLight ref={light} position={[0.25, 2.08, 0]} color={look.fireColor} distance={7} decay={2} intensity={0} />
+            <pointLight ref={light} position={[0.25, 2.08, 0]} color={look.fireColor} distance={look.torchReach} decay={2} intensity={0} />
         </group>
     );
 }
@@ -104,6 +112,8 @@ function Brazier({ seed }: { seed: number }) {
     const light = useRef<PointLight>(null);
     const flame = useRef<Mesh>(null);
     const look = useTune()['Object lights'];
+    const pieces = useTune()['Pieces'];
+    const flameRgb = useFlameColor(look.flameColor, look.flameGlow);
     useFlicker(light, look.brazierPower, seed, true);
     useFrame(({ clock }) => {
         const t = clock.elapsedTime + seed;
@@ -114,34 +124,35 @@ function Brazier({ seed }: { seed: number }) {
         <>
             <mesh position={[0, 0.3, 0]} castShadow>
                 <cylinderGeometry args={[0.06, 0.1, 0.45, 8]} />
-                <meshStandardMaterial color="#2b2520" metalness={0.6} roughness={0.5} />
+                <meshStandardMaterial color={pieces.brazierStand} metalness={pieces.ironShine} roughness={pieces.ironRough} />
             </mesh>
             <mesh position={[0, 0.58, 0]} castShadow>
                 <cylinderGeometry args={[0.32, 0.18, 0.18, 16, 1, true]} />
-                <meshStandardMaterial color="#3a2f25" metalness={0.7} roughness={0.4} side={2} />
+                <meshStandardMaterial color={pieces.brazierBowl} metalness={pieces.bowlShine} roughness={pieces.bowlRough} side={2} />
             </mesh>
             <mesh ref={flame} position={[0, 0.78, 0]}>
                 <sphereGeometry args={[1, 12, 12]} />
-                <meshBasicMaterial color={[4, 1.8, 0.5]} toneMapped={false} />
+                <meshBasicMaterial color={flameRgb} toneMapped={false} />
             </mesh>
-            <pointLight ref={light} position={[0, 0.95, 0]} color={look.fireColor} distance={8} decay={2} intensity={0} />
+            <pointLight ref={light} position={[0, 0.95, 0]} color={look.fireColor} distance={look.brazierReach} decay={2} intensity={0} />
         </>
     );
 }
 
 function Tree({ seed }: { seed: number }) {
+    const pieces = useTune()['Pieces'];
     const lean = (seed % 1) * 0.15 - 0.075;
     return (
         <group rotation={[lean, 0, -lean]}>
             <mesh position={[0, 0.5, 0]} castShadow>
                 <cylinderGeometry args={[0.1, 0.16, 1, 8]} />
-                <meshStandardMaterial color="#5a4030" roughness={1} onBeforeCompile={paintStone} />
+                <meshStandardMaterial color={pieces.bark} roughness={1} onBeforeCompile={paintStone} />
             </mesh>
             {/* three leafy clumps, a bit different on every tree */}
             {[[0, 1.25, 0, 0.62], [0.28, 1.05, 0.12, 0.42], [-0.22, 1.1, -0.18, 0.45]].map(([x, y, z, r], i) => (
                 <mesh key={i} position={[x, y, z]} castShadow>
                     <icosahedronGeometry args={[r, 1]} />
-                    <meshStandardMaterial color={i === 0 ? '#3d6b2a' : '#4a7a31'} roughness={1} flatShading onBeforeCompile={paintStone} />
+                    <meshStandardMaterial color={i === 0 ? pieces.leaves : pieces.leavesLight} roughness={1} flatShading onBeforeCompile={paintStone} />
                 </mesh>
             ))}
         </group>
@@ -149,12 +160,13 @@ function Tree({ seed }: { seed: number }) {
 }
 
 function Bush() {
+    const pieces = useTune()['Pieces'];
     return (
         <>
             {[[0, 0.28, 0, 0.32], [0.25, 0.22, 0.1, 0.24], [-0.2, 0.2, -0.12, 0.26]].map(([x, y, z, r], i) => (
                 <mesh key={i} position={[x, y, z]} castShadow>
                     <icosahedronGeometry args={[r, 1]} />
-                    <meshStandardMaterial color="#456f2c" roughness={1} flatShading onBeforeCompile={paintStone} />
+                    <meshStandardMaterial color={pieces.bush} roughness={1} flatShading onBeforeCompile={paintStone} />
                 </mesh>
             ))}
         </>
@@ -162,54 +174,58 @@ function Bush() {
 }
 
 function Boulder() {
+    const pieces = useTune()['Pieces'];
     return (
         <mesh position={[0, 0.35, 0]} scale={[0.75, 0.5, 0.65]} castShadow>
             <dodecahedronGeometry args={[1, 0]} />
-            <meshStandardMaterial color="#7a756c" roughness={1} flatShading onBeforeCompile={paintStone} />
+            <meshStandardMaterial color={pieces.stone} roughness={1} flatShading onBeforeCompile={paintStone} />
         </mesh>
     );
 }
 
 function Pillar() {
+    const pieces = useTune()['Pieces'];
     return (
         <>
             <mesh position={[0, 0.08, 0]} castShadow receiveShadow>
                 <cylinderGeometry args={[0.5, 0.55, 0.16, 8]} />
-                <meshStandardMaterial color="#8c867a" roughness={1} onBeforeCompile={paintStone} />
+                <meshStandardMaterial color={pieces.pillarEnds} roughness={1} onBeforeCompile={paintStone} />
             </mesh>
             <mesh position={[0, 0.9, 0]} castShadow receiveShadow>
                 <cylinderGeometry args={[0.32, 0.36, 1.5, 16]} />
-                <meshStandardMaterial color="#9a9488" roughness={1} onBeforeCompile={paintStone} />
+                <meshStandardMaterial color={pieces.pillar} roughness={1} onBeforeCompile={paintStone} />
             </mesh>
             <mesh position={[0, 1.72, 0]} castShadow>
                 <cylinderGeometry args={[0.48, 0.38, 0.16, 8]} />
-                <meshStandardMaterial color="#8c867a" roughness={1} onBeforeCompile={paintStone} />
+                <meshStandardMaterial color={pieces.pillarEnds} roughness={1} onBeforeCompile={paintStone} />
             </mesh>
         </>
     );
 }
 
 function Crate() {
+    const pieces = useTune()['Pieces'];
     return (
         <mesh position={[0, 0.3, 0]} castShadow receiveShadow>
             <boxGeometry args={[0.6, 0.6, 0.6]} />
-            <meshStandardMaterial color="#8a6238" roughness={0.9} onBeforeCompile={paintStone} />
+            <meshStandardMaterial color={pieces.crate} roughness={pieces.woodRough} onBeforeCompile={paintStone} />
         </mesh>
     );
 }
 
 function Barrel() {
+    const pieces = useTune()['Pieces'];
     return (
         <>
             <mesh position={[0, 0.35, 0]} castShadow receiveShadow>
                 <cylinderGeometry args={[0.28, 0.28, 0.7, 16]} />
-                <meshStandardMaterial color="#7a5232" roughness={0.9} onBeforeCompile={paintStone} />
+                <meshStandardMaterial color={pieces.barrel} roughness={pieces.woodRough} onBeforeCompile={paintStone} />
             </mesh>
             {/* the iron hoops */}
             {[0.12, 0.58].map((y) => (
                 <mesh key={y} position={[0, y, 0]}>
                     <torusGeometry args={[0.285, 0.018, 6, 24]} />
-                    <meshStandardMaterial color="#2e2a26" metalness={0.7} roughness={0.5} />
+                    <meshStandardMaterial color={pieces.hoops} metalness={pieces.hoopShine} roughness={pieces.hoopRough} />
                 </mesh>
             ))}
         </>
@@ -217,6 +233,7 @@ function Barrel() {
 }
 
 function Rubble({ hex }: { hex: Hex }) {
+    const pieces = useTune()['Pieces'];
     return (
         <>
             {Array.from({ length: 9 }, (_, i) => {
@@ -226,7 +243,7 @@ function Rubble({ hex }: { hex: Hex }) {
                     <mesh key={i} position={[Math.cos(a) * out, s * 0.4, Math.sin(a) * out]} scale={[s, s * 0.7, s]}
                         rotation={[fixedRandom(hex, i + 90) * 6, fixedRandom(hex, i + 95) * 6, 0]} castShadow>
                         <dodecahedronGeometry args={[1, 0]} />
-                        <meshStandardMaterial color="#7a756c" roughness={1} flatShading onBeforeCompile={paintStone} />
+                        <meshStandardMaterial color={pieces.stone} roughness={1} flatShading onBeforeCompile={paintStone} />
                     </mesh>
                 );
             })}
@@ -235,9 +252,10 @@ function Rubble({ hex }: { hex: Hex }) {
 }
 
 function Piece({ hex, feature }: { hex: Hex; feature: Feature }) {
+    const newLightColor = useTune()['Object lights'].newLightColor;
     const seed = fixedRandom(hex, 33) * 100;
     switch (feature.kind) {
-        case 'light':   return <Light color={feature.color ?? FEATURE_LOOK.light.color!} size={feature.size ?? 1} seed={seed} />;
+        case 'light':   return <Light color={feature.color ?? newLightColor} size={feature.size ?? 1} seed={seed} />;
         case 'brazier': return <Brazier seed={seed} />;
         case 'torch':   return <WallTorch seed={seed} />;
         case 'tree':    return <Tree seed={seed} />;

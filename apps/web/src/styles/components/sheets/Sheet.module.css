@@ -28,7 +28,7 @@
 .stack { display: flex; 
     flex-direction: column; 
     min-width: 0;
-    border-radius: 1.5rem;
+    border-radius: .5rem;
 }
 
 .title {
@@ -47,7 +47,7 @@
     flex-direction: column;
     gap: 8px;
     padding: 12px;
-    border-radius: 1.5rem;
+    border-radius: .5rem;
     background: var(--surface, #1a1030);
     border: 1px solid var(--border, #b27f50);
 }
@@ -71,7 +71,7 @@
 
 .header { display: flex; gap: 12px; align-items: center; }
 
-.portrait { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border, #b27f50); flex: none; }
+.portrait { width: 64px; height: 64px; border-radius: 1rem; object-fit: cover; border: 2px solid var(--border, #b27f50); flex: none; }
 
 .headerText { flex: 1; min-width: 0; }
 

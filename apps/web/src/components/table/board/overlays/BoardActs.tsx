@@ -13,6 +13,7 @@ import { areaHexes, type Area } from '@tenebris/rules/sight'
 import { hexToWorld, liftOf } from '../ground/TableScenery.tsx'
 import type { Fog as FogState, Overlay } from '../../../../features/table/hooks/tableQueries.ts'
 import styles from '../../../../styles/features/table/pages/TablePage.module.css'
+import { useTune } from '../Tune.tsx'
 
 type Heights = Record<string, number>;
 const at = (hex: Hex, y: number, heights: Heights): [number, number, number] => {
@@ -87,15 +88,16 @@ export function Fog({ hexes, fog, dm }: { hexes: Hex[]; fog: FogState | null; dm
 export function Overlays({ overlays, userId, heights, labels }: {
     overlays: Overlay[]; userId: number; heights: Heights; labels: RefObject<HTMLDivElement | null>;
 }) {
+    const look = useTune()['Highlights'];
     return (
         <>
             {overlays.map((o) => {
                 const hexes = areaHexes(o.area, o.from ?? o.area.at);
-                const color = o.ownerId === userId ? '#4d8fe0' : '#e0a63b';     // yours blue, everyone else's amber
+                const color = o.ownerId === userId ? look.areaMine : look.areaOthers;     // yours blue, everyone else's amber
                 const label = o.area.kind === 'cone' || o.area.kind === 'line' ? hexes[Math.floor(hexes.length / 2)] ?? o.area.at : o.area.at;
                 return (
                     <group key={o.id}>
-                        <HexPatches hexes={hexes} color={color} opacity={0.28} heights={heights} />
+                        <HexPatches hexes={hexes} color={color} opacity={look.areaOpacity} heights={heights} />
                         <Html position={at(label, 0.5, heights)} center pointerEvents="none" portal={labels as RefObject<HTMLElement>}>
                             <span className={styles.overlayLabel}>{o.name}{o.turnsLeft != null ? ` · ${o.turnsLeft}` : ''}</span>
                         </Html>
@@ -109,13 +111,15 @@ export function Overlays({ overlays, userId, heights, labels }: {
 // ---- before you click: what the shape would cover ----
 
 export function AreaPreview({ area, from, heights }: { area: Area | null; from: Hex | null; heights: Heights }) {
+    const look = useTune()['Highlights'];
     const hexes = useMemo(() => (area ? areaHexes(area, from ?? area.at) : []), [area?.kind, area?.sizeFt, area?.at.q, area?.at.r, from?.q, from?.r]);
-    return <HexPatches hexes={hexes} color="#ff8a4a" opacity={0.32} heights={heights} y={0.11} />;
+    return <HexPatches hexes={hexes} color={look.areaPreview} opacity={look.areaPreviewOpacity} heights={heights} y={0.11} />;
 }
 
 // ---- after an action: the hit area flashes and fades ----
 
 export function AreaFlash({ keys, flashId, heights }: { keys: string[] | null; flashId: string | null; heights: Heights }) {
+    const look = useTune()['Highlights'];
     const group = useRef<Group>(null);
     const [shown, setShown] = useState<{ id: string; hexes: Hex[] } | null>(null);
     const age = useRef(0);
@@ -130,14 +134,14 @@ export function AreaFlash({ keys, flashId, heights }: { keys: string[] | null; f
         const fade = Math.max(0, 1 - age.current / 1.4);
         group.current.traverse((o) => {
             const m = (o as { material?: MeshBasicMaterial }).material;
-            if (m) m.opacity = 0.7 * fade;
+            if (m) m.opacity = look.areaFlashOpacity * fade;
         });
         if (fade === 0) setShown(null);
     });
     if (!shown) return null;
     return (
         <group ref={group} key={shown.id}>
-            <HexPatches hexes={shown.hexes} color="#ff3b2a" opacity={0.7} heights={heights} y={0.112} />
+            <HexPatches hexes={shown.hexes} color={look.areaFlash} opacity={look.areaFlashOpacity} heights={heights} y={0.112} />
         </group>
     );
 }

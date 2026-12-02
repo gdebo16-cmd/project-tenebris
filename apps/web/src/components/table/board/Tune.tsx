@@ -12,14 +12,14 @@
 //      if it needs a slider, add a value to its group in TUNE and read it with useTune().
 //
 // Looks only: nothing here changes the rules, and nothing here is saved on the server.
-import { createContext, Suspense, useContext, useMemo, useRef, type ReactNode } from 'react'
+import { createContext, Suspense, useContext, useMemo, useRef, type ComponentRef, type ReactNode } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { PerspectiveCamera, OrthographicCamera } from '@react-three/drei'
-import { Environment } from '@react-three/drei'
+import { PerspectiveCamera, OrthographicCamera, Stars, Sky } from '@react-three/drei'
 import { EffectComposer, N8AO, Bloom, Vignette, ToneMapping } from '@react-three/postprocessing'
 import { ToneMappingMode } from 'postprocessing'
 import { Leva, useControls, button, levaStore } from 'leva'
-import { Color, type Mesh } from 'three'
+import * as THREE from 'three'
+import { Color, MathUtils, Vector3, type DirectionalLight, type Mesh, type ShaderMaterial, MeshBasicMaterial } from 'three'
 import { type SceneLook, type SceneMood } from '@tenebris/rules/board'
 import { Tabletop, rimOuter } from './ground/TableScenery.tsx'
 import { type BoardFrame } from './ground/hexMath.ts'
@@ -28,93 +28,112 @@ import { Rain, Snow, DriftingFog, Dust } from './lighting/BoardWorld.tsx'
 import { World } from './lighting/World.tsx'
 import { useGraphics } from '../../../features/table/hooks/graphicsSettings.ts'
 import { startZoom } from '../../../features/table/hooks/tableUtils.ts'
+import { MeshReflectorMaterial, Environment, Lightformer, Clouds, Cloud } from '@react-three/drei'
 
 // ======================================================================================================
 // TUNE: the style sheet. Group name = the folder in the panel. Colours are '#rrggbb'.
 // ======================================================================================================
 export const TUNE = {
-    // ---- what is drawn at all (handy for finding which piece causes a problem) ----
+
     'Show': { sky: true, lights: true, effects: true, weather: true, dust: true, grid: true, turnSpotlight: true, objectLights: true },
+    // each mood: background = the colour behind everything; horizon = the haze the far land fades into (match it to the sky
+    // just above the horizon, so land and sky meet without a line)
+    'Mood: day':     { background: '#14110d', horizon: '#b9c9d8', lamp: '#ffe6c4', lampPower: 0.41, sun: '#fff4e0', sunPower: 0.4,  sunHeight: 90, sunTurn: 160, skyHeight: 55, sky: '#ffe9cc', ground: '#ffe49c', roomPower: 0.23, dust: '#ffdcae', vignette: 0.3 },
+    'Mood: dawn':    { background: '#1a1014', horizon: '#d9a688', lamp: '#ffb070', lampPower: 0.54, sun: '#fd4979', sunPower: 0.17, sunHeight: 6, sunTurn: 90, skyHeight: 6, sky: '#ffb070', ground: '#83273f', roomPower: 0.47, dust: '#ffd0b0', vignette: 0.55 },
+    'Mood: dusk':    { background: '#140c12', horizon: '#c97a5c', lamp: '#d67777', lampPower: 0.07, sun: '#fc7259', sunPower: 0.04, sunHeight: 5, sunTurn: 270, skyHeight: 5,sky: '#ff7535', ground: '#7e232e', roomPower: 0.17, dust: '#dc5155', vignette: 0.76 },
+    'Mood: night':   { background: '#07080e', horizon: '#121826', lamp: '#9fb6ff', lampPower: 0.32, sun: '#7d93d8', sunPower: 0.24, sunHeight: 35, sunTurn: 220, skyHeight: -12, sky: '#4a5a82', ground: '#1b2037', roomPower: 0.24, dust: '#b8c8ff', vignette: 0.72 },
+    'Mood: dungeon': { background: '#020101', horizon: '#020101', lamp: '#ffb070', lampPower: 0,    sun: '#ffcf99', sunPower: 0,    sunHeight: 35, sunTurn: 160, skyHeight: -20, sky: '#2a221c', ground: '#050403', roomPower: 0.1, dust: '#252524', vignette: 0.9 },
 
-    // ---- one group per mood: the scene's mood (Settings) picks which one is used ----
-    'Mood: day':     { background: '#14110d', skyLight: 0.3,  lamp: '#ffe6c4', lampPower: 0.41, sun: '#fff4e0', sunPower: 0.4,  sunPosition: [6, 20, 9],   sky: '#ffe9cc', ground: '#ffe49c', roomPower: 0.23, dust: '#ffdcae', vignette: 0.3 },
-    'Mood: dawn':    { background: '#1a1014', skyLight: 0.2,  lamp: '#ffb070', lampPower: 0.54, sun: '#fd4979', sunPower: 0.37, sunPosition: [18, 5, 6],   sky: '#ffb070', ground: '#83273f', roomPower: 0.47, dust: '#ffd0b0', vignette: 0.55 },
-    'Mood: dusk':    { background: '#140c12', skyLight: 0.12, lamp: '#d67777', lampPower: 0.07, sun: '#fc7259', sunPower: 0.04, sunPosition: [-16, 4.2, 7], sky: '#ff7535', ground: '#7e232e', roomPower: 0.17, dust: '#dc5155', vignette: 0.76 },
-    'Mood: night':   { background: '#07080e', skyLight: 0.1,  lamp: '#9fb6ff', lampPower: 0.32, sun: '#7d93d8', sunPower: 0.24, sunPosition: [8, 16, 10],  sky: '#4a5a82', ground: '#1b2037', roomPower: 0.24, dust: '#b8c8ff', vignette: 0.72 },
-    'Mood: dungeon': { background: '#020101', skyLight: 0.1,  lamp: '#ffb070', lampPower: 0,    sun: '#ffcf99', sunPower: 0,    sunPosition: [6, 20, 9],   sky: '#2a221c', ground: '#050403', roomPower: 0.1,  dust: '#ffcf99', vignette: 0.85 },
+    // sunDistance: how far away the sun sits; shadowFar: how far from the sun its shadows are still drawn
+    'Lights': { sunScale: 5, sunGlide: 1.5, sunDistance: 40, shadowFar: 90, lampScale: 500, lampHeight: 9, lampReach: 30, fillMin: 0.2, fillScale: 5.3, shadowBias: -0.0003, shadowNormalBias: 0.03 },
+    // the soft fill light (a glowing panel the board is lit by, colour = the mood's lamp). resolution: how sharp its picture is (64-256 is plenty)
+    'Fill': { resolution: 1048, power: 2, height: 5, size: 10 },
+    // the stars: how far away, how deep the layer is, how many, how big, how colourful (0 = white), fading at the edges, twinkle speed
+    'Stars': { radius: 100, depth: 50, count: 5000, size: 4, saturation: 0, fade: true, speed: 1 },
 
-    // ---- the lights (each mood's powers are multiplied by these) ----
-    'Lights': { sunScale: 0.01, lampScale: 500, lampHeight: 9, lampReach: 30, fillMin: 0.2, fillScale: 5.3, shadowBias: -0.0003, shadowNormalBias: 0.03 },
-
-    // ---- the lens: the canvas's exposure and the effects drawn over the finished picture, in this order ----
-    'Canvas':   { exposure: 1.5, toneMapping: 'ACES_FILMIC', multisampling: 4 },
+    'Canvas':   { exposure: 0.5, toneMapping: 'ACES_FILMIC', multisampling: 4 },
     'AO':       { on: true, radius: 1.2, intensity: 2.2, distanceFalloff: 1, halfRes: true, color: '#000000' },
-    'Bloom':    { on: true, threshold: 0.85, smoothing: 0.2, intensity: 0.7 },
+    'Bloom':    { on: true, threshold: 0.95, smoothing: 0.2, intensity: 0.4 },
     'Vignette': { on: true, offset: 0.3, darknessScale: 1 },
 
-    // ---- the world around the board (camera track C3, lighting/World.tsx): instead of felt when the Room is off ----
-    //   land…: the land's colour in each mood; patches: how blotchy it is; fadeFrom / fadeTo: where the land starts and finishes
-    //   melting into the background (times the board's size); hills / hillHigh / hillFar: the ring of hills; hillFade: how
-    //   much they fade (1 = gone); sky / skyTop: the dome seen when the camera tilts, and its top colour
-    'World': { on: true, landDay: '#46552f', landDawn: '#4b4a34', landDusk: '#3b3530', landNight: '#1b2219', landDungeon: '#151316', patches: 0.35, fadeFrom: 1.1, fadeTo: 3.2, hills: 36, hillHigh: 3, hillFar: 2.6, hillFade: 0.7, sky: true, skyTop: '#0b1220' },
+    // the land around the board. hazeFrom: where the haze starts, hazeThickness: how quickly it thickens (both in board
+    // sizes from the middle; smaller thickness = thicker haze sooner). The far land fades into each mood's horizon colour.
+    'World': { on: true, groundSize: 600, groundDrop: 0.16, picture: true, groundPicture: 'grass', tileSize: 4, landDay: '#46552f', landDawn: '#4b4a34', landDusk: '#3b3530', landNight: '#1b2219', landDungeon: '#151316', patches: 0.35, patchBig: 0.08, patchSmall: 0.35, hazeFrom: 8, hazeThickness: 4, hills: 0, hillHigh: 0, hillFar: 0, hillFade: 0.7, hillShade: 0.55, sky: false, skyTop: '#0b1220', skySize: 900, skyBlendFrom: -0.02, skyBlendTo: 0.45 },
 
-    // ---- the table: the felt and the wooden rim; with the scene's Room on, a real table in a dim room with candles ----
-    'Table': { felt: '#2a1d14', wood: '#5b3a22' },
-    'Room':  { tableOverhang: 4, tableThickness: 1.2, tableTop: -0.12, floorY: -14, floorColor: '#1b130d', floorRoughness: 1, candleSize: 2.2, candleOut: 1.4, wax: '#efe4cc', flame: '#33b8ff', flameGlow: 10 },
+    // the felt and the wooden rim round the board. rimStain: tints the rim's wood picture (white = the picture as it is);
+    // plainRim*: the rim while its picture loads; feltPicture*: the felt when its picture is on. Coat = the clear varnish.
+    'Table': { felt: '#2a1d14', wood: '#5b3a22', feltRough: 0.9, rimStain: '#b07a52', rimRough: 1, rimCoat: 0.5, rimCoatRough: 0.25,
+        plainRimRough: 0.55, plainRimCoat: 0.4, plainRimCoatRough: 0.3, feltPictureShine: 0.2, feltPictureRough: 1, feltPictureCoat: 1, feltPictureCoatRough: 0.15 },
+    // the DM's uploaded map picture under the board
+    'Map': { roughness: 0.9 },
+    // the cliffs' colour while their rock picture loads
+    'Cliffs': { plain: '#6f655a', roughness: 0.95 },
+    // floor*: the shiny floor (floorY = its height); mirror*: its reflection (mirror 1 = a full mirror, mirrorSharpness = the reflection's picture size)
+    'Room':  { tableOverhang: 4, tableThickness: 1.2, tableTop: -0.12, floorY: 0, floorSize: 40, floorColor: '#18183b', floorRoughness: 0.7, floorMetalness: 0.8,
+        mirror: 1, mirrorBlur: 10, mirrorMixBlur: 1, mirrorStrength: 10, mirrorSharpness: 2048, mirrorDepth: 1, mirrorDepthFrom: 0.9, mirrorDepthTo: 1, candleSize: 2.2, candleOut: 1.4, wax: '#efe4cc', flame: '#33b8ff', flameGlow: 10 },
 
-    // ---- the weather the scene picks (Settings), and dust in the lamp light ----
     'Rain': { count: 2400, speed: 18, slant: 1.5, length: 0.45, color: '#a8c0ff', opacity: 0.35 },
     'Snow': { count: 2600, speed: 0.6, sway: 0.25, size: 3, color: '#ffffff', opacity: 0.85 },
     'Fog':  { color: '#ffffff', thickness: 0.16, low: 0.3, high: 0.8, drift: 0.02 },
-    'Dust': { count: 160, size: 3, brightness: 0.45, height: 5 },   // its colour comes from the mood
+    'Dust': { count: 160, size: 3, brightness: 0.45, height: 5 },  
 
-    // ---- the hex grid lines (the scene's Grid setting picks on / faint / off) ----
     'Grid': { color: '#6b5236', glow: '#382410', glowStrength: 0.45, roughness: 0.75, edgeInner: 0.91, edgeOuter: 1.035, opacityOn: 0.85, opacityFaint: 0.35 },
 
-    // ---- whose turn it is ----
-    'Turn': { spotStrength: 500, spotAngle: 0.14, spotColor: '#fff0c8', ringColor: '#ffd966', ringGlow: 2.4 },
+    // spotSoftness: how soft the spotlight's edge is (0 = hard); spotReach: how far down it shines
+    'Turn': { spotStrength: 500, spotAngle: 0.14, spotSoftness: 0.8, spotReach: 20, spotColor: '#fff0c8', ringColor: '#ffd966', ringGlow: 2.4, ringOpacity: 0.9 },
 
-    // ---- roofs (T10): sloped on every side over each patch of Roof hexes, sitting on the walls ----
-    //   slope: how steep; maxRise: the highest a ridge gets; overhang: how far the eaves reach out past the roof hexes
-    //   (about 0.87 reaches the middle of the walls around them); eaveDrop: how far the eaves dip; eaveLift: above the walls
-    //   insideOpacity: how solid a roof is while a token stands under it; editorOpacity: in the Map Editor; fadeSpeed: how quickly
+    // a token's base and card (Shine = metalness, Rough = roughness, Coat = the clear varnish on top), the gold ring
+    // under the selected token, and the health ring's colours
+    'Tokens': { baseShine: 0.6, baseRough: 0.35, baseCoat: 1, baseCoatRough: 0.2, frameShine: 0.5, frameRough: 0.35, pictureRough: 0.55,
+        selectRing: '#f5d061', selectGlow: 1.6, selectPulse: 0.6, healthHigh: '#4caf50', healthMid: '#e0a63b', healthLow: '#d0503c', healthGlow: 0.4 },
+
+    // the ring that bursts out when a token is healed or hurt (Glow: how far past white, so the bloom catches it)
+    'Hits': { healColor: '#7cff9c', healGlow: 3, hurtColor: '#ff6a53', hurtGlow: 3.5, opacity: 0.9 },
+
+    // the see-through colours drawn on the board: the hex under the mouse, the walking path, spell areas (yours / others'),
+    // the area preview and its flash, the paint brush and stroke, and the selected object
+    'Highlights': { hover: '#fff4d0', hoverFill: 0.08, hoverEdge: 0.85, pathOk: '#f5e6c0', pathOkOpacity: 0.55, pathTooFar: '#ff3b2f', pathFarOpacity: 0.95, pathEndOpacity: 0.6,
+        areaMine: '#4d8fe0', areaOthers: '#e0a63b', areaOpacity: 0.28, areaPreview: '#ff8a4a', areaPreviewOpacity: 0.32, areaFlash: '#ff3b2a', areaFlashOpacity: 0.7,
+        brush: '#ffe08a', brushOpacity: 0.22, stroke: '#ffd060', strokeOpacity: 0.42, selectedTint: '#8fd3ff', selectedTintOpacity: 0.35, selectedRing: '#ffe08a', selectedRingOpacity: 0.95 },
+
     'Roofs': { color: '#7a3f2c', roughness: 0.8, slope: 0.6, maxRise: 1.8, overhang: 1.1, eaveDrop: 0.12, eaveLift: 0.02, insideOpacity: 0.15, editorOpacity: 0.35, fadeSpeed: 6 },
 
-    // ---- wall types (W2, wallKinds.ts), in the style of Gabriel's Prism diorama: cool blue-grey ashlar, dark mortar, moss ----
-    //   stoneTint: how much each block's shade differs; castleThick: a castle wall's thickness; courseHigh: one row of blocks;
-    //   moss / mossAmount: the moss on upward faces; wood: palisade stakes; plaster / timber: the plaster wall
-    //   tall: how tall every wall is (H1: a token is ~1.6, so walls are ~2.6); the painted roofs and houses sit on it
-    //   gateHigh: how tall a gatehouse is (a Gate in a castle wall, W5); iron: the bands on its doors
-    //   pictures: the stone and wood picture sets on (W3); pictureBoost: how much brighter the colour under a picture is
-    'Walls': { stone: '#7c8591', stoneTint: 0.16, mortar: '#2a2d33', moss: '#53683a', mossAmount: 0.75, castleThick: 0.62, courseHigh: 0.2, tall: 2.6, gateHigh: 3.3, iron: '#26272b', pictures: true, pictureBoost: 1.8, wood: '#4a3a2c', plaster: '#a99f8d', timber: '#2f241b' },
+    // plainStone: the walls' colour while their stone picture is loading; *Rough: how matte each material is (1 = fully matte)
+    'Walls': { plainStone: '#6b665e', stakeRough: 0.9, woodRough: 0.85, plasterRough: 0.95, stone: '#7c8591', stoneTint: 0.16, mortar: '#2a2d33', moss: '#53683a', mossAmount: 0.75, castleThick: 0.62, courseHigh: 0.2, tall: 2.6, gateHigh: 3.3, iron: '#26272b', pictures: true, pictureBoost: 1.8, wood: '#4a3a2c', plaster: '#a99f8d', timber: '#2f241b' },
 
-    // ---- castle towers (W4, Towers.tsx): the stone is the Walls group's ----
-    //   tall: how tall (the walls are 1.2); side: how wide; roofHigh / roofOverhang: the slate roof on a Roofed tower
-    'Towers': { tall: 4.6, side: 1.6, slate: '#363c46', roofHigh: 1.7, roofOverhang: 0.18 },
+    'Towers': { tall: 4.6, side: 1.6, slate: '#363c46', slateRough: 0.8, roofHigh: 1.7, roofOverhang: 0.18 },
 
-    // ---- buildings, drawn as medieval town houses (Houses.tsx, town houses H2–H4): stone below, timber and plaster above ----
-    //   groundHigh: the stone floor; upperHigh: the timber floor; jetty: how far it juts out; roofPitch: degrees (steep);
-    //   roofOverhang: the eaves; pad: how far the walls stand out from the floor hexes' middles; slate: the roof
-    //   doorWide / doorHigh: the doorway (a token is ~1 x 1.6); windowWide / windowHigh: a window; beam: timber thickness
-    //   The stone is the Walls group's; the door's wood and opening the Doors group's; the cutaway fade the Roofs group's.
-    'Houses': { plaster: '#c9bda3', timber: '#2f241b', windowGlow: '#ffb35c', glowStrength: 1.6, slate: '#3a404a', chimney: '#6b6259', groundHigh: 2.4, upperHigh: 2.0, jetty: 0.22, roofPitch: 52, roofOverhang: 0.35, pad: 1.35, doorWide: 1.1, doorHigh: 1.95, windowWide: 0.42, windowHigh: 0.45, beam: 0.07, chimneyHigh: 1.0 },
+    'Houses': { plaster: '#c9bda3', timber: '#2f241b', windowGlow: '#ffb35c', glowStrength: 1.6, slate: '#3a404a', slateRough: 0.8, chimney: '#6b6259', groundHigh: 2.4, upperHigh: 2.0, jetty: 0.22, roofPitch: 52, roofOverhang: 0.35, pad: 1.35, doorWide: 1.1, doorHigh: 1.95, windowWide: 0.42, windowHigh: 0.45, beam: 0.07, chimneyHigh: 1.0 },
 
-    // ---- doors in walls (T10): the wooden door, and how far it stands open (degrees) ----
     'Doors': { wood: '#6b4a2b', open: 100 },
 
-    // ---- lights the DM places as objects ----
-    'Object lights': { lightPower: 10, brazierPower: 10, torchPower: 7, fireColor: '#ff9a45' },
+    // *Reach: how far each light shines (a Light reaches lightReach x its size + lightReachBase); flame*: the flame's own colour and brightness;
+    // newLightColor: the colour a newly placed Light starts with (the Objects panel's picker starts there too)
+    'Object lights': { newLightColor: '#ffd08a', lightPower: 10, brazierPower: 10, torchPower: 8, fireColor: '#ff9a45', lightReach: 4, lightReachBase: 2, torchReach: 7, brazierReach: 8, flameColor: '#ffb363', flameGlow: 4 },
 
-    // ---- the camera (side track C1, spec docs/specs/board-camera.md) ----
-    //   type: 'orthographic' (flat, a diorama: far things stay the same size) or 'perspective' (real depth, a horizon)
-    //   glide / dragGlide: seconds a glide takes to settle, and how closely a drag follows the hand
-    //   zoomMin / zoomMax: how far out / in the orthographic camera may zoom; nearest / farthest: the same for perspective
-    'Camera': { type: 'orthographic', glide: 0.35, dragGlide: 0.08, zoomMin: 10, zoomMax: 250, nearest: 6, farthest: 180 },
+    // the DM's placed pieces (BoardFeatures.tsx): colours, and how metal (Shine) and matte (Rough) they are.
+    // stone is also the small rocks on rough ground.
+    'Pieces': { iron: '#26211c', ironShine: 0.6, ironRough: 0.5, torchWood: '#5a3b22', brazierStand: '#2b2520', brazierBowl: '#3a2f25', bowlShine: 0.7, bowlRough: 0.4,
+        bark: '#5a4030', leaves: '#3d6b2a', leavesLight: '#4a7a31', bush: '#456f2c', stone: '#7a756c', pillar: '#9a9488', pillarEnds: '#8c867a',
+        crate: '#8a6238', barrel: '#7a5232', hoops: '#2e2a26', hoopShine: 0.7, hoopRough: 0.5, woodRough: 0.9 },
 
-    // ---- the camera angles (C2): the picker by the board chooses one ----
-    //   lean: degrees from straight down (0 = top-down, 86 the lowest); turn: degrees around the table
-    //   fit: room around the whole board (1 = just fits, more = further out); size: how much Close shows around the turn
-    //   lens: how wide a perspective camera sees, in degrees (narrow = more like a tabletop model)
+    // ice on the board: a thin shiny layer (coat = its clear varnish). tint: the ice's own colour, cracks: its cracks and
+    // frost, cover: how strongly it covers the ground under it (both board styles)
+    'Ice': { color: '#9fd6ee', roughness: 0.08, opacity: 0.6, coat: 0.8, coatRough: 0.04, tint: '#ceeaf6', cracks: '#f9fdff', cover: 0.85 },
+    
+    'Sky': { on: true, haze: 2, blue: .01, glow: 0.001, glowTight: 0.5, distance: 800 },
+
+    // the water (both board styles): shallow and deep colour, how see-through each is (1 = solid), the foam by the shore;
+    // roughness: how blurry its reflections are (0 = a mirror, more = a calmer, softer sun glint), coat/coatRough: its clear shiny top layer
+    'Water': { shallow: '#86c4c8', deep: '#306586', shallowOpacity: 0.42, deepOpacity: 0.96, foam: '#f3f9fa', roughness: 0.08, coat: 1, coatRough: 0.05 },
+
+    // the Natural board's ground: snow is tinted (snowTint, how much) then cooled ([r, g, b] multipliers) and lifted
+    // (added); grass is pulled toward grassTint (how much) then graded ([r, g, b] multipliers)
+    'Natural': { snowTint: '#f7faff', snowTintAmount: 0.42, snowCool: [0.98, 1.0, 1.06], snowLift: [0.04, 0.045, 0.06],
+        grassTint: '#81ad6f', grassTintAmount: 0.3, grassGrade: [0.88, 1.06, 0.78] },
+
+    'Camera': { type: 'perspective', glide: 0.35, dragGlide: 0.08, zoomMin: 10, zoomMax: 250, nearest: 6, farthest: 180 },
+
     'View: overview': { lean: 45, turn: 0, fit: 1, lens: 30 },
     'View: across':   { lean: 65, turn: 0, fit: 0.9, lens: 26 },
     'View: close':    { lean: 55, turn: 0, size: 5, lens: 30 },
@@ -135,14 +154,35 @@ const LIMITS: Record<string, [number, number]> = {
     'View: close.lean': [0, 86], 'View: close.turn': [-180, 180], 'View: close.size': [1.5, 20], 'View: close.lens': [10, 90],
     'View: top.turn': [-180, 180], 'View: top.fit': [0.3, 2], 'View: top.lens': [10, 90],
     'Grid.edgeInner': [0.5, 1], 'Grid.edgeOuter': [1, 1.3],
-    'Room.tableTop': [-2, 1], 'Room.floorY': [-60, 0], 'Doors.open': [0, 180],
-    'World.patches': [0, 1], 'World.fadeFrom': [0.8, 3], 'World.fadeTo': [1.2, 8], 'World.hills': [0, 120], 'World.hillHigh': [0, 12], 'World.hillFar': [1.2, 6], 'World.hillFade': [0, 1],
+    'Room.tableTop': [-2, 1], 'Doors.open': [0, 180],
+    'World.patches': [0, 1], 'World.hazeFrom': [0, 5], 'World.hazeThickness': [0.1, 10], 'World.hills': [0, 120], 'World.hillHigh': [0, 12], 'World.hillFar': [1.2, 6], 'World.hillFade': [0, 1],
+    'World.groundSize': [50, 2000], 'World.groundDrop': [0, 2], 'World.patchBig': [0.01, 0.5], 'World.patchSmall': [0.05, 2], 'World.hillShade': [0, 1],
+    'World.skySize': [100, 3000], 'World.skyBlendFrom': [-0.5, 0.5], 'World.skyBlendTo': [0, 1],
     'Towers.tall': [2, 9], 'Towers.side': [0.8, 2.6], 'Towers.roofHigh': [0.3, 4], 'Towers.roofOverhang': [0, 0.6],
     'Walls.stoneTint': [0, 0.5], 'Walls.mossAmount': [0, 1], 'Walls.castleThick': [0.3, 1.2], 'Walls.courseHigh': [0.1, 0.4], 'Walls.gateHigh': [2, 6], 'Walls.tall': [1, 5], 'Walls.pictureBoost': [0.5, 4],
     'Houses.groundHigh': [1.8, 4], 'Houses.upperHigh': [1, 4], 'Houses.jetty': [0, 0.6], 'Houses.roofPitch': [25, 70], 'Houses.roofOverhang': [0, 1],
     'Houses.pad': [0.8, 2], 'Houses.doorWide': [0.5, 1.5], 'Houses.doorHigh': [1, 2.4], 'Houses.windowWide': [0.1, 1], 'Houses.windowHigh': [0.1, 1],
     'Houses.beam': [0, 0.2], 'Houses.chimneyHigh': [0, 3], 'Houses.glowStrength': [0, 6],
     'Vignette.offset': [0, 1], 'Bloom.threshold': [0, 1], 'Bloom.smoothing': [0, 1],
+    'Lights.sunDistance': [5, 200], 'Lights.shadowFar': [10, 400],
+    'Fill.resolution': [32, 2048], 'Fill.height': [-20, 40], 'Stars.count': [0, 20000],
+    'Room.floorY': [-60, 10], 'Room.floorSize': [5, 400], 'Room.floorRoughness': [0, 1], 'Room.floorMetalness': [0, 1], 'Room.mirror': [0, 1],
+    'Room.mirrorSharpness': [256, 4096], 'Room.mirrorDepthFrom': [0, 1], 'Room.mirrorDepthTo': [0, 1],
+    'Turn.spotSoftness': [0, 1], 'Turn.ringOpacity': [0, 1], 'Hits.opacity': [0, 1], 'Ice.opacity': [0, 1], 'Ice.roughness': [0, 1],
+    'Tokens.baseShine': [0, 1], 'Tokens.baseRough': [0, 1], 'Tokens.baseCoat': [0, 1], 'Tokens.frameShine': [0, 1], 'Tokens.frameRough': [0, 1], 'Tokens.pictureRough': [0, 1],
+    'Pieces.ironShine': [0, 1], 'Pieces.ironRough': [0, 1], 'Pieces.bowlShine': [0, 1], 'Pieces.bowlRough': [0, 1], 'Pieces.hoopShine': [0, 1], 'Pieces.hoopRough': [0, 1], 'Pieces.woodRough': [0, 1],
+    'Walls.stakeRough': [0, 1], 'Walls.woodRough': [0, 1], 'Walls.plasterRough': [0, 1], 'Houses.slateRough': [0, 1], 'Towers.slateRough': [0, 1],
+    'Table.feltRough': [0, 1], 'Table.rimRough': [0, 1], 'Table.rimCoat': [0, 1], 'Table.rimCoatRough': [0, 1], 'Table.plainRimRough': [0, 1], 'Table.plainRimCoat': [0, 1],
+    'Table.plainRimCoatRough': [0, 1], 'Table.feltPictureShine': [0, 1], 'Table.feltPictureRough': [0, 1], 'Table.feltPictureCoat': [0, 1], 'Table.feltPictureCoatRough': [0, 1],
+    'Map.roughness': [0, 1], 'Cliffs.roughness': [0, 1],
+    'Highlights.hoverFill': [0, 1], 'Highlights.hoverEdge': [0, 1], 'Highlights.pathOkOpacity': [0, 1], 'Highlights.pathFarOpacity': [0, 1], 'Highlights.pathEndOpacity': [0, 1],
+    'Highlights.areaOpacity': [0, 1], 'Highlights.areaPreviewOpacity': [0, 1], 'Highlights.areaFlashOpacity': [0, 1], 'Highlights.brushOpacity': [0, 1], 'Highlights.strokeOpacity': [0, 1],
+    'Highlights.selectedTintOpacity': [0, 1], 'Highlights.selectedRingOpacity': [0, 1],
+    'Mood: day.sunHeight': [-10, 90], 'Mood: dawn.sunHeight': [-10, 90], 'Mood: dusk.sunHeight': [-10, 90], 'Mood: night.sunHeight': [-10, 90], 'Mood: dungeon.sunHeight': [-10, 90],
+    'Mood: day.sunTurn': [0, 360], 'Mood: dawn.sunTurn': [0, 360], 'Mood: dusk.sunTurn': [0, 360], 'Mood: night.sunTurn': [0, 360], 'Mood: dungeon.sunTurn': [0, 360],
+    'World.tileSize': [0.5, 20],
+    
+
 };
 // Settings that are a choice from a list
 const CHOICES: Record<string, string[]> = {
@@ -184,9 +224,15 @@ function setAll(sheet: TuneSheet) {
         for (const [key, value] of Object.entries(values)) levaStore.setValueAtPath(`${group}.${key}`, value, true);
     }
 }
-
-// Every group as live values (one panel folder each). Called once, inside the canvas.
+// The values the board draws with. Without ?tune: TUNE exactly as written in this file, so saving the file changes the
+// board straight away. With ?tune: the slider panel's live values (the panel remembers its own values, so a change
+// saved to the file shows there only after "Back to file" or a page refresh).
 function useTuneValues(): TuneSheet {
+    return TUNING ? usePanelValues() : TUNE;    // TUNING never changes while the page is open, so the hooks stay in order
+}
+
+// Every group as live slider-panel values (one panel folder each). Called once, inside the canvas.
+function usePanelValues(): TuneSheet {
     useControls('Tune', {
         'Copy values': button(() => { void navigator.clipboard.writeText(sheetText()); }),
         'Back to file': button(() => setAll(TUNE)),
@@ -203,37 +249,85 @@ const TuneContext = createContext<TuneSheet>(TUNE);
 // The live sheet, for any piece of the board: const grid = useTune()['Grid'];
 export const useTune = () => useContext(TuneContext);
 
-// ======================================================================================================
-// The look. Plain JSX: edit freely.
-// ======================================================================================================
-const SKY_FILES: Record<SceneMood, string> = {        // T5: one Poly Haven sky photo per mood, used as light only
-    day: '/hdri/day/sky.hdr', dawn: '/hdri/dawn/sky.hdr', dusk: '/hdri/dusk/sky.hdr', night: '/hdri/night/sky.hdr', dungeon: '/hdri/dungeon/sky.hdr',
-};
+
 const vec3 = (v: number[]) => [v[0], v[1], v[2]] as [number, number, number];
+
+
+// Where the sun sits, from its height above the horizon and its compass direction (both in degrees)
+function sunFromAngles(height: number, turn: number, distance: number): [number, number, number] {
+    const up = MathUtils.degToRad(height);
+    const around = MathUtils.degToRad(turn);
+    return [
+        Math.cos(up) * Math.sin(around) * distance,   // east–west
+        Math.sin(up) * distance,                      // up
+        Math.cos(up) * Math.cos(around) * distance,   // north–south
+    ];
+}
+const skySun = new Vector3(0, 1, 0);
+// The sun (or the moon at night). When the mood changes it glides across the sky instead of jumping.
+function Sun({ mood, reach, shadowSize, castShadow }: { mood: MoodTune; reach: number; shadowSize: number; castShadow: boolean }) {
+    const L = useTune()['Lights'];
+    const light = useRef<DirectionalLight>(null);
+    const now = useRef({ height: mood.sunHeight, turn: mood.sunTurn, power: mood.sunPower, skyHeight: mood.skyHeight });   // where the sun is right now
+    const goalColor = useMemo(() => new Color(), []);
+    const startColor = useRef(mood.sun).current;     // the colour on first load, so the sun doesn't fade in from white
+
+    useFrame((_, delta) => {
+        if (!light.current) return;
+        const sun = now.current;
+        const speed = L.sunGlide;
+        // each frame, move a little closer to where this mood's sun should be (delta keeps the speed the same at any frame rate)
+        sun.height = MathUtils.damp(sun.height, mood.sunHeight, speed, delta);
+        sun.turn = MathUtils.damp(sun.turn, mood.sunTurn, speed, delta);
+        sun.power = MathUtils.damp(sun.power, mood.sunPower, speed, delta);
+        sun.skyHeight = MathUtils.damp(sun.skyHeight, mood.skyHeight, speed, delta);
+        skySun.set(...sunFromAngles(sun.skyHeight, sun.turn, 1));   // distance 1: only the direction matters to the sky
+        // put the light there, at that strength, and blend its colour the same way
+        light.current.position.set(...sunFromAngles(sun.height, sun.turn, L.sunDistance));
+        light.current.intensity = sun.power * L.sunScale;
+        light.current.color.lerp(goalColor.set(mood.sun), 1 - Math.exp(-speed * delta));
+    });
+
+    return (
+        <directionalLight ref={light} castShadow={castShadow} color={startColor}
+            shadow-mapSize={[shadowSize, shadowSize]} shadow-camera-near={1} shadow-camera-far={L.shadowFar}
+            shadow-camera-left={-reach} shadow-camera-right={reach} shadow-camera-top={reach} shadow-camera-bottom={-reach}
+            shadow-bias={L.shadowBias} shadow-normalBias={L.shadowNormalBias} />
+    );
+}
+
+// drei's sky, following the sun: each frame it's told where the sun is (skySun), so it glides with the light
+function SkyDome() {
+    const look = useTune()['Sky'];
+        const sky = useRef<ComponentRef<typeof Sky>>(null);
+    useFrame(() => {
+                sky.current?.material.uniforms.sunPosition.value.copy(skySun);
+    });
+    return <Sky ref={sky} distance={look.distance} turbidity={look.haze} rayleigh={look.blue}
+        mieCoefficient={look.glow} mieDirectionalG={look.glowTight} />;
+}
 
 // The sky light, the soft fill, the sun (it casts the shadows) and the lamp over the table
 function Lights({ mood, moodName, radius, shadowMapSize, castShadow }: { mood: MoodTune; moodName: SceneMood; radius: number; shadowMapSize: number; castShadow: boolean }) {
     const t = useTune();
-    const L = t['Lights'];
+    const fill = t['Fill'], stars = t['Stars'];
     const reach = rimOuter(radius) + 3;     // how far the sun's shadows reach from the centre: the whole board and its rim
     const shadowSize = Math.max(512, shadowMapSize);
     return (
         <>
-            {t['Show'].sky && (
-                <Suspense fallback={null}>
-                    <Environment files={SKY_FILES[moodName]} background={false} environmentIntensity={mood.skyLight} />
-                </Suspense>
-            )}
-            {t['Show'].lights && (
-                <>
-                    <hemisphereLight />
-                    <directionalLight position={vec3(mood.sunPosition)} intensity={mood.sunPower * L.sunScale} color={mood.sun} castShadow={castShadow}
-                        shadow-mapSize={[shadowSize, shadowSize]} shadow-camera-near={1} shadow-camera-far={90}
-                        shadow-camera-left={-reach} shadow-camera-right={reach} shadow-camera-top={reach} shadow-camera-bottom={-reach}
-                        shadow-bias={L.shadowBias} shadow-normalBias={L.shadowNormalBias} />
-                    <pointLight position={[0, L.lampHeight, 0]} color={mood.lamp} intensity={mood.lampPower * L.lampScale} distance={L.lampReach} decay={2} />
-                </>
-            )}
+            <Environment resolution={fill.resolution}>
+                <Lightformer intensity={fill.power} color={mood.lamp} position={[0, fill.height, 0]} scale={fill.size}/>
+
+            </Environment>
+            <Clouds material={THREE.MeshLambertMaterial} limit={400}>
+                <Cloud position={[-100, 30, -120]} bounds={[60, 6, 20]} segments={20} volume={40} color="white" speed={0.1} />
+                <Cloud position={[30, 40, -10]} bounds={[50, 15, 20]} segments={36} volume={35} color="white" speed={0.1} seed={2} />
+                <Cloud position={[20, 50, -30]} bounds={[90, 28, 30]} segments={24} volume={50} color="white" speed={0.1} seed={3} />
+            </Clouds>
+            <Sun mood={mood} reach={reach} shadowSize={shadowSize} castShadow={castShadow} />
+            {t['Sky'].on && <SkyDome />}
+            {moodName === 'night' && <Stars radius={stars.radius} depth={stars.depth} count={stars.count} factor={stars.size} saturation={stars.saturation} fade={stars.fade} speed={stars.speed} />}.
+            {/* <Stars  /> */}
         </>
     );
 }
@@ -249,11 +343,8 @@ function Effects({ mood }: { mood: MoodTune }) {
     const samples = Math.round(t['Canvas'].multisampling);
     return (
         <EffectComposer key={samples} multisampling={samples}>
-            {/* soft darkness where things meet: under tokens, at the foot of walls, between rocks */}
             <N8AO enabled={ao.on} halfRes={ao.halfRes} aoRadius={ao.radius} distanceFalloff={ao.distanceFalloff} intensity={ao.intensity} color={ao.color} />
-            {/* a glow on very bright things: flames, the turn ring */}
             <Bloom opacity={bloom.on ? 1 : 0} luminanceThreshold={bloom.threshold} luminanceSmoothing={bloom.smoothing} intensity={bloom.intensity} mipmapBlur />
-            {/* darker corners */}
             <Vignette offset={vignette.offset} darkness={vignette.on ? mood.vignette * vignette.darknessScale : 0} />
             <ToneMapping mode={toneMode} />
         </EffectComposer>
@@ -299,16 +390,11 @@ function Room({ radius }: { radius: number }) {
     });
     return (
         <>
-            {/* the table: a thick hexagon slab */}
-            <mesh position={[0, room.tableTop - room.tableThickness / 2, 0]} receiveShadow castShadow rotation={[0, Math.PI / 6, 0]}>
-                <cylinderGeometry args={[tableRadius, tableRadius, room.tableThickness, 6]} />
-                <meshStandardMaterial color={t['Table'].felt} roughness={0.95} />
+        <group>
+            <mesh >
+            <planeGeometry />
             </mesh>
-            {/* the floor far below, in deep shadow */}
-            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, room.floorY, 0]} receiveShadow>
-                <planeGeometry args={[400, 400]} />
-                <meshStandardMaterial color={room.floorColor} roughness={room.floorRoughness} />
-            </mesh>
+        </group>
             {corners.map(([x, z], i) => <Candle key={i} x={x} z={z} seed={i * 3.1} />)}
         </>
     );
@@ -346,7 +432,7 @@ function TuneStage({ look, radius, frame, noEffects, children }: { look: SceneLo
             {/* the felt goes on forever unless the Room or the World is on */}
             <Tabletop wood={values['Table'].wood} surface={values['Table'].felt} felt={!room && !values['World'].on} radius={radius} frame={frame} />
             {room && <Room radius={radius} />}
-            {!room && values['World'].on && <World look={values['World']} moodName={moodName} background={mood.background} radius={radius} />}
+            {!room && values['World'].on && <World look={values['World']} moodName={moodName} horizon={mood.horizon} radius={radius} />}
 
             {/* the game: hexes, tokens, overlays, the camera (BoardCanvas.tsx) */}
             {children}

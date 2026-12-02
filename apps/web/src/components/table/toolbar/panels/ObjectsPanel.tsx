@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { SHAPE_FEATURE_KINDS, BOARD_MODELS, BUILDINGS, TURNS } from '@tenebris/rules/board'
 import { FEATURE_LOOK } from '../../board/models/BoardFeatures.tsx'
+import { TUNE } from '../../board/Tune.tsx'
 import { type Tool } from '../../../../features/table/hooks/tableTypes.ts'
 import { type PanelProps } from '../../../../features/table/hooks/toolbarTypes.ts'
 import { ToggleButton } from '../parts/ToggleButton.tsx'
@@ -9,6 +10,10 @@ import { Section } from '../parts/Section.tsx'
 import { Field } from '../parts/Field.tsx'
 import { BrushRow, titled } from '../parts/ToolParts.tsx'
 import styles from '../../../../styles/components/table/toolbar/Toolbar.module.css'
+
+// the colour a new Light starts with: 'Object lights' -> newLightColor in Tune.tsx (as written in the file; this panel
+// sits outside the board, so it doesn't follow the ?tune sliders)
+const NEW_LIGHT_COLOR = TUNE['Object lights'].newLightColor;
 
 function LibraryObjects({ tool, setTool }: { tool: Tool; setTool: (t: Tool) => void }) {
     const [query, setQuery] = useState('');
@@ -22,7 +27,7 @@ function LibraryObjects({ tool, setTool }: { tool: Tool; setTool: (t: Tool) => v
         groups.set(category, list);
     }
     const size = tool.type === 'feature' ? tool.size : 1;
-    const color = tool.type === 'feature' ? tool.color : '#ffd08a';
+    const color = tool.type === 'feature' ? tool.color : NEW_LIGHT_COLOR;
     return (
         <section className={styles.objectsPanel}>
             <h2 className={styles.panelTitle}>Objects</h2>
@@ -52,7 +57,7 @@ function LibraryObjects({ tool, setTool }: { tool: Tool; setTool: (t: Tool) => v
 
 export function ObjectsPanel({ tool, setTool, brush, setBrush }: PanelProps) {
     const featureSize = tool.type === 'feature' ? tool.size : 1;
-    const featureColor = tool.type === 'feature' ? tool.color : '#ffd08a';
+    const featureColor = tool.type === 'feature' ? tool.color : NEW_LIGHT_COLOR;
     return (
         <Section className={styles.objectsSection} id="board-tab-panel-objects" labelledBy="board-tab-objects">
             {/* the Object tab (table toolbar TB3, TB4): object brushes only. Tokens are placed from the Character tab,

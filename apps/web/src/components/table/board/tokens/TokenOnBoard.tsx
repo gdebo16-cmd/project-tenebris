@@ -11,6 +11,7 @@ import { Html, Billboard, useGLTF } from '@react-three/drei'
 import { HitBurst } from '../moments/BoardMoments.tsx'
 import styles from '../../../../styles/components/table/board/tokens/TokenOnBoard.module.css'
 import { follow } from '../followTarget.ts'
+import { useTune } from '../Tune.tsx'
 
 // Token colours: yours, another player's, a monster (the DM's), a summon
 const TOKEN_COLORS = { mine: '#3fae6a', player: '#4d8fe0', monster: '#d0503c', summon: '#e0a63b', down: '#5a5a5a' };
@@ -62,6 +63,7 @@ function letterCard(name: string, color: string) {
 function StandeeCard({ portrait, name, color, onClick }: {
     portrait: Texture | null; name: string; color: string; onClick: (e: ThreeEvent<MouseEvent>) => void;
 }) {
+    const look = useTune()['Tokens'];
     const letter = useMemo(() => letterCard(name, color), [name, color]);
     // crop the portrait like CSS "object-fit: cover": fill the card, cut off what sticks out
     const picture = useMemo(() => {
@@ -79,11 +81,11 @@ function StandeeCard({ portrait, name, color, onClick }: {
             {/* the frame, a little bigger than the picture */}
             <mesh position={[0, CARD_H / 2 + 0.02, -0.006]} castShadow>
                 <boxGeometry args={[CARD_W + 0.08, CARD_H + 0.08, 0.01]} />
-                <meshPhysicalMaterial color={color} metalness={0.5} roughness={0.35} clearcoat={1} />
+                <meshPhysicalMaterial color={color} metalness={look.frameShine} roughness={look.frameRough} clearcoat={look.baseCoat} />
             </mesh>
             <mesh position={[0, CARD_H / 2 + 0.02, 0]}>
                 <planeGeometry args={[CARD_W, CARD_H]} />
-                <meshStandardMaterial map={picture} roughness={0.55} />
+                <meshStandardMaterial map={picture} roughness={look.pictureRough} />
             </mesh>
         </group>
     );
@@ -116,6 +118,7 @@ function TokenPiece({ token, mine, selected, labels, walls, heights, notice, onC
     token: Token; mine: boolean; selected: boolean; labels: RefObject<HTMLDivElement | null>;
     walls: Set<string>; heights: Record<string, number>; notice: Notice | null; onClick: (e: ThreeEvent<MouseEvent>) => void;
 }) {
+    const look = useTune()['Tokens'];
     // ---- walking ----
     const piece = useRef<Group>(null);
     const shown = useRef<Hex>({ q: token.q, r: token.r });    // the hex the piece is drawn on right now
@@ -144,7 +147,7 @@ function TokenPiece({ token, mine, selected, labels, walls, heights, notice, onC
         if (l) l.position.y += ((selected ? 0.2 : 0) - l.position.y) * Math.min(1, delta * 12);
 
         // the selection ring breathes slowly, bright enough to glow
-        if (ring.current) ring.current.emissiveIntensity = 1.6 + Math.sin(performance.now() / 300) * 0.6;
+        if (ring.current) ring.current.emissiveIntensity = look.selectGlow + Math.sin(performance.now() / 300) * look.selectPulse;
 
         // landing: squash a little and spring back (wider and flatter, then normal)
         if (l && bounce.current > 0) {
@@ -198,7 +201,7 @@ function TokenPiece({ token, mine, selected, labels, walls, heights, notice, onC
         : token.kind === 'summon' ? TOKEN_COLORS.summon
         : mine ? TOKEN_COLORS.mine : TOKEN_COLORS.player;
     const share = token.hp ? Math.max(0, token.hp.current) / token.hp.max : HEALTH_SHARE[token.health ?? ''] ?? 1;
-    const ringColor = share > 0.5 ? '#4caf50' : share > 0.25 ? '#e0a63b' : '#d0503c';
+    const ringColor = share > 0.5 ? look.healthHigh : share > 0.25 ? look.healthMid : look.healthLow;
 
     // ---- hurt and healed: a burst of light, a shake, and the change floating up ----
     const shake = useRef(0);
@@ -263,7 +266,7 @@ function TokenPiece({ token, mine, selected, labels, walls, heights, notice, onC
             {selected && (
                 <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.005, 0]}>
                     <ringGeometry args={[0.8, 0.95, 48]} />
-                    <meshStandardMaterial ref={ring} color="#f5d061" emissive="#f5d061" emissiveIntensity={1.6} toneMapped={false} />
+                    <meshStandardMaterial ref={ring} color={look.selectRing} emissive={look.selectRing} emissiveIntensity={look.selectGlow} toneMapped={false} />
                 </mesh>
             )}
 
@@ -273,14 +276,14 @@ function TokenPiece({ token, mine, selected, labels, walls, heights, notice, onC
                     {/* the stand: a metal disc in the owner's colour */}
                     <mesh position={[0, 0.06, 0]} castShadow receiveShadow onClick={onClick}>
                         <cylinderGeometry args={[0.5, 0.55, 0.12, 40]} />
-                        <meshPhysicalMaterial color={color} metalness={0.6} roughness={0.35} clearcoat={1} clearcoatRoughness={0.2} />
+                        <meshPhysicalMaterial color={color} metalness={look.baseShine} roughness={look.baseRough} clearcoat={look.baseCoat} clearcoatRoughness={look.baseCoatRough} />
                     </mesh>
 
                     {/* the health ring around the foot of the card: starts at the top and goes round as far as their health */}
                     {share > 0 && (
                         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.122, 0]}>
                             <ringGeometry args={[0.38, 0.48, 40, 1, Math.PI / 2, share * Math.PI * 2]} />
-                            <meshStandardMaterial color={ringColor} emissive={ringColor} emissiveIntensity={0.4} />
+                            <meshStandardMaterial color={ringColor} emissive={ringColor} emissiveIntensity={look.healthGlow} />
                         </mesh>
                     )}
 

@@ -8,9 +8,52 @@
 // How it works: three.js builds each material's shader (the little program the graphics card runs per pixel) from
 // pieces. onBeforeCompile lets us add a few lines to it before it's built. We work out where each pixel is in the world
 // (vPaintPos), and colour or bend the light from there, so neighbouring hexes flow into each other.
-import type { Material } from 'three'
+import { Color, Vector3, type Material } from 'three'
 
 type Shader = Parameters<Material['onBeforeCompile']>[0];
+
+// ---- the ground's shader colours, from Tune.tsx ('Water', 'Ice', 'Natural') ----
+// One set of slots ("uniforms") shared by every water, ice and Natural-ground material, like waterTime below.
+// setGroundColours fills them from TUNE; every material using them follows at once, nothing is rebuilt.
+export const groundColours = {
+    uWaterShallow: { value: new Color() }, uWaterDeep: { value: new Color() }, uWaterFoam: { value: new Color() },
+    uWaterShallowOpacity: { value: 0 }, uWaterDeepOpacity: { value: 0 },
+    uIceTint: { value: new Color() }, uIceCracks: { value: new Color() }, uIceCover: { value: 0 },
+    uSnowTint: { value: new Color() }, uSnowTintAmount: { value: 0 }, uSnowCool: { value: new Vector3() }, uSnowLift: { value: new Vector3() },
+    uGrassTint: { value: new Color() }, uGrassTintAmount: { value: 0 }, uGrassGrade: { value: new Vector3() },
+};
+const GROUND_COLOURS_GLSL = /* glsl */ `
+uniform vec3 uWaterShallow; uniform vec3 uWaterDeep; uniform vec3 uWaterFoam; uniform float uWaterShallowOpacity; uniform float uWaterDeepOpacity;
+uniform vec3 uIceTint; uniform vec3 uIceCracks; uniform float uIceCover;
+uniform vec3 uSnowTint; uniform float uSnowTintAmount; uniform vec3 uSnowCool; uniform vec3 uSnowLift;
+uniform vec3 uGrassTint; uniform float uGrassTintAmount; uniform vec3 uGrassGrade;
+`;
+// Hand a shader the colour slots: call once per shader, before its other changes
+export function addGroundColours(shader: Shader) {
+    Object.assign(shader.uniforms, groundColours);
+    shader.fragmentShader = GROUND_COLOURS_GLSL + shader.fragmentShader;
+}
+
+type V3 = number[];
+export type GroundColourLook = {
+    water: { shallow: string; deep: string; foam: string; shallowOpacity: number; deepOpacity: number };
+    ice: { tint: string; cracks: string; cover: number };
+    natural: { snowTint: string; snowTintAmount: number; snowCool: V3; snowLift: V3; grassTint: string; grassTintAmount: number; grassGrade: V3 };
+};
+// Fill the slots from TUNE (the board calls this as it draws: TableScenery.tsx and TableNatural.tsx)
+export function setGroundColours({ water, ice, natural }: GroundColourLook) {
+    // a group missing from TUNE (still being added) keeps the last colours instead of breaking the whole board
+    if (!water || !ice?.tint || !natural) return;
+    const g = groundColours;
+    g.uWaterShallow.value.set(water.shallow); g.uWaterDeep.value.set(water.deep); g.uWaterFoam.value.set(water.foam);
+    g.uWaterShallowOpacity.value = water.shallowOpacity; g.uWaterDeepOpacity.value = water.deepOpacity;
+    g.uIceTint.value.set(ice.tint); g.uIceCracks.value.set(ice.cracks); g.uIceCover.value = ice.cover;
+    g.uSnowTint.value.set(natural.snowTint); g.uSnowTintAmount.value = natural.snowTintAmount;
+    g.uSnowCool.value.set(natural.snowCool[0], natural.snowCool[1], natural.snowCool[2]);
+    g.uSnowLift.value.set(natural.snowLift[0], natural.snowLift[1], natural.snowLift[2]);
+    g.uGrassTint.value.set(natural.grassTint); g.uGrassTintAmount.value = natural.grassTintAmount;
+    g.uGrassGrade.value.set(natural.grassGrade[0], natural.grassGrade[1], natural.grassGrade[2]);
+}
 
 // Smooth "random" patterns (value noise, several sizes layered) for the graphics card
 const NOISE = /* glsl */ `
@@ -110,9 +153,9 @@ normal = normalize((viewMatrix * vec4(rippleUp, 0.0)).xyz);   // the surface now
 // through), deep water dark and solid. (Shared with the Natural ground's water: TableNatural.tsx.)
 export const WATER_COLOUR = /* glsl */ `
 float wDeep = clamp(wDepth, 0.0, 1.0);
-diffuseColor.rgb = mix(vec3(0.24, 0.55, 0.58), vec3(0.03, 0.13, 0.24), wDeep);
+diffuseColor.rgb = mix(uWaterShallow, uWaterDeep, wDeep);
 diffuseColor.rgb *= 0.85 + 0.3 * pFbm(vPaintPos.xz * 0.5 + uWaterTime * 0.03);   // deeper and shallower patches, drifting
-diffuseColor.a = mix(0.42, 0.96, wDeep);
+diffuseColor.a = mix(uWaterShallowOpacity, uWaterDeepOpacity, wDeep);
 `;
 
 // White foam: wFoam (0..1) says how close to the shore this pixel is. The foam breaks up and moves with the water.
@@ -120,7 +163,7 @@ export const WATER_FOAM = /* glsl */ `
 float foamNoise = pFbm(vPaintPos.xz * 3.5 + vec2(uWaterTime * 0.25, -uWaterTime * 0.18));
 float foamLine = smoothstep(0.55, 0.85, wFoam + (foamNoise - 0.5) * 0.45);
 foamLine *= 0.65 + 0.35 * sin(uWaterTime * 1.3 + foamNoise * 6.0);                 // it laps in and out
-diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.9, 0.95, 0.96), foamLine);
+diffuseColor.rgb = mix(diffuseColor.rgb, uWaterFoam, foamLine);
 diffuseColor.a = max(diffuseColor.a, foamLine);
 `;
 
@@ -148,6 +191,7 @@ export function waterLookFor(depth: number, shoreEdges: number | boolean = 0) {
         shader.uniforms.uWaterTime = waterTime;
         shader.uniforms.uWaterDepth = { value: depth };
         shader.uniforms.uWaterShore = { value: mask };
+        addGroundColours(shader);
         addWhere(shader);
         shader.fragmentShader = 'uniform float uWaterTime;\nuniform float uWaterDepth;\nuniform float uWaterShore;\n' + shader.fragmentShader
             .replace('#include <color_fragment>', '#include <color_fragment>\n' + TILE_WATER)
@@ -163,14 +207,15 @@ export const ICE_COLOUR = /* glsl */ `
 vec2 iceCells = pCells(vPaintPos.xz * 1.4);
 float iceCrack = 1.0 - smoothstep(0.0, 0.06, iceCells.y - iceCells.x);
 float iceFrost = smoothstep(0.45, 0.85, pFbm(vPaintPos.xz * 2.6));
-vec3 iceTint = mix(vec3(0.62, 0.82, 0.92), vec3(0.95, 0.98, 1.0), clamp(iceCrack * 0.85 + iceFrost * 0.5, 0.0, 1.0));
-diffuseColor.rgb = mix(diffuseColor.rgb, iceTint, iceAmount * 0.85);
+vec3 iceTint = mix(uIceTint, uIceCracks, clamp(iceCrack * 0.85 + iceFrost * 0.5, 0.0, 1.0));
+diffuseColor.rgb = mix(diffuseColor.rgb, iceTint, iceAmount * uIceCover);
 `;
 export const ICE_ROUGHNESS = /* glsl */ `
 roughnessFactor = mix(roughnessFactor, 0.06 + 0.5 * clamp(iceCrack + iceFrost * 0.6, 0.0, 1.0), iceAmount);
 `;
 
 export function iceLook(shader: Shader) {
+    addGroundColours(shader);
     addWhere(shader);
     shader.fragmentShader = shader.fragmentShader
         .replace('#include <color_fragment>', '#include <color_fragment>\nfloat iceAmount = 1.0;\n' + ICE_COLOUR)

@@ -1,0 +1,935 @@
+[
+  {
+    "id": 1001,
+    "name": "Husk",
+    "description": "A spell rot victim newly risen: gaunt, grey and slow, its empty core barely glowing. Husks wander in groups toward any spark of magic.",
+    "art_url": null,
+    "size_id": 3,
+    "species_id": null,
+    "type": "undead",
+    "faction": "hollows",
+    "rank": "chorus",
+    "threat_level": 1,
+    "xp": 0,
+    "str": 12,
+    "dex": 8,
+    "con": 13,
+    "int": 4,
+    "wis": 8,
+    "cha": 4,
+    "spd": 8,
+    "luc": 6,
+    "save_proficiencies": [],
+    "skill_bonuses": {},
+    "max_hp": 11,
+    "hit_dice": null,
+    "armor": 11,
+    "speed": {
+      "walk": 25,
+      "climb": 0,
+      "fly": 0,
+      "swim": 0
+    },
+    "senses": {
+      "darkvision": 60,
+      "mana_sense": 30
+    },
+    "languages": [
+      "Common (understands, cannot speak)"
+    ],
+    "affinity_element_ids": [],
+    "resistances": [
+      "necrotic",
+      "psychic"
+    ],
+    "immunities": [],
+    "weaknesses": [],
+    "condition_immunities": [
+      "Poisoned",
+      "Charmed",
+      "Hollowing"
+    ],
+    "attacks": [
+      {
+        "name": "Hungry Grasp",
+        "stat": "str",
+        "to_hit_bonus": 0,
+        "damage_dice": "1d6",
+        "damage_type": "bludgeoning",
+        "extra_dice": "1d4",
+        "extra_type": "necrotic",
+        "reach": 5,
+        "action_type": "action"
+      }
+    ],
+    "multiattack": false,
+    "spell_ids": [],
+    "spell_stat": null,
+    "features": [
+      {
+        "name": "Mana Drain",
+        "action_type": "passive",
+        "uses": null,
+        "recharge": null,
+        "description": "When this Hollow hits a creature, the creature makes a DC 10 Endurance save. On a failure it loses its highest unused spell slot; with no spell slots left, it gains 1 level of Hollowing instead. Hollowing (1–3): a creature drained with no spell slots left gains a level. At 3 it falls Unconscious; if it dies while at 3, it rises as a Husk at the next dusk. A long rest removes one level; healing magic removes all of them."
+      },
+      {
+        "name": "Throng",
+        "action_type": "passive",
+        "uses": null,
+        "recharge": null,
+        "description": "The Husk gains +1 to hit for each other Husk next to its target (at most +2)."
+      }
+    ],
+    "reactions": [],
+    "legendary_actions": [],
+    "notes": ""
+  },
+  {
+    "id": 1002,
+    "name": "Whisp",
+    "description": "Little more than a shape of pale light around a hollow core. Whisps drift through walls, drain a mage mid-spell, and are gone before anyone turns.",
+    "art_url": null,
+    "size_id": 3,
+    "species_id": null,
+    "type": "undead",
+    "faction": "hollows",
+    "rank": "whisper",
+    "threat_level": 3,
+    "xp": 0,
+    "str": 6,
+    "dex": 17,
+    "con": 12,
+    "int": 8,
+    "wis": 14,
+    "cha": 8,
+    "spd": 16,
+    "luc": 10,
+    "save_proficiencies": [],
+    "skill_bonuses": {
+      "stealth": 4
+    },
+    "max_hp": 27,
+    "hit_dice": null,
+    "armor": 14,
+    "speed": {
+      "walk": 0,
+      "climb": 0,
+      "fly": 40,
+      "swim": 0
+    },
+    "senses": {
+      "darkvision": 60,
+      "mana_sense": 60
+    },
+    "languages": [
+      "Common (understands, cannot speak)"
+    ],
+    "affinity_element_ids": [],
+    "resistances": [
+      "necrotic",
+      "psychic"
+    ],
+    "immunities": [],
+    "weaknesses": [],
+    "condition_immunities": [
+      "Poisoned",
+      "Charmed",
+      "Hollowing"
+    ],
+    "attacks": [
+      {
+        "name": "Siphoning Touch",
+        "stat": "dex",
+        "to_hit_bonus": 0,
+        "damage_dice": "2d6",
+        "damage_type": "necrotic",
+        "extra_dice": null,
+        "extra_type": null,
+        "reach": 5,
+        "action_type": "action"
+      }
+    ],
+    "multiattack": false,
+    "spell_ids": [],
+    "spell_stat": null,
+    "features": [
+      {
+        "name": "Mana Drain",
+        "action_type": "passive",
+        "uses": null,
+        "recharge": null,
+        "description": "When this Hollow hits a creature, the creature makes a DC 12 Endurance save. On a failure it loses its highest unused spell slot; with no spell slots left, it gains 1 level of Hollowing instead. Hollowing (1–3): a creature drained with no spell slots left gains a level. At 3 it falls Unconscious; if it dies while at 3, it rises as a Husk at the next dusk. A long rest removes one level; healing magic removes all of them."
+      },
+      {
+        "name": "Hollow Core",
+        "action_type": "passive",
+        "uses": null,
+        "recharge": null,
+        "description": "Where its heart was is an empty, faintly glowing hollow. It doesn't breathe, eat or sleep, and it senses magic: it knows where every creature with unused spell slots is within its mana sense."
+      },
+      {
+        "name": "Drifting",
+        "action_type": "passive",
+        "uses": null,
+        "recharge": null,
+        "description": "The Whisp hovers, and moves through creatures and solid objects as if they were difficult ground. It takes 1d10 force damage if it ends its turn inside an object."
+      },
+      {
+        "name": "Fade",
+        "action_type": "bonus",
+        "uses": null,
+        "recharge": "5-6",
+        "description": "The Whisp turns invisible until it attacks or until the start of its next turn."
+      }
+    ],
+    "reactions": [
+      {
+        "name": "Slip Away",
+        "action_type": "reaction",
+        "uses": null,
+        "recharge": null,
+        "description": "When a creature misses the Whisp with an attack, it moves up to half its speed without provoking opportunity attacks."
+      }
+    ],
+    "legendary_actions": [],
+    "notes": ""
+  },
+  {
+    "id": 1003,
+    "name": "Stalker",
+    "description": "It keeps to ridges and rooftops, feeling for the warm pulse of magic below. Then it throws that magic's stolen cousin back at you.",
+    "art_url": null,
+    "size_id": 3,
+    "species_id": null,
+    "type": "undead",
+    "faction": "hollows",
+    "rank": "sentry",
+    "threat_level": 4,
+    "xp": 0,
+    "str": 10,
+    "dex": 16,
+    "con": 14,
+    "int": 10,
+    "wis": 14,
+    "cha": 6,
+    "spd": 14,
+    "luc": 10,
+    "save_proficiencies": [],
+    "skill_bonuses": {
+      "awareness": 3,
+      "stealth": 3
+    },
+    "max_hp": 48,
+    "hit_dice": null,
+    "armor": 14,
+    "speed": {
+      "walk": 30,
+      "climb": 30,
+      "fly": 0,
+      "swim": 0
+    },
+    "senses": {
+      "darkvision": 120,
+      "mana_sense": 120
+    },
+    "languages": [
+      "Common (understands, cannot speak)"
+    ],
+    "affinity_element_ids": [],
+    "resistances": [
+      "necrotic",
+      "psychic"
+    ],
+    "immunities": [],
+    "weaknesses": [],
+    "condition_immunities": [
+      "Poisoned",
+      "Charmed",
+      "Hollowing"
+    ],
+    "attacks": [
+      {
+        "name": "Mana Bolt",
+        "stat": "dex",
+        "to_hit_bonus": 0,
+        "damage_dice": "2d8",
+        "damage_type": "force",
+        "extra_dice": null,
+        "extra_type": null,
+        "reach": 120,
+        "action_type": "action",
+        "range": "120 ft"
+      },
+      {
+        "name": "Raking Claw",
+        "stat": "dex",
+        "to_hit_bonus": 0,
+        "damage_dice": "1d6",
+        "damage_type": "slashing",
+        "extra_dice": null,
+        "extra_type": null,
+        "reach": 5,
+        "action_type": "action"
+      }
+    ],
+    "multiattack": false,
+    "spell_ids": [],
+    "spell_stat": null,
+    "features": [
+      {
+        "name": "Mana Drain",
+        "action_type": "passive",
+        "uses": null,
+        "recharge": null,
+        "description": "When this Hollow hits a creature, the creature makes a DC 12 Endurance save. On a failure it loses its highest unused spell slot; with no spell slots left, it gains 1 level of Hollowing instead. (Mana Bolt only.) Hollowing (1–3): a creature drained with no spell slots left gains a level. At 3 it falls Unconscious; if it dies while at 3, it rises as a Husk at the next dusk. A long rest removes one level; healing magic removes all of them."
+      },
+      {
+        "name": "Hollow Core",
+        "action_type": "passive",
+        "uses": null,
+        "recharge": null,
+        "description": "Where its heart was is an empty, faintly glowing hollow. It doesn't breathe, eat or sleep, and it senses magic: it knows where every creature with unused spell slots is within its mana sense."
+      }
+    ],
+    "reactions": [
+      {
+        "name": "Relocate",
+        "action_type": "reaction",
+        "uses": null,
+        "recharge": null,
+        "description": "After it makes a Mana Bolt attack, the Stalker moves up to 15 ft without provoking opportunity attacks. If it ends that move out of sight, it is hidden."
+      }
+    ],
+    "legendary_actions": [],
+    "notes": ""
+  },
+  {
+    "id": 1004,
+    "name": "Gaunt",
+    "description": "Twice a man's height and starved to the bone, its ribs open around a hollow core big enough to climb into. It feeds as it fights.",
+    "art_url": null,
+    "size_id": 4,
+    "species_id": null,
+    "type": "undead",
+    "faction": "hollows",
+    "rank": "rook",
+    "threat_level": 5,
+    "xp": 0,
+    "str": 19,
+    "dex": 10,
+    "con": 18,
+    "int": 5,
+    "wis": 10,
+    "cha": 6,
+    "spd": 10,
+    "luc": 8,
+    "save_proficiencies": [
+      "con"
+    ],
+    "skill_bonuses": {},
+    "max_hp": 85,
+    "hit_dice": null,
+    "armor": 15,
+    "speed": {
+      "walk": 35,
+      "climb": 0,
+      "fly": 0,
+      "swim": 0
+    },
+    "senses": {
+      "darkvision": 60,
+      "mana_sense": 60
+    },
+    "languages": [
+      "Common (understands, cannot speak)"
+    ],
+    "affinity_element_ids": [],
+    "resistances": [
+      "necrotic",
+      "psychic"
+    ],
+    "immunities": [],
+    "weaknesses": [],
+    "condition_immunities": [
+      "Poisoned",
+      "Charmed",
+      "Hollowing"
+    ],
+    "attacks": [
+      {
+        "name": "Rending Claw",
+        "stat": "str",
+        "to_hit_bonus": 0,
+        "damage_dice": "2d8",
+        "damage_type": "slashing",
+        "extra_dice": null,
+        "extra_type": null,
+        "reach": 10,
+        "action_type": "action"
+      }
+    ],
+    "multiattack": true,
+    "spell_ids": [],
+    "spell_stat": null,
+    "features": [
+      {
+        "name": "Mana Drain",
+        "action_type": "passive",
+        "uses": null,
+        "recharge": null,
+        "description": "When this Hollow hits a creature, the creature makes a DC 13 Endurance save. On a failure it loses its highest unused spell slot; with no spell slots left, it gains 1 level of Hollowing instead. Hollowing (1–3): a creature drained with no spell slots left gains a level. At 3 it falls Unconscious; if it dies while at 3, it rises as a Husk at the next dusk. A long rest removes one level; healing magic removes all of them."
+      },
+      {
+        "name": "Hollow Core",
+        "action_type": "passive",
+        "uses": null,
+        "recharge": null,
+        "description": "Where its heart was is an empty, faintly glowing hollow. It doesn't breathe, eat or sleep, and it senses magic: it knows where every creature with unused spell slots is within its mana sense."
+      },
+      {
+        "name": "Multiattack",
+        "action_type": "passive",
+        "uses": null,
+        "recharge": null,
+        "description": "The Gaunt makes two Rending Claw attacks."
+      },
+      {
+        "name": "Gorge",
+        "action_type": "passive",
+        "uses": null,
+        "recharge": null,
+        "description": "When its Mana Drain takes a spell slot or gives Hollowing, the Gaunt regains 10 hit points."
+      }
+    ],
+    "reactions": [],
+    "legendary_actions": [],
+    "notes": ""
+  },
+  {
+    "id": 1005,
+    "name": "Ghost",
+    "description": "The Hollow of a mage who fought the rot longest. It still remembers spells: not how to cast them, but how to take them.",
+    "art_url": null,
+    "size_id": 3,
+    "species_id": null,
+    "type": "undead",
+    "faction": "hollows",
+    "rank": "bishop",
+    "threat_level": 5,
+    "xp": 0,
+    "str": 6,
+    "dex": 14,
+    "con": 12,
+    "int": 17,
+    "wis": 15,
+    "cha": 12,
+    "spd": 12,
+    "luc": 10,
+    "save_proficiencies": [
+      "int",
+      "wis"
+    ],
+    "skill_bonuses": {
+      "arcana": 4
+    },
+    "max_hp": 58,
+    "hit_dice": null,
+    "armor": 13,
+    "speed": {
+      "walk": 0,
+      "climb": 0,
+      "fly": 30,
+      "swim": 0
+    },
+    "senses": {
+      "darkvision": 60,
+      "mana_sense": 120
+    },
+    "languages": [
+      "Common (understands, cannot speak)"
+    ],
+    "affinity_element_ids": [],
+    "resistances": [
+      "necrotic",
+      "psychic"
+    ],
+    "immunities": [],
+    "weaknesses": [],
+    "condition_immunities": [
+      "Poisoned",
+      "Charmed",
+      "Hollowing"
+    ],
+    "attacks": [
+      {
+        "name": "Hollow Lance",
+        "stat": "int",
+        "to_hit_bonus": 0,
+        "damage_dice": "2d8",
+        "damage_type": "necrotic",
+        "extra_dice": null,
+        "extra_type": null,
+        "reach": 60,
+        "action_type": "action",
+        "range": "60 ft"
+      }
+    ],
+    "multiattack": false,
+    "spell_ids": [],
+    "spell_stat": null,
+    "features": [
+      {
+        "name": "Mana Drain",
+        "action_type": "passive",
+        "uses": null,
+        "recharge": null,
+        "description": "When this Hollow hits a creature, the creature makes a DC 13 Endurance save. On a failure it loses its highest unused spell slot; with no spell slots left, it gains 1 level of Hollowing instead. (Hollow Lance only.) Hollowing (1–3): a creature drained with no spell slots left gains a level. At 3 it falls Unconscious; if it dies while at 3, it rises as a Husk at the next dusk. A long rest removes one level; healing magic removes all of them."
+      },
+      {
+        "name": "Hollow Core",
+        "action_type": "passive",
+        "uses": null,
+        "recharge": null,
+        "description": "Where its heart was is an empty, faintly glowing hollow. It doesn't breathe, eat or sleep, and it senses magic: it knows where every creature with unused spell slots is within its mana sense."
+      },
+      {
+        "name": "Drifting",
+        "action_type": "passive",
+        "uses": null,
+        "recharge": null,
+        "description": "The Ghost hovers, and moves through creatures and solid objects as if they were difficult ground."
+      },
+      {
+        "name": "Siphon",
+        "action_type": "action",
+        "uses": null,
+        "recharge": "5-6",
+        "description": "Every creature with spell slots within 30 ft makes a DC 13 Judgment save or loses its highest unused spell slot. The Ghost gains 5 temporary hit points for each slot taken."
+      },
+      {
+        "name": "Spell Rot Curse",
+        "action_type": "action",
+        "uses": null,
+        "recharge": null,
+        "description": "One creature the Ghost can see within 60 ft makes a DC 13 Judgment save. On a failure, until the end of its next turn, each spell it casts deals it 2d6 necrotic damage."
+      }
+    ],
+    "reactions": [
+      {
+        "name": "Unravel",
+        "action_type": "reaction",
+        "uses": 1,
+        "recharge": "short rest",
+        "description": "When a creature within 30 ft casts a spell, it makes a DC 13 Intellect save. On a failure the spell fails and its slot is lost."
+      }
+    ],
+    "legendary_actions": [],
+    "notes": ""
+  },
+  {
+    "id": 1006,
+    "name": "Captain",
+    "description": "A Hollow that remembers how to give orders. Captains lead the roaming bands down from the mountains, driving Husks ahead like a tide.",
+    "art_url": null,
+    "size_id": 3,
+    "species_id": null,
+    "type": "undead",
+    "faction": "hollows",
+    "rank": "herald",
+    "threat_level": 8,
+    "xp": 0,
+    "str": 17,
+    "dex": 15,
+    "con": 16,
+    "int": 12,
+    "wis": 13,
+    "cha": 16,
+    "spd": 12,
+    "luc": 10,
+    "save_proficiencies": [
+      "str",
+      "con"
+    ],
+    "skill_bonuses": {
+      "dominance": 4,
+      "presence": 3
+    },
+    "max_hp": 120,
+    "hit_dice": null,
+    "armor": 17,
+    "speed": {
+      "walk": 30,
+      "climb": 0,
+      "fly": 0,
+      "swim": 0
+    },
+    "senses": {
+      "darkvision": 60,
+      "mana_sense": 60
+    },
+    "languages": [
+      "Common (understands, cannot speak)"
+    ],
+    "affinity_element_ids": [],
+    "resistances": [
+      "necrotic",
+      "psychic"
+    ],
+    "immunities": [],
+    "weaknesses": [],
+    "condition_immunities": [
+      "Poisoned",
+      "Charmed",
+      "Hollowing"
+    ],
+    "attacks": [
+      {
+        "name": "Hollow Blade",
+        "stat": "str",
+        "to_hit_bonus": 0,
+        "damage_dice": "2d8",
+        "damage_type": "slashing",
+        "extra_dice": "1d8",
+        "extra_type": "necrotic",
+        "reach": 5,
+        "action_type": "action"
+      }
+    ],
+    "multiattack": true,
+    "spell_ids": [],
+    "spell_stat": null,
+    "features": [
+      {
+        "name": "Mana Drain",
+        "action_type": "passive",
+        "uses": null,
+        "recharge": null,
+        "description": "When this Hollow hits a creature, the creature makes a DC 15 Endurance save. On a failure it loses its highest unused spell slot; with no spell slots left, it gains 1 level of Hollowing instead. Hollowing (1–3): a creature drained with no spell slots left gains a level. At 3 it falls Unconscious; if it dies while at 3, it rises as a Husk at the next dusk. A long rest removes one level; healing magic removes all of them."
+      },
+      {
+        "name": "Hollow Core",
+        "action_type": "passive",
+        "uses": null,
+        "recharge": null,
+        "description": "Where its heart was is an empty, faintly glowing hollow. It doesn't breathe, eat or sleep, and it senses magic: it knows where every creature with unused spell slots is within its mana sense."
+      },
+      {
+        "name": "Multiattack",
+        "action_type": "passive",
+        "uses": null,
+        "recharge": null,
+        "description": "The Captain makes two Hollow Blade attacks."
+      },
+      {
+        "name": "Drive the Chorus",
+        "action_type": "bonus",
+        "uses": null,
+        "recharge": "5-6",
+        "description": "Up to four Husks within 30 ft that can hear the Captain move up to half their speed and make one attack each."
+      },
+      {
+        "name": "Mana Feast",
+        "action_type": "passive",
+        "uses": null,
+        "recharge": null,
+        "description": "When a creature within 30 ft gains a level of Hollowing, the Captain gains 10 temporary hit points."
+      }
+    ],
+    "reactions": [
+      {
+        "name": "Shield of Husks",
+        "action_type": "reaction",
+        "uses": null,
+        "recharge": null,
+        "description": "When the Captain is hit by an attack, a Husk within 5 ft of it takes the hit instead."
+      }
+    ],
+    "legendary_actions": [],
+    "notes": ""
+  },
+  {
+    "id": 1007,
+    "name": "Corsair",
+    "description": "The Hollowed King's own guard: armour fused to its bones, a long chain-glaive in hand. Nobody reaches the King past a Corsair, and no caster runs from one.",
+    "art_url": null,
+    "size_id": 3,
+    "species_id": null,
+    "type": "undead",
+    "faction": "hollows",
+    "rank": "herald",
+    "threat_level": 12,
+    "xp": 0,
+    "str": 20,
+    "dex": 16,
+    "con": 19,
+    "int": 12,
+    "wis": 14,
+    "cha": 14,
+    "spd": 12,
+    "luc": 10,
+    "save_proficiencies": [
+      "str",
+      "con",
+      "wis"
+    ],
+    "skill_bonuses": {},
+    "max_hp": 195,
+    "hit_dice": null,
+    "armor": 19,
+    "speed": {
+      "walk": 30,
+      "climb": 0,
+      "fly": 0,
+      "swim": 0
+    },
+    "senses": {
+      "darkvision": 120,
+      "mana_sense": 120
+    },
+    "languages": [
+      "Common (understands, cannot speak)"
+    ],
+    "affinity_element_ids": [],
+    "resistances": [
+      "necrotic",
+      "psychic"
+    ],
+    "immunities": [],
+    "weaknesses": [],
+    "condition_immunities": [
+      "Poisoned",
+      "Charmed",
+      "Hollowing"
+    ],
+    "attacks": [
+      {
+        "name": "Chain-Glaive",
+        "stat": "str",
+        "to_hit_bonus": 0,
+        "damage_dice": "2d10",
+        "damage_type": "slashing",
+        "extra_dice": "1d10",
+        "extra_type": "necrotic",
+        "reach": 10,
+        "action_type": "action"
+      },
+      {
+        "name": "Anchor Chain",
+        "stat": "str",
+        "to_hit_bonus": 0,
+        "damage_dice": "1d10",
+        "damage_type": "bludgeoning",
+        "extra_dice": null,
+        "extra_type": null,
+        "reach": 30,
+        "action_type": "action",
+        "range": "30 ft"
+      }
+    ],
+    "multiattack": true,
+    "spell_ids": [],
+    "spell_stat": null,
+    "features": [
+      {
+        "name": "Mana Drain",
+        "action_type": "passive",
+        "uses": null,
+        "recharge": null,
+        "description": "When this Hollow hits a creature, the creature makes a DC 17 Endurance save. On a failure it loses its highest unused spell slot; with no spell slots left, it gains 1 level of Hollowing instead. Hollowing (1–3): a creature drained with no spell slots left gains a level. At 3 it falls Unconscious; if it dies while at 3, it rises as a Husk at the next dusk. A long rest removes one level; healing magic removes all of them."
+      },
+      {
+        "name": "Hollow Core",
+        "action_type": "passive",
+        "uses": null,
+        "recharge": null,
+        "description": "Where its heart was is an empty, faintly glowing hollow. It doesn't breathe, eat or sleep, and it senses magic: it knows where every creature with unused spell slots is within its mana sense."
+      },
+      {
+        "name": "Multiattack",
+        "action_type": "passive",
+        "uses": null,
+        "recharge": null,
+        "description": "The Corsair makes three Chain-Glaive attacks, or two and one Anchor Chain."
+      },
+      {
+        "name": "Anchor Chain",
+        "action_type": "passive",
+        "uses": null,
+        "recharge": null,
+        "description": "A creature hit by Anchor Chain makes a DC 17 Might save or is pulled up to 20 ft toward the Corsair and Grabbed. A Grabbed creature can't teleport."
+      },
+      {
+        "name": "Kingsguard",
+        "action_type": "passive",
+        "uses": null,
+        "recharge": null,
+        "description": "Allies within 10 ft of the Corsair have +2 to their armour."
+      }
+    ],
+    "reactions": [
+      {
+        "name": "Interpose",
+        "action_type": "reaction",
+        "uses": null,
+        "recharge": null,
+        "description": "When an ally within 10 ft is hit by an attack, the Corsair moves next to it and takes the hit instead."
+      }
+    ],
+    "legendary_actions": [],
+    "notes": ""
+  },
+  {
+    "id": 1008,
+    "name": "The Hollowed King",
+    "description": "The story villages tell to keep their children out of the mountains. The story is true. He wears a crown over an empty core that glows with every spell he has ever taken.",
+    "art_url": null,
+    "size_id": 4,
+    "species_id": null,
+    "type": "undead",
+    "faction": "hollows",
+    "rank": "legend",
+    "threat_level": 14,
+    "xp": 0,
+    "str": 22,
+    "dex": 14,
+    "con": 22,
+    "int": 18,
+    "wis": 18,
+    "cha": 22,
+    "spd": 12,
+    "luc": 14,
+    "save_proficiencies": [
+      "con",
+      "int",
+      "wis",
+      "cha"
+    ],
+    "skill_bonuses": {
+      "dominance": 6,
+      "arcana": 6,
+      "presence": 6
+    },
+    "max_hp": 260,
+    "hit_dice": null,
+    "armor": 19,
+    "speed": {
+      "walk": 35,
+      "climb": 0,
+      "fly": 0,
+      "swim": 0
+    },
+    "senses": {
+      "darkvision": 120,
+      "mana_sense": 300
+    },
+    "languages": [
+      "Common",
+      "Ancient"
+    ],
+    "affinity_element_ids": [],
+    "resistances": [
+      "necrotic",
+      "psychic",
+      "force"
+    ],
+    "immunities": [],
+    "weaknesses": [],
+    "condition_immunities": [
+      "Poisoned",
+      "Charmed",
+      "Panicked",
+      "Hollowing"
+    ],
+    "attacks": [
+      {
+        "name": "Crown-Breaker",
+        "stat": "str",
+        "to_hit_bonus": 0,
+        "damage_dice": "3d10",
+        "damage_type": "slashing",
+        "extra_dice": "2d8",
+        "extra_type": "necrotic",
+        "reach": 10,
+        "action_type": "action"
+      },
+      {
+        "name": "Royal Siphon",
+        "stat": "int",
+        "to_hit_bonus": 0,
+        "damage_dice": "4d8",
+        "damage_type": "necrotic",
+        "extra_dice": null,
+        "extra_type": null,
+        "reach": 120,
+        "action_type": "action",
+        "range": "120 ft"
+      }
+    ],
+    "multiattack": true,
+    "spell_ids": [],
+    "spell_stat": null,
+    "features": [
+      {
+        "name": "Mana Drain",
+        "action_type": "passive",
+        "uses": null,
+        "recharge": null,
+        "description": "When this Hollow hits a creature, the creature makes a DC 18 Endurance save. On a failure it loses its highest unused spell slot; with no spell slots left, it gains 1 level of Hollowing instead. Hollowing (1–3): a creature drained with no spell slots left gains a level. At 3 it falls Unconscious; if it dies while at 3, it rises as a Husk at the next dusk. A long rest removes one level; healing magic removes all of them."
+      },
+      {
+        "name": "Hollow Core",
+        "action_type": "passive",
+        "uses": null,
+        "recharge": null,
+        "description": "Where its heart was is an empty, faintly glowing hollow. It doesn't breathe, eat or sleep, and it senses magic: it knows where every creature with unused spell slots is within its mana sense."
+      },
+      {
+        "name": "Multiattack",
+        "action_type": "passive",
+        "uses": null,
+        "recharge": null,
+        "description": "The King makes three attacks: Crown-Breaker or Royal Siphon, in any mix."
+      },
+      {
+        "name": "Court of the Hollow",
+        "action_type": "passive",
+        "uses": null,
+        "recharge": null,
+        "description": "At the start of each of its turns, every creature within 30 ft of the King that he can see makes a DC 17 Endurance save. On a failure it loses its lowest unused spell slot; with none left, it gains 1 level of Hollowing."
+      },
+      {
+        "name": "Crowned in Stolen Mana",
+        "action_type": "passive",
+        "uses": null,
+        "recharge": null,
+        "description": "The King has resistance to damage from spells. Three times a day, when he fails a save, he can choose to succeed instead."
+      }
+    ],
+    "reactions": [],
+    "legendary_actions": [
+      {
+        "name": "Strike",
+        "action_type": "legendary",
+        "uses": null,
+        "recharge": null,
+        "description": "The King makes one Crown-Breaker attack. (Costs 1 of his 3 legendary actions a round.)"
+      },
+      {
+        "name": "Drain Gaze",
+        "action_type": "legendary",
+        "uses": null,
+        "recharge": null,
+        "description": "One creature within 60 ft makes a DC 17 Judgment save or loses its highest unused spell slot. (Costs 1.)"
+      },
+      {
+        "name": "Call the Chorus",
+        "action_type": "legendary",
+        "uses": null,
+        "recharge": null,
+        "description": "Two Husks claw their way up from the ground within 30 ft and join the fight. (Costs 2.)"
+      }
+    ],
+    "notes": ""
+  }
+]

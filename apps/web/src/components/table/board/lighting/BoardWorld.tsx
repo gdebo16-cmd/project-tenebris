@@ -8,6 +8,7 @@ import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, DoubleSide, S
 import type { SceneMap } from '@tenebris/rules/board'
 import { rimOuter } from '../ground/TableScenery.tsx'
 import { waterTime } from '../ground/boardLooks.ts'
+import { useTune } from '../Tune.tsx'
 
 // the weather covers a square this wide, centred on the board (wider than the table)
 const weatherArea = (radius: number) => rimOuter(radius) * 2 + 12;
@@ -205,7 +206,9 @@ function usePicture(url?: string) {
     return texture;
 }
 
+// The map picture is drawn from BoardCanvas.tsx (not Tune.tsx), so it reads its look with useTune: 'Map' in Tune.tsx
 export function MapPicture({ map }: { map?: SceneMap | null }) {
+    const look = useTune()['Map'];
     const picture = usePicture(map?.url);
     if (!map || !picture) return null;
     const img = picture.image as { width: number; height: number };
@@ -213,7 +216,7 @@ export function MapPicture({ map }: { map?: SceneMap | null }) {
     return (
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.1015, 0]} receiveShadow raycast={() => null}>
             <planeGeometry args={[map.size, height]} />
-            <meshStandardMaterial map={picture} roughness={0.9} />
+            <meshStandardMaterial map={picture} roughness={look.roughness} />
         </mesh>
     );
 }

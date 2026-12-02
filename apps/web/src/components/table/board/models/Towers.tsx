@@ -50,7 +50,7 @@ export function Towers({ features, heights, onHexClick }: { features: Record<str
             )}
             {built.slate && (
                 <mesh geometry={built.slate} castShadow receiveShadow onPointerDown={(e) => e.stopPropagation()} onClick={onClick}>
-                    <PictureMaterial set="roof/slate" color={tower.slate} boost={look.pictureBoost} pictures={look.pictures} roughness={0.8} />
+                    <PictureMaterial set="roof/slate" color={tower.slate} boost={look.pictureBoost} pictures={look.pictures} roughness={tower.slateRough} />
                 </mesh>
             )}
         </>

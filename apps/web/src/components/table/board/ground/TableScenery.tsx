@@ -16,7 +16,7 @@ import { hexToWorld, worldToHex, HEIGHT_STEP, liftOf, rimInner, rimOuter, RIM_WO
 import { useGraphics } from '../../../../features/table/hooks/graphicsSettings.ts'
 import { Shape, ExtrudeGeometry, BoxGeometry, RepeatWrapping, SRGBColorSpace, type BufferGeometry, type Texture } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { paintTiles, paintStone, waterLookFor, iceLook } from './boardLooks.ts'
+import { paintTiles, paintStone, waterLookFor, iceLook, setGroundColours } from './boardLooks.ts'
 import { useCssColor } from '../../../../hooks/useCssColor.ts'
 import { NaturalGround, radiusOfHexes } from './TableNatural.tsx'
 import { useTune } from '../Tune.tsx'
@@ -67,7 +67,6 @@ export function surfaceLook(surface: string): { label: string; flat: string; str
 }
 
 const TILE_HEIGHT = 0.2;           // every hex's bottom sits at -0.1, so a tile's top is at 0.1
-const WATER = { roughness: 0.08 };   // custom water (T2): colour, depth and foam come from waterLookFor in boardLooks.ts
 
 // How far each water hex is from land, in hexes (1 = on the shore), counted up to 3: shallow water by the shore, deep
 // water further out. Off-board hexes count as land.
@@ -142,8 +141,8 @@ const pictures = (tex: Pictures, name: string) =>
     tex ? { map: tex[`${name}Color`], normalMap: tex[`${name}Normal`], roughnessMap: tex[`${name}Rough`] } : {};
 
 // If a picture is missing or broken, show the plain version instead of crashing the whole board.
-// (React only catches errors with a class component: this is the one place we need one.)
-class Fallback extends Component<{ plain: ReactNode; children: ReactNode }, { failed: boolean }> {
+// (React only catches errors with a class component: this is the one place we need one. World.tsx uses it too.)
+export class Fallback extends Component<{ plain: ReactNode; children: ReactNode }, { failed: boolean }> {
     state = { failed: false };
     static getDerivedStateFromError() { return { failed: true }; }
     componentDidCatch(error: unknown) { console.warn('Table textures did not load, using plain colours:', error); }
@@ -435,7 +434,7 @@ function Walls({ walls, features, roofs = NO_ROOFS, wallTypes = NO_TYPES, height
     };
     const plain = geometry && (
         <mesh geometry={geometry} castShadow receiveShadow onPointerDown={(e) => e.stopPropagation()} onClick={onClick}>
-            <meshPhysicalMaterial color="#6b665e" roughness={1} onBeforeCompile={paintStone} />
+            <meshPhysicalMaterial color={look.plainStone} roughness={1} onBeforeCompile={paintStone} />
         </mesh>
     );
     const typedMesh = (g: BufferGeometry | null, material: React.ReactNode) => g && (
@@ -451,13 +450,13 @@ function Walls({ walls, features, roofs = NO_ROOFS, wallTypes = NO_TYPES, height
             {/* W2: the other wall types (wallKinds.ts): stone blocks with their own shades and moss, stakes, plaster, timber */}
             {/* W3: with Tune -> Walls -> pictures on, the stone blocks get the rock surface and the wood its planks */}
             {typedMesh(built.typed.blocks, <PictureMaterial set="surfaces/rock" color="#ffffff" vertexColors boost={look.pictureBoost} pictures={look.pictures} onBeforeCompile={moss} shaderKey={mossKey} />)}
-            {typedMesh(built.typed.stakes, <PictureMaterial set="wood/dark-planks" color={look.wood} boost={look.pictureBoost} pictures={look.pictures} roughness={0.9} onBeforeCompile={moss} shaderKey={mossKey} />)}
-            {typedMesh(built.typed.plaster, <meshStandardMaterial color={look.plaster} roughness={0.95} />)}
-            {typedMesh(built.typed.timber, <PictureMaterial set="wood/dark-planks" color={look.timber} boost={look.pictureBoost} pictures={look.pictures} roughness={0.85} />)}
+            {typedMesh(built.typed.stakes, <PictureMaterial set="wood/dark-planks" color={look.wood} boost={look.pictureBoost} pictures={look.pictures} roughness={look.stakeRough} onBeforeCompile={moss} shaderKey={mossKey} />)}
+            {typedMesh(built.typed.plaster, <meshStandardMaterial color={look.plaster} roughness={look.plasterRough} />)}
+            {typedMesh(built.typed.timber, <PictureMaterial set="wood/dark-planks" color={look.timber} boost={look.pictureBoost} pictures={look.pictures} roughness={look.woodRough} />)}
             {/* the wooden doors (T10.2), standing open */}
             {built.wood && (
                 <mesh geometry={built.wood} castShadow receiveShadow onPointerDown={(e) => e.stopPropagation()} onClick={onClick}>
-                    <PictureMaterial set="wood/medieval" color={doors.wood} boost={look.pictureBoost} pictures={look.pictures} roughness={0.85} />
+                    <PictureMaterial set="wood/medieval" color={doors.wood} boost={look.pictureBoost} pictures={look.pictures} roughness={look.woodRough} />
                 </mesh>
             )}
         </>
@@ -512,6 +511,9 @@ function LibrarySurfacePictures({ surface, children }: { surface: string; childr
 
 // Everything on the grid. tex = the loaded pictures, or null for plain colours (same shapes either way).
 function BoardHexes({ hexes, terrain, surfaces, heights, cliffs, features, roofs, wallTypes, onHexClick, tex }: TerrainProps & { tex: Pictures }) {
+    const tune = useTune();
+    const ice = tune['Ice'], pieces = tune['Pieces'];
+    setGroundColours({ water: tune['Water'], ice, natural: tune['Natural'] });   // the water and ice shaders' colours (Tune.tsx)
     const sorted = useMemo(() => sortHexes(hexes, terrain, surfaces), [hexes, terrain, surfaces]);
     const depths = useMemo(() => waterDepths(sorted.water), [sorted.water]);
     const waterGroups = useMemo(() => groupWater(sorted.water, depths), [sorted.water, depths]);
@@ -521,11 +523,15 @@ function BoardHexes({ hexes, terrain, surfaces, heights, cliffs, features, roofs
     const stretch = (hex: Hex): [number, number, number] => [1, (TILE_HEIGHT + liftOf(heights, hex)) / TILE_HEIGHT, 1];
     // (clicks on tiles, water and rocks are caught by the one invisible sheet over the board: HoverLayer in TablePage)
 
+    // Every batch below is keyed by the board's size too. A batch (Instances) keeps the room it was first given (limit),
+    // and on a page refresh the board first draws at the default size, before the scene has loaded: a bigger board
+    // then didn't fit, and its tiles never showed. A new size now builds the batches fresh.
+    const size = hexes.length;
     return (
         <>
             {/* the surfaces: one batch per kind of ground */}
             {SURFACES.map((s) => sorted.tiles[s].length > 0 && (
-                <Instances key={s} limit={hexes.length} receiveShadow>
+                <Instances key={`${s}:${size}`} limit={hexes.length} receiveShadow>
                     <cylinderGeometry args={[1, 1, TILE_HEIGHT, 6]} />
                     <meshPhysicalMaterial {...pictures(tex, s)} color={tex ? 'white' : SURFACE_LOOK[s].flat} roughness={1} onBeforeCompile={paintTiles} />
                     {sorted.tiles[s].map((hex) => (
@@ -534,7 +540,7 @@ function BoardHexes({ hexes, terrain, surfaces, heights, cliffs, features, roofs
                 </Instances>
             ))}
             {Object.entries(sorted.tiles).filter(([s, list]) => list.length > 0 && !isCoreSurface(s)).map(([s, list]) => (
-                <LibrarySurfaceTiles key={s} surface={s} hexes={list} limit={hexes.length} raised={raised} stretch={stretch} />
+                <LibrarySurfaceTiles key={`${s}:${size}`} surface={s} hexes={list} limit={hexes.length} raised={raised} stretch={stretch} />
             ))}
 
             {/* walls: one joined stone mass standing up from the board */}
@@ -544,9 +550,10 @@ function BoardHexes({ hexes, terrain, surfaces, heights, cliffs, features, roofs
             {/* water: custom water in place of the ground, a little lower, with moving ripples; clear by the shore with
                 foam, darker further out (waterLookFor in boardLooks.ts). One batch per depth. */}
             {waterGroups.map(({ key, look, hexes: level }) => (
-                <Instances key={key} limit={hexes.length} receiveShadow>
+                <Instances key={`${key}:${size}`} limit={hexes.length} receiveShadow>
                     <cylinderGeometry args={[1, 1, TILE_HEIGHT, 6]} />
-                    <meshPhysicalMaterial roughness={WATER.roughness} clearcoat={1} clearcoatRoughness={0.05} transparent onBeforeCompile={look} />
+                    {/* custom water (T2): colour, depth and foam from waterLookFor in boardLooks.ts; its shine from 'Water' in Tune.tsx */}
+                    <meshPhysicalMaterial roughness={tune['Water'].roughness} clearcoat={tune['Water'].coat} clearcoatRoughness={tune['Water'].coatRough} transparent onBeforeCompile={look} />
                     {level.map((hex) => (
                         <Instance key={hexKey(hex)} position={at(hex, -0.04)} rotation={[0, Math.PI / 6, 0]} />
                     ))}
@@ -555,10 +562,10 @@ function BoardHexes({ hexes, terrain, surfaces, heights, cliffs, features, roofs
 
             {/* ice: a thin, shiny, see-through layer over whatever ground is underneath */}
             {sorted.ice.length > 0 && (
-                <Instances limit={hexes.length} receiveShadow>
+                <Instances key={`ice:${size}`} limit={hexes.length} receiveShadow>
                     <cylinderGeometry args={[0.97, 0.97, 0.02, 6]} />
-                    <meshPhysicalMaterial color="#9fd6ee" roughness={0.08}
-                        transparent opacity={0.6} depthWrite={false} clearcoat={0.8} clearcoatRoughness={0.04} onBeforeCompile={iceLook} />
+                    <meshPhysicalMaterial color={ice.color} roughness={ice.roughness}
+                        transparent opacity={ice.opacity} depthWrite={false} clearcoat={ice.coat} clearcoatRoughness={ice.coatRough} onBeforeCompile={iceLook} />
                     {sorted.ice.map((hex) => (
                         <Instance key={hexKey(hex)} position={at(hex, 0.11)} rotation={[0, turnFor(hex, 'rock'), 0]} />
                     ))}
@@ -567,9 +574,9 @@ function BoardHexes({ hexes, terrain, surfaces, heights, cliffs, features, roofs
 
             {/* rough ground: small rocks scattered on top of the ground (clicks go through them to the hex) */}
             {sorted.rough.length > 0 && (
-                <Instances limit={hexes.length * ROCKS_PER_HEX} castShadow receiveShadow raycast={() => null}>
+                <Instances key={`rocks:${size}`} limit={hexes.length * ROCKS_PER_HEX} castShadow receiveShadow raycast={() => null}>
                     <dodecahedronGeometry args={[1, 0]} />
-                    <meshPhysicalMaterial {...pictures(tex, 'rock')} color={tex ? 'white' : '#7a756c'} roughness={1} onBeforeCompile={paintStone} />
+                    <meshPhysicalMaterial {...pictures(tex, 'rock')} color={tex ? 'white' : pieces.stone} roughness={1} onBeforeCompile={paintStone} />
                     {sorted.rough.flatMap((hex) => {
                         const [cx, , cz] = hexToWorld(hex, 1);
                         return Array.from({ length: ROCKS_PER_HEX }, (_, i) => {
@@ -673,18 +680,20 @@ type TabletopProps = { wood: string; surface: string; felt?: boolean; radius: nu
 
 // The felt tabletop with its picture (only when USE_TEXTURES is on)
 function FeltTabletop() {
+    const table = useTune()['Table'];
     const felt = useTexture(filesFor('felt', 'felt')) as Record<string, Texture>;
     useMemo(() => prepare(felt, 40), [felt]);     // felt: a fine weave, tiled many times
     return (
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.12, 0]} receiveShadow>
             <planeGeometry args={[200, 200]} />
-            <meshPhysicalMaterial color={backgroundColor} metalness={0.2} roughness={1} clearcoat={1} clearcoatRoughness={0.15} />
+            <meshPhysicalMaterial color={backgroundColor} metalness={table.feltPictureShine} roughness={table.feltPictureRough} clearcoat={table.feltPictureCoat} clearcoatRoughness={table.feltPictureCoatRough} />
         </mesh>
     );
 }
 
 // The wooden rim always uses its wood picture (owner's call: the grain looks good); the tabletop only when USE_TEXTURES is on
 function TexturedTabletop({ surface, felt = true, radius, frame }: { surface: string; felt?: boolean; radius: number; frame?: BoardFrame }) {
+    const table = useTune()['Table'];
     const rim = useRim(radius, frame);
     const wood = useTexture(filesFor('wood', 'wood')) as Record<string, Texture>;
     useMemo(() => prepare(wood, 0.25), [wood]);   // the rim's shape is in world units, so shrink the tiling
@@ -693,27 +702,28 @@ function TexturedTabletop({ surface, felt = true, radius, frame }: { surface: st
             {!felt ? null : USE_TEXTURES ? <FeltTabletop /> : (
                 <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.12, 0]} receiveShadow>
                     <planeGeometry args={[200, 200]} />
-                    <meshStandardMaterial color={surface} roughness={0.9} />
+                    <meshStandardMaterial color={surface} roughness={table.feltRough} />
                 </mesh>
             )}
             <mesh geometry={rim} rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.1, 0]} castShadow receiveShadow>
                 {/* color darkens the pale pine picture to a warm stained wood (white = the picture as it is) */}
-                <meshPhysicalMaterial {...pictures(wood, 'wood')} color="#b07a52" roughness={1} clearcoat={0.5} clearcoatRoughness={0.25} />
+                <meshPhysicalMaterial {...pictures(wood, 'wood')} color={table.rimStain} roughness={table.rimRough} clearcoat={table.rimCoat} clearcoatRoughness={table.rimCoatRough} />
             </mesh>
         </>
     );
 }
 
 function PlainTabletop({ wood, surface, felt = true, radius, frame }: TabletopProps) {
+    const table = useTune()['Table'];
     const rim = useRim(radius, frame);
     return (
         <>
             <mesh visible={felt} rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.12, 0]} receiveShadow>
                 <planeGeometry args={[200, 200]} />
-                <meshStandardMaterial color={surface} roughness={0.9} />
+                <meshStandardMaterial color={surface} roughness={table.feltRough} />
             </mesh>
             <mesh geometry={rim} rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.1, 0]} castShadow receiveShadow>
-                <meshPhysicalMaterial color={wood} roughness={0.55} clearcoat={0.4} clearcoatRoughness={0.3} />
+                <meshPhysicalMaterial color={wood} roughness={table.plainRimRough} clearcoat={table.plainRimCoat} clearcoatRoughness={table.plainRimCoatRough} />
             </mesh>
         </>
     );

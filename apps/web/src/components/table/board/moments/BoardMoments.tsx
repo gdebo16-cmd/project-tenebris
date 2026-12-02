@@ -20,7 +20,7 @@ type Heights = Record<string, number>;
 // Its strength, width and colour: the 'Turn' group in Tune.tsx.
 export function TurnSpotlight({ at }: { at: [number, number, number] | null }) {
     const tune = useTune();
-    const { spotStrength: strength, spotAngle: angle, spotColor } = tune['Turn'];
+    const { spotStrength: strength, spotAngle: angle, spotColor, spotSoftness, spotReach } = tune['Turn'];
     const on = tune['Show'].turnSpotlight;
     const light = useRef<SpotLight>(null);
     useFrame((_, delta) => {
@@ -36,11 +36,11 @@ export function TurnSpotlight({ at }: { at: [number, number, number] | null }) {
             l.target.updateMatrixWorld();
         }
     });
-    return <spotLight ref={light} angle={angle} penumbra={0.8} decay={2} distance={20} intensity={0} color={spotColor} />;}
+    return <spotLight ref={light} angle={angle} penumbra={spotSoftness} decay={2} distance={spotReach} intensity={0} color={spotColor} />;}
 
 // The current turn's glowing ring on the board, under the token
 export function TurnRing({ at }: { at: [number, number, number] | null }) {
-    const { ringColor, ringGlow } = useTune()['Turn'];
+    const { ringColor, ringGlow, ringOpacity } = useTune()['Turn'];
     const ringRgb = useMemo(() => {
         const c = new Color(ringColor);
         return [c.r * ringGlow, c.g * ringGlow, c.b * ringGlow] as [number, number, number];   // brighter than white: the glow picks it up
@@ -57,7 +57,7 @@ export function TurnRing({ at }: { at: [number, number, number] | null }) {
     return (
         <mesh ref={ring} rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}>
             <ringGeometry args={[0.62, 0.82, 48]} />
-            <meshBasicMaterial color={ringRgb} toneMapped={false} transparent opacity={0.9} />
+            <meshBasicMaterial color={ringRgb} toneMapped={false} transparent opacity={ringOpacity} />
         </mesh>
     );
 }
@@ -65,6 +65,7 @@ export function TurnRing({ at }: { at: [number, number, number] | null }) {
 // ---- the hex under the mouse ----
 
 export function HoverGlow({ hex, heights }: { hex: Hex | null; heights: Heights }) {
+    const look = useTune()['Highlights'];
     if (!hex) return null;
     const [x, , z] = hexToWorld(hex, 1);
     const y = 0.108 + liftOf(heights, hex);
@@ -73,11 +74,11 @@ export function HoverGlow({ hex, heights }: { hex: Hex | null; heights: Heights 
         <group position={[x, y, z]} rotation={[-Math.PI / 2, 0, 0]}>
             <mesh raycast={() => null}>
                 <circleGeometry args={[0.82, 6]} />
-                <meshBasicMaterial color="#fff4d0" transparent opacity={0.08} depthWrite={false} />
+                <meshBasicMaterial color={look.hover} transparent opacity={look.hoverFill} depthWrite={false} />
             </mesh>
             <mesh raycast={() => null}>
                 <ringGeometry args={[0.8, 0.97, 6]} />
-                <meshBasicMaterial color="#fff4d0" transparent opacity={0.85} depthWrite={false} />
+                <meshBasicMaterial color={look.hover} transparent opacity={look.hoverEdge} depthWrite={false} />
             </mesh>
         </group>
     );
@@ -88,8 +89,9 @@ export function HoverGlow({ hex, heights }: { hex: Hex | null; heights: Heights 
 // Footprints along the path: alternating left and right, turned the way they're walking. The last hex gets a ring.
 // reach (turn economy E3): the steps up to path[reach] fit in the movement left; the ones after it are red, brighter
 // and bigger, so they stand out on green grass (the first red was a dark dot that hardly showed).
-const PATH_OK = '#f5e6c0', PATH_TOO_FAR = '#ff3b2f';
+// Their colours: 'Highlights' in Tune.tsx (pathOk, pathTooFar).
 export function PathPreview({ path, heights, reach = Infinity }: { path: Hex[] | null; heights: Heights; reach?: number }) {
+    const look = useTune()['Highlights'];
     const prints = useMemo(() => {
         if (!path || path.length < 2) return [];
         const out: { x: number; y: number; z: number; turn: number; far: boolean }[] = [];
@@ -117,7 +119,7 @@ export function PathPreview({ path, heights, reach = Infinity }: { path: Hex[] |
                     // would leave its extra footprints undrawn
                     <Instances key={`${far}:${some.length}`} limit={some.length} raycast={() => null}>
                         <circleGeometry args={[1, 12]} />
-                        <meshBasicMaterial color={far ? PATH_TOO_FAR : PATH_OK} transparent opacity={far ? 0.95 : 0.55} depthWrite={false} />
+                        <meshBasicMaterial color={far ? look.pathTooFar : look.pathOk} transparent opacity={far ? look.pathFarOpacity : look.pathOkOpacity} depthWrite={false} />
                         {some.map((p, i) => (
                             <Instance key={i} position={[p.x, p.y, p.z]} rotation={[-Math.PI / 2, 0, p.turn]} scale={far ? [0.1, 0.16, 1] : [0.07, 0.12, 1]} />
                         ))}
@@ -126,7 +128,7 @@ export function PathPreview({ path, heights, reach = Infinity }: { path: Hex[] |
             })}
             <mesh position={[ex, 0.115 + liftOf(heights, end), ez]} rotation={[-Math.PI / 2, 0, 0]}>
                 <ringGeometry args={[0.55, 0.68, 40]} />
-                <meshBasicMaterial color={path.length - 1 > reach ? PATH_TOO_FAR : PATH_OK} transparent opacity={0.6} depthWrite={false} />
+                <meshBasicMaterial color={path.length - 1 > reach ? look.pathTooFar : look.pathOk} transparent opacity={look.pathEndOpacity} depthWrite={false} />
             </mesh>
         </group>
     );
@@ -136,8 +138,12 @@ export function PathPreview({ path, heights, reach = Infinity }: { path: Hex[] |
 
 // A ring that bursts outward and fades. Changing `key` from outside starts a new one.
 export function HitBurst({ heal }: { heal: boolean }) {
+    const look = useTune()['Hits'];
     const ring = useRef<Mesh>(null);
     const age = useRef(0);
+    // brighter than white (colour x glow), so the bloom makes it shine
+    const burstRgb = useMemo(() => (heal ? new Color(look.healColor).multiplyScalar(look.healGlow) : new Color(look.hurtColor).multiplyScalar(look.hurtGlow))
+        .toArray() as [number, number, number], [heal, look.healColor, look.healGlow, look.hurtColor, look.hurtGlow]);
     useFrame((_, delta) => {
         const m = ring.current;
         if (!m) return;
@@ -145,13 +151,13 @@ export function HitBurst({ heal }: { heal: boolean }) {
         const t = Math.min(1, age.current / 0.6);
         const s = 0.4 + t * 1.4;
         m.scale.set(s, s, s);
-        (m.material as MeshBasicMaterial).opacity = (1 - t) * 0.9;
+        (m.material as MeshBasicMaterial).opacity = (1 - t) * look.opacity;
         m.visible = t < 1;
     });
     return (
         <mesh ref={ring} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.2, 0]} raycast={() => null}>
             <ringGeometry args={[0.7, 0.85, 40]} />
-            <meshBasicMaterial color={heal ? [0.6, 3, 1] : [3.5, 0.5, 0.3]} toneMapped={false} transparent depthWrite={false} />
+            <meshBasicMaterial color={burstRgb} toneMapped={false} transparent depthWrite={false} />
         </mesh>
     );
 }

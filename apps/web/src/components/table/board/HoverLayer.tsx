@@ -10,6 +10,7 @@ import { HoverGlow, PathPreview } from './moments/BoardMoments.tsx'
 import { HexPatches, AreaPreview } from './overlays/BoardActs.tsx'
 import { MeasureLine } from '../panels/BoardLibrary.tsx'
 import styles from '../../../styles/components/table/board/HoverLayer.module.css'
+import { useTune } from './Tune.tsx'
 
 // The hex under the mouse, and the footprints to it. Kept in its own small component on purpose: the mouse crosses
 // hexes many times a second, and only this little piece needs to redraw when it does (not the whole board).
@@ -29,6 +30,7 @@ export function HoverLayer({ radius, board, heights, walls, walker, walkPlan, pr
     onStroke: (hexes: Hex[], click: Hex | null) => void;
     preview: { kind: AreaKind; sizeFt: number; from: Hex | null } | null;   // a shape to show under the mouse
 }) {
+    const look = useTune()['Highlights'];
     const [hover, setHover] = useState<Hex | null>(null);
     // ---- painting: press, drag across hexes (they're collected and shown), let go: one request for the whole stroke ----
     const stroke = useRef<Map<string, Hex> | null>(null);
@@ -124,8 +126,8 @@ export function HoverLayer({ radius, board, heights, walls, walker, walkPlan, pr
             {walk && <PathPreview path={walk.path} reach={walk.reach} heights={heights} />}
             {walk && <WalkLabel end={walk.path[walk.path.length - 1]} ft={walk.ft} overFt={walk.overFt} heights={heights} labels={labels} />}
             {/* painting: the brush under the mouse, and the stroke so far */}
-            {brush !== null && <HexPatches hexes={footprint} color="#ffe08a" opacity={0.22} heights={heights} y={0.113} />}
-            {strokeHexes.length > 0 && <HexPatches hexes={strokeHexes} color="#ffd060" opacity={0.42} heights={heights} y={0.114} />}
+            {brush !== null && <HexPatches hexes={footprint} color={look.brush} opacity={look.brushOpacity} heights={heights} y={0.113} />}
+            {strokeHexes.length > 0 && <HexPatches hexes={strokeHexes} color={look.stroke} opacity={look.strokeOpacity} heights={heights} y={0.114} />}
             {measure && <MeasureLine from={measure.from} to={measure.to} heights={heights} labels={labels} />}
             <AreaPreview area={preview && hover ? { kind: preview.kind, at: hover, sizeFt: preview.sizeFt } : null}
                 from={preview?.from ? { q: preview.from.q, r: preview.from.r } : null} heights={heights} />

@@ -10,6 +10,7 @@ import { type Hex, HEX_DIRECTIONS, hexKey } from '@tenebris/rules/board'
 import { hexToWorld, HEIGHT_STEP } from './hexMath.ts'
 import { textureUrl } from './groundTextures.ts'
 import { useGraphics } from '../../../../features/table/hooks/graphicsSettings.ts'
+import { useTune } from '../Tune.tsx'
 
 const SINK = 0.3;          // the wall reaches this far below the lower ground, so no gap shows where that ground dips
 const OUTSET = 0.01;       // pushed a hair out from the cliff hex, so it doesn't flicker against a Tiles column's side
@@ -84,11 +85,12 @@ function RockCliffs({ geometry }: { geometry: BufferGeometry }) {
 
 // The cliffs on a board: plain rock colour while the pictures load, then the rock pictures
 export function CliffFaces(props: CliffProps) {
+    const look = useTune()['Cliffs'];
     const geometry = useCliffShape(props);
     if (!geometry) return null;
     const plain = (
         <mesh geometry={geometry} castShadow receiveShadow raycast={() => null}>
-            <meshStandardMaterial color="#6f655a" roughness={0.95} side={DoubleSide} />
+            <meshStandardMaterial color={look.plain} roughness={look.roughness} side={DoubleSide} />
         </mesh>
     );
     return <Suspense fallback={plain}><RockCliffs geometry={geometry} /></Suspense>;

@@ -39,7 +39,7 @@ export function BoardCanvas({ c }: { c: TableController }) {
             {/* the hexes: terrain, walls, raised ground (TableScenery.tsx); Natural = one blended ground (TableNatural.tsx) */}
             <StillTerrain hexes={hexes} terrain={terrain} surfaces={surfaces} heights={heights} cliffs={look.cliffs} features={features} roofs={look.roofs} wallTypes={look.wallTypes} onHexClick={onHexClick} style={style} radius={radius} frame={frame} />
             {/* T10: a roof over each patch of Roof hexes; it fades while a token is under it, and is faint in the Map Editor */}
-            <Roofs roofs={look.roofs} heights={heights} tokensAt={tokensAt} editing={c.editing} />
+            <Roofs roofs={look.roofs} heights={heights} tokensAt={tokensAt} peek={c.editing && painting} />
             {/* the DM's map picture over the hexes, if there is one */}
             <StillMap map={look.map} />
             {/* the hex under the mouse glows, and a selected token shows the way it would walk */}
@@ -56,7 +56,7 @@ export function BoardCanvas({ c }: { c: TableController }) {
             {/* T4: thin hex lines from a shader on one sheet (not as objects). Off = the sheet is not drawn. */}
             <HexGrid frame={frame} heights={heights} cliffs={look.cliffs} mode={gridOf(look)} />
             {/* buildings: one object each, drawn as a house (Houses.tsx) */}
-            <Houses features={features} heights={heights} tokensAt={tokensAt} editing={c.editing} onHexClick={onHexClick} />
+            <Houses features={features} heights={heights} tokensAt={tokensAt} peek={c.editing && painting} selectedKey={c.selectedObject?.key ?? null} onHexClick={onHexClick} />
             {/* castle towers (W4, Towers.tsx) */}
             <Towers features={features} heights={heights} onHexClick={onHexClick} />
             {/* what the DM placed: lights, trees, pillars, crates... (BoardFeatures.tsx) */}

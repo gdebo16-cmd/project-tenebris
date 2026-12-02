@@ -7,8 +7,9 @@
 //   - a timber jetty: the upper floor juts out over the street on beams whose ends show
 //   - a plaster upper floor with dark timber: corner and middle posts, rails, diagonal braces, lit windows
 //   - a steep slate gable roof along the long way: two slopes, timber-framed gable ends, a stone chimney, a dormer
-//   - cutaway (H4): while a token stands inside, the upper floor and the roof fade so it can be seen; in the Map Editor
-//     they're always faint, so the DM can work inside
+//   - cutaway (H4): while a token stands inside, the upper floor and the roof fade so it can be seen. In the Map Editor
+//     they also fade while a paint tool is on, or for the one house the Select tool has picked, so the DM can work
+//     inside; otherwise an empty house is solid (Gabriel, 2026-12-01: "transparent even when empty")
 // Every colour and size: Tune.tsx -> 'Houses' (the door's wood and opening: 'Doors'; the stone: 'Walls').
 // Later, a building can use one of Gabriel's Eclipse models instead; the rules don't change (they only know parts).
 import { useEffect, useMemo, useRef } from 'react'
@@ -257,7 +258,8 @@ function Fading({ target, speed, children }: { target: number; speed: number; ch
 }
 
 // One building as a house
-function House({ origin, feature, heights, inside, editing, onHexClick }: { origin: Hex; feature: Feature; heights: Record<string, number>; inside: boolean; editing: boolean; onHexClick: (hex: Hex, e: ThreeEvent<MouseEvent>) => void }) {
+// opened: the Map Editor wants to see inside this house (a paint tool is on, or it is selected)
+function House({ origin, feature, heights, inside, opened, onHexClick }: { origin: Hex; feature: Feature; heights: Record<string, number>; inside: boolean; opened: boolean; onHexClick: (hex: Hex, e: ThreeEvent<MouseEvent>) => void }) {
     const tune = useTune();
     const look = tune['Houses'], doors = tune['Doors'], walls = tune['Walls'], roofs = tune['Roofs'];
     const shapes = useMemo(() => {
@@ -275,27 +277,28 @@ function House({ origin, feature, heights, inside, editing, onHexClick }: { orig
     );
     const glass = <meshStandardMaterial color={look.windowGlow} emissive={glow} toneMapped={false} />;
     const stone = <PictureMaterial set="surfaces/rock" color="#ffffff" vertexColors boost={walls.pictureBoost} pictures={walls.pictures} onBeforeCompile={moss} shaderKey={mossKey} />;
-    const target = editing ? roofs.editorOpacity : inside ? roofs.insideOpacity : 1;
+    const target = inside ? roofs.insideOpacity : opened ? roofs.editorOpacity : 1;
     return (
         <>
             {/* the ground floor stays: you can always see the doorway and the walls */}
             {mesh(shapes.lowStone, stone)}
             {mesh(shapes.lowGlass, glass)}
-            {mesh(shapes.door, <PictureMaterial set="wood/medieval" color={doors.wood} boost={walls.pictureBoost} pictures={walls.pictures} roughness={0.85} />)}
-            {/* the upper floor and the roof fade while a token is inside (and are faint in the Map Editor) */}
+            {mesh(shapes.door, <PictureMaterial set="wood/medieval" color={doors.wood} boost={walls.pictureBoost} pictures={walls.pictures} roughness={walls.woodRough} />)}
+            {/* the upper floor and the roof fade while a token is inside (and in the Map Editor while painting or selected) */}
             <Fading target={target} speed={roofs.fadeSpeed}>
-                {mesh(shapes.plaster, <meshStandardMaterial color={look.plaster} roughness={0.95} />)}
-                {mesh(shapes.timber, <PictureMaterial set="wood/dark-planks" color={look.timber} boost={walls.pictureBoost} pictures={walls.pictures} roughness={0.85} />)}
+                {mesh(shapes.plaster, <meshStandardMaterial color={look.plaster} roughness={walls.plasterRough} />)}
+                {mesh(shapes.timber, <PictureMaterial set="wood/dark-planks" color={look.timber} boost={walls.pictureBoost} pictures={walls.pictures} roughness={walls.woodRough} />)}
                 {mesh(shapes.glass, glass)}
-                {mesh(shapes.slate, <PictureMaterial set="roof/slate" color={look.slate} boost={walls.pictureBoost} pictures={walls.pictures} roughness={0.8} />)}
+                {mesh(shapes.slate, <PictureMaterial set="roof/slate" color={look.slate} boost={walls.pictureBoost} pictures={walls.pictures} roughness={look.slateRough} />)}
                 {mesh(shapes.highStone, stone)}
             </Fading>
         </>
     );
 }
 
-// Every building on the board, as a house. tokensAt: the hexes tokens stand on ("q,r q,r ..."); editing: the Map Editor.
-export function Houses({ features, heights, tokensAt, editing, onHexClick }: { features: Record<string, Feature>; heights: Record<string, number>; tokensAt: string; editing: boolean; onHexClick: (hex: Hex, e: ThreeEvent<MouseEvent>) => void }) {
+// Every building on the board, as a house. tokensAt: the hexes tokens stand on ("q,r q,r ...").
+// peek: the Map Editor with a paint tool on (every house opens); selectedKey: the object the Select tool has picked.
+export function Houses({ features, heights, tokensAt, peek, selectedKey, onHexClick }: { features: Record<string, Feature>; heights: Record<string, number>; tokensAt: string; peek: boolean; selectedKey: string | null; onHexClick: (hex: Hex, e: ThreeEvent<MouseEvent>) => void }) {
     const buildings = useMemo(() => Object.entries(features).filter(([, f]) => f.kind === 'building')
         .map(([key, f]) => {
             const origin = hexFromKey(key);
@@ -307,7 +310,7 @@ export function Houses({ features, heights, tokensAt, editing, onHexClick }: { f
         <>
             {buildings.map((b) => (
                 <House key={`${b.key}:${b.feature.building}:${b.feature.turn ?? 0}`} origin={b.origin!} feature={b.feature} heights={heights}
-                    inside={spots.some((s) => b.inside.has(s))} editing={editing} onHexClick={onHexClick} />
+                    inside={spots.some((s) => b.inside.has(s))} opened={peek || selectedKey === b.key} onHexClick={onHexClick} />
             ))}
         </>
     );
