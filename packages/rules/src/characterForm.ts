@@ -3,7 +3,7 @@
 // where values are the clean, safe column values to save. The server never saves the body itself.
 import { moneyPresetOf, purseOf } from './money.ts';
 import { CALLING_LEVEL, checkChoicePicks, type characterOptions, type ChoiceFeature } from './characterOptions.ts';
-import { checkTalentPicks, isTalentKey } from './talents.ts';
+import { checkTalentPicks, isTalentKey, TALENT_SWAP_KEY } from './talents.ts';
 
 // What characterOptions() answers: the choices a check compares the body against
 export type Options = ReturnType<typeof characterOptions>;
@@ -143,7 +143,8 @@ export function checkRoleTab(options: Options, body: Body): TabResult {
 
     // feature_choices holds the older pickers and the talent picks ("talent:…"); each is checked by its own rules
     const sent = body?.feature_choices && typeof body.feature_choices === 'object' && !Array.isArray(body.feature_choices) ? body.feature_choices : {};
-    const older = Object.fromEntries(Object.entries(sent).filter(([key]) => !isTalentKey(key)));
+    // (the swap marker is the server's own; the browser may send it back, and it is ignored)
+    const older = Object.fromEntries(Object.entries(sent).filter(([key]) => !isTalentKey(key) && key !== TALENT_SWAP_KEY));
     const talentSent = Object.fromEntries(Object.entries(sent).filter(([key]) => isTalentKey(key)));
     const picked = checkChoicePicks(options.features, older);
     if ('error' in picked) return { error: picked.error };

@@ -8,7 +8,8 @@ import styles from '../../../styles/components/character-form/tabs/RoleTab.modul
 import { useCharacterForm, useCharacterOptions, useSaveTab } from '../../../features/character-form/queries.ts';
 import type { Options } from '@tenebris/rules/characterForm';
 import { messageOf } from '../../../features/character-form/messageOf.ts';
-import TalentPicker from './TalentPicker.tsx';
+import TalentPicker, { type Retrain } from './TalentPicker.tsx';
+import { lastSwapLevel, talentPicksFrom } from '@tenebris/rules/talents';
 
 type RoleChoice = Options['roles'][number];
 type FeatureChoice = Options['features'][number];
@@ -123,6 +124,15 @@ function RoleFields({ id }: { id: string }) {
             setError(messageOf(err));
         }
     }
+
+    // A finished character keeping its role retrains: one saved talent may change per level (talents T5).
+    // A new calling's picks are all new, so only the role's saved picks count then.
+    const saved = form.data.role;
+    const retrain: Retrain | null = form.data.is_draft || String(saved.role_id ?? '') !== roleId ? null : {
+        saved: Object.fromEntries(Object.entries(talentPicksFrom(saved.feature_choices))
+            .filter(([slot]) => String(saved.calling_id ?? '') === callingId || !slot.startsWith('calling-'))),
+        swapUsed: lastSwapLevel(saved.feature_choices) >= level,
+    };
 
     const skillRule = options.skills;
     const chosenCount = skills.length;
@@ -250,7 +260,7 @@ function RoleFields({ id }: { id: string }) {
                 {options.talents && options.talents.pool.length > 0 && (
                     <div className={styles.featuresContainer}>
                         <span className={styles.featuresTitle}>Talents</span>
-                        <TalentPicker pool={options.talents} picks={picks} onChange={setPicks} />
+                        <TalentPicker pool={options.talents} picks={picks} onChange={setPicks} retrain={retrain} />
                     </div>
                 )}
             </div>

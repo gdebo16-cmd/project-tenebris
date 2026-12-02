@@ -199,6 +199,12 @@ modifier (1d10 at 10, 2d8 at 15). Uses = proficiency, long rest. [uses]
   Calling guides keep only the signature as a fixed feature. Older rows in `role_features.json` above 20 stay until T7
   (the Extra Attack rows there are still read by `abilityBoosts.js`).
 - **T5 Retrain:** at level-up, an optional "swap one talent" step.
+  *Done (2026-12-02):* a draft changes any pick. A finished character fills new picks freely and changes at most one
+  saved pick per level (`checkTalentSwap`); the level of the last swap is `feature_choices["talent-swap"]`. A new role
+  is a rebuild (no limit); a new calling's picks are all new. The Role tab locks the other saved picks once one is
+  changed, or all of them once the level's swap is used, and says why.
 - **T6 Old characters:** existing Fighting Style and Battle Drills picks are kept as talent picks; empty slots show as
   "choose a talent".
+  *Checked (2026-12-02):* nothing to move. The old Fighting Style / Battle Drills pickers were only in
+  `role_features.json`, never on the form, so no character has saved picks for them; Preferred Arms is unchanged.
 - **T7 The other 15 roles**, a few at a time, each batch shown to Gabriel before it goes in.

@@ -15,7 +15,7 @@ import { roll4d6DropLowest, rollDice } from '@tenebris/rules/dice';
 import { rng } from '../dice.js';
 import formPack from '../models/formPack.js';
 import { getRole, getCalling, hitDieSides } from '../models/content.js';
-import { trimTalentChoices } from '@tenebris/rules/talents';
+import { trimTalentChoices, talentPicksFrom, talentSlots, checkTalentSwap, lastSwapLevel, TALENT_SWAP_KEY } from '@tenebris/rules/talents';
 import * as Form from '../models/characterFormModel.js';
 import * as Characters from '../models/characterModel.js';
 
@@ -60,6 +60,21 @@ function optionsForSave(ch, tab, body) {
         role_id: Number.isInteger(roleId) ? roleId : undefined,
         calling_id: Number.isInteger(callingId) ? callingId : undefined,
     });
+}
+
+// Retraining (talents T5): a finished character may change one saved talent per level. New picks are free, and so
+// is a new role (that's a rebuild). A new calling's picks are new, so only the old ones the save keeps are compared.
+function talentSwapFor(ch, values) {
+    if (Number(ch.role_id) !== Number(values.role_id)) return { swapped: false };
+    const level = Number(ch.level) || 1;
+    const role = getRole(values.role_id);
+    const calling = level >= CALLING_LEVEL ? getCalling(role, values.calling_id) : undefined;
+    const callingChanged = Number(ch.calling_id) !== Number(values.calling_id);
+    const saved = Object.fromEntries(Object.entries(talentPicksFrom(ch.feature_choices))
+        .filter(([slot]) => !(callingChanged && slot.startsWith('calling-'))));
+    const next = talentPicksFrom(values.feature_choices);
+    const slots = talentSlots(formPack.talents ?? [], role?.key ?? '', calling?.key ?? null, level, next);
+    return checkTalentSwap(saved, next, slots, level, lastSwapLevel(ch.feature_choices));
 }
 
 // Every :id route starts here. Answers the character, or sends the error and answers null.
@@ -218,6 +233,11 @@ export async function saveTab(req, res) {
     if (tab === 'role') {
         const roleChanged = Number(ch.role_id) !== Number(checked.values.role_id);
         checked.values.feature_choices = keepUnrelatedChoices(ch.feature_choices, checked.values.feature_choices, options.features, roleChanged);
+        if (!ch.is_draft) {
+            const swap = talentSwapFor(ch, checked.values);
+            if ('error' in swap) return res.status(400).json({ error: swap.error });
+            if (swap.swapped) checked.values.feature_choices[TALENT_SWAP_KEY] = [String(ch.level)];
+        }
     }
 
     await Form.updateCharacterFields(ch.id, checked.values);

@@ -265,3 +265,33 @@ export function extraUsesFrom(picked: readonly Talent[]): Record<string, number>
     for (const t of picked) if (t.more_uses) out[t.more_uses.feature] = (out[t.more_uses.feature] ?? 0) + t.more_uses.count;
     return out;
 }
+
+// ---- Retraining: one swap per level (T5) ----
+// A draft can change any pick. A finished character fills new picks freely, but changes at most ONE pick it had
+// already saved, once per level. The level of the last swap is kept in feature_choices["talent-swap"] = ["7"]
+// (no "talent:" prefix, so it is never read as a pick). Lowering the level isn't a swap (trimTalentChoices).
+export const TALENT_SWAP_KEY = 'talent-swap';
+
+// The level of the last swap (0 = never)
+export function lastSwapLevel(featureChoices: unknown): number {
+    const all = featureChoices && typeof featureChoices === 'object' && !Array.isArray(featureChoices) ? featureChoices as Record<string, unknown> : {};
+    const value = all[TALENT_SWAP_KEY];
+    return Number(Array.isArray(value) ? value[0] : value) || 0;
+}
+
+// The saved picks this save changes. A slot that is gone (Second Style swapped away closes its extra pick) doesn't
+// count: it follows the swap that closed it.
+export function changedTalentSlots(saved: TalentPicks, next: TalentPicks, slotsNow: readonly TalentSlot[]): string[] {
+    const open = new Set(slotsNow.map((s) => s.id));
+    return Object.keys(saved).filter((id) => open.has(id) && next[id] !== saved[id]);
+}
+
+// May a finished character save these picks? { swapped: true } when this save uses the level's swap.
+export function checkTalentSwap(saved: TalentPicks, next: TalentPicks, slotsNow: readonly TalentSlot[], level: number, lastSwap: number):
+    { error: string } | { swapped: boolean } {
+    const changed = changedTalentSlots(saved, next, slotsNow);
+    if (changed.length === 0) return { swapped: false };
+    if (changed.length > 1) return { error: 'A finished character swaps one talent per level. Change one earlier pick at a time.' };
+    if (lastSwap >= level) return { error: `You already swapped a talent at level ${lastSwap}. The next swap comes at level ${lastSwap + 1}.` };
+    return { swapped: true };
+}

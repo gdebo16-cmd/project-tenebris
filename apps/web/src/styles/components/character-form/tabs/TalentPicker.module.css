@@ -11,6 +11,18 @@
     font-size: 1rem;
 }
 
+.note {
+    margin: 0;
+    font-size: 0.9rem;
+    font-style: italic;
+    opacity: 0.85;
+}
+
+.slotButton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
 .slots {
     display: flex;
     flex-direction: column;

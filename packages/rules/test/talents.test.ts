@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { CONDITIONS } from '../src/afflictions.ts';
 import { TALENT_POOLS, TALENT_WHEN, ROLE_TIERS, CALLING_TIERS, ROLE_CAPSTONE_LEVEL, CALLING_CAPSTONE_LEVEL, talentSlots, talentChoices,
-    pickedTalents, talentBonuses, weaponTalentBonus, talentUsesAt, checkTalentPicks, trimTalentChoices, talentPicksFrom, slotLabel, talentFeatures, type Talent } from '../src/talents.ts';
+    pickedTalents, talentBonuses, weaponTalentBonus, talentUsesAt, checkTalentPicks, trimTalentChoices, talentPicksFrom, slotLabel, talentFeatures, checkTalentSwap, lastSwapLevel, changedTalentSlots, type Talent } from '../src/talents.ts';
 import { roleGuideFor, callingGuideFor } from '../src/characterOptions.ts';
 import { characterToCreature, type SheetData } from '../src/creature.ts';
 import { rollToHit } from '../src/dice.ts';
@@ -226,4 +226,30 @@ test('the role and calling guides list the talent picks', () => {
     const cg = callingGuideFor(warrior, reaper.id, TALENTS)!;
     assert.deepEqual(cg.levels.find((l) => l.level === 3)!.features.map((f) => f.name), ['Reaping Swing', 'Calling talent']);
     assert.ok(cg.levels.find((l) => l.level === 19)!.features.some((f) => f.name === 'Calling capstone'));
+});
+
+// ---- T5 retraining ----
+
+test('checkTalentSwap: new picks are free; one saved pick may change once per level', () => {
+    const saved = { style: 'defense', 'role-2': 'hardy', 'role-4': 'iron_grip' };
+    const slotsFor = (picks: Record<string, string>) => talentSlots(TALENTS, 'warrior', REAPER, 6, picks);
+    const swap = (next: Record<string, string>, lastSwap = 0) => checkTalentSwap(saved, next, slotsFor(next), 6, lastSwap);
+    assert.deepEqual(swap({ ...saved, 'role-6': 'iron_will', 'calling-3': 'bloodletter' }), { swapped: false });   // only new picks
+    assert.deepEqual(swap({ ...saved, 'role-2': 'sweep', 'role-6': 'iron_will' }), { swapped: true });
+    assert.ok('error' in swap({ ...saved, 'role-2': 'sweep', 'role-4': 'spotter' }), 'two swaps at once');
+    assert.ok('error' in swap({ ...saved, 'role-2': 'sweep' }, 6), 'already swapped at this level');
+    assert.deepEqual(swap({ ...saved, 'role-2': 'sweep' }, 5), { swapped: true });   // swapped at 5, now 6
+});
+
+test('changedTalentSlots: a pick that closes with the swap does not count twice', () => {
+    const saved = { 'role-2': 'second_style', 'extra-style': 'archery' };
+    const next = { 'role-2': 'hardy' };
+    assert.deepEqual(changedTalentSlots(saved, next, talentSlots(TALENTS, 'warrior', null, 6, next)), ['role-2']);
+});
+
+test('lastSwapLevel reads the swap marker', () => {
+    assert.equal(lastSwapLevel({ 'talent-swap': ['7'] }), 7);
+    assert.equal(lastSwapLevel({}), 0);
+    assert.equal(lastSwapLevel(null), 0);
+    assert.deepEqual(talentPicksFrom({ 'talent-swap': ['7'], 'talent:style': ['defense'] }), { style: 'defense' });
 });

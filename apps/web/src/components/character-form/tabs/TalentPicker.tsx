@@ -1,15 +1,18 @@
 // The talent picks on the Role tab (rules: @tenebris/rules/talents, spec docs/specs/talents.md).
 // One row per pick the character's level has opened. A row shows its talent; "Choose" or "Change" opens that
 // pick's list, with a search box. The lists come from talentChoices, the same rule the server's save check uses.
+// A finished character (retrain) fills new picks freely but swaps only one saved pick per level (checkTalentSwap).
 import { useState } from 'react';
-import { keepTalentsUpTo, slotLabel, talentChoiceEntries, talentChoices, talentPicksFrom, talentSlots, talentTags, isTalentKey, type Talent, type TalentSlot } from '@tenebris/rules/talents';
+import { changedTalentSlots, keepTalentsUpTo, slotLabel, talentChoiceEntries, talentChoices, talentPicksFrom, talentSlots, talentTags, isTalentKey, type Talent, type TalentSlot } from '@tenebris/rules/talents';
 import type { TalentPool } from '@tenebris/rules/characterOptions';
 import styles from '../../../styles/components/character-form/tabs/TalentPicker.module.css';
 
 type Picks = Record<string, string[]>;
-type Props = { pool: TalentPool; picks: Picks; onChange: (next: Picks) => void };
+// For a finished character: its saved picks, and whether this level's swap is already used
+export type Retrain = { saved: Record<string, string>; swapUsed: boolean };
+type Props = { pool: TalentPool; picks: Picks; onChange: (next: Picks) => void; retrain?: Retrain | null };
 
-export default function TalentPicker({ pool, picks, onChange }: Props) {
+export default function TalentPicker({ pool, picks, onChange, retrain = null }: Props) {
     const [openSlot, setOpenSlot] = useState<string | null>(null);
     const [search, setSearch] = useState('');
 
@@ -32,10 +35,20 @@ export default function TalentPicker({ pool, picks, onChange }: Props) {
         setSearch('');
     }
 
+    // Retraining: which saved picks this save changes, and whether a saved pick may still be changed
+    const changed = retrain ? changedTalentSlots(retrain.saved, chosen, slots) : [];
+    const locked = (slotId: string) => !!retrain && !!retrain.saved[slotId] && !changed.includes(slotId)
+        && (changed.length > 0 || retrain.swapUsed);
+    const swapNote = !retrain ? null
+        : changed.length > 0 ? 'You are swapping one earlier talent. The others stay as they are until your next level.'
+            : retrain.swapUsed ? 'You already swapped a talent at this level. The next swap comes with your next level.'
+                : 'New picks are free. You may also swap one earlier talent at this level.';
+
     const filled = slots.filter((s) => chosen[s.id]).length;
     return (
         <div className={styles.picker}>
             <p className={styles.count}>{filled} of {slots.length} chosen</p>
+            {swapNote && <p className={styles.note}>{swapNote}</p>}
             <ol className={styles.slots}>
                 {slots.map((slot) => {
                     const current = pool.pool.find((t) => t.key === chosen[slot.id]);
@@ -47,8 +60,8 @@ export default function TalentPicker({ pool, picks, onChange }: Props) {
                                     <p className={styles.slotLabel}>{slotLabel(slot, roleKey)}</p>
                                     {current ? <p className={styles.slotPick}>{current.name}</p> : <p className={styles.slotEmpty}>Not chosen yet</p>}
                                 </div>
-                                <button type="button" className={styles.slotButton} aria-expanded={open} onClick={() => toggle(slot.id)}>
-                                    {open ? 'Close' : current ? 'Change' : 'Choose'}
+                                <button type="button" className={styles.slotButton} aria-expanded={open} disabled={locked(slot.id)} onClick={() => toggle(slot.id)}>
+                                    {locked(slot.id) ? 'Locked' : open ? 'Close' : current ? 'Change' : 'Choose'}
                                 </button>
                             </div>
                             {open && (
