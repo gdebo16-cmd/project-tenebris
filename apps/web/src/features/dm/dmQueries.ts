@@ -2,7 +2,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api.ts';
 import type { InitiativeState, InitiativeOp } from '@tenebris/rules/initiative';
-import type { HealthWord } from '@tenebris/rules/monster';
+import type { HealthWord, CatalogMonster } from '@tenebris/rules/monster';
 
 type Hp = { current: number; max: number; temp: number; band: number };
 export type PartyMember = {
@@ -20,7 +20,8 @@ export type DmPageData = {
     initiative: InitiativeState | null;
     notes: string;
 };
-export type MonsterSummary = { id: number; name: string };
+// one monster in the catalog: its id, name, faction, rank and threat (the pickers group it with groupCatalog)
+export type MonsterSummary = CatalogMonster;
 
 export const dmKey = (campId: string) => ['campaign', campId, 'dm'];
 

@@ -5,6 +5,7 @@ import styles from '../../styles/features/dm/DmPage.module.css';
 import { useMonsterCatalog } from '../../features/dm/dmQueries.ts';
 import { useDmTools } from './DmContext.tsx';
 import { Conditions, ErrorLine, HpBar, QuickHp, ShowButton } from './DmBlockParts.tsx';
+import { MonsterPicker } from './MonsterPicker.tsx';
 
 export function EncounterBlock() {
     const { data, change, monsterId, pickMonster } = useDmTools();
@@ -16,10 +17,8 @@ export function EncounterBlock() {
         <section className={sheet.block} aria-label="Encounter">
             <h2 className={sheet.heading}>Encounter</h2>
             <div className={styles.quick}>
-                <select className={`${sheet.input} ${styles.field}`} value={pick} aria-label="Monster to add" onChange={(e) => setPick(e.target.value)}>
-                    <option value="">Choose a monster…</option>
-                    {(catalog.data ?? []).map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
-                </select>
+                <MonsterPicker monsters={catalog.data} value={pick} onChange={setPick} label="Monster to add"
+                    selectClassName={`${sheet.input} ${styles.field}`} />
                 <input className={`${sheet.input} ${styles.field}`} type="text" maxLength={60} placeholder="Nickname (optional)" value={nickname}
                     aria-label="Nickname" onChange={(e) => setNickname(e.target.value)} />
                 <button type="button" className={`${sheet.button} ${sheet.primary}`} disabled={!pick || busy}

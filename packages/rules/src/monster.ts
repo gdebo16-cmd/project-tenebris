@@ -29,6 +29,7 @@ export type PackAbility = { name: string; action_type?: string | null; uses?: nu
 export type PackMonster = {
     id: number; name: string; description?: string | null; art_url?: string | null; size_id?: number | null;
     type?: string | null; threat_level?: number | null; xp?: number | null;
+    faction?: string | null; rank?: string | null;    // see MONSTER_FACTIONS and MONSTER_RANKS below
     str?: number; dex?: number; con?: number; int?: number; wis?: number; cha?: number; spd?: number; luc?: number;
     save_proficiencies?: string[] | null; skill_bonuses?: Record<string, number> | null;
     max_hp: number; hit_dice?: string | null; armor?: number | null;
@@ -38,6 +39,65 @@ export type PackMonster = {
     attacks?: PackAttack[] | null; multiattack?: boolean | null;
     features?: PackAbility[] | null; reactions?: PackAbility[] | null; legendary_actions?: PackAbility[] | null;
 };
+
+// ---- Ranks and factions: how the DM's monster lists are grouped and filtered ----
+
+// A monster's rank is its job in a fight (Gabriel's names, 2026-12-01), weakest to strongest
+export const MONSTER_RANKS = [
+    { key: 'chorus', label: 'Chorus', job: 'weak, comes in numbers' },
+    { key: 'rook', label: 'Rook', job: 'large heavy hitter' },
+    { key: 'whisper', label: 'Whisper', job: 'fast, slips away' },
+    { key: 'sentry', label: 'Sentry', job: 'attacks from afar' },
+    { key: 'bishop', label: 'Bishop', job: 'magic' },
+    { key: 'herald', label: 'Herald', job: 'lieutenant' },
+    { key: 'legend', label: 'Legend', job: 'the boss' },
+    { key: 'origin', label: 'Origin', job: 'above legend: gods and their like' },
+] as const;
+export const rankLabel = (key: string | null | undefined): string =>
+    MONSTER_RANKS.find((r) => r.key === key)?.label ?? 'Unranked';
+
+// Every faction in the order a DM looks for them: story factions, then peoples, the bestiary, and the gods
+export const MONSTER_FACTIONS: { key: string; label: string; kind: 'Factions' | 'Peoples' | 'Bestiary' | 'Gods' }[] = [
+    ...([
+        ['hollows', 'Hollows'], ['bandits', 'Bandits'], ['cultists-of-sable', 'Cultists of Sable'], ['vaeliths-chapel', 'Vaelith\'s Chapel'],
+        ['hollowmancers', 'Hollowmancers'], ['atherian-redsails', 'Atherian Redsails'], ['devil-houses', 'Devil Houses of Gehenna'],
+        ['wildlands-beasts', 'Wildlands Beasts'], ['alchemists-circle', 'Alchemists\' Circle'], ['caldera-wyrmkin', 'Caldera Wyrmkin'],
+        ['the-deep-tide', 'The Deep Tide'], ['the-wilted', 'The Wilted'], ['starfall', 'Starfall'], ['the-gale-court', 'The Gale Court'],
+        ['lys-crown-guard', 'Lys Crown Guard'], ['umbras-wardens', 'Umbra\'s Wardens'], ['second-war-remnants', 'Second War Remnants'],
+        ['grave-watch', 'Grave-Watch'],
+    ] as const).map(([key, label]) => ({ key, label, kind: 'Factions' as const })),
+    ...([
+        ['orcs', 'Orcs'], ['gehennan', 'Gehennan'], ['lupine', 'Lupine'], ['igni', 'Igni'], ['ouros', 'Ouros'], ['morvyne', 'Morvyne'],
+        ['vantus', 'Vantus'], ['elves', 'Elves'], ['dwarves', 'Dwarves'], ['dross', 'Dross'], ['uron', 'Uron'], ['gemine', 'Gemine'],
+        ['radiants', 'Radiants'], ['vespar', 'Vespar'], ['vellari', 'Vellari'], ['homunculi', 'Homunculi'], ['halflings', 'Halflings'],
+        ['quillary', 'Quillary'], ['ents', 'Ents'], ['wyrdlings', 'Wyrdlings'], ['lumen', 'Lumen'], ['humans', 'Humans'],
+    ] as const).map(([key, label]) => ({ key, label, kind: 'Peoples' as const })),
+    ...([
+        ['bestiary-beasts', 'Beasts'], ['bestiary-undead', 'Undead'], ['bestiary-fey', 'Fey'], ['bestiary-elementals', 'Elementals'],
+        ['bestiary-monstrosities', 'Monstrosities'], ['bestiary-aberrations', 'Aberrations'], ['bestiary-constructs', 'Constructs'],
+        ['bestiary-oozes', 'Oozes'], ['bestiary-plants', 'Plants'], ['bestiary-giants', 'Giants'], ['bestiary-dragons', 'Dragons'],
+        ['bestiary-celestials', 'Celestials'],
+    ] as const).map(([key, label]) => ({ key, label, kind: 'Bestiary' as const })),
+    { key: 'the-gods', label: 'The Gods', kind: 'Gods' },
+];
+
+// One monster as the pickers see it
+export type CatalogMonster = { id: number; name: string; faction?: string | null; rank?: string | null; threat?: number | null };
+export type CatalogGroup = { label: string; monsters: CatalogMonster[] };
+
+// The catalog as groups for a picker: one group per faction, in MONSTER_FACTIONS order ("Peoples · Orcs"), each sorted
+// weakest first. rank: only that rank ('' = every rank). A monster in a faction not listed above goes under "Other".
+export function groupCatalog(list: CatalogMonster[], rank = ''): CatalogGroup[] {
+    const shown = rank ? list.filter((m) => m.rank === rank) : list;
+    const byThreat = (a: CatalogMonster, b: CatalogMonster) => (a.threat ?? 0) - (b.threat ?? 0) || a.name.localeCompare(b.name);
+    const groups: CatalogGroup[] = MONSTER_FACTIONS.map((f) => ({
+        label: f.kind === 'Factions' ? f.label : `${f.kind} · ${f.label}`,
+        monsters: shown.filter((m) => m.faction === f.key).sort(byThreat),
+    }));
+    const known = new Set(MONSTER_FACTIONS.map((f) => f.key));
+    groups.push({ label: 'Other', monsters: shown.filter((m) => !known.has(m.faction ?? '')).sort(byThreat) });
+    return groups.filter((g) => g.monsters.length > 0);
+}
 
 // A row of campaign_monsters: one monster a DM added to a campaign
 export type CampaignMonsterRow = {

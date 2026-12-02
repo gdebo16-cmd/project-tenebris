@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { monsterToCreature, healthWord, monsterGlimpse, applyMonsterHp, applyMonsterTempHp, checkAddMonster, checkNotes, type PackMonster, type CampaignMonsterRow } from '../src/monster.ts';
+import { readFileSync } from 'node:fs';
+import { monsterToCreature, healthWord, monsterGlimpse, applyMonsterHp, applyMonsterTempHp, checkAddMonster, checkNotes, groupCatalog, rankLabel, MONSTER_FACTIONS, MONSTER_RANKS, type PackMonster, type CampaignMonsterRow } from '../src/monster.ts';
 import { resolveAct } from '../src/actions.ts';
 import { fixedDice } from './helpers.ts';
 
@@ -105,4 +106,28 @@ test('checkAddMonster and checkNotes', () => {
     assert.ok('error' in checkAddMonster({ monster_id: 2, nickname: 'x'.repeat(61) }));
     assert.deepEqual(checkNotes({ notes: 'ambush at the bridge' }), { notes: 'ambush at the bridge' });
     assert.ok('error' in checkNotes({ notes: 3 }));
+});
+
+test('groupCatalog: one group per faction in the DM order, weakest first, and a rank filter', () => {
+    const list = [
+        { id: 3, name: 'Gaunt', faction: 'hollows', rank: 'rook', threat: 5 },
+        { id: 1, name: 'Husk', faction: 'hollows', rank: 'chorus', threat: 1 },
+        { id: 9, name: 'Ochre', faction: 'the-gods', rank: 'origin', threat: 25 },
+        { id: 5, name: 'Orc Shieldhand', faction: 'orcs', rank: 'chorus', threat: 1 },
+        { id: 7, name: 'Old Thing', faction: null, rank: null, threat: 2 },
+    ];
+    assert.deepEqual(groupCatalog(list).map((g) => [g.label, g.monsters.map((m) => m.name)]), [
+        ['Hollows', ['Husk', 'Gaunt']], ['Peoples · Orcs', ['Orc Shieldhand']], ['Gods · The Gods', ['Ochre']], ['Other', ['Old Thing']],
+    ]);
+    assert.deepEqual(groupCatalog(list, 'chorus').map((g) => g.label), ['Hollows', 'Peoples · Orcs']);
+    assert.equal(rankLabel('bishop'), 'Bishop');
+    assert.equal(rankLabel(null), 'Unranked');
+});
+
+test('every monster in the content pack has a known faction and rank', () => {
+    const pack = JSON.parse(readFileSync(new URL('../../content/source/monsters.json', import.meta.url), 'utf8')) as PackMonster[];
+    const factions = new Set(MONSTER_FACTIONS.map((f) => f.key));
+    const ranks = new Set<string>(MONSTER_RANKS.map((r) => r.key));
+    assert.deepEqual(pack.filter((m) => !factions.has(m.faction ?? '')).map((m) => m.name), []);
+    assert.deepEqual(pack.filter((m) => !ranks.has(m.rank ?? '')).map((m) => m.name), []);
 });

@@ -45,8 +45,12 @@ export function getMonster(id) {
     return monstersById.get(Number(id));
 }
 
+// The short catalog for the pickers: enough to group by faction, filter by rank and sort by threat (groupCatalog in
+// @tenebris/rules/monster)
 export function listMonsters() {
-    return allMonsters.map((m) => ({ id: m.id, name: m.name, art_url: m.art_url, size_id: m.size_id }));
-    
+    return allMonsters.map((m) => ({
+        id: m.id, name: m.name, art_url: m.art_url, size_id: m.size_id,
+        faction: m.faction ?? null, rank: m.rank ?? null, threat: m.threat_level ?? null,
+    }));
 }
 

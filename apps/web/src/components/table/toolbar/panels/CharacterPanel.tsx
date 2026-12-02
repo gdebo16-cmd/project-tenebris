@@ -8,6 +8,7 @@ import { ButtonRow } from '../parts/ButtonRow.tsx'
 import { Section } from '../parts/Section.tsx'
 import { ActionButton } from '../parts/ActionButton.tsx'
 import { useMonsterCatalog } from '../../../../queries.ts'
+import { MonsterPicker } from '../../../dm/MonsterPicker.tsx'
 import styles from '../../../../styles/components/table/toolbar/Toolbar.module.css'
 import controls from '../../../../styles/components/table/toolbar/TableControls.module.css'
 
@@ -34,10 +35,8 @@ export function CharacterPanel({ data, tool, setTool, placing, setPlacing, summo
                         </select>
                         {placing === 'summon' && (
                             <>
-                                <select className={styles.select} value={summonKind} aria-label="What the summon is" onChange={(e) => setSummonKind(e.target.value)}>
-                                    <option className={controls.option} value="">What is it?…</option>
-                                    {catalog.data?.map((m) => <option className={controls.option} key={m.id} value={m.id}>{m.name}</option>)}
-                                </select>
+                                <MonsterPicker monsters={catalog.data} value={summonKind} onChange={setSummonKind} placeholder="What is it?…"
+                                    label="What the summon is" selectClassName={styles.select} optionClassName={controls.option} />
                                 <input className={`${styles.input} ${styles.textInput}`} type="text" maxLength={60} placeholder="Name (optional)" aria-label="Summon's name"
                                     value={summonName} onChange={(e) => setSummonName(e.target.value)} />
                                 <select className={styles.select} value={summonOwner} aria-label="Summon's owner" onChange={(e) => setSummonOwner(e.target.value)}>

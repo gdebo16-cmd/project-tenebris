@@ -7,6 +7,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { api, ApiError } from './api.ts';
+import type { CatalogMonster } from '@tenebris/rules/monster';
 
 // ---- Shapes the server sends back (only the fields the pages use) ----
 
@@ -20,7 +21,8 @@ export type Member = { username: string; role: 'dm' | 'player'; character_id?: n
 export type CampaignData = { campaign: Campaign; members: Member[] };
 // What the DM gets for each monster in a campaign (GET /api/campaigns/:id/monsters)
 export type CampaignMonster = { id: number; name: string; monsterName: string; health: string; armor: number; hp: { current: number; max: number; temp: number } };
-export type MonsterSummary = { id: number; name: string };
+// one monster in the catalog: its id, name, faction, rank and threat (the pickers group it with groupCatalog)
+export type MonsterSummary = CatalogMonster;
 export type Settings = { username: string; email: string };
 
 // ---- Keys, in one place so a typo can't make two caches for one thing ----
