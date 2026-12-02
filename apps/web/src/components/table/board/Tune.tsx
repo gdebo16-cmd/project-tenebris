@@ -27,6 +27,9 @@ import { waterTime } from './ground/boardLooks.ts'
 import { Rain, Snow, DriftingFog, Dust } from './lighting/BoardWorld.tsx'
 import { World } from './lighting/World.tsx'
 import { useGraphics } from '../../../features/table/hooks/graphicsSettings.ts'
+import { usePhotoMode, setPhotoSamples } from '../../../features/table/hooks/photoMode.ts'
+import { PathTracer } from '../../three/PathTracer.tsx'
+import '../../three/shaderShim.ts'
 import { startZoom } from '../../../features/table/hooks/tableUtils.ts'
 import { MeshReflectorMaterial, Environment, Lightformer, Clouds, Cloud } from '@react-three/drei'
 
@@ -423,6 +426,10 @@ function TuneStage({ look, radius, frame, noEffects, children }: { look: SceneLo
     const mood = values[`Mood: ${moodName}`];
     const show = values['Show'];
     const room = look.room;                     // the scene's own Room setting (Settings → Room and candles)
+    // Photo mode (Ultra only, the Photo button): the path tracer draws instead of the lens; weather and dust step aside
+    // until they have photo stand-ins (board-ultra step 2)
+    const photo = usePhotoMode().on && graphics.ultra;
+    const lens = show.effects && !noEffects && !photo;
     return (
         <TuneContext.Provider value={values}>
             <Clock />
@@ -437,12 +444,14 @@ function TuneStage({ look, radius, frame, noEffects, children }: { look: SceneLo
             {/* the game: hexes, tokens, overlays, the camera (BoardCanvas.tsx) */}
             {children}
 
-            {show.weather && look.weather === 'rain' && <Rain radius={radius} look={values['Rain']} />}
-            {show.weather && look.weather === 'snow' && <Snow radius={radius} look={values['Snow']} />}
-            {show.weather && look.weather === 'fog' && <DriftingFog radius={radius} look={values['Fog']} />}
-            {show.dust && <Dust radius={radius} look={{ ...values['Dust'], color: mood.dust }} />}
+            {show.weather && !photo && look.weather === 'rain' && <Rain radius={radius} look={values['Rain']} />}
+            {show.weather && !photo && look.weather === 'snow' && <Snow radius={radius} look={values['Snow']} />}
+            {show.weather && !photo && look.weather === 'fog' && <DriftingFog radius={radius} look={values['Fog']} />}
+            {show.dust && !photo && <Dust radius={radius} look={{ ...values['Dust'], color: mood.dust }} />}
             {/* ?nofx in the address turns the lens off too: a quick test without opening the panel */}
-            {show.effects && !noEffects && <Effects mood={mood} />}
+            {lens && <Effects mood={mood} />}
+            {/* Ultra: photo mode's path tracer (it draws the picture itself only while photo mode is on) */}
+            {graphics.ultra && <PathTracer enabled={photo} drawWhenOff={!lens} onSamples={setPhotoSamples} />}
         </TuneContext.Provider>
     );
 }

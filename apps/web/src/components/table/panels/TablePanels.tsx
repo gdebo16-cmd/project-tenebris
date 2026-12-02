@@ -15,6 +15,8 @@ import { SelectedObjectCard } from './SelectedObjectCard.tsx'
 import { ReactionAsk, ReactionWait } from './ReactionAsk.tsx'
 import { MadnessWheel } from './MadnessWheel.tsx'
 import { BOARD_VIEWS } from '../board/BoardCamera.tsx'
+import { useGraphics } from '../../../features/table/hooks/graphicsSettings.ts'
+import { usePhotoMode, setPhotoMode } from '../../../features/table/hooks/photoMode.ts'
 import styles from '../../../styles/components/table/panels/TablePanels.module.css'
 
 // The tools, the feed, the turn order and the view buttons laid over the board (the Canvas itself is BoardCanvas.tsx).
@@ -118,8 +120,22 @@ export function TablePanels({ c }: { c: TableController }) {
                         onClick={() => c.lookThrough(c.eyesToken ? null : selectedToken)}>{c.eyesToken ? 'Eyes: on' : 'Eyes'}</button>
                 )}
                 <button type="button" className={styles.viewButton} onClick={() => setFitKey(fitKey + 1)}>Fit</button>
+                {/* Ultra graphics: photo mode, a path-traced picture that develops while nothing moves (Tune.tsx) */}
+                <PhotoButton />
             </div>
 
         </>
+    );
+}
+
+// The Photo button (Ultra graphics only): on, it says how far the picture has developed
+function PhotoButton() {
+    const graphics = useGraphics();
+    const photo = usePhotoMode();
+    if (!graphics.ultra) return null;
+    return (
+        <button type="button" className={styles.viewButton} aria-pressed={photo.on}
+            title={photo.on ? 'Photo mode: the picture gets cleaner while the board holds still. Click to go back.' : 'Photo mode: a photographic, path-traced picture of the board'}
+            onClick={() => setPhotoMode(!photo.on)}>{photo.on ? `Photo: ${photo.samples}` : 'Photo'}</button>
     );
 }

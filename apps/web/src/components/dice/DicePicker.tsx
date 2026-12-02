@@ -25,7 +25,7 @@ export function DicePicker({ pool, onPick }: { pool: number[]; onPick: (d: numbe
                         className={count > 0 ? `${styles.die} ${styles.dieOn}` : styles.die}
                         onClick={() => onPick(d)}>
                         <svg viewBox="0 0 100 100" aria-hidden="true">{DIE_ICONS[d]}</svg>
-                        <span>D{d}{count > 0 && ` Ã—${count}`}</span>
+                        <span>D{d}{count > 0 && ` ${count}`}</span>
                     </button>
                 );
             })}

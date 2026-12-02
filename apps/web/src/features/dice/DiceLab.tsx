@@ -1,5 +1,5 @@
 // Dice lab (step 15): you throw real physics dice; what lands goes to the server and into everyone's roll feed.
-import '../../components/dice/shaderShim.ts';   // first: puts back a shader piece three 0.187 removed
+import '../../components/three/shaderShim.ts';   // first: puts back a shader piece three 0.187 removed
 import { useState, useRef, useEffect, Suspense, type ComponentProps } from 'react';
 import { useParams } from 'react-router';
 import { Canvas } from '@react-three/fiber';
@@ -11,7 +11,7 @@ import styles from '../../styles/features/dice/DiceLab.module.css';
 import { Physics, RigidBody, CuboidCollider } from '@react-three/rapier';
 import { PhysicsDie } from '../../components/dice/PhysicsDie.tsx';
 import { DicePicker, notation } from '../../components/dice/DicePicker.tsx';
-import { PathTracer } from '../../components/dice/PathTracer.tsx';
+import { PathTracer } from '../../components/three/PathTracer.tsx';
 import { Studio, Table, Lens } from '../../components/dice/DiceStudio.tsx';
 import { AgXToneMapping } from 'three';
 
