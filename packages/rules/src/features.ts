@@ -19,7 +19,8 @@ export type PerRest = { max: number; used: number; left: number; rest: RestType 
 // Uses per rest for one feature at this level (uses_scaling can raise them), or null if it has no limit
 export function perRestUses(f: FeatureRow, level: number, restUses: RestUses): PerRest | null {
     if (f.rest_uses == null) return null;
-    const max = scaledAt(f.uses_scaling as ScalingStep[] | null, 'uses', level, Number(f.rest_uses));
+    // extra_uses: added by talents (Relentless: Action Surge +1)
+    const max = scaledAt(f.uses_scaling as ScalingStep[] | null, 'uses', level, Number(f.rest_uses)) + Number(f.extra_uses ?? 0);
     const used = Number(restUses[featureKey(f)] ?? 0);
     return { max, used, left: Math.max(0, max - used), rest: recoversOn(f) };
 }

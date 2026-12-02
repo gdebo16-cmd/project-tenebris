@@ -242,3 +242,26 @@ export function talentTags(t: Talent): string[] {
     if (t.uses) tags.push(`${t.uses.count === 'proficiency' ? 'Proficiency' : t.uses.count} per ${t.uses.rest} rest`);
     return tags;
 }
+
+// ---- Talents on the sheet's Features ----
+
+// A talent with uses, as a sheet feature row, so the Use button and rests work the way they do for features.
+// Its key in rest_uses is "talent-<talent key>" (features.ts featureKey).
+export type TalentFeature = {
+    source: 'talent'; id: string; name: string; description: string; level: number;
+    action_type: null; rest_uses: number; rest_lock: 'short' | 'long';
+};
+export function talentFeatures(picked: readonly Talent[], level: number, proficiency: number): TalentFeature[] {
+    return picked.flatMap((t) => {
+        const count = talentUsesAt(t, level, proficiency);
+        if (count == null) return [];
+        return [{ source: 'talent' as const, id: t.key, name: t.name, description: t.text, level: t.level, action_type: null, rest_uses: count, rest_lock: t.uses!.rest }];
+    });
+}
+
+// Extra uses talents give other features, by feature name: { 'Action Surge': 1 }
+export function extraUsesFrom(picked: readonly Talent[]): Record<string, number> {
+    const out: Record<string, number> = {};
+    for (const t of picked) if (t.more_uses) out[t.more_uses.feature] = (out[t.more_uses.feature] ?? 0) + t.more_uses.count;
+    return out;
+}

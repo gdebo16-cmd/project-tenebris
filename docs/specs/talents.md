@@ -191,6 +191,13 @@ modifier (1d10 at 10, 2d8 at 15). Uses = proficiency, long rest. [uses]
   (`characterModel.js talentHp`); immune conditions never count on the creature. The character form is also where a
   level-up happens today, so there is no separate level-up screen to change.
 - **T4 Sheet:** talents listed in the Features tab with their use counters, like features today.
+  *Done (2026-12-02):* the Features block lists the picked talents under **Talents**; a talent with uses is also a
+  feature row (`talentFeatures`, key `talent-<key>`), so its Use button and rests work like any feature's. "More uses"
+  talents add `extra_uses` to the feature they name (Relentless: Action Surge). Warrior data: Draw Breath and Action
+  Surge got counters (short rest; 2 uses from 10 / 17), the old Second Wind copy is gone, the "Learn about your role /
+  calling" guides list the core features plus "Role talent" / "Calling talent" / capstone rows (`talentGuideRows`).
+  Calling guides keep only the signature as a fixed feature. Older rows in `role_features.json` above 20 stay until T7
+  (the Extra Attack rows there are still read by `abilityBoosts.js`).
 - **T5 Retrain:** at level-up, an optional "swap one talent" step.
 - **T6 Old characters:** existing Fighting Style and Battle Drills picks are kept as talent picks; empty slots show as
   "choose a talent".

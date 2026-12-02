@@ -82,7 +82,7 @@
           },
           {
             "name": "Draw Breath",
-            "description": "As a bonus action, regain hit points equal to 1d10 + your Warrior level. 1 use, recharges on a short or long rest.",
+            "description": "Bonus action: regain 1d10 + your Warrior level HP. 1 use, back on a short rest; 2 uses from level 10.",
             "data": {
               "action_type": "bonus",
               "uses": 1,
@@ -90,7 +90,21 @@
               "dice": "1d10+Warrior level",
               "save": null,
               "range": "self",
-              "duration": "instant",
+              "duration": null,
+              "scaling": []
+            }
+          },
+          {
+            "name": "Fighting Style",
+            "description": "Choose one style in the Talents box.",
+            "data": {
+              "action_type": "passive",
+              "uses": null,
+              "recharge": null,
+              "dice": null,
+              "save": null,
+              "range": null,
+              "duration": null,
               "scaling": []
             }
           }
@@ -101,12 +115,12 @@
         "proficiency": 2,
         "features": [
           {
-            "name": "Power of Will",
-            "description": "When you miss with a weapon attack, spend one use to reroll the attack; keep the new result. Uses equal proficiency bonus per long rest.",
+            "name": "Action Surge",
+            "description": "On your turn, take one extra action. 1 use, back on a short rest; 2 uses from level 17. Only one Action Surge per turn.",
             "data": {
               "action_type": "free",
-              "uses": "proficiency bonus",
-              "recharge": "long_rest",
+              "uses": 1,
+              "recharge": "short_rest",
               "dice": null,
               "save": null,
               "range": null,
@@ -141,8 +155,8 @@
         "proficiency": 3,
         "features": [
           {
-            "name": "Extra Attack(2)",
-            "description": "When you take the Attack action on your turn, you may make 2 extra attacks (three times total).",
+            "name": "Extra Attack (2)",
+            "description": "When you take the Attack action, you attack 2 times.",
             "data": {
               "action_type": "passive",
               "uses": null,
@@ -151,32 +165,9 @@
               "save": null,
               "range": null,
               "duration": null,
-              "scaling": [
-                {
-                  "level": 11,
-                  "change": "Extra Attack(3): 3 extra attacks (4 total)"
-                },
-                {
-                  "level": 17,
-                  "change": "Extra Attack(4): 4 extra attacks (5 total)"
-                }
-              ],
-              "attacks": 3,
-              "extra_attacks": 2
-            }
-          },
-          {
-            "name": "Draw Breath(2)",
-            "description": "Draw Breath has 2 uses, regained on a short or long rest. Healing remains 1d10 + Warrior level.",
-            "data": {
-              "action_type": "bonus",
-              "uses": 2,
-              "recharge": "short_rest",
-              "dice": "1d10+Warrior level",
-              "save": null,
-              "range": "self",
-              "duration": null,
-              "scaling": []
+              "scaling": [],
+              "attacks": 2,
+              "extra_attacks": 1
             }
           }
         ]
@@ -204,36 +195,7 @@
       {
         "level": 8,
         "proficiency": 3,
-        "features": [
-          {
-            "name": "Push Onward",
-            "description": "When reduced to 0 hit points but not killed outright, you may drop to 1 hit point instead. Once per long rest.",
-            "data": {
-              "action_type": "reaction",
-              "uses": 1,
-              "recharge": "long_rest",
-              "dice": null,
-              "save": null,
-              "range": "self",
-              "duration": null,
-              "scaling": []
-            }
-          },
-          {
-            "name": "Power of Will(2)",
-            "description": "Power of Will can also reroll a failed Might, Endurance, or Judgment roll. Same use pool.",
-            "data": {
-              "action_type": "free",
-              "uses": "proficiency bonus",
-              "recharge": "long_rest",
-              "dice": null,
-              "save": null,
-              "range": null,
-              "duration": null,
-              "scaling": []
-            }
-          }
-        ]
+        "features": []
       },
       {
         "level": 9,
@@ -260,8 +222,8 @@
         "proficiency": 4,
         "features": [
           {
-            "name": "Extra Attack(3)",
-            "description": "When you take the Attack action on your turn, you may make 3 extra attacks (four times total).",
+            "name": "Extra Attack (3)",
+            "description": "When you take the Attack action, you attack 3 times.",
             "data": {
               "action_type": "passive",
               "uses": null,
@@ -271,8 +233,8 @@
               "range": null,
               "duration": null,
               "scaling": [],
-              "attacks": 4,
-              "extra_attacks": 3
+              "attacks": 3,
+              "extra_attacks": 2
             }
           }
         ]
@@ -300,55 +262,7 @@
       {
         "level": 14,
         "proficiency": 5,
-        "features": [
-          {
-            "name": "Sever",
-            "description": "Once per turn when you hit with a weapon attack, deal an extra 2d8 damage and the target's speed is halved until the start of your next turn unless it succeeds on an Endurance roll vs your Might DC.",
-            "data": {
-              "action_type": "passive",
-              "uses": null,
-              "recharge": null,
-              "dice": "2d8",
-              "save": {
-                "stat": "Endurance",
-                "dc": "8 + proficiency bonus + Endurance"
-              },
-              "range": null,
-              "duration": "until start of your next turn",
-              "scaling": [],
-              "scaling_rule": "Strike d8 every 4",
-              "key_stat": "Might"
-            }
-          },
-          {
-            "name": "Push Onward(2)",
-            "description": "When Push Onward triggers, also regain 2d10 + Endurance modifier hit points.",
-            "data": {
-              "action_type": "reaction",
-              "uses": 1,
-              "recharge": "long_rest",
-              "dice": "2d10+Endurance",
-              "save": null,
-              "range": null,
-              "duration": null,
-              "scaling": []
-            }
-          },
-          {
-            "name": "Power of Will(3)",
-            "description": "When a Power of Will attack reroll hits, add 1d8 damage.",
-            "data": {
-              "action_type": "free",
-              "uses": null,
-              "recharge": null,
-              "dice": "1d8",
-              "save": null,
-              "range": null,
-              "duration": null,
-              "scaling": []
-            }
-          }
-        ]
+        "features": []
       },
       {
         "level": 15,
@@ -375,29 +289,13 @@
         "proficiency": 6,
         "features": [
           {
-            "name": "Extra Attack(4)",
-            "description": "When you take the Attack action on your turn, you may make 4 extra attacks (five times total).",
+            "name": "Action Surge (2)",
+            "description": "Action Surge has 2 uses.",
             "data": {
               "action_type": "passive",
               "uses": null,
               "recharge": null,
               "dice": null,
-              "save": null,
-              "range": null,
-              "duration": null,
-              "scaling": [],
-              "attacks": 5,
-              "extra_attacks": 4
-            }
-          },
-          {
-            "name": "Power of Will(4)",
-            "description": "Bonus damage from a Power of Will reroll hit becomes 2d8.",
-            "data": {
-              "action_type": "free",
-              "uses": null,
-              "recharge": null,
-              "dice": "2d8",
               "save": null,
               "range": null,
               "duration": null,
@@ -431,35 +329,19 @@
         "proficiency": 6,
         "features": [
           {
-            "name": "Survivor",
-            "description": "At the start of each of your turns while conscious and below half your hit point maximum, regain hit points equal to 5 + Endurance modifier (minimum 1).",
+            "name": "Extra Attack (4)",
+            "description": "When you take the Attack action, you attack 4 times.",
             "data": {
               "action_type": "passive",
               "uses": null,
               "recharge": null,
-              "dice": "5+Endurance",
+              "dice": null,
               "save": null,
               "range": null,
               "duration": null,
-              "scaling": []
-            }
-          },
-          {
-            "name": "Sever(2)",
-            "description": "Sever extra damage becomes 3d8. On a failed Endurance roll vs Might DC, speed becomes 0 until the start of your next turn.",
-            "data": {
-              "action_type": "passive",
-              "uses": null,
-              "recharge": null,
-              "dice": "3d8",
-              "save": {
-                "stat": "Endurance",
-                "dc": "8 + proficiency bonus + Endurance"
-              },
-              "range": null,
-              "duration": null,
               "scaling": [],
-              "key_stat": "Might"
+              "attacks": 4,
+              "extra_attacks": 3
             }
           }
         ]
@@ -509,85 +391,6 @@
               ],
               "scaling_rule": "Brand d8 every 5"
             }
-          },
-          {
-            "level": 7,
-            "name": "Harvest",
-            "description": "When you drop a creature to 0 hit points with a weapon attack, as a bonus action move up to half your speed and make one melee weapon attack against a different creature.",
-            "data": {
-              "action_type": "bonus",
-              "uses": null,
-              "recharge": null,
-              "dice": null,
-              "save": null,
-              "range": "half speed",
-              "duration": null,
-              "scaling": []
-            }
-          },
-          {
-            "level": 9,
-            "name": "Grim Momentum",
-            "description": "After Harvest, your next weapon attack before the end of your next turn has advantage.",
-            "data": {
-              "action_type": "passive",
-              "uses": null,
-              "recharge": null,
-              "dice": null,
-              "save": null,
-              "range": null,
-              "duration": "until end of next turn",
-              "scaling": []
-            }
-          },
-          {
-            "level": 13,
-            "name": "Scythe Arc",
-            "description": "As an action, make one melee attack against each creature of your choice within 10 feet. Once per short rest.",
-            "data": {
-              "action_type": "action",
-              "uses": 1,
-              "recharge": "short_rest",
-              "dice": null,
-              "save": null,
-              "range": "10 ft",
-              "duration": null,
-              "scaling": []
-            }
-          },
-          {
-            "level": 15,
-            "name": "Death's Cadence",
-            "description": "On a critical hit with a weapon, regain one spent Draw Breath use, or gain temporary hit points equal to Warrior level if none are spent.",
-            "data": {
-              "action_type": "passive",
-              "uses": null,
-              "recharge": null,
-              "dice": null,
-              "save": null,
-              "range": null,
-              "duration": null,
-              "scaling": []
-            }
-          },
-          {
-            "level": 19,
-            "name": "Reaper's Toll",
-            "description": "Once per long rest when you hit with a melee weapon, the target makes an Endurance roll vs Might DC; on a failure it drops to 0 if it has 100 HP or fewer, otherwise (or on success) it takes 10d10 necrotic.",
-            "data": {
-              "action_type": "free",
-              "uses": 1,
-              "recharge": "long_rest",
-              "dice": "10d10",
-              "save": {
-                "stat": "Endurance",
-                "dc": "8 + proficiency bonus + Endurance"
-              },
-              "range": null,
-              "duration": null,
-              "scaling": [],
-              "key_stat": "Might"
-            }
           }
         ]
       },
@@ -634,81 +437,6 @@
               ],
               "scaling_rule": "Brand d6 every 5"
             }
-          },
-          {
-            "level": 7,
-            "name": "Retaliate",
-            "description": "When your Grudge target hits you, reaction: one weapon attack against it.",
-            "data": {
-              "action_type": "reaction",
-              "uses": null,
-              "recharge": null,
-              "dice": null,
-              "save": null,
-              "range": null,
-              "duration": null,
-              "scaling": []
-            }
-          },
-          {
-            "level": 9,
-            "name": "Blood Debt",
-            "description": "While Grudge is active, the first time each turn the marked creature damages you, it takes necrotic damage equal to your proficiency bonus.",
-            "data": {
-              "action_type": "passive",
-              "uses": null,
-              "recharge": null,
-              "dice": "PB necrotic",
-              "save": null,
-              "range": null,
-              "duration": null,
-              "scaling": []
-            }
-          },
-          {
-            "level": 13,
-            "name": "Spite",
-            "description": "When you hit your Grudge target, you may forgo Grudge bonus damage to impose disadvantage on its next attack roll before the end of its next turn.",
-            "data": {
-              "action_type": "free",
-              "uses": null,
-              "recharge": null,
-              "dice": null,
-              "save": null,
-              "range": null,
-              "duration": null,
-              "scaling": []
-            }
-          },
-          {
-            "level": 15,
-            "name": "Vendetta",
-            "description": "You may maintain two Grudge marks. Retaliate once per marked attacker per round.",
-            "data": {
-              "action_type": "passive",
-              "uses": null,
-              "recharge": null,
-              "dice": null,
-              "save": null,
-              "range": null,
-              "duration": null,
-              "scaling": []
-            }
-          },
-          {
-            "level": 19,
-            "name": "Wrath Unbound",
-            "description": "Once per long rest, when a Grudge target drops you below half HP, your next Attack action against it before the end of your next turn crits on 18-20 and adds 3d8 per hit.",
-            "data": {
-              "action_type": "free",
-              "uses": 1,
-              "recharge": "long_rest",
-              "dice": "3d8",
-              "save": null,
-              "range": null,
-              "duration": "until end of next turn",
-              "scaling": []
-            }
           }
         ]
       },
@@ -750,81 +478,6 @@
                 }
               ],
               "scaling_rule": "Ward d10 every 5"
-            }
-          },
-          {
-            "level": 7,
-            "name": "Inspire",
-            "description": "Action: allies within 30 feet (including you) add +1d4 on attack rolls and rolls against fear until the start of your next turn. Once per short rest.",
-            "data": {
-              "action_type": "action",
-              "uses": 1,
-              "recharge": "short_rest",
-              "dice": "1d4",
-              "save": null,
-              "range": "30 ft",
-              "duration": "until start of your next turn",
-              "scaling": []
-            }
-          },
-          {
-            "level": 9,
-            "name": "Stand Firm",
-            "description": "You and allies within 10 feet have advantage on Endurance and Judgment rolls against shove, fear, or forced movement.",
-            "data": {
-              "action_type": "passive",
-              "uses": null,
-              "recharge": null,
-              "dice": null,
-              "save": null,
-              "range": "10 ft",
-              "duration": null,
-              "scaling": []
-            }
-          },
-          {
-            "level": 13,
-            "name": "Second Wind",
-            "description": "Draw Breath may target an ally within 5 feet instead of you.",
-            "data": {
-              "action_type": "bonus",
-              "uses": null,
-              "recharge": null,
-              "dice": null,
-              "save": null,
-              "range": "5 ft",
-              "duration": null,
-              "scaling": []
-            }
-          },
-          {
-            "level": 15,
-            "name": "Last Stand",
-            "description": "Reaction when an ally within 30 feet drops to 0 HP: they drop to 1 HP instead. Once per long rest.",
-            "data": {
-              "action_type": "reaction",
-              "uses": 1,
-              "recharge": "long_rest",
-              "dice": null,
-              "save": null,
-              "range": "30 ft",
-              "duration": null,
-              "scaling": []
-            }
-          },
-          {
-            "level": 19,
-            "name": "Legend Born",
-            "description": "Once per long rest as an action, for 1 minute you and allies within 30 feet add your Confidence modifier (min +1) to damage rolls and cannot be frightened.",
-            "data": {
-              "action_type": "action",
-              "uses": 1,
-              "recharge": "long_rest",
-              "dice": null,
-              "save": null,
-              "range": "30 ft",
-              "duration": "1 minute",
-              "scaling": []
             }
           }
         ]

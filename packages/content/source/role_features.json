@@ -62,38 +62,8 @@
     },
     "link_id": 41,
     "legacy_feature_id": null,
-    "action_type": null,
-    "uses": null,
-    "dice": null,
-    "options": [],
-    "choice_count": null,
-    "ember_cost": null,
-    "embers_per_die": false,
-    "cost_scaling": null,
-    "dice_scaling": null,
-    "rest_lock": null,
-    "kindles_slot": false,
-    "cracks_gained": 0,
-    "cracks_removed": 0,
-    "rest_uses": null,
-    "uses_scaling": null,
-    "on_weapon_hit": false,
-    "description": null,
-    "name": "Draw Breath",
-    "feature_description": "As a bonus action, regain hit points equal to 1d10 + your Warrior level. 1 use, recharges on a short or long rest."
-  },
-  {
-    "role_id": 1,
-    "feature_id": 512,
-    "level": 1,
-    "rank": 1,
-    "data": {
-      "legacy_class_feature_id": 2
-    },
-    "link_id": 891,
-    "legacy_feature_id": 2,
     "action_type": "bonus",
-    "uses": "1 per short rest",
+    "uses": null,
     "dice": "1d10",
     "options": [],
     "choice_count": null,
@@ -101,16 +71,21 @@
     "embers_per_die": false,
     "cost_scaling": null,
     "dice_scaling": null,
-    "rest_lock": null,
+    "rest_lock": "short",
     "kindles_slot": false,
     "cracks_gained": 0,
     "cracks_removed": 0,
-    "rest_uses": null,
-    "uses_scaling": null,
+    "rest_uses": 1,
+    "uses_scaling": [
+      {
+        "level": 10,
+        "uses": 2
+      }
+    ],
     "on_weapon_hit": false,
-    "description": "Bonus action: regain 1d10 + your Warrior level + your Endurance modifier HP. 1 use; regain it on a short or long rest.",
-    "name": "Second Wind",
-    "feature_description": "Draw Breath may target an ally within 5 feet instead of you."
+    "description": "Bonus action: regain 1d10 + your Warrior level HP. 1 use, back on a short rest; 2 uses from level 10.",
+    "name": "Draw Breath",
+    "feature_description": "As a bonus action, regain hit points equal to 1d10 + your Warrior level. 1 use, recharges on a short or long rest."
   },
   {
     "role_id": 1,
@@ -207,14 +182,19 @@
     "embers_per_die": false,
     "cost_scaling": null,
     "dice_scaling": null,
-    "rest_lock": null,
+    "rest_lock": "short",
     "kindles_slot": false,
     "cracks_gained": 0,
     "cracks_removed": 0,
-    "rest_uses": null,
-    "uses_scaling": null,
+    "rest_uses": 1,
+    "uses_scaling": [
+      {
+        "level": 17,
+        "uses": 2
+      }
+    ],
     "on_weapon_hit": false,
-    "description": "On your turn, take one additional action. 1 use per rest (2 at 17, 3 at 21); only one Action Surge per turn.",
+    "description": "On your turn, take one extra action. 1 use, back on a short rest; 2 uses from level 17. Only one Action Surge per turn.",
     "name": "Action Surge",
     "feature_description": ""
   },

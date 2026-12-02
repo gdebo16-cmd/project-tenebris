@@ -21,7 +21,7 @@ Every AI reads this first and adds a Log entry last. Newest entry on top.
 - **Side track, Turn economy:** **E1–E8 built and checked** on branch `feat/board-tune` (not merged, not pushed), plus E2b (reactions) and E2c (summons). Spec `docs/specs/turn-economy.md`; check `tests/e2e/turns.spec.js`. Gabriel kept all five "Decisions made while building" (2026-12-01). Not yet seen by Gabriel on a real board.
 - **Board tokens (2026-12-01, same branch):** no floating name/health labels (Gabriel); 3D **figures** stand on the base in place of the card (`tokens/figures.ts`: by portrait, a monster without a picture by its pack name; Wyrdling, Amethyst Vellari, Bandit); the piece is **sized** by the creature (Tiny … Titanic, all on one hex for now).
 - **Side track, Actions:** the other 5e actions (Dodge, Help, Disengage, Hide, Search, Use an Object, Ready), spec `docs/specs/actions.md`, steps A1–A9. **A1, A2, A2b (all the conditions' effects, death rolls, the madness wheel), A3 (Dodge, Help), A4 (opportunity attacks), A5 (Disengage) and A6 (Hide and Search) done** on `feat/board-tune`, with `sleep` renamed `grabbed` and exhaustion capped at 8. **After merging into `main`, run `npm run migrate`** (`1796159537552_conditions-grabbed-exhaustion-8`, plus the gear rework's `simple-armor`, `simple-weapons` and `simple-items`; written, not run). Next: A7 Use an Object (ask Gabriel first).
-- **In progress:** Claude — role and calling talents (spec `docs/specs/talents.md`, Warrior pilot approved; T1 data, T2 rules, T3 picks done; T4 sheet next), branch `feat/board-tune`.
+- **In progress:** Claude — role and calling talents (spec `docs/specs/talents.md`, Warrior pilot approved; T1–T4 done; T5 retrain next), branch `feat/board-tune`.
 
 ## Next
 
@@ -38,6 +38,18 @@ Every AI reads this first and adds a Log entry last. Newest entry on top.
 See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
+
+### 2026-12-02 — Claude (talents T4: talents on the sheet)
+Branch **`feat/board-tune`**, not merged, not pushed.
+- `FeaturesBlock.tsx`: a **Talents** list under Features (text, "On the sheet" tag, uses and a Use button).
+- Rules: `talentFeatures`, `extraUsesFrom` (talents.ts); `perRestUses` adds `extra_uses` (features.ts);
+  `characterToCreature` adds talent rows to `features`; `roleGuideFor` / `callingGuideFor` take the talents and list
+  the picks (`characterOptions.ts`).
+- Data: Warrior Draw Breath (1d10, 1 use / short rest, 2 from 10) and Action Surge (1 / short rest, 2 from 17) have
+  counters; role_features row 512 Second Wind (old copy of Draw Breath) removed; `roles.json` Warrior levels are the
+  new core (no Power of Will / Push Onward / Sever / Survivor), callings keep only their signature.
+- 3 more tests (346 pass). Live: a finished level-14 Warrior Reaper (made and deleted) shows 6 talents, Second Swing
+  5 uses (used one -> 4/5), Action Surge 2 with Relentless, Draw Breath 2, necrotic resisted.
 
 ### 2026-12-02 — Claude (talents T3: picking and saving talents)
 Branch **`feat/board-tune`**, not merged, not pushed.

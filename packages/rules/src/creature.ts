@@ -15,7 +15,7 @@ import { weaponRuneEffects, armorRuneEffects, runicStrikeDice, utilityRuneEffect
 import { RUNE_CALLING } from './runeLimits.ts';
 import type { MonsterInfo } from './monster.ts';
 import { boostsFrom, type Boosts } from './items.ts';
-import { talentBonuses, weaponTalentBonus, type Talent, type TalentBonuses } from './talents.ts';
+import { talentBonuses, weaponTalentBonus, talentFeatures, extraUsesFrom, type Talent, type TalentBonuses } from './talents.ts';
 
 // ---- What the server sends (only the fields this file reads) ----
 
@@ -170,6 +170,7 @@ export function characterToCreature(data: SheetData): Creature {
     const talents = data.talents ?? [];
     const wornBody = ownedArmor.filter((a) => a.is_equipped && a.armor_type !== 'shield');
     const tb = talentBonuses(talents, { any: wornBody.length > 0, mediumOrHeavy: wornBody.some((a) => a.armor_type === 'medium' || a.armor_type === 'heavy') });
+    const extraUses = extraUsesFrom(talents);
     // Dueling needs the other hand empty: one weapon equipped and no shield
     const otherHandEmpty = ownedWeapons.filter((w) => w.is_equipped).length === 1 && !ownedArmor.some((a) => a.is_equipped && a.armor_type === 'shield');
     const spellSave = 8 + spellToHit;
@@ -295,7 +296,11 @@ export function characterToCreature(data: SheetData): Creature {
         strikes: { soulStrikeDice: level >= 23 ? '3d8' : level >= 11 ? '2d8' : '1d8', runicStrikeDice: runicStrikeDice(level) },
         gear: { armor: ownedArmor, weapons: ownedWeapons, items: data.ownedItems ?? [] },
         allSpells: data.learnedSpells ?? [],
-        features: (data.actionFeatures ?? []).map((f) => ({ ...f, key: featureKey(f), perRest: perRestUses(f, level, restUses), diceNow: featureDiceAt(f, level) })),
+        // Features with uses or dice, then the picked talents that have uses. Some talents add uses to a feature.
+        features: [...(data.actionFeatures ?? []), ...talentFeatures(talents, level, prof)].map((row) => {
+            const f = extraUses[row.name] ? { ...row, extra_uses: extraUses[row.name] } : row;
+            return { ...f, key: featureKey(f), perRest: perRestUses(f, level, restUses), diceNow: featureDiceAt(f, level) };
+        }),
         utilityRunes,
         boosts,
         talents,

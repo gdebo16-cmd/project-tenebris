@@ -1,7 +1,7 @@
 // "What can this character pick?" — every choice the character form may show.
 // Pure: the pack and the picks go in, the choices come out. No database, no randomness.
 // The server calls it with the real content pack (+ looks.json); tests call it with a tiny fake pack.
-import type { Talent } from './talents.ts';
+import { talentSlots, talentChoices, slotLabel, type Talent } from './talents.ts';
 
 // ---- The parts of the content pack this file reads ----
 
@@ -179,7 +179,18 @@ function levelsFrom(rows: PackChoiceFeature[], fallbackLevel = 1): GuideLevel[] 
         .map(([level, features]) => ({ level, features }));
 }
 
-export function roleGuideFor(role: PackRole | null | undefined): FeatureGuide | null {
+// The talent picks of one role or calling, as guide rows: "Role talent — choose 1 of 14 (in the Talents box)"
+function talentGuideRows(talents: readonly Talent[], roleKey: string, callingKey: string | null, owner: string): (PackChoiceFeature & { level: number })[] {
+    return talentSlots(talents, roleKey, callingKey, 20)
+        .filter((slot) => slot.owner === owner && slot.id !== 'extra-style')
+        .map((slot) => ({
+            name: slotLabel(slot, roleKey).replace(/^Level \d+ · /, ''),
+            description: `Choose 1 of ${talentChoices(talents, slot, {}, slot.level).length} in the Talents box.`,
+            level: slot.level,
+        }));
+}
+
+export function roleGuideFor(role: PackRole | null | undefined, talents: readonly Talent[] = []): FeatureGuide | null {
     if (!role) return null;
     const rows: PackChoiceFeature[] = [];
     for (const step of role.levels ?? []) {
@@ -187,14 +198,17 @@ export function roleGuideFor(role: PackRole | null | undefined): FeatureGuide | 
             rows.push({ ...feature, level: step.level });
         }
     }
+    // The style pick is already a core row (Fighting Style); only add the talent and capstone picks
+    rows.push(...talentGuideRows(talents, role.key, null, role.key).filter((r) => r.level !== 1));
     return { name: role.name, description: role.description ?? null, levels: levelsFrom(rows) };
 }
 
-export function callingGuideFor(role: PackRole | null | undefined, callingId: number | undefined): FeatureGuide | null {
+export function callingGuideFor(role: PackRole | null | undefined, callingId: number | undefined, talents: readonly Talent[] = []): FeatureGuide | null {
     if (!role || callingId == null) return null;
     const calling = role.callings?.find((item) => item.id === callingId);
     if (!calling) return null;
     const rows = (calling.features ?? []).map((feature) => ({ ...feature, level: feature.level ?? 1 }));
+    if (calling.key) rows.push(...talentGuideRows(talents, role.key, calling.key, calling.key));
     return { name: calling.name, description: calling.description ?? null, levels: levelsFrom(rows) };
 }
 
@@ -295,8 +309,8 @@ export function characterOptions(pack: OptionsPack, picks: Picks) {
         talents: talentPoolFor(pack, role, picks),
 
         // Full progression for the Learn about your role / calling panels (all levels, not just current)
-        roleGuide: roleGuideFor(role),
-        callingGuide: callingGuideFor(role, picks.calling_id),
+        roleGuide: roleGuideFor(role, pack.talents),
+        callingGuide: callingGuideFor(role, picks.calling_id, pack.talents),
 
         gifts: {
             choose: giftsAllowed(picks.level),

@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { CONDITIONS } from '../src/afflictions.ts';
 import { TALENT_POOLS, TALENT_WHEN, ROLE_TIERS, CALLING_TIERS, ROLE_CAPSTONE_LEVEL, CALLING_CAPSTONE_LEVEL, talentSlots, talentChoices,
-    pickedTalents, talentBonuses, weaponTalentBonus, talentUsesAt, checkTalentPicks, trimTalentChoices, talentPicksFrom, slotLabel, type Talent } from '../src/talents.ts';
+    pickedTalents, talentBonuses, weaponTalentBonus, talentUsesAt, checkTalentPicks, trimTalentChoices, talentPicksFrom, slotLabel, talentFeatures, type Talent } from '../src/talents.ts';
+import { roleGuideFor, callingGuideFor } from '../src/characterOptions.ts';
 import { characterToCreature, type SheetData } from '../src/creature.ts';
 import { rollToHit } from '../src/dice.ts';
 import { fixedDice } from './helpers.ts';
@@ -194,4 +195,35 @@ test('characterToCreature: Steel Body keeps Poisoned off', () => {
     });
     assert.equal(c.conditions.disease, false);
     assert.equal(c.conditions.blind, true);
+});
+
+// ---- T4 on the sheet ----
+
+test('talentFeatures: only talents with uses, with the count and rest at this level', () => {
+    const rows = talentFeatures([byKey('hardy'), byKey('second_swing'), byKey('war_stride')], 9, 4);
+    assert.deepEqual(rows.map((r) => [r.id, r.rest_uses, r.rest_lock]), [['second_swing', 4, 'long'], ['war_stride', 1, 'short']]);
+});
+
+test('characterToCreature: talent counters on the features, and Relentless adds an Action Surge use', () => {
+    const c = characterToCreature({
+        character: { id: 1, name: 'Brann', level: 14, max_hp: 100, current_hp: 100, rest_uses: { 'talent-second_swing': 2 } },
+        actionFeatures: [{ id: 4030, source: 'class', name: 'Action Surge', rest_uses: 1, rest_lock: 'short', uses_scaling: [{ level: 17, uses: 2 }] }],
+        talents: [byKey('second_swing'), byKey('relentless')],
+    });
+    const swing = c.features.find((f) => f.key === 'talent-second_swing')!;
+    assert.deepEqual(swing.perRest, { max: 5, used: 2, left: 3, rest: 'long' });   // proficiency 5 at level 14
+    assert.equal(c.features.find((f) => f.key === 'class-4030')!.perRest!.max, 2);  // 1 + Relentless
+});
+
+test('the role and calling guides list the talent picks', () => {
+    const roles = read('roles.json');
+    const warrior = roles.find((r: { key: string }) => r.key === 'warrior');
+    const guide = roleGuideFor(warrior, TALENTS)!;
+    const at = (lv: number) => guide.levels.find((l) => l.level === lv)?.features.map((f) => f.name) ?? [];
+    assert.ok(at(2).includes('Role talent') && at(2).includes('Action Surge'));
+    assert.ok(at(20).includes('Role capstone'));
+    const reaper = warrior.callings.find((c: { key: string }) => c.key === REAPER);
+    const cg = callingGuideFor(warrior, reaper.id, TALENTS)!;
+    assert.deepEqual(cg.levels.find((l) => l.level === 3)!.features.map((f) => f.name), ['Reaping Swing', 'Calling talent']);
+    assert.ok(cg.levels.find((l) => l.level === 19)!.features.some((f) => f.name === 'Calling capstone'));
 });
