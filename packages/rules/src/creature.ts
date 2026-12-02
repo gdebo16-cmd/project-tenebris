@@ -73,6 +73,7 @@ export type WeaponAction = {
     oneHanded: boolean; dual: boolean; versatile: boolean; twoHand: boolean;
     branded: boolean; runed: boolean; marked: boolean; sigil: boolean;
     rarity: string | null; description: string | null; category: string | null;
+    ranged?: boolean;     // a character's bow or crossbow: never a melee attack (A4). A monster's attacks leave it out: their reach says.
 };
 // A feature as the sheet shows it: its rest_uses key, uses left (null = no limit) and its dice at this level
 export type CreatureFeature = SheetFeature & { key: string; perRest: PerRest | null; diceNow: string | null };
@@ -182,7 +183,7 @@ export function characterToCreature(data: SheetData): Creature {
             range: w.range_normal ? `${w.range_normal}/${w.range_long ?? w.range_normal} ft` : (properties.includes('reach') ? '10 ft (reach)' : '5 ft'),
             damageType: w.damage_type ?? null,
             oneHanded, dual, versatile, twoHand, branded, runed, marked, sigil,
-            rarity: w.rarity ?? null, description: w.description ?? null, category: w.weapon_category ?? null,
+            rarity: w.rarity ?? null, description: w.description ?? null, category: w.weapon_category ?? null, ranged,
         };
     });
 
