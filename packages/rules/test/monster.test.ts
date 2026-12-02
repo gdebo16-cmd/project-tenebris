@@ -17,6 +17,13 @@ const hound: PackMonster = {
 const row = (over: Partial<CampaignMonsterRow> = {}): CampaignMonsterRow =>
     ({ id: 7, campaign_id: 3, monster_id: 2, nickname: null, current_hp: 22, temp_hp: 0, conditions: {}, exhaustion: 0, notes: '', ...over });
 
+test('monsterToCreature: a Precision attack adds Precision once, like any other stat', () => {
+    const lunge = { ...hound.attacks![0], name: 'Lunge', stat: 'dex' };
+    const c = monsterToCreature({ ...hound, attacks: [lunge] }, row());
+    assert.equal(c.actions[0].hit, 4 + 2 + 2);                 // health band + Precision mod + proficiency (threat 2)
+    assert.equal(c.actions[0].dmgMod, 2);                      // damage still adds Precision
+});
+
 test('monsterToCreature: the Ash Hound at full health', () => {
     const c = monsterToCreature(hound, row());
     assert.equal(c.kind, 'monster');
@@ -31,7 +38,7 @@ test('monsterToCreature: the Ash Hound at full health', () => {
     assert.equal(c.actions.length, 1);
     const bite = c.actions[0];
     assert.equal(bite.key, 'a0');
-    assert.equal(bite.hit, 6 + 2);                             // initiative + Might mod
+    assert.equal(bite.hit, 4 + 2 + 2);                         // health band + Might mod + proficiency (threat 2)
     assert.equal(bite.dice, '1d8');
     assert.equal(bite.dmgMod, 2);
     assert.deepEqual(bite.riders, [{ name: 'Bite', dice: '1d4', type: 'fire' }]);

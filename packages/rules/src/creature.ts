@@ -141,7 +141,9 @@ export function characterToCreature(data: SheetData): Creature {
     const hpMax = Number(ch.max_hp);
     const band = healthInit(hpNow, hpMax);
 
-    // Initiative = Precision mod + the health band; it's also the base of every weapon to-hit
+    // Initiative = Precision mod + the health band. A weapon's to-hit = the health band + the weapon's own stat mod
+    // + the proficiency bonus, like a spell's (Gabriel, 2026-12-02: before, every to-hit also added Precision, so
+    // Precision counted twice for ranged weapons, and weapons didn't grow with level the way spells do)
     const init = mod('dex') + band;
     const strMod = mod('str');
     // spell_stat = the role's primary stat (weapons); casting_stat = its spellcasting stat (spells)
@@ -149,7 +151,6 @@ export function characterToCreature(data: SheetData): Creature {
     const spellMod = mod(statKey(ch.casting_stat || ch.spell_stat));
     const spellToHit = spellMod + prof;
     const spellSave = 8 + spellToHit;
-    const meleeHit = init + primaryMod;
 
     const isReaver = ch.class_name === 'Reaver';
     const isRuneCaller = ch.subclass_name === RUNE_CALLING && level >= 3;   // Tome of Inscription
@@ -170,7 +171,7 @@ export function characterToCreature(data: SheetData): Creature {
         const dual = oneHanded && !!w.dual_wield;
         const versatile = oneHanded && !!w.versatile_dice;
         const twoHand = versatile && !dual && !!w.two_handed;   // versatile weapons in two hands use their versatile die
-        const hit = (statMod != null ? init + statMod : ranged ? init + mod('dex') : meleeHit) + runeFx.hitBonus;
+        const hit = band + abilityMod + prof + runeFx.hitBonus;
         return {
             key: `w${w.id}`, weaponId: w.id, name: w.name,
             dice: (twoHand ? w.versatile_dice : w.damage_dice) ?? '1',
@@ -188,7 +189,7 @@ export function characterToCreature(data: SheetData): Creature {
     });
 
     const fists: WeaponAction = {
-        key: 'fists', weaponId: null, name: 'Fists', hit: init + strMod, dice: FIST_DICE[band], dmgMod: strMod, riders: [],
+        key: 'fists', weaponId: null, name: 'Fists', hit: band + strMod + prof, dice: FIST_DICE[band], dmgMod: strMod, riders: [],
         stat: 'STR', hands: 'Unarmed', range: '5 ft', damageType: 'bludgeoning',
         oneHanded: true, dual: false, versatile: false, twoHand: false, branded: false, runed: false, marked: false, sigil: false,
         rarity: null, description: null, category: null,

@@ -36,7 +36,7 @@ test('a Mad attacker: every hit is a crit, a miss is still a miss', () => {
     assert.equal(mad.outcomes[0].crit, true);
     assert.equal(calm.outcomes[0].crit, false);
     assert.ok(mad.outcomes[0].damage > calm.outcomes[0].damage);                // two d8 (5 + 4) against one (5)
-    const miss = resolveTableAct(at(1, 0, make('Pip', ['mad'])), { actionKey: 'w10', target: 2, keepTurns: 0 }, [at(1, 0, make('Pip', ['mad'])), target], new Set(), fixedDice(2));
+    const miss = resolveTableAct(at(1, 0, make('Pip', ['mad'])), { actionKey: 'w10', target: 2, keepTurns: 0 }, [at(1, 0, make('Pip', ['mad'])), target], new Set(), fixedDice(1));   // 1 + to-hit 10 (band 4, Might 3, proficiency 3) misses AC 12
     assert.ok(!('error' in miss) && miss.outcomes[0].result === 'miss' && !miss.outcomes[0].crit);
     assert.equal(madCritOf(make('Pip')), null);
     assert.equal(madCritOf(make('Pip', ['mad'])), 'Pip: Mad');

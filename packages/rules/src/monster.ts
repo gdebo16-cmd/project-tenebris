@@ -2,7 +2,9 @@
 // the character sheet reads, so the same blocks show it and the same resolveAct rolls for it.
 //
 // Monster math follows the character rules where the pack doesn't say otherwise:
-//   to-hit   = initiative (Precision mod + health band) + the attack's stat mod + its to_hit_bonus
+//   to-hit   = the health band + the attack's own stat mod + the proficiency bonus + its to_hit_bonus (Gabriel,
+//              2026-12-02: Precision used to be added to every attack through initiative, so fast monsters out-hit
+//              stronger ones, and nothing grew with threat)
 //   damage   = the attack's dice + its stat mod; extra_dice become a rider of extra_type
 //   prof.    = the proficiency bonus at a level equal to the threat level
 //   skills   = the two stats' mods, + the pack's skill_bonuses (a bonus marks the skill as trained)
@@ -103,7 +105,7 @@ export function monsterToCreature(m: PackMonster, row: CampaignMonsterRow): Crea
         const stat = statKey(a.stat) ?? 'str';
         const action: WeaponAction = {
             key: `a${i}`, weaponId: null, name: a.name,
-            hit: init + mod(stat) + Number(a.to_hit_bonus ?? 0),
+            hit: band + mod(stat) + prof + Number(a.to_hit_bonus ?? 0),
             dice: a.damage_dice || '1',
             dmgMod: mod(stat),
             riders: a.extra_dice ? [{ name: a.name, dice: a.extra_dice, type: a.extra_type ?? 'extra' }] : [],

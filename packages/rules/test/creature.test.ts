@@ -38,14 +38,14 @@ test('warrior: core numbers', () => {
 test('warrior: weapons', () => {
     const c = characterToCreature(warrior);
     const longsword = c.actions.find((a) => a.name === 'Longsword')!;
-    assert.equal(longsword.hit, 6 + 3);         // init 6 + Might mod 3
+    assert.equal(longsword.hit, 4 + 3 + 3);     // health band 4 + Might mod 3 + proficiency 3 (level 5)
     assert.equal(longsword.dice, '1d10');       // versatile die in two hands
     assert.equal(longsword.dmgMod, 3);
     assert.equal(longsword.hands, 'Two hands');
     // The dagger is dual wielded: a bonus action, with no ability mod on damage
     assert.deepEqual(c.bonusActions.map((a) => a.name), ['Dagger']);
     assert.equal(c.bonusActions[0].dmgMod, 0);
-    assert.equal(c.bonusActions[0].hit, 9);
+    assert.equal(c.bonusActions[0].hit, 4 + 3 + 3);   // health band 4 + the dagger's stat mod + proficiency 3
     // The bow isn't equipped, Fists are always last
     assert.deepEqual(c.actions.map((a) => a.name), ['Longsword', 'Fists']);
 });
@@ -55,7 +55,7 @@ test('fists shrink as HP drops', () => {
     const hurt = characterToCreature({ ...warrior, character: { ...warrior.character, current_hp: 15 } });   // 37.5% -> band 1
     const fists = hurt.actions.find((a) => a.key === 'fists')!;
     assert.equal(fists.dice, '1');
-    assert.equal(fists.hit, 2 + 1 + 3);   // DEX mod + band 1 + STR mod
+    assert.equal(fists.hit, 1 + 3 + 3);   // band 1 + STR mod + proficiency 3 (Precision isn't added any more)
     assert.equal(hurt.speedFt, Math.round(42 * 15 / 40));
 });
 
@@ -124,7 +124,7 @@ test('rune weaver: runed weapon, Guard, Warding, Fleet', () => {
     const c = characterToCreature(runeWeaver);
     const spear = c.actions.find((a) => a.name === 'Spear')!;
     assert.equal(spear.stat, 'INT');
-    assert.equal(spear.hit, (1 + 4) + 3 + 1);    // init (DEX 1 + band 4) + INT 3 + Keen 1
+    assert.equal(spear.hit, 4 + 3 + 4 + 1);    // band 4 + INT 3 + proficiency 4 (level 11) + Keen 1
     assert.equal(spear.dmgMod, 3);
     assert.deepEqual(spear.riders, [{ name: 'Ember Rune', dice: '1d4', type: 'fire' }]);
     assert.equal(c.armorClass.value, 10 + 2 + 1 + 1);   // CON 2 + leather 1 + Guard 1
@@ -141,7 +141,7 @@ test('reaver: soul-branded weapon uses Confidence', () => {
     const c = characterToCreature(reaver);
     const glaive = c.actions.find((a) => a.name === 'Glaive')!;
     assert.equal(glaive.stat, 'CHA');
-    assert.equal(glaive.hit, 6 + 4);   // init 6 + CHA 4
+    assert.equal(glaive.hit, 4 + 4 + 4);   // band 4 + CHA 4 + proficiency 4 (level 11)
     assert.equal(c.strikes.soulStrikeDice, '2d8');
     assert.equal(c.classDc, 8 + 4 + 4);
 });
