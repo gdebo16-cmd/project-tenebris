@@ -4,7 +4,7 @@
 // ('table-feed') and sends everyone the new table (the tokens' HP, and any spell area left on the board).
 import { checkTableAct, resolveTableAct, actChoices, outcomeLine, actCostOf } from '@tenebris/rules/combat';
 import { madRefusal } from '@tenebris/rules/madness';
-import { useOf, spendAct, dodge, help } from '@tenebris/rules/turns';
+import { useOf, spendAct, dodge, disengage, help } from '@tenebris/rules/turns';
 import { whyCantAct, storeConditions, causeFrom, hitWhileDying, conditionRollsOf, rollCondition, turnStartOf, poisonSpreads, POISON_SPREAD_FT, CONDITIONS, CONDITION_WORDS } from '@tenebris/rules/afflictions';
 import { currentKey } from '@tenebris/rules/initiative';
 import { saveConditionsOf } from '../models/conditionStore.js';
@@ -209,7 +209,7 @@ function withoutHelp(state, foeTokenIds) {
     return { ...state, uses };
 }
 
-// Dodge and Help both use the action on the creature's own turn, in a fight (they last until its next turn).
+// Dodge, Help and Disengage all use the action on the creature's own turn, in a fight (they last until its next turn).
 // Answers { initiative } or { status, error }.
 function spendMark(raw, who, rows, name, mark) {
     const turn = turnOfToken(raw, who.token, rows);
@@ -365,6 +365,25 @@ export async function dodgeAct(req, res) {
     const name = who.creature.name;
     const entry = await tellPlainFeed(req, who, scene, rows, `${name} takes the Dodge`,
         [`Attacks against ${name} have disadvantage, and its Precision saves advantage, until its next turn`]);
+    res.json({ turns: turnsView(out.initiative), entry });
+    tellTurns(req.app.get('io'), who.token.campaign_id, out.initiative);
+}
+
+// POST /api/tokens/:id/disengage  -> { turns, entry }
+// Disengage (actions A5): uses the action; its movement provokes no opportunity attacks for the rest of this turn
+// (walkLeg in sceneController.js reads the mark).
+export async function disengageAct(req, res) {
+    const who = await actorOf(req, res);
+    if (!who) return;
+    const cant = whyCantAct(who.creature, null);
+    if (cant) return res.status(400).json({ error: cant });
+    const scene = await Scenes.getScene(who.token.scene_id);
+    const rows = await Scenes.listTokens(scene.id);
+    const out = await Dm.withTurnOrder(who.token.campaign_id, async (raw) => spendMark(raw, who, rows, 'Disengage', disengage));
+    if (out.error) return res.status(out.status ?? 400).json({ error: out.error });
+    const name = who.creature.name;
+    const entry = await tellPlainFeed(req, who, scene, rows, `${name} disengages`,
+        [`${name} can move away this turn without opportunity attacks`]);
     res.json({ turns: turnsView(out.initiative), entry });
     tellTurns(req.app.get('io'), who.token.campaign_id, out.initiative);
 }

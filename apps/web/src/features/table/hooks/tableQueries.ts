@@ -284,11 +284,15 @@ export function useDash(campId: string) {
 }
 
 // Dodge (actions A3): on the token's turn, uses its action; attacks against it have disadvantage until its next turn.
-// The answer carries the new turn order and the feed line.
-export function useDodge(campId: string) {
+export const useDodge = (campId: string) => useTurnMark(campId, 'dodge');
+// Disengage (actions A5): on the token's turn, uses its action; its movement provokes no opportunity attacks this turn.
+export const useDisengage = (campId: string) => useTurnMark(campId, 'disengage');
+
+// An action that only leaves a mark on the turn (Dodge, Disengage). The answer carries the new turn order and the feed line.
+function useTurnMark(campId: string, route: 'dodge' | 'disengage') {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: (tokenId: number) => api<{ turns: Turns | null; entry: FeedEntry }>(`/api/tokens/${tokenId}/dodge`, { method: 'POST' }),
+        mutationFn: (tokenId: number) => api<{ turns: Turns | null; entry: FeedEntry }>(`/api/tokens/${tokenId}/${route}`, { method: 'POST' }),
         onSuccess: ({ turns, entry }) => {
             queryClient.setQueryData<SceneData>(sceneKey(campId), (old) => (old ? { ...old, turns } : old));
             addToFeed(queryClient, campId, entry);

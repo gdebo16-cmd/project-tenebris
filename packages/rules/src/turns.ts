@@ -12,6 +12,7 @@ export type TurnUse = {
     movedFt: number; dashes: number; action: boolean; bonus: boolean; reaction: boolean;
     // Marks that last until this creature's next turn starts (actions A3). Left out when not set.
     dodging?: true;                  // took the Dodge: attacks against it have disadvantage, its Precision saves advantage
+    disengaged?: true;               // took the Disengage (A5): its movement provokes no opportunity attacks this turn
     helping?: number;                // took the Help against this token: the next attack on it by someone else has advantage
     bleedSaved?: true;               // made its bleeding save this turn (A2b-2)
     deathRolled?: true;              // made its death roll this turn (A2b-3)
@@ -60,6 +61,13 @@ export function dodge(use: TurnUse): { error: string } | TurnUse {
     return { ...spent, dodging: true };
 }
 
+// Disengage (actions A5): uses the action; its movement provokes no opportunity attacks for the rest of this turn
+export function disengage(use: TurnUse): { error: string } | TurnUse {
+    const spent = spendAct(use, 'action');
+    if ('error' in spent) return spent;
+    return { ...spent, disengaged: true };
+}
+
 // Help (actions A3): uses the action, against one foe next to the helper (checked by the caller); until the helper's
 // next turn, the next attack on that foe by someone else has advantage
 export function help(use: TurnUse, foeTokenId: number): { error: string } | TurnUse {
@@ -89,6 +97,7 @@ export function turnUsesOf(raw: unknown): TurnUses {
         const num = (x: unknown) => (Number.isFinite(x) && (x as number) >= 0 ? (x as number) : 0);
         out[key] = { movedFt: num(u.movedFt), dashes: Math.floor(num(u.dashes)), action: u.action === true, bonus: u.bonus === true, reaction: u.reaction === true };
         if (u.dodging === true) out[key].dodging = true;
+        if (u.disengaged === true) out[key].disengaged = true;
         if (Number.isInteger(u.helping)) out[key].helping = u.helping as number;
         if (u.bleedSaved === true) out[key].bleedSaved = true;
         if (u.deathRolled === true) out[key].deathRolled = true;

@@ -1,7 +1,7 @@
 // What a creature has used of its turn (spec: docs/specs/turn-economy.md, E1)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FRESH_TURN, combatantKey, useOf, movementLeftFt, spendMove, spendAct, dash, dodge, help, startTurn, mayActNow, turnUsesOf, type TurnUse } from '../src/turns.ts';
+import { FRESH_TURN, combatantKey, useOf, movementLeftFt, spendMove, spendAct, dash, dodge, disengage, help, startTurn, mayActNow, turnUsesOf, type TurnUse } from '../src/turns.ts';
 
 const ok = (r: { error: string } | TurnUse): TurnUse => { if ('error' in r) throw new Error(r.error); return r; };
 
@@ -76,4 +76,14 @@ test('Dodge and Help use the action and leave a mark until the next turn (action
     assert.equal(kept.a.dodging, true);
     assert.equal(kept.a.helping, 4);
     assert.deepEqual(kept.b, FRESH_TURN);
+});
+
+test('Disengage uses the action and marks the turn; the next turn clears it (actions A5)', () => {
+    const out = disengage({ ...FRESH_TURN, movedFt: 10 });
+    assert.deepEqual(out, { ...FRESH_TURN, movedFt: 10, action: true, disengaged: true });
+    assert.ok('error' in disengage(out as TurnUse));                       // the action is gone
+    assert.ok('error' in disengage(dodge({ ...FRESH_TURN }) as TurnUse));  // ... or used for something else
+    assert.deepEqual(useOf(startTurn({ a: out as TurnUse }, 'a'), 'a'), FRESH_TURN);
+    assert.equal(turnUsesOf({ a: out, b: { disengaged: 1 } }).a.disengaged, true);
+    assert.equal(turnUsesOf({ b: { disengaged: 1 } }).b.disengaged, undefined);
 });

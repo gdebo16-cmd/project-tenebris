@@ -6,7 +6,7 @@
 // One piece on purpose: the table shows it beside the board (ActionSide.tsx), the DM window beside the minimap, and the
 // phone remote (Stage 4) will show the same thing.
 import { useState } from 'react'
-import { type Token, type Turns, useTokenActions, useDash, useDodge, useConditionRoll, useAddAffliction, useScene } from '../../../features/table/hooks/tableQueries.ts'
+import { type Token, type Turns, useTokenActions, useDash, useDodge, useDisengage, useConditionRoll, useAddAffliction, useScene } from '../../../features/table/hooks/tableQueries.ts'
 import { CONDITIONS, CONDITION_WORDS } from '@tenebris/rules/afflictions'
 import { type Acting, SIZE_WORD, SIZES_FT } from '../../../features/table/hooks/tableTypes.ts'
 import { turnBudgetOf } from '../../../features/table/hooks/turnBudget.ts'
@@ -25,6 +25,7 @@ export function ActionBlock({ campId, token, turns, acting, setActing, setMessag
     const { data, error } = useTokenActions(token.id);
     const dash = useDash(campId);
     const dodge = useDodge(campId);
+    const disengage = useDisengage(campId);
     const conditionRoll = useConditionRoll(campId);
     const addAffliction = useAddAffliction(campId);
     const scene = useScene(campId);
@@ -70,7 +71,7 @@ export function ActionBlock({ campId, token, turns, acting, setActing, setMessag
         );
     };
 
-    // Dash, Dodge and Help: only in a fight, on its turn (they are about this turn and the next)
+    // Dash, Dodge, Disengage and Help: only in a fight, on its turn (they are about this turn and the next)
     const done = { onSuccess: () => setMessage(''), onError: (err: unknown) => setMessage(messageOf(err)) };
     const helpChoice: ActChoice = { key: 'help', name: 'Help', kind: 'help', rangeFt: 5, area: false, heals: false, baseLevel: null,
         detail: 'the next attack on a foe next to you has advantage', cost: 'action' };
@@ -87,6 +88,12 @@ export function ActionBlock({ campId, token, turns, acting, setActing, setMessag
                 onClick={() => dodge.mutate(token.id, done)}>
                 <strong>Dodge{b.use.dodging ? ' (dodging)' : ''}</strong>
                 <span className={styles.detail}>attacks against it have disadvantage until its next turn</span>
+            </button>
+            <button type="button" className={styles.item} disabled={b.use.action || madHeld || disengage.isPending}
+                title={madHeld ? `Mad: the action is the attack on ${madOn}` : b.use.action ? 'The action is used' : 'For the rest of this turn: moving away provokes no opportunity attacks'}
+                onClick={() => disengage.mutate(token.id, done)}>
+                <strong>Disengage{b.use.disengaged ? ' (disengaged)' : ''}</strong>
+                <span className={styles.detail}>move away this turn without opportunity attacks</span>
             </button>
             {!madHeld && button(helpChoice)}
         </>

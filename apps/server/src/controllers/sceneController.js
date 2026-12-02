@@ -441,9 +441,8 @@ async function walkLeg(from, { isDm, speedFt, standFt, others, goal, watchers, t
                     : `No way there with ${maxSteps} hexes of movement (walls block the way, rough ground, climbing and water cost extra, or it's too far)`,
             };
         }
-        // A4: only a counted move provokes (the DM fixing a token's place off its turn doesn't)
-        const disengaged = false;          // A5 Disengage: set this from the turn record
-        const leaving = use ? firstLeaving(walk.path, stillReady(watchers, turn.state), taken, sightOf(from.terrain ?? {}, from.features ?? {}), { disengaged }) : null;
+        // A4: only a counted move provokes (the DM fixing a token's place off its turn doesn't); A5: nor one after Disengage
+        const leaving = use ? firstLeaving(walk.path, stillReady(watchers, turn.state), taken, sightOf(from.terrain ?? {}, from.features ?? {}), { disengaged: !!use.disengaged }) : null;
         const to = leaving ? leaving.pauseAt : goal;
         if (leaving) walk = findWalk(start, to, board, maxSteps, { radius });      // pay only for the walk to where it stops
         if (hexKey(to) !== hexKey(start)) await Scenes.moveToken(from.id, to.q, to.r, client);

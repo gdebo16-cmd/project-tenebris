@@ -2,7 +2,7 @@
 import { Router } from 'express';
 import { getActiveScene, paint, changeFeature, setLook, placeToken, moveToken, dashToken, dashCharacter, removeToken, resetFog, addOverlay, removeOverlay, clearMap,
     listBoards, createBoard, editBoard, renameBoard, deleteBoard, setLiveBoard } from '../controllers/sceneController.js';
-import { getActions, act, dodgeAct, conditionRoll, addAffliction } from '../controllers/tableActController.js';
+import { getActions, act, dodgeAct, disengageAct, conditionRoll, addAffliction } from '../controllers/tableActController.js';
 import { answerReaction } from '../controllers/reactionAsk.js';
 
 const router = Router();
@@ -30,6 +30,7 @@ router.delete('/overlays/:id', removeOverlay);
 router.get('/tokens/:id/actions', getActions);               // step 17: acting on the table
 router.post('/tokens/:id/act', act);
 router.post('/tokens/:id/dodge', dodgeAct);                 // actions A3: Dodge (Help goes through act, with a target)
+router.post('/tokens/:id/disengage', disengageAct);         // actions A5: Disengage (no opportunity attacks this turn)
 router.post('/tokens/:id/condition-roll', conditionRoll);   // A2b-2: Break free, Pick up weapon, the bleeding save
 router.post('/tokens/:id/affliction', addAffliction);       // A2b-2: the DM adds an affliction, with who caused it
 router.post('/reactions/:id', answerReaction);              // turn economy E2b: the answer to "use your reaction?"
