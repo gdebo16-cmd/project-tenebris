@@ -76,6 +76,18 @@ export function help(use: TurnUse, foeTokenId: number): { error: string } | Turn
     return { ...spent, helping: foeTokenId };
 }
 
+// Use an Object (actions A7): uses the action (spendAct). The person may say what in a few words ("drinks a potion");
+// nothing else happens by itself: a potion's healing is still done on the sheet. Answers the words tidied ('' for none).
+export const OBJECT_WORDS_MAX = 60;
+export function objectWordsOf(body: unknown): { error: string } | { what: string } {
+    const raw = ((body ?? {}) as Record<string, unknown>).what;
+    if (raw == null) return { what: '' };
+    if (typeof raw !== 'string') return { error: 'what must be words' };
+    const what = raw.trim().replace(/\s+/g, ' ');
+    if (what.length > OBJECT_WORDS_MAX) return { error: `Say what it uses in ${OBJECT_WORDS_MAX} letters or fewer` };
+    return { what };
+}
+
 // The creature's turn starts: everything it used comes back
 export function startTurn(uses: TurnUses | null | undefined, key: string): TurnUses {
     return { ...(uses ?? {}), [key]: { ...FRESH_TURN } };

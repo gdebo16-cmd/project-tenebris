@@ -1,7 +1,7 @@
 // What a creature has used of its turn (spec: docs/specs/turn-economy.md, E1)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FRESH_TURN, combatantKey, useOf, movementLeftFt, spendMove, spendAct, dash, dodge, disengage, help, startTurn, mayActNow, turnUsesOf, type TurnUse } from '../src/turns.ts';
+import { FRESH_TURN, combatantKey, useOf, movementLeftFt, spendMove, spendAct, dash, dodge, disengage, help, objectWordsOf, OBJECT_WORDS_MAX, startTurn, mayActNow, turnUsesOf, type TurnUse } from '../src/turns.ts';
 
 const ok = (r: { error: string } | TurnUse): TurnUse => { if ('error' in r) throw new Error(r.error); return r; };
 
@@ -86,4 +86,13 @@ test('Disengage uses the action and marks the turn; the next turn clears it (act
     assert.deepEqual(useOf(startTurn({ a: out as TurnUse }, 'a'), 'a'), FRESH_TURN);
     assert.equal(turnUsesOf({ a: out, b: { disengaged: 1 } }).a.disengaged, true);
     assert.equal(turnUsesOf({ b: { disengaged: 1 } }).b.disengaged, undefined);
+});
+
+test('Use an Object: the words are optional, tidied, and kept short (actions A7)', () => {
+    assert.deepEqual(objectWordsOf({}), { what: '' });
+    assert.deepEqual(objectWordsOf(null), { what: '' });
+    assert.deepEqual(objectWordsOf({ what: '  drinks   a potion ' }), { what: 'drinks a potion' });
+    assert.ok('error' in objectWordsOf({ what: 5 }));
+    assert.ok('error' in objectWordsOf({ what: 'x'.repeat(OBJECT_WORDS_MAX + 1) }));
+    assert.deepEqual(objectWordsOf({ what: 'x'.repeat(OBJECT_WORDS_MAX) }), { what: 'x'.repeat(OBJECT_WORDS_MAX) });
 });

@@ -5,7 +5,7 @@
 import { checkTableAct, resolveTableAct, actChoices, outcomeLine, actCostOf } from '@tenebris/rules/combat';
 import { madRefusal } from '@tenebris/rules/madness';
 import { whoSees, rollHide, rollSearch, reveal, isHidden } from '@tenebris/rules/hiding';
-import { useOf, spendAct, dodge, disengage, help } from '@tenebris/rules/turns';
+import { useOf, spendAct, dodge, disengage, help, objectWordsOf } from '@tenebris/rules/turns';
 import { whyCantAct, storeConditions, causeFrom, hitWhileDying, conditionRollsOf, rollCondition, turnStartOf, poisonSpreads, POISON_SPREAD_FT, CONDITIONS, CONDITION_WORDS } from '@tenebris/rules/afflictions';
 import { currentKey } from '@tenebris/rules/initiative';
 import { saveConditionsOf } from '../models/conditionStore.js';
@@ -469,6 +469,26 @@ export async function searchAct(req, res) {
     const io = req.app.get('io');
     tellTurns(io, who.token.campaign_id, out.initiative);
     await tellTable(io, who.token.campaign_id, scene);
+}
+
+// POST /api/tokens/:id/use-object  body { what? }  -> { turns, entry }
+// Use an Object (actions A7): uses the action, on its own turn in a fight; what: a few words for the feed ("drinks a
+// potion"). Nothing else changes by itself (a potion's healing is still done on the sheet).
+export async function useObjectAct(req, res) {
+    const who = await actorOf(req, res);
+    if (!who) return;
+    const words = objectWordsOf(req.body);
+    if ('error' in words) return res.status(400).json({ error: words.error });
+    const cant = whyCantAct(who.creature, null);
+    if (cant) return res.status(400).json({ error: cant });
+    const scene = await Scenes.getScene(who.token.scene_id);
+    const rows = await Scenes.listTokens(scene.id);
+    const out = await Dm.withTurnOrder(who.token.campaign_id, async (raw) => spendMark(raw, who, rows, 'Use an Object', (use) => spendAct(use, 'action')));
+    if (out.error) return res.status(out.status ?? 400).json({ error: out.error });
+    const name = who.creature.name;
+    const entry = await tellPlainFeed(req, who, scene, rows, `${name} uses an object`, [words.what || 'Its action is used']);
+    res.json({ turns: turnsView(out.initiative), entry });
+    tellTurns(req.app.get('io'), who.token.campaign_id, out.initiative);
 }
 
 // The Help (POST /api/tokens/:id/act with actionKey 'help' and a target): against a foe next to the helper

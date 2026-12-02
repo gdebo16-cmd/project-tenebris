@@ -2,7 +2,7 @@
 import { Router } from 'express';
 import { getActiveScene, paint, changeFeature, setLook, placeToken, moveToken, dashToken, dashCharacter, removeToken, resetFog, addOverlay, removeOverlay, clearMap,
     listBoards, createBoard, editBoard, renameBoard, deleteBoard, setLiveBoard } from '../controllers/sceneController.js';
-import { getActions, act, dodgeAct, disengageAct, hideAct, searchAct, conditionRoll, addAffliction } from '../controllers/tableActController.js';
+import { getActions, act, dodgeAct, disengageAct, hideAct, searchAct, useObjectAct, conditionRoll, addAffliction } from '../controllers/tableActController.js';
 import { answerReaction } from '../controllers/reactionAsk.js';
 
 const router = Router();
@@ -33,6 +33,7 @@ router.post('/tokens/:id/dodge', dodgeAct);                 // actions A3: Dodge
 router.post('/tokens/:id/disengage', disengageAct);         // actions A5: Disengage (no opportunity attacks this turn)
 router.post('/tokens/:id/hide', hideAct);                   // actions A6: Hide (out of every foe's sight)
 router.post('/tokens/:id/search', searchAct);               // actions A6: Search (find hidden foes)
+router.post('/tokens/:id/use-object', useObjectAct);        // actions A7: Use an Object (uses the action)
 router.post('/tokens/:id/condition-roll', conditionRoll);   // A2b-2: Break free, Pick up weapon, the bleeding save
 router.post('/tokens/:id/affliction', addAffliction);       // A2b-2: the DM adds an affliction, with who caused it
 router.post('/reactions/:id', answerReaction);              // turn economy E2b: the answer to "use your reaction?"

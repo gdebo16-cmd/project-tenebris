@@ -6,7 +6,7 @@
 // One piece on purpose: the table shows it beside the board (ActionSide.tsx), the DM window beside the minimap, and the
 // phone remote (Stage 4) will show the same thing.
 import { useState } from 'react'
-import { type Token, type Turns, useTokenActions, useDash, useDodge, useDisengage, useHide, useSearch, useConditionRoll, useAddAffliction, useScene } from '../../../features/table/hooks/tableQueries.ts'
+import { type Token, type Turns, useTokenActions, useDash, useDodge, useDisengage, useHide, useSearch, useUseObject, useConditionRoll, useAddAffliction, useScene } from '../../../features/table/hooks/tableQueries.ts'
 import { CONDITIONS, CONDITION_WORDS } from '@tenebris/rules/afflictions'
 import { type Acting, SIZE_WORD, SIZES_FT } from '../../../features/table/hooks/tableTypes.ts'
 import { turnBudgetOf } from '../../../features/table/hooks/turnBudget.ts'
@@ -28,6 +28,8 @@ export function ActionBlock({ campId, token, turns, acting, setActing, setMessag
     const disengage = useDisengage(campId);
     const hide = useHide(campId);
     const search = useSearch(campId);
+    const useObject = useUseObject(campId);
+    const [objectWords, setObjectWords] = useState('');
     const conditionRoll = useConditionRoll(campId);
     const addAffliction = useAddAffliction(campId);
     const scene = useScene(campId);
@@ -96,6 +98,12 @@ export function ActionBlock({ campId, token, turns, acting, setActing, setMessag
             {actionButton(`Hide${token.hidden ? ' (hidden)' : ''}`, 'a Stealth roll, out of every foe\'s sight; its next attack has advantage',
                 'Only where no foe can see it. Hidden until it attacks, casts or is found', hide)}
             {actionButton('Search', 'an Awareness roll to find hidden foes', 'Find hidden foes it could see', search)}
+            {actionButton('Use an Object', objectWords ? `"${objectWords}"` : 'drink a potion, pull a lever, open a door',
+                'Uses the action; say what below if you like (healing is still done on the sheet)',
+                { isPending: useObject.isPending, mutate: (tokenId, options) => useObject.mutate({ tokenId, what: objectWords },
+                    { ...options, onSuccess: () => { setObjectWords(''); options.onSuccess(); } }) })}
+            <input className={styles.objectWords} type="text" maxLength={60} value={objectWords} placeholder="What it uses (optional)"
+                aria-label="What it uses (optional)" onChange={(e) => setObjectWords(e.target.value)} />
             {!madHeld && button(helpChoice)}
         </>
     );

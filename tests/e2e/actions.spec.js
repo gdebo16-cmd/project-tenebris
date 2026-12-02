@@ -200,7 +200,7 @@ test('actions: Help gives the next attack advantage, Dodge gives disadvantage', 
 // hidden; bandit A hides too and is then left out of what the player and the TV get. The hero's Search finds nothing
 // through the wall. It walks round the wall (still hidden) and attacks bandit B with advantage, which gives it away.
 // Ending the fight ends all hiding.
-test('actions: Hide and Search (A6)', async ({ browser }) => {
+test('actions: Hide and Search (A6), Use an Object (A7)', async ({ browser }) => {
   test.setTimeout(90_000);
   const dm = await (await browser.newContext()).newPage();
   const player = await (await browser.newContext()).newPage();
@@ -301,6 +301,16 @@ test('actions: Hide and Search (A6)', async ({ browser }) => {
     expect(lines).toMatch(/comes out of hiding/);
     expect(lines).toMatch(/with advantage .*: hidden/);
     expect((await heroOf(player)).hidden).toBeUndefined();
+
+    // ---- A7: on its next turn it uses an object; the words go in the feed, and the action is used ----
+    await nextTurnOf(heroKey);
+    const drank = await player.request.post(`/api/tokens/${hero.id}/use-object`, { data: { what: ' drinks  a potion ' } });
+    expect(drank.ok(), await drank.text()).toBeTruthy();
+    const drankEntry = (await drank.json()).entry;
+    expect(drankEntry.title).toMatch(/uses an object$/);
+    expect(drankEntry.lines).toEqual(['drinks a potion']);
+    expect((await turnsNow()).uses[heroKey].action).toBe(true);
+    expect((await player.request.post(`/api/tokens/${hero.id}/use-object`)).status()).toBe(400);     // the action is used
 
     // ---- the fight ends: nobody is hidden any more ----
     expect((await initiative('clear')).ok()).toBeTruthy();

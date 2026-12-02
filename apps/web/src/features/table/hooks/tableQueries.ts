@@ -293,6 +293,19 @@ export const useDisengage = (campId: string) => useTurnMark(campId, 'disengage')
 export const useHide = (campId: string) => useTurnMark(campId, 'hide');
 export const useSearch = (campId: string) => useTurnMark(campId, 'search');
 
+// Use an Object (actions A7): uses the action; what: a few words for the feed ("drinks a potion"), may be empty
+export function useUseObject(campId: string) {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: ({ tokenId, what }: { tokenId: number; what: string }) =>
+            api<{ turns: Turns | null; entry: FeedEntry }>(`/api/tokens/${tokenId}/use-object`, { method: 'POST', body: { what } }),
+        onSuccess: ({ turns, entry }) => {
+            queryClient.setQueryData<SceneData>(sceneKey(campId), (old) => (old ? { ...old, turns } : old));
+            addToFeed(queryClient, campId, entry);
+        },
+    });
+}
+
 // An action that only uses the action on the turn (Dodge, Disengage, Hide, Search). The answer carries the new turn
 // order and the feed line.
 function useTurnMark(campId: string, route: 'dodge' | 'disengage' | 'hide' | 'search') {
