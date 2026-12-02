@@ -1,0 +1,823 @@
+[
+  {
+    "key": "defense",
+    "name": "Defense",
+    "owner": "warrior",
+    "pool": "style",
+    "level": 1,
+    "text": "+1 armour while you wear armour.",
+    "effect": {
+      "armor": 1
+    },
+    "when": "armored"
+  },
+  {
+    "key": "dueling",
+    "name": "Dueling",
+    "owner": "warrior",
+    "pool": "style",
+    "level": 1,
+    "text": "+2 damage with a one-handed weapon while your other hand is empty.",
+    "effect": {
+      "damage": 2
+    },
+    "when": "one_handed"
+  },
+  {
+    "key": "great_weapon",
+    "name": "Great Weapon",
+    "owner": "warrior",
+    "pool": "style",
+    "level": 1,
+    "text": "Reroll 1s and 2s on the damage dice of a two-handed weapon."
+  },
+  {
+    "key": "protection",
+    "name": "Protection",
+    "owner": "warrior",
+    "pool": "style",
+    "level": 1,
+    "text": "Reaction, with a shield: give disadvantage to an attack against an ally within 5 ft."
+  },
+  {
+    "key": "two_weapon",
+    "name": "Two-Weapon",
+    "owner": "warrior",
+    "pool": "style",
+    "level": 1,
+    "text": "Add your stat to the damage of your off-hand attack."
+  },
+  {
+    "key": "archery",
+    "name": "Archery",
+    "owner": "warrior",
+    "pool": "style",
+    "level": 1,
+    "text": "+2 to hit with ranged weapons.",
+    "effect": {
+      "hit": 2
+    },
+    "when": "ranged"
+  },
+  {
+    "key": "brawler",
+    "name": "Brawler",
+    "owner": "warrior",
+    "pool": "style",
+    "level": 1,
+    "text": "Your unarmed hits deal 1d6, and an unarmed hit can also Grab the target."
+  },
+  {
+    "key": "interception",
+    "name": "Interception",
+    "owner": "warrior",
+    "pool": "style",
+    "level": 1,
+    "text": "Reaction: cut the damage to an ally within 5 ft by 1d10 + proficiency."
+  },
+  {
+    "key": "thrown",
+    "name": "Thrown",
+    "owner": "warrior",
+    "pool": "style",
+    "level": 1,
+    "text": "Draw a thrown weapon as part of the attack, and add +2 damage with it."
+  },
+  {
+    "key": "second_swing",
+    "name": "Second Swing",
+    "owner": "warrior",
+    "pool": "talent",
+    "level": 2,
+    "text": "When you miss with a weapon attack, reroll it and keep the new roll.",
+    "uses": {
+      "count": "proficiency",
+      "rest": "long"
+    }
+  },
+  {
+    "key": "shield_bash",
+    "name": "Shield Bash",
+    "owner": "warrior",
+    "pool": "talent",
+    "level": 2,
+    "text": "After you hit with the Attack action, bonus action: push the target 5 ft or make it Grounded (it makes a Might roll against your Might DC)."
+  },
+  {
+    "key": "pressing_advance",
+    "name": "Pressing Advance",
+    "owner": "warrior",
+    "pool": "talent",
+    "level": 2,
+    "text": "Reaction: when a creature you hit this turn moves away, follow it up to 10 ft without provoking."
+  },
+  {
+    "key": "iron_grip",
+    "name": "Iron Grip",
+    "owner": "warrior",
+    "pool": "talent",
+    "level": 2,
+    "text": "You can't be disarmed, and a creature you have Grabbed takes 1d6 at the start of its turn."
+  },
+  {
+    "key": "sweep",
+    "name": "Sweep",
+    "owner": "warrior",
+    "pool": "talent",
+    "level": 2,
+    "text": "Once per turn, when you drop a creature to 0 HP, make one attack against another creature within reach."
+  },
+  {
+    "key": "breather",
+    "name": "Breather",
+    "owner": "warrior",
+    "pool": "talent",
+    "level": 2,
+    "text": "Draw Breath also ends Poisoned, Panicked or Blinded on you."
+  },
+  {
+    "key": "spotter",
+    "name": "Spotter",
+    "owner": "warrior",
+    "pool": "talent",
+    "level": 2,
+    "text": "Allies within 10 ft get +1 to hit against a creature you hit this turn."
+  },
+  {
+    "key": "shared_breath",
+    "name": "Shared Breath",
+    "owner": "warrior",
+    "pool": "talent",
+    "level": 2,
+    "text": "Draw Breath can heal an ally within 5 ft instead of you."
+  },
+  {
+    "key": "thick_skin",
+    "name": "Thick Skin",
+    "owner": "warrior",
+    "pool": "talent",
+    "level": 2,
+    "text": "+1 armour while you wear medium or heavy armour.",
+    "effect": {
+      "armor": 1
+    },
+    "when": "medium_heavy"
+  },
+  {
+    "key": "fleet_footed",
+    "name": "Fleet Footed",
+    "owner": "warrior",
+    "pool": "talent",
+    "level": 2,
+    "text": "+10 ft speed, and heavy armour never slows you.",
+    "effect": {
+      "speed": 10
+    }
+  },
+  {
+    "key": "hardy",
+    "name": "Hardy",
+    "owner": "warrior",
+    "pool": "talent",
+    "level": 2,
+    "text": "+1 max HP per Warrior level.",
+    "effect": {
+      "hp_per_level": 1
+    }
+  },
+  {
+    "key": "weapon_master",
+    "name": "Weapon Master",
+    "owner": "warrior",
+    "pool": "talent",
+    "level": 2,
+    "text": "Choose a third Preferred Arms group.",
+    "extra_pick": "Preferred Arms"
+  },
+  {
+    "key": "second_style",
+    "name": "Second Style",
+    "owner": "warrior",
+    "pool": "talent",
+    "level": 2,
+    "text": "Choose a second Fighting Style.",
+    "extra_pick": "Fighting Style"
+  },
+  {
+    "key": "steel_body",
+    "name": "Steel Body",
+    "owner": "warrior",
+    "pool": "talent",
+    "level": 2,
+    "text": "You resist poison damage and can't be Poisoned, Bleeding or Weakened.",
+    "effect": {
+      "resist": [
+        "poison"
+      ],
+      "immune": [
+        "disease",
+        "bleed",
+        "weak"
+      ]
+    }
+  },
+  {
+    "key": "indomitable",
+    "name": "Indomitable",
+    "owner": "warrior",
+    "pool": "talent",
+    "level": 6,
+    "text": "Reroll a failed saving throw.",
+    "uses": {
+      "count": 1,
+      "rest": "long",
+      "more": [
+        {
+          "level": 13,
+          "count": 2
+        },
+        {
+          "level": 17,
+          "count": 3
+        }
+      ]
+    }
+  },
+  {
+    "key": "line_breaker",
+    "name": "Line Breaker",
+    "owner": "warrior",
+    "pool": "talent",
+    "level": 6,
+    "text": "You can move through hostile creatures' spaces. The first one you pass each turn takes your Might modifier + proficiency in damage."
+  },
+  {
+    "key": "war_stride",
+    "name": "War Stride",
+    "owner": "warrior",
+    "pool": "talent",
+    "level": 6,
+    "text": "+5 ft speed. Once per short rest, Dash as a bonus action.",
+    "effect": {
+      "speed": 5
+    },
+    "uses": {
+      "count": 1,
+      "rest": "short"
+    }
+  },
+  {
+    "key": "iron_will",
+    "name": "Iron Will",
+    "owner": "warrior",
+    "pool": "talent",
+    "level": 6,
+    "text": "+1 to every saving throw.",
+    "effect": {
+      "saves": 1
+    }
+  },
+  {
+    "key": "cleave",
+    "name": "Cleave",
+    "owner": "warrior",
+    "pool": "talent",
+    "level": 6,
+    "text": "Once per turn, when you hit with a two-handed weapon, a different creature within 5 ft of the target takes damage equal to your Might modifier."
+  },
+  {
+    "key": "guardians_step",
+    "name": "Guardian's Step",
+    "owner": "warrior",
+    "pool": "talent",
+    "level": 6,
+    "text": "Reaction: when an ally within 5 ft is hit, swap places with it and take the hit instead."
+  },
+  {
+    "key": "rallying_shout",
+    "name": "Rallying Shout",
+    "owner": "warrior",
+    "pool": "talent",
+    "level": 6,
+    "text": "Bonus action: allies within 30 ft gain temporary HP equal to your Warrior level.",
+    "uses": {
+      "count": "proficiency",
+      "rest": "long"
+    }
+  },
+  {
+    "key": "push_onward",
+    "name": "Push Onward",
+    "owner": "warrior",
+    "pool": "talent",
+    "level": 10,
+    "text": "When you drop to 0 HP but aren't killed outright, drop to 1 HP instead.",
+    "uses": {
+      "count": 1,
+      "rest": "long"
+    }
+  },
+  {
+    "key": "sever",
+    "name": "Sever",
+    "owner": "warrior",
+    "pool": "talent",
+    "level": 10,
+    "text": "Once per turn on a weapon hit: +2d8 damage, and the target's speed is halved until the end of its next turn.",
+    "uses": {
+      "count": "proficiency",
+      "rest": "long"
+    }
+  },
+  {
+    "key": "superior_critical",
+    "name": "Superior Critical",
+    "owner": "warrior",
+    "pool": "talent",
+    "level": 10,
+    "text": "Your weapon attacks crit on 19 or 20.",
+    "effect": {
+      "crit": 19
+    }
+  },
+  {
+    "key": "deadly_edge",
+    "name": "Deadly Edge",
+    "owner": "warrior",
+    "pool": "talent",
+    "level": 10,
+    "text": "+1 to hit and damage with weapons.",
+    "effect": {
+      "hit": 1,
+      "damage": 1
+    }
+  },
+  {
+    "key": "commanders_call",
+    "name": "Commander's Call",
+    "owner": "warrior",
+    "pool": "talent",
+    "level": 10,
+    "text": "When you use Action Surge, one ally within 30 ft can use its reaction to make one weapon attack."
+  },
+  {
+    "key": "survivor",
+    "name": "Survivor",
+    "owner": "warrior",
+    "pool": "talent",
+    "level": 14,
+    "text": "At the start of your turn, if you are below half HP and conscious, regain 5 + your Endurance modifier HP."
+  },
+  {
+    "key": "relentless",
+    "name": "Relentless",
+    "owner": "warrior",
+    "pool": "talent",
+    "level": 14,
+    "text": "Action Surge gets one more use per short rest.",
+    "more_uses": {
+      "feature": "Action Surge",
+      "count": 1
+    }
+  },
+  {
+    "key": "veterans_read",
+    "name": "Veteran's Read",
+    "owner": "warrior",
+    "pool": "talent",
+    "level": 14,
+    "text": "After a creature hits you, your next attack against it has advantage."
+  },
+  {
+    "key": "second_breath",
+    "name": "Second Breath",
+    "owner": "warrior",
+    "pool": "talent",
+    "level": 14,
+    "text": "Draw Breath gets one more use per short rest.",
+    "more_uses": {
+      "feature": "Draw Breath",
+      "count": 1
+    }
+  },
+  {
+    "key": "unbreakable_line",
+    "name": "Unbreakable Line",
+    "owner": "warrior",
+    "pool": "talent",
+    "level": 14,
+    "text": "You and allies within 10 ft can't be Grounded or moved against your will."
+  },
+  {
+    "key": "unstoppable",
+    "name": "Unstoppable",
+    "owner": "warrior",
+    "pool": "capstone",
+    "level": 20,
+    "text": "When you roll initiative with no Action Surge left, you get one back."
+  },
+  {
+    "key": "last_one_standing",
+    "name": "Last One Standing",
+    "owner": "warrior",
+    "pool": "capstone",
+    "level": 20,
+    "text": "When you drop to 0 HP, regain half your max HP instead.",
+    "uses": {
+      "count": 1,
+      "rest": "long"
+    }
+  },
+  {
+    "key": "champion_of_the_line",
+    "name": "Champion of the Line",
+    "owner": "warrior",
+    "pool": "capstone",
+    "level": 20,
+    "text": "While you're conscious, allies within 10 ft get +1 armour and +1 to saving throws."
+  },
+  {
+    "key": "dread_visage",
+    "name": "Dread Visage",
+    "owner": "path_of_the_reaper",
+    "pool": "talent",
+    "level": 3,
+    "text": "When you drop a creature, one enemy within 30 ft that sees it makes a Judgment roll against your Might DC or is Panicked until the end of its next turn."
+  },
+  {
+    "key": "bloodletter",
+    "name": "Bloodletter",
+    "owner": "path_of_the_reaper",
+    "pool": "talent",
+    "level": 3,
+    "text": "Reaping Swing also makes the target Bleeding."
+  },
+  {
+    "key": "deaths_ward",
+    "name": "Death's Ward",
+    "owner": "path_of_the_reaper",
+    "pool": "talent",
+    "level": 3,
+    "text": "You resist necrotic damage.",
+    "effect": {
+      "resist": [
+        "necrotic"
+      ]
+    }
+  },
+  {
+    "key": "harvest",
+    "name": "Harvest",
+    "owner": "path_of_the_reaper",
+    "pool": "talent",
+    "level": 7,
+    "text": "When you drop a creature with a weapon attack, bonus action: move up to half your speed and make one melee attack against another creature."
+  },
+  {
+    "key": "grim_momentum",
+    "name": "Grim Momentum",
+    "owner": "path_of_the_reaper",
+    "pool": "talent",
+    "level": 7,
+    "text": "After you drop a creature, your next weapon attack before the end of your next turn has advantage."
+  },
+  {
+    "key": "feast",
+    "name": "Feast",
+    "owner": "path_of_the_reaper",
+    "pool": "talent",
+    "level": 7,
+    "text": "Reaping Swing's healing adds your Endurance modifier."
+  },
+  {
+    "key": "scythe_arc",
+    "name": "Scythe Arc",
+    "owner": "path_of_the_reaper",
+    "pool": "talent",
+    "level": 11,
+    "text": "Action: one melee attack against each creature you choose within 10 ft.",
+    "uses": {
+      "count": 1,
+      "rest": "short"
+    }
+  },
+  {
+    "key": "deaths_cadence",
+    "name": "Death's Cadence",
+    "owner": "path_of_the_reaper",
+    "pool": "talent",
+    "level": 11,
+    "text": "On a weapon crit, get back one Draw Breath use, or gain temporary HP equal to your Warrior level if none is spent."
+  },
+  {
+    "key": "shroud_of_dread",
+    "name": "Shroud of Dread",
+    "owner": "path_of_the_reaper",
+    "pool": "talent",
+    "level": 11,
+    "text": "Enemies Panicked by you take +1d6 from your weapon hits."
+  },
+  {
+    "key": "reaping_storm",
+    "name": "Reaping Storm",
+    "owner": "path_of_the_reaper",
+    "pool": "talent",
+    "level": 15,
+    "text": "Scythe Arc gets one more use per short rest and adds 1d8 to each hit.",
+    "more_uses": {
+      "feature": "Scythe Arc",
+      "count": 1
+    }
+  },
+  {
+    "key": "unending_harvest",
+    "name": "Unending Harvest",
+    "owner": "path_of_the_reaper",
+    "pool": "talent",
+    "level": 15,
+    "text": "Reaping Swing can trigger twice per turn."
+  },
+  {
+    "key": "grave_hunger",
+    "name": "Grave Hunger",
+    "owner": "path_of_the_reaper",
+    "pool": "talent",
+    "level": 15,
+    "text": "+5 ft reach with melee weapons."
+  },
+  {
+    "key": "reapers_toll",
+    "name": "Reaper's Toll",
+    "owner": "path_of_the_reaper",
+    "pool": "capstone",
+    "level": 19,
+    "text": "On a melee hit, the target makes an Endurance roll against your Might DC. On a fail it drops to 0 HP if it has 100 HP or fewer; otherwise it takes 10d10 necrotic.",
+    "uses": {
+      "count": 1,
+      "rest": "long"
+    }
+  },
+  {
+    "key": "death_incarnate",
+    "name": "Death Incarnate",
+    "owner": "path_of_the_reaper",
+    "pool": "capstone",
+    "level": 19,
+    "text": "For 1 minute, every melee hit counts as Reaping Swing, and you resist every damage type but radiant.",
+    "uses": {
+      "count": 1,
+      "rest": "long"
+    }
+  },
+  {
+    "key": "hunters_eye",
+    "name": "Hunter's Eye",
+    "owner": "path_of_revenge",
+    "pool": "talent",
+    "level": 3,
+    "text": "Your Grudge target can't hide from you within 30 ft."
+  },
+  {
+    "key": "long_grudge",
+    "name": "Long Grudge",
+    "owner": "path_of_revenge",
+    "pool": "talent",
+    "level": 3,
+    "text": "Grudge lasts 1 hour."
+  },
+  {
+    "key": "sworn_pursuit",
+    "name": "Sworn Pursuit",
+    "owner": "path_of_revenge",
+    "pool": "talent",
+    "level": 3,
+    "text": "+10 ft speed while you move toward your Grudge target."
+  },
+  {
+    "key": "retaliate",
+    "name": "Retaliate",
+    "owner": "path_of_revenge",
+    "pool": "talent",
+    "level": 7,
+    "text": "Reaction: when your Grudge target hits you, make one weapon attack against it."
+  },
+  {
+    "key": "blood_debt",
+    "name": "Blood Debt",
+    "owner": "path_of_revenge",
+    "pool": "talent",
+    "level": 7,
+    "text": "The first time each turn your Grudge target damages you, it takes necrotic damage equal to your proficiency."
+  },
+  {
+    "key": "marked_weakness",
+    "name": "Marked Weakness",
+    "owner": "path_of_revenge",
+    "pool": "talent",
+    "level": 7,
+    "text": "Your Grudge target has -1 armour against your attacks."
+  },
+  {
+    "key": "spite",
+    "name": "Spite",
+    "owner": "path_of_revenge",
+    "pool": "talent",
+    "level": 11,
+    "text": "On a hit against your Grudge target, give up the Grudge dice to give it disadvantage on its next attack."
+  },
+  {
+    "key": "unforgiving",
+    "name": "Unforgiving",
+    "owner": "path_of_revenge",
+    "pool": "talent",
+    "level": 11,
+    "text": "When your Grudge target dies, move the mark to a new creature for free and regain HP equal to your proficiency."
+  },
+  {
+    "key": "avengers_oath",
+    "name": "Avenger's Oath",
+    "owner": "path_of_revenge",
+    "pool": "talent",
+    "level": 11,
+    "text": "Reaction: when an ally within 30 ft is hit, mark the attacker as your Grudge."
+  },
+  {
+    "key": "vendetta",
+    "name": "Vendetta",
+    "owner": "path_of_revenge",
+    "pool": "talent",
+    "level": 15,
+    "text": "Keep two Grudge marks at once."
+  },
+  {
+    "key": "relentless_hunter",
+    "name": "Relentless Hunter",
+    "owner": "path_of_revenge",
+    "pool": "talent",
+    "level": 15,
+    "text": "Grudge dice become d10s."
+  },
+  {
+    "key": "final_reckoning",
+    "name": "Final Reckoning",
+    "owner": "path_of_revenge",
+    "pool": "talent",
+    "level": 15,
+    "text": "Your Retaliate attacks crit on 18 to 20."
+  },
+  {
+    "key": "wrath_unbound",
+    "name": "Wrath Unbound",
+    "owner": "path_of_revenge",
+    "pool": "capstone",
+    "level": 19,
+    "text": "When your Grudge target drops you below half HP, your next Attack action against it crits on 18 to 20 and adds 3d8 per hit.",
+    "uses": {
+      "count": 1,
+      "rest": "long"
+    }
+  },
+  {
+    "key": "nemesis",
+    "name": "Nemesis",
+    "owner": "path_of_revenge",
+    "pool": "capstone",
+    "level": 19,
+    "text": "For 1 minute, your Grudge target can't regain HP and your attacks against it crit on 19 or 20.",
+    "uses": {
+      "count": 1,
+      "rest": "long"
+    }
+  },
+  {
+    "key": "banner_bearer",
+    "name": "Banner Bearer",
+    "owner": "path_of_the_hero",
+    "pool": "talent",
+    "level": 3,
+    "text": "Allies within 10 ft can't be Panicked while you're conscious."
+  },
+  {
+    "key": "shieldmate",
+    "name": "Shieldmate",
+    "owner": "path_of_the_hero",
+    "pool": "talent",
+    "level": 3,
+    "text": "Reaction: an ally within 5 ft gets +2 armour against one attack."
+  },
+  {
+    "key": "heartening_words",
+    "name": "Heartening Words",
+    "owner": "path_of_the_hero",
+    "pool": "talent",
+    "level": 3,
+    "text": "Heroic Surge also ends Panicked or Charmed on its targets."
+  },
+  {
+    "key": "inspire",
+    "name": "Inspire",
+    "owner": "path_of_the_hero",
+    "pool": "talent",
+    "level": 7,
+    "text": "Action: you and allies within 30 ft add 1d4 to attack rolls and rolls against fear until the start of your next turn.",
+    "uses": {
+      "count": 1,
+      "rest": "short"
+    }
+  },
+  {
+    "key": "stand_firm",
+    "name": "Stand Firm",
+    "owner": "path_of_the_hero",
+    "pool": "talent",
+    "level": 7,
+    "text": "You and allies within 10 ft roll with advantage against shoves, fear and forced movement."
+  },
+  {
+    "key": "rescue",
+    "name": "Rescue",
+    "owner": "path_of_the_hero",
+    "pool": "talent",
+    "level": 7,
+    "text": "Reaction: when an ally within 30 ft drops to 0 HP, move up to half your speed toward it without provoking."
+  },
+  {
+    "key": "last_stand",
+    "name": "Last Stand",
+    "owner": "path_of_the_hero",
+    "pool": "talent",
+    "level": 11,
+    "text": "Reaction: when an ally within 30 ft drops to 0 HP, it drops to 1 HP instead.",
+    "uses": {
+      "count": 1,
+      "rest": "long"
+    }
+  },
+  {
+    "key": "lifeline",
+    "name": "Lifeline",
+    "owner": "path_of_the_hero",
+    "pool": "talent",
+    "level": 11,
+    "text": "When you use Draw Breath, allies within 10 ft regain half as much."
+  },
+  {
+    "key": "champions_call",
+    "name": "Champion's Call",
+    "owner": "path_of_the_hero",
+    "pool": "talent",
+    "level": 11,
+    "text": "Heroic Surge reaches up to three allies."
+  },
+  {
+    "key": "undaunted",
+    "name": "Undaunted",
+    "owner": "path_of_the_hero",
+    "pool": "talent",
+    "level": 15,
+    "text": "You and allies within 10 ft get +1 to saving throws.",
+    "effect": {
+      "saves": 1
+    }
+  },
+  {
+    "key": "paragon",
+    "name": "Paragon",
+    "owner": "path_of_the_hero",
+    "pool": "talent",
+    "level": 15,
+    "text": "Heroic Surge's temporary HP is doubled."
+  },
+  {
+    "key": "shining_example",
+    "name": "Shining Example",
+    "owner": "path_of_the_hero",
+    "pool": "talent",
+    "level": 15,
+    "text": "When you crit, every ally within 30 ft gains Heroic Surge's temporary HP without spending a use."
+  },
+  {
+    "key": "legend_born",
+    "name": "Legend Born",
+    "owner": "path_of_the_hero",
+    "pool": "capstone",
+    "level": 19,
+    "text": "Action: for 1 minute, you and allies within 30 ft add your Confidence modifier (at least +1) to damage and can't be Panicked.",
+    "uses": {
+      "count": 1,
+      "rest": "long"
+    }
+  },
+  {
+    "key": "undying_hero",
+    "name": "Undying Hero",
+    "owner": "path_of_the_hero",
+    "pool": "capstone",
+    "level": 19,
+    "text": "When you drop to 0 HP, you and allies within 30 ft regain HP equal to twice your Warrior level.",
+    "uses": {
+      "count": 1,
+      "rest": "long"
+    }
+  }
+]

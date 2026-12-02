@@ -21,7 +21,7 @@ Every AI reads this first and adds a Log entry last. Newest entry on top.
 - **Side track, Turn economy:** **E1–E8 built and checked** on branch `feat/board-tune` (not merged, not pushed), plus E2b (reactions) and E2c (summons). Spec `docs/specs/turn-economy.md`; check `tests/e2e/turns.spec.js`. Gabriel kept all five "Decisions made while building" (2026-12-01). Not yet seen by Gabriel on a real board.
 - **Board tokens (2026-12-01, same branch):** no floating name/health labels (Gabriel); 3D **figures** stand on the base in place of the card (`tokens/figures.ts`: by portrait, a monster without a picture by its pack name; Wyrdling, Amethyst Vellari, Bandit); the piece is **sized** by the creature (Tiny … Titanic, all on one hex for now).
 - **Side track, Actions:** the other 5e actions (Dodge, Help, Disengage, Hide, Search, Use an Object, Ready), spec `docs/specs/actions.md`, steps A1–A9. **A1, A2, A2b (all the conditions' effects, death rolls, the madness wheel), A3 (Dodge, Help), A4 (opportunity attacks), A5 (Disengage) and A6 (Hide and Search) done** on `feat/board-tune`, with `sleep` renamed `grabbed` and exhaustion capped at 8. **After merging into `main`, run `npm run migrate`** (`1796159537552_conditions-grabbed-exhaustion-8`, plus the gear rework's `simple-armor`, `simple-weapons` and `simple-items`; written, not run). Next: A7 Use an Object (ask Gabriel first).
-- **In progress:** Claude — role and calling talents (spec `docs/specs/talents.md`, Warrior pilot draft awaiting Gabriel's approval), branch `feat/board-tune`.
+- **In progress:** Claude — role and calling talents (spec `docs/specs/talents.md`, Warrior pilot approved; T1 data done, T2 rules next), branch `feat/board-tune`.
 
 ## Next
 
@@ -38,6 +38,18 @@ Every AI reads this first and adds a Log entry last. Newest entry on top.
 See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
+
+### 2026-12-02 — Claude (talents T1: the Warrior pilot as data)
+Branch **`feat/board-tune`**, not merged, not pushed.
+- Gabriel said "Go" on the review: Extra Attack is 2/3/4 attacks at 5/11/20; three more Fighting Styles (Brawler,
+  Interception, Thrown) and a Second Style talent; Unstoppable loses its +2 to hit; Champion of the Line is +1 within
+  10 ft; Steel Body moves to Tier I; War Stride is +5 ft and a Dash; Power of Will is renamed Second Swing. All of it is
+  in `docs/specs/talents.md` under "Decided after review".
+- **T1:** `packages/content/source/talents.json` (85 talents: 9 styles, 31 role talents, 3 role capstones, 12 + 2 per
+  calling), added to `build.ts`. Types in `packages/rules/src/talents.ts`; `test/talents.test.ts` checks owners, tiers,
+  effect words and pool sizes (4 tests, 331 pass).
+- Nothing reads talents yet: the old Warrior rows in `role_features.json` stay until T3/T6 move picks over.
+- Next: T2 rules (`talentSlots`, `talentChoices`, talent bonuses in `characterToCreature`).
 
 ### 2026-12-02 (late night) — Claude (actions A6 Hide and Search; Gabriel's answers to spec question 4)
 Branch **`feat/board-tune`**, not merged, not pushed.

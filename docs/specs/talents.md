@@ -1,6 +1,6 @@
 # Spec — Role and calling talents (versatile features, levels 1–20)
 
-**Status:** DRAFT. The Warrior pilot below waits for Gabriel's OK before any data or code is written.
+**Status:** Warrior pilot APPROVED by Gabriel (2026-12-02, with the changes in "Decided after review"). Building T1.
 Gabriel's request (2026-12-02): features are mostly superficial or fixed, and he wants characters far more versatile, with far
 more options from level 1 to 20 in both the role and the calling.
 
@@ -46,7 +46,7 @@ more options from level 1 to 20 in both the role and the calling.
 | 19 | — | **calling capstone** (choose 1 of 2) |
 | 20 | **role capstone** (choose 1 of 3) + ability boost | — |
 
-By level 20 that's **9 role talents from a pool of 30, and 9 calling talents from a pool of 12 plus the signature**, then
+By level 20 that's **9 role talents from a pool of 31, and 9 calling talents from a pool of 12 plus the signature**, then
 two capstones. Pools have **tiers**: a talent can be taken from its tier's level on. Role tiers start at 2, 6, 10 and 14.
 Calling tiers start at 3, 7, 11 and 15. You can always take a lower-tier talent later. You can't take the same talent
 twice.
@@ -69,14 +69,16 @@ Marks used below:
 - **1 · Fighting Style** (choose 1): Defense (+1 armour in armour) [auto] · Dueling (+2 damage with a one-handed weapon and
   nothing in the other hand) [auto] · Great Weapon (reroll 1s and 2s on two-handed damage dice) · Protection (reaction: give
   disadvantage to an attack against an ally within 5 ft; needs a shield) · Two-Weapon (add your stat to the off-hand hit's
-  damage) · Archery (+2 to hit with ranged weapons) [auto]
+  damage) · Archery (+2 to hit with ranged weapons) [auto] · Brawler (unarmed hits deal 1d6, and a hit can also Grab) ·
+  Interception (reaction: cut the damage to an ally within 5 ft by 1d10 + proficiency) · Thrown (draw a thrown weapon as
+  part of the attack; +2 damage with it)
 - **2 · Action Surge** — Take one extra action on your turn. 1 use per short rest, 2 from level 17. [uses]
-- **5 / 11 / 20 · Extra Attack** — More attacks when you take the Attack action, exactly as today (see question 1).
+- **5 / 11 / 20 · Extra Attack** — When you take the Attack action you attack 2 times (level 5), 3 times (11), 4 times (20).
 
 ### Role talents (pick at 2, 4, 6, 8, 10, 12, 14, 16, 18)
 
 **Tier I — from level 2**
-1. **Power of Will** — When you miss with a weapon attack, reroll it and keep the new roll. Uses = proficiency, long rest. [uses]
+1. **Second Swing** — When you miss with a weapon attack, reroll it and keep the new roll. Uses = proficiency, long rest. [uses]
 2. **Shield Bash** — After you hit with the Attack action, bonus action: push the target 5 ft or make it Grounded (it makes a Might roll vs your Might DC).
 3. **Pressing Advance** — Reaction: when a creature you hit this turn moves away, follow it up to 10 ft without provoking.
 4. **Iron Grip** — You can't be disarmed, and a creature you have Grabbed takes 1d6 at the start of its turn.
@@ -88,35 +90,36 @@ Marks used below:
 10. **Fleet Footed** — +10 ft speed, and heavy armour never slows you. [auto]
 11. **Hardy** — +1 max HP per Warrior level. [auto]
 12. **Weapon Master** — Choose a third Preferred Arms group. [auto]
+13. **Second Style** — Choose a second Fighting Style.
+14. **Steel Body** — You resist poison damage and can't be Poisoned, Bleeding or Weakened. [auto]
 
 **Tier II — from level 6**
-13. **Indomitable** — Reroll a failed saving throw. 1 use per long rest, 2 from level 13, 3 from level 17. [uses]
-14. **Line Breaker** — You can move through hostile creatures' spaces. The first one you pass each turn takes Might modifier + proficiency damage.
-15. **War Stride** — Armour never slows you. Once per short rest, Dash as a bonus action. [uses]
-16. **Iron Will** — +1 to every saving throw. [auto]
-17. **Cleave** — Once per turn, when you hit with a two-handed weapon, a different creature within 5 ft of the target takes your Might modifier.
-18. **Guardian's Step** — Reaction: when an ally within 5 ft is hit, swap places with it and take the hit instead.
-19. **Rallying Shout** — Bonus action: allies within 30 ft gain temporary HP equal to your Warrior level. Uses = proficiency, long rest. [uses]
+15. **Indomitable** — Reroll a failed saving throw. 1 use per long rest, 2 from level 13, 3 from level 17. [uses]
+16. **Line Breaker** — You can move through hostile creatures' spaces. The first one you pass each turn takes Might modifier + proficiency damage.
+17. **War Stride** — +5 ft speed [auto]. Once per short rest, Dash as a bonus action. [uses]
+18. **Iron Will** — +1 to every saving throw. [auto]
+19. **Cleave** — Once per turn, when you hit with a two-handed weapon, a different creature within 5 ft of the target takes your Might modifier.
+20. **Guardian's Step** — Reaction: when an ally within 5 ft is hit, swap places with it and take the hit instead.
+21. **Rallying Shout** — Bonus action: allies within 30 ft gain temporary HP equal to your Warrior level. Uses = proficiency, long rest. [uses]
 
 **Tier III — from level 10**
-20. **Push Onward** — When you drop to 0 HP but aren't killed outright, drop to 1 HP instead. Once per long rest. [uses]
-21. **Sever** — Once per turn on a weapon hit: +2d8 damage and the target's speed is halved until the end of its next turn. Uses = proficiency, long rest. [uses]
-22. **Superior Critical** — Your weapon attacks crit on 19–20. [auto]
-23. **Deadly Edge** — +1 to hit and damage with weapons. [auto]
-24. **Steel Body** — You resist poison damage and can't be Poisoned. [auto]
-25. **Commander's Call** — When you use Action Surge, one ally within 30 ft can use its reaction to make one weapon attack.
+22. **Push Onward** — When you drop to 0 HP but aren't killed outright, drop to 1 HP instead. Once per long rest. [uses]
+23. **Sever** — Once per turn on a weapon hit: +2d8 damage and the target's speed is halved until the end of its next turn. Uses = proficiency, long rest. [uses]
+24. **Superior Critical** — Your weapon attacks crit on 19–20. [auto]
+25. **Deadly Edge** — +1 to hit and damage with weapons. [auto]
+26. **Commander's Call** — When you use Action Surge, one ally within 30 ft can use its reaction to make one weapon attack.
 
 **Tier IV — from level 14**
-26. **Survivor** — At the start of your turn, below half HP and conscious: regain 5 + Endurance modifier HP.
-27. **Relentless** — Action Surge gets one more use per short rest. [uses]
-28. **Veteran's Read** — After a creature hits you, your next attack against it has advantage.
-29. **Second Breath** — Draw Breath gets one more use per short rest. [uses]
-30. **Unbreakable Line** — You and allies within 10 ft can't be Grounded or moved against your will.
+27. **Survivor** — At the start of your turn, below half HP and conscious: regain 5 + Endurance modifier HP.
+28. **Relentless** — Action Surge gets one more use per short rest. [uses]
+29. **Veteran's Read** — After a creature hits you, your next attack against it has advantage.
+30. **Second Breath** — Draw Breath gets one more use per short rest. [uses]
+31. **Unbreakable Line** — You and allies within 10 ft can't be Grounded or moved against your will.
 
 ### Role capstone (level 20, choose 1)
-- **Unstoppable** — +2 to hit with weapons [auto], and when you roll initiative with no Action Surge left, you get one back.
+- **Unstoppable** — When you roll initiative with no Action Surge left, you get one back.
 - **Last One Standing** — Once per long rest, when you drop to 0 HP, regain half your max HP instead. [uses]
-- **Champion of the Line** — While you're conscious, allies within 30 ft get +2 armour and +2 to saving throws.
+- **Champion of the Line** — While you're conscious, allies within 10 ft get +1 armour and +1 to saving throws.
 
 ---
 
@@ -155,13 +158,16 @@ modifier (1d10 at 10, 2d8 at 15). Uses = proficiency, long rest. [uses]
 
 ---
 
-## Questions for Gabriel (the draft guesses where marked)
+## Decided after review (Gabriel, 2026-12-02: "Go" on these recommendations)
 
-1. **Extra Attack:** today's text says level 5 gives "2 extra attacks (three times total)", but the rows are named
-   Extra Attack (2) at 5, (3) at 11, (4) at 20. Which is right: 2 / 3 / 4 attacks at 5 / 11 / 20?
-2. **Fighting Style** stays a level-1 pick (as today). Do you want more styles there?
-3. **Power and names:** is anything above too strong, too weak or wrongly named? Cross out what you don't like; a pool can
-   lose a few talents and still be versatile.
+1. **Extra Attack:** 2 / 3 / 4 attacks in total at levels 5 / 11 / 20 (the old "three times total at 5" text was wrong).
+2. **Fighting Style:** three more styles (Brawler, Interception, Thrown), and a Tier I talent **Second Style**.
+3. **Balance and names:**
+   - Unstoppable lost its +2 to hit (flat to-hit was stacking to +5 with Preferred Arms and Deadly Edge).
+   - Champion of the Line is +1 armour and saves within 10 ft (was +2 within 30 ft).
+   - Steel Body moved to Tier I and also blocks Bleeding and Weakened.
+   - War Stride is +5 ft speed and the bonus-action Dash (it repeated Fleet Footed).
+   - Power of Will is renamed **Second Swing**.
 
 ## How it will be built (after his OK on the pilot)
 
