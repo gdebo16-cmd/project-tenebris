@@ -12,9 +12,9 @@
 //      if it needs a slider, add a value to its group in TUNE and read it with useTune().
 //
 // Looks only: nothing here changes the rules, and nothing here is saved on the server.
-import { createContext, Suspense, useContext, useMemo, useRef, type ComponentRef, type ReactNode } from 'react'
+import { createContext, Suspense, useContext, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { PerspectiveCamera, OrthographicCamera, Stars, Sky } from '@react-three/drei'
+import { PerspectiveCamera, OrthographicCamera, Stars, Sky, useProgress } from '@react-three/drei'
 import { EffectComposer, N8AO, Bloom, Vignette, ToneMapping } from '@react-three/postprocessing'
 import { ToneMappingMode } from 'postprocessing'
 import { Leva, useControls, button, levaStore } from 'leva'
@@ -27,9 +27,10 @@ import { waterTime } from './ground/boardLooks.ts'
 import { Rain, Snow, DriftingFog, Dust } from './lighting/BoardWorld.tsx'
 import { World } from './lighting/World.tsx'
 import { useGraphics } from '../../../features/table/hooks/graphicsSettings.ts'
-import { usePhotoMode, setPhotoSamples } from '../../../features/table/hooks/photoMode.ts'
+import { usePhotoOn, setPhotoSamples } from '../../../features/table/hooks/photoMode.ts'
 import { PathTracer } from '../../three/PathTracer.tsx'
 import '../../three/shaderShim.ts'
+import { photoSky } from './lighting/photoSky.ts'
 import { startZoom } from '../../../features/table/hooks/tableUtils.ts'
 import { MeshReflectorMaterial, Environment, Lightformer, Clouds, Cloud } from '@react-three/drei'
 
@@ -125,6 +126,14 @@ export const TUNE = {
     'Ice': { color: '#9fd6ee', roughness: 0.08, opacity: 0.6, coat: 0.8, coatRough: 0.04, tint: '#ceeaf6', cracks: '#f9fdff', cover: 0.85 },
     
     'Sky': { on: true, haze: 2, blue: .01, glow: 0.001, glowTight: 0.5, distance: 800 },
+
+    // the clouds: a ring far out around the horizon (never over the board). distance: how far from the board's middle;
+    // height: how high (some sit a little higher or lower); count: how many; size: how wide each one is
+    'Clouds': { on: true, distance: 330, height: 55, count: 8, size: 80 },
+
+    // Photo mode (Ultra graphics, the Photo button): skyPower = how bright the photo's sky light is (made from the mood's
+    // sky, horizon and ground colours: lighting/photoSky.ts); bounces = how often light bounces (more = richer, slower)
+    'Photo': { skyPower: 1, bounces: 4 },
 
     // the water (both board styles): shallow and deep colour, how see-through each is (1 = solid), the foam by the shore;
     // roughness: how blurry its reflections are (0 = a mirror, more = a calmer, softer sun glint), coat/coatRough: its clear shiny top layer
@@ -299,6 +308,27 @@ function Sun({ mood, reach, shadowSize, castShadow }: { mood: MoodTune; reach: n
     );
 }
 
+// A ring of clouds far out around the horizon ('Clouds' in TUNE), each at its own angle, distance and height so the
+// ring doesn't look regular. They drift slowly. Never over the board, so they don't hide the map from above.
+function DistantClouds() {
+    const c = useTune()['Clouds'];
+    const count = Math.max(1, Math.round(c.count));
+    const ring = useMemo(() => Array.from({ length: count }, (_, i) => {
+        const wobble = Math.sin(i * 12.9898) * 0.5 + 0.5;            // a steady "random" 0..1 per cloud
+        const angle = (i / count) * Math.PI * 2 + wobble * 0.5;
+        const far = c.distance * (0.85 + wobble * 0.3);
+        return { position: [Math.cos(angle) * far, c.height * (0.8 + wobble * 0.4), Math.sin(angle) * far] as [number, number, number], seed: i + 1 };
+    }), [count, c.distance, c.height]);
+    return (
+        <Clouds material={THREE.MeshLambertMaterial} limit={400}>
+            {ring.map((cloud) => (
+                <Cloud key={cloud.seed} position={cloud.position} bounds={[c.size, c.size * 0.2, c.size * 0.35]}
+                    segments={Math.max(8, Math.floor(400 / count))} volume={c.size * 0.6} color="white" speed={0.1} seed={cloud.seed} />
+            ))}
+        </Clouds>
+    );
+}
+
 // drei's sky, following the sun: each frame it's told where the sun is (skySun), so it glides with the light
 function SkyDome() {
     const look = useTune()['Sky'];
@@ -311,7 +341,7 @@ function SkyDome() {
 }
 
 // The sky light, the soft fill, the sun (it casts the shadows) and the lamp over the table
-function Lights({ mood, moodName, radius, shadowMapSize, castShadow }: { mood: MoodTune; moodName: SceneMood; radius: number; shadowMapSize: number; castShadow: boolean }) {
+function Lights({ mood, moodName, radius, shadowMapSize, castShadow, photo }: { mood: MoodTune; moodName: SceneMood; radius: number; shadowMapSize: number; castShadow: boolean; photo: boolean }) {
     const t = useTune();
     const fill = t['Fill'], stars = t['Stars'];
     const reach = rimOuter(radius) + 3;     // how far the sun's shadows reach from the centre: the whole board and its rim
@@ -322,11 +352,8 @@ function Lights({ mood, moodName, radius, shadowMapSize, castShadow }: { mood: M
                 <Lightformer intensity={fill.power} color={mood.lamp} position={[0, fill.height, 0]} scale={fill.size}/>
 
             </Environment>
-            <Clouds material={THREE.MeshLambertMaterial} limit={400}>
-                <Cloud position={[-100, 30, -120]} bounds={[60, 6, 20]} segments={20} volume={40} color="white" speed={0.1} />
-                <Cloud position={[30, 40, -10]} bounds={[50, 15, 20]} segments={36} volume={35} color="white" speed={0.1} seed={2} />
-                <Cloud position={[20, 50, -30]} bounds={[90, 28, 30]} segments={24} volume={50} color="white" speed={0.1} seed={3} />
-            </Clouds>
+            {/* photo mode: no clouds (they're flat cards that turn to face the camera; the path tracer would see white sheets) */}
+            {!photo && t['Clouds'].on && <DistantClouds />}
             <Sun mood={mood} reach={reach} shadowSize={shadowSize} castShadow={castShadow} />
             {t['Sky'].on && <SkyDome />}
             {moodName === 'night' && <Stars radius={stars.radius} depth={stars.depth} count={stars.count} factor={stars.size} saturation={stars.saturation} fade={stars.fade} speed={stars.speed} />}.
@@ -412,6 +439,32 @@ function TuneCamera() {
         : <OrthographicCamera key="orthographic" makeDefault position={[0, 100, 0]} zoom={startZoom()} near={0.1} far={3000} />;
 }
 
+// Photo mode on the board (Ultra, the Photo button). Turning it on swaps trees and figures to their light models (fewer
+// triangles: BoardModels.tsx, TokenOnBoard.tsx); once they've loaded and nothing has changed for a moment, the path tracer
+// gets the scene, lit by the photo's sky light (lighting/photoSky.ts) and the sun. Its values: 'Photo' in TUNE.
+function BoardPhoto({ photo, drawWhenOff, mood }: { photo: boolean; drawWhenOff: boolean; mood: MoodTune }) {
+    const look = useTune()['Photo'];
+    // ready: photo mode has been on, with nothing loading, for 0.7 s. The loading state is checked a few times a second
+    // (subscribing to it re-renders this while other parts of the board are still rendering, which React warns about).
+    const [ready, setReady] = useState(false);
+    useEffect(() => {
+        setReady(false);
+        if (!photo) return;
+        let quietSince = 0;
+        const check = setInterval(() => {
+            if (useProgress.getState().active) { quietSince = 0; return; }
+            if (!quietSince) quietSince = performance.now();
+            if (performance.now() - quietSince >= 700) { setReady(true); clearInterval(check); }
+        }, 100);
+        return () => clearInterval(check);
+    }, [photo]);
+    const sky = useMemo(() => photoSky({ sky: mood.sky, horizon: mood.horizon, ground: mood.ground }, look.skyPower),
+        [mood.sky, mood.horizon, mood.ground, look.skyPower]);
+    useEffect(() => () => sky.dispose(), [sky]);
+    return <PathTracer enabled={photo && ready} drawWhenOff={drawWhenOff} onSamples={setPhotoSamples}
+        environment={sky} bounces={look.bounces} screenResolution />;
+}
+
 // Keeps the clock that water, fog and dust read
 function Clock() {
     useFrame((_, delta) => { waterTime.value += delta; });
@@ -428,14 +481,14 @@ function TuneStage({ look, radius, frame, noEffects, children }: { look: SceneLo
     const room = look.room;                     // the scene's own Room setting (Settings → Room and candles)
     // Photo mode (Ultra only, the Photo button): the path tracer draws instead of the lens; weather and dust step aside
     // until they have photo stand-ins (board-ultra step 2)
-    const photo = usePhotoMode().on && graphics.ultra;
+    const photo = usePhotoOn() && graphics.ultra;
     const lens = show.effects && !noEffects && !photo;
     return (
         <TuneContext.Provider value={values}>
             <Clock />
             <TuneCamera />
             <color attach="background" args={[mood.background]} />
-            <Lights mood={mood} moodName={moodName} radius={radius} shadowMapSize={graphics.shadowMapSize} castShadow={graphics.shadows !== 'off'} />
+            <Lights mood={mood} moodName={moodName} radius={radius} shadowMapSize={graphics.shadowMapSize} castShadow={graphics.shadows !== 'off'} photo={photo} />
             {/* the felt goes on forever unless the Room or the World is on */}
             <Tabletop wood={values['Table'].wood} surface={values['Table'].felt} felt={!room && !values['World'].on} radius={radius} frame={frame} />
             {room && <Room radius={radius} />}
@@ -451,7 +504,7 @@ function TuneStage({ look, radius, frame, noEffects, children }: { look: SceneLo
             {/* ?nofx in the address turns the lens off too: a quick test without opening the panel */}
             {lens && <Effects mood={mood} />}
             {/* Ultra: photo mode's path tracer (it draws the picture itself only while photo mode is on) */}
-            {graphics.ultra && <PathTracer enabled={photo} drawWhenOff={!lens} onSamples={setPhotoSamples} />}
+            {graphics.ultra && <BoardPhoto photo={photo} drawWhenOff={!lens} mood={mood} />}
         </TuneContext.Provider>
     );
 }

@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, type RefObject, useRef, memo, useCallback, Suspense, type ReactNode } from 'react'
 import { type Texture, TextureLoader, SRGBColorSpace, CanvasTexture, Group, type MeshStandardMaterial, Box3, type Mesh, type Material } from 'three'
 import { useGraphics } from '../../../../features/table/hooks/graphicsSettings.ts'
+import { usePhotoOn } from '../../../../features/table/hooks/photoMode.ts'
 import { figureFor, FIGURE_VERSION, type Figure } from './figures.ts'
 import { type ThreeEvent, useFrame } from '@react-three/fiber'
 import { type Token } from '../../../../features/table/hooks/tableQueries.ts'
@@ -96,7 +97,9 @@ function StandeeCard({ portrait, name, color, onClick }: {
 // its shapes and textures, so a second Wyrdling costs almost nothing).
 function FigureModel({ figure, onClick }: { figure: Figure; onClick: (e: ThreeEvent<MouseEvent>) => void }) {
     const graphics = useGraphics();
-    const file = (graphics.lightModels ? figure.lightFile : figure.file) + '?v=' + FIGURE_VERSION;
+    const photo = usePhotoOn() && graphics.ultra;
+    // photo mode uses the light models too: the path tracer copies every triangle (Tune.tsx BoardPhoto)
+    const file = (graphics.lightModels || photo ? figure.lightFile : figure.file) + '?v=' + FIGURE_VERSION;
     const gltf = useGLTF(file, true, true);
     const model = useMemo(() => {
         const copy = gltf.scene.clone(true);

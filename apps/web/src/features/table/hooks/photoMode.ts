@@ -14,6 +14,14 @@ function set(next: PhotoState) {
 export function setPhotoMode(on: boolean) { set({ on, samples: 0 }); }
 export function setPhotoSamples(samples: number) { if (state.on) set({ ...state, samples }); }
 
+const subscribe = (onChange: () => void) => { listeners.add(onChange); return () => { listeners.delete(onChange); }; };
+
+// Everything: is it on, and the sample count (the Photo button). Re-draws on every count update.
 export function usePhotoMode(): PhotoState {
-    return useSyncExternalStore((onChange) => { listeners.add(onChange); return () => listeners.delete(onChange); }, () => state, () => state);
+    return useSyncExternalStore(subscribe, () => state, () => state);
+}
+
+// Only whether photo mode is on (the board itself): not re-drawn as the picture develops
+export function usePhotoOn(): boolean {
+    return useSyncExternalStore(subscribe, () => state.on, () => state.on);
 }

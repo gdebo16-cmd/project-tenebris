@@ -5,6 +5,7 @@ import { useGLTF } from '@react-three/drei'
 import { DoubleSide, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Object3D, type Material } from 'three'
 import { type BoardStyle, type Feature, type Hex, pictureOf, modelFile } from '@tenebris/rules/board'
 import { useGraphics } from '../../../../features/table/hooks/graphicsSettings.ts'
+import { usePhotoOn } from '../../../../features/table/hooks/photoMode.ts'
 import { hexToWorld, fixedRandom, liftOf } from '../ground/TableScenery.tsx'
 import type { ThreeEvent } from '@react-three/fiber'
 
@@ -87,13 +88,15 @@ function collectParts(root: Object3D): Part[] {
 
 export function BoardModels({ features, heights, onHexClick, style }: { features: Record<string, Feature>; heights: Record<string, number>; onHexClick: Click; style: BoardStyle }) {
     const graphics = useGraphics();
+    const photo = usePhotoOn() && graphics.ultra;
     const byFile = new Map<string, Item[]>();
     for (const [key, feature] of Object.entries(features)) {
         // the board's style decides: a real model here, or a simple hex shape drawn by BoardFeatures
         const model = pictureOf(feature, style).model;
         if (!model) continue;
         const [q, r] = key.split(',').map(Number);
-        const file = modelFile(model, graphics.lightModels) + '?v=' + MODEL_ASSET_VERSION;
+        // photo mode uses the light models too: the path tracer copies every triangle (Tune.tsx BoardPhoto)
+        const file = modelFile(model, graphics.lightModels || photo) + '?v=' + MODEL_ASSET_VERSION;
         const list = byFile.get(file) ?? [];
         list.push({ key, feature, hex: { q, r } });
         byFile.set(file, list);
