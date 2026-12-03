@@ -11,19 +11,23 @@ export type InitiativeEntry = Combatant & { roll: number };
 // hidden (actions A6): who has hidden, by token id, with its Stealth total; it lasts until found, or until it attacks
 // lineup (board actions BA3): while the DM is gathering the fight ("Initiate combat"), before it starts; the order is
 // empty until then, so nothing counts as a fight yet
-export type InitiativeState = { round: number; turn: number; order: InitiativeEntry[]; uses: TurnUses; hidden: Hidden; lineup?: LineupEntry[] };
+// joining (Gabriel, 2026-12-03: "a feature that lets you add someone new to the fight"): during a fight, the players'
+// characters the DM added who haven't rolled on their sheet yet; each slots into the order when it rolls
+export type InitiativeState = { round: number; turn: number; order: InitiativeEntry[]; uses: TurnUses; hidden: Hidden; lineup?: LineupEntry[]; joining?: LineupEntry[] };
 // one creature in the lineup: its roll (null: a player who hasn't rolled on their sheet yet), and out (the DM's x)
 export type LineupEntry = Combatant & { roll: number | null; out: boolean };
 
-// lineup: open the lineup (Initiate combat); out: the x on one creature (key); start: the DM's Start
-export type InitiativeOp = 'roll' | 'next' | 'clear' | 'lineup' | 'out' | 'start';
-const OPS: InitiativeOp[] = ['roll', 'next', 'clear', 'lineup', 'out', 'start'];
+// lineup: open the lineup (Initiate combat); out: the x on one creature (key); start: the DM's Start;
+// join: add a creature (key) to the fight that's running; clear: end the fight
+export type InitiativeOp = 'roll' | 'next' | 'clear' | 'lineup' | 'out' | 'start' | 'join';
+const OPS: InitiativeOp[] = ['roll', 'next', 'clear', 'lineup', 'out', 'start', 'join'];
+const NEEDS_KEY: InitiativeOp[] = ['out', 'join'];
 
 export function checkInitiativeRequest(body: unknown): { error: string } | { op: InitiativeOp; key?: string } {
     const { op, key } = (body ?? {}) as Record<string, unknown>;
-    if (!OPS.includes(op as InitiativeOp)) return { error: 'op must be roll, next, clear, lineup, out or start' };
-    if (op === 'out' && typeof key !== 'string') return { error: 'out needs the key of the creature ("character:12")' };
-    return op === 'out' ? { op, key: key as string } : { op: op as InitiativeOp };
+    if (!OPS.includes(op as InitiativeOp)) return { error: 'op must be roll, next, clear, lineup, out, start or join' };
+    if (NEEDS_KEY.includes(op as InitiativeOp) && typeof key !== 'string') return { error: `${op} needs the key of the creature ("character:12")` };
+    return NEEDS_KEY.includes(op as InitiativeOp) ? { op: op as InitiativeOp, key: key as string } : { op: op as InitiativeOp };
 }
 
 // Highest roll first. Ties: the higher bonus, then characters before monsters, then by name.
@@ -71,6 +75,35 @@ export function startFight(state: InitiativeState, rng: Rng): { error: string } 
     return { round: 1, turn: 0, order, uses: {}, hidden: state.hidden };      // whoever hid before the fight stays hidden
 }
 
+// ---- Add to fight (Gabriel, 2026-12-03) ----
+// A creature joins the fight that's running. With a roll (a monster: rolled at once) it slots into the order by its
+// roll; without one (a player's character) it waits in `joining` until its sheet's initiative roll (joiningRoll).
+// Whoever's turn it is keeps it: the turn moves with them if the newcomer slots in ahead.
+export function joinFight(state: InitiativeState, who: Combatant, roll: number | null): { error: string } | InitiativeState {
+    if (state.order.length === 0) return { error: 'There is no fight running: Initiate combat first' };
+    const key = combatantKey(who.kind, who.id);
+    if (state.order.some((e) => combatantKey(e.kind, e.id) === key)) return { error: `${who.name} is already in the fight` };
+    if ((state.joining ?? []).some((e) => combatantKey(e.kind, e.id) === key)) return { error: `${who.name} is already joining: waiting for their roll` };
+    if (roll == null) return { ...state, joining: [...(state.joining ?? []), { ...who, roll: null, out: false }] };
+    return slotIn(state, { ...who, roll });
+}
+
+// A joining character's sheet roll: it slots into the order. null: it isn't waiting to join.
+export function joiningRoll(state: InitiativeState, key: string, total: number): InitiativeState | null {
+    const waiting = (state.joining ?? []).find((e) => combatantKey(e.kind, e.id) === key);
+    if (!waiting) return null;
+    const rest = (state.joining ?? []).filter((e) => e !== waiting);
+    const { kind, id, name, bonus } = waiting;
+    return slotIn({ ...state, joining: rest.length ? rest : undefined }, { kind, id, name, bonus, roll: total });
+}
+
+function slotIn(state: InitiativeState, entry: InitiativeEntry): InitiativeState {
+    const now = currentKey(state);
+    const order = inOrder([...state.order, entry]);
+    const turn = Math.max(0, order.findIndex((e) => combatantKey(e.kind, e.id) === now));
+    return { ...state, order, turn };
+}
+
 // Whose turn it is, as a combatant key ("character:12"), or null for an empty order
 export function currentKey(state: InitiativeState): string | null {
     const e = state.order[state.turn];
@@ -94,5 +127,7 @@ export function initiativeOf(raw: unknown): InitiativeState | null {
     const s = raw as InitiativeState | null;
     if (!s || !Array.isArray(s.order) || !Number.isInteger(s.round) || !Number.isInteger(s.turn)) return null;
     const state: InitiativeState = { round: s.round, turn: Math.min(Math.max(0, s.turn), Math.max(0, s.order.length - 1)), order: s.order, uses: turnUsesOf(s.uses), hidden: hiddenOf(s.hidden) };
-    return Array.isArray(s.lineup) && s.order.length === 0 ? { ...state, lineup: s.lineup.map(cleanEntry) } : state;
+    if (Array.isArray(s.lineup) && s.order.length === 0) return { ...state, lineup: s.lineup.map(cleanEntry) };
+    if (Array.isArray(s.joining) && s.joining.length > 0 && s.order.length > 0) return { ...state, joining: s.joining.map(cleanEntry) };
+    return state;
 }

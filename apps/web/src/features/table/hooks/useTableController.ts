@@ -5,7 +5,7 @@ import { useParams, useSearchParams } from 'react-router'
 import { useScene, usePaint, usePlaceToken, useMoveToken, useRemoveToken, useTableSync, useSetLook, useTableFeed, useTableAct, useAddAffliction, useAddOverlay, useRemoveOverlay, useResetFog, useClearMap, useChangeFeature, useTokenActions, type Token, type PlaceRequest } from './tableQueries.ts'
 import { DECLARE, useDeclareAttack } from './attackQueries.ts'
 import { useRemotesOpen } from './remoteQueries.ts'
-import { turnBudgetOf } from './turnBudget.ts'
+import { turnBudgetOf, tokenKey } from './turnBudget.ts'
 import { FEET_PER_HEX } from '@tenebris/rules/board'
 import { visibleFrom } from '@tenebris/rules/sight'
 import { type CameraStyle } from '../../../components/table/board/BoardCamera.tsx'
@@ -432,8 +432,10 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
         e.stopPropagation();                        // don't also click the hex below
         if (wasDrag(e)) return;
         if (onPhone && token.ownerId === data?.userId) return setMessage('Playing from your phone: move and act on the remote');
-        if (offTurn(token)) return setMessage(`It's ${current?.name ?? 'someone else'}'s turn: only they move now`);
-        if (!canMove(token)) return setMessage(`${token.name} isn't yours to move`);
+        // in a fight the DM may still pick a piece that isn't in it (Add to fight's card); it doesn't move
+        const outsideFight = isDm && !!turns && !turns.order.some((o) => `${o.kind}:${o.id}` === tokenKey(token));
+        if (offTurn(token) && !outsideFight) return setMessage(`It's ${current?.name ?? 'someone else'}'s turn: only they move now`);
+        if (!canMove(token) && !outsideFight) return setMessage(`${token.name} isn't yours to move`);
         setMessage('');
         setPicked([]);                              // a token or objects: one kind of selection at a time
         setSelected(selected === token.id ? null : token.id);

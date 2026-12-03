@@ -9,6 +9,7 @@ import { CombatSetup } from './CombatSetup.tsx'
 import { ShapeList } from '../toolbar/ShapePanels.tsx'
 import { Feed } from './Feed.tsx'
 import { TurnBar } from './TurnBar.tsx'
+import { AddToFight, inFight } from './AddToFight.tsx'
 import { BoardSize } from '../toolbar/BoardSize.tsx'
 import { SelectedObjectCard } from './SelectedObjectCard.tsx'
 import { ReactionAsk, ReactionWait } from './ReactionAsk.tsx'
@@ -30,6 +31,9 @@ export function TablePanels({ c }: { c: TableController }) {
     // BA1: the card (the action choice) for anything this person may act for: a player's own, any token for the DM.
     // Never on the TV (the players' view)
     const showCard = !editing && !c.tv && !!selectedToken && tool.type === 'move' && canMove(selectedToken);
+    // Add to fight: the DM picked a piece that isn't in the running fight
+    const fightOn = !!turns && turns.order.length > 0;
+    const showJoin = !editing && !c.tv && isDm && fightOn && !!selectedToken && inFight(selectedToken, turns) !== 'in';
     // Changes to the board's look are sent one at a time, each after the one before has come back. The server saves
     // the whole look on every change, so two sent together would each save over the other (pick Dusk, then Rain
     // quickly, and only one would stick).
@@ -85,7 +89,9 @@ export function TablePanels({ c }: { c: TableController }) {
             {/* A2b-5: a Mad creature's wheel, on every screen (the TV too) */}
             {!editing && <MadnessWheel />}
             {/* the turn order, portraits across the top (TurnBar.tsx) */}
-            <TurnBar turns={turns} tokens={tokens} />
+            <TurnBar turns={turns} tokens={tokens} campId={campId} dm={isDm && !c.tv} setMessage={setMessage} />
+            {/* Add to fight (the DM's): a piece picked during a fight that isn't in it */}
+            {showJoin && selectedToken && <AddToFight campId={campId} token={selectedToken} turns={turns} setMessage={setMessage} />}
             {/* BA3: Initiate combat (the DM's button) and the lineup while players roll on their sheets */}
             {!editing && <CombatSetup campId={campId} turns={turns} isDm={isDm} tv={c.tv} setMessage={setMessage} />}
             {/* the selected objects' controls (table toolbar TB4): there whatever panel is open */}

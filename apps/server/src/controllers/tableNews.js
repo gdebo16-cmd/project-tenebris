@@ -159,7 +159,10 @@ export function turnsView(raw) {
     if (!state) return null;
     // BA3: while the lineup is open, who is in it and who has rolled (a character's roll; a monster's stays the DM's)
     const lineup = state.lineup?.map(({ kind, id, name, roll, out }) => ({ kind, id, name, out, rolled: roll != null, roll: kind === 'character' ? roll : null }));
-    return { round: state.round, turn: state.turn, order: state.order.map(({ kind, id, name }) => ({ kind, id, name })), uses: state.uses, ...(lineup ? { lineup } : {}) };
+    // Add to fight: players' characters waiting to roll before they slot into the order
+    const joining = state.joining?.map(({ kind, id, name }) => ({ kind, id, name }));
+    return { round: state.round, turn: state.turn, order: state.order.map(({ kind, id, name }) => ({ kind, id, name })), uses: state.uses,
+        ...(lineup ? { lineup } : {}), ...(joining ? { joining } : {}) };
 }
 
 // The DM rolled, moved on or ended the fight: tell every board in the campaign ('turns')

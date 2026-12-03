@@ -22,7 +22,9 @@ export type Scene = {
 
 // The turn order the table shows (everyone sees it): whose turn, which round, and what each creature has used of its
 // turn (turn economy E2: feet moved, Dashes, action / bonus action / reaction; by key "character:12", "monster:3")
-export type Turns = { round: number; turn: number; order: { kind: 'character' | 'monster'; id: number; name: string }[]; uses: TurnUses; lineup?: LineupView[] };
+// joining (Add to fight): players' characters the DM added to the running fight, waiting for their initiative roll
+export type Turns = { round: number; turn: number; order: { kind: 'character' | 'monster'; id: number; name: string }[]; uses: TurnUses; lineup?: LineupView[];
+    joining?: { kind: 'character' | 'monster'; id: number; name: string }[] };
 // Initiate combat (board actions BA3): while the lineup is open (the order is still empty), who is in it, who is out
 // (the DM's x), and who has rolled (a character's roll shows; a monster's stays the DM's)
 export type LineupView = { kind: 'character' | 'monster'; id: number; name: string; out: boolean; rolled: boolean; roll: number | null };
@@ -329,6 +331,15 @@ export const useSearch = (campId: string) => useTurnMark(campId, 'search');
 export function useEndTurn(campId: string) {
     return useMutation({
         mutationFn: (key: string) => api<unknown>(`/api/campaigns/${campId}/end-turn`, { method: 'POST', body: { key } }),
+    });
+}
+
+// The DM's fight steps on the board (Gabriel, 2026-12-03): End combat (clear) and Add to fight (join, with the
+// creature's key "monster:5"). Every board hears the new turn order as 'turns'.
+export function useFightStep(campId: string) {
+    return useMutation({
+        mutationFn: (body: { op: 'clear' } | { op: 'join'; key: string }) =>
+            api<unknown>(`/api/campaigns/${campOf(campId)}/initiative`, { method: 'POST', body }),
     });
 }
 
