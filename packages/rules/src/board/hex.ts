@@ -31,6 +31,32 @@ export function neighbors (hex: Hex): Hex[] {
     return HEX_DIRECTIONS.map(dir => add(hex, dir));
 }
 
+// ---- The phone remote's pad (step 20 P3): up on the pad is up on the TV ----
+// The board's own directions, flat on the table: x to the right, z towards the viewer, as the 3D board lays hexes out
+// (hexToWorld in the web's ground/hexMath.ts). Side i is HEX_DIRECTIONS[i].
+const sideX = (d: Hex) => 1.5 * d.q;
+const sideZ = (d: Hex) => Math.sqrt(3) * (d.r + d.q / 2);
+
+// The hex side that points most nearly along a direction on the board (x, z). The TV passes the way its camera looks.
+export function sideAlong(x: number, z: number): number {
+    let best = 0, bestDot = -Infinity;
+    HEX_DIRECTIONS.forEach((d, i) => {
+        const dot = sideX(d) * x + sideZ(d) * z;
+        if (dot > bestDot) { best = i; bestDot = dot; }
+    });
+    return best;
+}
+
+// The side that is up when the board is seen from its default spot (the camera south of the board, looking north)
+export const UP_SIDE = 2;   // { q: 0, r: -1 }
+
+// The six pad arrows, in the order up, up-right, down-right, down, down-left, up-left (clockwise on the screen), as
+// one-hex steps on the board, when side `up` is the one pointing up on the TV. HEX_DIRECTIONS goes round the other way
+// (anticlockwise as seen from above), so each arrow clockwise is one side back in that list.
+export function padSteps(up: number): Hex[] {
+    return [0, 1, 2, 3, 4, 5].map((i) => HEX_DIRECTIONS[(((up - i) % 6) + 6) % 6]);
+}
+
 // Which sides of a hex are missing from a set, as a bit mask (bit i matches HEX_DIRECTIONS[i]).
 // For water, pass the water hexes: a set bit means that side faces land (or the edge of the board).
 export function waterShoreEdges(hex: Hex, present: ReadonlySet<string>): number {

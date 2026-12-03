@@ -1,0 +1,17 @@
+/* The board's actions on the phone remote (features/play/RemoteActions.tsx). The buttons themselves are the board's
+   action bar (ActionBar.module.css); here they sit in two even rows of five and are made thumb-sized. */
+.actions { width: 100%; }
+.actions > div {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+}
+.actions > div > button {
+    min-width: 0;
+    min-height: 54px;
+    justify-content: center;
+    font-size: 11.5px;
+    touch-action: manipulation;
+}
+/* End turn's divider isn't needed in a grid */
+.actions > div > span { display: none; }

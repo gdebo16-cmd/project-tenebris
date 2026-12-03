@@ -141,6 +141,8 @@ function CampaignPage() {
                             {isDm && <button type="button" className={ui.btn} onClick={startEdit}>Edit tale</button>}
                             {isDm && <Link className={ui.btn} to={`/campaign/${campId}/maps`}>Map editor</Link>}
                             {isDm && <Link className={ui.btn} to={`/campaign/${campId}/dm`}>DM page</Link>}
+                            {/* step 20: the phone remote (players; the DM has the board and the DM page) */}
+                            {!isDm && <Link className={ui.btn} to={`/campaign/${campId}/play`}>Remote</Link>}
                             <Link className={`${ui.btn} ${ui.primary}`} to={`/campaign/${campId}/table`}>Play session</Link>
                         </div>
                     </div>

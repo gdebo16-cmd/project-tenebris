@@ -15,6 +15,7 @@ import { ReactionAsk, ReactionWait } from './ReactionAsk.tsx'
 import { MadnessWheel } from './MadnessWheel.tsx'
 import { CameraMenu, CameraDock } from '../hud/CameraMenu.tsx'
 import { BoardPill } from '../hud/BoardPill.tsx'
+import { RemoteJoin } from '../hud/RemoteJoin.tsx'
 import '../../../styles/components/table/hud.css'
 
 // The HUD laid over the board (the Canvas itself is BoardCanvas.tsx). Its look: styles/components/table/hud.css.
@@ -98,8 +99,8 @@ export function TablePanels({ c }: { c: TableController }) {
             )}
             {/* BA2: who attacks whom, on every board at the table (the TV too) */}
             {!editing && <AttackBanner campId={campId} />}
-            {/* the players' view (the TV) has no tools, only the camera */}
-            {c.tv && <CameraDock c={c} />}
+            {/* the players' view (the TV) has no tools, only the camera, and Join (step 20: the QR code for the phone remote) */}
+            {c.tv && <CameraDock c={c}><RemoteJoin campId={campId} /></CameraDock>}
             {!editing && <BoardPill c={c} />}
         </>
     );

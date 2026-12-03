@@ -22,7 +22,7 @@ Every AI reads this first and adds a Log entry last. Newest entry on top.
 - **Board tokens (2026-12-01, same branch):** no floating name/health labels (Gabriel); 3D **figures** stand on the base in place of the card (`tokens/figures.ts`: by portrait, a monster without a picture by its pack name; Wyrdling, Amethyst Vellari, Bandit); the piece is **sized** by the creature (Tiny … Titanic, all on one hex for now).
 - **Side track, Actions:** the other 5e actions (Dodge, Help, Disengage, Hide, Search, Use an Object, Ready), spec `docs/specs/actions.md`, steps A1–A9. **A1, A2, A2b (all the conditions' effects, death rolls, the madness wheel), A3 (Dodge, Help), A4 (opportunity attacks), A5 (Disengage), A6 (Hide and Search) and A7 (Use an Object) done** on `feat/board-tune`, with `sleep` renamed `grabbed` and exhaustion capped at 8. **After merging into `main`, run `npm run migrate`** (`1796159537552_conditions-grabbed-exhaustion-8`, plus the gear rework's `simple-armor`, `simple-weapons` and `simple-items`; written, not run). A1–A6 are in `main`; A7 is on `feat/dice-raytrace` and `feat/board-ultra`. **On hold** (Gabriel, 2026-12-02) for the board-actions track below; A8 Ready waits for spec question 5.
 - **Side track, Board actions** (`docs/specs/board-actions.md`): the board does mechanics only (movement, the action choice, End turn); attacks are rolled on the sheets; Initiate combat with a lineup; free roam out of combat; the skull for afflictions; death rolls in the health block. **BA1–BA6 done** on `feat/board-ultra` (the DM sheet is the DM page, with a 2D map tile; the DM window is gone). Next: BA7, the check of the whole track (ask Gabriel first). Open question in the spec: where an area spell is aimed now that attacks are rolled on the sheet.
-- **In progress:** Claude — site restyle (`feat/site-restyle`, in `tenebris-claude`), waiting for Gabriel's look. Before that: role and calling talents (spec `docs/specs/talents.md`, all 16 roles done, T1–T7), branch `feat/talents-roles`, waiting for Gabriel's review and merge.
+- **In progress:** Claude — Stage 4 step 20, the phone remote (`/play`), branch `feat/phone-controller` in `tenebris-claude`; spec `docs/specs/phone-controller.md` (P1–P6), answered by Gabriel 2026-12-03; **P1–P4 done** (the page, Join on the TV, the Remote button, the wake lock; health with − / + / Ward, condition notes, death rolls, live; the hexagon pad, up following the TV; the board's actions, aiming with the pad and a red ring on the TV, the attack card, Your turn + buzz, "Playing from your phone" on the laptop; then the pad became a trackpad: hold to walk, swipe for targets, tap = OK); **P5 done** (six round buttons: Actions, Rolls, Inventory, Spellbook, Rest drawers with the sheet's own blocks, and Sheet). Step 20's "Done when" met in a check (not ticked: Gabriel tries it on a real phone first). P6 (an e2e test of the remote) next, ask first.
 
 ## Next
 
@@ -39,6 +39,32 @@ Every AI reads this first and adds a Log entry last. Newest entry on top.
 See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
+
+### 2026-12-03 (phone remote P2–P4 and the trackpad) — Claude (Gabriel: "Go for it" each step; "go track pad instead of dial arrows")
+`feat/phone-controller`, not pushed: P2 `e04972c` (health), P3 `cf898dd` (pad, up follows the TV), P4 `604132e` (the
+board's actions, aiming, ring on the TV, one device at a time), then the trackpad. Details and checks: the spec's P2–P4
+notes. New server bits: `POST /api/tokens/:id/aim`, `apps/server/src/remoteSockets.js` ('tv-up', 'remote-open'/
+'remote-closed' -> 'remotes'). Rules: `sideAlong`, `padSteps` (board/hex.ts, 3 tests). Tune: 'Turn' aimColor/aimGlow/aimOpacity.
+- **For every AI:** `npm run dev` in apps/server is `node --watch`; ending the server by its port leaves the watcher,
+  which restarts the server on the next file change (it grabbed 4001 again and gave empty 502s mid-test). For checks,
+  start it as `node --env-file=../../.env src/index.js`. 14 orphan watchers from today are left on this PC (folder
+  unknown, none serving); Gabriel decides whether to end them. Port 4000's server (12-01) is Gabriel's: untouched.
+- Next: P5 (the drawers), then P6 (an e2e test). Step 20 not ticked: Gabriel tries it on a real phone first.
+
+### 2026-12-03 (phone remote P1) — Claude (Gabriel: "Let's start the remote track", "go ahead and start")
+Branch `feat/phone-controller` (from `feat/site-restyle` at `aaa3e93`), not pushed. Spec `docs/specs/phone-controller.md`
+(Gabriel's answers: a real remote, hex arrow pad that also steps through targets, drawers Actions / Rolls / Inventory /
+Spellbook / Rest / Full sheet, health with − / + and conditions as notes, the board's actions on it, one device at a time,
+up = up on the TV, wake lock, a buzz on your turn). **P1:**
+- `features/play/PlayPage.tsx` at `/campaign/:campId/play`: outside `AppLayout` (no site menus), inside `RequireLogin`
+  (logged out -> login -> back). Shows the player's character (one per tale) and the tale; the DM and a player with no
+  character get a message. Controls come in P2–P5. `features/play/useWakeLock.ts` keeps the screen on.
+- **Join** on the TV's dock (`hud/RemoteJoin.tsx`; `CameraDock` takes children): a big QR code in the middle, drawn into
+  `<body>` with a portal (the dock's transform/blur would pin a fixed child to the dock). New dependency `qrcode-generator`.
+- The tale's page: a **Remote** button for players. New HUD icon `phone`.
+- Checked: typecheck, 361/361, screenshots (iPhone-sized remote in a throwaway tale, deleted after; the TV's Join code).
+- Note: the QR holds the TV page's address, so on a home network open the board on the laptop's IP, not localhost.
+- Test data: in the leftover "Smoke Test Campaign" tales, `smoketest` is the DM and `smoketest2` (no characters) a player.
 
 ### 2026-12-03 (status bar seam) — Claude (Gabriel: "some of the themes header doesn't quite match the status bar")
 `feat/site-restyle`, pushed. The status bar is solid (theme-color) but the top bar was 82% see-through, so the

@@ -1,0 +1,107 @@
+/* The remote's health (features/play/RemoteHealth.tsx): a thick bar with the numbers on it, the conditions as notes,
+   and big Damage (−) / Heal (+) buttons around the amount. */
+
+.health { display: flex; flex-direction: column; gap: 10px; }
+
+/* ---- the bar, with HP / max written on it ---- */
+.bar {
+    position: relative;
+    height: 36px;
+    border-radius: 999px;
+    background: var(--ui-chip);
+    border: 1px solid var(--ui-line);
+    overflow: hidden;
+}
+.fill { height: 100%; transition: width 300ms ease; }
+.good { background: #5c9a52; }
+.hurt { background: #d9a13b; }
+.low  { background: #c4553f; }
+.numbers {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+}
+.ward { font-weight: 600; opacity: 0.85; }
+
+/* ---- the conditions, as one quiet line ---- */
+.notes { margin: 0; text-align: center; color: var(--ui-danger); font-size: var(--ui-size-sm); font-weight: 600; }
+
+/* ---- − amount + Ward ---- */
+.controls { display: flex; align-items: center; justify-content: center; gap: 10px; }
+
+.change {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid var(--ui-line-strong);
+    background: var(--ui-chip);
+    color: var(--ui-text);
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1;
+}
+.damage { color: #e07a64; }
+.heal { color: #7cc06f; }
+.change:active, .wardBtn:active { background: var(--ui-press); }
+.change:disabled, .wardBtn:disabled { opacity: 0.45; }
+
+.amount {
+    width: 76px;
+    height: 48px;
+    box-sizing: border-box;
+    border-radius: var(--ui-radius);
+    border: 1px solid var(--ui-line-strong);
+    background: var(--ui-field);
+    color: var(--ui-text);
+    font-size: 1.25rem;      /* 16px or more: iPhones don't zoom into the field */
+    font-weight: 700;
+    text-align: center;
+}
+
+.wardBtn {
+    height: 48px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--ui-line-strong);
+    background: var(--ui-chip);
+    color: var(--ui-text);
+    font-size: var(--ui-size-sm);
+    font-weight: 600;
+}
+
+.error { margin: 0; text-align: center; color: var(--ui-danger); font-size: var(--ui-size-sm); }
+
+/* ---- 0 HP: the death rolls ---- */
+.death {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: var(--ui-radius);
+    border: 1px solid color-mix(in srgb, #c4553f 50%, transparent);
+    background: color-mix(in srgb, #c4553f 12%, transparent);
+}
+.deathTitle { font-weight: 700; }
+.marks { display: flex; gap: 4px; }
+.mark { width: 16px; height: 16px; border-radius: 4px; border: 2px solid; box-sizing: border-box; }
+.success { border-color: #5c9a52; }
+.failure { border-color: #c4553f; }
+.success.checked { background: #5c9a52; }
+.failure.checked { background: #c4553f; }
+.deathRoll {
+    height: 40px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 0;
+    background: var(--ui-accent);
+    color: var(--ui-accent-ink);
+    font-weight: 700;
+}
+.deathRoll:disabled { opacity: 0.45; }

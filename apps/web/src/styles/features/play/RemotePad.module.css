@@ -1,0 +1,85 @@
+/* The remote's pad (features/play/RemotePad.tsx): a flat-top hexagon trackpad (useTrackpad.ts), faint marks for its six sides, OK in the middle while aiming. */
+
+.area { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+
+/* movement left, and the action / bonus / reaction dots */
+.status {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 6px 12px;
+    color: var(--ui-muted);
+    font-size: var(--ui-size-sm);
+    font-weight: 600;
+    text-align: center;
+}
+.dots { display: flex; gap: 6px; }
+.dot {
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--ui-accent);
+    color: var(--ui-text);
+    font-size: 0.75rem;
+}
+.spent { border-color: var(--ui-line); color: var(--ui-faint); text-decoration: line-through; }
+
+/* ---- the pad: a hexagon (flat top, like the board's hexes) ---- */
+.pad {
+    /* as big as fits: the width, and the height the rest of the remote leaves (about 450px) */
+    --size: min(250px, 62vw, calc((100dvh - 450px) / 0.866));
+    position: relative;
+    width: var(--size);
+    height: calc(var(--size) * 0.866);          /* a flat-top hexagon is √3/2 as tall as it is wide */
+    clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+    background: var(--ui-chip);
+    touch-action: none;                         /* the thumb drives the pad: no scrolling or zooming the page */
+}
+
+/* the six sides, as faint marks (the pad is one touch surface, not buttons): turned to face out, then pushed out
+   from the middle. The side being held lights up. */
+.mark {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 40px;
+    height: 40px;
+    margin: -20px 0 0 -20px;
+    display: grid;
+    place-items: center;
+    color: var(--ui-faint);
+    transform: rotate(var(--turn)) translateY(calc(var(--size) * -0.33));
+    transition: color 120ms, transform 120ms;
+    pointer-events: none;
+}
+.mark svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.markOn { color: var(--ui-accent); transform: rotate(var(--turn)) translateY(calc(var(--size) * -0.36)) scale(1.25); }
+
+/* the middle: empty while moving (hold off it to walk); OK while aiming (a tap anywhere picks) */
+.middle {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 64px;
+    height: 64px;
+    margin: -32px 0 0 -32px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid var(--ui-line-strong);
+    background: var(--bg);
+    color: var(--ui-text);
+    font-weight: 700;
+    font-size: 1.05rem;
+    pointer-events: none;
+}
+
+/* off your turn in a fight */
+.waiting { opacity: 0.45; }
+
+/* ---- aiming (P4): the pad turns red-edged, OK lights up, and the line above says who's picked ---- */
+.aiming { background: color-mix(in srgb, #ff5a4a 16%, var(--ui-chip)); }
+.aiming .middle { background: #c4553f; border-color: #ff5a4a; color: #fff; }
+.aimLine { flex-direction: column; gap: 2px; color: var(--ui-text); }
+.aimLine strong { font-size: 1.05rem; }
+.aimLine span { color: var(--ui-muted); font-weight: 500; }

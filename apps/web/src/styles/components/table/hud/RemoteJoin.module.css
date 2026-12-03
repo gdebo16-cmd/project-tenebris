@@ -1,0 +1,40 @@
+/* The TV's Join button and its QR code (hud/RemoteJoin.tsx). The glass and icon buttons are Hud.module.css. */
+
+/* the button: the phone icon with the word, wider than the dock's icon-only buttons */
+.join {
+    display: flex;
+    gap: 6px;
+    width: auto;
+    padding: 0 12px 0 10px;
+    font-size: var(--hud-size-sm);
+    font-weight: 600;
+}
+
+/* the board dimmed behind the code; a click on it closes */
+.veil {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: grid;
+    place-items: center;
+    background: rgb(0 0 0 / 0.55);
+}
+
+.card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 24px 28px 20px;
+    border-radius: calc(var(--hud-radius) + 6px);
+    text-align: center;
+}
+
+/* big: the TV is across the room */
+.code { width: min(360px, 60vh); height: min(360px, 60vh); border-radius: 10px; }
+
+.title { margin-top: 6px; font-size: 1.25rem; }
+.text { color: var(--hud-muted); }
+
+.close { position: absolute; top: 8px; right: 8px; }

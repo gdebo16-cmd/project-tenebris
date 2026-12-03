@@ -1,0 +1,107 @@
+/* The remote's drawers (features/play/RemoteDrawers.tsx): a row of round buttons with a symbol and a word, and the
+   drawer that slides up over the pad holding the sheet's own blocks. */
+
+/* ---- the round buttons ---- */
+.buttons { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; position: relative; z-index: 21; }
+
+.round {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ui-muted);
+    font: 600 0.7rem/1.1 var(--ui-font);
+    text-decoration: none;
+    touch-action: manipulation;
+}
+.circle {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--ui-chip);
+    border: 1px solid var(--ui-line-strong);
+    color: var(--ui-text);
+    transition: background 120ms, color 120ms, border-color 120ms;
+}
+.round:active .circle { background: var(--ui-press); }
+.on { color: var(--ui-accent); }
+.on .circle { background: color-mix(in srgb, var(--ui-accent) 22%, var(--ui-chip)); border-color: var(--ui-accent); color: var(--ui-accent); }
+
+/* ---- the drawer ---- */
+.veil { position: fixed; inset: 0; z-index: 19; background: rgb(0 0 0 / 0.4); }
+
+.drawer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    /* above the round buttons (they stay, to switch drawers) */
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 74px);
+    z-index: 20;
+    max-height: calc(100dvh - 120px - max(16px, env(safe-area-inset-bottom)));
+    display: flex;
+    flex-direction: column;
+    border-radius: 18px 18px 0 0;
+    background: var(--bg);
+    border-top: 1px solid var(--ui-line-strong);
+    box-shadow: 0 -12px 30px rgb(0 0 0 / 0.35);
+    animation: drawerIn 180ms ease-out;
+}
+@keyframes drawerIn { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.head {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 52px 8px;
+    touch-action: none;               /* the handle can be dragged down */
+}
+.handle { position: absolute; top: 6px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: var(--ui-line-strong); }
+.title { margin: 0; font-family: var(--ui-font-display); font-size: var(--ui-size-lg); }
+.close {
+    position: absolute;
+    right: 10px;
+    top: 8px;
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ui-chip);
+    color: var(--ui-text);
+}
+
+/* the last roll's result, so it can be read without closing the drawer */
+.result {
+    margin: 0 12px 8px;
+    padding: 8px 12px;
+    border-radius: var(--ui-radius);
+    background: var(--ui-chip);
+    color: var(--ui-text);
+    font-size: var(--ui-size-sm);
+    text-align: center;
+}
+
+/* blocks made of tiles that stretch to their box get a height here (on the sheet, the layout grid gives it) */
+.box { flex: none; }
+.core { height: 110px; }
+.stats { height: 230px; }
+.skills { height: 400px; }
+
+/* the sheet's blocks, one under the other; what doesn't fit scrolls */
+.body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 0 12px 14px;
+}

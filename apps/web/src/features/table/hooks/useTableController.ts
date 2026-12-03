@@ -4,6 +4,7 @@ import { shownTurn } from '../../../components/table/board/models/BoardModels.ts
 import { useParams, useSearchParams } from 'react-router'
 import { useScene, usePaint, usePlaceToken, useMoveToken, useRemoveToken, useTableSync, useSetLook, useTableFeed, useTableAct, useAddAffliction, useAddOverlay, useRemoveOverlay, useResetFog, useClearMap, useChangeFeature, useTokenActions, type Token, type PlaceRequest } from './tableQueries.ts'
 import { DECLARE, useDeclareAttack } from './attackQueries.ts'
+import { useRemotesOpen } from './remoteQueries.ts'
 import { turnBudgetOf } from './turnBudget.ts'
 import { FEET_PER_HEX } from '@tenebris/rules/board'
 import { visibleFrom } from '@tenebris/rules/sight'
@@ -274,7 +275,9 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
         return [x, 0.1 + liftOf(heights, selectedToken), z];
     }, [selectedToken?.q, selectedToken?.r, heights]);
 
-    const canMove = (t: Token) => isDm || t.ownerId === data?.userId;
+    // step 20: while this player's phone remote is open, they move and act from it, not from this board
+    const onPhone = useRemotesOpen(board).includes(data?.userId ?? -1) && !isDm;
+    const canMove = (t: Token) => isDm || (t.ownerId === data?.userId && !onPhone);
 
     // ---- first person (camera C4 / turn economy E7): look through a token's eyes ----
     // The DM can look through any token, a player through their own (the same tokens they may move). Fog applies: the
@@ -311,7 +314,7 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
         }
         return best;
     }, [eyesId]);   // eslint-disable-line react-hooks/exhaustive-deps -- on purpose: only when Eyes opens on a token
-    const lookThrough = (t: Token | null) => setEyesId(t && canMove(t) ? t.id : null);
+    const lookThrough = (t: Token | null) => setEyesId(t && (isDm || t.ownerId === data?.userId) ? t.id : null);   // looking is fine with a remote open
     // E3: in a fight, on the selected token's own turn, the way it would walk is shown, red past the movement it has
     // left (HoverLayer). Out of a fight, or off its turn, nothing is drawn (the board stays clean, as before).
     const movable = !editing && selectedToken && canMove(selectedToken) ? selectedToken : null;
@@ -413,6 +416,7 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
         if (tool.type !== 'move') return;           // other tools act on the hex underneath
         e.stopPropagation();                        // don't also click the hex below
         if (wasDrag(e)) return;
+        if (onPhone && token.ownerId === data?.userId) return setMessage('Playing from your phone: move and act on the remote');
         if (!canMove(token)) return setMessage(`${token.name} isn't yours to move`);
         setMessage('');
         setPicked([]);                              // a token or objects: one kind of selection at a time

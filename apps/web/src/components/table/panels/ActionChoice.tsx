@@ -7,7 +7,8 @@
 import { type Token, type Turns, campOf, useTokenActions, useDash, useDodge, useDisengage, useHide, useSearch, useUseObject, useEndTurn, useScene } from '../../../features/table/hooks/tableQueries.ts'
 import { type Acting } from '../../../features/table/hooks/tableTypes.ts'
 import { turnBudgetOf, tokenKey } from '../../../features/table/hooks/turnBudget.ts'
-import { messageOf } from '../../../features/table/hooks/tableUtils.ts'
+// from the sheets' tools, not the table's: tableUtils.ts brings the 3D engine into every page that uses this (the phone remote)
+import { messageOf } from '../../../features/sheets/sheetTools.ts'
 import { type ActChoice } from '@tenebris/rules/combat'
 import { HudIcon, type HudIconName } from '../hud/HudIcon.tsx'
 import { DECLARE, useTableAttacks, useCancelAttack } from '../../../features/table/hooks/attackQueries.ts'

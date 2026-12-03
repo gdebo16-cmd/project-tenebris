@@ -2,6 +2,7 @@ import compression from 'compression';
 import express from "express";
 import connectPgSimple from 'connect-pg-simple';
 import pool from './db.js';
+import { greetRemote, listenForRemote } from './remoteSockets.js';
 import apiRoutes from './routes/api.js';
 import session from "express-session"; //import use of per-session structure
 import path from "path";
@@ -98,7 +99,11 @@ io.on('connection', (socket) => {
 		socket.join(`campaign:${campId}`);
 		if (rows[0].role === 'dm' && opts?.view !== 'players') socket.join(`campaign:${campId}:dm`);
 		else socket.leave(`campaign:${campId}:dm`);
+		if (rows[0].role === 'dm') (socket.data.dmOf ??= new Set()).add(campId);
+		greetRemote(socket, campId);      // step 20: the TV's way up, and whose phone remote is open
 	});
+	// step 20, the phone remote: the TV's way up, and remotes opening and closing (remoteSockets.js)
+	listenForRemote(io, socket, userId);
 	socket.on('roll', (label) => {
 		if (!socket.data.characterId || typeof label !== 'string') return;
 		const roll = {
