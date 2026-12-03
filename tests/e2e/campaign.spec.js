@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
-import { login } from './helpers.js';
+import { login, closePagesAfterEach } from './helpers.js';
+
+closePagesAfterEach(test);
 
 test('a DM creates a tale and a player joins it', async ({ browser }) => {
   // Two separate browsers = two separate logins, like two real people.

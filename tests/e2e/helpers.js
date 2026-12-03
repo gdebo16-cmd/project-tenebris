@@ -17,3 +17,12 @@ export async function login(page, username = 'smoketest') {
   await page.goto('/home');
   await expect(page).toHaveURL(/\/home/);
 }
+
+// For a file whose tests open their own windows (browser.newContext(), a DM and a player): close them all when each test
+// ends. Playwright only closes the one `page` it made. Left open, the earlier tests' 3D tables keep drawing in the
+// background, and late in a run a new table page can sit on its loader for more than 30 seconds.
+export function closePagesAfterEach(test) {
+  test.afterEach(async ({ browser }) => {
+    await Promise.all(browser.contexts().map((context) => context.close()));
+  });
+}

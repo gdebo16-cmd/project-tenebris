@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
-import { login } from './helpers.js';
+import { login, closePagesAfterEach } from './helpers.js';
+
+closePagesAfterEach(test);
 
 // The block sheet (R5) is the sheet at /characters/:id: it loads from /api/sheets, and a to-hit roll comes back from the server.
 test('new sheet: loads and rolls through the server', async ({ page }) => {

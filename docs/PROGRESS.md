@@ -40,6 +40,16 @@ See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
 
+### 2026-12-03 (e2e: turns.spec) — Claude (the one failure left at merge 11bbb8b)
+`feat/site-restyle` fast-forwarded to main (11bbb8b: the merge plus main's 278 monster portraits), then one fix.
+- Not a stale test, not a HUD bug: `turns.spec`'s "More" button wasn't found because the DM's table page was still on
+  its lazy-load loader (App.jsx:48) after 30 s. It passed alone and failed only late in a full one-worker run: the tests
+  open their own windows (`browser.newContext()`, 20 of them) and never closed them, so earlier 3D tables kept drawing
+  in the same browser. The new portraits made each table heavier and tipped it over.
+- `tests/e2e/helpers.js`: `closePagesAfterEach(test)` closes every window after each test; called in actions,
+  campaign, sheet-new and turns specs.
+- Full e2e locally on the merged code: 24 passed, 1 skipped, 0 failed (5.1 min).
+
 ### 2026-12-03 (e2e fixes) — Claude (the 6 failing e2e tests after the merge; Gabriel: "Yes")
 Same branch, **`feat/site-restyle`**, not pushed. All 6 were tests to update, none an app bug or the unrun migrations:
 - `playwright.config.js`: **one worker always**. The tests share smoketest's first character; two files at once

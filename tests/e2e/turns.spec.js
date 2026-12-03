@@ -5,10 +5,12 @@
 // and uses its action, the next round gives everything back, Dash adds a speed. The players' view (the TV) gets no
 // monster HP; the DM window opens with its minimap. The character's HP is put back, and the tale deleted, at the end.
 import { test, expect } from '@playwright/test';
-import { login } from './helpers.js';
+import { login, closePagesAfterEach } from './helpers.js';
 
 // Both tests fight with the same test character: one at a time, or one's hits change the other's HP
 test.describe.configure({ mode: 'serial' });
+
+closePagesAfterEach(test);
 
 test('turn economy: movement, actions, Dash and the reset, as the server keeps them', async ({ browser }) => {
   test.setTimeout(150_000);          // the player's 3D table and the TV view are slow pages in a test browser

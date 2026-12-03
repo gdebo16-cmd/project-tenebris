@@ -7,7 +7,9 @@
 // walks out of the first bandit's reach (the DM's pop-up says yes, the bandit strikes, the walk goes on); later that
 // bandit walks out of the hero's reach (the player's pop-up says yes). The tale is deleted at the end.
 import { test, expect } from '@playwright/test';
-import { login } from './helpers.js';
+import { login, closePagesAfterEach } from './helpers.js';
+
+closePagesAfterEach(test);
 
 test('actions: Help gives the next attack advantage, Dodge gives disadvantage', async ({ browser }) => {
   test.setTimeout(120_000);           // the player's 3D table page (A4) is slow to load in a test browser
