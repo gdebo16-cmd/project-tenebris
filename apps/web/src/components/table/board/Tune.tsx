@@ -16,7 +16,7 @@ import { createContext, Suspense, useContext, useEffect, useMemo, useRef, useSta
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { PerspectiveCamera, OrthographicCamera, Stars, Sky, useProgress } from '@react-three/drei'
 import { EffectComposer, N8AO, Bloom, Vignette, ToneMapping } from '@react-three/postprocessing'
-import { ToneMappingMode } from 'postprocessing'
+import { ToneMappingMode, type VignetteEffect } from 'postprocessing'
 import { Leva, useControls, button, levaStore } from 'leva'
 import * as THREE from 'three'
 import { Color, MathUtils, Vector3, type DirectionalLight, type Mesh, type ShaderMaterial, MeshBasicMaterial } from 'three'
@@ -31,6 +31,7 @@ import { usePhotoOn, setPhotoSamples } from '../../../features/table/hooks/photo
 import { PathTracer } from '../../three/PathTracer.tsx'
 import '../../three/shaderShim.ts'
 import { photoSky } from './lighting/photoSky.ts'
+import { liveMood, glideMood } from './lighting/moodGlide.ts'
 import { startZoom } from '../../../features/table/hooks/tableUtils.ts'
 import { MeshReflectorMaterial, Environment, Lightformer, Clouds, Cloud } from '@react-three/drei'
 
@@ -341,15 +342,22 @@ function SkyDome() {
 }
 
 // The sky light, the soft fill, the sun (it casts the shadows) and the lamp over the table
-function Lights({ mood, moodName, radius, shadowMapSize, castShadow, photo }: { mood: MoodTune; moodName: SceneMood; radius: number; shadowMapSize: number; castShadow: boolean; photo: boolean }) {
+function Lights({ mood, moodName, radius, shadowMapSize, castShadow, photo, gliding }: { mood: MoodTune; moodName: SceneMood; radius: number; shadowMapSize: number; castShadow: boolean; photo: boolean; gliding: boolean }) {
     const t = useTune();
     const fill = t['Fill'], stars = t['Stars'];
+    // the fill light's colour follows the time of day as it glides (moodGlide.ts); its picture of the light is redrawn
+    // every frame only while the time of day is changing (frames: Infinity), then once and kept
+    const lamp = useRef<Mesh>(null);
+    useFrame(() => {
+        const material = lamp.current?.material as MeshBasicMaterial | undefined;
+        material?.color.copy(liveMood.lamp).multiplyScalar(fill.power);
+    });
     const reach = rimOuter(radius) + 3;     // how far the sun's shadows reach from the centre: the whole board and its rim
     const shadowSize = Math.max(512, shadowMapSize);
     return (
         <>
-            <Environment resolution={fill.resolution}>
-                <Lightformer intensity={fill.power} color={mood.lamp} position={[0, fill.height, 0]} scale={fill.size}/>
+            <Environment resolution={fill.resolution} frames={gliding ? Infinity : 1}>
+                <Lightformer ref={lamp} intensity={fill.power} color={mood.lamp} position={[0, fill.height, 0]} scale={fill.size}/>
 
             </Environment>
             {/* photo mode: no clouds (they're flat cards that turn to face the camera; the path tracer would see white sheets) */}
@@ -371,11 +379,14 @@ function Effects({ mood }: { mood: MoodTune }) {
     const ao = t['AO'], bloom = t['Bloom'], vignette = t['Vignette'];
     const toneMode = ToneMappingMode[t['Canvas'].toneMapping as keyof typeof ToneMappingMode] ?? ToneMappingMode.ACES_FILMIC;
     const samples = Math.round(t['Canvas'].multisampling);
+    // the vignette darkens and lightens with the time of day as it glides (moodGlide.ts)
+    const vignetteRef = useRef<VignetteEffect>(null);
+    useFrame(() => { if (vignetteRef.current) vignetteRef.current.darkness = vignette.on ? liveMood.vignette * vignette.darknessScale : 0; });
     return (
         <EffectComposer key={samples} multisampling={samples}>
             <N8AO enabled={ao.on} halfRes={ao.halfRes} aoRadius={ao.radius} distanceFalloff={ao.distanceFalloff} intensity={ao.intensity} color={ao.color} />
             <Bloom opacity={bloom.on ? 1 : 0} luminanceThreshold={bloom.threshold} luminanceSmoothing={bloom.smoothing} intensity={bloom.intensity} mipmapBlur />
-            <Vignette offset={vignette.offset} darkness={vignette.on ? mood.vignette * vignette.darknessScale : 0} />
+            <Vignette ref={vignetteRef} offset={vignette.offset} darkness={vignette.on ? mood.vignette * vignette.darknessScale : 0} />
             <ToneMapping mode={toneMode} />
         </EffectComposer>
     );
@@ -465,6 +476,19 @@ function BoardPhoto({ photo, drawWhenOff, mood }: { photo: boolean; drawWhenOff:
         environment={sky} bounces={look.bounces} screenResolution />;
 }
 
+// Moves the live colours towards this mood every frame, at the sun's pace (Lights.sunGlide), and says when a change
+// starts and ends (only then: a re-render per frame would be wasteful)
+function MoodGlide({ mood, onGliding }: { mood: MoodTune; onGliding: (on: boolean) => void }) {
+    const speed = useTune()['Lights'].sunGlide;
+    const was = useRef(false);
+    glideMood(mood, speed, 0);                      // the very first time: start at this mood
+    useFrame((_, delta) => {
+        const moving = glideMood(mood, speed, Math.min(delta, 0.1));
+        if (moving !== was.current) { was.current = moving; onGliding(moving); }
+    });
+    return null;
+}
+
 // Keeps the clock that water, fog and dust read
 function Clock() {
     useFrame((_, delta) => { waterTime.value += delta; });
@@ -483,16 +507,19 @@ function TuneStage({ look, radius, frame, noEffects, children }: { look: SceneLo
     // until they have photo stand-ins (board-ultra step 2)
     const photo = usePhotoOn() && graphics.ultra;
     const lens = show.effects && !noEffects && !photo;
+    const [gliding, setGliding] = useState(false);       // the time of day is changing right now (MoodGlide)
     return (
         <TuneContext.Provider value={values}>
             <Clock />
             <TuneCamera />
-            <color attach="background" args={[mood.background]} />
-            <Lights mood={mood} moodName={moodName} radius={radius} shadowMapSize={graphics.shadowMapSize} castShadow={graphics.shadows !== 'off'} photo={photo} />
+            {/* the time of day glides: every colour from the mood moves with the sun (moodGlide.ts) */}
+            <MoodGlide mood={mood} onGliding={setGliding} />
+            <primitive object={liveMood.background} attach="background" />
+            <Lights mood={mood} moodName={moodName} radius={radius} shadowMapSize={graphics.shadowMapSize} castShadow={graphics.shadows !== 'off'} photo={photo} gliding={gliding} />
             {/* the felt goes on forever unless the Room or the World is on */}
             <Tabletop wood={values['Table'].wood} surface={values['Table'].felt} felt={!room && !values['World'].on} radius={radius} frame={frame} />
             {room && <Room radius={radius} />}
-            {!room && values['World'].on && <World look={values['World']} moodName={moodName} horizon={mood.horizon} radius={radius} />}
+            {!room && values['World'].on && <World look={values['World']} moodName={moodName} radius={radius} />}
 
             {/* the game: hexes, tokens, overlays, the camera (BoardCanvas.tsx) */}
             {children}
@@ -500,7 +527,7 @@ function TuneStage({ look, radius, frame, noEffects, children }: { look: SceneLo
             {show.weather && !photo && look.weather === 'rain' && <Rain radius={radius} look={values['Rain']} />}
             {show.weather && !photo && look.weather === 'snow' && <Snow radius={radius} look={values['Snow']} />}
             {show.weather && !photo && look.weather === 'fog' && <DriftingFog radius={radius} look={values['Fog']} />}
-            {show.dust && !photo && <Dust radius={radius} look={{ ...values['Dust'], color: mood.dust }} />}
+            {show.dust && !photo && <Dust radius={radius} look={{ ...values['Dust'], color: liveMood.dust }} />}
             {/* ?nofx in the address turns the lens off too: a quick test without opening the panel */}
             {lens && <Effects mood={mood} />}
             {/* Ultra: photo mode's path tracer (it draws the picture itself only while photo mode is on) */}
