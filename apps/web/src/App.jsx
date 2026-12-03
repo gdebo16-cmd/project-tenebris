@@ -15,7 +15,6 @@ import CreateCampaign from './features/campaign/CreateCampaign';
 import CampaignList from './features/campaign/CampaignList';
 import JoinCampaign from './features/campaign/JoinCampaign';
 import CharactersPage from './features/characters/CharactersPage';
-import { ContentProvider } from './hooks/ContentContext';
 import AppLayout from './components/layout/AppLayout';
 import Loader from './components/ui/Loader.jsx';
 
@@ -33,7 +32,7 @@ function ThemeWatcher() {
 function App() {
     return (
         <BrowserRouter>
-            <ContentProvider>
+            {/* the game content pack is loaded once someone is logged in: RequireLogin.jsx */}
             <ThemeWatcher />
             <Routes>
                 <Route path="/" element={<Navigate to="/login" replace />} />
@@ -62,7 +61,6 @@ function App() {
                 </Route>
                 <Route path="*" element={<p>Page not found. <a href="/home">Go home</a></p>} />
             </Routes>
-            </ContentProvider>
         </BrowserRouter>
     );
 }
