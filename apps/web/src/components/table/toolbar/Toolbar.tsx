@@ -1,11 +1,16 @@
-// The tools beside the board (spec: docs/specs/table-toolbar.md). One row of buttons, in two groups:
+// The board's tools, in the HUD's dock at the bottom centre (spec: docs/specs/table-toolbar.md; look: hud.css).
+// Two groups of buttons in the dock, then whatever the page adds (the camera menu: TablePanels.tsx):
 //   tools : Move, Select, Delete (and Shapes, Measure in a session). A tool changes what a click on the board does.
-//   tabs  : Paint, Object, Character, Settings. A tab changes what the panel shows.
+//   tabs  : Paint, Object, Character, Settings. A tab opens its panel, a card on the right; the same button (or Esc)
+//           closes it again, so the board is free whenever no panel is needed.
 // No button does both: picking a tool leaves the panel alone, and picking a tab picks no tool.
-import { type ReactNode, useState } from 'react'
+// What a tool needs (a shape's kind and size, Delete's brush) shows in a small card above the dock, only while picked;
+// the hint (what a click does now, or what went wrong) is one quiet line above the dock.
+import { type ReactNode, useEffect, useState } from 'react'
 import { type Tool } from '../../../features/table/hooks/tableTypes.ts'
 import { type AreaKind } from '@tenebris/rules/sight'
-import styles from '../../../styles/components/table/toolbar/Toolbar.module.css'
+import hud from '../../../styles/components/table/hud/Hud.module.css'
+import { HudIcon, type HudIconName } from '../hud/HudIcon.tsx'
 import { isPressed } from './parts/ToolButton.tsx'
 import { type ToolbarProps, type PanelProps } from '../../../features/table/hooks/toolbarTypes.ts'
 import { StatusLine } from './parts/StatusLine.tsx'
@@ -16,24 +21,20 @@ import { ObjectsPanel } from './panels/ObjectsPanel.tsx'
 import { CharacterPanel } from './panels/CharacterPanel.tsx'
 import { SettingsPanel } from './panels/SettingsPanel.tsx'
 
-const icon = (name: string) => `/icons/toolbar/${name}.svg`;
-const sidebarOpenIcon = icon('SidebarOpen');
-const sidebarCloseIcon = icon('SidebarClose');
-
 const TOOLS_OPEN_KEY = 'tenebris-board-tools'
 const TOOLS_TAB_KEY = 'tenebris-board-tools-tab'
 
 // ---- the tools: what a click on the board does ----
-type ToolChoice = { id: string; label: string; icon: string; tool: Tool };
+type ToolChoice = { id: string; label: string; icon: HudIconName; tool: Tool };
 
 function toolsFor(isDm: boolean, editing: boolean, current: Tool): ToolChoice[] {
-    const tools: ToolChoice[] = [{ id: 'move', label: 'Move', icon: icon('Move'), tool: { type: 'move' } }];
-    if (isDm) tools.push({ id: 'select', label: 'Select', icon: icon('Select'), tool: { type: 'select' } });
-    if (isDm) tools.push({ id: 'delete', label: 'Delete', icon: icon('Remove'), tool: { type: 'erase' } });
+    const tools: ToolChoice[] = [{ id: 'move', label: 'Move', icon: 'move', tool: { type: 'move' } }];
+    if (isDm) tools.push({ id: 'select', label: 'Select', icon: 'select', tool: { type: 'select' } });
+    if (isDm) tools.push({ id: 'delete', label: 'Delete', icon: 'delete', tool: { type: 'erase' } });
     if (!isDm || !editing) {        // a play session, and players: draw a shape, measure
         const shape: Tool = current.type === 'shape' ? current : { type: 'shape', kind: 'circle' as AreaKind, sizeFt: 10, turns: 0, name: '' };
-        tools.push({ id: 'shapes', label: 'Shapes', icon: icon('Shapes'), tool: shape });
-        tools.push({ id: 'measure', label: 'Measure', icon: icon('Measure'), tool: { type: 'measure' } });
+        tools.push({ id: 'shapes', label: 'Shapes', icon: 'shapes', tool: shape });
+        tools.push({ id: 'measure', label: 'Measure', icon: 'measure', tool: { type: 'measure' } });
     }
     return tools;
 }
@@ -41,8 +42,8 @@ function toolsFor(isDm: boolean, editing: boolean, current: Tool): ToolChoice[] 
 // ---- the tabs: what the panel shows ----
 const TOOL_TABS = ['paint', 'object', 'character', 'settings'] as const;
 type ToolTab = (typeof TOOL_TABS)[number];
-const TAB_LABEL: Record<ToolTab, string> = { paint: 'Paint', object: 'Object', character: 'Character', settings: 'Settings' };
-const TAB_ICON: Record<ToolTab, string> = { paint: icon('Paint'), object: icon('Objects'), character: icon('Character'), settings: icon('Scene') };
+const TAB_LABEL: Record<ToolTab, string> = { paint: 'Paint', object: 'Objects', character: 'Characters', settings: 'Settings' };
+const TAB_ICON: Record<ToolTab, HudIconName> = { paint: 'paint', object: 'objects', character: 'characters', settings: 'settings' };
 
 function tabsFor(isDm: boolean, editing: boolean): ToolTab[] {
     if (!isDm) return [];
@@ -57,8 +58,8 @@ function panelFor(tab: ToolTab, props: PanelProps): ReactNode {
     return <SettingsPanel {...props} />;
 }
 
-function toolsAreOpen() {
-    try { return sessionStorage.getItem(TOOLS_OPEN_KEY) !== 'closed' } catch { return true }
+function panelWasOpen() {
+    try { return sessionStorage.getItem(TOOLS_OPEN_KEY) === 'open' } catch { return false }
 }
 
 function tabFromStorage(allowed: ToolTab[]): ToolTab {
@@ -74,72 +75,90 @@ function rememberTab(tab: ToolTab) {
     try { sessionStorage.setItem(TOOLS_TAB_KEY, tab) } catch { /* private mode */ }
 }
 
-// The tools beside the board. Players see Move, Shapes, Measure and their status line; the DM also gets the tabs.
-export function Toolbar(props: ToolbarProps) {
+// The dock and its panel. Players see Move, Shapes, Measure; the DM also gets the panel buttons.
+// dockExtras: more dock buttons from the page (the camera menu), after a divider.
+export function Toolbar(props: ToolbarProps & { dockExtras?: ReactNode }) {
     const { data, tool, setTool, selectedToken, message, brush, setBrush } = props;
     const isDm = data?.isDm ?? false;
     const editing = props.mode === 'editor';
     const tools = toolsFor(isDm, editing, tool);
     const allowedTabs = tabsFor(isDm, editing);
-    const [open, setOpen] = useState(toolsAreOpen);
+    const [open, setOpen] = useState(panelWasOpen);
     const [tab, setTab] = useState<ToolTab>(() => tabFromStorage([...TOOL_TABS]));
     const currentTab = allowedTabs.includes(tab) ? tab : tabFromStorage(allowedTabs);
-    const toggleOpen = () => setOpen((was) => {
-        const next = !was;
+    const show = (next: boolean) => {
+        setOpen(next);
         try { sessionStorage.setItem(TOOLS_OPEN_KEY, next ? 'open' : 'closed') } catch { /* private mode */ }
-        return next;
-    });
-    // a tab only changes the panel (and opens it): it never picks a tool
-    const openTo = (next: ToolTab) => {
+    };
+    // a tab button opens its panel; pressing the open tab's button again closes it. It never picks a tool.
+    const pressTab = (next: ToolTab) => {
+        if (open && currentTab === next) return show(false);
         setTab(next);
         rememberTab(next);
-        if (!open) toggleOpen();
+        show(true);
     };
+    // Esc closes the panel (unless you're typing in it)
+    useEffect(() => {
+        if (!open) return;
+        const esc = (e: KeyboardEvent) => {
+            const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement;
+            if (e.key === 'Escape' && !typing) show(false);
+        };
+        window.addEventListener('keydown', esc);
+        return () => window.removeEventListener('keydown', esc);
+    }, [open]);
 
-    // Settings is a roomier panel than the tool tabs: the whole toolbar widens while it is the open tab
-    const wide = open && allowedTabs.length > 0 && currentTab === 'settings';
+    const panelOpen = open && allowedTabs.length > 0;
+    // what the picked tool needs: a small card above the dock, only while that tool is picked
+    const hasOptions = tool.type === 'shape' || (tool.type === 'erase' && editing) || !!props.children;
 
     return (
-        <div className={`${styles.toolbar} ${open ? styles.toolbarOpen : styles.toolbarClosed} ${wide ? styles.toolbarWide : ''}`} aria-label="Table tools">
-            <div className={styles.header}>
-                <div className={styles.headerTools}>
-                    <button type="button" className={styles.collapse} aria-expanded={open} aria-controls="board-tools-body"
-                        aria-label={open ? 'Close tools' : 'Open tools'} title={open ? 'Close tools' : 'Open tools'}
-                        onClick={toggleOpen}>
-                        <img src={open ? sidebarCloseIcon : sidebarOpenIcon} alt="" className={styles.tabIcon} />
-                    </button>
-                    {/* the tools: picking one leaves the panel as it is */}
-                    {tools.map((t) => {
-                        const on = isPressed(tool, t.tool);
-                        return (
-                            <button key={t.id} type="button" className={on ? `${styles.headerTab} ${styles.tabOn}` : styles.headerTab}
-                                aria-pressed={on} aria-label={t.label} title={t.label} onClick={() => setTool(t.tool)}>
-                                <img src={t.icon} alt="" className={styles.tabIcon} />
-                            </button>
-                        );
-                    })}
-                    {allowedTabs.length > 0 && <span className={styles.toolGap} aria-hidden="true" />}
-                    {/* the tabs: picking one shows its panel and picks no tool */}
-                    {allowedTabs.map((id) => (
-                        <button key={id} type="button" role="tab" aria-selected={open && currentTab === id}
-                            aria-label={TAB_LABEL[id]} title={TAB_LABEL[id]}
-                            className={open && currentTab === id ? `${styles.headerTab} ${styles.tabOn}` : styles.headerTab}
-                            onClick={() => openTo(id)}>
-                            <img src={TAB_ICON[id]} alt="" className={styles.tabIcon} />
+        <>
+            {panelOpen && (
+                <aside id="board-tools-body" className={`${hud.glass} ${hud.card} ${currentTab === 'settings' ? hud.cardWide : ''}`} aria-label={TAB_LABEL[currentTab]}>
+                    <header className={hud.cardHeader}>
+                        <h2 className={hud.cardTitle}>{TAB_LABEL[currentTab]}</h2>
+                        <button type="button" className={`${hud.iconBtn} ${hud.small}`} aria-label="Close" title="Close (Esc)" onClick={() => show(false)}>
+                            <HudIcon name="close" size={16} />
                         </button>
-                    ))}
-                </div>
-            </div>
-            {open && (
-                <div id="board-tools-body" className={styles.body}>
-                    {/* what the picked tool needs: a shape's kind and size, how wide Delete's drag erases paint */}
+                    </header>
+                    <div className={hud.cardBody}>{panelFor(currentTab, { ...props, editing })}</div>
+                </aside>
+            )}
+            {hasOptions ? (
+                <div className={`${hud.glass} ${hud.options}`}>
                     {tool.type === 'shape' && <ShapeControls tool={tool} setTool={setTool} />}
                     {tool.type === 'erase' && editing && <BrushRow brush={brush} setBrush={setBrush} />}
-                    {allowedTabs.length > 0 && panelFor(currentTab, { ...props, editing })}
                     {props.children}
-                    <StatusLine message={message} selectedToken={selectedToken} tool={tool} editing={editing} isDm={isDm} />
+                    {message && <p className={hud.optionsError} role="alert">{message}</p>}
                 </div>
+            ) : (
+                <StatusLine message={message} selectedToken={selectedToken} tool={tool} editing={editing} isDm={isDm} />
             )}
-        </div>
+            <nav className={`${hud.glass} ${hud.dock}`} aria-label="Table tools">
+                {/* the tools: picking one leaves the panel as it is */}
+                {tools.map((t) => {
+                    const on = isPressed(tool, t.tool);
+                    return (
+                        <button key={t.id} type="button" className={`${hud.iconBtn} ${on ? hud.on : ''}`}
+                            aria-pressed={on} aria-label={t.label} title={t.label} onClick={() => setTool(t.tool)}>
+                            <HudIcon name={t.icon} />
+                        </button>
+                    );
+                })}
+                {/* the panels: a button opens its panel, the same button closes it */}
+                {allowedTabs.length > 0 && <span className={hud.divider} aria-hidden="true" />}
+                {allowedTabs.map((id) => (
+                    <button key={id} type="button" aria-expanded={open && currentTab === id} aria-controls="board-tools-body"
+                        aria-label={TAB_LABEL[id]} title={TAB_LABEL[id]}
+                        className={`${hud.iconBtn} ${open && currentTab === id ? hud.on : ''}`}
+                        onClick={() => pressTab(id)}>
+                        <HudIcon name={TAB_ICON[id]} />
+                    </button>
+                ))}
+                {props.dockExtras && <span className={hud.divider} aria-hidden="true" />}
+                {props.dockExtras}
+            </nav>
+        </>
     );
 }

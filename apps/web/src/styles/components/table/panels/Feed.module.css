@@ -2,8 +2,8 @@
 /* step 17: what just happened, bottom left, readable from across the room */
 .feed {
     position: fixed;
-    left: 2.5dvw;
-    bottom: calc(2.5dvh + 52px);     /* one row above the view buttons, which sit on the bottom line */
+    left: var(--hud-gap);
+    bottom: var(--hud-gap);          /* the bottom line, left of the dock */
     z-index: 1;
     display: flex;
     flex-direction: column;
@@ -19,9 +19,14 @@
     display: flex;
     flex-direction: column;
     padding: 6px 10px;
-    border-radius: 10px;
-    background: color-mix(in srgb, #0c0907 78%, transparent);
-    color: #f3e8d4;
+    border-radius: var(--hud-radius-sm);
+    border: 1px solid var(--hud-line);
+    backdrop-filter: var(--hud-blur);
+    -webkit-backdrop-filter: var(--hud-blur);
+    box-shadow: var(--hud-shadow);
+    font-family: var(--hud-font);
+    background: var(--hud-glass);
+    color: var(--hud-text);
 }
 
 .feedEntry:not(:first-child) { opacity: 0.6; }

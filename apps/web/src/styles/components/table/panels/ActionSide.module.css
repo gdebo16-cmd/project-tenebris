@@ -1,9 +1,8 @@
-/* A token's action block, beside the board on the left, under the turn bar (turn economy E3/E4). On the right it sat
-   over the tools panel. */
+/* A token's action block, on the left under the board pill (turn economy E3/E4); the right is the tools' panel. */
 .side {
     position: fixed;
-    top: 18dvh;
-    left: 12px;
+    top: calc(var(--hud-gap) + 60px);
+    left: var(--hud-gap);
     max-height: 50dvh;
     z-index: 2;
     width: min(340px, 86vw);
@@ -12,16 +11,21 @@
     flex-direction: column;
     gap: 8px;
     padding: 10px 12px;
-    border-radius: 12px;
-    border: 1px solid var(--border, #b27f50);
-    background: color-mix(in srgb, var(--background-color, #141414) 92%, transparent);
-    color: var(--text, #eee);
+    border-radius: var(--hud-radius);
+    border: 1px solid var(--hud-line);
+    background: var(--hud-glass);
+    box-shadow: var(--hud-shadow);
+    backdrop-filter: var(--hud-blur);
+    -webkit-backdrop-filter: var(--hud-blur);
+    font-family: var(--hud-font);
+    color: var(--hud-text);
     font-size: 13px;
 }
 
 .head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.title { margin: 0; font-size: 16px; }
-.close { border: none; background: transparent; color: inherit; font-size: 16px; cursor: pointer; }
+.title { margin: 0; font-size: 14px; font-weight: 600; }
+.close { width: 28px; height: 28px; border: none; border-radius: 8px; background: transparent; color: var(--hud-muted); font-size: 15px; cursor: pointer; }
+.close:hover { background: var(--hud-hover); color: var(--hud-text); }
 
 @media (max-width: 700px) {
     .side { top: auto; bottom: 150px; right: 8px; left: 8px; width: auto; max-height: 40dvh; }

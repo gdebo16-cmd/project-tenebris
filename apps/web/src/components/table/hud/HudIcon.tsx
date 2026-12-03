@@ -1,0 +1,35 @@
+// The HUD's icons: one set of thin line drawings (24 x 24, 1.75 stroke), all drawn in the text colour, so an icon is
+// soft white normally and gold when its button is on (hud.css). Add an icon: one more entry in PATHS.
+const PATHS: Record<string, string> = {
+    move: 'M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3',
+    select: 'M5 4l13 6.5-5.6 1.7L10 18z',
+    delete: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
+    shapes: 'M9.5 14.5a5.5 5.5 0 1 1 5-8M13 11h8v8h-8z',
+    measure: 'M3 16.5L16.5 3 21 7.5 7.5 21zM7 12.5l2 2M10 9.5l2 2M13 6.5l2 2',
+    paint: 'M18.5 3.5a2.1 2.1 0 0 1 3 3L12 16l-4-4zM8 12c-2.5 0-4 1.6-4 4 0 1.8-1 3-2 3.5 1.5.6 3.5.5 5-.5 1.6-1.1 2.5-2.6 2.5-4',
+    objects: 'M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4zM4 7.4l8 4.6 8-4.6M12 12v9.2',
+    characters: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14.8c1.9.7 3.2 2.5 3.5 5.2',
+    settings: 'M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M16 4v4M10 10v4M18 16v4',
+    camera: 'M3 7.5h3.5L8 5h8l1.5 2.5H21v11.5H3zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z',
+    fit: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
+    eye: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+    photo: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM14.3 3.3L9.5 11.6M20.4 9H10.9M18.4 18.2L13.6 9.9M9.7 20.7l4.8-8.3M3.6 15h9.5M5.6 5.8l4.8 8.3',
+    close: 'M6 6l12 12M18 6L6 18',
+    more: 'M5 12h.01M12 12h.01M19 12h.01',
+    boards: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+    tv: 'M3 5h18v12H3zM8 21h8M12 17v4',
+    sheet: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7',
+    play: 'M7 4.5v15L19.5 12z',
+    chevron: 'M8 10l4 4 4-4',
+};
+
+export type HudIconName = keyof typeof PATHS;
+
+export function HudIcon({ name, size = 18 }: { name: HudIconName; size?: number }) {
+    return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75}
+            strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+            <path d={PATHS[name]} />
+        </svg>
+    );
+}

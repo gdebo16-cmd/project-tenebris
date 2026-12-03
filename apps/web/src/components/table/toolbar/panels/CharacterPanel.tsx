@@ -16,7 +16,6 @@ export function CharacterPanel({ data, tool, setTool, placing, setPlacing, summo
     const catalog = useMonsterCatalog(placing === 'summon');
     return (
         <Section id="board-tab-panel-character" labelledBy="board-tab-character">
-            <h2 className={styles.panelTitle}>Characters</h2>
 
             <h3 className={styles.sectionTitle}>Place</h3>
             <ButtonRow>

@@ -7,16 +7,19 @@
     z-index: 20;
     width: min(92vw, 420px);
     padding: 14px 16px;
-    border-radius: 12px;
-    border: 2px solid var(--accent, #e0a040);
-    background: var(--background-color, #141414);
-    color: var(--text, #eee);
+    border-radius: var(--hud-radius);
+    border: 1px solid var(--hud-line-strong);
+    background: var(--hud-glass-solid);
+    backdrop-filter: var(--hud-blur);
+    -webkit-backdrop-filter: var(--hud-blur);
+    font-family: var(--hud-font);
+    color: var(--hud-text);
     box-shadow: 0 8px 30px rgb(0 0 0 / 60%);
 }
 
 .title { margin: 0 0 4px; font-size: 14px; opacity: 0.85; }
 .ask { margin: 0 0 10px; font-size: 16px; font-weight: 600; display: flex; justify-content: space-between; }
-.left { font-variant-numeric: tabular-nums; color: var(--accent, #e0a040); }
+.left { font-variant-numeric: tabular-nums; color: var(--hud-accent); }
 .options { display: flex; flex-direction: column; gap: 6px; }
 
 .option, .no {
@@ -26,7 +29,7 @@
     gap: 2px;
     padding: 8px 10px;
     border-radius: 8px;
-    border: 1px solid var(--border, #b27f50);
+    border: 1px solid var(--hud-line);
     background: transparent;
     color: inherit;
     font: inherit;
@@ -34,24 +37,27 @@
     cursor: pointer;
 }
 
-.option:hover, .no:hover { background: color-mix(in srgb, var(--accent, #e0a040) 18%, transparent); }
+.option:hover, .no:hover { background: var(--hud-active); }
 .no { align-items: center; opacity: 0.8; }
 .detail { font-size: 12px; opacity: 0.8; }
-.error { margin: 8px 0 0; color: #f08080; font-size: 13px; }
+.error { margin: 8px 0 0; color: var(--hud-danger); font-size: 13px; }
 
 /* "Waiting for the DM to react… 7s": the actor's side of the question, small, under the top of the screen */
 .wait {
     position: fixed;
-    top: 14px;
+    top: calc(var(--hud-gap) + 76px);     /* under the turn bar */
     left: 50%;
     transform: translateX(-50%);
     z-index: 20;
     margin: 0;
     padding: 6px 14px;
     border-radius: 999px;
-    border: 1px solid var(--accent, #e0a040);
-    background: var(--background-color, #141414);
-    color: var(--text, #eee);
+    border: 1px solid var(--hud-line-strong);
+    background: var(--hud-glass-solid);
+    backdrop-filter: var(--hud-blur);
+    -webkit-backdrop-filter: var(--hud-blur);
+    font-family: var(--hud-font);
+    color: var(--hud-text);
     font-size: 14px;
     box-shadow: 0 4px 16px rgb(0 0 0 / 50%);
     white-space: nowrap;

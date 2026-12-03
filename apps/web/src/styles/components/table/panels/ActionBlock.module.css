@@ -11,16 +11,16 @@
     gap: 1px;
     padding: 6px 9px;
     border-radius: 8px;
-    border: 1px solid var(--border, #b27f50);
+    border: 1px solid var(--hud-line);
     background: transparent;
     color: inherit;
     font: inherit;
     text-align: left;
     cursor: pointer;
 }
-.item:hover:not(:disabled) { border-color: var(--accent, #d4af37); }
+.item:hover:not(:disabled) { background: var(--hud-hover); }
 .item:disabled { opacity: 0.4; cursor: default; }
-.on { background: color-mix(in srgb, var(--accent, #d4af37) 35%, transparent); border-color: var(--accent, #d4af37); }
+.on, .on:hover:not(:disabled) { background: var(--hud-active); border-color: transparent; color: var(--hud-accent); }
 .detail { font-size: 11px; opacity: 0.8; }
 .reaction { margin: 0; padding: 2px 9px; font-size: 13px; opacity: 0.9; }
 .note { margin: 0; font-size: 12px; opacity: 0.75; }
@@ -28,6 +28,6 @@
 .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .field { font-size: 12px; display: flex; gap: 4px; align-items: center; }
 .number { width: 52px; }
-.chip { padding: 4px 8px; border-radius: 8px; border: 1px solid var(--border, #b27f50); background: transparent; color: inherit; font: inherit; font-size: 12px; cursor: pointer; }
+.chip { padding: 4px 8px; border-radius: 8px; border: 1px solid var(--hud-line); background: transparent; color: inherit; font: inherit; font-size: 12px; cursor: pointer; }
 /* A7: the few words for Use an Object ("drinks a potion"). Written as input[type="text"] so it beats the 2rem rule in base.css */
-input.objectWords[type="text"] { padding: 5px 9px; border-radius: 8px; border: 1px solid var(--border, #b27f50); background: transparent; color: inherit; font: inherit; font-size: 12px; }
+input.objectWords[type="text"] { padding: 5px 9px; border-radius: 8px; border: 1px solid var(--hud-line); background: transparent; color: inherit; font: inherit; font-size: 12px; }

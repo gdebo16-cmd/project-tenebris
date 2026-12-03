@@ -1,5 +1,4 @@
 import { useRef, useState, useEffect } from 'react'
-import { useSearchParams } from 'react-router'
 import { type SceneLook } from '@tenebris/rules/board'
 import { type TableController } from '../../../features/table/hooks/useTableController.ts'
 import { Toolbar } from '../toolbar/Toolbar.tsx'
@@ -9,21 +8,23 @@ import { ActionSide } from './ActionSide.tsx'
 import { ShapeList } from '../toolbar/ShapePanels.tsx'
 import { Feed } from './Feed.tsx'
 import { TurnBar } from './TurnBar.tsx'
-import { BoardSelector } from './BoardLibrary.tsx'
 import { BoardSize } from '../toolbar/BoardSize.tsx'
 import { SelectedObjectCard } from './SelectedObjectCard.tsx'
 import { ReactionAsk, ReactionWait } from './ReactionAsk.tsx'
 import { MadnessWheel } from './MadnessWheel.tsx'
-import { BOARD_VIEWS } from '../board/BoardCamera.tsx'
-import { useGraphics } from '../../../features/table/hooks/graphicsSettings.ts'
-import { usePhotoMode, setPhotoMode } from '../../../features/table/hooks/photoMode.ts'
-import styles from '../../../styles/components/table/panels/TablePanels.module.css'
+import { CameraMenu, CameraDock } from '../hud/CameraMenu.tsx'
+import { BoardPill } from '../hud/BoardPill.tsx'
+import '../../../styles/components/table/hud.css'
 
-// The tools, the feed, the turn order and the view buttons laid over the board (the Canvas itself is BoardCanvas.tsx).
+// The HUD laid over the board (the Canvas itself is BoardCanvas.tsx). Its look: styles/components/table/hud.css.
+//   top left     : the board pill (play session: which board, and the DM's "more" menu)  hud/BoardPill.tsx
+//   top centre   : the turn order                                                         TurnBar.tsx
+//   bottom centre: the dock (tools, panels, camera)                                       toolbar/Toolbar.tsx, hud/CameraMenu.tsx
+//   right        : the open panel, and the selected token's or object's card
+//   left         : what just happened (the feed)
 export function TablePanels({ c }: { c: TableController }) {
-    const { campId, editing, data, move, remove, view, setView, fitKey, setFitKey, look, setLook, tool, setTool, setSelected, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, summonKind, setSummonKind, message, setMessage, isDm, tokens, overlays, feed, removeOverlay, resetFog, acting, setActing, brush, setBrush, clearMap, shapeOrigin, selectedToken, turns, canMove, done, mode } = c;
+    const { campId, editing, data, remove, look, setLook, tool, setTool, setSelected, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, summonKind, setSummonKind, message, setMessage, isDm, tokens, overlays, feed, removeOverlay, resetFog, acting, setActing, brush, setBrush, clearMap, shapeOrigin, selectedToken, turns, canMove, done, mode } = c;
     const scene = data?.scene;
-    const [, setSearch] = useSearchParams();
     // the selected token's action block beside the board (turn economy E3): opened by Attack on its card
     const [attackOpen, setAttackOpen] = useState(false);
     useEffect(() => setAttackOpen(false), [selectedToken?.id]);
@@ -61,6 +62,7 @@ export function TablePanels({ c }: { c: TableController }) {
                 onResetFog={() => data?.scene && resetFog.mutate(data.scene.id, { onError: (err) => setMessage(messageOf(err)) })}
                 onClearMap={() => data?.scene && clearMap.mutate(data.scene.id, done)}
                 brush={brush} setBrush={setBrush}
+                dockExtras={<CameraMenu c={c} />}
                 boardSize={mode === 'editor' && scene ? (
                     <BoardSize scene={scene} error={setLook.error ? messageOf(setLook.error) : undefined}
                         onChange={(change) => sendLook(scene.id, change)} />
@@ -95,47 +97,9 @@ export function TablePanels({ c }: { c: TableController }) {
                 <ActionSide campId={campId} token={selectedToken} turns={turns} acting={acting} setMessage={setMessage} dm={isDm}
                     setActing={(a) => { setActing(a); setMessage(''); }} onClose={() => { setAttackOpen(false); setActing(null); }} />
             )}
-            <div className={styles.viewButtons}>
-                {/* play session: which board is on the table (the DM can switch it) */}
-                {!editing && <BoardSelector campId={campId} isDm={isDm} />}
-                {/* E6: this screen shows what the players see (for the TV), or the DM's own view; the server decides what it gets */}
-                {!editing && (isDm || c.tv) && (
-                    <button type="button" className={styles.viewButton} aria-pressed={c.tv}
-                        title={c.tv ? 'Back to the DM view' : "Show what the players see (the party's fog, no monster HP): put this screen on the TV"}
-                        onClick={() => setSearch(c.tv ? {} : { tv: '1' })}>{c.tv ? "Players' view: on" : "Players' view"}</button>
-                )}
-                {/* E5: the DM sheet in a window of its own (the laptop), while this board can be on the TV */}
-                {!editing && (isDm || c.tv) && (
-                    <button type="button" className={styles.viewButton}
-                        onClick={() => window.open(`/campaign/${campId}/dm-window`, `tenebris-dm-${campId}`, 'popup,width=1280,height=820')}>DM sheet</button>
-                )}
-                {/* C2: the camera angles (their values: Tune.tsx -> 'View: …') */}
-                {BOARD_VIEWS.map((v) => (
-                    <button key={v.view} type="button" className={styles.viewButton} aria-pressed={!c.eyesToken && view === v.view} onClick={() => { c.lookThrough(null); setView(v.view); }}>{v.label}</button>
-                ))}
-                {/* E7: first person, through the selected token's eyes (the DM: any token; a player: their own) */}
-                {!editing && (c.eyesToken || (selectedToken && canMove(selectedToken))) && (
-                    <button type="button" className={styles.viewButton} aria-pressed={!!c.eyesToken}
-                        title={c.eyesToken ? `Looking through ${c.eyesToken.name}'s eyes: drag to look around` : `Look through ${selectedToken?.name}'s eyes`}
-                        onClick={() => c.lookThrough(c.eyesToken ? null : selectedToken)}>{c.eyesToken ? 'Eyes: on' : 'Eyes'}</button>
-                )}
-                <button type="button" className={styles.viewButton} onClick={() => setFitKey(fitKey + 1)}>Fit</button>
-                {/* Ultra graphics: photo mode, a path-traced picture that develops while nothing moves (Tune.tsx) */}
-                <PhotoButton />
-            </div>
-
+            {/* the players' view (the TV) has no tools, only the camera */}
+            {c.tv && <CameraDock c={c} />}
+            {!editing && <BoardPill c={c} />}
         </>
-    );
-}
-
-// The Photo button (Ultra graphics only): on, it says how far the picture has developed
-function PhotoButton() {
-    const graphics = useGraphics();
-    const photo = usePhotoMode();
-    if (!graphics.ultra) return null;
-    return (
-        <button type="button" className={styles.viewButton} aria-pressed={photo.on}
-            title={photo.on ? 'Photo mode: the picture gets cleaner while the board holds still. Click to go back.' : 'Photo mode: a photographic, path-traced picture of the board'}
-            onClick={() => setPhotoMode(!photo.on)}>{photo.on ? `Photo: ${photo.samples}` : 'Photo'}</button>
     );
 }

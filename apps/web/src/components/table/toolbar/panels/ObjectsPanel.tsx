@@ -30,7 +30,6 @@ function LibraryObjects({ tool, setTool }: { tool: Tool; setTool: (t: Tool) => v
     const color = tool.type === 'feature' ? tool.color : NEW_LIGHT_COLOR;
     return (
         <section className={styles.objectsPanel}>
-            <h2 className={styles.panelTitle}>Objects</h2>
             <ButtonRow className={styles.searchInput}>
                 <input className={styles.input} type="search" value={query} placeholder="Search objects"
                     aria-label="Search objects" onChange={(e) => setQuery(e.target.value)} />

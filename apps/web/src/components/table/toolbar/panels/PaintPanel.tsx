@@ -26,7 +26,6 @@ export function PaintPanel({ tool, setTool, brush, setBrush }: PanelProps) {
     const painting = tool.type === 'paint' || tool.type === 'height' || tool.type === 'cliff' || tool.type === 'roof' || tool.type === 'surface';
     return (
         <Section className={styles.paintSection} id="board-tab-panel-paint" labelledBy="board-tab-paint">
-            <h2 className={styles.panelTitle}>Paint</h2>
             {painting && <BrushRow brush={brush} setBrush={setBrush} />}
 
             {/* Effects: what a hex does to whoever walks on it */}
