@@ -39,6 +39,13 @@ export function useTrackpad({ mode, onStep, onSwipe, onTap }: {
     const latest = useRef({ onStep, onSwipe, onTap });
     latest.current = { onStep, onSwipe, onTap };
 
+    // where the thumb is on the pad (for the glow under it), in pixels from the pad's top left
+    const [thumb, setThumb] = useState<{ x: number; y: number } | null>(null);
+    function track(e: PointerEvent<HTMLElement>) {
+        const box = e.currentTarget.getBoundingClientRect();
+        setThumb({ x: e.clientX - box.left, y: e.clientY - box.top });
+    }
+
     // which side the thumb is on, from the pad's middle
     function aimFrom(e: PointerEvent<HTMLElement>) {
         const box = e.currentTarget.getBoundingClientRect();
@@ -67,10 +74,11 @@ export function useTrackpad({ mode, onStep, onSwipe, onTap }: {
         return () => clearInterval(timer);
     }, [mode]);
 
-    const stop = () => { pressing.current = false; side.current = null; setHeld(null); };
+    const stop = () => { pressing.current = false; side.current = null; setHeld(null); setThumb(null); };
 
     return {
         held,
+        thumb,
         handlers: {
             onPointerDown(e: PointerEvent<HTMLElement>) {
                 if (mode === 'off') return;
@@ -78,10 +86,13 @@ export function useTrackpad({ mode, onStep, onSwipe, onTap }: {
                 pressing.current = true;
                 start.current = { x: e.clientX, y: e.clientY };
                 lastStep.current = 0;                          // the first step goes at once
+                track(e);
                 if (mode === 'move') aimFrom(e);
             },
             onPointerMove(e: PointerEvent<HTMLElement>) {
-                if (pressing.current && mode === 'move') aimFrom(e);
+                if (!pressing.current) return;
+                track(e);
+                if (mode === 'move') aimFrom(e);
             },
             onPointerUp(e: PointerEvent<HTMLElement>) {
                 if (pressing.current && mode === 'aim') {

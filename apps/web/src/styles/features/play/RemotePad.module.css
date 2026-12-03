@@ -1,4 +1,4 @@
-/* The remote's pad (features/play/RemotePad.tsx): a flat-top hexagon trackpad (useTrackpad.ts), faint marks for its six sides, OK in the middle while aiming. */
+/* The remote's pad (features/play/RemotePad.tsx): a square trackpad (useTrackpad.ts): a glow under the thumb, a line for the way it walks, OK in the middle while aiming. */
 
 .area { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 
@@ -24,38 +24,59 @@
 }
 .spent { border-color: var(--ui-line); color: var(--ui-faint); text-decoration: line-through; }
 
-/* ---- the pad: a hexagon (flat top, like the board's hexes) ---- */
+/* ---- the pad: a square trackpad (the way you walk is still one of the board's six hex directions) ---- */
 .pad {
     /* as big as fits: the width, and the height the rest of the remote leaves (about 450px) */
-    --size: min(250px, 62vw, calc((100dvh - 450px) / 0.866));
+    --size: min(250px, 64vw, calc(100dvh - 470px));
     position: relative;
     width: var(--size);
-    height: calc(var(--size) * 0.866);          /* a flat-top hexagon is √3/2 as tall as it is wide */
-    clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+    height: var(--size);
+    border-radius: 24px;
+    border: 1px solid var(--ui-line);
     background: var(--ui-chip);
+    overflow: hidden;
     touch-action: none;                         /* the thumb drives the pad: no scrolling or zooming the page */
 }
 
-/* the six sides, as faint marks (the pad is one touch surface, not buttons): turned to face out, then pushed out
-   from the middle. The side being held lights up. */
-.mark {
+/* the way it's walking: a short amber line standing up from the middle, turned about its foot (the middle) toward
+   the picked hex direction (RemotePad.tsx sets the turn: 0 = up, then 60 degrees per side, clockwise) */
+.heading {
     position: absolute;
     left: 50%;
-    top: 50%;
-    width: 40px;
-    height: 40px;
-    margin: -20px 0 0 -20px;
+    bottom: 50%;
+    width: 4px;
+    height: calc(var(--size) * 0.3);
+    margin-left: -2px;
+    border-radius: 2px;
+    background: var(--ui-accent);
+    transform-origin: 50% 100%;
+    pointer-events: none;
+}
+
+/* the soft glow under the thumb */
+.glow {
+    position: absolute;
+    width: 110px;
+    height: 110px;
+    margin: -55px 0 0 -55px;
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--ui-accent) 38%, transparent) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+/* the middle: how it works while moving; OK while aiming (a tap anywhere picks) */
+.hint {
+    position: absolute;
+    inset: 0;
     display: grid;
     place-items: center;
     color: var(--ui-faint);
-    transform: rotate(var(--turn)) translateY(calc(var(--size) * -0.33));
-    transition: color 120ms, transform 120ms;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-align: center;
+    line-height: 1.3;
     pointer-events: none;
 }
-.mark svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-.markOn { color: var(--ui-accent); transform: rotate(var(--turn)) translateY(calc(var(--size) * -0.36)) scale(1.25); }
-
-/* the middle: empty while moving (hold off it to walk); OK while aiming (a tap anywhere picks) */
 .middle {
     position: absolute;
     left: 50%;

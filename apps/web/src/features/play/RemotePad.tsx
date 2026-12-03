@@ -1,13 +1,14 @@
-// The remote's pad (step 20, spec docs/specs/phone-controller.md): a hexagon-shaped trackpad (useTrackpad.ts).
+// The remote's pad (step 20, spec docs/specs/phone-controller.md): a square trackpad (useTrackpad.ts).
 //   Moving: hold your thumb toward a side and the piece walks that way, one hex at a time, while you hold. Up is up on
 //     the TV right now (useTvUp.ts), so the sides turn with the TV's camera. The server checks each step as it does for
 //     the board: whose turn it is, movement left, walls, ground costs. The token moves at once and goes back if the
 //     server says no (useMoveToken). A short buzz on each step (Android).
 //   Aiming (after Attack or Help: useAim.ts): a swipe steps through the targets (right / down = next, left / up = back),
 //     the TV rings the one picked, a tap is OK; the line above says who it is.
-// Faint marks show the six sides; the one being held lights up. Above the pad: movement left, and the action / bonus /
-// reaction dots (the board's action bar line).
-import type { CSSProperties } from 'react';
+// A plain square surface, not buttons (Gabriel, 2026-12-03: it "looks like it's still arrow keys", "make a square
+// track pad"): a soft glow follows the thumb, a short amber line from the middle shows the way it's walking (one of
+// the board's six hex directions), and the middle says how it works (OK while aiming). Above the pad: movement left,
+// and the action / bonus / reaction dots.
 import { padSteps } from '@tenebris/rules/board';
 import { type Token, type Turns, useMoveToken, useTokenActions } from '../table/hooks/tableQueries.ts';
 import { turnBudgetOf } from '../table/hooks/turnBudget.ts';
@@ -70,13 +71,12 @@ export function RemotePad({ campId, token, turns, up, aiming, setMessage }: {
             <div className={`${styles.pad} ${aiming ? styles.aiming : ''} ${waiting ? styles.waiting : ''}`} data-up={up}
                 role="application" aria-label={aiming ? 'Trackpad: swipe for the next target, tap to pick' : 'Trackpad: hold toward a side to walk'}
                 {...pad.handlers}>
-                {[0, 1, 2, 3, 4, 5].map((i) => (
-                    <span key={i} aria-hidden="true" className={`${styles.mark} ${pad.held === i ? styles.markOn : ''}`}
-                        style={{ '--turn': `${i * 60}deg` } as CSSProperties}>
-                        <svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" /></svg>
-                    </span>
-                ))}
-                <span className={styles.middle} aria-hidden="true">{aiming ? 'OK' : ''}</span>
+                {/* the way it's walking: a short line from the middle toward the hex side picked (0 = up, clockwise) */}
+                {pad.held !== null && <span className={styles.heading} style={{ transform: `rotate(${pad.held * 60}deg)` }} aria-hidden="true" />}
+                {pad.thumb && <span className={styles.glow} style={{ left: pad.thumb.x, top: pad.thumb.y }} aria-hidden="true" />}
+                {aiming
+                    ? <span className={styles.middle} aria-hidden="true">OK</span>
+                    : !waiting && !pad.thumb && <span className={styles.hint} aria-hidden="true">Hold &amp; slide<br />to walk</span>}
             </div>
         </section>
     );
