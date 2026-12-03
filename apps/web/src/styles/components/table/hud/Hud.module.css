@@ -84,6 +84,7 @@
 .menuItem svg { color: var(--hud-muted); flex: none; }
 .menuItem[aria-pressed='true'] svg { color: var(--hud-accent); }
 .menuSep { height: 1px; margin: 4px 6px; background: var(--hud-line); }
+.menuHelp { margin: 0; padding: 4px 10px 6px; color: var(--hud-faint); font-size: 11px; line-height: 1.55; white-space: nowrap; }
 .menuNote { margin-left: auto; color: var(--hud-faint); font-size: var(--hud-size-sm); }
 
 /* ---- the floating panel (Paint, Objects, Characters, Settings): right side, as tall as its contents ---- */
