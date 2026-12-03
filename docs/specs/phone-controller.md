@@ -1,0 +1,86 @@
+# Spec — The phone remote (`/play`), step 20
+
+Stage 4, step 20: **Done when a player takes a full turn using only their phone.** The TV shows the board; each
+player holds their phone like a game remote. Written 2026-12-03 (Claude, from Gabriel's answers).
+
+## Decided by Gabriel (2026-12-03)
+
+1. **It looks like a genuine remote**, not a web page: one screen, no scrolling, big thumb-sized controls.
+2. **An arrow pad moves the token**, and on actions that need a target (Attack, Help) the same pad **cycles through
+   the targets**.
+3. **Targets are the creatures in reach**, nearest first ("Bandit · 15 ft").
+4. **Round buttons with symbols open parts of the sheet** as **drawers that slide in**:
+   **Actions** (spells, weapon attacks and features), **Rolls**, **Inventory**, **Spellbook**, **Rest**, and
+   **Full sheet**.
+5. **The health bar is part of the remote**, with buttons to change it (for when the board's rules don't work it out
+   for any reason). **No conditions drawer:** the DM applies conditions; the remote shows them as small notes under
+   the health bar ("Bleeding").
+6. **The board's actions are on the remote too:** Attack, Hide, End turn and the rest of the action bar.
+7. **Joining is by a QR code on the TV**: scanning it opens the remote for that campaign.
+8. **Up on the pad is up on the TV right now:** the TV tells the server which way its camera faces (rounded to a hex
+   side), and the phone turns its arrows to match.
+9. **Stepping through targets:** any arrow; up-right / down-right / down = next, the others = previous.
+10. **While a player's remote is open, they act only from it:** their laptop's board doesn't offer them the action
+    bar or moves (it says "Playing from your phone").
+11. **The phone stays awake** while the remote is open (the screen wake lock).
+12. **A buzz when your turn starts** where the phone can (Android); on every phone the top line turns amber.
+
+Already decided earlier (`turn-economy.md` point 7): the server rules are the same for every screen; the phone reuses
+the action pieces; the TV never shows a player's actions or sheet.
+
+## What it looks like (portrait phone)
+
+```
+ ┌──────────────────────────────────────┐
+ │ Pip · Level 3              YOUR TURN │  name, and whose turn it is (amber on your turn)
+ │ ████████████░░░░░     18 / 24   +4   │  health bar (temp HP after it)
+ │ Bleeding · Prone                     │  conditions as small notes
+ │      [ − ]     [ 5 ]     [ + ]       │  amount, damage, heal
+ │ 15 of 30 ft · ● action ● bonus ● reaction │
+ │                                      │
+ │               ▲                      │
+ │           ◤       ◥                  │  the pad: a hexagon with six arrows,
+ │               OK                     │  one per side of a flat-top hex
+ │           ◣       ◢                  │
+ │               ▼                      │
+ │                                      │
+ │  Attack Dash Dodge Help Hide …       │  the board's actions (BA1's action bar),
+ │                      [ End turn ]    │  icon over word, End turn in amber
+ │                                      │
+ │  (⚔) (🎲) (🎒) (📖) (☾) (▤)            │  drawers: Actions, Rolls, Inventory,
+ └──────────────────────────────────────┘  Spellbook, Rest, Full sheet
+```
+
+- **The pad** has six arrows because the grid is flat-top hexes: up, up-right, down-right, down, down-left, up-left
+  (a flat-top hex has no straight left or right side). **One press = one hex.** OK in the middle confirms.
+- **Move mode** (the normal one): each arrow press asks the server to move one hex; the server checks it as for the
+  board (whose turn, movement left, walls, ground costs). The phone moves the token at once and puts it back if the
+  server says no (the optimistic moves from the board). Movement left updates on every press.
+- **Target mode** (after Attack or Help): the arrows step through the creatures in reach, nearest first; the **TV
+  rings the one picked**, so the player can look up at the TV, not down at the phone; OK declares the attack (BA2's
+  declared attack), and the Actions drawer opens with the weapons and spells that reach that target (BA2's card).
+  Back (or Attack again) cancels.
+- **The drawers** slide up from the bottom over the pad, holding the sheet's own blocks (the same code as the sheet,
+  not a copy). A swipe down or the button again closes one. **Full sheet** opens the character sheet page itself.
+- **Reactions and the death boxes** show on the remote too: a reaction asks in a pop-up (as on the sheet); at 0 HP
+  the health bar turns into the 3 + 3 death boxes and the death roll button.
+
+## Steps
+
+- **P1 The page and joining.** A new page `/campaign/:campId/play` (phone layout only), with the player's character
+  for that campaign (a short choice if they have more than one). The TV board shows a QR code linking to it (in a
+  corner, hideable); the campaign page gets a **Remote** button. Logged out → the login page, then back to the remote.
+  The screen wake lock.
+  **Done when:** scanning the QR on the TV opens the remote for your character.
+- **P2 Health on the remote.** The health bar (current, max, temp), the amount and − / + buttons, through the same
+  server routes as the sheet; conditions as small notes under it. At 0 HP: the death boxes and the death roll.
+  **Done when:** a change on the phone shows on the sheet and the TV at once, and back.
+- **P3 The pad moves.** The six arrows, one hex per press, movement left; up follows the TV's camera.
+  **Done when:** a player walks round a wall to a spot using only the pad, and is stopped when out of movement.
+- **P4 The board's actions and targets.** The action bar's buttons and End turn on the remote; Attack and Help switch
+  the pad to target mode; the TV rings the pick; OK declares; the attack card rolls. The turn-start buzz and amber
+  line. While the remote is open, the player's laptop board doesn't offer them actions or moves.
+  **Done when (step 20's own line):** a player moves, attacks and ends their turn using only their phone.
+- **P5 The drawers.** Actions (spells, weapon attacks, features), Rolls, Inventory, Spellbook, Rest, Full sheet.
+  **Done when:** everything a player does during a fight can be done from the remote.
+- **P6 The check.** An e2e test on a phone-sized screen: join, move, attack, end turn, take damage.
