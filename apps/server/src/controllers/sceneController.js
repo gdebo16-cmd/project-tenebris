@@ -433,6 +433,9 @@ async function walkLeg(from, { isDm, speedFt, standFt, others, goal, watchers, t
         const turn = turnOfToken(raw, from, others);
         const charge = chargeOf({ isDm, ...turn });
         if (charge === 'refuse') return { status: 403, error: "It isn't your turn" };
+        // In a fight only the creature whose turn it is moves: the DM's pieces too (Gabriel, 2026-12-03: "you shouldn't
+        // be able to move other pieces when it's not their turn"). Out of a fight the DM still moves anything.
+        if (isDm && turn.fight && !turn.theirTurn) return { status: 403, error: "It isn't that creature's turn" };
         let use = charge === 'spend' ? useOf(turn.state.uses, turn.key) : null;
         if (use && standFt > 0) {
             const before = movementLeftFt(use, speedFt);

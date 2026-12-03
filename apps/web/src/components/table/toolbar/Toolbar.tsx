@@ -142,7 +142,8 @@ export function Toolbar(props: ToolbarProps & { dockExtras?: ReactNode }) {
     const panelOpen = open && allowedTabs.length > 0;
     // what the picked tool needs: a small card above the dock, only while that tool is picked
     const options: ReactNode =
-        tool.type === 'move' && isDm && !selectedToken ? <SelectOptions sweep={sweep} setSweep={setSweep} brush={brush} setBrush={setBrush} />
+        // Click | Sweep picks objects: Map Editor only (Gabriel, 2026-12-03: "not necessary during the session")
+        tool.type === 'move' && isDm && editing && !selectedToken ? <SelectOptions sweep={sweep} setSweep={setSweep} brush={brush} setBrush={setBrush} />
         : tool.type === 'measure' || tool.type === 'shape' ? <MeasureOptions tool={tool} setTool={setTool}>{props.children}</MeasureOptions>
         : tool.type === 'afflict' && isDm ? <AfflictOptions tool={tool} setTool={setTool} tokens={data?.tokens ?? []} />
         : tool.type === 'erase' && isDm ? <DeleteOptions editing={editing} eraseWhat={props.eraseWhat} setEraseWhat={props.setEraseWhat} brush={brush} setBrush={setBrush} />

@@ -1,5 +1,5 @@
 import { useMemo, useState, useRef, useEffect, useCallback } from 'react'
-import { boardOf, boardHexes, wallsOf, sightOf, hexKey, hexFromKey, objectKeyAt, modelFootprint, TURNS, type SceneLook, type Hex, type Feature, type FeatureChange } from '@tenebris/rules/board'
+import { boardOf, boardHexes, findWalk, wallsOf, sightOf, hexKey, hexFromKey, objectKeyAt, modelFootprint, TURNS, type SceneLook, type Hex, type Feature, type FeatureChange } from '@tenebris/rules/board'
 import { shownTurn } from '../../../components/table/board/models/BoardModels.tsx'
 import { useParams, useSearchParams } from 'react-router'
 import { useScene, usePaint, usePlaceToken, useMoveToken, useRemoveToken, useTableSync, useSetLook, useTableFeed, useTableAct, useAddAffliction, useAddOverlay, useRemoveOverlay, useResetFog, useClearMap, useChangeFeature, useTokenActions, type Token, type PlaceRequest } from './tableQueries.ts'
@@ -277,7 +277,13 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
 
     // step 20: while this player's phone remote is open, they move and act from it, not from this board
     const onPhone = useRemotesOpen(board).includes(data?.userId ?? -1) && !isDm;
-    const canMove = (t: Token) => isDm || (t.ownerId === data?.userId && !onPhone);
+    // In a fight only the creature whose turn it is may be picked to move or act, the DM's too (Gabriel, 2026-12-03; the
+    // server refuses the rest as well). A summon always has a turn of its own (Gabriel, 2026-12-03).
+    const offTurn = (t: Token) => {
+        if (!turns || turns.order.length === 0) return false;           // out of a fight (and in the Map Editor)
+        return t.id !== current?.id;                                    // (no current: a creature this board isn't shown has the turn)
+    };
+    const canMove = (t: Token) => !offTurn(t) && (isDm || (t.ownerId === data?.userId && !onPhone));
 
     // ---- first person (camera C4 / turn economy E7): look through a token's eyes ----
     // The DM can look through any token, a player through their own (the same tokens they may move). Fog applies: the
@@ -361,8 +367,17 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
             if (there) afflict(there);
             else setMessage('Click a creature');
         } else if (tool.type === 'move' && selectedToken) {
+            // the turn moved on since it was picked
+            if (offTurn(selectedToken)) return setMessage(`It's ${current?.name ?? 'someone else'}'s turn`);
+            // In a counted move (a fight, its turn) check the walk first, as the server will: a move it can't afford
+            // isn't sent, so the piece never jumps there and back (Gabriel, 2026-12-03: "that seems to make the computer
+            // lag out"). walkPlan is the path preview's own plan (movement left, in hexes).
+            if (walkPlan && !findWalk(walkPlan.from, hex, walkPlan.board, walkPlan.budget, { radius: frame.board })) {
+                return setMessage(`Not enough movement to get there (${walkPlan.budget * FEET_PER_HEX} ft left)`);
+            }
+            // the piece stays picked after it moves, ready for its next move or action (Gabriel, 2026-12-03)
             move.mutate({ tokenId: selectedToken.id, q: hex.q, r: hex.r }, {
-                onSuccess: (answer) => { setMessage(answer.stopped ?? ''); setSelected(null); },
+                onSuccess: (answer) => setMessage(answer.stopped ?? ''),
                 onError: (err) => setMessage(messageOf(err)),
             });
         } else if (selecting && !sweeping) {
@@ -417,6 +432,7 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
         e.stopPropagation();                        // don't also click the hex below
         if (wasDrag(e)) return;
         if (onPhone && token.ownerId === data?.userId) return setMessage('Playing from your phone: move and act on the remote');
+        if (offTurn(token)) return setMessage(`It's ${current?.name ?? 'someone else'}'s turn: only they move now`);
         if (!canMove(token)) return setMessage(`${token.name} isn't yours to move`);
         setMessage('');
         setPicked([]);                              // a token or objects: one kind of selection at a time
