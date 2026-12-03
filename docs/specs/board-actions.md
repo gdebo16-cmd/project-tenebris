@@ -1,0 +1,86 @@
+# Spec: the board does mechanics, the sheets do the rest (side track)
+
+Gabriel (2026-12-02), after trying the combat: "There's no way for the dm to attack. There's no way to end your turn.
+There's no setup for out of combat movement and actions." And: the board should offer only the action a creature
+intends to take; everything else is done through the character sheet. "Monsters should work exactly like players.
+Every player attacks through their sheet (which the dm can't see) and every monster attacks through the dm sheet. The
+only thing done through the board are mechanics, movement, and action choice."
+
+This replaces turn-economy decision 5 ("Attack pulls up the character sheet's action block beside the board") and the
+action block that grew from it (weapons, spells, Help, Use an Object, condition rolls, Add affliction all on the board).
+
+**Status: written 2026-12-02 (Claude); Gabriel answered its questions the same day. BA1 in progress.** Ask before each step.
+
+## What is there today (checked 2026-12-02)
+
+- **The DM can attack only from the DM window**, a pop-up opened from the board's menu. On the main board a monster
+  has no card at all (turn-economy decision 6).
+- **Only the DM can move the turn on** ("Next turn" in the DM window and on the DM page). No one can end their own turn.
+- **Out of combat** a move goes up to the creature's speed per click, attacks work, and Dash, Dodge, Disengage, Hide
+  and Search refuse ("only works in a fight").
+- **The board's action block** (`ActionBlock.tsx`, beside the board for a player, in the DM window for anyone) lists
+  every weapon and spell, Dash, Dodge, Disengage, Hide, Search, Use an Object, Help, the condition rolls (Break free,
+  Pick up weapon, Bleeding save, death roll) and the DM's Add affliction.
+- **The sheet** has an Initiative tile ("tap to roll", `CoreStatsBlock.tsx`) and its own action panel. It has no death
+  roll boxes.
+- **Initiative**: the DM's "Roll initiative" rolls everyone at once, server side.
+
+## Decided by Gabriel (2026-12-02)
+
+1. **The board offers only the action choice**, the same for a player's character and a DM's monster: **Attack, Dash,
+   Dodge, Disengage, Hide, Search, Help, Use an Object.** Movement is on the board too.
+2. **Attack:** press Attack, click the target on the board. Then the attacker's sheet (the player's character sheet;
+   the DM's monster sheet for a monster) shows the weapons and spells that can reach that target, and the roll is
+   made there.
+3. **Monsters work exactly like players.** The DM picks a monster on the board and gets the same action choice; its
+   attack is rolled on the DM sheet. A player's sheet is theirs alone (the DM doesn't see it).
+4. **Out of combat: free roam.** Move any distance. The action choice still works:
+   - **Attack** starts combat: the attacker rolls to hit and plays out the attack, and then combat starts.
+   - **Hide**: the DM decides whether it works (a pop-up for the DM). In combat, the Stealth roll against each foe's
+     bar decides, as built in A6.
+   - **Dash**: the piece moves faster.
+5. **An "Initiate combat" button on the board** (the DM's). Monsters' initiative is rolled at once; each player rolls
+   theirs on their own sheet (the Initiative tile), and the lineup fills in as they do. Then the turns are put in
+   order. **Each one in the lineup has an x**, to take out a player or monster that isn't taking part.
+6. **Help and Use an Object** are in the board's action options.
+7. **Add affliction** is a **skull** in the board's toolbar, next to the area effects.
+8. **Condition rolls were meant to be manual.** Break free, Pick up weapon and the Bleeding save come off the board
+   (the DM handles them by hand). **Death rolls** live in the sheet's **health block**: when the health bar hits 0, it
+   shows 3 green and 3 red boxes that fill on a success or a failure, with one roll on every turn after it hit 0.
+9. **End turn** (Claude's suggestion, from the first complaint): a button on the token's card on its own turn; the DM
+   can end any turn.
+
+## Steps (Claude's suggested order)
+
+- **BA1 The action choice on the board.** One card for any token the person may act for (a player's own character;
+  any token for the DM, but never on the TV / players' view): movement left, the eight action buttons, **End turn**.
+  The weapon and spell lists, the condition rolls and Add affliction leave the board. The DM window keeps its minimap
+  and gets the same card. `End turn`: `POST /api/campaigns/:id/initiative { op: 'end' }` allowed for the creature
+  whose turn it is (its owner) and the DM.
+- **BA2 Attack through the sheet.** Attack, then a click on the target, makes a **declared attack** (attacker,
+  target) that the server keeps and sends to the attacker's screens. The attacker's sheet (the character sheet, or the
+  DM page's monster sheet) then shows "Attacking the Bandit" with only the weapons and spells that reach it; picking
+  one rolls through the existing act route (range, sight, edges, reactions, the feed: all as now). It can be cancelled.
+  Help also takes a target on the board, but needs no sheet.
+- **BA3 Initiate combat.** A board button for the DM: the lineup appears with every creature on the board; monsters
+  are rolled at once; each player's slot waits for the Initiative tile on their sheet; an x takes anyone out. The fight
+  starts when every slot is filled (or the DM starts it early). Replaces the DM's one-press "Roll initiative".
+- **BA4 Out of combat.** Free roam (no distance limit). The action choice works uncounted: Attack rolls on the sheet
+  as in BA2 and then opens BA3's lineup; Hide asks the DM (works / doesn't); Dash makes the piece glide faster; Search
+  rolls; Dodge, Disengage, Help and Use an Object write their line in the feed.
+- **BA5 The skull.** Add affliction from the toolbar: pick the affliction (and who caused it, optional), click the
+  creature.
+- **BA6 Death rolls in the health block.** At 0 HP the sheet's health block shows 3 green and 3 red boxes and a
+  roll button, once a turn (in combat) after the turn it hit 0. The board's death roll button goes.
+- **BA7 Check:** e2e for each step, and the old `actions.spec.js` / `turns.spec.js` changed to match.
+
+## Questions only Gabriel can answer (before the step that needs them)
+
+1. (BA3) Does the fight start by itself once every slot in the lineup has a roll, or does the DM press Start?
+   **Answered 2026-12-02:** the DM presses Start.
+2. (BA4) "Dash: the piece moves faster" out of combat: the piece glides across the board faster (looks only), or
+   something else?
+   **Answered 2026-12-02:** yes, it glides faster (looks only).
+3. (BA2) While a player picks the weapon on their sheet, the board shows "Pip is attacking the Bandit". Should the
+   target's owner see that before the roll, or only the result?
+   **Answered 2026-12-02:** it shows on the board that Pip attacks the Bandit (everyone sees it).
