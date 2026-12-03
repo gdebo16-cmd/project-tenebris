@@ -1,4 +1,4 @@
-/* The remote's pad (features/play/RemotePad.tsx): a flat-top hexagon with an arrow on each side and OK in the middle. */
+/* The remote's pad (features/play/RemotePad.tsx): a flat-top hexagon trackpad (useTrackpad.ts), faint marks for its six sides, OK in the middle while aiming. */
 
 .area { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 
@@ -33,50 +33,53 @@
     height: calc(var(--size) * 0.866);          /* a flat-top hexagon is √3/2 as tall as it is wide */
     clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
     background: var(--ui-chip);
+    touch-action: none;                         /* the thumb drives the pad: no scrolling or zooming the page */
 }
 
-/* each arrow sits by its side of the hexagon: turned to face out, then pushed out from the middle */
-.arrow {
-    --reach: calc(var(--size) * 0.31);
+/* the six sides, as faint marks (the pad is one touch surface, not buttons): turned to face out, then pushed out
+   from the middle. The side being held lights up. */
+.mark {
     position: absolute;
     left: 50%;
     top: 50%;
-    width: 56px;
-    height: 56px;
-    margin: -28px 0 0 -28px;
+    width: 40px;
+    height: 40px;
+    margin: -20px 0 0 -20px;
     display: grid;
     place-items: center;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: transparent;
-    color: var(--ui-text);
-    transform: rotate(var(--turn)) translateY(calc(var(--reach) * -1));
-    touch-action: manipulation;                 /* no double-tap zoom when pressing fast */
+    color: var(--ui-faint);
+    transform: rotate(var(--turn)) translateY(calc(var(--size) * -0.33));
+    transition: color 120ms, transform 120ms;
+    pointer-events: none;
 }
-.arrow svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-.arrow:active { background: var(--ui-press); }
-.arrow:disabled { color: var(--ui-faint); }
+.mark svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.markOn { color: var(--ui-accent); transform: rotate(var(--turn)) translateY(calc(var(--size) * -0.36)) scale(1.25); }
 
-.ok {
+/* the middle: empty while moving (hold off it to walk); OK while aiming (a tap anywhere picks) */
+.middle {
     position: absolute;
     left: 50%;
     top: 50%;
     width: 64px;
     height: 64px;
     margin: -32px 0 0 -32px;
+    display: grid;
+    place-items: center;
     border-radius: 50%;
     border: 1px solid var(--ui-line-strong);
     background: var(--bg);
     color: var(--ui-text);
     font-weight: 700;
     font-size: 1.05rem;
+    pointer-events: none;
 }
-.ok:disabled { color: var(--ui-faint); }
+
+/* off your turn in a fight */
+.waiting { opacity: 0.45; }
 
 /* ---- aiming (P4): the pad turns red-edged, OK lights up, and the line above says who's picked ---- */
 .aiming { background: color-mix(in srgb, #ff5a4a 16%, var(--ui-chip)); }
-.aiming .ok:not(:disabled) { background: #c4553f; border-color: #ff5a4a; color: #fff; }
+.aiming .middle { background: #c4553f; border-color: #ff5a4a; color: #fff; }
 .aimLine { flex-direction: column; gap: 2px; color: var(--ui-text); }
 .aimLine strong { font-size: 1.05rem; }
 .aimLine span { color: var(--ui-muted); font-weight: 500; }

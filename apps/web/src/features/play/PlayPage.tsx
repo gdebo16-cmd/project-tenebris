@@ -5,7 +5,7 @@
 //
 //   top      who you are, and whose turn it is (amber on yours, and the phone buzzes)        useYourTurn.ts
 //   health   the bar, condition notes, − / + / Ward, the death rolls at 0 HP                 RemoteHealth.tsx
-//   pad      six arrows to move; after Attack or Help, to step through targets, OK to pick   RemotePad.tsx, useAim.ts
+//   pad      a trackpad: hold toward a side to walk; after Attack or Help, swipe for targets, tap to pick   RemotePad.tsx, useTrackpad.ts, useAim.ts
 //   actions  the board's action choice (Attack, Dash, Dodge... End turn)                     RemoteActions.tsx
 //   bottom   the drawer buttons (P5; for now: Full sheet)
 // Pop-ups: the attack card after OK (pick what to attack with), and "use your reaction?".
@@ -67,7 +67,7 @@ function Remote({ campId, characterId, taleName }: { campId: string; characterId
     const aimWord = aim.aim?.kind === 'help' ? 'Help against' : 'Attack';
     const aiming: Aiming | null = aim.aim && {
         title: aim.picked ? `${aimWord} ${aim.picked.token.name}` : aim.aim.kind === 'help' ? 'No foe next to you' : 'No one in reach',
-        detail: aim.picked ? `${aim.picked.feet} ft${aim.count > 1 ? ' · arrows for the next one' : ''} · OK to pick` : `Press ${aim.aim.kind === 'help' ? 'Help' : 'Attack'} again to stop`,
+        detail: aim.picked ? `${aim.picked.feet} ft${aim.count > 1 ? ' · swipe for the next one' : ''} · tap to pick` : `Press ${aim.aim.kind === 'help' ? 'Help' : 'Attack'} again to stop`,
         ready: !!aim.picked,
         busy: aim.busy,
         step: aim.step,

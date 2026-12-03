@@ -24,6 +24,9 @@ player holds their phone like a game remote. Written 2026-12-03 (Claude, from Ga
     bar or moves (it says "Playing from your phone").
 11. **The phone stays awake** while the remote is open (the screen wake lock).
 12. **A buzz when your turn starts** where the phone can (Android); on every phone the top line turns amber.
+13. **A trackpad, not arrow buttons** (Gabriel, after P4): "holding your finger in a direction moves the piece
+    continuously in the closest angle to your finger ... swiping cycles the options, like attack target". Trackpad
+    only, no arrows. (Built: see "Trackpad" under P4. The arrow wording below is from before this.)
 
 Already decided earlier (`turn-economy.md` point 7): the server rules are the same for every screen; the phone reuses
 the action pieces; the TV never shows a player's actions or sheet.
@@ -108,6 +111,14 @@ the action pieces; the TV never shows a player's actions or sheet.
   rolled (action used, the aim ring cleared); End turn -> the Bandit's turn, top line "Bandit's turn"; the server's
   remote list went 0 -> 1 -> 0 as the remote opened and closed. The whole remote fits one 390 x 664 screen.
   Not seen: the red ring by eye on the TV; the laptop's "Playing from your phone" (the list it reads was checked).
+  **Trackpad (Gabriel, decision 13; built 2026-12-03):** `features/play/useTrackpad.ts` (the touch handling) and
+  `RemotePad.tsx` (the hexagon, faint marks for the six sides, the held one lit). Moving: hold off the middle; the side
+  nearest the thumb is the way; one hex at once, then one every 280 ms while held, each after the server's answer; slide
+  round to turn; a refused step stops walking that way until you turn or lift; the middle does nothing; a buzz per step
+  (Android). Aiming: a swipe right / down = the next target, left / up = back; a tap anywhere = OK.
+  Checked (mouse as the thumb, iPhone-sized screen, throwaway tale): held up 2 s -> two hexes, then stopped at a wall
+  with the server's reason; a quick touch down-right -> one hex; hold down then slide to down-left -> turned; the middle
+  -> nothing; aiming between two bandits: swipe right -> the other one, swipe left -> back, tap -> the attack card.
 - **P5 The drawers.** Actions (spells, weapon attacks, features), Rolls, Inventory, Spellbook, Rest, Full sheet.
   **Done when:** everything a player does during a fight can be done from the remote.
 - **P6 The check.** An e2e test on a phone-sized screen: join, move, attack, end turn, take damage.
