@@ -10,6 +10,10 @@ const pool = new Pool({
   connectionTimeoutMillis: 10_000,  // waiting for a free (or new) connection: give up after 10 s (the default waits forever)
   query_timeout: 30_000,            // one query: give up after 30 s (a token move has been seen near 20 s in tests)
   keepAlive: true,                  // keep idle connections from going silently dead
+  // Keep idle connections for 5 minutes (the default closes them after 10 s). In play, moves come seconds or minutes
+  // apart, and opening a new connection to Neon costs about a quarter of a second each: a move asks for several things
+  // at once, so after every pause it paid that again (Gabriel, 2026-12-03: performance is a core rule).
+  idleTimeoutMillis: 5 * 60_000,
 });
 
 // A connection that dies while sitting idle (Neon closing it) is reported here. Without a listener Node treats it as

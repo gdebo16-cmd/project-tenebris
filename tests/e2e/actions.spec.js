@@ -113,7 +113,8 @@ test('actions: Help gives the next attack advantage, Dodge gives disadvantage', 
     await expect.poll(() => dmFeed.some((l) => /Opportunity attack: .+ moves out of reach/.test(l))).toBe(true);
     const afterWalk = await walked.json();
     test.skip(!!afterWalk.stopped, `The opportunity attack stopped the hero: ${afterWalk.stopped}`);
-    expect(afterWalk.tokens.find((t) => t.id === hero.id)).toMatchObject({ q: -1, r: 1 });
+    // a move answers where the token ended (the rest of the board comes with the table's news)
+    expect(afterWalk.moved).toMatchObject({ tokenId: hero.id, q: -1, r: 1 });
 
     // ---- bandit A takes the Dodge on its own turn; B's next attack on it has disadvantage ----
     await turnOf(`monster:${aId}`);

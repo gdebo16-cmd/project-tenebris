@@ -74,6 +74,20 @@ export async function getToken(tokenId) {
     return upgraded(rows[0]);
 }
 
+// One token as getToken gives it, plus in the same trip what a move or an action needs next (Gabriel: as few database
+// trips as possible): `member_role` (this person's role in the tale, null if not a member) and `initiative` (the
+// tale's saved turn order). Or null.
+export async function getTokenFor(tokenId, userId) {
+    const { rows } = await pool.query(
+        `SELECT t.*, s.campaign_id, s.terrain, s.features, s.look, c.initiative, m.role AS member_role
+         FROM tokens t
+         JOIN scenes s ON s.id = t.scene_id
+         JOIN campaigns c ON c.id = s.campaign_id
+         LEFT JOIN campaign_members m ON m.campaign_id = s.campaign_id AND m.user_id = $2
+         WHERE t.id = $1`, [tokenId, userId]);
+    return upgraded(rows[0]);
+}
+
 // Put a token on a scene. Throws the database's "unique" error (code 23505) when the hex is taken.
 export async function addToken(sceneId, { kind, characterId, campaignMonsterId, ownerId, name, q, r }) {
     const { rows } = await pool.query(

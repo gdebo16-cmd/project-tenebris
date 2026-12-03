@@ -17,21 +17,21 @@ function sortSpellRows(rows) {
 
 // Every learned spell for a character, with the details the sheet, Spell Book and details box need.
 // Orphan spell_ids (not in the pack) are skipped, not errors.
+// The character and its spells are read at once (they don't depend on each other: one database trip, not two).
 export async function getLearnedSpells(charId) {
-    const { rows: [ch] } = await pool.query(
-        `SELECT c.id, c.role_id, c.calling_id, c.level, c.alignment_code, c.species_id, c.race_spell_id
-         FROM characters c
-         WHERE c.id = $1`,
-        [charId]
-    );
+    const [{ rows: [ch] }, { rows: learned }] = await Promise.all([
+        pool.query(
+            `SELECT c.id, c.role_id, c.calling_id, c.level, c.alignment_code, c.species_id, c.race_spell_id
+             FROM characters c
+             WHERE c.id = $1`,
+            [charId]),
+        pool.query(
+            `SELECT spell_id, is_learned, is_prepared, is_action
+             FROM character_spells
+             WHERE character_id = $1 AND is_learned`,
+            [charId]),
+    ]);
     if (!ch) return [];
-
-    const { rows: learned } = await pool.query(
-        `SELECT spell_id, is_learned, is_prepared, is_action
-         FROM character_spells
-         WHERE character_id = $1 AND is_learned`,
-        [charId]
-    );
 
     const seen = new Set();
     const out = [];

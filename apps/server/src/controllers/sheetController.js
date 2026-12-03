@@ -22,17 +22,20 @@ import { loadSpellbook, changeSpellbook } from './apiSpellController.js';
 import { tellTablesAbout } from './tableNews.js';
 
 // Everything the old sheet request returned, read as the owner would see it.
-// The character comes first (it says who may see it and which role/level to use); the rest don't depend on
-// each other, so they're asked for all at once: one wait for the database instead of five in a row.
+// All the database reads go at once (one wait instead of three in a row: every move and act loads a sheet; Gabriel,
+// 2026-12-03: performance is a core rule). The character row says who may see it: when it comes back empty the rest
+// is thrown away. Slots and action features come from the content pack (no database), by the role and level.
 export async function loadSheetData(charId, ownerId) {
-    const character = await Characters.getSheetCharacter(charId, ownerId);
-    if (!character) return null;
-    const [spellSlots, ownedArmor, ownedWeapons, ownedItems, learnedSpells, actionFeatures] = await Promise.all([
-        getClassSlots(character.role_id, character.level, character.calling_id),
+    const [character, ownedArmor, ownedWeapons, ownedItems, learnedSpells] = await Promise.all([
+        Characters.getSheetCharacter(charId, ownerId),
         Inventory.getOwnedArmor(charId),
         Inventory.getOwnedWeapons(charId),
         Inventory.getOwnedItems(charId),
         getLearnedSpells(charId),
+    ]);
+    if (!character) return null;
+    const [spellSlots, actionFeatures] = await Promise.all([
+        getClassSlots(character.role_id, character.level, character.calling_id),
         Characters.getActionFeatures(character.role_id, character.calling_id, character.level, character.species_id),
     ]);
     character.spell_slots = spellSlots;

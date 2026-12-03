@@ -67,3 +67,27 @@ export async function withTurnOrder(campId, work) {
         client.release();
     }
 }
+
+// A token's move in ONE database trip (Gabriel, 2026-12-03: performance is a core rule; withTurnOrder above takes four:
+// begin, lock, update, commit). The move was planned from `before`, the turn order as it was read. If the move spends
+// movement (`after`: the new turn order), both are saved only if the turn order is still exactly `before`: then two
+// quick moves can't both spend the same feet. Answers true when saved, false when the turn order changed meanwhile
+// (read it again and plan again). Throws the database's "unique" error (23505) when the hex is taken: nothing is saved.
+//   before / after: initiative objects (or null); after === undefined: the move spends nothing (out of a fight)
+export async function saveMove(campId, { tokenId, q, r, before, after }) {
+    if (after === undefined) {
+        await pool.query(`UPDATE tokens SET q = $1, r = $2 WHERE id = $3`, [q, r, tokenId]);
+        return true;
+    }
+    const { rows } = await pool.query(
+        `WITH turn AS (
+             UPDATE campaigns SET initiative = $2::jsonb
+             WHERE id = $1 AND initiative IS NOT DISTINCT FROM $3::jsonb
+             RETURNING id
+         ), moved AS (
+             UPDATE tokens SET q = $5, r = $6 WHERE id = $4 AND EXISTS (SELECT 1 FROM turn) RETURNING id
+         )
+         SELECT (SELECT count(*) FROM turn)::int AS saved`,
+        [campId, after == null ? null : JSON.stringify(after), before == null ? null : JSON.stringify(before), tokenId, q, r]);
+    return rows[0].saved > 0;
+}

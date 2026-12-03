@@ -152,23 +152,32 @@ export function usePlaceToken(campId: string) {
 // A move shows at once: the token starts walking the moment it's dropped, instead of waiting for the server's trip
 // (Gabriel: play as smooth as possible). The server's answer then confirms it, or puts it where the server says (a
 // walk that stopped early). If the server refuses, the token walks back to where it was and the page shows why.
+// The answer is small (Gabriel, 2026-12-03: performance is a core rule): where the token ended and the turn order;
+// the rest of the board (fog, the others' views) comes with the table's news, as for every other screen.
 type MoveVars = { tokenId: number; q: number; r: number };
+export type MoveAnswer = { moved: { tokenId: number; q: number; r: number }; turns: Turns | null; stopped?: string };
 export function useMoveToken(campId: string) {
     const queryClient = useQueryClient();
     const key = sceneKey(campId);
+    const place = (tokenId: number, q: number, r: number, turns?: Turns | null) =>
+        queryClient.setQueryData<SceneData>(key, (old) => old ? {
+            ...old,
+            tokens: old.tokens.map((t) => (t.id === tokenId ? { ...t, q, r } : t)),
+            ...(turns !== undefined ? { turns } : {}),
+        } : old);
     return useMutation({
-        mutationFn: ({ tokenId, q, r }: MoveVars) => api<SceneData>(`/api/tokens/${tokenId}/move`, { method: 'POST', body: { q, r } }),
+        mutationFn: ({ tokenId, q, r }: MoveVars) => api<MoveAnswer>(`/api/tokens/${tokenId}/move`, { method: 'POST', body: { q, r } }),
         onMutate: async ({ tokenId, q, r }) => {
             await queryClient.cancelQueries({ queryKey: key });          // a scene still loading mustn't overwrite the move
-            const before = queryClient.getQueryData<SceneData>(key);
-            queryClient.setQueryData<SceneData>(key, (old) =>
-                old ? { ...old, tokens: old.tokens.map((t) => (t.id === tokenId ? { ...t, q, r } : t)) } : old);
-            return { before };
+            const was = queryClient.getQueryData<SceneData>(key)?.tokens.find((t) => t.id === tokenId);
+            place(tokenId, q, r);
+            return { was };
         },
-        onError: (_err, _vars, context) => {
-            if (context?.before) queryClient.setQueryData(key, context.before);   // refused: back where it was
+        // refused: only this token goes back where it was (anything else that changed meanwhile stays)
+        onError: (_err, { tokenId }, context) => {
+            if (context?.was) place(tokenId, context.was.q, context.was.r);
         },
-        onSuccess: (answer) => queryClient.setQueryData<SceneData>(key, answer),
+        onSuccess: ({ moved, turns }) => place(moved.tokenId, moved.q, moved.r, turns),
     });
 }
 

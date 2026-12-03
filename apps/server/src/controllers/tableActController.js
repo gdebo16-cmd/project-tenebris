@@ -386,7 +386,7 @@ export async function dodgeAct(req, res) {
 
 // POST /api/tokens/:id/disengage  -> { turns, entry }
 // Disengage (actions A5): uses the action; its movement provokes no opportunity attacks for the rest of this turn
-// (walkLeg in sceneController.js reads the mark).
+// (planLeg in sceneController.js reads the mark).
 export async function disengageAct(req, res) {
     const who = await actorOf(req, res);
     if (!who) return;

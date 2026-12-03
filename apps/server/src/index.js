@@ -1,6 +1,7 @@
 import compression from 'compression';
 import express from "express";
 import connectPgSimple from 'connect-pg-simple';
+import { withSessionCache } from './sessionCache.js';
 import pool from './db.js';
 import { greetRemote, listenForRemote } from './remoteSockets.js';
 import apiRoutes from './routes/api.js';
@@ -15,13 +16,14 @@ import { webpPictures, cacheHeaders } from './webpPictures.js';
 
 const app = express();
 const PgStore = connectPgSimple(session);
-const store = new PgStore({
+// withSessionCache (sessionCache.js): a login read recently comes from memory, not a database trip per request
+const store = withSessionCache(new PgStore({
 	pool, createTableIfMissing: true,
 	// No database write on every request just to push the session's expiry back.
 	// Nothing changes for players: the cookie isn't rolling (rolling is off), so a login lasts
 	// maxAge from when the session was last saved either way; touch only moved the database row's date.
 	disableTouch: true,
-});
+}));
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

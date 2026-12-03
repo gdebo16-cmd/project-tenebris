@@ -19,16 +19,24 @@ import { ask, ASK_SECONDS } from './reactionAsk.js';
 // Everyone who might strike the mover as it leaves: the other side (characters and players' summons against monsters),
 // with a sheet and at least one opportunity attack. Whether their reaction is still unspent is checked each time the
 // walk is planned (stillReady), under the turn order's lock.
-export async function watchersOf(mover, moverCreature) {
+//   rows   : the scene's tokens, when the caller has them already (else they're read)
+//   nearHexes: only foes this close to the mover can matter (it can't leave the reach of one it never comes near):
+//          the most it can walk plus the longest reach. Their sheets are loaded side by side, not one after another
+//          (Gabriel, 2026-12-03: performance is a core rule; five monsters were five sheet loads in a row per move).
+const MAX_REACH_HEXES = 4;        // the longest opportunity reach a sheet could have (20 ft), a safe bound
+export async function watchersOf(mover, moverCreature, { rows, nearHexes } = {}) {
     const foesOfMover = (r) => (r.kind === 'monster') !== (mover.kind === 'monster');
+    const all = rows ?? await Scenes.listTokens(mover.scene_id);
+    const foes = all.filter((row) => row.id !== mover.id && foesOfMover(row) && keyOfToken(row)
+        && (nearHexes == null || distance(mover, row) <= nearHexes + MAX_REACH_HEXES));
+    const creatures = await Promise.all(foes.map((row) => creatureOfToken(row)));
     const out = [];
-    for (const row of await Scenes.listTokens(mover.scene_id)) {
-        if (row.id === mover.id || !foesOfMover(row) || !keyOfToken(row)) continue;
-        const creature = await creatureOfToken(row);
+    foes.forEach((row, i) => {
+        const creature = creatures[i];
         const attacks = creature ? opportunityAttacksOf(creature, moverCreature) : [];
-        if (!attacks.length) continue;
+        if (!attacks.length) return;
         out.push({ tokenId: row.id, name: creature.name, hex: { q: row.q, r: row.r }, reachFt: longestReachFt(attacks), row, attacks });
-    }
+    });
     return out;
 }
 
