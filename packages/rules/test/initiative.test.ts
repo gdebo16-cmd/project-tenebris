@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { rollInitiative, nextTurn, currentKey, checkInitiativeRequest, initiativeOf, openLineup, lineupRoll, lineupToggle, startFight, type Combatant, type InitiativeState } from '../src/initiative.ts';
+import { rollInitiative, nextTurn, currentKey, checkInitiativeRequest, initiativeOf, openLineup, lineupRoll, lineupToggle, startFight, noFight, type Combatant, type InitiativeState } from '../src/initiative.ts';
 import { fixedDice } from './helpers.ts';
 
 const party: Combatant[] = [
@@ -85,4 +85,13 @@ test('a stored lineup is cleaned, and kept only while the fight has not started 
     assert.deepEqual(initiativeOf(raw)!.lineup, [{ kind: 'monster', id: 7, name: 'Hound', bonus: 6, roll: null, out: false }]);
     const started = { round: 1, turn: 0, order: [{ kind: 'monster', id: 7, name: 'Hound', bonus: 6, roll: 9 }], lineup: [] };
     assert.equal(initiativeOf(started)!.lineup, undefined);
+});
+
+test('between fights: hiding is kept, through the lineup and into the fight (BA4)', () => {
+    const between = noFight({ 5: 14 });
+    assert.deepEqual(between.order, []);
+    assert.deepEqual(initiativeOf(between)!.hidden, { 5: 14 });
+    const lineup = openLineup(party, fixedDice(9), between.hidden);
+    const fight = startFight(lineup, fixedDice(4, 4)) as InitiativeState;
+    assert.deepEqual(fight.hidden, { 5: 14 });
 });

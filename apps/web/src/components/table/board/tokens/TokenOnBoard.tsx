@@ -218,7 +218,8 @@ function TokenPiece({ token, mine, selected, labels, walls, heights, notice, onC
             if (follow.id === token.id) follow.walking = false;
             return;
         }
-        step.current = Math.min(1, step.current + delta / 0.15);
+        // a step takes 0.15 s; a piece that Dashed out of combat (BA4) takes 0.07 s
+        step.current = Math.min(1, step.current + delta / (token.running ? 0.07 : 0.15));
         const [ax, , az] = hexToWorld(shown.current, 1);
         const [bx, , bz] = hexToWorld(route.current[0], 1);
         yaw.current = Math.atan2(bx - ax, bz - az);               // a figure faces the hex it's stepping into

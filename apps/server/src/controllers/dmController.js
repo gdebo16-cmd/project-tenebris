@@ -4,6 +4,7 @@
 import { characterToCreature } from '@tenebris/rules/creature';
 import { healthWord, checkNotes } from '@tenebris/rules/monster';
 import { checkInitiativeRequest, rollInitiative, nextTurn, initiativeOf, currentKey, openLineup, lineupToggle, lineupRoll, startFight } from '@tenebris/rules/initiative';
+import { stopRunning } from './tableNews.js';
 import * as Dm from '../models/dmModel.js';
 import * as Monsters from '../models/monsterModel.js';
 import { loadSheetData } from './sheetController.js';
@@ -79,11 +80,9 @@ export async function initiative(req, res) {
         if (combatants.length === 0) return res.status(400).json({ error: 'Nobody to roll initiative for yet' });
         if (checked.op === 'roll') next = rollInitiative(combatants, rng);
         else {
-            // BA3: the lineup is everyone standing on the board in play (the encounter may hold monsters not placed yet)
-            const onBoard = await onBoardKeys(campId);
-            const here = onBoard ? combatants.filter((c) => onBoard.has(`${c.kind}:${c.id}`)) : combatants;
-            if (here.length === 0) return res.status(400).json({ error: 'Nobody is on the board yet' });
-            next = openLineup(here, rng);
+            const opened = await lineupNow(campId, combatants);
+            if ('error' in opened) return res.status(400).json({ error: opened.error });
+            next = opened.initiative;
         }
     } else if (checked.op === 'out' || checked.op === 'start') {
         const out = await Dm.withTurnOrder(campId, async (raw) => {
@@ -117,11 +116,35 @@ export async function initiative(req, res) {
     await turnsChanged(req.app.get('io'), campId, started, ended, saved.initiative);
 }
 
-// The creatures with a token on the board in play, as turn-order keys ("monster:3"), or null when no board is in play
-async function onBoardKeys(campId) {
+// BA3: a lineup of everyone standing on the board in play (the encounter may hold monsters not placed yet). Who hid
+// before the fight stays hidden (BA4), and the pieces stop running (Dash out of combat).
+async function lineupNow(campId, combatants) {
     const scene = await Scenes.activeScene(campId);
-    if (!scene) return null;
-    return new Set((await Scenes.listTokens(scene.id)).map(keyOfToken).filter(Boolean));
+    const rows = scene ? await Scenes.listTokens(scene.id) : null;
+    const onBoard = rows ? new Set(rows.map(keyOfToken).filter(Boolean)) : null;
+    const here = onBoard ? combatants.filter((c) => onBoard.has(`${c.kind}:${c.id}`)) : combatants;
+    if (here.length === 0) return { error: 'Nobody is on the board yet' };
+    if (rows) stopRunning(rows.map((r) => r.id));
+    const hidden = initiativeOf((await Dm.getDmState(campId))?.initiative)?.hidden ?? {};
+    return { initiative: openLineup(here, rng, hidden) };
+}
+
+// An attack declared on the board was rolled out of combat (board actions BA4, Gabriel: "If a player attacks, it
+// initiates combat"): the lineup opens by itself, as if the DM had pressed Initiate combat. Nothing happens when a
+// fight or a lineup is already on. Called by runAct.
+export async function combatFromAttack(io, campId) {
+    const now = initiativeOf((await Dm.getDmState(campId))?.initiative);
+    if (now && (now.order.length > 0 || now.lineup)) return;
+    const { party, monsters } = await creaturesOf(campId);
+    const combatants = [
+        ...party.map(({ creature: c }) => ({ kind: 'character', id: c.id, name: c.name, bonus: c.initiative })),
+        ...monsters.map((c) => ({ kind: 'monster', id: c.id, name: c.name, bonus: c.initiative })),
+    ];
+    const opened = await lineupNow(campId, combatants);
+    if ('error' in opened) return;
+    await Dm.saveInitiative(campId, opened.initiative);
+    tellTurns(io, campId, opened.initiative);
+    await tellTable(io, campId, await Scenes.activeScene(campId));
 }
 
 // A player rolled initiative on their sheet (sheetController.act): it fills their place in any lineup that waits for

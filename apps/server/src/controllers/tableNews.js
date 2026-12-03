@@ -87,7 +87,14 @@ export async function hiddenNow(campId) {
 // A hidden monster never reaches a player's (or the TV's) browser. A hidden character or summon still shows to its own
 // side, marked hidden (drawn faintly); the DM sees everyone, hidden ones marked.
 export const hiddenFromPlayers = (row, hidden) => row.kind === 'monster' && isHidden(hidden, row.id);
-const viewOf = (row, hidden) => (isHidden(hidden, row.id) ? { ...tokenView(row), hidden: true } : tokenView(row));
+// BA4: Dash out of combat makes a piece glide faster (looks only). By token id; kept in memory, off when a fight starts.
+const running = new Set();
+export function toggleRunning(tokenId) {
+    if (running.has(tokenId)) running.delete(tokenId); else running.add(tokenId);
+    return running.has(tokenId);
+}
+export function stopRunning(tokenIds) { for (const id of tokenIds) running.delete(id); }
+const viewOf = (row, hidden) => ({ ...tokenView(row), ...(isHidden(hidden, row.id) ? { hidden: true } : {}), ...(running.has(row.id) ? { running: true } : {}) });
 
 // The table as one viewer sees it. dm: everything. A player with the fog on: only what the party has seen.
 // hidden: who is hidden now (hiddenNow).

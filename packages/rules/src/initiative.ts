@@ -40,10 +40,14 @@ export function rollInitiative(combatants: Combatant[], rng: Rng): InitiativeSta
 // Gabriel (2026-12-02): an "Initiate combat" button on the board; monsters' initiative is rolled at once, each player
 // rolls theirs on their own sheet and the lineup fills in; an x takes out anyone not taking part; the DM presses Start.
 
-// The lineup, with every monster rolled and every player waiting for their sheet's roll
-export function openLineup(combatants: Combatant[], rng: Rng): InitiativeState {
+// Between fights (board actions BA4): no order, nothing counted, but who is hidden is kept (a creature that hid out of
+// combat is still hidden when the fight starts)
+export const noFight = (hidden: Hidden = {}): InitiativeState => ({ round: 0, turn: 0, order: [], uses: {}, hidden });
+
+// The lineup, with every monster rolled and every player waiting for their sheet's roll. hidden: kept from before.
+export function openLineup(combatants: Combatant[], rng: Rng, hidden: Hidden = {}): InitiativeState {
     const lineup = combatants.map((c): LineupEntry => ({ ...c, roll: c.kind === 'monster' ? rollToHit(c.bonus, rng).total : null, out: false }));
-    return { round: 0, turn: 0, order: [], uses: {}, hidden: {}, lineup };
+    return { ...noFight(hidden), lineup };
 }
 
 // A player rolled initiative on their sheet: it fills their place (only the first roll counts). null: nothing to fill.
@@ -64,7 +68,7 @@ export function startFight(state: InitiativeState, rng: Rng): { error: string } 
     const taking = (state.lineup ?? []).filter((e) => !e.out);
     if (taking.length === 0) return { error: 'Nobody is in the fight: put someone back in first' };
     const order = inOrder(taking.map(({ kind, id, name, bonus, roll }) => ({ kind, id, name, bonus, roll: roll ?? rollToHit(bonus, rng).total })));
-    return { round: 1, turn: 0, order, uses: {}, hidden: {} };
+    return { round: 1, turn: 0, order, uses: {}, hidden: state.hidden };      // whoever hid before the fight stays hidden
 }
 
 // Whose turn it is, as a combatant key ("character:12"), or null for an empty order

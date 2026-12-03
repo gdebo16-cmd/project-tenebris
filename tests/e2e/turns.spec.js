@@ -11,7 +11,7 @@ import { login } from './helpers.js';
 test.describe.configure({ mode: 'serial' });
 
 test('turn economy: movement, actions, Dash and the reset, as the server keeps them', async ({ browser }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(150_000);          // the player's 3D table and the TV view are slow pages in a test browser
   const dm = await (await browser.newContext()).newPage();
   const player = await (await browser.newContext()).newPage();
   await login(player, 'smoketest');

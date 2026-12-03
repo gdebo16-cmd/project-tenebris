@@ -29,13 +29,16 @@ function tell(io, d, event, body) {
     io?.to(`campaign:${d.campaignId}`).to(`user:${d.byUserId}`).emit(event, { campaignId: d.campaignId, ...body });
 }
 
-// An attack was rolled (or the attacker is gone): its declaration is done. Called by runAct.
+// An attack was rolled (or the attacker is gone): its declaration is done. Called by runAct. Answers how many it cleared.
 export function clearAttacksBy(io, attackerTokenId) {
+    let cleared = 0;
     for (const d of [...declared.values()]) {
         if (d.attackerTokenId !== attackerTokenId) continue;
         declared.delete(d.id);
         tell(io, d, 'attack-cleared', { id: d.id });
+        cleared++;
     }
+    return cleared;
 }
 
 // POST /api/tokens/:id/declare  body { target }  -> the declaration

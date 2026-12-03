@@ -10,10 +10,12 @@ const waiting = new Map();          // question id -> { to, keys, done(key) }
 
 const roomOf = (to) => (to.userId ? `user:${to.userId}` : `campaign:${to.dmOf}:dm`);
 
-// to: { userId } (a player) or { dmOf: campId } (the DM). question: { title, reactor, options: [{ key, name, detail }] }
+// to: { userId } (a player) or { dmOf: campId } (the DM). question: { title, reactor, options: [{ key, name, detail }] },
+// and optionally ask (the question's own words instead of "Use Pip's reaction?") and no (instead of "Don't").
+// seconds: how long it waits (10 for a reaction; the DM's Hide decision gets longer, BA4)
 // Answers the key of the reaction picked, or null (no, no answer in time, or nobody there to ask).
 // onAsked (optional): called once the question has really gone out, so the actor's screens can say they're waiting.
-export async function ask(io, to, question, onAsked = () => {}) {
+export async function ask(io, to, question, onAsked = () => {}, seconds = ASK_SECONDS) {
     if (!io) return null;
     const room = roomOf(to);
     if ((await io.in(room).fetchSockets()).length === 0) return null;
@@ -26,9 +28,9 @@ export async function ask(io, to, question, onAsked = () => {}) {
             io.to(room).emit('reaction-closed', { id });       // every screen of theirs closes the pop-up
             resolve(key);
         };
-        const timer = setTimeout(() => done(null), ASK_SECONDS * 1000 + 500);     // a little grace for the network
+        const timer = setTimeout(() => done(null), seconds * 1000 + 500);     // a little grace for the network
         waiting.set(id, { to, keys: question.options.map((o) => o.key), done });
-        io.to(room).emit('reaction-ask', { id, seconds: ASK_SECONDS, ...question });
+        io.to(room).emit('reaction-ask', { id, seconds, ...question });
     });
 }
 

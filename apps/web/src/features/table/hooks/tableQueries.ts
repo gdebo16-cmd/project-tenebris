@@ -43,6 +43,7 @@ export type Token = {
     health: string | null;      // 'Unhurt' | 'Wounded' | 'Bloodied' | 'Near death' | 'Down' (monsters show only this)
     conditions: string[];
     hidden?: true;              // hidden (actions A6): only its own side gets it, drawn faintly
+    running?: true;             // Dash out of combat (board actions BA4): the piece glides faster (looks only)
 }
 
 // What the DM can put on the table (only sent to the DM)

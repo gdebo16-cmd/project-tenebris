@@ -38,8 +38,8 @@ export function ActionChoice({ campId, token, turns, acting, setActing, setMessa
     // Mad (A2b-5): until it has attacked the one the wheel chose, its action is kept for that attack
     const madOn = b.counted && b.use.madTarget != null ? (scene.data?.tokens.find((t) => t.id === b.use.madTarget)?.name ?? 'the one the wheel chose') : null;
     const madHeld = madOn != null && !b.use.action;
-    // Why the action buttons can't be used now ('' when they can). Out of combat they come with BA4 (free roam).
-    const why = !b.fight ? 'Out of combat this comes in a later step; Attack and moving work now'
+    // Why the action buttons can't be used now ('' when they can). Out of combat (BA4) they all work, nothing counted.
+    const why = !b.fight ? ''
         : !b.theirTurn ? `Not ${token.name}'s turn`
         : madHeld ? `Mad: the action is the attack on ${madOn}`
         : b.use.action ? 'The action is used' : '';
@@ -59,10 +59,15 @@ export function ActionChoice({ campId, token, turns, acting, setActing, setMessa
                 : button('attack', 'Attack', 'Click the target; the attack is rolled on the sheet',
                     () => setActing(aiming ? null : { choice: DECLARE, castLevel: null, mode: 'target', kind: 'circle', sizeFt: 10, keepTurns: 0 }),
                     { off: attackOff, pressed: aiming })}
-            {button('dash', 'Dash', `Another ${b.speedFt ?? '…'} ft of movement this turn`, () => dash.mutate(token.id, done), { pending: dash.isPending })}
+            {b.fight
+                ? button('dash', 'Dash', `Another ${b.speedFt ?? '…'} ft of movement this turn`, () => dash.mutate(token.id, done), { pending: dash.isPending })
+                : button('dash', 'Dash', token.running ? 'Running: press to walk again' : 'Out of combat: the piece moves faster',
+                    () => dash.mutate(token.id, done), { pending: dash.isPending, pressed: !!token.running })}
             {button('dodge', 'Dodge', 'Until its next turn: attacks against it have disadvantage', () => dodge.mutate(token.id, done), { pending: dodge.isPending })}
             {button('disengage', 'Disengage', 'For the rest of this turn: moving away provokes no opportunity attacks', () => disengage.mutate(token.id, done), { pending: disengage.isPending })}
-            {button('hide', 'Hide', 'Only where no foe can see it: a Stealth roll. Hidden until it attacks, casts or is found', () => hide.mutate(token.id, done), { pending: hide.isPending })}
+            {button('hide', 'Hide', b.fight ? 'Only where no foe can see it: a Stealth roll. Hidden until it attacks, casts or is found'
+                : dm ? 'Out of combat: it hides (a Stealth roll for Search to beat)' : 'Out of combat: a Stealth roll, and the DM says whether it works',
+                () => hide.mutate(token.id, done), { pending: hide.isPending })}
             {button('search', 'Search', 'An Awareness roll to find hidden foes it could see', () => search.mutate(token.id, done), { pending: search.isPending })}
             {button('help', 'Help', 'Then click the foe next to it: the next attack on that foe by someone else has advantage',
                 () => setActing(acting?.choice.key === 'help' ? null : { choice: HELP, castLevel: null, mode: 'target', kind: 'circle', sizeFt: 10, keepTurns: 0 }),

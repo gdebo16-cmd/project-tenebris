@@ -9,7 +9,7 @@ only thing done through the board are mechanics, movement, and action choice."
 This replaces turn-economy decision 5 ("Attack pulls up the character sheet's action block beside the board") and the
 action block that grew from it (weapons, spells, Help, Use an Object, condition rolls, Add affliction all on the board).
 
-**Status: written 2026-12-02 (Claude); Gabriel answered its questions the same day. BA1, BA2, BA3 and BA5 done (branch `feat/board-ultra`); BA4, BA6 and BA7 not started.** Ask before each step.
+**Status: written 2026-12-02 (Claude); Gabriel answered its questions the same day. BA1 to BA5 done (branch `feat/board-ultra`); BA6 and BA7 not started.** Ask before each step.
 
 ## What is there today (checked 2026-12-02)
 
@@ -133,6 +133,30 @@ action block that grew from it (weapons, spells, Help, Use an Object, condition 
 - **BA4 Out of combat.** Free roam (no distance limit). The action choice works uncounted: Attack rolls on the sheet
   as in BA2 and then opens BA3's lineup; Hide asks the DM (works / doesn't); Dash makes the piece glide faster; Search
   rolls; Dodge, Disengage, Help and Use an Object write their line in the feed.
+  **Done 2026-12-03 (Claude; Gabriel: "Yes").** Moves: a move that isn't counted goes any distance (`walkLeg` in
+  `sceneController.js`), for players too. The action choice works out of combat (`spendMark` answers `free`):
+  - **Dodge, Disengage, Help**: their line in the feed, "Out of combat: nothing is counted"; Use an Object its words.
+  - **Hide**: the Stealth roll is made and the DM gets the pop-up (on the DM sheet or the board): "Does Pip's Hide
+    work?", with the roll, **It works** / **It doesn't**, 30 seconds (`hideOutOfCombat` in `tableActController.js`;
+    the pop-up now takes its own question and "no", and its time, in `reactionAsk.js` / `ReactionAsk.tsx`). A monster
+    the DM hides just works. No DM screen open, or no answer: it doesn't.
+  - Who is hidden is **kept between fights** (`noFight()` in `initiative.ts`: a record with no order), and carried
+    into the lineup and the fight, so a creature that hid before the fight is still hidden when it starts.
+  - **Search** rolls against whoever is hidden between fights.
+  - **Dash**: the piece **runs** (a step takes 0.07 s instead of 0.15 s, looks only; `running` on the token, kept in
+    the server's memory); pressed again it walks. A fight starting (the lineup) stops it.
+  - **Attack**: declared and rolled on the sheet as in BA2; once rolled, the **lineup opens by itself**
+    (`combatFromAttack` in `dmController.js`), unless a fight or a lineup is already on. The DM then presses Start.
+  The DM page's Initiative tile counts a record with no order as no fight. Checks: `packages/rules/test/initiative.test.ts`,
+  the BA4 test in `tests/e2e/actions.spec.js` (a 55 ft walk, Dash on and off, the DM's pop-up answered "It works",
+  Search, an attack opening the lineup); the older checks now expect Dodge and Hide to work out of combat.
+  `turns.spec.js`'s first test has 150 s now (its 3D pages took up to 96 s).
+  Decisions made while building (Gabriel to keep or change):
+  - Out of combat Hide skips the "out of every foe's sight" rule: the DM judges that.
+  - The DM has 30 seconds to answer a Hide; no answer is "it doesn't".
+  - Only a declared attack (Attack on the board, rolled on the sheet) starts combat; a spell rolled from the sheet's
+    own panel without a declaration doesn't.
+  - The attack that starts combat counts nothing (it is out of combat); the lineup follows it.
 - **BA5 The skull.** Add affliction from the toolbar: pick the affliction (and who caused it, optional), click the
   creature.
   **Done 2026-12-02 (Claude; Gabriel: "Yes").** A **skull** in the dock right after Measure (the area shapes), for the

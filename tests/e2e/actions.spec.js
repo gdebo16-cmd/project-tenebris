@@ -50,8 +50,10 @@ test('actions: Help gives the next attack advantage, Dodge gives disadvantage', 
     const whose = (t) => `${t.order[t.turn].kind}:${t.order[t.turn].id}`;
     const turnOf = async (key) => { for (let i = 0; i < 4 && whose(await turnsNow()) !== key; i++) expect((await initiative('next')).ok()).toBeTruthy(); };
 
-    // Dodge and Help need a fight
-    expect((await player.request.post(`/api/tokens/${hero.id}/dodge`)).status()).toBe(400);
+    // out of combat Dodge only says so in the feed: nothing is counted (BA4)
+    const freeDodge = await player.request.post(`/api/tokens/${hero.id}/dodge`);
+    expect(freeDodge.ok(), await freeDodge.text()).toBeTruthy();
+    expect((await freeDodge.json()).entry.lines).toEqual(['Out of combat: nothing is counted']);
     expect((await initiative('roll')).ok()).toBeTruthy();
 
     // ---- the hero, Grounded: getting up costs half its speed (A2b-1); Grabbed, it can't move ----
@@ -249,8 +251,11 @@ test('actions: Hide and Search (A6), Use an Object (A7), End turn (BA1)', async 
     const nextTurnOf = async (key) => { expect((await initiative('next')).ok()).toBeTruthy(); await turnOf(key); };
     const heroKey = `character:${pc.id}`;
 
-    // Hide needs a fight, and a place out of every foe's sight
-    expect((await player.request.post(`/api/tokens/${hero.id}/hide`)).status()).toBe(400);
+    // out of combat the DM decides whether a Hide works (BA4): with no DM screen open to ask, it doesn't
+    const askedNobody = await player.request.post(`/api/tokens/${hero.id}/hide`);
+    expect(askedNobody.ok(), await askedNobody.text()).toBeTruthy();
+    expect((await askedNobody.json()).entry.title).toMatch(/tries to hide$/);
+    // in a fight: only out of every foe's sight
     expect((await initiative('roll')).ok()).toBeTruthy();
     await turnOf(heroKey);
     const inSight = await player.request.post(`/api/tokens/${hero.id}/hide`);
@@ -466,6 +471,81 @@ test('board actions: Initiate combat, the lineup and Start (BA3)', async ({ brow
     expect(turns.order.map((e) => `${e.kind}:${e.id}`).sort()).toEqual([heroKey, banditKey].sort());
     expect(turns.lineup).toBeUndefined();
     expect((await step(dm, { op: 'start' })).status()).toBe(400);              // nothing to start now
+  } finally {
+    expect((await dm.request.delete(`/api/campaigns/${campaignId}`)).ok()).toBeTruthy();
+  }
+});
+
+// BA4, free roam. No fight: the hero walks further than its speed in one move; Dash makes its piece run (and pressed
+// again, walk); it hides, and the DM, asked on the DM page, says it works; the bandit's Search rolls; then the hero
+// attacks the bandit through its sheet, which opens the Initiate-combat lineup by itself.
+test('board actions: free roam out of combat (BA4)', async ({ browser }) => {
+  test.setTimeout(90_000);
+  const dm = await (await browser.newContext()).newPage();
+  const player = await (await browser.newContext()).newPage();
+  await login(player, 'smoketest');
+  const theirs = (await (await player.request.get('/api/home')).json()).characters ?? [];
+  test.skip(!theirs.length, 'The test account has no finished character');
+  const pc = theirs[0];
+  await login(dm, 'smoketest2');
+  const created = await dm.request.post('/api/campaigns', { data: { name: `Smoke Roam ${Date.now()}`, description: 'Created by the smoke tests (free roam).' } });
+  expect(created.ok()).toBeTruthy();
+  const campaignId = (await created.json()).id;
+  try {
+    const code = (await (await dm.request.get(`/api/campaigns/${campaignId}`)).json()).campaign.invite_code;
+    expect((await player.request.post('/api/campaigns/join', { data: { code } })).ok()).toBeTruthy();
+    expect((await player.request.put(`/api/campaigns/${campaignId}/character`, { data: { characterId: pc.id } })).ok()).toBeTruthy();
+    const catalog = await (await dm.request.get('/api/monsters')).json();
+    const pick = catalog.find((m) => m.name === 'Bandit') ?? catalog[0];
+    const mId = (await (await dm.request.post(`/api/campaigns/${campaignId}/monsters`, { data: { monster_id: pick.id } })).json()).id;
+    const sceneUrl = `/api/campaigns/${campaignId}/scene`;
+    const sceneId = (await (await dm.request.get(sceneUrl)).json()).scene.id;
+    expect((await dm.request.post(`/api/scenes/${sceneId}/tokens`, { data: { kind: 'character', characterId: pc.id, q: -6, r: 0 } })).ok()).toBeTruthy();
+    expect((await dm.request.post(`/api/scenes/${sceneId}/tokens`, { data: { kind: 'monster', campaignMonsterId: mId, q: 6, r: 0 } })).ok()).toBeTruthy();
+    const tokensFor = async (page) => (await (await page.request.get(sceneUrl)).json()).tokens;
+    const tokens = await tokensFor(dm);
+    const hero = tokens.find((t) => t.characterId === pc.id);
+    const bandit = tokens.find((t) => t.monsterId === mId);
+    const heroOf = async (page) => (await tokensFor(page)).find((t) => t.id === hero.id);
+
+    // a long walk: 11 hexes (55 ft), more than the hero's speed, in one move
+    const walked = await player.request.post(`/api/tokens/${hero.id}/move`, { data: { q: 5, r: 0 } });
+    expect(walked.ok(), await walked.text()).toBeTruthy();
+    expect(await heroOf(player)).toMatchObject({ q: 5, r: 0 });
+
+    // Dash: the piece runs, and walks again
+    expect((await (await player.request.post(`/api/tokens/${hero.id}/dash`)).json()).running).toBe(true);
+    expect((await heroOf(player)).running).toBe(true);
+    expect((await (await player.request.post(`/api/tokens/${hero.id}/dash`)).json()).running).toBe(false);
+    expect((await heroOf(player)).running).toBeUndefined();
+
+    // Hide: the DM is asked on the DM page and says it works
+    await dm.goto(`/campaign/${campaignId}/dm`);
+    await expect(dm.getByRole('heading', { name: 'Encounter' })).toBeVisible();
+    const hiding = player.request.post(`/api/tokens/${hero.id}/hide`);
+    const ask = dm.getByRole('alertdialog');
+    await expect(ask).toContainText(/Does .+'s Hide work\?/, { timeout: 10_000 });
+    await expect(ask).toContainText(/Stealth \d+/);
+    await ask.getByRole('button', { name: /It works/ }).click();
+    const hid = await hiding;
+    expect(hid.ok(), await hid.text()).toBeTruthy();
+    expect((await hid.json()).entry.title).toMatch(/hides$/);
+    expect((await heroOf(player)).hidden).toBe(true);
+
+    // the bandit searches (out of combat it rolls too)
+    const searched = await dm.request.post(`/api/tokens/${bandit.id}/search`);
+    expect(searched.ok(), await searched.text()).toBeTruthy();
+    expect((await searched.json()).entry.lines[0]).toMatch(/^Awareness \d+ \(rolled \d+\): finds /);
+
+    // an attack out of combat: declared, rolled on the sheet, and the lineup opens by itself
+    expect((await player.request.post(`/api/tokens/${hero.id}/declare`, { data: { target: bandit.id } })).ok()).toBeTruthy();
+    const pending = (await (await player.request.get('/api/attacks/pending')).json())[0];
+    test.skip(!pending.choices.length, 'The hero has nothing that reaches the bandit');
+    const struck = await player.request.post(`/api/tokens/${hero.id}/act`, { data: { actionKey: pending.choices[0].key, target: bandit.id } });
+    expect(struck.ok(), await struck.text()).toBeTruthy();
+    const turns = (await (await player.request.get(sceneUrl)).json()).turns;
+    expect(turns.order).toEqual([]);
+    expect(turns.lineup.map((e) => `${e.kind}:${e.id}`).sort()).toEqual([`character:${pc.id}`, `monster:${mId}`].sort());
   } finally {
     expect((await dm.request.delete(`/api/campaigns/${campaignId}`)).ok()).toBeTruthy();
   }
