@@ -1,37 +1,32 @@
 /* The board's HUD: one look for everything laid over the board (the dock, panels, menus, cards).
-   Frosted dark glass, hairline borders, monochrome icons; gold only for what is active or the main action.
+   Frosted dark glass, hairline borders, monochrome icons; the accent only for what is active or the main action.
+   Its values are the site's (base/frost.css), so the board follows the chosen theme.
    Every HUD style reads these, so the whole HUD changes from here. Loaded by TablePanels.tsx (and BoardLibrary.tsx, which also shows outside the board). */
 :root {
-    /* surfaces: cool ink glass, so the warm board shows through without the HUD looking brown */
-    --hud-glass: rgba(15, 16, 20, 0.74);
-    --hud-glass-solid: rgba(15, 16, 20, 0.95);
-    --hud-blur: blur(18px) saturate(150%);
-    --hud-line: rgba(255, 255, 255, 0.08);
-    --hud-line-strong: rgba(255, 255, 255, 0.15);
-    /* text */
-    --hud-text: #eceae6;
-    --hud-muted: rgba(236, 234, 230, 0.62);
-    --hud-faint: rgba(236, 234, 230, 0.4);
-    /* hover and press: a little more light */
-    --hud-hover: rgba(255, 255, 255, 0.07);
-    --hud-press: rgba(255, 255, 255, 0.12);
-    --hud-chip: rgba(255, 255, 255, 0.055);        /* a button at rest */
-    /* amber: what your next click does (the tool in hand, the picked brush). Nothing else is amber. */
-    --hud-accent: #e9b45c;
-    --hud-accent-ink: #1d1508;                     /* text and icons on a solid amber */
-    --hud-active: rgba(233, 180, 92, 0.16);
-    /* a mode that is on (Click / Sweep, Look / Height …): plain white, so it never looks like a brush */
-    --hud-seg-on: rgba(255, 255, 255, 0.14);
-    /* meanings */
-    --hud-danger: #f27c69;
-    --hud-danger-bg: rgba(242, 124, 105, 0.14);
-    --hud-good: #82d49e;
-    --hud-good-bg: rgba(130, 212, 158, 0.14);
-    /* shape and type */
-    --hud-radius: 14px;
-    --hud-radius-sm: 9px;
-    --hud-shadow: 0 12px 36px rgba(0, 0, 0, 0.42), 0 1px 0 rgba(255, 255, 255, 0.05) inset;
-    --hud-font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    /* the site's Frost tokens (base/frost.css), so the board follows the theme like every other page */
+    --hud-glass: var(--ui-glass);
+    --hud-glass-solid: var(--ui-glass-solid);
+    --hud-blur: var(--ui-blur);
+    --hud-line: var(--ui-line);
+    --hud-line-strong: var(--ui-line-strong);
+    --hud-text: var(--ui-text);
+    --hud-muted: var(--ui-muted);
+    --hud-faint: var(--ui-faint);
+    --hud-hover: var(--ui-hover);
+    --hud-press: var(--ui-press);
+    --hud-chip: var(--ui-chip);
+    --hud-accent: var(--ui-accent);
+    --hud-accent-ink: var(--ui-accent-ink);
+    --hud-active: var(--ui-active);
+    --hud-seg-on: var(--ui-seg-on);
+    --hud-danger: var(--ui-danger);
+    --hud-danger-bg: var(--ui-danger-bg);
+    --hud-good: var(--ui-good);
+    --hud-good-bg: var(--ui-good-bg);
+    --hud-radius: var(--ui-radius);
+    --hud-radius-sm: var(--ui-radius-sm);
+    --hud-shadow: var(--ui-shadow);
+    --hud-font: var(--ui-font);
     --hud-size: 13px;
     --hud-size-sm: 11.5px;
     --hud-gap: 10px;             /* the space between the HUD and the screen's edge */

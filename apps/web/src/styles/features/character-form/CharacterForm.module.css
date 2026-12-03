@@ -1,14 +1,10 @@
 /* The character form. Five tabs stay in one row at every width; phones use the short names. */
 
 .page {
+    /* the background picture: the site's own (base/frost.css) */
     box-sizing: border-box;
     min-height: 100vh;
-    padding: 1rem;
-    background: var(--background, rgb(23, 24, 25));
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
+    padding: 1rem;
     color: var(--text, #facd8d);
     font-family: var(--fontfam, Georgia, serif);
 }

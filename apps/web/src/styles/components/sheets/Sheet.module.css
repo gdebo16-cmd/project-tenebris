@@ -2,17 +2,11 @@
    the monster sheet and the DM page. Each block's look lives in its own module in blocks/ now. */
 
 .page {
+    /* the background picture: the site's own (base/frost.css) */
     box-sizing: border-box;
     min-height: 100dvh;
-    padding: 2rem;
-    background: var(--background);
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
+    padding: 2rem;
     color: var(--text);
-    background-color: var(--background-color);
-    background-blend-mode: multiply;
 
 }
 

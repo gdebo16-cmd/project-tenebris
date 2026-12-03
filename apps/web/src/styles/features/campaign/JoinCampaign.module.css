@@ -43,18 +43,14 @@ html:where(:has(.page)) {
 }
 
 body:where(:has(.page)) {
+    /* the background picture: the site's own (base/frost.css) */
     width: var(--w1);
     backdrop-filter: var(--backdrop);
     max-width: 3840px;
     overflow-x: var(--ofX1);
     overflow-y: auto;
 
-    /* safety: scroll if a tile min-height needs more room */
-    background-image: var(--background);
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
+    /* safety: scroll if a tile min-height needs more room */
     font-family: var(--fontF);
     font-weight: var(--fontW1);
     font-style: var(--fontStyle);

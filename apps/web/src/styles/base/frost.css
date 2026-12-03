@@ -1,0 +1,96 @@
+/* Frost: the site's look in one place (the board's HUD uses the same: styles/components/table/hud.css).
+   Dark frosted glass over a washed-out background picture, hairline borders, quiet text, and one accent colour that
+   only marks what is picked or important. Every value here comes from the theme's 8 colours (themes.css), so a theme
+   changes the whole site at once. Loaded once for every page from main.jsx, after themes.css. */
+:root {
+    /* ---- type ---- */
+    --ui-font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --ui-font-display: 'Almendra', Georgia, serif;          /* page titles and names only: the fantasy touch */
+    --ui-size: 14px;
+    --ui-size-sm: 12px;
+    --ui-size-lg: 16px;
+
+    /* ---- shape and space ---- */
+    --ui-radius: 14px;
+    --ui-radius-sm: 9px;
+    --ui-radius-lg: 20px;
+    --ui-gap: 12px;                     /* between cards */
+    --ui-pad: 16px;                     /* inside a card */
+    --ui-page-width: 1280px;            /* how wide a page's content gets on a big screen */
+
+    /* ---- surfaces: the theme's surface colour as dark frosted glass ---- */
+    --ui-blur: blur(18px) saturate(140%);
+    --ui-glass: color-mix(in srgb, var(--surface) var(--glass, 78%), transparent);
+    --ui-glass-solid: color-mix(in srgb, var(--surface) 95%, transparent);
+    --ui-glass-deep: color-mix(in srgb, var(--bg) 82%, transparent);       /* the page behind the cards, a header */
+    --ui-line: color-mix(in srgb, var(--text) 9%, transparent);
+    --ui-line-strong: color-mix(in srgb, var(--text) 16%, transparent);
+    --ui-chip: color-mix(in srgb, var(--text) 6%, transparent);             /* a button at rest */
+    --ui-hover: color-mix(in srgb, var(--text) 10%, transparent);
+    --ui-press: color-mix(in srgb, var(--text) 14%, transparent);
+    --ui-field: color-mix(in srgb, var(--bg) 55%, transparent);             /* inside a text box */
+    --ui-shadow: 0 12px 36px rgba(0, 0, 0, 0.4), 0 1px 0 color-mix(in srgb, var(--text) 5%, transparent) inset;
+    --ui-shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.3);
+
+    /* ---- text ---- */
+    --ui-text: var(--text);
+    --ui-muted: color-mix(in srgb, var(--text) 64%, transparent);
+    --ui-faint: color-mix(in srgb, var(--text) 42%, transparent);
+
+    /* ---- the accent: what is picked, the main action ---- */
+    --ui-accent: var(--accent);
+    --ui-accent-ink: var(--bg);                                              /* text on a solid accent */
+    --ui-active: color-mix(in srgb, var(--accent) 17%, transparent);
+    --ui-seg-on: color-mix(in srgb, var(--text) 14%, transparent);           /* a mode that is on (not a pick) */
+
+    /* ---- meanings (muted, so they sit with any theme) ---- */
+    --ui-danger: #e08a7a;
+    --ui-danger-bg: rgba(224, 138, 122, 0.14);
+    --ui-good: #8fc9a0;
+    --ui-good-bg: rgba(143, 201, 160, 0.14);
+
+    /* ---- the background picture: washed out under a veil of the theme's darkest colour ---- */
+    --ui-veil: color-mix(in srgb, var(--bg) 72%, transparent);
+    --ui-backdrop-filter: saturate(0.55) brightness(0.8);
+}
+
+/* ---- the one backdrop for the whole site: the picture, washed, behind every page ---- */
+html {
+    background: var(--bg);
+}
+body {
+    font-family: var(--ui-font);
+    font-size: var(--ui-size);
+    color: var(--ui-text);
+    -webkit-font-smoothing: antialiased;
+}
+/* the backdrop: <div class="fixed-bg"> in index.html, behind every page (the pages paint no picture of their own) */
+html body .fixed-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(var(--ui-veil), var(--ui-veil)), var(--background-desktop, var(--background)) center / cover no-repeat;
+    filter: var(--ui-backdrop-filter);
+    pointer-events: none;
+}
+@media (max-width: 768px) {
+    html body .fixed-bg { background-image: linear-gradient(var(--ui-veil), var(--ui-veil)), var(--background); }
+}
+
+/* ---- plain elements, so a page that styles nothing still looks right ---- */
+h1, h2, h3, h4 { color: var(--ui-text); }
+h1 { font-family: var(--ui-font-display); font-weight: 700; letter-spacing: 0.01em; }
+a { color: var(--ui-accent); }
+::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
+* { scrollbar-width: thin; scrollbar-color: var(--ui-line-strong) transparent; }
+
+/* ---- shared building blocks, for any page (the same look as the board's HUD) ---- */
+.ui-glass {
+    background: var(--ui-glass);
+    backdrop-filter: var(--ui-blur);
+    -webkit-backdrop-filter: var(--ui-blur);
+    border: 1px solid var(--ui-line);
+    border-radius: var(--ui-radius);
+    box-shadow: var(--ui-shadow);
+}
