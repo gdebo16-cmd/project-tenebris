@@ -17,6 +17,7 @@ import { type ToolbarProps, type PanelProps } from '../../../features/table/hook
 import { StatusLine } from './parts/StatusLine.tsx'
 import { BrushRow } from './parts/ToolParts.tsx'
 import { MeasureOptions } from './ShapePanels.tsx'
+import { AfflictOptions } from './AfflictOptions.tsx'
 import { TerrainPanel } from './panels/TerrainPanel.tsx'
 import { AddPanel } from './panels/AddPanel.tsx'
 import { SettingsPanel } from './panels/SettingsPanel.tsx'
@@ -27,13 +28,16 @@ const TOOLS_TAB_KEY = 'tenebris-board-tools-tab'
 // ---- the tools: what a click on the board does ----
 type ToolChoice = { id: string; label: string; icon: HudIconName; on: boolean; pick: Tool };
 
-function toolsFor(isDm: boolean, current: Tool): ToolChoice[] {
+function toolsFor(isDm: boolean, current: Tool, editing: boolean): ToolChoice[] {
     const measuring = current.type === 'measure' || current.type === 'shape';
     const tools: ToolChoice[] = [
         { id: 'select', label: isDm ? 'Select' : 'Move', icon: 'select', on: current.type === 'move', pick: { type: 'move' } },
         // Measure and the area shapes are one tool: the card above the dock picks which
         { id: 'measure', label: 'Measure', icon: 'measure', on: measuring, pick: measuring ? current : { type: 'measure' } },
     ];
+    // BA5: the skull, beside the area shapes: give a creature an affliction (the DM, in a play session)
+    if (isDm && !editing) tools.push({ id: 'afflict', label: 'Add affliction', icon: 'skull', on: current.type === 'afflict',
+        pick: current.type === 'afflict' ? current : { type: 'afflict', condition: 'blind', by: null } });
     if (isDm) tools.push({ id: 'delete', label: 'Delete', icon: 'delete', on: current.type === 'erase', pick: { type: 'erase' } });
     return tools;
 }
@@ -108,7 +112,7 @@ export function Toolbar(props: ToolbarProps & { dockExtras?: ReactNode }) {
     const { data, tool, setTool, selectedToken, message, brush, setBrush, sweep, setSweep } = props;
     const isDm = data?.isDm ?? false;
     const editing = props.mode === 'editor';
-    const tools = toolsFor(isDm, tool);
+    const tools = toolsFor(isDm, tool, editing);
     const allowedTabs = tabsFor(isDm, editing);
     const [open, setOpen] = useState(panelWasOpen);
     const [tab, setTab] = useState<ToolTab>(() => tabFromStorage([...TOOL_TABS]));
@@ -140,6 +144,7 @@ export function Toolbar(props: ToolbarProps & { dockExtras?: ReactNode }) {
     const options: ReactNode =
         tool.type === 'move' && isDm && !selectedToken ? <SelectOptions sweep={sweep} setSweep={setSweep} brush={brush} setBrush={setBrush} />
         : tool.type === 'measure' || tool.type === 'shape' ? <MeasureOptions tool={tool} setTool={setTool}>{props.children}</MeasureOptions>
+        : tool.type === 'afflict' && isDm ? <AfflictOptions tool={tool} setTool={setTool} tokens={data?.tokens ?? []} />
         : tool.type === 'erase' && isDm ? <DeleteOptions editing={editing} eraseWhat={props.eraseWhat} setEraseWhat={props.setEraseWhat} brush={brush} setBrush={setBrush} />
         : null;
     const hint = <StatusLine message={message} guide={props.guide} selectedToken={selectedToken} tool={tool} editing={editing} isDm={isDm} sweep={sweep} eraseWhat={props.eraseWhat} inline={!!options} />;

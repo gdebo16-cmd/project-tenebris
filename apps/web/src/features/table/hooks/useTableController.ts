@@ -2,7 +2,7 @@ import { useMemo, useState, useRef, useEffect, useCallback } from 'react'
 import { boardOf, boardHexes, wallsOf, sightOf, hexKey, hexFromKey, objectKeyAt, modelFootprint, TURNS, type SceneLook, type Hex, type Feature, type FeatureChange } from '@tenebris/rules/board'
 import { shownTurn } from '../../../components/table/board/models/BoardModels.tsx'
 import { useParams, useSearchParams } from 'react-router'
-import { useScene, usePaint, usePlaceToken, useMoveToken, useRemoveToken, useTableSync, useSetLook, useTableFeed, useTableAct, useAddOverlay, useRemoveOverlay, useResetFog, useClearMap, useChangeFeature, useTokenActions, type Token, type PlaceRequest } from './tableQueries.ts'
+import { useScene, usePaint, usePlaceToken, useMoveToken, useRemoveToken, useTableSync, useSetLook, useTableFeed, useTableAct, useAddAffliction, useAddOverlay, useRemoveOverlay, useResetFog, useClearMap, useChangeFeature, useTokenActions, type Token, type PlaceRequest } from './tableQueries.ts'
 import { turnBudgetOf } from './turnBudget.ts'
 import { FEET_PER_HEX } from '@tenebris/rules/board'
 import { visibleFrom } from '@tenebris/rules/sight'
@@ -72,6 +72,7 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
     const fog = editing ? null : data?.fog ?? null;     // the editor always shows the whole board
     const feed = useTableFeed(board).data;
     const tableAct = useTableAct(board);
+    const addAffliction = useAddAffliction(board);
     const addOverlay = useAddOverlay();
     const removeOverlay = useRemoveOverlay();
     const resetFog = useResetFog();
@@ -330,6 +331,13 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
         return null;
     }
 
+    // BA5, the skull: give this creature the affliction picked in the skull's card
+    function afflict(token: Token) {
+        if (tool.type !== 'afflict') return;
+        addAffliction.mutate({ tokenId: token.id, condition: tool.condition, by: tool.by },
+            { onSuccess: () => setMessage(''), onError: (err) => setMessage(messageOf(err)) });
+    }
+
     function clickHex(hex: Hex, e: ThreeEvent<MouseEvent>) {
         if (wasDrag(e) || !data?.scene) return;
         const sceneId = data.scene.id;
@@ -342,6 +350,11 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
             if (pointed && !shapeOrigin) { setShapeOrigin(hex); return setMessage('Now click where it points'); }
             addOverlay.mutate({ sceneId, name: tool.name.trim() || undefined, area: { kind: tool.kind, at: hex, sizeFt: tool.sizeFt }, from: shapeOrigin ?? hex, turns: tool.turns || null },
                 { onSuccess: () => { setShapeOrigin(null); setMessage(''); }, onError: (err) => { setShapeOrigin(null); setMessage(messageOf(err)); } });
+        } else if (tool.type === 'afflict' && isDm) {
+            // a small figure is easy to miss: a click on its hex counts too
+            const there = tokens.find((t) => t.q === hex.q && t.r === hex.r);
+            if (there) afflict(there);
+            else setMessage('Click a creature');
         } else if (tool.type === 'move' && selectedToken) {
             move.mutate({ tokenId: selectedToken.id, q: hex.q, r: hex.r }, {
                 onSuccess: (answer) => { setMessage(answer.stopped ?? ''); setSelected(null); },
@@ -385,6 +398,11 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
             tableAct.mutate({ tokenId: selectedToken.id, actionKey: acting.choice.key, castLevel: acting.castLevel ?? undefined, target: token.id },
                 { onSuccess: () => { setActing(null); setMessage(''); }, onError: (err) => setMessage(messageOf(err)) });
             return;
+        }
+        if (tool.type === 'afflict' && isDm) {      // BA5, the skull: the click gives this creature the affliction
+            e.stopPropagation();
+            if (wasDrag(e)) return;
+            return afflict(token);
         }
         if (tool.type !== 'move') return;           // other tools act on the hex underneath
         e.stopPropagation();                        // don't also click the hex below

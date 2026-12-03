@@ -1,6 +1,7 @@
 import { type Token } from '../../../../features/table/hooks/tableQueries.ts'
 import { type Tool, PAINT_TOOLS } from '../../../../features/table/hooks/tableTypes.ts'
 import { type EraseWhat } from '../../../../features/table/hooks/useTableController.ts'
+import { CONDITION_WORDS, type ConditionName } from '@tenebris/rules/afflictions'
 import hud from '../../../../styles/components/table/hud/Hud.module.css'
 
 // What a click does now, in a few words (or, in red, what went wrong)
@@ -15,6 +16,7 @@ function hintFor(tool: Tool, selectedToken: Token | null, editing: boolean, isDm
                 : 'Click a token to move it, or an object to select it · Shift + click selects more';
         case 'measure': return 'Drag from one hex to another to measure';
         case 'shape': return 'Click the board to place the shape';
+        case 'afflict': return `Click a creature to make it ${CONDITION_WORDS[tool.condition as ConditionName] ?? tool.condition}`;
         case 'erase': return `Click a token or an object to remove it · ${ERASE_DRAG[eraseWhat]}`;
         case 'place': return 'Click a hex to place it';
         case 'building': return 'Click a hex for the building\'s middle';

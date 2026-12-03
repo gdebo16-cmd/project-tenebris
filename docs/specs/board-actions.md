@@ -9,7 +9,7 @@ only thing done through the board are mechanics, movement, and action choice."
 This replaces turn-economy decision 5 ("Attack pulls up the character sheet's action block beside the board") and the
 action block that grew from it (weapons, spells, Help, Use an Object, condition rolls, Add affliction all on the board).
 
-**Status: written 2026-12-02 (Claude); Gabriel answered its questions the same day. BA1 done (branch `feat/board-ultra`); BA2–BA7 not started.** Ask before each step.
+**Status: written 2026-12-02 (Claude); Gabriel answered its questions the same day. BA1 and BA5 done (branch `feat/board-ultra`); BA2, BA3, BA4, BA6 and BA7 not started.** Ask before each step.
 
 ## What is there today (checked 2026-12-02)
 
@@ -95,6 +95,16 @@ action block that grew from it (weapons, spells, Help, Use an Object, condition 
   rolls; Dodge, Disengage, Help and Use an Object write their line in the feed.
 - **BA5 The skull.** Add affliction from the toolbar: pick the affliction (and who caused it, optional), click the
   creature.
+  **Done 2026-12-02 (Claude; Gabriel: "Yes").** A **skull** in the dock right after Measure (the area shapes), for the
+  DM in a play session (tool `afflict` in `tableTypes.ts`, icon `skull` in `HudIcon.tsx`). Picked, the HUD's card
+  above the dock (`toolbar/AfflictOptions.tsx`) holds Affliction and Caused by (Nobody, DC 10, or any token: its DC
+  is what the condition rolls against), and the hint says "Click a creature to make it Grabbed". A click on the
+  creature, or on its hex (a small figure is easy to miss), sends `POST /api/tokens/:id/affliction` (`afflict()` in
+  `useTableController.ts`); the skull stays picked for the next one. Checked by hand on the 3D board (a bandit
+  clicked, then Grabbed); the route itself is in `actions.spec.js`.
+  **Also (Gabriel, 2026-12-02):** the DM sheet has the 2D map as a tile (`boardMap`, `components/dm/DmMapBlock.tsx`
+  with `Minimap.tsx`): everything the DM may see, live; click a token to show its sheet on the page, drag one to move
+  it. It takes the middle column of the default DM layout, over Party.
 - **BA6 Death rolls in the health block.** At 0 HP the sheet's health block shows 3 green and 3 red boxes and a
   roll button, once a turn (in combat) after the turn it hit 0. The board's death roll button goes.
 - **BA7 Check:** e2e for each step, and the old `actions.spec.js` / `turns.spec.js` changed to match.

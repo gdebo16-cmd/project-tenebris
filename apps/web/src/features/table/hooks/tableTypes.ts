@@ -15,7 +15,8 @@ export type Tool =
     | { type: 'roof'; roof: boolean }                    // T10: mark hexes as under a roof (true) or take the mark off (false)
     | { type: 'building'; id: string; turn: number }     // click a hex to place a building object there, its middle on the hex
     | { type: 'shape'; kind: AreaKind; sizeFt: number; turns: number; name: string }    // draw a shape (anyone)
-    | { type: 'measure' };                               // drag from one hex to another: how far (anyone, play session)
+    | { type: 'measure' }                                // drag from one hex to another: how far (anyone, play session)
+    | { type: 'afflict'; condition: string; by: number | null };   // BA5, the skull: click a creature to give it an affliction (DM)
 
 // Step 17: an action picked from the Act menu, waiting for its target (a token) or its area (a hex)
 export type Acting = { choice: ActChoice; castLevel: number | null; mode: 'target' | 'area'; kind: AreaKind; sizeFt: number; keepTurns: number };

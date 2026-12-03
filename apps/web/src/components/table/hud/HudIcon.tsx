@@ -43,6 +43,8 @@ const PATHS: Record<string, string> = {
     help: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 8v8M8 12h8',
     object: 'M9 3h6M10 3v5l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3M7.5 14h9',
     endTurn: 'M5 5l9 7-9 7zM18 5v14',
+    // the DM's affliction tool (board actions BA5)
+    skull: 'M12 3a8 8 0 0 0-8 8c0 2.6 1.2 4.4 3 5.5V20h10v-3.5c1.8-1.1 3-2.9 3-5.5a8 8 0 0 0-8-8zM9 13a1.5 1.5 0 1 0 0-.01M15 13a1.5 1.5 0 1 0 0-.01M10 20v-2M14 20v-2',
 };
 
 export type HudIconName = keyof typeof PATHS;
