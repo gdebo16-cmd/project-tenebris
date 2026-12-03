@@ -550,3 +550,73 @@ test('board actions: free roam out of combat (BA4)', async ({ browser }) => {
     expect((await dm.request.delete(`/api/campaigns/${campaignId}`)).ok()).toBeTruthy();
   }
 });
+
+// BA6, death rolls in the health block. The hero drops to 0 HP: its sheet's health block shows the 3 + 3 boxes and
+// the Death roll button. Out of a fight a roll is made any time; in a fight only on its own turn, once. The end heals
+// it back (which clears dying, or dead).
+test('board actions: death rolls from the sheet\'s health block (BA6)', async ({ browser }) => {
+  test.setTimeout(90_000);
+  const dm = await (await browser.newContext()).newPage();
+  const player = await (await browser.newContext()).newPage();
+  await login(player, 'smoketest');
+  const theirs = (await (await player.request.get('/api/home')).json()).characters ?? [];
+  test.skip(!theirs.length, 'The test account has no finished character');
+  const pc = theirs[0];
+  await login(dm, 'smoketest2');
+  const sheetUrl = `/api/sheets/character/${pc.id}`;
+  const { hp: startHp } = (await (await player.request.get(sheetUrl)).json()).creature;
+  const created = await dm.request.post('/api/campaigns', { data: { name: `Smoke Death ${Date.now()}`, description: 'Created by the smoke tests (death rolls).' } });
+  expect(created.ok()).toBeTruthy();
+  const campaignId = (await created.json()).id;
+  try {
+    const code = (await (await dm.request.get(`/api/campaigns/${campaignId}`)).json()).campaign.invite_code;
+    expect((await player.request.post('/api/campaigns/join', { data: { code } })).ok()).toBeTruthy();
+    expect((await player.request.put(`/api/campaigns/${campaignId}/character`, { data: { characterId: pc.id } })).ok()).toBeTruthy();
+    const catalog = await (await dm.request.get('/api/monsters')).json();
+    const pick = catalog.find((m) => m.name === 'Bandit') ?? catalog[0];
+    const mId = (await (await dm.request.post(`/api/campaigns/${campaignId}/monsters`, { data: { monster_id: pick.id } })).json()).id;
+    const sceneUrl = `/api/campaigns/${campaignId}/scene`;
+    const sceneId = (await (await dm.request.get(sceneUrl)).json()).scene.id;
+    expect((await dm.request.post(`/api/scenes/${sceneId}/tokens`, { data: { kind: 'character', characterId: pc.id, q: 0, r: 0 } })).ok()).toBeTruthy();
+    expect((await dm.request.post(`/api/scenes/${sceneId}/tokens`, { data: { kind: 'monster', campaignMonsterId: mId, q: 3, r: 0 } })).ok()).toBeTruthy();
+    const deathRoll = () => player.request.post(`${sheetUrl}/death-roll`, { data: {} });
+    const marks = async () => { const c = (await (await player.request.get(sheetUrl)).json()).creature; return (c.causes.dying?.successes ?? 0) + (c.causes.dying?.failures ?? 0); };
+
+    expect((await deathRoll()).status()).toBe(400);                                 // not at 0 HP: nothing to roll
+    expect((await player.request.post(`${sheetUrl}/temp-hp`, { data: { clear: true } })).ok()).toBeTruthy();
+    expect((await player.request.post(`${sheetUrl}/hp`, { data: { action: 'damage', amount: 999 } })).ok()).toBeTruthy();
+
+    // the health block shows the boxes and the button
+    await player.goto(`/characters/${pc.id}`);
+    const health = player.getByRole('region', { name: 'Health' });
+    await expect(health.getByLabel('Death rolls')).toBeVisible({ timeout: 15_000 });
+    await expect(health.getByLabel('0 of 3 successes')).toBeVisible();
+    await expect(health.getByLabel('0 of 3 failures')).toBeVisible();
+    await health.getByRole('button', { name: 'Death roll' }).click();                // out of a fight: any time
+    await expect.poll(marks).toBeGreaterThan(0);
+
+    // in a fight: not off its turn; on it, once
+    const initiative = (op) => dm.request.post(`/api/campaigns/${campaignId}/initiative`, { data: { op } });
+    const turnsNow = async () => (await (await dm.request.get(sceneUrl)).json()).turns;
+    const whose = (t) => `${t.order[t.turn].kind}:${t.order[t.turn].id}`;
+    const turnOf = async (key) => { for (let i = 0; i < 4 && whose(await turnsNow()) !== key; i++) expect((await initiative('next')).ok()).toBeTruthy(); };
+    expect((await initiative('roll')).ok()).toBeTruthy();
+    await turnOf(`monster:${mId}`);
+    const offTurn = await deathRoll();
+    test.skip(offTurn.status() === 400 && /has nothing to roll/.test(await offTurn.text()), 'The first roll already settled it (up or dead)');
+    expect(offTurn.status()).toBe(400);
+    expect(await offTurn.text()).toMatch(/on its own turn/);
+    await turnOf(`character:${pc.id}`);
+    const onTurn = await deathRoll();
+    expect(onTurn.ok(), await onTurn.text()).toBeTruthy();
+    expect((await onTurn.json()).text).toMatch(/death roll: \d+/);
+    expect((await turnsNow()).uses[`character:${pc.id}`].deathRolled).toBe(true);
+    expect((await deathRoll()).status()).toBe(400);                                 // once a turn
+  } finally {
+    // back as it was: healed (which clears dying, or dead), and the tale goes
+    const now = (await (await player.request.get(sheetUrl)).json()).creature.hp;
+    if (now.current !== startHp.current) await player.request.post(`${sheetUrl}/hp`, { data: { action: 'heal', amount: Math.max(1, startHp.current - now.current) } });
+    if (startHp.temp) await player.request.post(`${sheetUrl}/temp-hp`, { data: { amount: startHp.temp } });
+    expect((await dm.request.delete(`/api/campaigns/${campaignId}`)).ok()).toBeTruthy();
+  }
+});

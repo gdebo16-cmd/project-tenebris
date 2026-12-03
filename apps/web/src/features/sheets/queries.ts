@@ -50,7 +50,8 @@ export type SheetDo =
     | { path: 'rest'; body: { type: 'short' | 'long' } }
     | { path: 'cast'; body: { actionKey: string; castLevel?: number } }
     | { path: 'rune'; body: { runeKey: string } }
-    | { path: 'item'; body: { itemId: number } };     // use a potion, bomb or scroll
+    | { path: 'item'; body: { itemId: number } }      // use a potion, bomb or scroll
+    | { path: 'death-roll'; body: Record<string, never> };   // BA6: at 0 HP, from the health block
 
 export function useSheetDo(id: string) {
     const queryClient = useQueryClient();

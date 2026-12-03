@@ -1,15 +1,31 @@
 // HP / max, temp HP, a health bar, and Damage / Heal / Ward with an amount (only when you may edit).
+// At 0 HP a character's death rolls show here (board actions BA6): 3 green boxes for successes, 3 red for failures,
+// checked as they come, and the Death roll button (once a turn in a fight, on its own turn).
 import { useState } from 'react';
+import { lifeOf, DEATH_MARKS_NEEDED } from '@tenebris/rules/afflictions';
 import styles from '../../../styles/components/sheets/blocks/HealthBlock.module.css';
 import type { BlockProps } from '../../../features/sheets/types.ts';
 
 type Props = Pick<BlockProps, 'creature' | 'canEdit'> & {
     onHp: (action: 'heal' | 'damage', amount: number) => void;
     onWard: (amount: number) => void;
+    onDeathRoll?: () => void;           // a character's death roll (monsters have none: at 0 HP they're down)
+    busy?: boolean;
     error?: string;
 };
 
-export default function HealthBlock({ creature, canEdit, onHp, onWard, error }: Props) {
+// The death roll boxes: how many are checked, in one colour
+function Marks({ count, kind }: { count: number; kind: 'success' | 'failure' }) {
+    return (
+        <span className={styles.marks} aria-label={`${count} of ${DEATH_MARKS_NEEDED} ${kind === 'success' ? 'successes' : 'failures'}`}>
+            {Array.from({ length: DEATH_MARKS_NEEDED }, (_, i) => (
+                <span key={i} className={`${styles.mark} ${styles[kind]} ${i < count ? styles.checked : ''}`} aria-hidden="true" />
+            ))}
+        </span>
+    );
+}
+
+export default function HealthBlock({ creature, canEdit, onHp, onWard, onDeathRoll, busy = false, error }: Props) {
     const [amount, setAmount] = useState('');
     const { current, max, temp } = creature.hp;
     const percent = max > 0 ? Math.max(0, Math.min(100, Math.round((current / max) * 100))) : 0;
@@ -37,6 +53,15 @@ export default function HealthBlock({ creature, canEdit, onHp, onWard, error }: 
             <div className={styles.bar} role="meter" aria-valuemin={0} aria-valuemax={max} aria-valuenow={current} aria-label="Health">
                 <div className={styles.barFill} style={{ width: `${percent}%`, background: color }} />
             </div>
+            {onDeathRoll && lifeOf(creature) === 'dying' && (
+                <div className={styles.deathRolls} aria-label="Death rolls">
+                    <span className={styles.deathTitle}>Death rolls</span>
+                    <Marks count={creature.causes.dying?.successes ?? 0} kind="success" />
+                    <Marks count={creature.causes.dying?.failures ?? 0} kind="failure" />
+                    {canEdit && <button type="button" className={styles.button} disabled={busy} onClick={onDeathRoll}>Death roll</button>}
+                </div>
+            )}
+            {lifeOf(creature) === 'dead' && <p className={styles.dead}>Dead</p>}
             {canEdit && (
                 <div className={styles.hpControls}>
                     <label className={styles.amount}>

@@ -126,3 +126,14 @@
     border-color: #2e4f78;
     color: #eaf2fc;
 }
+
+/* BA6: the death rolls at 0 HP: 3 green boxes (successes) and 3 red (failures), filled as they come */
+.deathRolls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.deathTitle { font-size: 0.85em; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.85; }
+.marks { display: inline-flex; gap: 4px; }
+.mark { width: 16px; height: 16px; border-radius: 3px; border: 2px solid; box-sizing: border-box; }
+.success { border-color: #5c9a52; }
+.failure { border-color: #c4553f; }
+.success.checked { background: #5c9a52; }
+.failure.checked { background: #c4553f; }
+.dead { margin: 0; color: #c4553f; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }

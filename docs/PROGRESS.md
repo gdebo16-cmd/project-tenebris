@@ -21,7 +21,7 @@ Every AI reads this first and adds a Log entry last. Newest entry on top.
 - **Side track, Turn economy:** **E1–E8 built and checked** on branch `feat/board-tune` (not merged, not pushed), plus E2b (reactions) and E2c (summons). Spec `docs/specs/turn-economy.md`; check `tests/e2e/turns.spec.js`. Gabriel kept all five "Decisions made while building" (2026-12-01). Not yet seen by Gabriel on a real board.
 - **Board tokens (2026-12-01, same branch):** no floating name/health labels (Gabriel); 3D **figures** stand on the base in place of the card (`tokens/figures.ts`: by portrait, a monster without a picture by its pack name; Wyrdling, Amethyst Vellari, Bandit); the piece is **sized** by the creature (Tiny … Titanic, all on one hex for now).
 - **Side track, Actions:** the other 5e actions (Dodge, Help, Disengage, Hide, Search, Use an Object, Ready), spec `docs/specs/actions.md`, steps A1–A9. **A1, A2, A2b (all the conditions' effects, death rolls, the madness wheel), A3 (Dodge, Help), A4 (opportunity attacks), A5 (Disengage), A6 (Hide and Search) and A7 (Use an Object) done** on `feat/board-tune`, with `sleep` renamed `grabbed` and exhaustion capped at 8. **After merging into `main`, run `npm run migrate`** (`1796159537552_conditions-grabbed-exhaustion-8`, plus the gear rework's `simple-armor`, `simple-weapons` and `simple-items`; written, not run). A1–A6 are in `main`; A7 is on `feat/dice-raytrace` and `feat/board-ultra`. **On hold** (Gabriel, 2026-12-02) for the board-actions track below; A8 Ready waits for spec question 5.
-- **Side track, Board actions** (`docs/specs/board-actions.md`): the board does mechanics only (movement, the action choice, End turn); attacks are rolled on the sheets; Initiate combat with a lineup; free roam out of combat; the skull for afflictions; death rolls in the health block. **BA1 (action choice, End turn) done** on `feat/board-ultra`. Next: BA2, Attack through the sheet (ask Gabriel first).
+- **Side track, Board actions** (`docs/specs/board-actions.md`): the board does mechanics only (movement, the action choice, End turn); attacks are rolled on the sheets; Initiate combat with a lineup; free roam out of combat; the skull for afflictions; death rolls in the health block. **BA1–BA6 done** on `feat/board-ultra` (the DM sheet is the DM page, with a 2D map tile; the DM window is gone). Next: BA7, the check of the whole track (ask Gabriel first). Open question in the spec: where an area spell is aimed now that attacks are rolled on the sheet.
 - **In progress:** Claude — role and calling talents (spec `docs/specs/talents.md`, all 16 roles done, T1–T7), branch `feat/talents-roles`, waiting for Gabriel's review and merge.
 
 ## Next
@@ -39,6 +39,23 @@ Every AI reads this first and adds a Log entry last. Newest entry on top.
 See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
+
+### 2026-12-03 — Claude (board actions BA1 to BA6; Gabriel drove it: "Go for it", "Yes", "Do it")
+Branch **`feat/board-ultra`**, not pushed. Spec: `docs/specs/board-actions.md` (every step has what was built and the
+decisions for Gabriel).
+- After BA1 (`0cd43ae`), on Gabriel's word: the card became the HUD's action bar (`b8e2768`); the board's "DM sheet"
+  opens the DM page and the DM window is gone (`0100dec`); the DM page has the 2D map as a tile (`542cbb7`).
+- **BA5** the skull (`f3d8cb1`), **BA2** attacks declared on the board and rolled on the sheet (`db95445`), **BA3**
+  Initiate combat, the lineup and Start (`685bf20`), **BA4** free roam out of combat (`86b173e`), **BA6** death rolls in
+  the health block (this entry's commit).
+- Tests: `actions.spec.js` has 6 tests now (2 full runs green after each step); `turns.spec.js`'s first test follows the
+  HUD rework, gives the hero temporary HP, and has 150 s. Its summon test still skips (no Gloam Stalker in the new pack).
+- **Deleted on the test accounts** (local database): the Look Check tale (campaign 60), on Gabriel's word; and every
+  leftover tale named "Smoke …" (32: five from timed-out runs of the last two days, and 27 "Smoke Test Campaign …" from
+  `campaign.spec.js` runs since 2026-11-19, which makes one each run and never deletes it). Claude meant to delete only
+  the five; nothing referred to the others.
+- Gabriel's other work in this folder while this ran (dice ray tracing, talents) was committed by their own sessions;
+  `9374a39` is his leftover `DiceLab.module.css`, committed on his word.
 
 ### 2026-12-02 (late) — Claude (board actions: spec and BA1; Gabriel's four complaints and answers)
 Branch **`feat/board-ultra`** (the branch this folder was on; Gabriel: "Commit it all, my branches are done"). Not pushed.

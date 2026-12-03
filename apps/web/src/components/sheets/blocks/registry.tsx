@@ -74,7 +74,8 @@ const SHEET_BLOCK_DEFS = {
         label: 'Health', sheets: ['character', 'monster'], phoneTab: 'condition',
         Component: () => {
             const t = useSheetTools();
-            return <HealthBlock creature={t.creature} canEdit={t.canEdit} onHp={t.hp} onWard={t.ward} error={t.changeError} />;
+            return <HealthBlock creature={t.creature} canEdit={t.canEdit} onHp={t.hp} onWard={t.ward} error={t.changeError}
+                onDeathRoll={t.kind === 'character' ? () => t.run({ path: 'death-roll', body: {} }) : undefined} busy={t.busy} />;
         },
     },
     core: {

@@ -9,7 +9,7 @@ only thing done through the board are mechanics, movement, and action choice."
 This replaces turn-economy decision 5 ("Attack pulls up the character sheet's action block beside the board") and the
 action block that grew from it (weapons, spells, Help, Use an Object, condition rolls, Add affliction all on the board).
 
-**Status: written 2026-12-02 (Claude); Gabriel answered its questions the same day. BA1 to BA5 done (branch `feat/board-ultra`); BA6 and BA7 not started.** Ask before each step.
+**Status: written 2026-12-02 (Claude); Gabriel answered its questions the same day. BA1 to BA6 done (branch `feat/board-ultra`); BA7 not started.** Ask before each step.
 
 ## What is there today (checked 2026-12-02)
 
@@ -171,6 +171,20 @@ action block that grew from it (weapons, spells, Help, Use an Object, condition 
   it. It takes the middle column of the default DM layout, over Party.
 - **BA6 Death rolls in the health block.** At 0 HP the sheet's health block shows 3 green and 3 red boxes and a
   roll button, once a turn (in combat) after the turn it hit 0. The board's death roll button goes.
+  **Done 2026-12-03 (Claude; Gabriel: "Do it").** The sheet's **health block** (`HealthBlock.tsx`), while a
+  character is dying (0 HP): "Death rolls", 3 green boxes (successes) and 3 red (failures), filled as they come
+  (`causes.dying`), and the **Death roll** button for whoever may change the sheet; "Dead" once it has died. The roll
+  is the rules' (A2b-3: 10 or more a success, a natural 20 two, a natural 1 two failures; 3 successes: up at 1 HP;
+  3 failures: dead). `POST /api/sheets/character/:id/death-roll` (`apps/server/src/controllers/deathRoll.js`): in a
+  fight on a board where the character stands, only on its own turn and once (the `deathRolled` mark); out of a
+  fight, any time. The table's feed and the token's health follow. A monster has no death rolls (at 0 HP it is down).
+  Checks: the BA6 test in `tests/e2e/actions.spec.js` (nothing to roll above 0 HP; the boxes and the button on the
+  sheet; a roll out of a fight; refused off its turn; once on it); the health block seen by screenshot.
+  Decisions made while building (Gabriel to keep or change):
+  - Out of a fight a death roll can be made any time (the DM keeps it fair).
+  - A character in two running fights (two tales) rolls if any of them allows it, and that one is marked (Gabriel,
+    2026-12-03: "Any that allows it").
+  - The board's old death roll route (`condition-roll` with `death`) is still on the server, unused by the screens.
 - **BA7 Check:** e2e for each step, and the old `actions.spec.js` / `turns.spec.js` changed to match.
 
 ## Questions only Gabriel can answer (before the step that needs them)
