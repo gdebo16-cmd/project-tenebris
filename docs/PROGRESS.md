@@ -40,6 +40,13 @@ See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
 
+### 2026-12-03 (sheet corners) — Claude (Gabriel: "some weirdness with the sheet corners")
+`feat/site-restyle`, pushed. The grid cell (`.item`, SheetLayout.module.css) clips its block at 16 px, but the blocks
+drew their own corners at 8 px (24 px for Core stats and Traits), so the cell cut across them. Now the cell and all 17
+blocks (the 15 `.block` rules, ActionPanel `.panel`, SheetHeader `.headerBlock`) use `--ui-radius` (14 px), one
+place. Checked: every cell matches its block on the phone tabs and the desktop grid.
+Noticed, left alone: on a 390 px phone, Afflictions needs a third row of chips and scrolls inside its cell.
+
 ### 2026-12-03 (iPhone fixes) — Claude (Gabriel's screenshots: Safari and the Home Screen app)
 `feat/site-restyle`, pushed.
 - **Blur over the top of the Home Screen app:** iOS 26.1+ blurs the part of the page under a `black-translucent`

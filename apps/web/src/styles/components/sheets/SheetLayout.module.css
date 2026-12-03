@@ -35,7 +35,7 @@
     overflow: auto;
     overscroll-behavior: contain;
     scrollbar-width: none;          /* no scrollbars: content that doesn't fit still scrolls (wheel, touch, keyboard) */
-    border-radius: 1rem;          /* the blocks' own corners (clips them, so keep the two the same) */
+    border-radius: var(--ui-radius);   /* the blocks' own corners: it clips them, so every block uses the same token */
 }
 
 .item::-webkit-scrollbar,

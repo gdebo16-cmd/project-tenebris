@@ -24,7 +24,7 @@
     container: header / size;
     overflow: hidden;
     padding: .75rem;
-    border-radius: .5rem;
+    border-radius: var(--ui-radius);   /* the same as the grid cell around it (SheetLayout.module.css) */
     background: var(--ui-glass);
     border: 1px solid var(--border);
 }

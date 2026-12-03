@@ -21,7 +21,7 @@
     box-sizing: border-box;
     gap: 8px;
     padding: 12px;
-    border-radius: .5rem;
+    border-radius: var(--ui-radius);   /* the same as the grid cell around it (SheetLayout.module.css) */
     background: var(--ui-glass);
     border: 1px solid var(--border);
 }
