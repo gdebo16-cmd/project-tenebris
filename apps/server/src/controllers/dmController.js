@@ -3,7 +3,7 @@
 // (/api/sheets/character/:id/… and /api/sheets/monster/:id/…), which already let the DM do it.
 import { characterToCreature } from '@tenebris/rules/creature';
 import { healthWord, checkNotes } from '@tenebris/rules/monster';
-import { checkInitiativeRequest, rollInitiative, nextTurn, initiativeOf } from '@tenebris/rules/initiative';
+import { checkInitiativeRequest, rollInitiative, nextTurn, initiativeOf, currentKey } from '@tenebris/rules/initiative';
 import * as Dm from '../models/dmModel.js';
 import * as Monsters from '../models/monsterModel.js';
 import { loadSheetData } from './sheetController.js';
@@ -13,6 +13,7 @@ import { tellTurns, endOfTurn, tellTable } from './tableNews.js';
 import * as Scenes from '../models/sceneModel.js';
 import { startOfTurn } from './tableActController.js';
 import { madnessTurn } from './madness.js';
+import { keyOfToken } from './turnKeeper.js';
 
 // Answers the campaign id, or null after sending 401/403/404
 async function dmOf(req, res) {
@@ -89,12 +90,44 @@ export async function initiative(req, res) {
     }
     const saved = checked.op === 'next' ? { initiative: next } : await Dm.saveInitiative(campId, next);
     res.json({ initiative: initiativeOf(saved.initiative) });
-    tellTurns(req.app.get('io'), campId, saved.initiative);     // the table's portrait bar and spotlight follow along
     // A6: a new fight or no fight ends all hiding: the hidden come back on the players' boards
     if (checked.op !== 'next') await tellTable(req.app.get('io'), campId, await Scenes.activeScene(campId));
-    if (ended) await endOfTurn(req.app.get('io'), campId, ended);     // overlays counting that creature's turns go down by one
-    if (next) await startOfTurn(req.app.get('io'), campId, saved.initiative);     // A2b-2: bleeding counts, poison spreads
-    if (next) await madnessTurn(req.app.get('io'), campId, saved.initiative);     // A2b-5: a Mad creature's wheel spins
+    await turnsChanged(req.app.get('io'), campId, next ? saved.initiative : null, ended, saved.initiative);
+}
+
+// The turn order changed: tell every board, and run what comes with a turn ending and the next one starting.
+// started: the new turn order when a turn has started (null when the fight ended); ended: whose turn just ended.
+async function turnsChanged(io, campId, started, ended, raw) {
+    tellTurns(io, campId, raw);                                  // the table's portrait bar and spotlight follow along
+    if (ended) await endOfTurn(io, campId, ended);               // overlays counting that creature's turns go down by one
+    if (started) await startOfTurn(io, campId, started);         // A2b-2: bleeding counts, poison spreads
+    if (started) await madnessTurn(io, campId, started);         // A2b-5: a Mad creature's wheel spins
+}
+
+// POST /api/campaigns/:id/end-turn  body { key }  -> { initiative }
+// End turn (board actions BA1, spec: docs/specs/board-actions.md): the player whose creature's turn it is ends it, or
+// the DM ends anyone's. key: the turn the person means to end ("character:12"), so a second click on a slow
+// connection can't end the next creature's turn too.
+export async function endTurn(req, res) {
+    if (!req.session.userId) return res.status(401).json({ error: 'Not logged in' });
+    const campId = Number(req.params.id);
+    const role = Number.isInteger(campId) ? await Monsters.memberRole(campId, req.session.userId) : null;
+    if (!role) return res.status(404).json({ error: 'Campaign not found' });
+    const key = req.body?.key;
+    if (typeof key !== 'string') return res.status(400).json({ error: 'key must name the turn to end' });
+    const scene = await Scenes.activeScene(campId);
+    const rows = scene ? await Scenes.listTokens(scene.id) : [];
+    const out = await Dm.withTurnOrder(campId, async (raw) => {
+        const now = initiativeOf(raw);
+        if (!now || now.order.length === 0) return { error: 'No fight is running', status: 400 };
+        if (currentKey(now) !== key) return { error: 'That turn has already ended', status: 409 };
+        const mine = rows.some((r) => keyOfToken(r) === key && r.owner_id === req.session.userId);
+        if (role !== 'dm' && !mine) return { error: "It isn't your turn", status: 403 };
+        return { initiative: nextTurn(now), ended: now.order[now.turn] };
+    });
+    if (out.error) return res.status(out.status ?? 400).json({ error: out.error });
+    res.json({ initiative: out.initiative });
+    await turnsChanged(req.app.get('io'), campId, out.initiative, out.ended, out.initiative);
 }
 
 // PUT /api/campaigns/:id/dm-notes   body: { notes }

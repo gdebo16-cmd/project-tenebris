@@ -15,6 +15,8 @@ import { tokenFor } from '../../components/table/panels/TurnBar.tsx'
 import { useDmPage, useDmChange, dmKey } from './dmQueries.ts'
 import { Minimap, type MinimapToken } from '../../components/dm/Minimap.tsx'
 import { ActionBlock } from '../../components/table/panels/ActionBlock.tsx'
+import { ActionChoice } from '../../components/table/panels/ActionChoice.tsx'
+import { AfflictionAdd } from '../../components/dm/AfflictionAdd.tsx'
 import { ReactionAsk, ReactionWait } from '../../components/table/panels/ReactionAsk.tsx'
 import { MadnessWheel } from '../../components/table/panels/MadnessWheel.tsx'
 import styles from '../../styles/features/dm/DmWindow.module.css'
@@ -31,12 +33,13 @@ export default function DmWindowPage() {
     const queryClient = useQueryClient();
     const [selected, setSelected] = useState<number | null>(null);
     const [acting, setActing] = useState<Acting | null>(null);
+    const [attackOpen, setAttackOpen] = useState(false);          // the weapon and spell list, under Attack (BA1)
     const [message, setMessage] = useState('');
 
     const data = scene.data;
     // monster HP lives on the DM page's data; refresh it whenever the board changes (a hit, a heal)
     useEffect(() => { queryClient.invalidateQueries({ queryKey: dmKey(campId) }); }, [data?.tokens, campId, queryClient]);
-    useEffect(() => setActing(null), [selected]);
+    useEffect(() => { setActing(null); setAttackOpen(false); }, [selected]);
 
     const tokens = useMemo<MinimapToken[]>(() => (data?.tokens ?? []).map((t) => {
         const m = t.monsterId != null ? dm.data?.encounter.find((e) => e.id === t.monsterId) : undefined;
@@ -112,7 +115,10 @@ export default function DmWindowPage() {
                                 </p>
                             )}
                             {!monster && selectedToken.hp && <p className={styles.stats}>HP {selectedToken.hp.current}/{selectedToken.hp.max} · {selectedToken.health}</p>}
-                            <ActionBlock campId={campId} token={selectedToken} turns={turns} acting={acting} setActing={setActing} setMessage={setMessage} dm />
+                            <ActionChoice campId={campId} token={selectedToken} turns={turns} acting={acting} setActing={setActing} setMessage={setMessage} dm
+                                attackOpen={attackOpen} onAttack={() => { setAttackOpen(!attackOpen); if (attackOpen) setActing(null); }} />
+                            {attackOpen && <ActionBlock campId={campId} token={selectedToken} turns={turns} acting={acting} setActing={setActing} dm />}
+                            <AfflictionAdd campId={campId} token={selectedToken} setMessage={setMessage} />
                         </>
                     ) : <p className={styles.note}>Pick a token on the map to see its sheet and act with it.</p>}
 

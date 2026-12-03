@@ -127,7 +127,7 @@ test('actions: Help gives the next attack advantage, Dodge gives disadvantage', 
     // a monster walks slower as it gets hurt, and B has hit A twice: A is healed to full first
     expect((await dm.request.post(`/api/sheets/monster/${aId}/hp`, { data: { action: 'heal', amount: 99 } })).ok()).toBeTruthy();
     await player.goto(`/campaign/${campaignId}/table`);
-    await expect(player.getByRole('button', { name: 'Overview' })).toBeVisible({ timeout: 30_000 });
+    await expect(player.getByRole('button', { name: 'Camera', exact: true })).toBeVisible({ timeout: 30_000 });
     const near = await dm.request.post(`/api/tokens/${a.id}/move`, { data: { q: 0, r: 1 } });          // next to the hero: nobody asked
     expect(near.ok(), await near.text()).toBeTruthy();
     const away = dm.request.post(`/api/tokens/${a.id}/move`, { data: { q: 1, r: 0 } });
@@ -200,7 +200,7 @@ test('actions: Help gives the next attack advantage, Dodge gives disadvantage', 
 // hidden; bandit A hides too and is then left out of what the player and the TV get. The hero's Search finds nothing
 // through the wall. It walks round the wall (still hidden) and attacks bandit B with advantage, which gives it away.
 // Ending the fight ends all hiding.
-test('actions: Hide and Search (A6), Use an Object (A7)', async ({ browser }) => {
+test('actions: Hide and Search (A6), Use an Object (A7), End turn (BA1)', async ({ browser }) => {
   test.setTimeout(90_000);
   const dm = await (await browser.newContext()).newPage();
   const player = await (await browser.newContext()).newPage();
@@ -311,6 +311,16 @@ test('actions: Hide and Search (A6), Use an Object (A7)', async ({ browser }) =>
     expect(drankEntry.lines).toEqual(['drinks a potion']);
     expect((await turnsNow()).uses[heroKey].action).toBe(true);
     expect((await player.request.post(`/api/tokens/${hero.id}/use-object`)).status()).toBe(400);     // the action is used
+
+    // ---- BA1: the player ends the hero's turn; a second click can't end the next one; a monster's turn isn't theirs ----
+    const endTurn = (page, key) => page.request.post(`/api/campaigns/${campaignId}/end-turn`, { data: { key } });
+    const ended = await endTurn(player, heroKey);
+    expect(ended.ok(), await ended.text()).toBeTruthy();
+    expect(whose(await turnsNow())).not.toBe(heroKey);
+    expect((await endTurn(player, heroKey)).status()).toBe(409);
+    const monsterKey = whose(await turnsNow());
+    expect((await endTurn(player, monsterKey)).status()).toBe(403);
+    expect((await endTurn(dm, monsterKey)).ok()).toBeTruthy();          // the DM ends anyone's
 
     // ---- the fight ends: nobody is hidden any more ----
     expect((await initiative('clear')).ok()).toBeTruthy();

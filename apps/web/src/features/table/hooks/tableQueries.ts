@@ -293,6 +293,14 @@ export const useDisengage = (campId: string) => useTurnMark(campId, 'disengage')
 export const useHide = (campId: string) => useTurnMark(campId, 'hide');
 export const useSearch = (campId: string) => useTurnMark(campId, 'search');
 
+// End turn (board actions BA1): the creature whose turn it is ends it (its player, or the DM). key: that turn
+// ("character:12"), so a second click can't end the next one too. The new turn order comes to every board as 'turns'.
+export function useEndTurn(campId: string) {
+    return useMutation({
+        mutationFn: (key: string) => api<unknown>(`/api/campaigns/${campId}/end-turn`, { method: 'POST', body: { key } }),
+    });
+}
+
 // Use an Object (actions A7): uses the action; what: a few words for the feed ("drinks a potion"), may be empty
 export function useUseObject(campId: string) {
     const queryClient = useQueryClient();

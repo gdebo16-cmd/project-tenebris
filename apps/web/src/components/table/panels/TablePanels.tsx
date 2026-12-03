@@ -28,8 +28,9 @@ export function TablePanels({ c }: { c: TableController }) {
     // the selected token's action block beside the board (turn economy E3): opened by Attack on its card
     const [attackOpen, setAttackOpen] = useState(false);
     useEffect(() => setAttackOpen(false), [selectedToken?.id]);
-    // E3: a monster has no card on the table (its abilities stay off the TV); the DM works it from the DM window
-    const showCard = !editing && !!selectedToken && tool.type === 'move' && canMove(selectedToken) && selectedToken.kind !== 'monster';
+    // BA1: the card (the action choice) for anything this person may act for: a player's own, any token for the DM.
+    // Never on the TV (the players' view)
+    const showCard = !editing && !c.tv && !!selectedToken && tool.type === 'move' && canMove(selectedToken);
     // Changes to the board's look are sent one at a time, each after the one before has come back. The server saves
     // the whole look on every change, so two sent together would each save over the other (pick Dusk, then Rain
     // quickly, and only one would stick).
@@ -92,12 +93,13 @@ export function TablePanels({ c }: { c: TableController }) {
                 onDelete={c.deleteObject} onClear={c.clearObjects} message={c.selectedObjects.length ? message : ''} />
             {/* E3: the selected token's turn (movement left, Dash, what it has used), on a card by the board (Play Session only) */}
             {showCard && selectedToken && (
-                <ActCard campId={campId} token={selectedToken} turns={turns} acting={acting} message={message} setMessage={setMessage}
+                <ActCard campId={campId} token={selectedToken} turns={turns} acting={acting} message={message} setMessage={setMessage} dm={isDm}
+                    setActing={(a) => { setActing(a); setMessage(''); }}
                     attackOpen={attackOpen} onAttack={() => { setAttackOpen(!attackOpen); if (attackOpen) setActing(null); }} />
             )}
             {/* E3/E4: its action block beside the board, opened by Attack */}
             {showCard && selectedToken && attackOpen && (
-                <ActionSide campId={campId} token={selectedToken} turns={turns} acting={acting} setMessage={setMessage} dm={isDm}
+                <ActionSide campId={campId} token={selectedToken} turns={turns} acting={acting} dm={isDm}
                     setActing={(a) => { setActing(a); setMessage(''); }} onClose={() => { setAttackOpen(false); setActing(null); }} />
             )}
             {/* the players' view (the TV) has no tools, only the camera */}
