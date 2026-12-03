@@ -39,6 +39,24 @@ See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
 
+### 2026-12-02 (night) — Claude (board Ultra, then the HUD and camera rework; Gabriel: "full control", "full reigns")
+Branch **`feat/board-ultra`**, not merged, not pushed.
+- **Board Ultra:** `03023a8` Natural hills as real geometry · `749c011` Ultra graphics level + Photo button (path
+  tracer shared with the dice lab) · `9890a4d` photo fixes + distant cloud ring · `3ac7512` the time of day glides
+  (sky, light, haze, land) · `a9dbf9a` the sun moves along an arc. Not yet seen by Gabriel: Photo, the glide, the arc.
+- **HUD (`bc9de61`, `e5349e7`):** one dock bottom centre (Select, Measure, Delete | Terrain, Add, Scene | camera),
+  panels as a glass card on the right, a top-left board pill. Select = old Move + Select, with multi-select (Shift +
+  click, Sweep) and Delete all. Terrain = Look / Height / Walls / Movement in plain words. Add = Objects + Characters.
+  Colours: `styles/components/table/hud.css` (amber = what your next click does). Spec: `docs/specs/table-toolbar.md`.
+- **Camera (`b96ea71`, `48eaed0`):** two styles, 3D and Map (button or V), full control (drag, wheel, W A S D, + -,
+  F resets), a slow first swoop into a three-quarter view. TUNE edited by Claude with Gabriel's OK: Camera.introGlide,
+  keyPan; 'View: overview' {lean 52, turn -30, fit 0.82}; 'View: across' and 'View: close' removed.
+  Spec: `docs/specs/board-camera.md`.
+- Checks: typecheck clean, `npm test` 353 pass; the HUD and camera were looked at in the browser. Not tried on real
+  objects: multi-select delete (to keep his board untouched).
+- Left alone: `apps/web/src/styles/features/dice/DiceLab.module.css` (Gabriel's uncommitted change).
+- **Next:** Gabriel tries the HUD and camera; then the rest of Ultra (photo stand-ins, live water and fog, extras).
+
 ### 2026-12-02 (late night, later) — Claude (actions A7 Use an Object; Gabriel: "go for it")
 Branch **`feat/board-tune`**, not merged, not pushed.
 - **`829c516` A7:** a Use an Object button with an optional few words for the feed; uses the action. `POST
