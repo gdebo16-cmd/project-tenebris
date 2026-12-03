@@ -6,7 +6,7 @@ import { useScene, usePaint, usePlaceToken, useMoveToken, useRemoveToken, useTab
 import { turnBudgetOf } from './turnBudget.ts'
 import { FEET_PER_HEX } from '@tenebris/rules/board'
 import { visibleFrom } from '@tenebris/rules/sight'
-import { type BoardView } from '../../../components/table/board/BoardCamera.tsx'
+import { type CameraStyle } from '../../../components/table/board/BoardCamera.tsx'
 import { type Tool, type Acting, PAINT_TOOLS } from './tableTypes.ts'
 import { frameOf } from '../../../components/table/board/ground/hexMath.ts'
 import { gridLines, NO_OVERLAYS, brushOf, noticesFrom, messageOf, wasDrag, brushAround } from './tableUtils.ts'
@@ -29,7 +29,7 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
     const move = useMoveToken(board);
     const remove = useRemoveToken(board);
     useTableSync(board);                       // other people's paints and moves appear here as they happen
-    const [view, setView] = useState<BoardView>(mode === 'editor' ? 'top' : 'overview');   // C2: painting from above; play at an angle
+    const [cameraStyle, setCameraStyle] = useState<CameraStyle>(mode === 'editor' ? 'map' : '3d');   // painting from above; play at an angle
     const [fitKey, setFitKey] = useState(0);                            // counts up each Fit: the camera glides back to the whole board
     const surfaces = data?.scene?.surfaces ?? {};
     const features = data?.scene?.features ?? {};
@@ -223,8 +223,9 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
             else return;
             e.preventDefault();
         };
-        window.addEventListener('keydown', onKey);
-        return () => window.removeEventListener('keydown', onKey);
+        // capture: these keys go first, so the camera's (W A S D pan, BoardCamera.tsx) skips the ones used here
+        window.addEventListener('keydown', onKey, true);
+        return () => window.removeEventListener('keydown', onKey, true);
     }, [hasObject]);
     const [shapeOrigin, setShapeOrigin] = useState<Hex | null>(null);     // cones and lines: the first click
     useEffect(() => setActing(null), [selected]);                         // a new selection starts fresh
@@ -373,7 +374,7 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
 
 
     return {
-        hexes, radius, frame, campId, editing, tv, eyesToken, eyesAt, eyesFace, shownTokens, shownFog, lookThrough, data, error, terrain, walkPlan, move, remove, view, setView, fitKey, setFitKey, surfaces, features, walls, look, heights, setLook, dpr, showPerf, noEffects, tool, setTool, selected, setSelected, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, summonKind, setSummonKind, message, setMessage, boardRef, lines, isDm, tokens, overlays, fog, feed, removeOverlay, resetFog, acting, setActing, brush, setBrush, clearMap, painting, shapeOrigin, newest, notices, selectedToken, turns, currentAt, selectedAt, canMove, done, onHexClick, onStroke, onTokenClick, mode, selectedObject, selectedObjects, clearObjects: () => setPicked([]), sweep, setSweep, turnObject, sizeObject, objectMode, setObjectMode, deleteObject,
+        hexes, radius, frame, campId, editing, tv, eyesToken, eyesAt, eyesFace, shownTokens, shownFog, lookThrough, data, error, terrain, walkPlan, move, remove, cameraStyle, setCameraStyle, fitKey, setFitKey, surfaces, features, walls, look, heights, setLook, dpr, showPerf, noEffects, tool, setTool, selected, setSelected, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, summonKind, setSummonKind, message, setMessage, boardRef, lines, isDm, tokens, overlays, fog, feed, removeOverlay, resetFog, acting, setActing, brush, setBrush, clearMap, painting, shapeOrigin, newest, notices, selectedToken, turns, currentAt, selectedAt, canMove, done, onHexClick, onStroke, onTokenClick, mode, selectedObject, selectedObjects, clearObjects: () => setPicked([]), sweep, setSweep, turnObject, sizeObject, objectMode, setObjectMode, deleteObject,
     };
 }
 

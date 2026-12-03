@@ -145,11 +145,9 @@ export const TUNE = {
     'Natural': { snowTint: '#f7faff', snowTintAmount: 0.42, snowCool: [0.98, 1.0, 1.06], snowLift: [0.04, 0.045, 0.06],
         grassTint: '#81ad6f', grassTintAmount: 0.3, grassGrade: [0.88, 1.06, 0.78] },
 
-    'Camera': { type: 'perspective', glide: 0.35, dragGlide: 0.08, zoomMin: 10, zoomMax: 250, nearest: 6, farthest: 180 },
+    'Camera': { type: 'perspective', glide: 0.35, dragGlide: 0.08, zoomMin: 10, zoomMax: 250, nearest: 6, farthest: 180, introGlide: 1.4, keyPan: 0.45 },   // introGlide: the first look's swoop (seconds, roughly); keyPan: W A S D speed (screens a second)
 
-    'View: overview': { lean: 45, turn: 0, fit: 1, lens: 30 },
-    'View: across':   { lean: 65, turn: 0, fit: 0.9, lens: 26 },
-    'View: close':    { lean: 55, turn: 0, size: 5, lens: 30 },
+    'View: overview': { lean: 52, turn: -30, fit: 0.82, lens: 30 },   // the 3D camera's framing (and the first look): turn -30 puts a corner towards you
     'View: top':      { turn: 0, fit: 1, lens: 30 },
 };
 
@@ -163,8 +161,6 @@ const LIMITS: Record<string, [number, number]> = {
     'Camera.glide': [0, 2], 'Camera.dragGlide': [0, 1], 'Camera.zoomMin': [1, 100], 'Camera.zoomMax': [50, 600],
     'Camera.nearest': [1, 60], 'Camera.farthest': [20, 600],
     'View: overview.lean': [0, 86], 'View: overview.turn': [-180, 180], 'View: overview.fit': [0.3, 2], 'View: overview.lens': [10, 90],
-    'View: across.lean': [0, 86], 'View: across.turn': [-180, 180], 'View: across.fit': [0.3, 2], 'View: across.lens': [10, 90],
-    'View: close.lean': [0, 86], 'View: close.turn': [-180, 180], 'View: close.size': [1.5, 20], 'View: close.lens': [10, 90],
     'View: top.turn': [-180, 180], 'View: top.fit': [0.3, 2], 'View: top.lens': [10, 90],
     'Grid.edgeInner': [0.5, 1], 'Grid.edgeOuter': [1, 1.3],
     'Room.tableTop': [-2, 1], 'Doors.open': [0, 180],

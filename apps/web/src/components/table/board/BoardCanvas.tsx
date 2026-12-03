@@ -28,7 +28,7 @@ const StillFeatures = memo(BoardFeatures);
 const StillMap = memo(MapPicture);
 
 export function BoardCanvas({ c }: { c: TableController }) {
-    const { radius, frame, hexes, data, terrain, surfaces, features, walls, look, heights, showPerf, noEffects, tool, selected, boardRef, isDm, tokens, overlays, fog, acting, brush, painting, shapeOrigin, newest, notices, selectedToken, currentAt, selectedAt, onHexClick, onStroke, onTokenClick, view, fitKey } = c;
+    const { radius, frame, hexes, data, terrain, surfaces, features, walls, look, heights, showPerf, noEffects, tool, selected, boardRef, isDm, tokens, overlays, fog, acting, brush, painting, shapeOrigin, newest, notices, selectedToken, currentAt, selectedAt, onHexClick, onStroke, onTokenClick, fitKey } = c;
     const style = styleOf(look);              // T1: Tiles or Natural
     const tokensAt = useMemo(() => tokens.map((t) => `${t.q},${t.r}`).sort().join(' '), [tokens]);   // T10.4: which roofs have someone under them
     return (
@@ -72,7 +72,7 @@ export function BoardCanvas({ c }: { c: TableController }) {
             {/* the camera: frames the board, glides between views, DM can still pan / turn / zoom (BoardCamera.tsx) */}
             {c.eyesToken && c.eyesAt
                 ? <EyeCamera key={c.eyesToken.id} tokenId={c.eyesToken.id} at={c.eyesAt} lookAt={c.eyesFace ?? (frame.box ? [(frame.box.minX + frame.box.maxX) / 2, 0, (frame.box.minZ + frame.box.maxZ) / 2] : [0, 0, 0])} />   /* E7: first person, facing the nearest creature it sees (else the board's middle) */
-                : <BoardCamera view={view} fitKey={fitKey} focus={selectedAt ?? currentAt} painting={painting || tool.type === 'measure'} radius={radius} box={frame.box} />}
+                : <BoardCamera style={c.cameraStyle} fitKey={fitKey} focus={selectedAt ?? currentAt} painting={painting || tool.type === 'measure'} radius={radius} box={frame.box} />}
             {/* whose turn it is: a soft spotlight and a glowing ring under them (BoardMoments.tsx; their look is in Tune.tsx) */}
             <TurnSpotlight at={selectedAt} />
             <TurnRing at={selectedAt} />

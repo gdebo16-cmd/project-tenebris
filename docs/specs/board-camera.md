@@ -1,5 +1,20 @@
 # Spec — Board camera and the world around the board (side track)
 
+## Today (2026-12-02): two styles and full control
+
+Gabriel: "I'd rather have 'switch camera style' and full control rather than a ton of angles to click", and "a better
+starting look". The four angles (Overview, Across, Close, Top-down) are gone; this replaces them:
+
+- **3D** (Play Session starts here; its framing: TUNE 'View: overview') and **Map** (straight down; the Map Editor
+  starts here; TUNE 'View: top'). One dock button switches, or **V**. Switching keeps where you look and how close you
+  are; only the lean changes.
+- **Full control:** 3D: left-drag turns, right-drag pans; Map: left-drag pans, right-drag turns the map. The wheel
+  zooms towards the mouse. **W A S D** or the arrows pan, **+ / -** zoom. **F** (Reset view) glides back to the
+  style's framing of the whole board.
+- **The first look:** from high above, turned a quarter away, a slow swoop down into the 3D framing
+  (TUNE Camera.introGlide).
+
+
 Gabriel wants to tune the cameras from `Tune.tsx` like everything else about the board's look, have several camera
 angles (play will almost never be top-down), and a world around the board (ground, distance, sky).
 
