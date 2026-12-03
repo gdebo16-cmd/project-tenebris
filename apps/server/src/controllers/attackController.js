@@ -64,6 +64,19 @@ export async function declareAttack(req, res) {
     res.json(publicView(d));
 }
 
+// POST /api/tokens/:id/aim  body { target: token id | null }  -> { ok: true }
+// The phone remote (step 20 P4): while a player steps through targets with the pad, every board at the table (the TV
+// too) rings the one they're on (AimRing.tsx). Nothing is kept: it's only news. null = stopped aiming.
+export async function aimAt(req, res) {
+    const who = await actorOf(req, res);
+    if (!who) return;
+    const target = req.body?.target ?? null;
+    if (target !== null && !Number.isInteger(target)) return res.status(400).json({ error: 'Pick a target' });
+    req.app.get('io')?.to(`campaign:${who.token.campaign_id}`)
+        .emit('aim', { campaignId: who.token.campaign_id, tokenId: who.token.id, targetTokenId: target });
+    res.json({ ok: true });
+}
+
 // GET /api/attacks/pending  -> [{ ...declaration, campaignId, characterId, monsterId, feet, choices }]
 // The attacks this person declared and still has to roll, each with what can reach its target.
 export async function pendingAttacks(req, res) {

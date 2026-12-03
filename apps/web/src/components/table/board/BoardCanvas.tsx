@@ -20,6 +20,7 @@ import { BoardCamera, cameraKindOf } from './BoardCamera.tsx'
 import { hexToWorld, liftOf } from './ground/TableScenery.tsx'
 import { EyeCamera } from './EyeCamera.tsx'
 import { TvUp } from './TvUp.tsx'
+import { AimRing } from './moments/AimRing.tsx'
 import { HexGrid } from './HexGrid.tsx'
 
 // The 3D board: the GAME on it (hexes, walls, what's placed, tokens, overlays, fog of war, the camera).
@@ -89,6 +90,8 @@ export function BoardCanvas({ c }: { c: TableController }) {
             <TurnRing at={selectedAt} />
             {/* step 20: the TV tells the phone remotes which way is up on its screen (TvUp.tsx) */}
             {c.tv && <TvUp campId={c.campId} />}
+            {/* step 20: a red ring on the creature a player is aiming at from their phone (AimRing.tsx) */}
+            {!c.editing && <AimRing tokens={c.shownTokens} heights={heights} />}
         </TunedCanvas>
     );
 }

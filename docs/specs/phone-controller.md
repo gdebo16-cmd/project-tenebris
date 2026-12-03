@@ -94,6 +94,20 @@ the action pieces; the TV never shows a player's actions or sheet.
   the pad to target mode; the TV rings the pick; OK declares; the attack card rolls. The turn-start buzz and amber
   line. While the remote is open, the player's laptop board doesn't offer them actions or moves.
   **Done when (step 20's own line):** a player moves, attacks and ends their turn using only their phone.
+  **Built 2026-12-03 (Claude):** `features/play/RemoteActions.tsx` (the board's own `ActionChoice`, in a 5 x 2 grid; its
+  Attack and Help switch the pad to aiming instead of waiting for a board click), `features/play/useAim.ts` (targets in
+  reach, foes first then nearest; for Attack as far as the longest single-target weapon or spell, for Help the foes next
+  to you; OK declares the attack or helps), the attack card and the reaction pop-up on the remote, `useYourTurn.ts`
+  (amber "Your turn", a buzz on Android). Server: `POST /api/tokens/:id/aim` (news only) -> `moments/AimRing.tsx`, a red
+  ring on every board (colour: Tune.tsx, 'Turn' aim*); `apps/server/src/remoteSockets.js` (the TV's up, moved out of
+  index.js, and who has a remote open) -> `features/table/hooks/remoteQueries.ts`: the player's laptop board says
+  "Playing from your phone" instead of selecting their token. `ActionChoice` now takes `messageOf` from sheetTools.ts
+  (tableUtils.ts would put the 3D engine in the remote's download).
+  Checked in a throwaway tale, in a fight, on an iPhone-sized screen: the top line said "Your turn"; Move down -> 5 ft
+  used; Attack -> "Attack Bandit · 5 ft"; a socket standing in for the TV heard the aim; OK -> the attack card; a weapon
+  rolled (action used, the aim ring cleared); End turn -> the Bandit's turn, top line "Bandit's turn"; the server's
+  remote list went 0 -> 1 -> 0 as the remote opened and closed. The whole remote fits one 390 x 664 screen.
+  Not seen: the red ring by eye on the TV; the laptop's "Playing from your phone" (the list it reads was checked).
 - **P5 The drawers.** Actions (spells, weapon attacks, features), Rolls, Inventory, Spellbook, Rest, Full sheet.
   **Done when:** everything a player does during a fight can be done from the remote.
 - **P6 The check.** An e2e test on a phone-sized screen: join, move, attack, end turn, take damage.

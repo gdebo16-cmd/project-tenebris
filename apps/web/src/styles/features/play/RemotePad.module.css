@@ -1,6 +1,6 @@
 /* The remote's pad (features/play/RemotePad.tsx): a flat-top hexagon with an arrow on each side and OK in the middle. */
 
-.area { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.area { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 
 /* movement left, and the action / bonus / reaction dots */
 .status {
@@ -26,7 +26,8 @@
 
 /* ---- the pad: a hexagon (flat top, like the board's hexes) ---- */
 .pad {
-    --size: min(250px, 62vw);
+    /* as big as fits: the width, and the height the rest of the remote leaves (about 450px) */
+    --size: min(250px, 62vw, calc((100dvh - 450px) / 0.866));
     position: relative;
     width: var(--size);
     height: calc(var(--size) * 0.866);          /* a flat-top hexagon is √3/2 as tall as it is wide */
@@ -40,9 +41,9 @@
     position: absolute;
     left: 50%;
     top: 50%;
-    width: 64px;
-    height: 64px;
-    margin: -32px 0 0 -32px;
+    width: 56px;
+    height: 56px;
+    margin: -28px 0 0 -28px;
     display: grid;
     place-items: center;
     padding: 0;
@@ -61,9 +62,9 @@
     position: absolute;
     left: 50%;
     top: 50%;
-    width: 76px;
-    height: 76px;
-    margin: -38px 0 0 -38px;
+    width: 64px;
+    height: 64px;
+    margin: -32px 0 0 -32px;
     border-radius: 50%;
     border: 1px solid var(--ui-line-strong);
     background: var(--bg);
@@ -72,3 +73,10 @@
     font-size: 1.05rem;
 }
 .ok:disabled { color: var(--ui-faint); }
+
+/* ---- aiming (P4): the pad turns red-edged, OK lights up, and the line above says who's picked ---- */
+.aiming { background: color-mix(in srgb, #ff5a4a 16%, var(--ui-chip)); }
+.aiming .ok:not(:disabled) { background: #c4553f; border-color: #ff5a4a; color: #fff; }
+.aimLine { flex-direction: column; gap: 2px; color: var(--ui-text); }
+.aimLine strong { font-size: 1.05rem; }
+.aimLine span { color: var(--ui-muted); font-weight: 500; }

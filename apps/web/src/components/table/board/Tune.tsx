@@ -84,8 +84,10 @@ export const TUNE = {
 
     'Grid': { color: '#6b5236', glow: '#382410', glowStrength: 0.45, roughness: 0.75, edgeInner: 0.91, edgeOuter: 1.035, opacityOn: 0.85, opacityFaint: 0.35 },
 
-    // spotSoftness: how soft the spotlight's edge is (0 = hard); spotReach: how far down it shines
-    'Turn': { spotStrength: 500, spotAngle: 0.14, spotSoftness: 0.8, spotReach: 20, spotColor: '#fff0c8', ringColor: '#ffd966', ringGlow: 2.4, ringOpacity: 0.9 },
+    // spotSoftness: how soft the spotlight's edge is (0 = hard); spotReach: how far down it shines.
+    // aim*: the ring on the creature a player is aiming at from their phone remote (step 20 P4)
+    'Turn': { spotStrength: 500, spotAngle: 0.14, spotSoftness: 0.8, spotReach: 20, spotColor: '#fff0c8', ringColor: '#ffd966', ringGlow: 2.4, ringOpacity: 0.9,
+        aimColor: '#ff5a4a', aimGlow: 3, aimOpacity: 0.95 },
 
     // a token's base and card (Shine = metalness, Rough = roughness, Coat = the clear varnish on top), the gold ring
     // under the selected token, and the health ring's colours

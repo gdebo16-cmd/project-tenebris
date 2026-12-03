@@ -6,7 +6,7 @@
 /* ---- the bar, with HP / max written on it ---- */
 .bar {
     position: relative;
-    height: 40px;
+    height: 36px;
     border-radius: 999px;
     background: var(--ui-chip);
     border: 1px solid var(--ui-line);
@@ -35,8 +35,8 @@
 .controls { display: flex; align-items: center; justify-content: center; gap: 10px; }
 
 .change {
-    width: 52px;
-    height: 52px;
+    width: 48px;
+    height: 48px;
     border-radius: 50%;
     border: 1px solid var(--ui-line-strong);
     background: var(--ui-chip);

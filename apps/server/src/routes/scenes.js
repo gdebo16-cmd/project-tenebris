@@ -4,7 +4,7 @@ import { getActiveScene, paint, changeFeature, setLook, placeToken, moveToken, d
     listBoards, createBoard, editBoard, renameBoard, deleteBoard, setLiveBoard } from '../controllers/sceneController.js';
 import { getActions, act, dodgeAct, disengageAct, hideAct, searchAct, useObjectAct, conditionRoll, addAffliction } from '../controllers/tableActController.js';
 import { answerReaction } from '../controllers/reactionAsk.js';
-import { declareAttack, pendingAttacks, campaignAttacks, cancelAttack } from '../controllers/attackController.js';
+import { declareAttack, pendingAttacks, campaignAttacks, cancelAttack, aimAt } from '../controllers/attackController.js';
 
 const router = Router();
 
@@ -37,6 +37,7 @@ router.post('/tokens/:id/search', searchAct);               // actions A6: Searc
 router.post('/tokens/:id/use-object', useObjectAct);        // actions A7: Use an Object (uses the action)
 // board actions BA2: an attack declared on the board, rolled on the attacker's sheet
 router.post('/tokens/:id/declare', declareAttack);
+router.post('/tokens/:id/aim', aimAt);                     // step 20 P4: the phone remote's pad steps through targets
 router.get('/attacks/pending', pendingAttacks);
 router.get('/campaigns/:id/attacks', campaignAttacks);
 router.delete('/attacks/:id', cancelAttack);

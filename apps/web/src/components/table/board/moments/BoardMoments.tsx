@@ -38,9 +38,13 @@ export function TurnSpotlight({ at }: { at: [number, number, number] | null }) {
     });
     return <spotLight ref={light} angle={angle} penumbra={spotSoftness} decay={2} distance={spotReach} intensity={0} color={spotColor} />;}
 
-// The current turn's glowing ring on the board, under the token
-export function TurnRing({ at }: { at: [number, number, number] | null }) {
-    const { ringColor, ringGlow, ringOpacity } = useTune()['Turn'];
+// The current turn's glowing ring on the board, under the token. aim: the red one instead, on the creature a player is
+// aiming at from their phone remote (AimRing.tsx)
+export function TurnRing({ at, aim = false }: { at: [number, number, number] | null; aim?: boolean }) {
+    const turn = useTune()['Turn'];
+    const ringColor = aim ? turn.aimColor : turn.ringColor;
+    const ringGlow = aim ? turn.aimGlow : turn.ringGlow;
+    const ringOpacity = aim ? turn.aimOpacity : turn.ringOpacity;
     const ringRgb = useMemo(() => {
         const c = new Color(ringColor);
         return [c.r * ringGlow, c.g * ringGlow, c.b * ringGlow] as [number, number, number];   // brighter than white: the glow picks it up

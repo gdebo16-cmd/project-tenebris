@@ -1,21 +1,30 @@
 // The phone remote (step 20, spec docs/specs/phone-controller.md): /campaign/:campId/play.
 // A player opens it by scanning the QR code on the TV (the Join button on the TV, components/table/hud/RemoteJoin.tsx)
 // or with the Remote button on the tale's page. It fills the whole phone screen (no site menus), like a game remote,
-// and keeps the screen awake.
+// and keeps the screen awake. While it's open, the player's laptop board doesn't offer them moves or actions.
 //
-// Built so far: P1 the page and the way in; P2 the health (RemoteHealth.tsx), kept live by useLiveSheet.ts;
-// P3 the pad (RemotePad.tsx), whose up follows the TV (useTvUp.ts).
-// Still to come: the board's actions (P4) and the drawers (P5).
+//   top      who you are, and whose turn it is (amber on yours, and the phone buzzes)        useYourTurn.ts
+//   health   the bar, condition notes, − / + / Ward, the death rolls at 0 HP                 RemoteHealth.tsx
+//   pad      six arrows to move; after Attack or Help, to step through targets, OK to pick   RemotePad.tsx, useAim.ts
+//   actions  the board's action choice (Attack, Dash, Dodge... End turn)                     RemoteActions.tsx
+//   bottom   the drawer buttons (P5; for now: Full sheet)
+// Pop-ups: the attack card after OK (pick what to attack with), and "use your reaction?".
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { useCampaign } from '../../queries.ts';
 import Loader from '../../components/ui/Loader';
+import { PendingAttacks } from '../../components/sheets/PendingAttacks.tsx';
+import { ReactionAsk } from '../../components/table/panels/ReactionAsk.tsx';
+import { useRemoteOpen } from '../table/hooks/remoteQueries.ts';
 import { messageOf, useCharacterSheetTools, type Reporter } from '../sheets/sheetTools.ts';
 import { useWakeLock } from './useWakeLock.ts';
 import { useLiveSheet } from './useLiveSheet.ts';
-import { RemoteHealth } from './RemoteHealth.tsx';
-import { RemotePad } from './RemotePad.tsx';
 import { useTvUp } from './useTvUp.ts';
+import { useAim } from './useAim.ts';
+import { useYourTurn } from './useYourTurn.ts';
+import { RemoteHealth } from './RemoteHealth.tsx';
+import { RemotePad, type Aiming } from './RemotePad.tsx';
+import { RemoteActions } from './RemoteActions.tsx';
 import styles from '../../styles/features/play/PlayPage.module.css';
 
 function PlayPage() {
@@ -37,22 +46,37 @@ function PlayPage() {
 
 // The remote itself, for one character in one tale
 function Remote({ campId, characterId, taleName }: { campId: string; characterId: number; taleName: string }) {
-    // the last thing the server said (a death roll's result, or why something didn't work), under the controls
+    // the last thing the server said (a death roll's result, or why something didn't work), under the health
     const [message, setMessage] = useState('');
     const report: Reporter = { done: setMessage, failed: setMessage, note: setMessage, feed: [] };
     const { tools, sheet } = useCharacterSheetTools(String(characterId), report);
     const scene = useLiveSheet(campId, characterId);
+    useRemoteOpen(campId);
     const up = useTvUp();
-    const token = scene.data?.tokens.find((t) => t.characterId === characterId) ?? null;
+    const tokens = scene.data?.tokens ?? [];
+    const token = tokens.find((t) => t.characterId === characterId) ?? null;
+    const turns = scene.data?.turns ?? null;
+    const turn = useYourTurn(turns, characterId);
+    const aim = useAim(campId, token, tokens, setMessage);
 
     if (sheet.isPending) return <Loader text="Picking up the remote..." />;
     if (sheet.error) return <Notice text={`The remote couldn't load: ${messageOf(sheet.error)}`} campId={campId} />;
     if (!tools) return null;
     const { creature } = tools;
 
+    const aimWord = aim.aim?.kind === 'help' ? 'Help against' : 'Attack';
+    const aiming: Aiming | null = aim.aim && {
+        title: aim.picked ? `${aimWord} ${aim.picked.token.name}` : aim.aim.kind === 'help' ? 'No foe next to you' : 'No one in reach',
+        detail: aim.picked ? `${aim.picked.feet} ft${aim.count > 1 ? ' · arrows for the next one' : ''} · OK to pick` : `Press ${aim.aim.kind === 'help' ? 'Help' : 'Attack'} again to stop`,
+        ready: !!aim.picked,
+        busy: aim.busy,
+        step: aim.step,
+        ok: aim.confirm,
+    };
+
     return (
         <main className={styles.remote}>
-            <header className={styles.top}>
+            <header className={`${styles.top} ${turn.yours ? styles.yourTurn : ''}`}>
                 {creature.portrait
                     ? <img className={styles.portrait} src={creature.portrait} alt="" />
                     : <span className={styles.portrait} aria-hidden="true">{creature.name[0] ?? '?'}</span>}
@@ -60,20 +84,27 @@ function Remote({ campId, characterId, taleName }: { campId: string; characterId
                     <strong className={styles.name}>{creature.name}</strong>
                     <span className={styles.tale}>Level {creature.level} · {taleName}</span>
                 </span>
+                {turn.fight && <span className={styles.turn}>{turn.yours ? 'Your turn' : `${turn.whose}'s turn`}</span>}
             </header>
 
             <RemoteHealth tools={tools} />
             {message && <p className={styles.message} role="status">{message}</p>}
 
-            {/* P3: the pad (P4 adds the board's actions under it) */}
             <section className={styles.body}>
-                <RemotePad campId={campId} token={token} turns={scene.data?.turns ?? null} up={up} setMessage={setMessage} />
+                <RemotePad campId={campId} token={token} turns={turns} up={up} aiming={aiming} setMessage={setMessage} />
             </section>
+            {token && <RemoteActions campId={campId} token={token} turns={turns} aiming={aim.aim?.kind ?? null}
+                start={aim.start} stop={aim.stop} setMessage={setMessage} />}
 
             {/* P5: the drawer buttons */}
             <footer className={styles.bottom}>
                 <Link className={styles.round} to={`/characters/${characterId}`}>Full sheet</Link>
             </footer>
+
+            {/* after OK on Attack: what to attack with (the sheet's attack card, BA2) */}
+            <PendingAttacks which={(a) => a.characterId === characterId} />
+            {/* "use your reaction?" when someone else's act sets one off */}
+            <ReactionAsk />
         </main>
     );
 }
