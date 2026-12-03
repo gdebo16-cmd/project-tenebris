@@ -21,9 +21,10 @@ test('creates a character on the new form, opens its sheet and rolls', async ({ 
     expect((await headerSaved).ok()).toBeTruthy();
 
     await page.goto('/home');
-    const unfinished = page.locator('#unfinished-character-container');
-    await expect(unfinished.getByRole('heading', { name })).toBeVisible();
-    await unfinished.getByRole('link', { name: new RegExp(name) }).click();
+    // drafts are cards among "Your characters", marked Unfinished, and open the form
+    const draft = page.getByRole('region', { name: 'Your characters' }).getByRole('link', { name: new RegExp(name) });
+    await expect(draft).toContainText('Unfinished');
+    await draft.click();
     await expect(page).toHaveURL(new RegExp(`/characters/${id}/edit`));
 
     const form = await (await page.request.get(`/api/characters/${id}/form`)).json();
