@@ -1,7 +1,7 @@
 // R4.7: alignment, upbringing, lifestyle and outlook save and survive a reload.
 // Two picks that share a magic state are refused before the database sees them.
 import { test, expect } from '@playwright/test';
-import { login } from './helpers.js';
+import { login, autoSaved } from './helpers.js';
 
 test('personality tab keeps four picks and refuses two matching states', async ({ page }) => {
     await login(page);
@@ -16,9 +16,7 @@ test('personality tab keeps four picks and refuses two matching states', async (
     await page.getByRole('combobox', { name: 'Upbringing', exact: true }).selectOption({ label: 'Orphan' });
     await page.getByRole('combobox', { name: 'Lifestyle', exact: true }).selectOption({ label: 'Solitary' });
     await page.getByRole('combobox', { name: 'Outlook', exact: true }).selectOption({ label: 'Confident' });
-    const saved = page.waitForResponse((res) => res.url().includes('/form/personality') && res.request().method() === 'PUT');
-    await page.getByRole('tabpanel', { name: 'Personality' }).getByRole('button', { name: 'Save' }).click();
-    expect((await saved).ok()).toBeTruthy();
+    await autoSaved(page);                       // the tab saves by itself
 
     await page.reload();
     await expect(page.getByRole('radio', { name: 'Lawful Good' })).toHaveAttribute('aria-checked', 'true');

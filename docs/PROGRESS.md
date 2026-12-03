@@ -40,6 +40,20 @@ See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
 
+### 2026-12-03 (character form on phones) — Claude (Gabriel: "You can't scroll to the save button in character form", then "have it auto save? ... Do it")
+Branch `fix/form-save-phone` (from `main` at `49fd636`), separate from the phone remote so it can ship now.
+- `3522c0b`: on phones (640px and under) the form leaves room under itself for the app's fixed tab bar
+  (`CharacterForm.module.css`); before, each tab's Save and Create character stayed under it, so no character could
+  be made on a phone.
+- Auto-save: `features/character-form/useAutoSave.ts` + `components/character-form/SaveStatus.tsx`. Each tab's Save
+  button is gone: about a second after the last change the tab saves itself, and again when the tab closes or the page
+  is left. The server checks a whole tab, so a half-done one shows "Not saved yet: <the server's reason>" and saves
+  once complete. Create character waits for any pending save first. e2e: `autoSaved(page)` in helpers.js waits for
+  "Saved ✓" (character, form-species, form-role, form-personality specs).
+- Checked: typecheck, 361/361, the 7 form e2e tests pass (incl. the whole create-a-character journey); phone-sized
+  screenshots. Note: `smoketest`'s character has a stored size its species no longer allows (old data), so its
+  Species tab says "Not saved yet: That size is not allowed for this species" until a size is picked.
+
 ### 2026-12-03 (speed) — Claude (Gabriel: "Do 2-5" of the speed list; #1, a paid Render instance, is his)
 `feat/site-restyle`, pushed. Four commits, each measured:
 - **Pictures (90fca44):** `scripts/webp.js` makes `x.png.webp` next to every big picture (754, 371 MB -> 43 MB;

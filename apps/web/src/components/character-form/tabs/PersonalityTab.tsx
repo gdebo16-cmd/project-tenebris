@@ -6,6 +6,8 @@ import styles from '../../../styles/components/character-form/tabs/PersonalityTa
 import { useCharacterForm, useSaveTab } from '../../../features/character-form/queries.ts';
 import type { Options } from '@tenebris/rules/characterForm';
 import { messageOf } from '../../../features/character-form/messageOf.ts';
+import { useAutoSave } from '../../../features/character-form/useAutoSave.ts';
+import { SaveStatus } from '../SaveStatus.tsx';
 
 // Columns run Lawful, Natural, Chaotic; rows run Good, Natural, Evil.
 const LAW = [-1, 0, 1];
@@ -33,7 +35,6 @@ function PersonalityFields({ id }: { id: string }) {
     const [ids, setIds] = useState<Record<PickKey, string>>({ upbringing: '', lifestyle: '', outlook: '' });
     const [wild, setWild] = useState<Record<PickKey, string>>({ upbringing: '', lifestyle: '', outlook: '' });
     const [filled, setFilled] = useState(false);
-    const [error, setError] = useState('');
 
     useEffect(() => {
         if (!form.data || filled) return;
@@ -51,6 +52,14 @@ function PersonalityFields({ id }: { id: string }) {
         });
         setFilled(true);
     }, [form.data, filled]);
+
+    // Auto-save (useAutoSave.ts): what this tab saves now, once it's filled from the saved character
+    const body: Record<string, string | null> = { alignment_code: code };
+    for (const pick of PICKS) {
+        body[`${pick.key}_id`] = ids[pick.key];
+        body[`${pick.key}_state`] = wild[pick.key] || null;
+    }
+    const autosave = useAutoSave(filled ? body : null, (b) => save.mutateAsync(b));
 
     if (form.error) return <p className={formStyles.error} role="alert">{messageOf(form.error)}</p>;
     if (form.isPending || !form.data) return null;
@@ -72,19 +81,8 @@ function PersonalityFields({ id }: { id: string }) {
         return PICKS.filter((pick) => pick.key !== key).map((pick) => stateOf(pick.key)).filter(Boolean);
     }
 
-    async function onSave() {
-        setError('');
-        const body: Record<string, string | null> = { alignment_code: code };
-        for (const pick of PICKS) {
-            body[`${pick.key}_id`] = ids[pick.key];
-            body[`${pick.key}_state`] = wild[pick.key] || null;
-        }
-        try { await save.mutateAsync(body); }
-        catch (err) { setError(messageOf(err)); }
-    }
-
     return (
-        <form className={styles.personality} onSubmit={(event) => { event.preventDefault(); onSave(); }}>
+        <form className={styles.personality} onSubmit={(event) => { event.preventDefault(); void autosave.flush(); }}>
             <section className={styles.card}>
                 <h2 className={styles.cardTitle}>Alignment</h2>
                 <div className={styles.chart} role="radiogroup" aria-label="Alignment">
@@ -142,8 +140,7 @@ function PersonalityFields({ id }: { id: string }) {
                 </div>
             </section>
             <div className={styles.actions}>
-                {error && <p className={formStyles.error} role="alert">{error}</p>}
-                <button type="submit" className={styles.save} disabled={save.isPending}>{save.isPending ? 'Saving…' : 'Save'}</button>
+                <SaveStatus status={autosave.status} />
             </div>
         </form>
     );
