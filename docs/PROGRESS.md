@@ -40,6 +40,19 @@ See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
 
+### 2026-12-03 (smooth moves) — Claude (the slow token moves; Gabriel: "performance is one of the core rules")
+`feat/site-restyle`, pushed. What the 20 s moves in e2e were, and the fix that makes moves feel instant:
+- The 20.4 s move / 12.6 s attack were the **reaction asks** (opportunity attack: the foe's owner gets 10 s to answer,
+  `ASK_SECONDS`), unanswered in the tests: by design, not slow code.
+- A plain move is **17 queries in a row** (the session, the token, the role, the sheet, two token lists, the locked
+  transaction, then the whole scene for the answer). From this PC each is ~42 ms to Neon, so ~0.7 s locally; Neon and
+  Render are both in Oregon, so live that's roughly 20–50 ms. Not the bottleneck live.
+- The board only moved a token **after the server answered**. Now `useMoveToken` (tableQueries.ts) moves it at once
+  (optimistic): it starts walking the moment it's dropped; the answer confirms or corrects it; a refusal walks it back
+  and shows why. Both the board and the DM minimap use it. Checked in the UI with the server held back 2 s.
+- Left as Gabriel's call (cost): Render's free plan sleeps after 15 min idle (the first click after takes up to a
+  minute), and Neon's compute suspends after 5 min idle (~1 s to wake).
+
 ### 2026-12-03 (login freeze) — Claude (Gabriel's phone stuck on "Summoning your stories..." after Log in; "Do it")
 `feat/site-restyle`, pushed. Findings: his phone uses the Render service **`tenebris`** (tenebris-hxir.onrender.com),
 which has **auto-deploy off** and ran the 04:55 UTC code, so pushing main never reaches it (it's deployed by hand). Login

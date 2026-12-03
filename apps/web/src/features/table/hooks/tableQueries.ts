@@ -149,9 +149,27 @@ export function usePlaceToken(campId: string) {
         api<SceneData>(`/api/scenes/${sceneId}/tokens`, { method: 'POST', body: { ...place, q, r } }));
 }
 
+// A move shows at once: the token starts walking the moment it's dropped, instead of waiting for the server's trip
+// (Gabriel: play as smooth as possible). The server's answer then confirms it, or puts it where the server says (a
+// walk that stopped early). If the server refuses, the token walks back to where it was and the page shows why.
+type MoveVars = { tokenId: number; q: number; r: number };
 export function useMoveToken(campId: string) {
-    return useTokenChange(campId, ({ tokenId, q, r }: { tokenId: number; q: number; r: number }) =>
-        api<SceneData>(`/api/tokens/${tokenId}/move`, { method: 'POST', body: { q, r } }));
+    const queryClient = useQueryClient();
+    const key = sceneKey(campId);
+    return useMutation({
+        mutationFn: ({ tokenId, q, r }: MoveVars) => api<SceneData>(`/api/tokens/${tokenId}/move`, { method: 'POST', body: { q, r } }),
+        onMutate: async ({ tokenId, q, r }) => {
+            await queryClient.cancelQueries({ queryKey: key });          // a scene still loading mustn't overwrite the move
+            const before = queryClient.getQueryData<SceneData>(key);
+            queryClient.setQueryData<SceneData>(key, (old) =>
+                old ? { ...old, tokens: old.tokens.map((t) => (t.id === tokenId ? { ...t, q, r } : t)) } : old);
+            return { before };
+        },
+        onError: (_err, _vars, context) => {
+            if (context?.before) queryClient.setQueryData(key, context.before);   // refused: back where it was
+        },
+        onSuccess: (answer) => queryClient.setQueryData<SceneData>(key, answer),
+    });
 }
 
 export function useRemoveToken(campId: string) {
