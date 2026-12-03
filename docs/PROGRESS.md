@@ -40,6 +40,21 @@ See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
 
+### 2026-12-03 (speed) — Claude (Gabriel: "Do 2-5" of the speed list; #1, a paid Render instance, is his)
+`feat/site-restyle`, pushed. Four commits, each measured:
+- **Pictures (90fca44):** `scripts/webp.js` makes `x.png.webp` next to every big picture (754, 371 MB -> 43 MB;
+  run it again after adding pictures). `apps/server/src/webpPictures.js` sends the copy to browsers that show WebP,
+  so no path changes (content pack, saved portraits, CSS). Cache headers: built code 1 year, pictures 1 day,
+  index.html always checked. The site's files are served before the session (no DB read per picture).
+  Not textures/hdri/models (they go to the graphics card). The desktop backdrop (3840 px, 815 KB) was left as is.
+- **Code (0566c51):** every page's code 710 KB -> 172 KB gzipped. PendingAttacks and DmMapBlock took `messageOf`
+  from the table's tableUtils.ts, which pulled three.js into every page; they use sheetTools.ts's now. three.js is
+  its own chunk, loaded only by the table, map editor and dice lab.
+- **Content pack (5f77149):** loads after login (ContentProvider moved into RequireLogin.jsx), not on the login page.
+- **Server (this):** independent reads run together: sceneAnswer (7 -> 2 waits), the move's plan, and tellTable
+  (what other players wait on to see a move). Locally: a move 733 -> 476 ms, a scene 381 -> 172 ms.
+- Checks: typecheck, 361/361, full e2e 24 passed / 1 skipped; production build checked for pictures and the split.
+
 ### 2026-12-03 (sheet corners) — Claude (Gabriel: "some weirdness with the sheet corners")
 `feat/site-restyle`, pushed. The grid cell (`.item`, SheetLayout.module.css) clips its block at 16 px, but the blocks
 drew their own corners at 8 px (24 px for Core stats and Traits), so the cell cut across them. Now the cell and all 17

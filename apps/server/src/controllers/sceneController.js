@@ -40,19 +40,26 @@ const tellTable = (req, campId, scene) => sendTable(req.app.get('io'), campId, s
 
 // The scene answer: the scene, its tokens, who's asking; for the DM also what they can place
 async function sceneAnswer(campId, role, userId, scene) {
-    const answer = { scene: null, isDm: role === 'dm', userId, tokens: [], overlays: [], fog: null, turns: turnsView((await Dm.getDmState(campId))?.initiative) };
+    const dm = role === 'dm';
+    // these don't depend on each other: ask the database for all of them at once (one wait instead of six)
+    const [dmState, rows, overlays, hidden, party, monsters] = await Promise.all([
+        Dm.getDmState(campId),
+        scene ? Scenes.listTokens(scene.id) : [],
+        scene ? Scenes.listOverlays(scene.id) : [],
+        scene ? hiddenNow(campId) : {},
+        dm ? Scenes.partyForTable(campId) : [],
+        dm ? Monsters.listForCampaign(campId) : [],
+    ]);
+    const answer = { scene: null, isDm: dm, userId, tokens: [], overlays: [], fog: null, turns: turnsView(dmState?.initiative) };
     if (scene) {
         // the table as this person may see it (the fog leaves out what the party hasn't seen: tableView)
-        const rows = await Scenes.listTokens(scene.id);
-        const view = tableView(scene, rows, await Scenes.listOverlays(scene.id), await visionOf(scene, rows), role === 'dm', await hiddenNow(campId));
+        const view = tableView(scene, rows, overlays, await visionOf(scene, rows), dm, hidden);
         answer.scene = { id: scene.id, name: scene.name, terrain: view.terrain, surfaces: view.surfaces, features: view.features, look: view.look };
         answer.tokens = view.tokens;
         answer.overlays = view.overlays;
         answer.fog = view.fog;
     }
-    if (role === 'dm') {
-        const party = await Scenes.partyForTable(campId);
-        const monsters = await Monsters.listForCampaign(campId);
+    if (dm) {
         answer.placeable = {
             party: party.map((p) => ({ characterId: p.character_id, name: p.name, ownerId: p.user_id, username: p.username })),
             monsters: monsters.map((m) => ({ id: m.id, name: m.nickname ?? getMonster(m.monster_id)?.name ?? 'Monster' })),
@@ -374,11 +381,13 @@ export async function moveToken(req, res) {
     if (scared) return res.status(400).json({ error: scared });
     const io = req.app.get('io');
     const goal = { q, r };
-    const plan = {
-        isDm, speedFt, others: await tokensForTurn(token), goal,
-        watchers: creature ? await watchersOf(token, creature) : [],      // A4: foes who may strike as it leaves their reach
-        taken: new Set((await Scenes.listTokens(token.scene_id)).filter((t) => t.id !== token.id).map(hexKey)),
-    };
+    // three independent reads, asked for at once
+    const [others, watchers, rows] = await Promise.all([
+        tokensForTurn(token),
+        creature ? watchersOf(token, creature) : [],      // A4: foes who may strike as it leaves their reach
+        Scenes.listTokens(token.scene_id),
+    ]);
+    const plan = { isDm, speedFt, others, goal, watchers, taken: new Set(rows.filter((t) => t.id !== token.id).map(hexKey)) };
 
     // A4: the walk goes in legs. A leg stops early where the mover leaves a foe's reach; that foe is asked, may strike,
     // and the next leg carries on from there (paid out of what movement is left). Each foe is asked once per move.
