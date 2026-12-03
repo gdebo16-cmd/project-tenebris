@@ -4,6 +4,7 @@ import RequireLogin from './components/layout/RequireLogin';
 import CharacterSheetPage from './features/sheets/CharacterSheetPage.tsx';
 import MonsterSheetPage from './features/sheets/MonsterSheetPage.tsx';
 import DmPage from './features/dm/DmPage.tsx';
+import PlayPage from './features/play/PlayPage.tsx';
 import LoginPage from './features/auth/LoginPage';
 import RegisterPage from './features/auth/RegisterPage';
 import HomePage from './features/home/HomePage';
@@ -39,6 +40,8 @@ function App() {
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />
                 <Route element={<RequireLogin />}>
+                    {/* step 20: the phone remote fills the whole phone screen, without the app's menus */}
+                    <Route path="/campaign/:campId/play" element={<PlayPage />} />
                     {/* turn economy E5: the DM window opens in a window of its own, without the app's sidebar */}
                     <Route element={<AppLayout />}>
                         <Route path="/home" element={<HomePage />} />

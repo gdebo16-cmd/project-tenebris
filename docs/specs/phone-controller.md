@@ -68,8 +68,9 @@ the action pieces; the TV never shows a player's actions or sheet.
 ## Steps
 
 - **P1 The page and joining.** A new page `/campaign/:campId/play` (phone layout only), with the player's character
-  for that campaign (a short choice if they have more than one). The TV board shows a QR code linking to it (in a
-  corner, hideable); the campaign page gets a **Remote** button. Logged out → the login page, then back to the remote.
+  for that campaign (each player has one character per tale, chosen on the tale's page). The TV's dock has a **Join**
+  button that opens a big QR code linking to it in the middle of the screen (Gabriel, 2026-12-03); the campaign page
+  gets a **Remote** button for players. Logged out → the login page, then back to the remote.
   The screen wake lock.
   **Done when:** scanning the QR on the TV opens the remote for your character.
 - **P2 Health on the remote.** The health bar (current, max, temp), the amount and − / + buttons, through the same

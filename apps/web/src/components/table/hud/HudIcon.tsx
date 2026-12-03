@@ -18,6 +18,7 @@ const PATHS: Record<string, string> = {
     more: 'M5 12h.01M12 12h.01M19 12h.01',
     boards: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
     tv: 'M3 5h18v12H3zM8 21h8M12 17v4',
+    phone: 'M7 2.5h10a1 1 0 0 1 1 1v17a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-17a1 1 0 0 1 1-1zM11 18.5h2',
     sheet: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7',
     play: 'M7 4.5v15L19.5 12z',
     chevron: 'M8 10l4 4 4-4',
