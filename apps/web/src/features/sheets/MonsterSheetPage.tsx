@@ -8,7 +8,6 @@ import Loader from '../../components/ui/Loader.jsx';
 import socket from '../../utils/socket.js';
 import styles from '../../styles/components/sheets/Sheet.module.css';
 import layout from '../../styles/features/sheets/CharacterSheetPage.module.css'; // the sheet pages' header, footer and sheet area
-import useHeaderStatusBar from '../../hooks/useHeaderStatusBar.ts';
 import { messageOf, useMonsterSheetTools, type Reporter } from './sheetTools.ts';
 import type { FeedEntry } from '../../components/sheets/blocks/RollFeed.tsx';
 import SheetLayout from '../../components/sheets/SheetLayout.tsx';
@@ -51,7 +50,6 @@ export default function MonsterSheetPage() {
     const { tools, sheet } = useMonsterSheetTools(id, report);
     const campaignId = sheet.data && 'creature' in sheet.data ? sheet.data.creature.monster?.campaignId : undefined;
 
-    useHeaderStatusBar(); // the phone's status bar matches the header
 
     // The campaign's rolls: players' rolls, and (for the DM) the other monsters' rolls.
     // This monster's own rolls are already added when the server answers, so they're skipped here.

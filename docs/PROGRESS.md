@@ -40,6 +40,13 @@ See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
 
+### 2026-12-03 (status bar seam) — Claude (Gabriel: "some of the themes header doesn't quite match the status bar")
+`feat/site-restyle`, pushed. The status bar is solid (theme-color) but the top bar was 82% see-through, so the
+backdrop shifted its shade by theme. On touch screens (`pointer: coarse`) the bar is solid `--bg` now; theme-color
+is `--bg` too (usePageTheme.js reads it directly). Removed `useHeaderStatusBar` (sheets and DM page set the status
+bar to `--surface` for the old page header the redesign replaced) and its base.css rule. Checked: all 27 themes,
+Home and a sheet, status colour = bar colour; desktop keeps the frosted bar.
+
 ### 2026-12-03 (speed) — Claude (Gabriel: "Do 2-5" of the speed list; #1, a paid Render instance, is his)
 `feat/site-restyle`, pushed. Four commits, each measured:
 - **Pictures (90fca44):** `scripts/webp.js` makes `x.png.webp` next to every big picture (754, 371 MB -> 43 MB;

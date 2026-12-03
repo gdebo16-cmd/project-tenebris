@@ -1,14 +1,11 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router';
 
-// Safari colors the status bar with the theme-color tag. Our title color is see-through,
-// so drop its transparency and use the solid version of the same color.
+// Safari colors the status bar with the theme-color tag. It's the theme's --bg: the colour the top bar is on phones
+// and tablets (solid there: AppBar.module.css), so the two meet without a seam.
 function syncStatusBarColor() {
     const css = getComputedStyle(document.documentElement);
-    // a page can ask for its own color (--status-bar, see base.css), else the theme's title color,
-    // else the see-through one
-    const raw = (css.getPropertyValue('--status-bar') || css.getPropertyValue('--bgc-title')
-        || css.getPropertyValue('--bg-color-1')).trim();
+    const raw = css.getPropertyValue('--bg').trim();
     // let the browser turn any color (#240303, color-mix(...)) into rgb(...)
     const probe = document.createElement('i');
     probe.style.color = raw;
@@ -43,7 +40,7 @@ function usePageTheme() {
     useEffect(() => {
         // also follow live theme changes from the theme picker
         const watcher = new MutationObserver(syncStatusBarColor);
-        watcher.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-status-bar'] });
+        watcher.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
         return () => watcher.disconnect();
     }, []);
 }
