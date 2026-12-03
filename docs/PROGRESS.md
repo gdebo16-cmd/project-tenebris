@@ -20,7 +20,8 @@ Every AI reads this first and adds a Log entry last. Newest entry on top.
 - **Side track, Table toolbar rebuild:** **TB1–TB6 are done and ticked**, on branch `feat/toolbar-rebuild` (not merged, not pushed; Gabriel merges). The buttons are Move, Select, Delete (tools: they never change the panel), then Paint, Object, Character, Settings (tabs). Spec `docs/specs/table-toolbar.md`. Gabriel saw the mood change, an object turn and a token Delete in a Play Session, each followed by a second window. Open in the spec: remember the open tab; keys for the tools. Shapes and Measure icons are placeholders.
 - **Side track, Turn economy:** **E1–E8 built and checked** on branch `feat/board-tune` (not merged, not pushed), plus E2b (reactions) and E2c (summons). Spec `docs/specs/turn-economy.md`; check `tests/e2e/turns.spec.js`. Gabriel kept all five "Decisions made while building" (2026-12-01). Not yet seen by Gabriel on a real board.
 - **Board tokens (2026-12-01, same branch):** no floating name/health labels (Gabriel); 3D **figures** stand on the base in place of the card (`tokens/figures.ts`: by portrait, a monster without a picture by its pack name; Wyrdling, Amethyst Vellari, Bandit); the piece is **sized** by the creature (Tiny … Titanic, all on one hex for now).
-- **Side track, Actions:** the other 5e actions (Dodge, Help, Disengage, Hide, Search, Use an Object, Ready), spec `docs/specs/actions.md`, steps A1–A9. **A1, A2, A2b (all the conditions' effects, death rolls, the madness wheel), A3 (Dodge, Help), A4 (opportunity attacks), A5 (Disengage), A6 (Hide and Search) and A7 (Use an Object) done** on `feat/board-tune`, with `sleep` renamed `grabbed` and exhaustion capped at 8. **After merging into `main`, run `npm run migrate`** (`1796159537552_conditions-grabbed-exhaustion-8`, plus the gear rework's `simple-armor`, `simple-weapons` and `simple-items`; written, not run). Next: A8 Ready, which needs Gabriel's answer to spec question 5 (build it at all?).
+- **Side track, Actions:** the other 5e actions (Dodge, Help, Disengage, Hide, Search, Use an Object, Ready), spec `docs/specs/actions.md`, steps A1–A9. **A1, A2, A2b (all the conditions' effects, death rolls, the madness wheel), A3 (Dodge, Help), A4 (opportunity attacks), A5 (Disengage), A6 (Hide and Search) and A7 (Use an Object) done** on `feat/board-tune`, with `sleep` renamed `grabbed` and exhaustion capped at 8. **After merging into `main`, run `npm run migrate`** (`1796159537552_conditions-grabbed-exhaustion-8`, plus the gear rework's `simple-armor`, `simple-weapons` and `simple-items`; written, not run). A1–A6 are in `main`; A7 is on `feat/dice-raytrace` and `feat/board-ultra`. **On hold** (Gabriel, 2026-12-02) for the board-actions track below; A8 Ready waits for spec question 5.
+- **Side track, Board actions** (`docs/specs/board-actions.md`): the board does mechanics only (movement, the action choice, End turn); attacks are rolled on the sheets; Initiate combat with a lineup; free roam out of combat; the skull for afflictions; death rolls in the health block. **BA1 (action choice, End turn) done** on `feat/board-ultra`. Next: BA2, Attack through the sheet (ask Gabriel first).
 - **In progress:** Claude — role and calling talents (spec `docs/specs/talents.md`, all 16 roles done, T1–T7), branch `feat/talents-roles`, waiting for Gabriel's review and merge.
 
 ## Next
@@ -38,6 +39,24 @@ Every AI reads this first and adds a Log entry last. Newest entry on top.
 See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
+
+### 2026-12-02 (late) — Claude (board actions: spec and BA1; Gabriel's four complaints and answers)
+Branch **`feat/board-ultra`** (the branch this folder was on; Gabriel: "Commit it all, my branches are done"). Not pushed.
+- **Branches, for whoever comes next:** while this session worked, `feat/board-tune` was merged into `main` (A1–A6
+  are there) and the folder moved on to `feat/dice-raytrace`, then `feat/board-ultra`. Claude's A7 commits
+  (`829c516`, `a76bb58`, `4928d26`) landed on `feat/dice-raytrace` (and so in `feat/board-ultra`), not on
+  `feat/board-tune` as their log entry below says. Check `git branch --show-current` before committing here.
+- Gabriel: no way for the DM to attack, no way to end a turn, nothing for out of combat, and the board should offer
+  only the action choice (everything else on the sheets). The plan: `docs/specs/board-actions.md` (`57566c3`), BA1–BA7.
+- **`0cd43ae` BA1:** the action choice and End turn (see the spec).
+- **`7f475f7`:** `turns.spec.js` follows the HUD rework (DM sheet and Players' view in the board pill's More menu; the
+  Camera button) and heals the monster before it walks (a hurt monster is slower). `actions.spec.js` waits for the
+  Camera button too.
+- **`9374a39`:** Gabriel's leftover `DiceLab.module.css` change, committed on his word.
+- Checks: typecheck clean (`PathTracer.tsx`'s missing type file was fixed by its own session); the A6/A7/BA1 e2e, the
+  older `actions.spec.js` test and the first `turns.spec.js` test pass. `turns.spec.js`'s summon test still skips (no
+  Gloam Stalker in the new monster pack).
+- **Next:** BA2, Attack through the sheet. Ask Gabriel first.
 
 ### 2026-12-02 (night) — Claude (board Ultra, then the HUD and camera rework; Gabriel: "full control", "full reigns")
 Branch **`feat/board-ultra`**, not merged, not pushed.

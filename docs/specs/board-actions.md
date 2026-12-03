@@ -9,7 +9,7 @@ only thing done through the board are mechanics, movement, and action choice."
 This replaces turn-economy decision 5 ("Attack pulls up the character sheet's action block beside the board") and the
 action block that grew from it (weapons, spells, Help, Use an Object, condition rolls, Add affliction all on the board).
 
-**Status: written 2026-12-02 (Claude); Gabriel answered its questions the same day. BA1 in progress.** Ask before each step.
+**Status: written 2026-12-02 (Claude); Gabriel answered its questions the same day. BA1 done (branch `feat/board-ultra`); BA2–BA7 not started.** Ask before each step.
 
 ## What is there today (checked 2026-12-02)
 
@@ -57,6 +57,18 @@ action block that grew from it (weapons, spells, Help, Use an Object, condition 
   The weapon and spell lists, the condition rolls and Add affliction leave the board. The DM window keeps its minimap
   and gets the same card. `End turn`: `POST /api/campaigns/:id/initiative { op: 'end' }` allowed for the creature
   whose turn it is (its owner) and the DM.
+  **Done 2026-12-02 (Claude), `0cd43ae`.** `ActionChoice.tsx` is the action choice (the eight buttons, a small
+  "What it uses" box for Use an Object, End turn on its own turn), shown on the board's card (`ActCard.tsx`) and in
+  the DM window. The board's card now shows for any token the DM picks, monsters included, but not on the TV
+  (`TablePanels.tsx`). End turn is `POST /api/campaigns/:id/end-turn { key }` (`endTurn` in `dmController.js`): the
+  player who owns the creature whose turn it is, or the DM; `key` names the turn, so a double click can't end the
+  next one (409). It runs the same turn-start work as the DM's Next turn (bleeding, poison, the madness wheel).
+  `ActionBlock.tsx` is now only the weapons and spells; **Attack still opens it** (beside the board, or under the
+  buttons in the DM window) until BA2 moves it to the sheet. Add affliction is `components/dm/AfflictionAdd.tsx` in
+  the DM window until BA5. The condition rolls are off the board (their server route stays, for BA6's death roll).
+  Out of combat the buttons other than Attack are greyed out ("Out of combat these come in the next steps") until BA4.
+  Checks: `tests/e2e/actions.spec.js` (End turn: the player's, a second click refused, not a monster's, the DM's);
+  the DM window's card seen by screenshot. **Not yet seen:** the card for a monster on the main 3D board.
 - **BA2 Attack through the sheet.** Attack, then a click on the target, makes a **declared attack** (attacker,
   target) that the server keeps and sends to the attacker's screens. The attacker's sheet (the character sheet, or the
   DM page's monster sheet) then shows "Attacking the Bandit" with only the weapons and spells that reach it; picking
