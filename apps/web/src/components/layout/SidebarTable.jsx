@@ -1,4 +1,4 @@
-import { Link, useMatch } from 'react-router';
+import { NavLink, useMatch } from 'react-router';
 import { useCampaign } from '../../queries.ts';
 import styles from '../../styles/components/layout/Sidebar.module.css';
 
@@ -18,9 +18,9 @@ function TableLinks({ campId }) {
     return (
         <>
             <h3 className={styles.group}>Table</h3>
-            <Link className={styles.link} to={`/campaign/${campId}/table`}>Table</Link>
-            {isDm && <Link className={styles.link} to={`/campaign/${campId}/maps`}>Map editor</Link>}
-            <Link className={styles.link} to={`/campaign/${campId}/dice`}>Dice lab</Link>
+            <NavLink end className={styles.link} to={`/campaign/${campId}/table`}>Table</NavLink>
+            {isDm && <NavLink end className={styles.link} to={`/campaign/${campId}/maps`}>Map editor</NavLink>}
+            <NavLink end className={styles.link} to={`/campaign/${campId}/dice`}>Dice lab</NavLink>
         </>
     );
 }

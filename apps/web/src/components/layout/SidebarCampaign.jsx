@@ -1,4 +1,4 @@
-import { Link, useMatch } from 'react-router';
+import { NavLink, useMatch } from 'react-router';
 import { useCampaign } from '../../queries.ts';
 import { useMonsterSheet } from '../../features/sheets/monsterQueries.ts';
 import styles from '../../styles/components/layout/Sidebar.module.css';
@@ -29,8 +29,8 @@ function CampaignLinks({ campId }) {
     return (
         <>
             <h3 className={styles.group}>{info.name}</h3>
-            <Link className={styles.link} to={`/campaign/${campId}`}>Tale page</Link>
-            {info.role === 'dm' && <Link className={styles.link} to={`/campaign/${campId}/dm`}>DM page</Link>}
+            <NavLink end className={styles.link} to={`/campaign/${campId}`}>Tale page</NavLink>
+            {info.role === 'dm' && <NavLink end className={styles.link} to={`/campaign/${campId}/dm`}>DM page</NavLink>}
         </>
     );
 }

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router';
+import { NavLink, useLocation } from 'react-router';
 import LogoutLink from './LogoutLink';
 import LookSettings from './settings/LookSettings';
 import GraphicsSettings from './settings/GraphicsSettings';
@@ -51,18 +51,23 @@ export default function Sidebar() {
 
                     {view === 'menu' ? (
                         <nav className={styles.links}>
-                            <Link className={styles.homeLink} to="/home" onClick={close}>Home</Link>
-                            <button type="button" className={styles.settingsLink} onClick={() => setView('settings')}>Settings ›</button>
-                            <LogoutLink className={styles.logoutLink} />
-                            <SidebarCharacter />
-                            <SidebarCampaign />
-                            <SidebarTable />
-                            <SidebarSheetLayout onDone={close} />
-                            <h3 className={styles.group}>Adventures</h3>
-                                <Link className={styles.createCharacterLink} to="/characters/new">Create Character</Link>
-                                <Link className={styles.createTaleLink} to="/create_campaign">Create Tale</Link>
-                                <Link className={styles.taleListLink} to="/campaign_list">Tale List</Link>
-
+                            {/* what belongs to this page first (this character, this tale, the table), then the rest */}
+                            <div className={styles.sections}>
+                                <SidebarCharacter />
+                                <SidebarCampaign />
+                                <SidebarTable />
+                                <SidebarSheetLayout onDone={close} />
+                                <h3 className={styles.group}>Adventures</h3>
+                                <NavLink className={styles.link} to="/campaign_list">Tale list</NavLink>
+                                <NavLink className={styles.link} to="/create_campaign">Create a tale</NavLink>
+                                <NavLink className={styles.link} to="/characters/new">Create a character</NavLink>
+                            </div>
+                            {/* always at the foot */}
+                            <div className={styles.foot}>
+                                <NavLink className={styles.link} to="/home" onClick={close}>Home</NavLink>
+                                <button type="button" className={styles.link} onClick={() => setView('settings')}>Settings <span className={styles.chev}>›</span></button>
+                                <LogoutLink className={`${styles.link} ${styles.logout}`} />
+                            </div>
                         </nav>
                     ) : (
                         <div className={styles.settings}>
