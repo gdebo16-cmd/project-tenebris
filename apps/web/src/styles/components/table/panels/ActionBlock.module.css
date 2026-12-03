@@ -1,33 +1,65 @@
-/* A token's action block (turn economy E4): groups by what each thing uses of the turn */
-.block { display: flex; flex-direction: column; gap: 10px; }
-.group { display: flex; flex-direction: column; gap: 4px; }
-.groupTitle { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.75; display: flex; gap: 6px; align-items: center; }
-.usedTag { font-size: 10px; padding: 0 5px; border-radius: 6px; background: rgb(255 255 255 / 12%); text-transform: none; letter-spacing: 0; }
+/* What a creature can attack with (ActionBlock.tsx), in the HUD's menu style (Hud.module.css .menuItem / .menuLabel):
+   borderless rows that light up under the pointer, amber for the one picked (the next click on the board uses it). */
+.block { display: flex; flex-direction: column; gap: 8px; font: var(--hud-size)/1.35 var(--hud-font); color: var(--hud-text); }
+.group { display: flex; flex-direction: column; gap: 1px; }
+.groupTitle {
+    margin: 0; padding: 4px 10px 3px;
+    display: flex; gap: 6px; align-items: center;
+    color: var(--hud-faint); font-size: var(--hud-size-sm); font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase;
+}
+.usedTag { padding: 0 6px; border-radius: 999px; background: var(--hud-chip); color: var(--hud-muted); font-size: 10px; text-transform: none; letter-spacing: 0; }
 
 .item {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: 1px;
-    padding: 6px 9px;
-    border-radius: 8px;
-    border: 1px solid var(--hud-line);
+    width: 100%;
+    padding: 7px 10px;
+    border: 0;
+    border-radius: var(--hud-radius-sm);
     background: transparent;
-    color: inherit;
+    color: var(--hud-text);
     font: inherit;
     text-align: left;
     cursor: pointer;
+    transition: background 120ms, color 120ms;
 }
 .item:hover:not(:disabled) { background: var(--hud-hover); }
+.item:focus-visible { outline: 2px solid var(--hud-accent); outline-offset: 1px; }
 .item:disabled { opacity: 0.4; cursor: default; }
-.on, .on:hover:not(:disabled) { background: var(--hud-active); border-color: transparent; color: var(--hud-accent); }
-.detail { font-size: 11px; opacity: 0.8; }
-.reaction { margin: 0; padding: 2px 9px; font-size: 13px; opacity: 0.9; }
-.note { margin: 0; font-size: 12px; opacity: 0.75; }
-.mad { margin: 0; padding: 4px 8px; border-radius: 8px; font-size: 13px; font-weight: 600; background: rgb(122 47 47 / 45%); }   /* A2b-5 */
-.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.field { font-size: 12px; display: flex; gap: 4px; align-items: center; }
+.on, .on:hover:not(:disabled) { background: var(--hud-active); color: var(--hud-accent); }
+.detail { color: var(--hud-muted); font-size: var(--hud-size-sm); }
+.on .detail { color: inherit; opacity: 0.8; }
+.reaction { margin: 0; padding: 2px 10px; color: var(--hud-muted); }
+.note { margin: 0; padding: 0 10px; color: var(--hud-faint); font-size: var(--hud-size-sm); }
+.mad { margin: 0; padding: 6px 10px; border-radius: var(--hud-radius-sm); background: var(--hud-danger-bg); color: var(--hud-danger); font-weight: 600; }   /* A2b-5 */
+
+/* a spell picked: its level, one target or an area */
+.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 0 10px; }
+.field { display: flex; gap: 5px; align-items: center; color: var(--hud-muted); font-size: var(--hud-size-sm); }
+.field select, .number {
+    padding: 4px 8px;
+    border: 1px solid var(--hud-line);
+    border-radius: 7px;
+    background: rgba(0, 0, 0, 0.28);
+    color: var(--hud-text);
+    font: inherit;
+}
+.field select option { background: #17151b; color: var(--hud-text); }
 .number { width: 52px; }
-.chip { padding: 4px 8px; border-radius: 8px; border: 1px solid var(--hud-line); background: transparent; color: inherit; font: inherit; font-size: 12px; cursor: pointer; }
-/* A7: the few words for Use an Object ("drinks a potion"). Written as input[type="text"] so it beats the 2rem rule in base.css */
-input.objectWords[type="text"] { padding: 5px 9px; border-radius: 8px; border: 1px solid var(--hud-line); background: transparent; color: inherit; font: inherit; font-size: 12px; }
+/* the choices (One target / Area, the area's shape): the HUD's segmented look */
+.chip {
+    min-height: 26px;
+    padding: 0 11px;
+    border: 1px solid var(--hud-line);
+    border-radius: 7px;
+    background: rgba(0, 0, 0, 0.28);
+    color: var(--hud-muted);
+    font: inherit;
+    font-size: var(--hud-size-sm);
+    font-weight: 500;
+    cursor: pointer;
+}
+.chip:hover { color: var(--hud-text); }
+.chip.on { background: var(--hud-seg-on); color: var(--hud-text); border-color: transparent; }

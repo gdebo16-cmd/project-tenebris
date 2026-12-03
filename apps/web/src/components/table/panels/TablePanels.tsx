@@ -93,7 +93,7 @@ export function TablePanels({ c }: { c: TableController }) {
                 onDelete={c.deleteObject} onClear={c.clearObjects} message={c.selectedObjects.length ? message : ''} />
             {/* E3: the selected token's turn (movement left, Dash, what it has used), on a card by the board (Play Session only) */}
             {showCard && selectedToken && (
-                <ActCard campId={campId} token={selectedToken} turns={turns} acting={acting} message={message} setMessage={setMessage} dm={isDm}
+                <ActCard campId={campId} token={selectedToken} turns={turns} acting={acting} setMessage={setMessage} dm={isDm}
                     setActing={(a) => { setActing(a); setMessage(''); }}
                     attackOpen={attackOpen} onAttack={() => { setAttackOpen(!attackOpen); if (attackOpen) setActing(null); }} />
             )}

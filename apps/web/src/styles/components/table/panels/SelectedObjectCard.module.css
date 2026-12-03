@@ -1,4 +1,4 @@
-/* The selected-object card (and the token's turn card, ActCard.tsx): bottom centre, above the dock and its hint */
+/* The selected-object card: bottom centre, above the dock and its hint */
 .card {
     position: fixed;
     bottom: calc(var(--hud-gap) + 98px);     /* above the dock (bottom) and the hint line just over it */
@@ -114,6 +114,3 @@
 a.button {
     text-decoration: none;
 }
-
-/* BA1: the few words for Use an Object ("drinks a potion"). Written as input[type="text"] so it beats the 2rem rule in base.css */
-input.words[type="text"] { padding: 5px 9px; border-radius: 8px; border: 1px solid var(--border, #b27f50); background: transparent; color: inherit; font: inherit; font-size: 12px; }

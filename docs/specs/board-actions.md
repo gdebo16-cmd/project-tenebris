@@ -69,6 +69,13 @@ action block that grew from it (weapons, spells, Help, Use an Object, condition 
   Out of combat the buttons other than Attack are greyed out ("Out of combat these come in the next steps") until BA4.
   Checks: `tests/e2e/actions.spec.js` (End turn: the player's, a second click refused, not a monster's, the DM's);
   the DM window's card seen by screenshot. **Not yet seen:** the card for a monster on the main 3D board.
+  **Then (Gabriel, 2026-12-02: "Most of that card needs to go away", "use the new style of hud for the rest"):** the
+  card is now the **action bar**, above the dock: one quiet line (movement left, the action / bonus / reaction dots,
+  Dodging and the other marks) and the buttons as icon over word (, icons in );
+  End turn in amber at its end. Gone: the name, the Sheet link, the hints (the HUD's hint line shows them and any
+  refusal) and the Use an Object text box. The DM window shows the same bar inline. The attack list beside the board
+  and the reaction pop-up's choices now use the HUD's menu rows. Seen by screenshot on a player's 3D board and in the
+  DM window.
 - **BA2 Attack through the sheet.** Attack, then a click on the target, makes a **declared attack** (attacker,
   target) that the server keeps and sends to the attacker's screens. The attacker's sheet (the character sheet, or the
   DM page's monster sheet) then shows "Attacking the Bandit" with only the weapons and spells that reach it; picking

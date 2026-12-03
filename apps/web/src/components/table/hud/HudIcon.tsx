@@ -33,6 +33,16 @@ const PATHS: Record<string, string> = {
     director: 'M3 8h13v10H3zM16 11l5-3v10l-5-3M5.5 5.5a2 2 0 1 0 0-.01M11 5.5a2 2 0 1 0 0-.01',
     terrain: 'M2.5 19.5l6-10 4 6.5 2.5-3.5 6.5 7zM15.5 7.5a2 2 0 1 0 0-.01',
     scene: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4',
+    // the action choice (board actions BA1)
+    attack: 'M14.5 3.5h6v6L9 21l-6-6zM6.5 11.5l6 6M3 21l3-3',
+    dash: 'M4 6l6 6-6 6M12 6l6 6-6 6',
+    dodge: 'M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z',
+    disengage: 'M19 12H6M10 7l-5 5 5 5M21 5v14',
+    hide: 'M3 3l18 18M10.6 6.2A9.6 9.6 0 0 1 12 6c6.4 0 10 6 10 6a17 17 0 0 1-3.2 3.9M6.6 7.6A17 17 0 0 0 2 12s3.6 6 10 6a9.5 9.5 0 0 0 4.4-1.1M9.9 10a3 3 0 0 0 4.1 4.1',
+    search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l5 5',
+    help: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 8v8M8 12h8',
+    object: 'M9 3h6M10 3v5l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3M7.5 14h9',
+    endTurn: 'M5 5l9 7-9 7zM18 5v14',
 };
 
 export type HudIconName = keyof typeof PATHS;

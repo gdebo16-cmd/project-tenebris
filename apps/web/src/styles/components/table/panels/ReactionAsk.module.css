@@ -12,12 +12,12 @@
     background: var(--hud-glass-solid);
     backdrop-filter: var(--hud-blur);
     -webkit-backdrop-filter: var(--hud-blur);
-    font-family: var(--hud-font);
+    font: var(--hud-size)/1.35 var(--hud-font);
     color: var(--hud-text);
-    box-shadow: 0 8px 30px rgb(0 0 0 / 60%);
+    box-shadow: var(--hud-shadow);
 }
 
-.title { margin: 0 0 4px; font-size: 14px; opacity: 0.85; }
+.title { margin: 0 0 4px; color: var(--hud-muted); font-size: var(--hud-size-sm); }
 .ask { margin: 0 0 10px; font-size: 16px; font-weight: 600; display: flex; justify-content: space-between; }
 .left { font-variant-numeric: tabular-nums; color: var(--hud-accent); }
 .options { display: flex; flex-direction: column; gap: 6px; }
@@ -28,18 +28,23 @@
     align-items: flex-start;
     gap: 2px;
     padding: 8px 10px;
-    border-radius: 8px;
-    border: 1px solid var(--hud-line);
-    background: transparent;
-    color: inherit;
+    border: 0;
+    border-radius: var(--hud-radius-sm);
+    background: var(--hud-chip);
+    color: var(--hud-text);
     font: inherit;
     text-align: left;
     cursor: pointer;
+    transition: background 120ms, color 120ms;
 }
 
-.option:hover, .no:hover { background: var(--hud-active); }
-.no { align-items: center; opacity: 0.8; }
-.detail { font-size: 12px; opacity: 0.8; }
+/* the HUD's menu rows: a yes lights up amber (it is what this click does), "Don't" stays quiet */
+.option:hover { background: var(--hud-active); color: var(--hud-accent); }
+.option:focus-visible, .no:focus-visible { outline: 2px solid var(--hud-accent); outline-offset: 1px; }
+.no { align-items: center; background: transparent; color: var(--hud-muted); }
+.no:hover { background: var(--hud-hover); color: var(--hud-text); }
+.detail { color: var(--hud-muted); font-size: var(--hud-size-sm); }
+.option:hover .detail { color: inherit; opacity: 0.8; }
 .error { margin: 8px 0 0; color: var(--hud-danger); font-size: 13px; }
 
 /* "Waiting for the DM to react… 7s": the actor's side of the question, small, under the top of the screen */

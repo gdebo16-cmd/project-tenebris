@@ -15,7 +15,8 @@ import { tokenFor } from '../../components/table/panels/TurnBar.tsx'
 import { useDmPage, useDmChange, dmKey } from './dmQueries.ts'
 import { Minimap, type MinimapToken } from '../../components/dm/Minimap.tsx'
 import { ActionBlock } from '../../components/table/panels/ActionBlock.tsx'
-import { ActionChoice } from '../../components/table/panels/ActionChoice.tsx'
+import { ActCard } from '../../components/table/panels/ActCard.tsx'
+import '../../styles/components/table/hud.css'
 import { AfflictionAdd } from '../../components/dm/AfflictionAdd.tsx'
 import { ReactionAsk, ReactionWait } from '../../components/table/panels/ReactionAsk.tsx'
 import { MadnessWheel } from '../../components/table/panels/MadnessWheel.tsx'
@@ -115,7 +116,7 @@ export default function DmWindowPage() {
                                 </p>
                             )}
                             {!monster && selectedToken.hp && <p className={styles.stats}>HP {selectedToken.hp.current}/{selectedToken.hp.max} · {selectedToken.health}</p>}
-                            <ActionChoice campId={campId} token={selectedToken} turns={turns} acting={acting} setActing={setActing} setMessage={setMessage} dm
+                            <ActCard campId={campId} token={selectedToken} turns={turns} acting={acting} setActing={setActing} setMessage={setMessage} dm inline
                                 attackOpen={attackOpen} onAttack={() => { setAttackOpen(!attackOpen); if (attackOpen) setActing(null); }} />
                             {attackOpen && <ActionBlock campId={campId} token={selectedToken} turns={turns} acting={acting} setActing={setActing} dm />}
                             <AfflictionAdd campId={campId} token={selectedToken} setMessage={setMessage} />
