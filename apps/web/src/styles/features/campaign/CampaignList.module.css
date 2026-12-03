@@ -543,7 +543,7 @@
             'desc desc';
         color: var(--txt-color-1);
         text-decoration: none;
-        box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.6), inset 0 -1px 2px rgba(255, 255, 255, 0.1);
+        box-shadow: none;
     }
 
     .clCardImage {
@@ -559,12 +559,12 @@
         border: none;
         border-right: var(--tileBorder);
         border-radius: 0;
-        box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.6), inset 0 -1px 2px rgba(255, 255, 255, 0.1);
+        box-shadow: none;
     }
 
     .clCardText {
         display: contents;
-        box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.6), inset 0 -1px 2px rgba(255, 255, 255, 0.1);
+        box-shadow: none;
     }
 
     .clCardName {
@@ -574,7 +574,7 @@
         text-align: center;
         margin: 0;
         padding: 4.5vh 0.5vw 1vh;
-        box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.6), inset 0 -1px 2px rgba(255, 255, 255, 0.1);
+        box-shadow: none;
     }
 
     .clCardDescription {
@@ -584,7 +584,7 @@
         line-height: 1.4;
         background-color: var(--bgc-char-stat);
         border-top: var(--tileBorder);
-        box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.6), inset 0 -1px 2px rgba(255, 255, 255, 0.1), var(--shadowInner, none);
+        box-shadow: none;
     }
 
     .clRole {
@@ -605,7 +605,7 @@
         border: var(--tileBorder);
         border-radius: 0 var(--tile) 0 0;
         box-shadow: none;
-        box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.6), inset 0 -1px 2px rgba(255, 255, 255, 0.1);
+        box-shadow: none;
     }
 }
 

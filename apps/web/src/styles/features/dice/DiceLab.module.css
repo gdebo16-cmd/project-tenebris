@@ -6,7 +6,7 @@
     padding: 8px 10px;
     border-radius: 12px;
     background: color-mix(in srgb, var(--background-color, #0e1815) 88%, transparent);
-    color: var(--text, #eee);
+    color: var(--text);
     font-size: 10px;
     cursor: pointer;
     box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.5);
@@ -14,10 +14,10 @@
 
 .rollButtonRoll {
     background: none;
-    border: 1px solid var(--border, #b27f50);
+    border: 1px solid var(--border);
     border-radius: 1rem;
     margin-bottom: 1rem;
-    color: var(--text, #eee);
+    color: var(--text);
     width: 100%;
     height: 100%;
     padding: .7rem;
@@ -45,9 +45,9 @@
     width: 56px;
     padding: 6px 4px;
     border-radius: 10px;
-    border: 1px solid var(--border, #b27f50);
+    border: 1px solid var(--border);
     background: transparent;
-    color: var(--text, #eee);
+    color: var(--text);
     font-size: 12px;
     cursor: pointer;
 }
@@ -66,14 +66,14 @@
 .landed {
     font-size: 1.5rem;
     font-weight: bold;
-    color: var(--text, #eee);
+    color: var(--text);
     position: fixed;
     bottom: 25dvh;
     right: 2dvw;
-    border: 1px solid var(--border, #b27f50);
+    border: 1px solid var(--border);
     padding: 2rem;
     border-radius: 1rem;
-    color: var(--text, #eee);
+    color: var(--text);
     background: color-mix(in srgb, var(--background-color, #0e1815) 88%, transparent);
 }
 
@@ -85,10 +85,10 @@
     bottom: 16dvh;
     width: 20dvw;
     text-align: center;
-    border: 1px solid var(--border, #b27f50);
+    border: 1px solid var(--border);
     padding: 2rem;
     border-radius: 1rem;
-    color: var(--text, #eee);
+    color: var(--text);
     background: color-mix(in srgb, var(--background-color, #0e1815) 88%, transparent);
 }
 

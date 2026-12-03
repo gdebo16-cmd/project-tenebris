@@ -166,7 +166,7 @@ body:where(:has(.page)) {
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: var(--bg);
+    background-color: var(--ui-glass-deep);
     border-radius: var(--tile) var(--tile) 0 0;
     border-bottom: var(--tileBorder);
     padding: 2%;
@@ -178,7 +178,7 @@ body:where(:has(.page)) {
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: var(--surface);
+    background-color: var(--ui-glass);
     border-radius: 0 0 var(--tile) var(--tile);
     border: none;
     margin: 0;
@@ -339,7 +339,7 @@ body:where(:has(.page)) {
         padding: 3vh 2vw;
         min-height: 30vh;
         height: 100%;
-        background-color: var(--bg);
+        background-color: var(--ui-glass-deep);
         border: var(--tileBorder);
         border-radius: 1.5rem;
         box-shadow: var(--bs2);
@@ -378,7 +378,7 @@ body:where(:has(.page)) {
         justify-content: center;
         align-items: center;
         padding: 0.8vh 1vw;
-        background-color: var(--bg);
+        background-color: var(--ui-glass-deep);
         border-bottom: var(--tileBorder);
         border-radius: 1rem 1rem 0 0;
         font-size: 150%;
@@ -389,7 +389,7 @@ body:where(:has(.page)) {
         width: 100%;
         padding: 1vh 1vw;
         text-align: center;
-        background-color: var(--surface);
+        background-color: var(--ui-glass);
         border: none;
         border-radius: 0 0 1rem 1rem;
         font-size: 150%;
@@ -405,7 +405,7 @@ body:where(:has(.page)) {
         font-size: 1.4rem;
         text-align: center;
         cursor: pointer;
-        background-color: var(--bg);
+        background-color: var(--ui-glass-deep);
         color: var(--txt-color-1);
         border: var(--tileBorder);
         border-radius: 1rem;

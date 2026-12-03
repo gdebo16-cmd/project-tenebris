@@ -1,87 +1,49 @@
-/* TabList styles: the tab bar (.tabList), its buttons (.tab) and the sliding highlight.
-   A parent can add its own class through the className prop. */
+/* TabList styles: the tab bar (.tabList), its buttons (.tab) and the sliding highlight (.slide). The same segmented
+   look as the board's switches (table/hud/Segmented.tsx). A parent can add its own class through the className prop. */
 
 .tabList {
     position: relative;
+    flex-shrink: 0;
     display: flex;
-    justify-content: space-around;
     align-items: stretch;
-    gap: 0;
-    background-color: var(--bgc-top);
-    border: var(--tileBorder);
-    border-radius: var(--tile);
-    box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.6), inset 0 -1px 2px rgba(255, 255, 255, 0.1);
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--ui-line);
+    border-radius: 11px;
+    background: var(--ui-field);
     overflow: auto;
     scrollbar-width: none;
-    scrollbar-color: rgba(255,255,255,0.35) transparent;
 }
 
 .tab {
+    position: relative;
+    z-index: 4;                     /* over the sliding highlight */
     flex: 1 1 auto;
     min-width: 0;
-    padding: 0.5rem;
-    font-size: 0.85rem;
-    min-width: 0;
-    padding: 2.8%;
-    overflow-wrap: anywhere;
-    text-align: center;
-    background-color: transparent;
+    min-height: 30px;
+    padding: 0 12px;
     border: none;
-    border-radius: 0;
-    box-shadow: none;
-    font-size: 80%;
-    color: var(--txt-tab);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ui-muted);
+    font: inherit;
+    font-size: var(--ui-size-sm);
+    font-weight: 500;
+    text-align: center;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    transition: color 120ms;
 }
+.tab:hover { color: var(--ui-text); }
+.tab[aria-selected="true"] { color: var(--ui-text); }
 
-.tab[aria-selected="true"] {
-    font-weight: var(--fontW1);
-    border-top: none;
-    border-left: none;
-    background-color: transparent;
-    color: var(--txt-color-1);
-    box-shadow: none;
-    transform: none;
-}
-
+/* the highlight under the picked tab: it glides from tab to tab */
 .slide {
+    z-index: 3;
+    box-sizing: border-box;
     pointer-events: none;
-}
-
-@media (min-width: 769px) {
-    .slide {
-        z-index: 3;
-        box-sizing: border-box;
-        pointer-events: none;
-        background-color: var(--navSlideFill);
-        background-image: linear-gradient(180deg, var(--navSlideShine), rgba(255, 255, 255, 0.06));
-        border: 1px solid var(--navSlideBorder);
-        border-radius: var(--tile);
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 2px 6px rgba(0, 0, 0, 0.5), 0 0 10px var(--navSlideGlow), var(--shadowInner, none);
-        transition: transform .35s ease, width .35s ease, height .35s ease;
-    }
-}
-
-@media (max-width: 768px) {
-    .tabList {
-        background-color: var(--bg-color-1);
-        backdrop-filter: blur(6px);
-        -webkit-backdrop-filter: blur(6px);
-        margin: 1% 0 1% 0;
-        box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.6), inset 0 -1px 2px rgba(255, 255, 255, 0.1);
-    }
-
-    .slide {
-        z-index: 3;
-        box-sizing: border-box;
-        background-color: var(--navSlideFill);
-        background-image: linear-gradient(180deg, var(--navSlideShine), rgba(255, 255, 255, 0.06));
-        border: 1px solid var(--navSlideBorder);
-        border-radius: var(--tile);
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 2px 6px rgba(0, 0, 0, 0.5), 0 0 10px var(--navSlideGlow);
-        transition: transform .35s ease, width .35s ease, height .35s ease;
-    }
-}
-
-.tabList {
-    flex-shrink: 0;
+    border-radius: 8px;
+    background: var(--ui-seg-on);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    transition: transform .3s ease, width .3s ease, height .3s ease;
 }

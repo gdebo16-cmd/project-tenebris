@@ -10,8 +10,8 @@
     flex-direction: column;
     gap: 10px;
     min-width: 0;
-    background: var(--surface, #1a1030);
-    border: 1px solid var(--border, #b27f50);
+    background: var(--ui-glass);
+    border: 1px solid var(--border);
     border-radius: .5rem;
     padding: 12px;
 }
@@ -36,7 +36,7 @@
     display: grid;
     grid-template-columns: repeat(var(--tab-count, 4), minmax(0, 1fr));   /* --tab-count: how many tabs the layout gives the panel */
     gap: 4px;
-    border-bottom: 1px solid var(--border, #b27f50);
+    border-bottom: 1px solid var(--border);
 }
 
 /* One tab. .tab and .tabActive are used one at a time (never both on the same button). */
@@ -56,15 +56,15 @@
 .tab:hover { opacity: 1; }
 
 .tabActive {
-    border-bottom-color: var(--accent, #d4af37);
+    border-bottom-color: var(--accent);
     opacity: 1;
-    background: var(--bg, #1a1030);
+    background: var(--ui-glass-deep);
     border-radius: .75rem .75rem 0 0;
 }
 
 .tab:focus-visible,
 .tabActive:focus-visible {
-    outline: 2px solid var(--accent, #d4af37);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
 }
 

@@ -7,7 +7,7 @@
     letter-spacing: 0.06em;
     text-transform: uppercase;
     opacity: 0.75;
-    border-bottom: 1px solid var(--border, #b27f50);
+    border-bottom: 1px solid var(--border);
     padding-bottom: 0.5rem;
     margin-bottom: 0.5rem;
 }
@@ -22,14 +22,18 @@
     gap: 8px;
     padding: 12px;
     border-radius: .5rem;
-    background: var(--surface, #1a1030);
-    border: 1px solid var(--border, #b27f50);
+    background: var(--ui-glass);
+    border: 1px solid var(--border);
 }
 
 .title {
     margin: 0;
-    font-family: Almendra, Georgia, serif;
-    font-size: 24px;
+    font-family: var(--ui-font);
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ui-muted);
     line-height: 1.1;
 }
 
@@ -53,7 +57,7 @@
 .tile {
     padding: 2px;   /* the tile stretches to fill, so its content just sits centred: no room lost to padding on a short tile */
     border-radius: 10px;
-    background: rgba(255, 255, 255, 0.06);
+    background: var(--ui-chip);
     border: 1px solid transparent;
     color: inherit;
     font: inherit;
@@ -69,7 +73,7 @@
 }
 
 button.tile {
-    border-color: var(--border, #b27f50);
+    border-color: var(--border);
     cursor: pointer;
 }
 

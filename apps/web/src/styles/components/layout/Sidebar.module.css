@@ -16,7 +16,7 @@
     border: none;
     cursor: pointer;
 }
-.hamburger span { height: 2px; border-radius: 1px; background: var(--text, #facd8d); }
+.hamburger span { height: 2px; border-radius: 1px; background: var(--text); }
 
 /* The panel: full height on the left, slides in */
 .panel {
@@ -27,11 +27,11 @@
     height: 100dvh;
     max-height: none;
     border: none;
-    border-right: 1px solid var(--border, #b27f50);
-    background: var(--surface, #1a1030);
-    color: var(--text, #facd8d);
+    border-right: 1px solid var(--border);
+    background: var(--ui-glass);
+    color: var(--text);
 }
-.panel::backdrop { background: rgba(0, 0, 0, 0.55); }
+.panel::backdrop { background: rgba(0, 0, 0, 0.45); backdrop-filter: blur(3px); }
 .panel[open] { animation: slideIn 0.2s ease-out; }
 @keyframes slideIn { from { transform: translateX(-100%); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .panel[open] { animation: none; } }
@@ -73,7 +73,7 @@
         display: flex;
         align-items: center;
         width: 100%;
-        border-bottom: 1px solid var(--border, #b27f50);
+        border-bottom: 1px solid var(--border);
         padding-bottom: 12px;
         margin-bottom: 12px;
         justify-content: space-evenly;
@@ -106,7 +106,7 @@
 }
 /* Focus ring in the theme's colors (the browser's blue one showed when the panel opened) */
 .iconButton:focus { outline: none; }
-.iconButton:focus-visible { outline: 2px solid var(--border, #b27f50); }
+.iconButton:focus-visible { outline: 2px solid var(--border); }
 
 .links { 
     display: flex; 
@@ -127,7 +127,7 @@
     flex-direction: column;
     border-bottom: var(--tileBorder);
     padding-bottom: 16px;
-    border-bottom: 1px solid var(--border, #b27f50);
+    border-bottom: 1px solid var(--border);
     padding-bottom: 12px;
     margin-bottom: 12px;
     
@@ -146,7 +146,7 @@
     color: var(--txt-color-1);
     text-decoration: none;
     cursor: pointer;
-    border: 1px solid var(--border, #b27f50);
+    border: 1px solid var(--border);
     border-radius: 10px;
     padding: 5px;
     margin: 0;
@@ -156,7 +156,7 @@
     background: none;
     transition: all 0.2s ease-in-out;
     &:hover {
-        background: var(--border, #3a2e1c);
+        background: var(--border);
     }
 }
 
@@ -166,7 +166,7 @@
     color: var(--txt-color-1);
     text-decoration: none;
     cursor: pointer;
-    border: 1px solid var(--border, #b27f50);
+    border: 1px solid var(--border);
     border-radius: 10px;
     padding: 5px;
     margin: 0;
@@ -175,7 +175,7 @@
     justify-content: center;
     transition: all 0.2s ease-in-out;
     &:hover {
-        background: var(--border, #3a2e1c);
+        background: var(--border);
     }
 }
 
@@ -187,7 +187,7 @@
     background: none;
     border: none;
     text-align: left;
-    border-bottom: 1px solid var(--border, #b27f50);
+    border-bottom: 1px solid var(--border);
     padding-bottom: 12px;
     margin-bottom: 12px;
 }
@@ -208,7 +208,7 @@
     color: var(--txt-color-1);
     text-decoration: none;
     cursor: pointer;
-    border: 1px solid var(--border, #b27f50);
+    border: 1px solid var(--border);
     border-radius: 10px;
     padding: 5px;
     margin: 0;
@@ -217,7 +217,7 @@
     justify-content: center;
     transition: all 0.2s ease-in-out;
     &:hover {
-        background: var(--border, #3a2e1c);
+        background: var(--border);
     }
 }
 
@@ -235,16 +235,16 @@
     border: none;
     cursor: pointer;
     padding-left: 18px;
-    border: 1px solid var(--border, #b27f50);
+    border: 1px solid var(--border);
     padding: 5px;
     border-radius: 6px;
     transition: all 0.2s ease-in-out;
     &:hover {
-        background: var(--border, #3a2e1c);
+        background: var(--border);
     }
 }
 :where(.links) a:hover, :where(.links) a:focus-visible,
-.link:hover, .link:focus-visible { background: rgba(255, 255, 255, 0.08); }
+.link:hover, .link:focus-visible { background: var(--ui-hover); }
 
 
 

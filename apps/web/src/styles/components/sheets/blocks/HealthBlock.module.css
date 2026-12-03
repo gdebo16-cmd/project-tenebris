@@ -11,7 +11,7 @@
     column-gap: 8px;
     margin-bottom: 0.5rem;
     padding-bottom: 0.25rem;
-    border-bottom: 1px solid var(--border, #b27f50);
+    border-bottom: 1px solid var(--border);
 }
 
 .titleHealth {
@@ -28,8 +28,8 @@
     gap: 8px;
     padding: 12px;
     border-radius: .5rem;
-    background: var(--surface, #1a1030);
-    border: 1px solid var(--border, #b27f50);
+    background: var(--ui-glass);
+    border: 1px solid var(--border);
 }
 
 .muted {
@@ -38,13 +38,13 @@
 }
 
 .error {
-    color: #ffb4b4;
+    color: var(--ui-danger);
     font-size: 13px;
 }
 
 .hpValue {
     white-space: nowrap;   /* "20 / 20" stays together */
-    font-family: Almendra, Georgia, serif;
+    font-family: var(--ui-font);
     font-size: 26px;
     font-weight: 700;
 }
@@ -52,7 +52,7 @@
 .bar {
     height: 10px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.12);
+    background: var(--ui-chip);
     overflow: hidden;
 }
 
@@ -82,8 +82,8 @@
     height: 40px;
     padding: 0 8px;
     border-radius: 8px;
-    border: 1px solid var(--border, #b27f50);
-    background: var(--bg, #0d042c);
+    border: 1px solid var(--border);
+    background: var(--ui-glass-deep);
     color: inherit;
     font: inherit;
 }
@@ -93,7 +93,7 @@
     padding: 0 10px;
     white-space: nowrap;
     border-radius: 10px;
-    border: 1px solid var(--accent, #d4af37);
+    border: 1px solid var(--accent);
     background: transparent;
     color: inherit;
     font: inherit;
@@ -108,23 +108,23 @@
 
 .damage {
     flex: 1 1 auto;   /* share the row, starting from the text width (so they wrap rather than squeeze) */
-    background: #8a3b2e;
-    border-color: #8a3b2e;
-    color: #fcefea;
+    background: var(--ui-danger-bg);
+    border-color: transparent;
+    color: var(--ui-danger);
 }
 
 .heal {
     flex: 1 1 auto;   /* share the row, starting from the text width (so they wrap rather than squeeze) */
-    background: #3e6b3a;
-    border-color: #3e6b3a;
-    color: #eef8ea;
+    background: var(--ui-good-bg);
+    border-color: transparent;
+    color: var(--ui-good);
 }
 
 .ward {
     flex: 1 1 auto;   /* share the row, starting from the text width (so they wrap rather than squeeze) */
-    background: #2e4f78;
-    border-color: #2e4f78;
-    color: #eaf2fc;
+    background: rgba(143, 177, 214, 0.14);
+    border-color: transparent;
+    color: #a9c3df;
 }
 
 /* BA6: the death rolls at 0 HP: 3 green boxes (successes) and 3 red (failures), filled as they come */
@@ -132,8 +132,8 @@
 .deathTitle { font-size: 0.85em; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.85; }
 .marks { display: inline-flex; gap: 4px; }
 .mark { width: 16px; height: 16px; border-radius: 3px; border: 2px solid; box-sizing: border-box; }
-.success { border-color: #5c9a52; }
-.failure { border-color: #c4553f; }
-.success.checked { background: #5c9a52; }
-.failure.checked { background: #c4553f; }
-.dead { margin: 0; color: #c4553f; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.success { border-color: var(--ui-good); }
+.failure { border-color: var(--ui-danger); }
+.success.checked { background: var(--ui-good); }
+.failure.checked { background: var(--ui-danger); }
+.dead { margin: 0; color: var(--ui-danger); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }

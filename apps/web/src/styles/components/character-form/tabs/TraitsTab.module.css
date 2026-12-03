@@ -19,13 +19,13 @@
 
 .rollsContainer {
     grid-area: a;
-    border: 2px solid var(--border, #b27f50);
+    border: 2px solid var(--border);
     border-radius: 1.5rem;
     padding: 1.5rem;
     display: flex;
     flex-direction: column;
     gap: 0.9rem;
-    background: var(--bg, #1a1030);
+    background: var(--ui-glass-deep);
 }
 
 .plusContainer {
@@ -46,13 +46,13 @@
     width: 100%;
     padding: 10px;
     margin: 0;
-    background: var(--accent, #3a2e1c);
+    background: var(--accent);
     border: none;
     border-radius: .5rem;
     cursor: pointer;
     transition: all 0.2s ease-in-out;
     &:hover {
-        background: var(--accent, #3a2e1c);
+        background: var(--accent);
     }
 }
 
@@ -62,21 +62,21 @@
     width: 100%;
     align-items: stretch;
     gap: 0.9rem;
-    border: 2px solid var(--border, #b27f50);
+    border: 2px solid var(--border);
     border-radius: 1.5rem;
     padding: 1.5rem;
-    background: var(--bg, #1a1030);
+    background: var(--ui-glass-deep);
 }
 
 .giftsContainer {
     display: flex;
     flex-direction: column;
     gap: 0.9rem;
-    border: 2px solid var(--border, #b27f50);
+    border: 2px solid var(--border);
     border-radius: 1.5rem;
     padding: 1.5rem;
     margin: 0;
-    background: var(--bg, #1a1030);
+    background: var(--ui-glass-deep);
 }
 
 .bonusesTitle {
@@ -107,10 +107,10 @@
 .bonusSelect {
     width: 100%;
     height: 100%;
-    border: 1px solid var(--border, #b27f50);
+    border: 1px solid var(--border);
     border-radius: 1rem;
     padding: 0.9rem;
-    background: var(--bg, #1a1030);
+    background: var(--ui-glass-deep);
 }
 
 .rollTiles {
@@ -132,7 +132,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 2px solid var(--border, #b27f50);
+    border-bottom: 2px solid var(--border);
     padding-bottom: 0.9rem;
 }
 
@@ -171,20 +171,20 @@
     align-items: flex-start;
     width: calc(100% - 1rem);
     margin: 0.5rem;
-    background: var(--bg, #1a1030);
+    background: var(--ui-glass-deep);
     border-radius: 1rem;
-    border: 2px solid var(--border, #b27f50);
+    border: 2px solid var(--border);
     padding: .5rem;
     cursor: pointer;
     transition: all 0.2s ease-in-out;
     &:hover {
-        background: var(--accent, #3a2e1c);
+        background: var(--accent);
     }
 }
 .giftTitle {
     font-size: 1.2rem;
     font-weight: 700;
-    border-bottom: 2px solid var(--border, #b27f50);
+    border-bottom: 2px solid var(--border);
     padding-bottom: 0.9rem;
     width: 100%;
     text-align: left;
@@ -217,7 +217,7 @@
 .heading {
     font-size: 1.2rem;
     font-weight: 700;
-    border-bottom: 2px solid var(--border, #b27f50);
+    border-bottom: 2px solid var(--border);
     padding-bottom: 0.9rem;
 }
 
@@ -234,21 +234,21 @@
     gap: 0.4rem;
     padding: 0.9rem 1rem;
     border-radius: 1rem;
-    border: 2px solid var(--border, #b27f50);
-    background: var(--border, #1a1030);
+    border: 2px solid var(--border);
+    background: var(--border);
 }
 
 .rollPick {                
-    border: 1px solid var(--border, #b27f50);
-    background: var(--bg, #1a1030);
+    border: 1px solid var(--border);
+    background: var(--ui-glass-deep);
 }
 .rollArmed {                
-    border: 1px solid var(--accent-2, #c9974a);
-    background: var(--accent, #3a2e1c);
+    border: 1px solid var(--accent-2);
+    background: var(--accent);
 }
 .rollPlaced {               
-    border: 1px solid var(--muted, #b27f50);
-    background: var(--muted, #1a1030);
+    border: 1px solid var(--muted);
+    background: var(--muted);
     opacity: 0.6;
 }
 
@@ -264,14 +264,14 @@
     align-items: center;
     padding: 0.9rem 1rem;
     border-radius: 8px;
-    border: 1px solid #3a3346;
-    background: #221e2b;
+    border: 1px solid var(--ui-line);
+    background: var(--ui-chip);
     color: inherit;
     cursor: pointer;
 }
 .statFilled {
-    border-color: #c9974a;
-    background: #3a2e1c;
+    border-color: color-mix(in srgb, var(--ui-accent) 60%, transparent);
+    background: var(--ui-active);
 }
 .statTotal {
     font-size: 1.2rem;
@@ -287,7 +287,7 @@
     min-width: 1.4rem;
     text-align: center;
     padding: 0.1rem 0.25rem;
-    border: 1px solid var(--border, #b27f50);
+    border: 1px solid var(--border);
     border-radius: 3px;
 }
 
@@ -303,7 +303,7 @@
     font: inherit;
     color: inherit;
     background: transparent;
-    border: 1px solid var(--border, #b27f50);
+    border: 1px solid var(--border);
     border-radius: 4px;
     cursor: pointer;
 }
@@ -323,8 +323,8 @@
     font-size: 1rem;
     padding: 0.3rem 0.4rem;
     color: inherit;
-    background: var(--surface, #1a1030);
-    border: 1px solid var(--border, #b27f50);
+    background: var(--ui-glass);
+    border: 1px solid var(--border);
     border-radius: 4px;
 }
 
