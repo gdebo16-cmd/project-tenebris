@@ -119,7 +119,11 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
         paint.mutate({ sceneId, hexes, clear: 'paint' }, { onSuccess: () => { setMessage(''); if (erasing === 'all') removeObjects(); }, onError: done.onError });
     }
     // a finished stroke from the board: the Delete tool has its own rule, every other brush paints
+    // when the last drag ended: an object's click straight after it is the same press, and is dropped (two saves at once
+    // would each save over the other)
+    const lastDrag = useRef(0);
     function strokeOn(hexes: Hex[], click: Hex | null) {
+        if (!click) lastDrag.current = Date.now();
         if (sweeping) sweepSelect(hexes);
         else if (tool.type === 'erase') deleteAt(hexes, click);
         else paintHexes(hexes);
@@ -346,6 +350,7 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
             pickAt(hex, e.shiftKey);
             setMessage('');
         } else if (painting) {
+            if (Date.now() - lastDrag.current < 400) return;
             strokeOn(brushAround(hex, brush, frame.board), hex);   // a click on a wall or a placed tree (clicks on open ground come as strokes)
         } else if (tool.type === 'building' && isDm) {
             // a building is one object, standing on its middle (select, move, turn, copy and delete it like any object)

@@ -290,7 +290,6 @@ export function BoardFeatures({ features, heights, onHexClick, style }: { featur
                 const scale = feature.kind === 'light' ? 1 : (feature.size ?? 1);
                 return (
                     <group key={key} position={[x, 0.1 + liftOf(heights, hex), z]} rotation={[0, turn, 0]} scale={scale}
-                        onPointerDown={(e) => e.stopPropagation()}
                         onClick={(e) => { e.stopPropagation(); onHexClick(hex, e); }}>
                         <Piece hex={hex} feature={shown} />
                     </group>

@@ -273,7 +273,7 @@ function House({ origin, feature, heights, inside, opened, onHexClick }: { origi
     // a click on any part of the house clicks the hex under that spot (so Select and Delete pick the building)
     const onClick = (e: ThreeEvent<MouseEvent>) => { e.stopPropagation(); onHexClick(worldToHex(e.point.x, e.point.z), e); };
     const mesh = (g: BufferGeometry | null, material: React.ReactNode) => g && (
-        <mesh geometry={g} castShadow receiveShadow onPointerDown={(e) => e.stopPropagation()} onClick={onClick}>{material}</mesh>
+        <mesh geometry={g} castShadow receiveShadow onClick={onClick}>{material}</mesh>
     );
     const glass = <meshStandardMaterial color={look.windowGlow} emissive={glow} toneMapped={false} />;
     const stone = <PictureMaterial set="surfaces/rock" color="#ffffff" vertexColors boost={walls.pictureBoost} pictures={walls.pictures} onBeforeCompile={moss} shaderKey={mossKey} />;

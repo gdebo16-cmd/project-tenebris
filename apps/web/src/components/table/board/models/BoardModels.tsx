@@ -153,7 +153,6 @@ function InstancedModels({ part, items, heights, onHexClick }: {
     }, [items, heights, part.matrix]);
     return (
         <instancedMesh ref={mesh} args={[part.geometry, material, items.length]} castShadow receiveShadow frustumCulled={false}
-            onPointerDown={(e) => e.stopPropagation()}
             onClick={(e) => {
                 e.stopPropagation();
                 const i = e.instanceId;
