@@ -120,11 +120,12 @@ export function tableView(scene, rows, overlays, vision, dm, hidden = {}) {
 // Send the table to everyone in the campaign ('table'): the DM's room gets everything, everyone else the players' view
 export async function tellTable(io, campId, scene) {
     if (!io || !scene) return;
-    if (await Scenes.activeSceneId(campId) !== scene.id) return;     // a board in the editor that nobody is playing on
-    const rows = await Scenes.listTokens(scene.id);
-    const overlays = await Scenes.listOverlays(scene.id);
+    // everyone else at the table waits on this to see a move: ask for all of it at once
+    const [activeId, rows, overlays, hidden] = await Promise.all([
+        Scenes.activeSceneId(campId), Scenes.listTokens(scene.id), Scenes.listOverlays(scene.id), hiddenNow(campId),
+    ]);
+    if (activeId !== scene.id) return;     // a board in the editor that nobody is playing on
     const vision = await visionOf(scene, rows);
-    const hidden = await hiddenNow(campId);
     const room = `campaign:${campId}`;
     io.to(`${room}:dm`).emit('table', tableView(scene, rows, overlays, vision, true, hidden));
     io.to(room).except(`${room}:dm`).emit('table', tableView(scene, rows, overlays, vision, false, hidden));

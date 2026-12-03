@@ -9,6 +9,7 @@ import { fileURLToPath } from "url";
 import { createServer } from "http";
 import { Server } from "socket.io";
 import { serverTiming } from './timing.js';
+import { webpPictures, cacheHeaders } from './webpPictures.js';
 
 
 const app = express();
@@ -38,9 +39,14 @@ const sessionMiddleware = session({               //defines security and rule se
 });
 
 app.use(serverTiming); // first, so the session's database read is in the number
-app.use(sessionMiddleware);
-
 app.use(compression()); // gzip every response, including /api/content
+
+// The site's files (pictures, the built code) before the session: they're the same for everyone, so they don't need
+// a database read to find out who's asking. Pictures go as WebP where there's a copy (webpPictures.js).
+app.use(webpPictures(clientDist));
+app.use(express.static(clientDist, { setHeaders: cacheHeaders }));
+
+app.use(sessionMiddleware);
 app.use(express.json()); //to accept JSON strings
 app.use(express.urlencoded({ extended: true }));  //to accept forms
 
@@ -50,9 +56,8 @@ app.get('/health', (req, res) => {
   res.json({ ok: true });
 });
 
-app.use(express.static(clientDist));
-
 app.get(/^(?!\/api).*/, (req, res) => {
+	res.setHeader('Cache-Control', 'no-cache');      // a deploy reaches everyone on their next visit
 	res.sendFile('index.html', { root: clientDist });
 });
 

@@ -5,7 +5,8 @@
 import { useState } from 'react'
 import type { ActChoice } from '@tenebris/rules/combat'
 import { usePendingAttacks, useRollAttack, useCancelAttack, type PendingAttack } from '../../features/table/hooks/attackQueries.ts'
-import { messageOf } from '../../features/table/hooks/tableUtils.ts'
+// from the sheets' tools, not the table's: tableUtils.ts brings the whole 3D engine into every page's download
+import { messageOf } from '../../features/sheets/sheetTools.ts'
 import { HudIcon } from '../table/hud/HudIcon.tsx'
 import hud from '../../styles/components/table/hud/Hud.module.css'
 import styles from '../../styles/components/sheets/PendingAttacks.module.css'
