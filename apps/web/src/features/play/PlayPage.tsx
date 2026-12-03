@@ -3,8 +3,9 @@
 // or with the Remote button on the tale's page. It fills the whole phone screen (no site menus), like a game remote,
 // and keeps the screen awake.
 //
-// Built so far: P1 the page and the way in; P2 the health (RemoteHealth.tsx), kept live by useLiveSheet.ts.
-// Still to come: the pad (P3), the board's actions (P4) and the drawers (P5).
+// Built so far: P1 the page and the way in; P2 the health (RemoteHealth.tsx), kept live by useLiveSheet.ts;
+// P3 the pad (RemotePad.tsx), whose up follows the TV (useTvUp.ts).
+// Still to come: the board's actions (P4) and the drawers (P5).
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { useCampaign } from '../../queries.ts';
@@ -13,6 +14,8 @@ import { messageOf, useCharacterSheetTools, type Reporter } from '../sheets/shee
 import { useWakeLock } from './useWakeLock.ts';
 import { useLiveSheet } from './useLiveSheet.ts';
 import { RemoteHealth } from './RemoteHealth.tsx';
+import { RemotePad } from './RemotePad.tsx';
+import { useTvUp } from './useTvUp.ts';
 import styles from '../../styles/features/play/PlayPage.module.css';
 
 function PlayPage() {
@@ -38,7 +41,9 @@ function Remote({ campId, characterId, taleName }: { campId: string; characterId
     const [message, setMessage] = useState('');
     const report: Reporter = { done: setMessage, failed: setMessage, note: setMessage, feed: [] };
     const { tools, sheet } = useCharacterSheetTools(String(characterId), report);
-    useLiveSheet(campId, characterId);
+    const scene = useLiveSheet(campId, characterId);
+    const up = useTvUp();
+    const token = scene.data?.tokens.find((t) => t.characterId === characterId) ?? null;
 
     if (sheet.isPending) return <Loader text="Picking up the remote..." />;
     if (sheet.error) return <Notice text={`The remote couldn't load: ${messageOf(sheet.error)}`} campId={campId} />;
@@ -60,9 +65,9 @@ function Remote({ campId, characterId, taleName }: { campId: string; characterId
             <RemoteHealth tools={tools} />
             {message && <p className={styles.message} role="status">{message}</p>}
 
-            {/* P3–P4 fill this: the pad and the board's actions */}
+            {/* P3: the pad (P4 adds the board's actions under it) */}
             <section className={styles.body}>
-                <p className={styles.soon}>The pad and your actions come in the next steps.</p>
+                <RemotePad campId={campId} token={token} turns={scene.data?.turns ?? null} up={up} setMessage={setMessage} />
             </section>
 
             {/* P5: the drawer buttons */}

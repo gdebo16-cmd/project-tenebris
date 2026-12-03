@@ -19,6 +19,7 @@ import { TokenOnBoard } from './tokens/TokenOnBoard.tsx'
 import { BoardCamera, cameraKindOf } from './BoardCamera.tsx'
 import { hexToWorld, liftOf } from './ground/TableScenery.tsx'
 import { EyeCamera } from './EyeCamera.tsx'
+import { TvUp } from './TvUp.tsx'
 import { HexGrid } from './HexGrid.tsx'
 
 // The 3D board: the GAME on it (hexes, walls, what's placed, tokens, overlays, fog of war, the camera).
@@ -86,6 +87,8 @@ export function BoardCanvas({ c }: { c: TableController }) {
             {/* whose turn it is: a soft spotlight and a glowing ring under them (BoardMoments.tsx; their look is in Tune.tsx) */}
             <TurnSpotlight at={selectedAt} />
             <TurnRing at={selectedAt} />
+            {/* step 20: the TV tells the phone remotes which way is up on its screen (TvUp.tsx) */}
+            {c.tv && <TvUp campId={c.campId} />}
         </TunedCanvas>
     );
 }

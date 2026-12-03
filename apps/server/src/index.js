@@ -67,6 +67,10 @@ app.set('io', io); // controllers send server-made rolls to a room (monster roll
 
 io.engine.use(sessionMiddleware);
 
+// Which hex side is up on each tale's TV (step 20 P3: the phone remote's pad follows it). Kept in memory: a restart
+// forgets it until the TV's camera next turns, and the phones use the default (north up) meanwhile.
+const tvUp = new Map();
+
 io.on('connection', (socket) => {
 	const userId = socket.request.session?.userId;
 	if (!userId) return socket.disconnect(true);
@@ -98,6 +102,24 @@ io.on('connection', (socket) => {
 		socket.join(`campaign:${campId}`);
 		if (rows[0].role === 'dm' && opts?.view !== 'players') socket.join(`campaign:${campId}:dm`);
 		else socket.leave(`campaign:${campId}:dm`);
+		if (rows[0].role === 'dm') (socket.data.dmOf ??= new Set()).add(campId);
+		if (tvUp.has(campId)) socket.emit('tv-up', { up: tvUp.get(campId) });   // a phone that joins gets the TV's way up at once
+	});
+	// The phone remote's pad (step 20 P3): the DM's TV says which hex side points up on its screen (0-5, HEX_DIRECTIONS
+	// in @tenebris/rules), and every phone at the table turns its arrows to match.
+	socket.on('tv-up', async (campaignId, up) => {
+		const campId = Number(campaignId);
+		if (!Number.isInteger(campId) || !Number.isInteger(up) || up < 0 || up > 5) return;
+		// only the tale's DM (the TV is the DM's screen); the first one can come before join-campaign has finished
+		if (!socket.data.dmOf?.has(campId)) {
+			const { rows } = await pool.query(
+				`SELECT 1 FROM campaign_members WHERE campaign_id = $1 AND user_id = $2 AND role = 'dm'`, [campId, userId]);
+			if (!rows[0]) return;
+			(socket.data.dmOf ??= new Set()).add(campId);
+		}
+		if (tvUp.get(campId) === up) return;
+		tvUp.set(campId, up);
+		io.to(`campaign:${campId}`).emit('tv-up', { up });
 	});
 	socket.on('roll', (label) => {
 		if (!socket.data.characterId || typeof label !== 'string') return;

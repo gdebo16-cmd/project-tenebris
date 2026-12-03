@@ -83,6 +83,13 @@ the action pieces; the TV never shows a player's actions or sheet.
   0 HP -> the death boxes. Not covered: the sheet page itself still only reloads on focus (as before the remote).
 - **P3 The pad moves.** The six arrows, one hex per press, movement left; up follows the TV's camera.
   **Done when:** a player walks round a wall to a spot using only the pad, and is stopped when out of movement.
+  **Built 2026-12-03 (Claude):** `features/play/RemotePad.tsx` (the hexagon pad, movement left and the action / bonus /
+  reaction dots above it; one step at a time through the board's move route; off your turn in a fight the arrows wait).
+  Up: `sideAlong` / `padSteps` in `@tenebris/rules` (board/hex.ts, unit-tested); the TV's `components/table/board/TvUp.tsx`
+  sends the side that points up its screen (it switches only 10° past halfway, so the director's sway doesn't flick
+  it), the server passes it on as `tv-up` (kept in memory, sent to a phone as it joins); `features/play/useTvUp.ts`.
+  Checked in a throwaway tale, in a fight: up into a wall refused ("A token can't stand there"); up-right, up, up-left
+  round it to the hex behind; walking on stopped at "0 ft left"; up on the phone walked the token up the TV screen.
 - **P4 The board's actions and targets.** The action bar's buttons and End turn on the remote; Attack and Help switch
   the pad to target mode; the TV rings the pick; OK declares; the attack card rolls. The turn-start buzz and amber
   line. While the remote is open, the player's laptop board doesn't offer them actions or moves.
