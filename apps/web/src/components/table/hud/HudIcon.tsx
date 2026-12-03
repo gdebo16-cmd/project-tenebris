@@ -19,6 +19,11 @@ const PATHS: Record<string, string> = {
     boards: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
     tv: 'M3 5h18v12H3zM8 21h8M12 17v4',
     phone: 'M7 2.5h10a1 1 0 0 1 1 1v17a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-17a1 1 0 0 1 1-1zM11 18.5h2',
+    // the phone remote's drawers (step 20 P5): rolls, inventory, spell book, rest
+    dice: 'M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01',
+    bag: 'M5.5 8h13l-1.2 12H6.7zM9 8V6.5a3 3 0 0 1 6 0V8',
+    book: 'M5 4.5h9.5A2.5 2.5 0 0 1 17 7v13H7.5A2.5 2.5 0 0 1 5 17.5zM5 17.5A2.5 2.5 0 0 1 7.5 15H17M19 6v14',
+    moon: 'M20 14.5A8.5 8.5 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z',
     sheet: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7',
     play: 'M7 4.5v15L19.5 12z',
     chevron: 'M8 10l4 4 4-4',

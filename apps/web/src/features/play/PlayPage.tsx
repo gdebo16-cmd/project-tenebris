@@ -7,7 +7,7 @@
 //   health   the bar, condition notes, − / + / Ward, the death rolls at 0 HP                 RemoteHealth.tsx
 //   pad      a trackpad: hold toward a side to walk; after Attack or Help, swipe for targets, tap to pick   RemotePad.tsx, useTrackpad.ts, useAim.ts
 //   actions  the board's action choice (Attack, Dash, Dodge... End turn)                     RemoteActions.tsx
-//   bottom   the drawer buttons (P5; for now: Full sheet)
+//   bottom   round buttons opening drawers with parts of the sheet; Sheet opens the full sheet RemoteDrawers.tsx
 // Pop-ups: the attack card after OK (pick what to attack with), and "use your reaction?".
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
@@ -25,6 +25,7 @@ import { useYourTurn } from './useYourTurn.ts';
 import { RemoteHealth } from './RemoteHealth.tsx';
 import { RemotePad, type Aiming } from './RemotePad.tsx';
 import { RemoteActions } from './RemoteActions.tsx';
+import { RemoteDrawers } from './RemoteDrawers.tsx';
 import styles from '../../styles/features/play/PlayPage.module.css';
 
 function PlayPage() {
@@ -96,10 +97,8 @@ function Remote({ campId, characterId, taleName }: { campId: string; characterId
             {token && <RemoteActions campId={campId} token={token} turns={turns} aiming={aim.aim?.kind ?? null}
                 start={aim.start} stop={aim.stop} setMessage={setMessage} />}
 
-            {/* P5: the drawer buttons */}
-            <footer className={styles.bottom}>
-                <Link className={styles.round} to={`/characters/${characterId}`}>Full sheet</Link>
-            </footer>
+            {/* the round buttons and their drawers: parts of the sheet (Actions, Rolls, Inventory, Spellbook, Rest, Sheet) */}
+            <RemoteDrawers tools={tools} characterId={characterId} message={message} />
 
             {/* after OK on Attack: what to attack with (the sheet's attack card, BA2) */}
             <PendingAttacks which={(a) => a.characterId === characterId} />

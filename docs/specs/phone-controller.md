@@ -121,4 +121,14 @@ the action pieces; the TV never shows a player's actions or sheet.
   -> nothing; aiming between two bandits: swipe right -> the other one, swipe left -> back, tap -> the attack card.
 - **P5 The drawers.** Actions (spells, weapon attacks, features), Rolls, Inventory, Spellbook, Rest, Full sheet.
   **Done when:** everything a player does during a fight can be done from the remote.
+  **Built 2026-12-03 (Claude):** `features/play/RemoteDrawers.tsx`: six round buttons (icon over word: Actions, Rolls,
+  Inventory, Spellbook, Rest, Sheet; new HUD icons dice, bag, book, moon). A drawer slides up over the pad, above the
+  buttons (they stay, to switch drawers), with the sheet's own blocks from `blocks/registry.tsx` inside the sheet
+  context: Actions = Dash + the actions block + the spells to cast + features; Rolls = core stats, stats, skills;
+  Inventory = money and gear; Spellbook = the spell book; Rest = rest. Tile blocks get a height of their own in the
+  drawer (`RemoteDrawers.module.css`: core 110, stats 230, skills 400 px). The last roll's result shows at the drawer's
+  top. Closes with its button again, the ×, a tap above it, or a swipe down on the handle.
+  Checked (iPhone-sized, throwaway tale): each drawer opens with its blocks; Might rolled from Rolls ("Might roll: 11",
+  shown in the drawer); the button again and the × close it; no page errors. Not tried: casting a spell (the test
+  character has none), using a potion, and resting (they'd change the shared test character).
 - **P6 The check.** An e2e test on a phone-sized screen: join, move, attack, end turn, take damage.
