@@ -51,7 +51,7 @@ export default function JoinCampaign() {
         </div>
         </main>
         <footer>
-            <p className={styles.footerText}>copyrite Eldrid Tales LLC</p>
+            <p className={styles.footerText}>© Eldrid Tales LLC</p>
         </footer>
         </>
     );

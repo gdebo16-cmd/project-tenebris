@@ -6,7 +6,7 @@
 :where(html:has(.page)) input[type="text"],
 :where(html:has(.page)) input[type="email"],
 :where(html:has(.page)) input[type="password"] {
-  font-size: 2rem; 
+  font-size: 16px;   /* the site\'s text-box size (base.css); phones zoom into anything smaller */ 
 }
 
 

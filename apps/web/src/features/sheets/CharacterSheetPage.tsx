@@ -71,7 +71,7 @@ export default function CharacterSheetPage() {
             <PendingAttacks which={(a) => a.characterId === Number(id)} />
 
             <footer className={layout.footer}>
-                <p>copyrite Eldrid Tales LLC</p>
+                <p>© Eldrid Tales LLC</p>
             </footer>
         </SheetContext.Provider>
     );

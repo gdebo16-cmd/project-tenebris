@@ -89,7 +89,7 @@ export default function MonsterSheetPage() {
             </div>
 
             <footer className={layout.footer}>
-                <p>copyrite Eldrid Tales LLC</p>
+                <p>© Eldrid Tales LLC</p>
             </footer>
         </SheetContext.Provider>
     );

@@ -103,7 +103,7 @@ export default function DmPage() {
             </div>
 
             <footer className={layout.footer}>
-                <p>copyrite Eldrid Tales LLC</p>
+                <p>© Eldrid Tales LLC</p>
             </footer>
             {/* a monster's reactions (opportunity attacks included) ask the DM here, and a Mad creature's wheel spins */}
             <ReactionAsk />
