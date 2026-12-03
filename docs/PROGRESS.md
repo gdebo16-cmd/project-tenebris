@@ -40,6 +40,17 @@ See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
 
+### 2026-12-03 (e2e fixes) — Claude (the 6 failing e2e tests after the merge; Gabriel: "Yes")
+Same branch, **`feat/site-restyle`**, not pushed. All 6 were tests to update, none an app bug or the unrun migrations:
+- `playwright.config.js`: **one worker always**. The tests share smoketest's first character; two files at once
+  collided (the BA6 death roll refused by another file's fight; the DM-HP test's "404 before the tale" got 200).
+- `character.spec`: drafts are now cards in Home's "Your characters" (the redesign dropped `#unfinished-character-container`).
+- `form-gear` / `sheet-new` gear filter: follow GearFilter (5e518d1, already on main). The filter test now uses the
+  form's Inventory tab, since the sheet only shows the filter for 5+ weapons.
+- `form-role`: below level 3 callings stay listed but locked (since 9c5c36a); the test checks that.
+- Full e2e locally on one worker: 23 passed, 2 skipped, 0 failed (4.4 min).
+**For the push bot:** re-merge `feat/site-restyle` into main to pick these up; e2e is slower now (one worker).
+
 ### 2026-12-03 (later) — Claude (site redesign from the mockups; Gabriel: "Proceed")
 Same branch, **`feat/site-restyle`** (`tenebris-claude`), not merged, not pushed. Mockups: the artifact
 "Eldrid Tales redesign" (claude.ai, private to Gabriel).

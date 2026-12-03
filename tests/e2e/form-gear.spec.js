@@ -46,7 +46,8 @@ test('auto default equips gear and finish opens the sheet', async ({ page }) => 
     expect(rolled.traits.rolls).toHaveLength(8);
 
     await page.getByRole('button', { name: 'Auto default' }).click();
-    await expect(page.getByRole('combobox', { name: 'Weapon' })).not.toHaveValue('');
+    // the weapon picker's title names the weapon once one is picked ("Weapon: choose one" before)
+    await expect(page.getByRole('group', { name: /^Weapon: (?!choose one$)/ })).toBeVisible();
 
     // Auto default leaves money alone: no preset picked yet, an empty purse
     const filled = await (await page.request.get(`/api/characters/${id}/form`)).json();

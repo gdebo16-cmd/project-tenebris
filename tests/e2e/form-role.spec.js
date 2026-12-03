@@ -39,7 +39,9 @@ test('role tab clears a calling below level 3 and refuses a bad skill', async ({
     const headerSaved = page.waitForResponse((res) => res.url().includes('/form/header') && res.request().method() === 'PUT');
     await page.getByLabel('Level').selectOption('2');
     expect((await headerSaved).ok()).toBeTruthy();
-    await expect(panel.getByRole('button', { name: calling.name, exact: true })).toHaveCount(0);
+    // below level 3 the callings stay listed, but locked and none picked
+    await expect(panel.getByText(/Callings unlock at level 3/)).toBeVisible();
+    await expect(panel.getByRole('button', { name: calling.name, exact: true })).toHaveAttribute('aria-pressed', 'false');
 
     const after = await (await page.request.get(`/api/characters/${id}/form`)).json();
     expect(after.role.calling_id).toBeNull();
