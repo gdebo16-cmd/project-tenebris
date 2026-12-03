@@ -15,6 +15,9 @@ multi-select, simplify the effects and terrain). This replaces the button list b
 - **Select = the old Move + Select.** Click a token to move it; the DM clicks an object to select it.
   **Shift + click** adds more, and **Sweep** (in the card above the dock) selects every object a drag passes.
   With several selected, the card offers **Delete all** (or the Delete key).
+- **Delete:** a click removes the top thing (a token asks first). A drag removes what its card says: **Everything**
+  (objects and painted ground), **Objects** or **Ground**; a Play Session drag removes objects. Tokens never by drag.
+  (Gabriel, 2026-12-02: "Delete still only deletes 1 object at a time"; this replaces "a drag only erases paint".)
 - **Measure = the old Measure + Shapes:** Distance, Circle, Square, Cone, Line.
 - **Terrain** (was Paint) has four modes, each with a line saying what it does: **Look** (surfaces), **Height**
   (5 ft steps; Slope or Cliff edges), **Walls** (wall styles, No wall, roofs) and **Movement** (Difficult, Climb,
