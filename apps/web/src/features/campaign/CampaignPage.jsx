@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api.ts';
 import { keys, useCampaign, useCampaignMonsters, useHome, useMonsterCatalog } from '../../queries.ts';
 import Loader from '../../components/ui/Loader';
+import { MonsterBrowser } from '../../components/dm/MonsterBrowser.tsx';
 import campaignImages from './campaignImages';
 import ui from '../../styles/components/layout/Page.module.css';
 import styles from '../../styles/features/campaign/CampaignPage.module.css';
@@ -25,7 +26,6 @@ function CampaignPage() {
     const isDm = data?.campaign?.role === 'dm';
     const monsters = useCampaignMonsters(campId, isDm); // DM only: nothing is requested for players
     const catalog = useMonsterCatalog(isDm);
-    const [pickMonster, setPickMonster] = useState('');
 
     if (error) return <p className={ui.page}>Failure is upon us: {error.message}</p>;
     if (isPending) return <Loader className={ui.page} text='Summoning your stories...' />;
@@ -80,12 +80,11 @@ function CampaignPage() {
         }
     };
 
-    const addMonster = async () => {
-        if (!pickMonster) return;
+    // MonsterBrowser's Add: one monster from the catalog into this tale (then it's placed from the board)
+    const addMonster = async (monster) => {
         try {
-            await api(`/api/campaigns/${campId}/monsters`, { method: 'POST', body: { monster_id: Number(pickMonster) } });
+            await api(`/api/campaigns/${campId}/monsters`, { method: 'POST', body: { monster_id: monster.id } });
             queryClient.invalidateQueries({ queryKey: keys.campaignMonsters(campId) });
-            setPickMonster('');
         } catch (err) {
             alert(`Could not add that monster: ${err.message}`);
         }
@@ -198,21 +197,16 @@ function CampaignPage() {
             {isDm && (
                 <section className={`${ui.card} ${ui.cardPad} ${styles.monsters}`} aria-label="Monsters">
                     <div className={ui.sectionHead}>
-                        <h2 className={ui.label}>Monsters</h2>
-                        <div className={styles.monsterPick}>
-                            <select className={`${ui.input} ${styles.monsterSelect}`} value={pickMonster} onChange={(e) => setPickMonster(e.target.value)} aria-label="Monster to add">
-                                <option value="">Choose a monster…</option>
-                                {(catalog.data || []).map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
-                            </select>
-                            <button type="button" className={ui.btn} onClick={addMonster} disabled={!pickMonster}>Add monster</button>
-                        </div>
+                        <h2 className={ui.label}>Monsters in this tale{monsters.data?.length ? ` (${monsters.data.length})` : ''}</h2>
                     </div>
                     <ul className={styles.monsterList}>
                         {(monsters.data || []).map((m) => (
                             <li key={m.id}><Link className={styles.monsterLink} to={`/monsters/${m.id}`}>{m.name}</Link></li>
                         ))}
                     </ul>
-                    {monsters.data?.length === 0 && <p className={ui.hint}>No monsters yet: add them here, then place them from the board.</p>}
+                    {monsters.data?.length === 0 && <p className={ui.hint}>No monsters yet: add them below, then place them from the board.</p>}
+                    <h2 className={ui.label}>Add monsters</h2>
+                    <MonsterBrowser monsters={catalog.data} onAdd={addMonster} />
                 </section>
             )}
         </main>
