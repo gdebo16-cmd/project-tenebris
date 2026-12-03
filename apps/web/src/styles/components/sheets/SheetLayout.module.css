@@ -77,104 +77,160 @@
 
 .itemPhoneHidden { display: none; }
 
-/* ---- Arranging (started from the sidebar's "Edit sheet layout"; the desktop layout needs a wide screen, the mobile one works anywhere) ---- */
-
-.editor {
+/* ---- Arranging (started from the menu's "Edit sheet layout"; the desktop layout needs a wide screen, the mobile one works anywhere) ----
+   The editor is a slim dock floating at the bottom of the screen (LayoutEditor.tsx), so the sheet keeps its room.
+   Its look matches the board's HUD (base/frost.css tokens). */
+.dock {
+    position: fixed;
+    left: 50%;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 60;
     display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 8px 10px;
-    border-radius: 12px;
-    background: var(--ui-glass);
-    border: 2px solid var(--accent);
-}
-
-.editorRow {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-
-.editorTitle { font-weight: 700; }
-.editorButtons { display: flex; gap: 6px; margin-left: auto; }
-
-.editorLabel {
-    font-size: 12px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    opacity: 0.8;
-}
-
-.check { display: inline-flex; align-items: center; gap: 4px; margin-right: 6px; }
-
-/* Desktop / Mobile: which of the two layouts is being arranged */
-.deviceTabs { display: flex; gap: 4px; }
-
-.deviceTab,
-.deviceTabActive {
-    min-height: 36px;
-    padding: 0 14px;
-    border-radius: 999px;
-    border: 1px solid var(--accent);
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    font-weight: 700;
-    cursor: pointer;
-}
-
-.deviceTabActive { background: color-mix(in srgb, var(--accent) 30%, transparent); color: var(--accent); }
-
-.tabPick {
-    display: inline-flex;
     align-items: center;
     gap: 4px;
-    flex: none;
+    max-width: calc(100vw - 24px);
+    padding: 6px;
+    box-sizing: border-box;
+    border: 1px solid var(--ui-line-strong);
+    border-radius: 16px;
+    background: var(--ui-glass-solid);
+    backdrop-filter: var(--ui-blur);
+    -webkit-backdrop-filter: var(--ui-blur);
+    box-shadow: var(--ui-shadow);
+    color: var(--ui-text);
+    font: 13px/1.3 var(--ui-font);
 }
-
-.tabPickLabel {
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    opacity: 0.85;
+.dockDivider { width: 1px; align-self: stretch; margin: 4px 4px; background: var(--ui-line-strong); }
+.dockBtn,
+.dockIcon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--ui-text);
+    font: inherit;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
 }
-
-.tabSelect {
-    max-width: 11em;
-    height: 28px;
-    padding: 0 6px;
+.dockIcon { width: 34px; padding: 0; color: var(--ui-muted); font-weight: 600; }
+.dockBtn:hover:not(:disabled), .dockIcon:hover:not(:disabled) { background: var(--ui-hover); color: var(--ui-text); }
+.dockBtn:disabled, .dockIcon:disabled { opacity: 0.35; cursor: default; }
+.dockBtn[aria-expanded='true'], .dockIcon[aria-expanded='true'] { background: var(--ui-hover); }
+.dockPrimary, .dockPrimary:hover:not(:disabled) { background: var(--ui-accent); color: var(--ui-accent-ink); font-weight: 600; }
+.dirtyDot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.dockMessage {
+    position: fixed;
+    left: 50%;
+    bottom: calc(68px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 60;
+    max-width: min(560px, calc(100vw - 24px));
+    margin: 0;
+    padding: 6px 14px;
     border-radius: 999px;
-    border: 1px solid var(--accent);
-    background: var(--ui-glass);
-    color: inherit;
+    background: var(--ui-glass-solid);
+    border: 1px solid color-mix(in srgb, var(--ui-danger) 40%, transparent);
+    color: var(--ui-danger);
+    font: 12px var(--ui-font);
+    text-align: center;
+}
+
+/* Desktop / Mobile */
+.seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 11px; background: var(--ui-field); border: 1px solid var(--ui-line); }
+.segBtn {
+    height: 26px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ui-muted);
     font: inherit;
     font-size: 12px;
-}
-
-.addButton {
-    min-height: 32px;
-    padding: 0 10px;
-    border-radius: 999px;
-    border: 1px dashed var(--accent);
-    background: transparent;
-    color: inherit;
-    font: inherit;
+    font-weight: 500;
     cursor: pointer;
+}
+.segBtn:hover { color: var(--ui-text); }
+.segOn, .segOn:hover { background: var(--ui-seg-on); color: var(--ui-text); }
+
+/* the dock's menus open above it */
+.menuWrap { position: relative; display: inline-flex; }
+.menu {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 12px);
+    transform: translateX(-50%);
+    min-width: 200px;
+    max-height: 60vh;
+    overflow-y: auto;
+    padding: 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    border: 1px solid var(--ui-line-strong);
+    border-radius: 14px;
+    background: var(--ui-glass-solid);
+    backdrop-filter: var(--ui-blur);
+    -webkit-backdrop-filter: var(--ui-blur);
+    box-shadow: var(--ui-shadow);
+}
+.menuItem {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    width: 100%;
+    padding: 7px 10px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--ui-text);
+    font: inherit;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.menuItem:hover { background: var(--ui-hover); }
+.menuNote { color: var(--ui-faint); font-size: 11.5px; }
+.menuSep { height: 1px; margin: 4px 6px; background: var(--ui-line); }
+.menuCheck { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 9px; cursor: pointer; }
+.menuCheck:hover { background: var(--ui-hover); }
+.help { width: 300px; padding: 6px 8px; color: var(--ui-muted); font-size: 12.5px; line-height: 1.5; white-space: normal; }
+.help p { margin: 0 0 6px; }
+.help b { color: var(--ui-text); font-weight: 600; }
+
+/* A block's Tab menu (in its tag) */
+.tabPick { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+.tabPickLabel { color: var(--ui-faint); font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.tabSelect {
+    max-width: 11em;
+    height: 26px;
+    padding: 0 6px;
+    border-radius: 8px;
+    border: 1px solid var(--ui-line);
+    background: var(--ui-field);
+    color: var(--ui-text);
+    font: inherit;
+    font-size: 12px;
 }
 
 /* The grid's cells while arranging */
 .cell {
-    border: 1px dashed color-mix(in srgb, var(--border) 45%, transparent);
+    border: 1px dashed color-mix(in srgb, var(--text) 9%, transparent);
     border-radius: 6px;
     pointer-events: none;
 }
 
 .itemEditing {
     overflow: hidden;
-    outline: 2px solid var(--accent);
+    outline: 1.5px solid color-mix(in srgb, var(--ui-accent) 45%, transparent);
+    outline-offset: -1px;
     background: color-mix(in srgb, var(--ui-glass) 85%, transparent);
     z-index: 1;
     cursor: grab;          /* the whole block is the handle */
@@ -184,8 +240,9 @@
 
 .itemEditing:active { cursor: grabbing; }
 
-.itemEditing:focus-visible { outline: 3px solid var(--text); }
-.itemDragging { opacity: 0.5; }
+.itemEditing:hover { outline-color: var(--ui-accent); }
+.itemEditing:focus-visible { outline: 2px solid var(--ui-text); }
+.itemDragging { opacity: 0.45; }
 
 /* The block's name, size and hide button: a small tag floating over the top of the block.
    It takes no room (absolute), and only shows on hover, keyboard focus or while dragging. */
@@ -200,9 +257,11 @@
     gap: 6px;
     padding: 2px 4px 2px 10px;
     border-radius: 999px;
-    background: color-mix(in srgb, var(--accent) 35%, var(--ui-glass));
-    border: 1px solid var(--accent);
+    background: var(--ui-glass-solid);
+    border: 1px solid var(--ui-line-strong);
     box-shadow: var(--ui-shadow-sm);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
     z-index: 2;
     opacity: 0;
     transition: opacity 0.15s;
@@ -212,8 +271,8 @@
 .itemEditing:focus-visible .tag,
 .itemDragging .tag { opacity: 1; }
 
-.tagName { font-weight: 700; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tagSize { flex: none; font-size: 12px; opacity: 0.8; }
+.tagName { font-weight: 600; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tagSize { flex: none; color: var(--ui-faint); font-size: 11.5px; }
 
 .hide {
     flex: none;
@@ -249,8 +308,8 @@
     height: 22px;
     cursor: nwse-resize;
     touch-action: none;
-    background: linear-gradient(135deg, transparent 50%, var(--accent) 50%);
-    border-bottom-right-radius: 1.5rem;
+    background: linear-gradient(135deg, transparent 55%, color-mix(in srgb, var(--ui-accent) 70%, transparent) 55%);
+    border-bottom-right-radius: 1rem;
     z-index: 2;
 }
 
@@ -267,45 +326,55 @@
 
 .phoneItem {
     overflow: hidden;
-    outline: 2px solid var(--accent);
+    outline: 1.5px solid color-mix(in srgb, var(--ui-accent) 45%, transparent);
+    outline-offset: -1px;
     background: color-mix(in srgb, var(--ui-glass) 85%, transparent);
 }
 
+/* in the mobile editor each block is its control bar, then the preview at the block's real height (the bar sits
+   above it rather than over it, so short blocks stay readable) */
+.phoneItem { flex: none; height: auto; padding: 6px; gap: 6px; }   /* flex: none: the editor's column scrolls rather than squeezing it */
+.phoneItem > .preview {
+    flex: none;
+    height: calc(var(--phone-row) * var(--row-span, 3) + var(--gap) * (var(--row-span, 3) - 1));
+}
 .phoneBar {
-    position: absolute;
-    top: 6px;
-    left: 6px;
-    right: 6px;
+    position: static;
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: 4px;
     padding: 2px 4px 2px 10px;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--accent) 35%, var(--ui-glass));
-    border: 1px solid var(--accent);
+    border-radius: 14px;
+    background: var(--ui-glass-solid);
+    border: 1px solid var(--ui-line-strong);
     box-shadow: var(--ui-shadow-sm);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
     z-index: 2;
 }
 
-.phoneBar .tagName { flex: 1; min-width: 0; }
+.phoneBar .tagName { flex: 1 1 auto; min-width: 6em; }
+.phoneBar .tabPickLabel { display: none; }      /* the select says what it is; the name gets the room */
 
 .phoneButton {
     flex: none;
-    width: 36px;
-    height: 36px;
+    width: 30px;
+    height: 32px;
     border: none;
-    border-radius: 50%;
+    border-radius: 10px;
     background: transparent;
-    color: inherit;
-    font-size: 16px;
+    color: var(--ui-muted);
+    font-size: 15px;
     cursor: pointer;
 }
+.phoneButton:hover:not(:disabled) { background: var(--ui-hover); color: var(--ui-text); }
 
 .phoneButton:disabled { opacity: 0.3; cursor: default; }
 .phoneButton:not(:disabled):active { background: var(--ui-press); }
 
-.phoneBottom { display: flex; gap: 6px; justify-content: center; padding: 8px 0 24px; }
+/* room under the last block for the editor's dock */
+.phoneEdit { padding-bottom: 88px; }
 
 /* A block's height on the phone, in grid rows (set with a class so no inline style is needed) */
 .rows1 { --row-span: 1; }
@@ -327,14 +396,16 @@
 
 /* Where a dragged block will land */
 .ghost,
+.ghostSwap,
 .ghostBlocked {
-    border-radius: 1.5rem;
+    border-radius: 1rem;
     pointer-events: none;
     z-index: 3;
 }
 
 .ghost { border: 2px solid var(--ui-good); background: var(--ui-good-bg); }
 .ghostBlocked { border: 2px solid var(--ui-danger); background: var(--ui-danger-bg); }
+.ghostSwap { border: 2px dashed var(--ui-accent); background: var(--ui-active); }
 
 /* Wide screens: the 12 × 16 grid fills the screen; every block shows at its place */
 @media (min-width: 721px) {
@@ -352,6 +423,7 @@
     .itemEditing,
     .cell,
     .ghost,
+    .ghostSwap,
     .ghostBlocked {
         display: flex;
         height: auto;
@@ -361,6 +433,7 @@
 
     .cell,
     .ghost,
+    .ghostSwap,
     .ghostBlocked { display: block; }
 
     .phoneTabs { display: none; }

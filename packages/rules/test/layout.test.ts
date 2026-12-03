@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
     GRID, MAX_ITEMS, SHEET_BLOCKS, addBlock, addToStack, checkLayout, hiddenBlocks, layoutKey, moveInStack, nudgeBlock, panelTabsOf, parseLayoutKey, phoneStack,
-    placeBlock, readingOrder, removeBlock, setBlockTab, setPanelTabs, setStackHeight,
+    placeBlock, readingOrder, removeBlock, setBlockTab, setPanelTabs, setStackHeight, blockAt, swapBlocks, mirrorLayout,
     type SheetLayout,
 } from '../src/layout.ts';
 
@@ -151,4 +151,27 @@ test('setBlockTab moves a block to a tab or the main area, and phoneStack keeps 
     assert.ok('error' in setBlockTab(good, 'missing', 'stats', 'character'));
     const stacked = phoneStack('layout' in moved ? moved.layout : good);
     assert.equal(stacked.items.find((i) => i.block === 'health')?.tab, 'stats');
+});
+test('blockAt: the block covering a cell, leaving out the one being dragged', () => {
+    assert.equal(blockAt(good, 6, 4), 'core');
+    assert.equal(blockAt(good, 10, 16), 'main');
+    assert.equal(blockAt(good, 1, 10), null, 'an empty cell');
+    assert.equal(blockAt(good, 6, 4, 'core'), null, 'the dragged block itself does not count');
+});
+
+test('swapBlocks: the two trade spots and sizes, and the result is still a good layout', () => {
+    const r = swapBlocks(good, 'header', 'main');
+    assert.deepEqual(at(r, 'header'), { block: 'header', col: 9, row: 1, colSpan: 4, rowSpan: 16 });
+    assert.deepEqual(at(r, 'main'), { block: 'main', col: 1, row: 1, colSpan: 8, rowSpan: 2 });
+    assert.ok('layout' in r && 'layout' in checkLayout(r.layout, BLOCKS));
+    assert.ok('error' in swapBlocks(good, 'header', 'nope'));
+    assert.equal(good.items[0].col, 1, 'the layout passed in is not changed');
+});
+
+test('mirrorLayout: flips left to right, twice is the same layout', () => {
+    const m = mirrorLayout(good);
+    assert.equal(m.items.find((i) => i.block === 'main')?.col, 1);
+    assert.equal(m.items.find((i) => i.block === 'header')?.col, 5);
+    assert.ok('layout' in checkLayout(m, BLOCKS));
+    assert.deepEqual(mirrorLayout(m), good);
 });

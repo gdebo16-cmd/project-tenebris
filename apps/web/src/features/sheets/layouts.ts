@@ -4,7 +4,7 @@
 // the desktop layout's reading order until the player has arranged it.
 import { useCallback, useEffect, useMemo } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { checkLayout, layoutKey, phoneStack, type LayoutDevice, type SheetKind, type SheetLayout } from '@tenebris/rules/layout';
+import { checkLayout, layoutKey, mirrorLayout, phoneStack, type LayoutDevice, type SheetKind, type SheetLayout } from '@tenebris/rules/layout';
 import { api } from '../../api.ts';
 import { blocksFor } from '../../components/sheets/blocks/registry.tsx';
 
@@ -71,6 +71,33 @@ export const DEFAULT_LAYOUTS: Record<SheetKind, SheetLayout> = {
         ],
     },
 };
+
+// Starting layouts the editor offers (Layouts menu), besides arranging by hand. Each is checked before it's offered.
+//   Default  : the layout above
+//   Mirrored : the default flipped left to right (the panel on the other side)
+//   Wide panel (character): the action panel takes half the screen; the stats squeeze into the other half
+const WIDE_PANEL: SheetLayout = {
+    version: 2,
+    items: [
+        { block: 'header', col: 1, row: 1, colSpan: 6, rowSpan: 3 },
+        { block: 'actionPanel', col: 7, row: 1, colSpan: 6, rowSpan: 16 },
+        { block: 'health', col: 1, row: 4, colSpan: 3, rowSpan: 4 },
+        { block: 'core', col: 4, row: 4, colSpan: 3, rowSpan: 4 },
+        { block: 'stats', col: 1, row: 8, colSpan: 3, rowSpan: 6 },
+        { block: 'skills', col: 4, row: 8, colSpan: 3, rowSpan: 6 },
+        { block: 'conditions', col: 1, row: 14, colSpan: 4, rowSpan: 3 },
+        { block: 'rest', col: 5, row: 14, colSpan: 2, rowSpan: 3 },
+    ],
+};
+export type LayoutPreset = { id: string; label: string; note: string; layout: SheetLayout };
+export function layoutPresets(kind: SheetKind): LayoutPreset[] {
+    const all: LayoutPreset[] = [
+        { id: 'default', label: 'Default', note: 'The standard arrangement', layout: DEFAULT_LAYOUTS[kind] },
+        { id: 'mirrored', label: 'Mirrored', note: 'The default, flipped left to right', layout: mirrorLayout(DEFAULT_LAYOUTS[kind]) },
+        ...(kind === 'character' ? [{ id: 'wide', label: 'Wide panel', note: 'Actions, spells and gear take half the screen', layout: WIDE_PANEL }] : []),
+    ];
+    return all.filter((p) => 'layout' in checkLayout(p.layout, blocksFor(kind), 'desktop', kind));
+}
 
 // Whether a kind of sheet groups its blocks under phone tabs on a phone
 export const PHONE_TABS_ON: Record<SheetKind, boolean> = { character: true, monster: true, dm: true };

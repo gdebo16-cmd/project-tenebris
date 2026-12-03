@@ -9,18 +9,21 @@
 //   height (- / +) and hide each one. The phone shows its mobile layout; until it's arranged, that follows the desktop one.
 // The editor's Desktop / Mobile buttons switch between them; Save saves whichever were changed.
 import { Fragment, useContext, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
-import { GRID, LAYOUT_DEVICES, moveInStack, nudgeBlock, phoneStack, placeBlock, readingOrder, removeBlock, setBlockTab, setStackHeight, type LayoutDevice, type LayoutItem, type SheetKind as LayoutKind, type SheetLayout as Layout } from '@tenebris/rules/layout';
+import { GRID, LAYOUT_DEVICES, blockAt, mirrorLayout, moveInStack, nudgeBlock, phoneStack, placeBlock, readingOrder, removeBlock, setBlockTab, setStackHeight, swapBlocks, type LayoutDevice, type LayoutItem, type SheetKind as LayoutKind, type SheetLayout as Layout } from '@tenebris/rules/layout';
 import shared from '../../styles/components/sheets/Sheet.module.css';
 import css from '../../styles/components/sheets/SheetLayout.module.css';
 import { PHONE_TABS, blockDef, blocksFor, isBlockId, type BlockId, type PhoneTab } from './blocks/registry.tsx';
 import { SheetContext } from './blocks/SheetContext.tsx';
-import { DEFAULT_LAYOUTS, PHONE_TABS_ON, useSheetLayout } from '../../features/sheets/layouts.ts';
+import { DEFAULT_LAYOUTS, PHONE_TABS_ON, layoutPresets, useSheetLayout } from '../../features/sheets/layouts.ts';
 import { LayoutEditor, TabPicker, tabOf } from './LayoutEditor.tsx';
 import { EDIT_LAYOUT_EVENT, isWideScreen, useIsWide } from '../../features/sheets/layoutEvents.ts';
 import { Fit, scalingOf } from './Fit.tsx';
 
 type Spot = { col: number; row: number; colSpan: number; rowSpan: number };
-type Drag = { block: BlockId; mode: 'move' | 'resize'; start: { col: number; row: number }; orig: Spot; to: Spot; ok: boolean };
+// ok: it fits where it is; swapWith: it doesn't, but it lands on exactly one other block, and dropping swaps the two
+type Drag = { block: BlockId; mode: 'move' | 'resize'; start: { col: number; row: number }; orig: Spot; to: Spot; ok: boolean; swapWith: string | null };
+type History = { past: Layout[]; future: Layout[] };
+const NO_HISTORY: Record<LayoutDevice, History> = { desktop: { past: [], future: [] }, mobile: { past: [], future: [] } };
 type Result = { error: string } | { layout: Layout };
 
 const place = (s: Spot) => ({ '--col': `${s.col} / span ${s.colSpan}`, '--row': `${s.row} / span ${s.rowSpan}`, '--row-span': s.rowSpan }) as CSSProperties;
@@ -50,27 +53,63 @@ export default function SheetLayout({ kind: kindProp }: { kind?: LayoutKind }) {
     const tabsOn = PHONE_TABS_ON[kind] && !editing;
     const phoneEditing = editDevice === 'mobile';
 
+    // Undo / redo: each layout (desktop, mobile) keeps the layouts before and after the change on screen
+    const [history, setHistory] = useState(NO_HISTORY);
+
     // The sidebar's "Edit sheet layout" (layoutEvents.ts): arranges the layout of the screen you're on
     useEffect(() => {
-        const start = () => { setEditDevice(isWideScreen() ? 'desktop' : 'mobile'); setDrafts({}); setResets({}); setMessage(''); };
+        const start = () => { setEditDevice(isWideScreen() ? 'desktop' : 'mobile'); setDrafts({}); setResets({}); setMessage(''); setHistory(NO_HISTORY); };
         window.addEventListener(EDIT_LAYOUT_EVENT, start);
         return () => window.removeEventListener(EDIT_LAYOUT_EVENT, start);
     }, []);
 
-    const stopEditing = () => { setEditDevice(null); setDrafts({}); setResets({}); setMessage(''); };
+    const stopEditing = () => { setEditDevice(null); setDrafts({}); setResets({}); setMessage(''); setHistory(NO_HISTORY); setDrag(null); };
+    // Put a layout on screen (and remember the one before, for Undo)
+    const show = (next: Layout, reset = false) => {
+        setHistory((h) => ({ ...h, [device]: { past: [...h[device].past.slice(-49), layout], future: [] } }));
+        setDrafts((d) => ({ ...d, [device]: next }));
+        setResets((o) => ({ ...o, [device]: reset ? true : undefined }));
+        setMessage('');
+    };
     const change = (r: Result) => {
         if ('error' in r) { setMessage(r.error); return; }
-        setDrafts((d) => ({ ...d, [device]: r.layout }));
-        setResets((o) => ({ ...o, [device]: undefined }));
+        show(r.layout);
+    };
+    const undo = () => {
+        const h = history[device];
+        if (!h.past.length) return;
+        setHistory({ ...history, [device]: { past: h.past.slice(0, -1), future: [layout, ...h.future] } });
+        setDrafts((d) => ({ ...d, [device]: h.past[h.past.length - 1] }));
+        setMessage('');
+    };
+    const redo = () => {
+        const h = history[device];
+        if (!h.future.length) return;
+        setHistory({ ...history, [device]: { past: [...h.past, layout], future: h.future.slice(1) } });
+        setDrafts((d) => ({ ...d, [device]: h.future[0] }));
         setMessage('');
     };
     // Back to where it starts: desktop = the default layout, mobile = the desktop layout stacked
-    const resetDraft = () => {
-        const start = device === 'desktop' ? DEFAULT_LAYOUTS[kind] : phoneStack(layoutOf('desktop'));
-        setDrafts((d) => ({ ...d, [device]: start }));
-        setResets((o) => ({ ...o, [device]: true }));
-        setMessage('');
-    };
+    const resetDraft = () => show(device === 'desktop' ? DEFAULT_LAYOUTS[kind] : phoneStack(layoutOf('desktop')), true);
+    // unsaved changes: a reset, or a layout that differs from the one saved (undoing back to it is not a change)
+    const dirty = LAYOUT_DEVICES.some((d) => resets[d] || (drafts[d] && JSON.stringify(drafts[d]) !== JSON.stringify(controls[d].layout)));
+
+    // The keyboard while arranging: Ctrl+Z undoes, Ctrl+Shift+Z (or Ctrl+Y) redoes, Esc drops a drag
+    const keys = useRef({ undo, redo });
+    keys.current = { undo, redo };
+    useEffect(() => {
+        if (!editing) return;
+        const onKeyDown = (e: globalThis.KeyboardEvent) => {
+            const el = e.target as HTMLElement | null;
+            if (el && ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName)) return;
+            const key = e.key.toLowerCase();
+            if ((e.ctrlKey || e.metaKey) && key === 'z') { e.preventDefault(); if (e.shiftKey) keys.current.redo(); else keys.current.undo(); }
+            else if ((e.ctrlKey || e.metaKey) && key === 'y') { e.preventDefault(); keys.current.redo(); }
+            else if (key === 'escape') setDrag(null);
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [editing]);
     const saveDrafts = async () => {
         for (const d of LAYOUT_DEVICES) {
             const next = drafts[d];
@@ -95,7 +134,7 @@ export default function SheetLayout({ kind: kindProp }: { kind?: LayoutKind }) {
         e.stopPropagation();
         e.currentTarget.setPointerCapture(e.pointerId);
         const spot = { col: item.col, row: item.row, colSpan: item.colSpan, rowSpan: item.rowSpan };
-        setDrag({ block: item.block as BlockId, mode, start: cellAt(e.clientX, e.clientY), orig: spot, to: spot, ok: true });
+        setDrag({ block: item.block as BlockId, mode, start: cellAt(e.clientX, e.clientY), orig: spot, to: spot, ok: true, swapWith: null });
     };
     const moveDrag = (e: PointerEvent<HTMLElement>) => {
         if (!drag || !draft) return;
@@ -109,15 +148,22 @@ export default function SheetLayout({ kind: kindProp }: { kind?: LayoutKind }) {
             }
             : { ...o, colSpan: Math.max(1, at.col - o.col + 1), rowSpan: Math.max(1, at.row - o.row + 1) };
         if (to.col !== drag.to.col || to.row !== drag.to.row || to.colSpan !== drag.to.colSpan || to.rowSpan !== drag.to.rowSpan) {
-            setDrag({ ...drag, to, ok: 'layout' in placeBlock(draft, drag.block, to) });
+            const ok = 'layout' in placeBlock(draft, drag.block, to);
+            // it doesn't fit, but the pointer is on another block: dropping swaps the two (resizing never swaps)
+            const swapWith = !ok && drag.mode === 'move' ? blockAt(draft, at.col, at.row, drag.block) : null;
+            setDrag({ ...drag, to, ok, swapWith });
         }
     };
     const endDrag = () => {
         if (!drag || !draft) return;
         const moved = drag.to.col !== drag.orig.col || drag.to.row !== drag.orig.row || drag.to.colSpan !== drag.orig.colSpan || drag.to.rowSpan !== drag.orig.rowSpan;
-        if (moved) change(placeBlock(draft, drag.block, drag.to));
+        if (moved && drag.ok) change(placeBlock(draft, drag.block, drag.to));
+        else if (moved && drag.swapWith) change(swapBlocks(draft, drag.block, drag.swapWith));
+        else if (moved) setMessage('Something is in the way: drop it on free cells, or right onto one block to swap them');
         setDrag(null);
     };
+    // the spot of the block a drop would swap with (it moves to where the dragged one was)
+    const swapSpot = drag?.swapWith ? draft?.items.find((i) => i.block === drag.swapWith) : undefined;
 
     // ---- Keyboard: arrows move, Shift + arrows resize, Delete hides ----
     const onKey = (e: KeyboardEvent<HTMLElement>, block: BlockId) => {
@@ -158,7 +204,9 @@ export default function SheetLayout({ kind: kindProp }: { kind?: LayoutKind }) {
         <div className={css.root}>
             {editing && (
                 <LayoutEditor layout={layout} device={device} canDesktop={wide} kind={kind} blocks={blocks} onChange={change} onSave={saveDrafts} saving={saving} message={message}
-                    onDevice={(d) => { setEditDevice(d); setMessage(''); }} onCancel={stopEditing} onReset={resetDraft} />
+                    onDevice={(d) => { setEditDevice(d); setMessage(''); }} onCancel={stopEditing} onReset={resetDraft}
+                    presets={layoutPresets(kind)} onMirror={() => show(mirrorLayout(layout))}
+                    onUndo={undo} onRedo={redo} canUndo={history[device].past.length > 0} canRedo={history[device].future.length > 0} dirty={dirty} />
             )}
 
             {phoneEditing && (
@@ -190,10 +238,6 @@ export default function SheetLayout({ kind: kindProp }: { kind?: LayoutKind }) {
                             </div>
                         );
                     })}
-                    <div className={css.phoneBottom}>
-                        <button type="button" className={`${shared.button} ${shared.primary}`} disabled={saving} onClick={saveDrafts}>{saving ? 'Saving…' : 'Save'}</button>
-                        <button type="button" className={shared.button} disabled={saving} onClick={stopEditing}>Cancel</button>
-                    </div>
                 </div>
             )}
 
@@ -242,8 +286,11 @@ export default function SheetLayout({ kind: kindProp }: { kind?: LayoutKind }) {
                 })}
                 {!editing && tabBarAt === items.length && tabBar}
 
-                {/* Where the block will land: green if it fits, red if something's in the way */}
-                {drag && <div className={drag.ok ? css.ghost : css.ghostBlocked} style={place(drag.to)} aria-hidden="true" />}
+                {/* Where the block will land: green if it fits, the accent if it swaps with the block it's on (and where that
+                    one goes), red if something's in the way */}
+                {drag && !swapSpot && <div className={drag.ok ? css.ghost : css.ghostBlocked} style={place(drag.to)} aria-hidden="true" />}
+                {drag && swapSpot && <div className={css.ghostSwap} style={place(swapSpot)} aria-hidden="true" />}
+                {drag && swapSpot && <div className={css.ghostSwap} style={place(drag.orig)} aria-hidden="true" />}
             </div>}
         </div>
     );
