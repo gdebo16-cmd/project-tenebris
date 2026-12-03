@@ -32,9 +32,10 @@ export function BoardPill({ c }: { c: TableController }) {
                             {/* E6: what the players see (the party's fog, no monster HP): put this screen on the TV */}
                             <HudMenuItem icon="tv" label="Players' view" pressed={tv} note={tv ? 'on' : 'for the TV'}
                                 onClick={() => { setSearch(tv ? {} : { tv: '1' }); close(); }} />
-                            {/* E5: the DM sheet in a window of its own (the laptop), while this board is on the TV */}
+                            {/* the DM sheet (the DM page: party, monster sheets, turn order, notes) in a window of its own,
+                                for the laptop while this board is on the TV (Gabriel, 2026-12-02; it opened the DM window before) */}
                             <HudMenuItem icon="sheet" label="DM sheet" note="new window"
-                                onClick={() => { window.open(`/campaign/${campId}/dm-window`, `tenebris-dm-${campId}`, 'popup,width=1280,height=820'); close(); }} />
+                                onClick={() => { window.open(`/campaign/${campId}/dm`, `tenebris-dm-${campId}`, 'popup,width=1280,height=820'); close(); }} />
                         </>
                     )}
                 </HudMenu>

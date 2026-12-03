@@ -88,8 +88,14 @@ test('actions: Help gives the next attack advantage, Dodge gives disadvantage', 
     expect((await turnsNow()).uses[`character:${pc.id}`].helping).toBeUndefined();
 
     // ---- A4: the hero walks out of bandit A's reach; the move waits while the DM is asked, A strikes, the walk goes on ----
-    await dm.goto(`/campaign/${campaignId}/dm-window`);
-    await expect(dm.getByRole('application', { name: 'Minimap of the board' })).toBeVisible();
+    // the feed lines the DM page's connection receives (the DM sheet has no feed of its own to read them from)
+    const dmFeed = [];
+    dm.on('websocket', (ws) => ws.on('framereceived', (f) => {
+      const m = String(f.payload).match(/^42(\["table-feed",.*\])$/);
+      if (m) dmFeed.push(...JSON.parse(m[1])[1].lines);
+    }));
+    await dm.goto(`/campaign/${campaignId}/dm`);                          // the DM sheet: the DM's reaction pop-ups come here
+    await expect(dm.getByRole('heading', { name: 'Encounter' })).toBeVisible();
     test.skip(speedFt - (await turnsNow()).uses[`character:${pc.id}`].movedFt < 5, 'The hero has no movement left to walk away');
     // the test hero has few HP: a temporary 30 keeps the bandit's strike from dropping it (the end puts temp HP back)
     expect((await player.request.post(`${sheetUrl}/temp-hp`, { data: { amount: 30 } })).ok()).toBeTruthy();
@@ -100,7 +106,7 @@ test('actions: Help gives the next attack advantage, Dodge gives disadvantage', 
     const walked = await walking;
     expect(walked.ok(), await walked.text()).toBeTruthy();
     expect((await turnsNow()).uses[`monster:${aId}`].reaction).toBe(true);
-    await expect(dm.getByText(/Opportunity attack: .+ moves out of reach/)).toBeVisible();
+    await expect.poll(() => dmFeed.some((l) => /Opportunity attack: .+ moves out of reach/.test(l))).toBe(true);
     const afterWalk = await walked.json();
     test.skip(!!afterWalk.stopped, `The opportunity attack stopped the hero: ${afterWalk.stopped}`);
     expect(afterWalk.tokens.find((t) => t.id === hero.id)).toMatchObject({ q: -1, r: 1 });

@@ -1,7 +1,7 @@
 // The action choice (board actions BA1, spec: docs/specs/board-actions.md): what a creature intends to do, picked on the
 // board. The same for a player's character and the DM's monster: Attack, Dash, Dodge, Disengage, Hide, Search, Help,
 // Use an Object, and End turn on its own turn. Everything else (which weapon or spell, rolls, conditions) is done on
-// the sheet. Drawn inside the action bar (ActCard.tsx), on the board and in the DM window.
+// the sheet. Drawn inside the action bar (ActCard.tsx).
 // For now Attack still opens the weapon and spell list beside the board (ActionBlock.tsx); BA2 moves that to the sheet.
 import { type Token, type Turns, useTokenActions, useDash, useDodge, useDisengage, useHide, useSearch, useUseObject, useEndTurn, useScene } from '../../../features/table/hooks/tableQueries.ts'
 import { type Acting } from '../../../features/table/hooks/tableTypes.ts'

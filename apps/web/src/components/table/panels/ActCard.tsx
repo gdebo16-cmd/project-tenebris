@@ -3,7 +3,6 @@
 // (movement left this turn; the action, bonus action and reaction dots; Dodging and the other marks) and the action
 // choice (ActionChoice.tsx). Why a click was refused, and "click the target", show in the HUD's hint line (Toolbar).
 // A player sees it for their own creature; the DM for any token, monsters included (never on the TV's players' view).
-// The DM window shows the same bar in its side panel (inline).
 import { type Token, type Turns, useTokenActions, useScene } from '../../../features/table/hooks/tableQueries.ts'
 import { turnBudgetOf } from '../../../features/table/hooks/turnBudget.ts'
 import { type Acting } from '../../../features/table/hooks/tableTypes.ts'
@@ -11,7 +10,7 @@ import { ActionChoice } from './ActionChoice.tsx'
 import hud from '../../../styles/components/table/hud/Hud.module.css'
 import styles from '../../../styles/components/table/hud/ActionBar.module.css'
 
-export function ActCard({ campId, token, turns, acting, setActing, attackOpen, onAttack, setMessage, dm, inline = false }: {
+export function ActCard({ campId, token, turns, acting, setActing, attackOpen, onAttack, setMessage, dm }: {
     campId: string;
     token: Token;
     turns: Turns | null;
@@ -21,7 +20,6 @@ export function ActCard({ campId, token, turns, acting, setActing, attackOpen, o
     attackOpen: boolean;                 // the weapon and spell list is open beside the board
     onAttack: () => void;                // open or close it
     setMessage: (m: string) => void;     // why the last move or action was refused (shown in the hint line)
-    inline?: boolean;                    // in a page's flow (the DM window), not floating over the board
 }) {
     const actions = useTokenActions(token.id);
     const scene = useScene(campId);
@@ -37,7 +35,7 @@ export function ActCard({ campId, token, turns, acting, setActing, attackOpen, o
     const marks = [b.use.dodging && 'Dodging', b.use.disengaged && 'Disengaged', token.hidden && 'Hidden', b.use.helping != null && 'Helping'].filter(Boolean);
 
     return (
-        <section className={inline ? `${hud.glass} ${styles.inline}` : `${hud.glass} ${styles.bar}`} aria-label={`${token.name}'s turn`}>
+        <section className={`${hud.glass} ${styles.bar}`} aria-label={`${token.name}'s turn`}>
             <div className={styles.status}>
                 <span>{movement}</span>
                 {b.counted && <span className={styles.dots}>{dot(b.use.action, 'Action')}{dot(b.use.bonus, 'Bonus')}{dot(b.use.reaction, 'Reaction')}</span>}

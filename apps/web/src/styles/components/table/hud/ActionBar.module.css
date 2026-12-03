@@ -59,6 +59,3 @@
     .bar { bottom: calc(var(--hud-gap) + 92px); }
     .act { min-width: 48px; padding: 5px 3px 4px; }
 }
-
-/* inline: the same bar in a page's own flow (the DM window's side panel) */
-.inline { padding: 6px 6px 5px; border-radius: var(--hud-radius); display: flex; flex-direction: column; gap: 4px; }

@@ -16,6 +16,9 @@ import type { FeedEntry } from '../../components/sheets/blocks/RollFeed.tsx';
 import { messageOf, useCharacterSheetTools, useMonsterSheetTools, type Reporter } from '../sheets/sheetTools.ts';
 import { dmKey, useDmChange, useDmPage } from './dmQueries.ts';
 import { DmContext, type DmTools } from '../../components/dm/DmContext.tsx';
+import { ReactionAsk, ReactionWait } from '../../components/table/panels/ReactionAsk.tsx';
+import { MadnessWheel } from '../../components/table/panels/MadnessWheel.tsx';
+import '../../styles/components/table/hud.css';     // the pop-ups below are in the board's HUD style
 
 type Pick = { id: number; turnKey: string } | null;
 
@@ -101,6 +104,10 @@ export default function DmPage() {
             <footer className={layout.footer}>
                 <p>copyrite Eldrid Tales LLC</p>
             </footer>
+            {/* a monster's reactions (opportunity attacks included) ask the DM here, and a Mad creature's wheel spins */}
+            <ReactionAsk />
+            <ReactionWait />
+            <MadnessWheel />
         </DmContext.Provider>
     );
 }

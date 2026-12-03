@@ -76,6 +76,12 @@ action block that grew from it (weapons, spells, Help, Use an Object, condition 
   refusal) and the Use an Object text box. The DM window shows the same bar inline. The attack list beside the board
   and the reaction pop-up's choices now use the HUD's menu rows. Seen by screenshot on a player's 3D board and in the
   DM window.
+  **Then (Gabriel, 2026-12-02): the DM window is gone.** The board's "DM sheet" (More menu) opens the **DM page**
+  (`/campaign/<id>/dm`: party, encounter with the monster sheets, turn order, notes) in its own window, and BA2 rolls
+  a monster's attack there. The DM page now shows the monsters' reaction pop-ups (opportunity attacks included) and
+  the madness wheel, as the DM window did. Deleted: `DmWindowPage.tsx`, `Minimap.tsx`, `DmWindow.module.css`, and
+  `AfflictionAdd.tsx` (so **Add affliction is nowhere until BA5's skull**; conditions can still be switched on the
+  sheets). The DM acts with a monster on the main board (its action bar) until BA2.
 - **BA2 Attack through the sheet.** Attack, then a click on the target, makes a **declared attack** (attacker,
   target) that the server keeps and sends to the attacker's screens. The attacker's sheet (the character sheet, or the
   DM page's monster sheet) then shows "Attacking the Bandit" with only the weapons and spells that reach it; picking

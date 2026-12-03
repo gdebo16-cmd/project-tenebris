@@ -105,14 +105,13 @@ test('turn economy: movement, actions, Dash and the reset, as the server keeps t
     const longMove = await moveTo(player, hero.id, -(speedNow + 1), -1);
     expect(longMove.ok(), await longMove.text()).toBeTruthy();
 
-    // ---- the TV gets the players' view; the DM window opens ----
+    // ---- the TV gets the players' view; the DM sheet (the DM page) opens ----
     const tv = await (await dm.request.get(`/api/campaigns/${campaignId}/scene?view=players`)).json();
     expect(tv.isDm).toBe(false);
     expect(tv.placeable).toBeUndefined();
     expect(tv.tokens.find((t) => t.id === foe.id)?.hp ?? null).toBeNull();
-    await dm.goto(`/campaign/${campaignId}/dm-window`);
-    await expect(dm.getByRole('application', { name: 'Minimap of the board' })).toBeVisible();
-    await expect(dm.getByText(/Round 2/)).toBeVisible();
+    await dm.goto(`/campaign/${campaignId}/dm`);
+    await expect(dm.getByRole('heading', { name: 'Initiative' })).toBeVisible();
 
     // the table page itself draws, for the player and for the DM in both views, without a page error
     const errors = [];
@@ -195,9 +194,9 @@ test('turn economy: a summon takes its own turn; a monster reaction asks the DM'
     expect((await player.request.post(`/api/tokens/${pip.id}/move`, { data: { q: -1, r: 1 } })).ok()).toBeTruthy();
     expect((await player.request.post(`/api/tokens/${hero.id}/move`, { data: { q: 0, r: 1 } })).status()).toBe(403);
 
-    // the hero's turn: the DM window is open, the hero attacks the stalker, the DM is asked, says yes
-    await dm.goto(`/campaign/${campaignId}/dm-window`);
-    await expect(dm.getByRole('application', { name: 'Minimap of the board' })).toBeVisible();
+    // the hero's turn: the DM sheet is open, the hero attacks the stalker, the DM is asked, says yes
+    await dm.goto(`/campaign/${campaignId}/dm`);
+    await expect(dm.getByRole('heading', { name: 'Encounter' })).toBeVisible();
     for (let i = 0; i < 4 && whose(await turnsNow()) !== `character:${pc.id}`; i++) await initiative('next');
     const swing = (await (await player.request.get(`/api/tokens/${hero.id}/actions`)).json()).choices.find((c) => c.kind === 'weapon' && c.cost === 'action');
     test.skip(!swing, 'The character has no weapon');
