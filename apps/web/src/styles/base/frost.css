@@ -4,7 +4,7 @@
    changes the whole site at once. Loaded once for every page from main.jsx, after themes.css. */
 :root {
     /* ---- type ---- */
-    --ui-font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --ui-font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     --ui-font-display: 'Almendra', Georgia, serif;          /* page titles and names only: the fantasy touch */
     --ui-size: 14px;
     --ui-size-sm: 12px;
@@ -50,8 +50,8 @@
     --ui-good-bg: rgba(143, 201, 160, 0.14);
 
     /* ---- the background picture: washed out under a veil of the theme's darkest colour ---- */
-    --ui-veil: color-mix(in srgb, var(--bg) 72%, transparent);
-    --ui-backdrop-filter: saturate(0.55) brightness(0.8);
+    --ui-veil: color-mix(in srgb, var(--bg) 78%, transparent);
+    --ui-backdrop-filter: saturate(0.5) brightness(0.78);
 }
 
 /* ---- the one backdrop for the whole site: the picture, washed, behind every page ---- */

@@ -14,6 +14,7 @@ import CampaignPage from './features/campaign/CampaignPage';
 import CreateCampaign from './features/campaign/CreateCampaign';
 import CampaignList from './features/campaign/CampaignList';
 import JoinCampaign from './features/campaign/JoinCampaign';
+import CharactersPage from './features/characters/CharactersPage';
 import { ContentProvider } from './hooks/ContentContext';
 import AppLayout from './components/layout/AppLayout';
 import Loader from './components/ui/Loader.jsx';
@@ -52,6 +53,7 @@ function App() {
                         <Route path="/campaign_list" element={<CampaignList />} />
                         <Route path="/join/:code" element={<JoinCampaign />} />
                         <Route path="/create_campaign" element={<CreateCampaign />} />
+                        <Route path="/characters" element={<CharactersPage />} />
                         <Route path="/characters/new" element={<CharacterForm />} />
                         <Route path="/characters/:id" element={<CharacterSheetPage />} />
                         <Route path="/characters/:id/inventory" element={<InventoryPage />} />

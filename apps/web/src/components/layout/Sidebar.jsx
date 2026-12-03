@@ -9,8 +9,10 @@ import SidebarCharacter from './SidebarCharacter';
 import SidebarCampaign from './SidebarCampaign';
 import SidebarSheetLayout from './SidebarSheetLayout';
 import SidebarTable from './SidebarTable';
+import { appBarKind, OPEN_MENU } from './appBarKind';
 
-// The site menu: a hamburger button that opens a side panel.
+// The site menu: a side panel. The top bar's menu button opens it (AppBar.jsx); pages without a top bar (the board,
+// the map editor, the dice lab) get this file's own floating button.
 // Two views in the same panel: the menu (Home, Adventures, Settings, Log Out) and Settings (look + account).
 export default function Sidebar() {
     const dialog = useRef(null);
@@ -20,6 +22,16 @@ export default function Sidebar() {
 
     const open = () => { setView('menu'); dialog.current.showModal(); };
     const close = () => dialog.current?.close();
+
+    // the top bar's menu button (and the phone tab bar's More) ask for the menu with an event
+    const opener = useRef(open);
+    opener.current = open;
+    useEffect(() => {
+        const onOpen = () => opener.current();
+        window.addEventListener(OPEN_MENU, onOpen);
+        return () => window.removeEventListener(OPEN_MENU, onOpen);
+    }, []);
+    const ownButton = appBarKind(pathname) === null;      // no top bar on this page: show the floating button
 
     // Following a link changes the page: close the panel
     useEffect(() => { close(); }, [pathname]);
@@ -32,9 +44,11 @@ export default function Sidebar() {
 
     return (
         <>
-            <button type="button" className={styles.hamburger} aria-label="Open menu" aria-haspopup="dialog" onClick={open}>
-                <span /><span /><span />
-            </button>
+            {ownButton && (
+                <button type="button" className={styles.hamburger} aria-label="Open menu" aria-haspopup="dialog" onClick={open}>
+                    <span /><span /><span />
+                </button>
+            )}
 
             <dialog ref={dialog} className={styles.panel} aria-label="Menu" onClick={onDialogClick}>
                 
