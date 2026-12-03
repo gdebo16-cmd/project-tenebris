@@ -22,6 +22,11 @@
 }
 .slim { gap: 14px; padding-left: 20px; padding-right: 20px; }
 .spacer { flex: 1; }
+/* Phones and tablets: a solid bar in the theme's --bg, the exact colour of the status bar above it (theme-color,
+   usePageTheme.js). See-through, the picture behind it shifted its shade differently in every theme. */
+@media (pointer: coarse) {
+    .bar { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
 
 /* ---- the brand ---- */
 .brand { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; }

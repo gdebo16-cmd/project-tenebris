@@ -11,7 +11,6 @@ import { messageOf, useCharacterSheetTools, type Reporter } from './sheetTools.t
 import type { FeedEntry } from '../../components/sheets/blocks/RollFeed.tsx';
 import RollOrb from '../../components/sheets/blocks/RollOrb.tsx';
 import layout from '../../styles/features/sheets/CharacterSheetPage.module.css';
-import useHeaderStatusBar from '../../hooks/useHeaderStatusBar.ts';
 import SheetLayout from '../../components/sheets/SheetLayout.tsx';
 import { SheetContext } from '../../components/sheets/blocks/SheetContext.tsx';
 import { PendingAttacks } from '../../components/sheets/PendingAttacks.tsx';
@@ -27,7 +26,6 @@ export default function CharacterSheetPage() {
         if (mine) setOrbOpen(true);
     };
 
-    useHeaderStatusBar(); // the phone's status bar matches the header
 
     // Rolls are shared with everyone looking at this sheet, the same way the old sheet does it
     useEffect(() => {

@@ -10,7 +10,6 @@ import Loader from '../../components/ui/Loader.jsx';
 import socket from '../../utils/socket.js';
 import sheet from '../../styles/components/sheets/Sheet.module.css';
 import layout from '../../styles/features/sheets/CharacterSheetPage.module.css'; // the sheet pages' header, footer and sheet area
-import useHeaderStatusBar from '../../hooks/useHeaderStatusBar.ts';
 import SheetLayout from '../../components/sheets/SheetLayout.tsx';
 import type { FeedEntry } from '../../components/sheets/blocks/RollFeed.tsx';
 import { messageOf, useCharacterSheetTools, useMonsterSheetTools, type Reporter } from '../sheets/sheetTools.ts';
@@ -32,7 +31,6 @@ export default function DmPage() {
     const nextId = useRef(1);
     const [pickedMonster, setPickedMonster] = useState<Pick>(null);
     const [pickedPlayer, setPickedPlayer] = useState<Pick>(null);
-    useHeaderStatusBar(); // the phone's status bar matches the header
 
     const addToFeed = (who: string, text: string) =>
         setFeed((old) => [{ id: nextId.current++, who, text }, ...old].slice(0, 40));
