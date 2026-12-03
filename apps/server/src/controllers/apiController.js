@@ -117,7 +117,7 @@ export const soulBrandWeapon = toggleRoute('soul-brand', async (charId, weaponId
 export const sigilMarkWeapon = toggleRoute('sigil-mark', async (charId, weaponId, on) => {
     const result = await Inventory.setWeaponSigilMark(charId, weaponId, on);
     if (result === 'not-wraith') return { status: 403, error: 'Only a Wraith can place a sigil mark' };
-    if (result === 'no-pact') return { status: 403, error: 'A sigil mark needs the Pact of the Sigil Blade' };
+    if (result === 'no-pact') return { status: 403, error: 'A sigil mark needs the Bond of the Sigil Blade' };
     if (result === 'not-owned') return { status: 404, error: 'Weapon not owned' };
     return null;
 });

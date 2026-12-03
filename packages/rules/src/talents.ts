@@ -231,10 +231,11 @@ export function trimTalentChoices(talents: readonly Talent[], roleKey: string | 
 const STYLE_NAMES: Record<string, string> = {
     warrior: 'Fighting Style', assassin: 'Trade', berserker: 'Wrath', knight: 'Knightly Code', lancer: 'Stance',
     mage: 'Discipline', priest: 'Rite', pugilist: 'Stance', ranger: "Hunter's Discipline", reaver: 'Brand Form',
-    seer: 'Gift', songsmith: 'Instrument', summoner: 'Seal', templar: 'Vow', witch: 'Rite', wraith: 'Pact Boon',
+    seer: 'Gift', songsmith: 'Instrument', summoner: 'Seal', templar: 'Vow', witch: 'Rite', wraith: 'Bond',
 };
-// What a role calls its role talents, when not "Role talent" (the Wraith's are its invocations)
-const TALENT_NAMES: Record<string, string> = { wraith: 'Invocation' };
+// What a role calls its role talents, when not "Role talent". The Wraith's are its siphons: powers it draws off the
+// angels it has bound (Gabriel, 2026-12-03: no warlock words, so not "Pact" and "Invocation").
+const TALENT_NAMES: Record<string, string> = { wraith: 'Siphon' };
 
 // "Level 2 · Role talent", "Level 1 · Fighting Style", "Level 19 · Calling capstone"
 export function slotLabel(slot: TalentSlot, roleKey: string): string {

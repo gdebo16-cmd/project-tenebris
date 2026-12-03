@@ -12165,7 +12165,7 @@
   },
   {
     "key": "pact_of_the_sigil_blade",
-    "name": "Pact of the Sigil Blade",
+    "name": "Bond of the Sigil Blade",
     "owner": "wraith",
     "pool": "style",
     "level": 1,
@@ -12173,7 +12173,7 @@
   },
   {
     "key": "pact_of_the_choir",
-    "name": "Pact of the Choir",
+    "name": "Bond of the Choir",
     "owner": "wraith",
     "pool": "style",
     "level": 1,
@@ -12181,7 +12181,7 @@
   },
   {
     "key": "pact_of_the_scripture",
-    "name": "Pact of the Scripture",
+    "name": "Bond of the Scripture",
     "owner": "wraith",
     "pool": "style",
     "level": 1,
@@ -12189,7 +12189,7 @@
   },
   {
     "key": "pact_of_the_feather",
-    "name": "Pact of the Feather",
+    "name": "Bond of the Feather",
     "owner": "wraith",
     "pool": "style",
     "level": 1,
@@ -12273,7 +12273,7 @@
     "owner": "wraith",
     "pool": "talent",
     "level": 2,
-    "text": "Needs the Pact of the Sigil Blade. Your marked weapon sheds dim light 10 ft (on or off at will), and once per turn, while you have 1 or more Cracks, its hit can deal radiant instead of its normal damage type."
+    "text": "Needs the Bond of the Sigil Blade. Your marked weapon sheds dim light 10 ft (on or off at will), and once per turn, while you have 1 or more Cracks, its hit can deal radiant instead of its normal damage type."
   },
   {
     "key": "chain_reach",
@@ -12289,7 +12289,7 @@
     "owner": "wraith",
     "pool": "talent",
     "level": 2,
-    "text": "Bonus action: spend a Pact Magic slot to regain embers equal to its rank (up to your maximum).",
+    "text": "Bonus action: spend a Bond Magic slot to regain embers equal to its rank (up to your maximum).",
     "uses": {
       "count": 1,
       "rest": "long"
@@ -12305,11 +12305,11 @@
   },
   {
     "key": "twofold_pact",
-    "name": "Twofold Pact",
+    "name": "Twofold Bond",
     "owner": "wraith",
     "pool": "talent",
     "level": 2,
-    "text": "Choose a second Pact Boon.",
+    "text": "Choose a second Bond.",
     "extra_pick": "style"
   },
   {
@@ -12318,7 +12318,7 @@
     "owner": "wraith",
     "pool": "talent",
     "level": 6,
-    "text": "Needs the Pact of the Sigil Blade. When you take the Attack action, you attack 2 times."
+    "text": "Needs the Bond of the Sigil Blade. When you take the Attack action, you attack 2 times."
   },
   {
     "key": "ascendant_wings",
@@ -12354,7 +12354,7 @@
     "owner": "wraith",
     "pool": "talent",
     "level": 6,
-    "text": "Needs the Pact of the Choir. While your angel is within 100 ft, every die you roll to regain HP counts as its highest number."
+    "text": "Needs the Bond of the Choir. While your angel is within 100 ft, every die you roll to regain HP counts as its highest number."
   },
   {
     "key": "hymns_of_the_first_choir",
@@ -12362,7 +12362,7 @@
     "owner": "wraith",
     "pool": "talent",
     "level": 6,
-    "text": "Needs the Pact of the Scripture. Write two 1st-rank ritual spells from any role's list into your book and cast them as rituals. You can copy in more ritual spells you find, of ranks up to half your Wraith level."
+    "text": "Needs the Bond of the Scripture. Write two 1st-rank ritual spells from any role's list into your book and cast them as rituals. You can copy in more ritual spells you find, of ranks up to half your Wraith level."
   },
   {
     "key": "grace_leech",
@@ -12386,7 +12386,7 @@
     "owner": "wraith",
     "pool": "talent",
     "level": 10,
-    "text": "Needs the Pact of the Sigil Blade. Hits with your marked weapon deal + your Intellect modifier radiant (at least +1)."
+    "text": "Needs the Bond of the Sigil Blade. Hits with your marked weapon deal + your Intellect modifier radiant (at least +1)."
   },
   {
     "key": "brighter_wound",
@@ -12496,7 +12496,7 @@
     "owner": "wraith",
     "pool": "capstone",
     "level": 20,
-    "text": "Bonus action: for 1 minute Grace Bolt can hit up to six creatures within 60 ft (they needn't be near each other), Siphon Grace heals your Intellect modifier + proficiency, and you regain one Pact Magic slot at the start of each of your turns.",
+    "text": "Bonus action: for 1 minute Grace Bolt can hit up to six creatures within 60 ft (they needn't be near each other), Siphon Grace heals your Intellect modifier + proficiency, and you regain one Bond Magic slot at the start of each of your turns.",
     "uses": {
       "count": 1,
       "rest": "long"
@@ -12508,7 +12508,7 @@
     "owner": "wraith",
     "pool": "capstone",
     "level": 20,
-    "text": "Spend 1 minute in prayer to regain all your Pact Magic slots.",
+    "text": "Spend 1 minute in prayer to regain all your Bond Magic slots.",
     "uses": {
       "count": 1,
       "rest": "long"
@@ -12520,7 +12520,7 @@
     "owner": "wraith",
     "pool": "capstone",
     "level": 20,
-    "text": "You get one more Pact Magic slot (5 in all) and one more Heaven's Arcanum use per long rest.",
+    "text": "You get one more Bond Magic slot (5 in all) and one more Heaven's Arcanum use per long rest.",
     "more_uses": {
       "feature": "Heaven's Arcanum",
       "count": 1
@@ -12862,7 +12862,7 @@
     "owner": "seal_of_the_virtue",
     "pool": "talent",
     "level": 11,
-    "text": "Action: give any number of your temporary HP to allies within 30 ft. Or spend a Pact Magic slot: every ally within 30 ft regains 2d8 + your Intellect modifier HP (the slot heal is once per short rest).",
+    "text": "Action: give any number of your temporary HP to allies within 30 ft. Or spend a Bond Magic slot: every ally within 30 ft regains 2d8 + your Intellect modifier HP (the slot heal is once per short rest).",
     "uses": {
       "count": 1,
       "rest": "short"
