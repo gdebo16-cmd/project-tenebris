@@ -40,6 +40,21 @@ See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
 
+### 2026-12-03 (later) — Claude (site redesign from the mockups; Gabriel: "Proceed")
+Same branch, **`feat/site-restyle`** (`tenebris-claude`), not merged, not pushed. Mockups: the artifact
+"Eldrid Tales redesign" (claude.ai, private to Gabriel).
+- **`653ca20`:** `components/layout/AppBar.jsx` (+ `appBarKind.js`): one top bar (brand, Home / Tales / Characters,
+  menu, you), a slim strip on the sheets, none on the board / map editor / dice lab; a phone tab bar. The site menu
+  opens from it (an event). `styles/components/layout/Page.module.css`: the page kit every page builds from. Home,
+  Tales, Create tale, the tale page, Login / Register (`AuthLayout.jsx`) rebuilt; a new **Characters page**
+  (`/characters`, Delete lives there now). Inter for the interface. `tests/e2e/login.spec.js` follows the new wording.
+- **This commit:** the sheet pages lose their logo header and footer (the slim strip; `--sheet-chrome` follows it);
+  the roll orb starts bottom right; Join as one card.
+- Checks: typecheck clean, `npm test` 358 pass; every rebuilt page looked at in the browser, desktop and phone.
+  **Not run:** the e2e suite (it shares the smoke-test accounts; run it before merging).
+- **Not built, on purpose:** the mockup's character strip on the sheet: health and core stats are blocks people place
+  with Edit sheet layout, and a fixed strip would duplicate them. Ask Gabriel if he still wants it.
+
 ### 2026-12-03 — Claude (site restyle: the whole site in the board's frost look; Gabriel: "full reigns")
 Branch **`feat/site-restyle`** in `tenebris-claude` (cut from `feat/board-ultra` at `c62a97b`), not merged, not pushed.
 - **`84fd98d` foundation:** `styles/base/frost.css` (the site's design tokens, all from the theme's 8 colours; one
