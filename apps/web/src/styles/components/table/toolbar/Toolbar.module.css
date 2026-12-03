@@ -7,7 +7,7 @@
 .toolDanger, .toolDanger:hover { background: var(--hud-danger-bg); color: var(--hud-danger); }
 
 /* ---- sections inside a panel ---- */
-.section { display: flex; flex-direction: column; gap: 8px; }
+.section { display: flex; flex-direction: column; gap: 10px; }
 .sectionTitle {
     margin: 10px 0 0;
     color: var(--hud-faint);
@@ -18,6 +18,36 @@
 }
 .section > .sectionTitle:first-child { margin-top: 0; }
 .hint { margin: 0; color: var(--hud-muted); font-size: var(--hud-size-sm); }
+/* a panel mode's one-line explanation */
+.lead { margin: 0; color: var(--hud-muted); font-size: var(--hud-size-sm); line-height: 1.45; }
+/* the picked object's settings (brush, size, colour), boxed so they read as belonging to the pick */
+.picked { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: var(--hud-radius-sm); background: var(--hud-active); }
+.objectGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+
+/* ---- Terrain: a brush as a two-line row (name, then what it does) with a colour dot ---- */
+.rule {
+    display: grid;
+    grid-template-columns: 14px 1fr;
+    column-gap: 10px;
+    align-items: center;
+    width: 100%;
+    min-height: 0;
+    padding: 8px 10px;
+    text-align: left;
+}
+.rule:not([aria-pressed='true']):not(:hover) { background: transparent; }
+.ruleDot { grid-row: span 2; width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25); }
+.ruleName { font-weight: 600; }
+.ruleText { color: var(--hud-muted); font-size: var(--hud-size-sm); }
+.rule[aria-pressed='true'] .ruleText { color: inherit; opacity: 0.8; }
+.ruleDot[data-rule='rough'] { background: #a5835a; }
+.ruleDot[data-rule='steep'] { background: #d98b4b; }
+.ruleDot[data-rule='slick'] { background: #a8dcf0; }
+.ruleDot[data-rule='deep'] { background: #3d7fd6; }
+.ruleDot[data-rule='none'] { background: transparent; box-shadow: inset 0 0 0 1.5px var(--hud-faint); }
+.ruleDot[data-rule='slope'] { background: linear-gradient(135deg, #8a8a8a 50%, transparent 50%); }
+.ruleDot[data-rule='cliff'] { background: linear-gradient(90deg, #8a8a8a 50%, transparent 50%); border-radius: 2px; }
+.swatchNone { background: transparent; box-shadow: inset 0 0 0 1.5px var(--hud-faint); }
 .error { color: var(--hud-danger); }
 
 /* ---- the brush size (painting, placing objects, Delete in the editor) ---- */
@@ -63,6 +93,7 @@
     font: inherit;
     font-size: var(--hud-size);
 }
+input.input[type='text'], input.input[type='search'] { height: 30px; padding: 0 10px; font-size: var(--hud-size); }
 .input:focus, .select:focus { outline: none; border-color: var(--hud-accent); }
 .textInput { font: inherit; font-size: var(--hud-size); }
 .inputRange { accent-color: var(--hud-accent); }

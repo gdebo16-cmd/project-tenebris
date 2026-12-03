@@ -62,7 +62,7 @@ export function BoardCanvas({ c }: { c: TableController }) {
             {/* what the DM placed: lights, trees, pillars, crates... (BoardFeatures.tsx) */}
             <StillFeatures features={features} heights={heights} onHexClick={onHexClick} style={style} />
             {/* object editor (O3): the selected object's hexes tinted, a ring on its anchor hex */}
-            <SelectedObjectMark object={c.selectedObject} heights={heights} />
+            {c.selectedObjects.map((o) => <SelectedObjectMark key={o.key} object={o} heights={heights} />)}
             {c.shownTokens.map((token) => (
                 <TokenOnBoard key={token.id} token={token} mine={token.ownerId === data?.userId} labels={boardRef}
                     walls={walls} heights={heights} selected={token.id === selected}
@@ -72,7 +72,7 @@ export function BoardCanvas({ c }: { c: TableController }) {
             {/* the camera: frames the board, glides between views, DM can still pan / turn / zoom (BoardCamera.tsx) */}
             {c.eyesToken && c.eyesAt
                 ? <EyeCamera key={c.eyesToken.id} tokenId={c.eyesToken.id} at={c.eyesAt} lookAt={c.eyesFace ?? (frame.box ? [(frame.box.minX + frame.box.maxX) / 2, 0, (frame.box.minZ + frame.box.maxZ) / 2] : [0, 0, 0])} />   /* E7: first person, facing the nearest creature it sees (else the board's middle) */
-                : <BoardCamera view={view} fitKey={fitKey} focus={selectedAt ?? currentAt} painting={painting || tool.type === 'measure' || tool.type === 'select'} radius={radius} box={frame.box} />}
+                : <BoardCamera view={view} fitKey={fitKey} focus={selectedAt ?? currentAt} painting={painting || tool.type === 'measure'} radius={radius} box={frame.box} />}
             {/* whose turn it is: a soft spotlight and a glowing ring under them (BoardMoments.tsx; their look is in Tune.tsx) */}
             <TurnSpotlight at={selectedAt} />
             <TurnRing at={selectedAt} />

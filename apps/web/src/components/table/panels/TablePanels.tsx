@@ -62,12 +62,14 @@ export function TablePanels({ c }: { c: TableController }) {
                 onResetFog={() => data?.scene && resetFog.mutate(data.scene.id, { onError: (err) => setMessage(messageOf(err)) })}
                 onClearMap={() => data?.scene && clearMap.mutate(data.scene.id, done)}
                 brush={brush} setBrush={setBrush}
+                sweep={c.sweep} setSweep={c.setSweep}
                 dockExtras={<CameraMenu c={c} />}
                 boardSize={mode === 'editor' && scene ? (
                     <BoardSize scene={scene} error={setLook.error ? messageOf(setLook.error) : undefined}
                         onChange={(change) => sendLook(scene.id, change)} />
                 ) : undefined}
-                message={message || (acting ? (acting.mode === 'target' ? `${acting.choice.name}: click the target` : `${acting.choice.name}: click where the ${acting.kind} goes`) : '')
+                message={message}
+                guide={(acting ? (acting.mode === 'target' ? `${acting.choice.name}: click the target` : `${acting.choice.name}: click where the ${acting.kind} goes`) : '')
                     || (tool.type === 'shape' ? (shapeOrigin ? 'Now click where it points' : (tool.kind === 'cone' || tool.kind === 'line') ? 'Click where it starts' : 'Click where it goes') : '')}>
                 {tool.type === 'shape' && (
                     <ShapeList overlays={overlays} userId={data?.userId ?? 0} isDm={isDm}
@@ -83,10 +85,10 @@ export function TablePanels({ c }: { c: TableController }) {
             {!editing && <MadnessWheel />}
             {/* the turn order, portraits across the top (TurnBar.tsx) */}
             <TurnBar turns={turns} tokens={tokens} />
-            {/* the selected object's controls (table toolbar TB4): there whatever tab is open */}
-            <SelectedObjectCard object={c.selectedObject} onTurn={c.turnObject} onSize={c.sizeObject}
+            {/* the selected objects' controls (table toolbar TB4): there whatever panel is open */}
+            <SelectedObjectCard objects={c.selectedObjects} onTurn={c.turnObject} onSize={c.sizeObject}
                 mode={c.objectMode} setMode={(next) => { c.setObjectMode(next); setMessage(''); }}
-                onDelete={c.deleteObject} message={c.selectedObject ? message : ''} />
+                onDelete={c.deleteObject} onClear={c.clearObjects} message={c.selectedObjects.length ? message : ''} />
             {/* E3: the selected token's turn (movement left, Dash, what it has used), on a card by the board (Play Session only) */}
             {showCard && selectedToken && (
                 <ActCard campId={campId} token={selectedToken} turns={turns} acting={acting} message={message} setMessage={setMessage}

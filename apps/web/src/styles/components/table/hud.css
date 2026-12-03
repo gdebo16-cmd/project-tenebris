@@ -2,23 +2,35 @@
    Frosted dark glass, hairline borders, monochrome icons; gold only for what is active or the main action.
    Every HUD style reads these, so the whole HUD changes from here. Loaded by TablePanels.tsx (and BoardLibrary.tsx, which also shows outside the board). */
 :root {
-    --hud-glass: color-mix(in srgb, #0d0c10 74%, transparent);
-    --hud-glass-solid: color-mix(in srgb, #0d0c10 92%, transparent);
-    --hud-blur: blur(16px) saturate(140%);
-    --hud-line: rgba(255, 255, 255, 0.09);
-    --hud-line-strong: rgba(255, 255, 255, 0.16);
-    --hud-text: #ece6dc;
-    --hud-muted: rgba(236, 230, 220, 0.58);
-    --hud-faint: rgba(236, 230, 220, 0.38);
+    /* surfaces: cool ink glass, so the warm board shows through without the HUD looking brown */
+    --hud-glass: rgba(15, 16, 20, 0.74);
+    --hud-glass-solid: rgba(15, 16, 20, 0.95);
+    --hud-blur: blur(18px) saturate(150%);
+    --hud-line: rgba(255, 255, 255, 0.08);
+    --hud-line-strong: rgba(255, 255, 255, 0.15);
+    /* text */
+    --hud-text: #eceae6;
+    --hud-muted: rgba(236, 234, 230, 0.62);
+    --hud-faint: rgba(236, 234, 230, 0.4);
+    /* hover and press: a little more light */
     --hud-hover: rgba(255, 255, 255, 0.07);
-    --hud-press: rgba(255, 255, 255, 0.11);
-    --hud-accent: var(--accent, #d9a85e);
-    --hud-active: color-mix(in srgb, var(--hud-accent) 17%, transparent);
-    --hud-danger: #ef7d6b;
-    --hud-danger-bg: color-mix(in srgb, #ef7d6b 14%, transparent);
+    --hud-press: rgba(255, 255, 255, 0.12);
+    --hud-chip: rgba(255, 255, 255, 0.055);        /* a button at rest */
+    /* amber: what your next click does (the tool in hand, the picked brush). Nothing else is amber. */
+    --hud-accent: #e9b45c;
+    --hud-accent-ink: #1d1508;                     /* text and icons on a solid amber */
+    --hud-active: rgba(233, 180, 92, 0.16);
+    /* a mode that is on (Click / Sweep, Look / Height …): plain white, so it never looks like a brush */
+    --hud-seg-on: rgba(255, 255, 255, 0.14);
+    /* meanings */
+    --hud-danger: #f27c69;
+    --hud-danger-bg: rgba(242, 124, 105, 0.14);
+    --hud-good: #82d49e;
+    --hud-good-bg: rgba(130, 212, 158, 0.14);
+    /* shape and type */
     --hud-radius: 14px;
     --hud-radius-sm: 9px;
-    --hud-shadow: 0 10px 34px rgba(0, 0, 0, 0.38), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+    --hud-shadow: 0 12px 36px rgba(0, 0, 0, 0.42), 0 1px 0 rgba(255, 255, 255, 0.05) inset;
     --hud-font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     --hud-size: 13px;
     --hud-size-sm: 11.5px;

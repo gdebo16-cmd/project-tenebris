@@ -25,7 +25,9 @@ export type ToolbarProps = {
         onResetFog: () => void;
         onClearMap: () => void;
         brush: number; setBrush: (b: number) => void;
-        message: string;
+        sweep: boolean; setSweep: (on: boolean) => void;    // the DM's pointer: a drag selects objects (Sweep)
+        message: string;                            // what went wrong (shown in red)
+        guide?: string;                             // what the next click does, when that depends on the step (an act's target, a cone's second click)
         boardSize?: ReactNode;
         children?: ReactNode;
 };

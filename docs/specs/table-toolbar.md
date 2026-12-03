@@ -5,6 +5,25 @@ Rebuilding the tools beside the board (Map Editor and Play Session, DM) around o
 
 **Status: decisions made, nothing built.** TB1 is next, with Gabriel's go-ahead.
 
+## The HUD rework (2026-12-02): what the toolbar is today
+
+Gabriel gave Claude full control of the HUD ("full reigns": merge buttons, make them make sense, better colours,
+multi-select, simplify the effects and terrain). This replaces the button list below; the rule above still holds.
+
+- **One dock, bottom centre.** Tools: **Select** (players: Move), **Measure**, **Delete** (DM). Panels (DM):
+  **Terrain, Add, Scene** in the Map Editor; **Add, Scene** in a Play Session. Then the camera menu.
+- **Select = the old Move + Select.** Click a token to move it; the DM clicks an object to select it.
+  **Shift + click** adds more, and **Sweep** (in the card above the dock) selects every object a drag passes.
+  With several selected, the card offers **Delete all** (or the Delete key).
+- **Measure = the old Measure + Shapes:** Distance, Circle, Square, Cone, Line.
+- **Terrain** (was Paint) has four modes, each with a line saying what it does: **Look** (surfaces), **Height**
+  (5 ft steps; Slope or Cliff edges), **Walls** (wall styles, No wall, roofs) and **Movement** (Difficult, Climb,
+  Slippery, Deep water, Normal).
+- **Add** (was Object + Character): **Objects** (one search over the library and the simple objects),
+  **Buildings**, **Tokens** (pick one, then click a hex). Removing is the Delete tool.
+- **Colours:** amber means "what your next click does": the tool in hand is solid amber, and so is the panel whose
+  brush is in hand. Everything else is quiet glass. Tokens: `apps/web/src/styles/components/table/hud.css`.
+
 ## Decided by Gabriel (2026-11-30)
 
 - The main buttons are, in this order: **Move, Select, Delete, Paint, Object, Character, Settings.**

@@ -35,7 +35,7 @@
 .current, .current:hover { background: var(--hud-active); }
 .open { display: flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; text-align: left; }
 .current .open { color: var(--hud-accent); }
-.live { padding: 1px 7px; border-radius: 999px; background: color-mix(in srgb, #5fb56f 22%, transparent); color: #9fdcaa; font-size: var(--hud-size-sm); font-weight: 500; }
+.live { padding: 1px 7px; border-radius: 999px; background: var(--hud-good-bg); color: var(--hud-good); font-size: var(--hud-size-sm); font-weight: 500; }
 .actions { display: flex; flex-wrap: wrap; gap: 2px; }
 
 /* the quiet text buttons (Rename, Copy, Delete …) */

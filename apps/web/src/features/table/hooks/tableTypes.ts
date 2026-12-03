@@ -4,13 +4,12 @@ import { type ActChoice } from '@tenebris/rules/combat'
 
 // What a click on a hex does
 export type Tool =
-    | { type: 'move' }
+    | { type: 'move' }                                   // the pointer: click a token to move it; the DM also selects objects
     | { type: 'paint'; terrain: TerrainKind | null; wallType?: WallType }     // the rules (wall, water...); a Block wall's type (looks only)
     | { type: 'erase' }                                  // the eraser: terrain, ground, what's placed and height all go
     | { type: 'surface'; surface: Surface | null }       // the look; null = back to the default ground
     | { type: 'feature'; kind: FeatureKind | null; size: number; color: string; model?: string }   // place a light, tree, or library model; null = remove
     | { type: 'place' }
-    | { type: 'select' }                                 // object editor (O3): click a placed object to select it (map editor, DM)
     | { type: 'height'; height: number }                 // raise the ground (0 = flat)
     | { type: 'cliff'; cliff: boolean }                  // T8: mark hexes as cliffs (true) or take the mark off (false)
     | { type: 'roof'; roof: boolean }                    // T10: mark hexes as under a roof (true) or take the mark off (false)

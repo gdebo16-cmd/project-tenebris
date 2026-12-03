@@ -21,6 +21,9 @@ const PATHS: Record<string, string> = {
     sheet: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7',
     play: 'M7 4.5v15L19.5 12z',
     chevron: 'M8 10l4 4 4-4',
+    add: 'M12 5v14M5 12h14',
+    terrain: 'M2.5 19.5l6-10 4 6.5 2.5-3.5 6.5 7zM15.5 7.5a2 2 0 1 0 0-.01',
+    scene: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4',
 };
 
 export type HudIconName = keyof typeof PATHS;

@@ -9,14 +9,14 @@
     padding: 0 10px;
     border: 0;
     border-radius: 8px;
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--hud-chip);
     color: var(--hud-text);
     font: inherit;
     font-size: var(--hud-size);
     cursor: pointer;
     transition: background 120ms, color 120ms;
 }
-.tool:hover { background: var(--hud-hover); }
+.tool:hover { background: rgba(255, 255, 255, 0.1); }
 .tool:active { background: var(--hud-press); }
 .tool:focus-visible { outline: 2px solid var(--hud-accent); outline-offset: 1px; }
 .tool:disabled { opacity: 0.45; cursor: default; }
@@ -45,5 +45,9 @@
     font: inherit;
     font-size: var(--hud-size);
 }
+/* input.input[type]: beats the site's large text boxes (base.css) */
+input.input[type='text'], input.input[type='number'], input.input[type='search'] { height: 28px; padding: 0 9px; font-size: var(--hud-size); }
 .input:focus, .select:focus { outline: none; border-color: var(--hud-accent); }
 .option { background: #17151b; color: var(--hud-text); }
+
+.number { width: 64px; }

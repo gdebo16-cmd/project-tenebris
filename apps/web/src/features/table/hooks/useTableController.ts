@@ -75,7 +75,10 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
     // ---- the map editor: paint tools work by clicking or dragging; brush = how many rings around the mouse ----
     const [brush, setBrush] = useState(0);
     const clearMap = useClearMap(board);
-    const painting = isDm && PAINT_TOOLS.includes(tool.type);
+    // Sweep (the DM's pointer): a drag across the board selects every object it passes, instead of turning the camera
+    const [sweep, setSweep] = useState(false);
+    const sweeping = isDm && tool.type === 'move' && sweep;
+    const painting = isDm && (PAINT_TOOLS.includes(tool.type) || sweeping);
     function paintHexes(hexes: Hex[]) {
         const what = brushOf(tool);
         if (!data?.scene || !what || hexes.length === 0) return;
@@ -109,20 +112,39 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
     }
     // a finished stroke from the board: the Delete tool has its own rule, every other brush paints
     function strokeOn(hexes: Hex[], click: Hex | null) {
-        if (tool.type === 'erase') deleteAt(hexes, click);
+        if (sweeping) sweepSelect(hexes);
+        else if (tool.type === 'erase') deleteAt(hexes, click);
         else paintHexes(hexes);
     }
-    // ---- object editor (O3): the Select tool. An object is known by the hex it is saved under ("2,-1"). ----
-    const [pickedObject, setPickedObject] = useState<string | null>(null);
-    const selecting = isDm && tool.type === 'select';     // the DM, in the Map Editor and in a Play Session (Gabriel, 2026-11-30)
-    useEffect(() => { if (tool.type !== 'select') setPickedObject(null); }, [tool.type]);   // another tool: nothing stays selected
-    // the selected object as the board and the panel need it; null as soon as it is gone (erased, or the board cleared)
-    const selectedObject = useMemo<SelectedObject | null>(() => {
-        const feature = pickedObject ? features[pickedObject] : undefined;
-        const hex = pickedObject ? hexFromKey(pickedObject) : null;
-        if (!selecting || !pickedObject || !feature || !hex) return null;
-        return { key: pickedObject, hex, feature, covers: modelFootprint(hex, feature) };
-    }, [selecting, pickedObject, features]);
+    // ---- object editor (O3): the DM's pointer selects objects. An object is known by the hex it is saved under ("2,-1"). ----
+    // Several can be selected at once (Shift + click, or Sweep): then the card offers what works on all of them (Delete).
+    const [picked, setPicked] = useState<string[]>([]);
+    const selecting = isDm && tool.type === 'move';       // the DM, in the Map Editor and in a Play Session (Gabriel, 2026-11-30)
+    useEffect(() => { if (tool.type !== 'move') setPicked([]); }, [tool.type]);   // another tool: nothing stays selected
+    // every selected object as the board and the card need it; an object that is gone (erased, the board cleared) drops out
+    const selectedObjects = useMemo<SelectedObject[]>(() => {
+        if (!selecting) return [];
+        return picked.flatMap((key) => {
+            const feature = features[key];
+            const hex = hexFromKey(key);
+            return feature && hex ? [{ key, hex, feature, covers: modelFootprint(hex, feature) }] : [];
+        });
+    }, [selecting, picked, features]);
+    // turning, sizing, moving and copying work on one object at a time
+    const selectedObject = selectedObjects.length === 1 ? selectedObjects[0] : null;
+    const setPickedObject = (key: string | null) => setPicked(key ? [key] : []);
+    // a click: that object alone (empty ground: nothing). With Shift: add it to the selection, or take it off again.
+    function pickAt(hex: Hex, add: boolean) {
+        const key = objectKeyAt(features, hexKey(hex));
+        if (!add) return setPickedObject(key);
+        if (key) setPicked((keys) => (keys.includes(key) ? keys.filter((k) => k !== key) : [...keys, key]));
+    }
+    // a sweep: every object under the stroke joins the selection; a click on empty ground clears it
+    function sweepSelect(hexes: Hex[]) {
+        const found = [...new Set(hexes.map((h) => objectKeyAt(features, hexKey(h))).filter((k): k is string => !!k))];
+        if (found.length === 0) return setPicked([]);
+        setPicked((keys) => [...new Set([...keys, ...found])]);
+    }
     // O4: turn and size. The server checks and saves; the board redraws from its answer (and a refusal shows as the message).
     const changeFeature = useChangeFeature(board);
     function changeObject(change: FeatureChange) {
@@ -133,7 +155,7 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
     // Fast presses all count: while one turn is being saved, the next presses only move `turning.turn` (the facing
     // the DM wants). When the save comes back, one more save is sent if the wanted facing has moved on.
     const turning = useRef<{ key: string; turn: number } | null>(null);
-    useEffect(() => { turning.current = null; }, [pickedObject]);   // another object (or none): start again from what is on show
+    useEffect(() => { turning.current = null; }, [selectedObject?.key]);   // another object (or none): start again from what is on show
     function turnObject(steps: 1 | -1) {
         if (!data?.scene || !selectedObject) return;
         const { key } = selectedObject;
@@ -156,8 +178,8 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
     const sizeObject = (size: number) => changeObject({ size });
     // O5: move, duplicate, delete. Move and Duplicate wait for one more click on the board (objectMode says which).
     const [objectMode, setObjectMode] = useState<ObjectMode>(null);
-    const hasObject = selectedObject !== null;
-    useEffect(() => { if (!hasObject) setObjectMode(null); }, [hasObject]);
+    const hasObject = selectedObjects.length > 0;
+    useEffect(() => { if (!selectedObject) setObjectMode(null); }, [selectedObject?.key]);
     const refused = (err: unknown) => { setMessage(messageOf(err)); setObjectMode(null); };   // nothing changed: the object is where it was
     function moveObjectTo(hex: Hex) {
         if (!data?.scene || !selectedObject) return;
@@ -173,14 +195,15 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
         paint.mutate({ sceneId: data.scene.id, hexes: [hex], feature: copy },
             { onSuccess: () => { setMessage(''); setObjectMode(null); setPickedObject(hexKey(hex)); }, onError: refused });
     }
+    // Delete: every selected object, in one go
     function deleteObject() {
-        if (!data?.scene || !selectedObject) return;
-        paint.mutate({ sceneId: data.scene.id, hexes: [selectedObject.hex], feature: null },
-            { onSuccess: () => { setMessage(''); setPickedObject(null); }, onError: refused });
+        if (!data?.scene || selectedObjects.length === 0) return;
+        paint.mutate({ sceneId: data.scene.id, hexes: selectedObjects.map((o) => o.hex), feature: null },
+            { onSuccess: () => { setMessage(''); setPicked([]); }, onError: refused });
     }
     // the keyboard: Q / E turn, M move, D duplicate, Delete, Esc (not while typing in a box)
-    const keys = useRef({ turnObject, deleteObject, objectMode });
-    keys.current = { turnObject, deleteObject, objectMode };
+    const keys = useRef({ turnObject, deleteObject, objectMode, one: !!selectedObject });
+    keys.current = { turnObject, deleteObject, objectMode, one: !!selectedObject };
     useEffect(() => {
         if (!hasObject) return;
         const onKey = (e: KeyboardEvent) => {
@@ -189,12 +212,14 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
             const slider = el?.tagName === 'INPUT' && (el as HTMLInputElement).type === 'range';
             if (e.ctrlKey || e.metaKey || e.altKey || (el && !slider && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName)))) return;
             const key = e.key.toLowerCase();
-            if (key === 'q') keys.current.turnObject(-1);
+            const one = keys.current.one;       // turning, moving and copying: one object at a time
+            if (key === 'delete' || key === 'backspace') keys.current.deleteObject();
+            else if (key === 'escape') { if (keys.current.objectMode) setObjectMode(null); else setPickedObject(null); }   // first out of Move / Duplicate, then deselect
+            else if (!one) return;
+            else if (key === 'q') keys.current.turnObject(-1);
             else if (key === 'e') keys.current.turnObject(1);
             else if (key === 'm') setObjectMode((mode) => (mode === 'move' ? null : 'move'));
             else if (key === 'd') setObjectMode((mode) => (mode === 'copy' ? null : 'copy'));
-            else if (key === 'delete') keys.current.deleteObject();
-            else if (key === 'escape') { if (keys.current.objectMode) setObjectMode(null); else setPickedObject(null); }   // first out of Move / Duplicate, then deselect
             else return;
             e.preventDefault();
         };
@@ -294,11 +319,16 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
             if (pointed && !shapeOrigin) { setShapeOrigin(hex); return setMessage('Now click where it points'); }
             addOverlay.mutate({ sceneId, name: tool.name.trim() || undefined, area: { kind: tool.kind, at: hex, sizeFt: tool.sizeFt }, from: shapeOrigin ?? hex, turns: tool.turns || null },
                 { onSuccess: () => { setShapeOrigin(null); setMessage(''); }, onError: (err) => { setShapeOrigin(null); setMessage(messageOf(err)); } });
-        } else if (selecting) {
+        } else if (tool.type === 'move' && selectedToken) {
+            move.mutate({ tokenId: selectedToken.id, q: hex.q, r: hex.r }, {
+                onSuccess: (answer) => { setMessage(answer.stopped ?? ''); setSelected(null); },
+                onError: (err) => setMessage(messageOf(err)),
+            });
+        } else if (selecting && !sweeping) {
             if (objectMode === 'move' && selectedObject) return moveObjectTo(hex);
             if (objectMode === 'copy' && selectedObject) return copyObjectTo(hex);
             // a click on an object (or on any hex it covers) selects it; a click on empty ground deselects
-            setPickedObject(objectKeyAt(features, hexKey(hex)));
+            pickAt(hex, e.shiftKey);
             setMessage('');
         } else if (painting) {
             strokeOn(brushAround(hex, brush, frame.board), hex);   // a click on a wall or a placed tree (clicks on open ground come as strokes)
@@ -309,11 +339,6 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
             const request = placeRequest();
             if (!request) return setMessage('Choose what to place first');
             place.mutate({ sceneId, q: hex.q, r: hex.r, place: request }, done);
-        } else if (tool.type === 'move' && selectedToken) {
-            move.mutate({ tokenId: selectedToken.id, q: hex.q, r: hex.r }, {
-                onSuccess: (answer) => { setMessage(answer.stopped ?? ''); setSelected(null); },
-                onError: (err) => setMessage(messageOf(err)),
-            });
         }
     }
 
@@ -342,12 +367,13 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
         if (wasDrag(e)) return;
         if (!canMove(token)) return setMessage(`${token.name} isn't yours to move`);
         setMessage('');
+        setPicked([]);                              // a token or objects: one kind of selection at a time
         setSelected(selected === token.id ? null : token.id);
     }
 
 
     return {
-        hexes, radius, frame, campId, editing, tv, eyesToken, eyesAt, eyesFace, shownTokens, shownFog, lookThrough, data, error, terrain, walkPlan, move, remove, view, setView, fitKey, setFitKey, surfaces, features, walls, look, heights, setLook, dpr, showPerf, noEffects, tool, setTool, selected, setSelected, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, summonKind, setSummonKind, message, setMessage, boardRef, lines, isDm, tokens, overlays, fog, feed, removeOverlay, resetFog, acting, setActing, brush, setBrush, clearMap, painting, shapeOrigin, newest, notices, selectedToken, turns, currentAt, selectedAt, canMove, done, onHexClick, onStroke, onTokenClick, mode, selectedObject, turnObject, sizeObject, objectMode, setObjectMode, deleteObject,
+        hexes, radius, frame, campId, editing, tv, eyesToken, eyesAt, eyesFace, shownTokens, shownFog, lookThrough, data, error, terrain, walkPlan, move, remove, view, setView, fitKey, setFitKey, surfaces, features, walls, look, heights, setLook, dpr, showPerf, noEffects, tool, setTool, selected, setSelected, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, summonKind, setSummonKind, message, setMessage, boardRef, lines, isDm, tokens, overlays, fog, feed, removeOverlay, resetFog, acting, setActing, brush, setBrush, clearMap, painting, shapeOrigin, newest, notices, selectedToken, turns, currentAt, selectedAt, canMove, done, onHexClick, onStroke, onTokenClick, mode, selectedObject, selectedObjects, clearObjects: () => setPicked([]), sweep, setSweep, turnObject, sizeObject, objectMode, setObjectMode, deleteObject,
     };
 }
 
