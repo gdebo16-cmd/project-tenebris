@@ -30,6 +30,10 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
     const remove = useRemoveToken(board);
     useTableSync(board);                       // other people's paints and moves appear here as they happen
     const [cameraStyle, setCameraStyle] = useState<CameraStyle>(mode === 'editor' ? 'map' : '3d');   // painting from above; play at an angle
+    // the camera's helpers (BoardCamera.tsx): Follow the turn, the slow Showcase circle, and the TV director (on for the TV)
+    const [followTurn, setFollowTurn] = useState(true);
+    const [showcase, setShowcase] = useState(false);
+    const [director, setDirector] = useState(tv);
     const [fitKey, setFitKey] = useState(0);                            // counts up each Fit: the camera glides back to the whole board
     const surfaces = data?.scene?.surfaces ?? {};
     const features = data?.scene?.features ?? {};
@@ -393,7 +397,7 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
 
 
     return {
-        hexes, radius, frame, campId, editing, tv, eyesToken, eyesAt, eyesFace, shownTokens, shownFog, lookThrough, data, error, terrain, walkPlan, move, remove, cameraStyle, setCameraStyle, fitKey, setFitKey, surfaces, features, walls, look, heights, setLook, dpr, showPerf, noEffects, tool, setTool, selected, setSelected, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, summonKind, setSummonKind, message, setMessage, boardRef, lines, isDm, tokens, overlays, fog, feed, removeOverlay, resetFog, acting, setActing, brush, setBrush, clearMap, painting, shapeOrigin, newest, notices, selectedToken, turns, currentAt, selectedAt, canMove, done, onHexClick, onStroke, onTokenClick, mode, selectedObject, selectedObjects, clearObjects: () => setPicked([]), sweep, setSweep, eraseWhat: erasing, setEraseWhat, turnObject, sizeObject, objectMode, setObjectMode, deleteObject,
+        hexes, radius, frame, campId, editing, tv, eyesToken, eyesAt, eyesFace, shownTokens, shownFog, lookThrough, data, error, terrain, walkPlan, move, remove, cameraStyle, setCameraStyle, followTurn, setFollowTurn, showcase, setShowcase, director, setDirector, fitKey, setFitKey, surfaces, features, walls, look, heights, setLook, dpr, showPerf, noEffects, tool, setTool, selected, setSelected, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, summonKind, setSummonKind, message, setMessage, boardRef, lines, isDm, tokens, overlays, fog, feed, removeOverlay, resetFog, acting, setActing, brush, setBrush, clearMap, painting, shapeOrigin, newest, notices, selectedToken, turns, currentAt, selectedAt, canMove, done, onHexClick, onStroke, onTokenClick, mode, selectedObject, selectedObjects, clearObjects: () => setPicked([]), sweep, setSweep, eraseWhat: erasing, setEraseWhat, turnObject, sizeObject, objectMode, setObjectMode, deleteObject,
     };
 }
 

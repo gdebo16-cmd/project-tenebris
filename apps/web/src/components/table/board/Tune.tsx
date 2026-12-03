@@ -147,8 +147,14 @@ export const TUNE = {
 
     'Camera': { type: 'perspective', glide: 0.35, dragGlide: 0.08, zoomMin: 10, zoomMax: 250, nearest: 6, farthest: 180, introGlide: 1.4, keyPan: 0.45 },   // introGlide: the first look's swoop (seconds, roughly); keyPan: W A S D speed (screens a second)
 
-    'View: overview': { lean: 52, turn: -30, fit: 0.82, lens: 30 },   // the 3D camera's framing (and the first look): turn -30 puts a corner towards you
-    'View: top':      { turn: 0, fit: 1, lens: 30 },
+    'View: overview': { lean: 52, turn: -30, fit: 1.2, lens: 30 },   // the 3D camera's framing (and the first look): turn -30 puts a corner towards you
+    'View: top':      { turn: 0, fit: 1.08, lens: 30 },
+    'View: iso':      { lean: 55, turn: 45, fit: 0.9 },   // Isometric: a flat camera (no perspective) at a fixed lean; right-drag turns it
+    'View: shoulder': { distance: 9, lean: 68, lens: 42, lift: 1.2 },   // behind and above a token: how far, how low, the lens, how high it looks
+    'View: fly':      { speed: 14, lens: 55 },            // Free fly: W A S D / Q E speed (units a second; Shift x3), the lens
+    'Follow':         { size: 9 },                        // Follow the turn: how much of the board around whoever's turn it is (units each way)
+    'Showcase':       { after: 20, speed: 3 },            // Showcase: seconds of nobody touching anything, then a slow circle (degrees a second)
+    'Director':       { turnSize: 7, hitSize: 3.5, hitHold: 2.5, lean: 58, pause: 15 },   // the TV director: a turn's framing, a hit's close-up and how long it holds, the lean, seconds it waits after someone moves the camera
 };
 
 export type TuneSheet = typeof TUNE;
@@ -437,11 +443,13 @@ function Room({ radius }: { radius: number }) {
     );
 }
 
-// The camera itself. BoardCamera.tsx moves it (framing, glides, turning, the turn's focus); this picks what kind it is.
-// Switching type swaps the camera; the controls pick up the new one and frame the board again.
-function TuneCamera() {
+// The camera itself. BoardCamera.tsx moves it (framing, glides, turning, the turn's focus); this picks what kind it is:
+// Tune -> Camera -> type, unless the camera style needs one kind (kind: Isometric is flat, Fly and Shoulder aren't).
+// Switching kind swaps the camera; the controls pick up the new one and frame the board again.
+export type CameraKind = 'perspective' | 'orthographic';
+function TuneCamera({ kind }: { kind?: CameraKind }) {
     const cam = useTune()['Camera'];
-    return cam.type === 'perspective'
+    return (kind ?? cam.type) === 'perspective'
         ? <PerspectiveCamera key="perspective" makeDefault position={[0, 60, 40]} near={0.5} far={3000} />   // its lens: the angle's (BoardCamera)
         : <OrthographicCamera key="orthographic" makeDefault position={[0, 100, 0]} zoom={startZoom()} near={0.1} far={3000} />;
 }
@@ -492,7 +500,7 @@ function Clock() {
 }
 
 // Everything about the look that sits around the game: placed inside the canvas
-function TuneStage({ look, radius, frame, noEffects, children }: { look: SceneLook; radius: number; frame: BoardFrame; noEffects: boolean; children: ReactNode }) {
+function TuneStage({ look, radius, frame, noEffects, cameraKind, children }: { look: SceneLook; radius: number; frame: BoardFrame; noEffects: boolean; cameraKind?: CameraKind; children: ReactNode }) {
     const graphics = useGraphics();
     const values = useTuneValues();
     const moodName: SceneMood = look.mood && `Mood: ${look.mood}` in values ? look.mood : 'day';
@@ -507,7 +515,7 @@ function TuneStage({ look, radius, frame, noEffects, children }: { look: SceneLo
     return (
         <TuneContext.Provider value={values}>
             <Clock />
-            <TuneCamera />
+            <TuneCamera kind={cameraKind} />
             {/* the time of day glides: every colour from the mood moves with the sun (moodGlide.ts) */}
             <MoodGlide mood={mood} onGliding={setGliding} />
             <primitive object={liveMood.background} attach="background" />
@@ -533,7 +541,7 @@ function TuneStage({ look, radius, frame, noEffects, children }: { look: SceneLo
 }
 
 // The board's canvas: the renderer's own settings (from the player's Graphics settings), the stage, and the panel
-export function TunedCanvas({ look, radius, frame, noEffects, children }: { look: SceneLook; radius: number; frame: BoardFrame; noEffects: boolean; children: ReactNode }) {
+export function TunedCanvas({ look, radius, frame, noEffects, cameraKind, children }: { look: SceneLook; radius: number; frame: BoardFrame; noEffects: boolean; cameraKind?: CameraKind; children: ReactNode }) {
     const graphics = useGraphics();
     return (
         <>
@@ -543,7 +551,7 @@ export function TunedCanvas({ look, radius, frame, noEffects, children }: { look
             </div>
             {/* the camera is set inside, by TuneCamera (Tune -> Camera -> type) */}
             <Canvas key={graphics.level} shadows={graphics.shadows !== 'off'} dpr={graphics.dpr} gl={{ antialias: graphics.antialias }}>
-                <TuneStage look={look} radius={radius} frame={frame} noEffects={noEffects}>{children}</TuneStage>
+                <TuneStage look={look} radius={radius} frame={frame} noEffects={noEffects} cameraKind={cameraKind}>{children}</TuneStage>
             </Canvas>
         </>
     );

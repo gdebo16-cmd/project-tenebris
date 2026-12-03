@@ -16,7 +16,8 @@ import { HoverLayer } from './HoverLayer.tsx'
 import { Overlays, AreaFlash, Fog } from './overlays/BoardActs.tsx'
 import { SelectedObjectMark } from './overlays/SelectedObject.tsx'
 import { TokenOnBoard } from './tokens/TokenOnBoard.tsx'
-import { BoardCamera } from './BoardCamera.tsx'
+import { BoardCamera, cameraKindOf } from './BoardCamera.tsx'
+import { hexToWorld, liftOf } from './ground/TableScenery.tsx'
 import { EyeCamera } from './EyeCamera.tsx'
 import { HexGrid } from './HexGrid.tsx'
 
@@ -31,8 +32,16 @@ export function BoardCanvas({ c }: { c: TableController }) {
     const { radius, frame, hexes, data, terrain, surfaces, features, walls, look, heights, showPerf, noEffects, tool, selected, boardRef, isDm, tokens, overlays, fog, acting, brush, painting, shapeOrigin, newest, notices, selectedToken, currentAt, selectedAt, onHexClick, onStroke, onTokenClick, fitKey } = c;
     const style = styleOf(look);              // T1: Tiles or Natural
     const tokensAt = useMemo(() => tokens.map((t) => `${t.q},${t.r}`).sort().join(' '), [tokens]);   // T10.4: which roofs have someone under them
+    // the TV director's close-up: the newest feed entry's first creature hit or hurt, where it stands
+    const moment = useMemo(() => {
+        const hit = newest?.outcomes.find((o) => o.result === 'hit' || o.result === 'damage' || o.result === 'failed');
+        const token = hit ? tokens.find((t) => t.id === hit.tokenId) : null;
+        if (!newest || !token) return null;
+        const [x, , z] = hexToWorld(token, 1);
+        return { key: newest.id, at: [x, 0.1 + liftOf(heights, token), z] as [number, number, number] };
+    }, [newest?.id]);   // eslint-disable-line react-hooks/exhaustive-deps -- once per entry
     return (
-        <TunedCanvas look={look} radius={radius} frame={frame} noEffects={noEffects}>
+        <TunedCanvas look={look} radius={radius} frame={frame} noEffects={noEffects} cameraKind={cameraKindOf(c.cameraStyle)}>
             {tableDebug && <FrameWatch />}
             {showPerf && <StatsGl />}
 
@@ -72,7 +81,8 @@ export function BoardCanvas({ c }: { c: TableController }) {
             {/* the camera: frames the board, glides between views, DM can still pan / turn / zoom (BoardCamera.tsx) */}
             {c.eyesToken && c.eyesAt
                 ? <EyeCamera key={c.eyesToken.id} tokenId={c.eyesToken.id} at={c.eyesAt} lookAt={c.eyesFace ?? (frame.box ? [(frame.box.minX + frame.box.maxX) / 2, 0, (frame.box.minZ + frame.box.maxZ) / 2] : [0, 0, 0])} />   /* E7: first person, facing the nearest creature it sees (else the board's middle) */
-                : <BoardCamera style={c.cameraStyle} fitKey={fitKey} focus={selectedAt ?? currentAt} painting={painting || tool.type === 'measure'} radius={radius} box={frame.box} />}
+                : <BoardCamera style={c.cameraStyle} fitKey={fitKey} focus={selectedAt ?? currentAt} turnAt={currentAt} anchor={selectedAt ?? currentAt} moment={moment}
+                    followTurn={c.followTurn} showcase={c.showcase} director={c.director} painting={painting || tool.type === 'measure'} radius={radius} box={frame.box} />}
             {/* whose turn it is: a soft spotlight and a glowing ring under them (BoardMoments.tsx; their look is in Tune.tsx) */}
             <TurnSpotlight at={selectedAt} />
             <TurnRing at={selectedAt} />

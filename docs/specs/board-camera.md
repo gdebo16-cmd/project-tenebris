@@ -1,6 +1,22 @@
 # Spec — Board camera and the world around the board (side track)
 
-## Today (2026-12-02): two styles and full control
+## Today (2026-12-02, later): five styles and three helpers
+
+Gabriel asked what other cameras there are, then: "Do em all". Replaces the two-style list below (the controls there
+still hold for 3D and Map).
+
+- **Styles** (camera menu; the dock switch and **V** go round 3D -> Isometric -> Map):
+  **3D**, **Isometric** (a flat camera, no perspective, fixed lean; TUNE 'View: iso'), **Map**, **Shoulder** (behind and
+  above the selected token, else whoever's turn it is, following it; TUNE 'View: shoulder') and **Fly** (drag to look,
+  W A S D to fly, Q E down and up, Shift faster; TUNE 'View: fly').
+- **Helpers** (on or off in the menu): **Follow the turn** (on: a new turn glides in on them, TUNE 'Follow'),
+  **Showcase when idle** (a slow circle after a while untouched, TUNE 'Showcase') and **TV director** (on by default in
+  the players' view: frames each turn, a close-up on a hit, a slow circle between fights; pauses when someone moves the
+  camera; TUNE 'Director').
+- Framing note for whoever works here next: `fitToBox` measures from the nearest quarter turn and straight angle to
+  where the camera is heading. `frame()` therefore heads for straight above at the shot's own turn first (with the lean
+  lock lifted while measuring), so every framing of a style comes out the same.
+
 
 Gabriel: "I'd rather have 'switch camera style' and full control rather than a ton of angles to click", and "a better
 starting look". The four angles (Overview, Across, Close, Top-down) are gone; this replaces them:
