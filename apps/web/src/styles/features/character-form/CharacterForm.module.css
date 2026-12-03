@@ -124,6 +124,12 @@
     color: var(--ui-danger);
 }
 
+/* auto-save's line where each tab's Save button was (components/character-form/SaveStatus.tsx) */
+.saveStatus { margin: 0; padding: 0.4rem 0; color: var(--ui-muted); font-size: 0.9rem; text-align: center; }
+.saveDone { color: var(--ui-good); }
+.saveWaiting { color: var(--ui-text); }
+.saveFailed { color: var(--ui-danger); }
+
 .portraitPanel {
     grid-column: 1 / -1;
     max-height: 16rem;

@@ -8,6 +8,8 @@ import styles from '../../../styles/components/character-form/tabs/RoleTab.modul
 import { useCharacterForm, useCharacterOptions, useSaveTab } from '../../../features/character-form/queries.ts';
 import type { Options } from '@tenebris/rules/characterForm';
 import { messageOf } from '../../../features/character-form/messageOf.ts';
+import { useAutoSave } from '../../../features/character-form/useAutoSave.ts';
+import { SaveStatus } from '../SaveStatus.tsx';
 import TalentPicker, { type Retrain } from './TalentPicker.tsx';
 import { lastSwapLevel, talentPicksFrom } from '@tenebris/rules/talents';
 
@@ -69,6 +71,14 @@ function RoleFields({ id }: { id: string }) {
         }
     }, [level]);
 
+    // Auto-save (useAutoSave.ts): what this tab saves now, once it's filled from the saved character
+    const autosave = useAutoSave(filled ? {
+        role_id: Number(roleId),
+        calling_id: callingId ? Number(callingId) : null,
+        skills,
+        feature_choices: picks,
+    } : null, (body) => save.mutateAsync(body));
+
     if (form.error) return <p className={formStyles.error} role="alert">{messageOf(form.error)}</p>;
     if (form.isPending || !form.data) return null;
 
@@ -111,20 +121,6 @@ function RoleFields({ id }: { id: string }) {
         });
     }
 
-    async function onSave() {
-        setError('');
-        try {
-            await save.mutateAsync({
-                role_id: Number(roleId),
-                calling_id: callingId ? Number(callingId) : null,
-                skills,
-                feature_choices: picks,
-            });
-        } catch (err) {
-            setError(messageOf(err));
-        }
-    }
-
     // A finished character keeping its role retrains: one saved talent may change per level (talents T5).
     // A new calling's picks are all new, so only the role's saved picks count then.
     const saved = form.data.role;
@@ -138,7 +134,7 @@ function RoleFields({ id }: { id: string }) {
     const chosenCount = skills.length;
 
     return (
-        <form className={styles.role} onSubmit={(event) => { event.preventDefault(); onSave(); }}>
+        <form className={styles.role} onSubmit={(event) => { event.preventDefault(); void autosave.flush(); }}>
         <div className={styles.roleContainer}>
             <span className={styles.roletitle}>Role</span>
             {role && (
@@ -265,7 +261,7 @@ function RoleFields({ id }: { id: string }) {
                 )}
             </div>
             <div className={styles.buttonsContainer}>
-                <button type="submit" className={styles.save} disabled={save.isPending}>{save.isPending ? 'Saving…' : 'Save'}</button>
+                <SaveStatus status={autosave.status} />
                 {error && <p className={formStyles.error} role="alert">{error}</p>}
             </div>
         </form>

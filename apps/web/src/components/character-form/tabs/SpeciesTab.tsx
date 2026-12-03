@@ -5,6 +5,8 @@ import formStyles from '../../../styles/features/character-form/CharacterForm.mo
 import styles from '../../../styles/components/character-form/tabs/SpeciesTab.module.css';
 import { useCharacterForm, useSaveTab } from '../../../features/character-form/queries.ts';
 import { messageOf } from '../../../features/character-form/messageOf.ts';
+import { useAutoSave } from '../../../features/character-form/useAutoSave.ts';
+import { SaveStatus } from '../SaveStatus.tsx';
 
 // A variant's own picture: igni + Ember -> /races/igni-ember.png (Art's files, all lowercase)
 function variantImage(key: string, variant: string): string {
@@ -34,7 +36,6 @@ function SpeciesFields({ id }: { id: string }) {
     const [artOpen, setArtOpen] = useState(false);
     const [brokenArt, setBrokenArt] = useState('');
     const [filled, setFilled] = useState(false);
-    const [error, setError] = useState('');
 
     useEffect(() => {
         if (!form.data || filled) return;
@@ -47,6 +48,16 @@ function SpeciesFields({ id }: { id: string }) {
         setLook(saved.look_description ?? '');
         setFilled(true);
     }, [form.data, filled]);
+
+    // Auto-save (useAutoSave.ts): what this tab saves now, once it's filled from the saved character
+    const autosave = useAutoSave(filled ? {
+        species_id: Number(speciesId),
+        subspecies_id: subspeciesId ? Number(subspeciesId) : null,
+        size_id: Number(sizeId),
+        variant: variant || null,
+        eye_color: eyeColor,
+        look_description: look,
+    } : null, (body) => save.mutateAsync(body));
 
     if (form.isPending || !form.data) return null;
     if (form.error) return <p className={formStyles.error} role="alert">{messageOf(form.error)}</p>;
@@ -66,24 +77,8 @@ function SpeciesFields({ id }: { id: string }) {
         setArtOpen(false);
     }
 
-    async function onSave() {
-        setError('');
-        try {
-            await save.mutateAsync({
-                species_id: Number(speciesId),
-                subspecies_id: subspeciesId ? Number(subspeciesId) : null,
-                size_id: Number(sizeId),
-                variant: variant || null,
-                eye_color: eyeColor,
-                look_description: look,
-            });
-        } catch (err) {
-            setError(messageOf(err));
-        }
-    }
-
     return (
-        <form className={styles.species} onSubmit={(event) => { event.preventDefault(); onSave(); }}>
+        <form className={styles.species} onSubmit={(event) => { event.preventDefault(); void autosave.flush(); }}>
             <div className={styles.artRow}>
             <label className={styles.art}>
                 {image && (
@@ -138,8 +133,7 @@ function SpeciesFields({ id }: { id: string }) {
                 </label>
             </div>
             <div className={styles.saveRow}>
-                <button type="submit" className={styles.save} disabled={save.isPending}>{save.isPending ? 'Saving…' : 'Save'}</button>
-                {error && <p className={formStyles.error} role="alert">{error}</p>}
+                <SaveStatus status={autosave.status} />
             </div>
         </form>
     );

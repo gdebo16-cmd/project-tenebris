@@ -1,6 +1,6 @@
 // R4.5: level 3 shows a calling, level 2 hides it, and the server refuses a calling or a skill that is not allowed.
 import { test, expect } from '@playwright/test';
-import { login } from './helpers.js';
+import { login, autoSaved } from './helpers.js';
 
 test('role tab clears a calling below level 3 and refuses a bad skill', async ({ page }) => {
     await login(page);
@@ -26,9 +26,7 @@ test('role tab clears a calling below level 3 and refuses a bad skill', async ({
     await panel.getByRole('button', { name: calling.name, exact: true }).click();
     for (const skill of skills) await panel.getByRole('button', { name: skill, exact: true }).click();
 
-    const saved = page.waitForResponse((res) => res.url().includes('/form/role') && res.request().method() === 'PUT');
-    await page.getByRole('tabpanel').getByRole('button', { name: 'Save' }).click();
-    expect((await saved).ok()).toBeTruthy();
+    await autoSaved(page);                       // the tab saves by itself
 
     await page.reload();
     await expect(page.getByRole('button', { name: /^Warrior\b/ })).toHaveAttribute('aria-pressed', 'true');
