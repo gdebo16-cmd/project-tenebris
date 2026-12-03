@@ -4,7 +4,7 @@
     /* the background picture: the site's own (base/frost.css) */
     box-sizing: border-box;
     min-height: 100vh;
-    padding: 1rem;
+    padding: 1rem;
     color: var(--text);
     font-family: var(--fontfam, Georgia, serif);
 }
@@ -248,4 +248,10 @@
     }
 
     .panel { padding: 0.5rem; }
+}
+
+/* Phones with the app's tab bar at the bottom (AppBar.module.css, 640px and under): room under the form for it, so
+   each tab's Save (and Create character) can be scrolled above it. The tab bar is about 62px plus the phone's home bar. */
+@media (max-width: 640px) {
+    .page { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
 }
