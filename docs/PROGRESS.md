@@ -22,7 +22,7 @@ Every AI reads this first and adds a Log entry last. Newest entry on top.
 - **Board tokens (2026-12-01, same branch):** no floating name/health labels (Gabriel); 3D **figures** stand on the base in place of the card (`tokens/figures.ts`: by portrait, a monster without a picture by its pack name; Wyrdling, Amethyst Vellari, Bandit); the piece is **sized** by the creature (Tiny … Titanic, all on one hex for now).
 - **Side track, Actions:** the other 5e actions (Dodge, Help, Disengage, Hide, Search, Use an Object, Ready), spec `docs/specs/actions.md`, steps A1–A9. **A1, A2, A2b (all the conditions' effects, death rolls, the madness wheel), A3 (Dodge, Help), A4 (opportunity attacks), A5 (Disengage), A6 (Hide and Search) and A7 (Use an Object) done** on `feat/board-tune`, with `sleep` renamed `grabbed` and exhaustion capped at 8. **After merging into `main`, run `npm run migrate`** (`1796159537552_conditions-grabbed-exhaustion-8`, plus the gear rework's `simple-armor`, `simple-weapons` and `simple-items`; written, not run). A1–A6 are in `main`; A7 is on `feat/dice-raytrace` and `feat/board-ultra`. **On hold** (Gabriel, 2026-12-02) for the board-actions track below; A8 Ready waits for spec question 5.
 - **Side track, Board actions** (`docs/specs/board-actions.md`): the board does mechanics only (movement, the action choice, End turn); attacks are rolled on the sheets; Initiate combat with a lineup; free roam out of combat; the skull for afflictions; death rolls in the health block. **BA1–BA6 done** on `feat/board-ultra` (the DM sheet is the DM page, with a 2D map tile; the DM window is gone). Next: BA7, the check of the whole track (ask Gabriel first). Open question in the spec: where an area spell is aimed now that attacks are rolled on the sheet.
-- **In progress:** Claude — role and calling talents (spec `docs/specs/talents.md`, all 16 roles done, T1–T7), branch `feat/talents-roles`, waiting for Gabriel's review and merge.
+- **In progress:** Claude — site restyle (`feat/site-restyle`, in `tenebris-claude`), waiting for Gabriel's look. Before that: role and calling talents (spec `docs/specs/talents.md`, all 16 roles done, T1–T7), branch `feat/talents-roles`, waiting for Gabriel's review and merge.
 
 ## Next
 
@@ -39,6 +39,23 @@ Every AI reads this first and adds a Log entry last. Newest entry on top.
 See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
+
+### 2026-12-03 — Claude (site restyle: the whole site in the board's frost look; Gabriel: "full reigns")
+Branch **`feat/site-restyle`** in `tenebris-claude` (cut from `feat/board-ultra` at `c62a97b`), not merged, not pushed.
+- **`84fd98d` foundation:** `styles/base/frost.css` (the site's design tokens, all from the theme's 8 colours; one
+  washed backdrop for every page: `.fixed-bg`); `themes.css` rewritten: 27 muted themes (ids kept, names in
+  `LookSettings.jsx`), every other colour derived in one block; displays Frost / Compact / Clear glass / Minimal /
+  Classic lettering (old ones map onto these); the board HUD takes the same tokens, so it follows the theme.
+- **`9c2575c`:** every non-board stylesheet onto glass and the tokens (old-palette fallbacks gone); sheet block titles
+  as quiet labels; muted meaning colours (damage, heal, ward, death rolls); new `components/layout/PageHeader.jsx`
+  (inventory); the item shop as one compact list; `ui/TabList` as a segmented switch.
+- **`004ffbb`:** the menu as a frosted drawer (page links first, Home / Settings / Log out at the foot, NavLink marks
+  the current page); settings as labelled fields. **This commit:** role list fits its icons, 16px text boxes, `©`.
+- Checks: typecheck clean, `npm test` 353 pass; looked at in the browser: home, campaign, sheet, DM page, inventory,
+  character form, tale list, create tale, login, menu, settings, the board; themes Ember, Moss, Mist.
+- Not touched: the dice lab's colours (Gabriel's), `components/table` beyond the HUD tokens.
+- **Left for later:** the pages' headers and footers are still one copy per page (a shared one would change each
+  page's height maths); `components/ui` Button/Field/Section are unused; the monster sheet and join page not looked at.
 
 ### 2026-12-03 — Claude (board actions BA1 to BA6; Gabriel drove it: "Go for it", "Yes", "Do it")
 Branch **`feat/board-ultra`**, not pushed. Spec: `docs/specs/board-actions.md` (every step has what was built and the
