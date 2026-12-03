@@ -40,6 +40,19 @@ See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
 
+### 2026-12-03 (iPhone fixes) — Claude (Gabriel's screenshots: Safari and the Home Screen app)
+`feat/site-restyle`, pushed.
+- **Blur over the top of the Home Screen app:** iOS 26.1+ blurs the part of the page under a `black-translucent`
+  status bar, and a page can't turn that off. `index.html` now uses `default`: a solid status bar in the theme-color,
+  the page starting below it. **An app already on the Home Screen keeps the old style until it's removed and added again.**
+- **theme-color was black:** usePageTheme read `color(srgb 0.07 …)` (a color-mix) as 0–255. Fixed; it's now the bar's colour.
+- **Safari's bottom strip:** the page background showed under the tab bar. On phones `html` and the tab bar are both
+  `--surface` now (frost.css, AppBar.module.css).
+- **Zoom on tapping boxes:** GearFilter's dropdowns were 14 px (`font: inherit` beat the global 16 px); now 16 px. On
+  iPhone/iPad only, the viewport gets `maximum-scale=1` (iOS still allows pinch zoom; Android untouched).
+- Manifest colours: the old red `#1a0608` became the Ember background `#121014`.
+- Checked in a phone-sized browser; **still to check on a real iPhone** (the iOS blur can't be reproduced off-device).
+
 ### 2026-12-03 (smooth moves) — Claude (the slow token moves; Gabriel: "performance is one of the core rules")
 `feat/site-restyle`, pushed. What the 20 s moves in e2e were, and the fix that makes moves feel instant:
 - The 20.4 s move / 12.6 s attack were the **reaction asks** (opportunity attack: the foe's owner gets 10 s to answer,

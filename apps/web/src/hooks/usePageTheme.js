@@ -13,10 +13,14 @@ function syncStatusBarColor() {
     const probe = document.createElement('i');
     probe.style.color = raw;
     document.body.appendChild(probe);
-    const nums = getComputedStyle(probe).color.match(/[\d.]+/g);
+    const computed = getComputedStyle(probe).color;
     probe.remove();
+    const nums = computed.match(/[\d.]+/g);
     if (!nums || nums.length < 3) return;
-    const solid = `rgb(${nums[0]}, ${nums[1]}, ${nums[2]})`;
+    // rgb(18, 16, 20) is 0–255; a color-mix comes back as color(srgb 0.07 0.06 0.08 / 0.82), which is 0–1
+    const scale = computed.startsWith('color(') ? 255 : 1;
+    const [r, g, b] = nums.slice(0, 3).map((n) => Math.round(Number(n) * scale));
+    const solid = `rgb(${r}, ${g}, ${b})`;
     let tag = document.querySelector('meta[name="theme-color"]');
     if (!tag) {
         tag = document.createElement('meta');

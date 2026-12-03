@@ -58,6 +58,11 @@
 html {
     background: var(--bg);
 }
+/* Phones: Safari shows the page's own background around its bottom toolbar, under the tab bar (AppBar.module.css),
+   so it's the tab bar's colour there. Pages draw their own backdrop (.fixed-bg), so nothing else changes. */
+@media (max-width: 640px) {
+    html { background: var(--surface); }
+}
 body {
     font-family: var(--ui-font);
     font-size: var(--ui-size);

@@ -114,9 +114,9 @@
         justify-content: space-around;
         padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
         border-top: 1px solid var(--ui-line);
-        background: var(--ui-glass-solid);
-        backdrop-filter: var(--ui-blur);
-        -webkit-backdrop-filter: var(--ui-blur);
+        /* solid, and the same colour as the page's own background on phones (frost.css), so the strip Safari shows
+           around its bottom toolbar matches the tab bar */
+        background: var(--surface);
     }
     .tab {
         display: flex;

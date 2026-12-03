@@ -29,6 +29,7 @@
     min-width: 0;
     padding: 0.4rem 0.5rem;
     font: inherit;
+    font-size: 16px;            /* smaller makes phones zoom in when it's tapped */
     color: var(--txt-color-1);
     background-color: var(--bgc-char-stat);
     border: var(--tileBorder);
