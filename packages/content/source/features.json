@@ -4752,7 +4752,7 @@
     "key": "burning_wings",
     "name": "Burning Wings",
     "type": "bonus",
-    "description": "Learn Seraphim Invocations. Bonus action: for 1 minute gain fly speed 30 feet (hover). Uses = proficiency bonus per long rest. While flying, Grace Bolt fire die becomes 1d6.",
+    "description": "Learn Seraphim Siphons. Bonus action: for 1 minute gain fly speed 30 feet (hover). Uses = proficiency bonus per long rest. While flying, Grace Bolt fire die becomes 1d6.",
     "data": {
       "dice": null,
       "save": null,
@@ -6340,7 +6340,7 @@
     "key": "enochian_binding",
     "name": "Enochian Binding",
     "type": "bonus",
-    "description": "Learn the Nephilim Invocation list. Bonus action: bind a creature within 30 feet for 1 minute; it has disadvantage on attacks against creatures other than you. Uses = Intellect modifier (min 1) per long rest.",
+    "description": "Learn the Nephilim Siphon list. Bonus action: bind a creature within 30 feet for 1 minute; it has disadvantage on attacks against creatures other than you. Uses = Intellect modifier (min 1) per long rest.",
     "data": {
       "dice": null,
       "save": null,
@@ -9555,9 +9555,9 @@
   {
     "id": 884,
     "key": "radiant_invocations",
-    "name": "Radiant Invocations",
+    "name": "Radiant Siphons",
     "type": "passive",
-    "description": "Learn two Radiant Invocations (Seal lists add more). Invocations modify Grace Bolt or grant at-will lesser miracles. You learn more at Radiant Invocations(2).",
+    "description": "Learn two Radiant Siphons (Seal lists add more). Siphons modify Grace Bolt or grant at-will lesser miracles. You learn more at Radiant Siphons(2).",
     "data": {
       "dice": null,
       "save": null,
@@ -9567,7 +9567,7 @@
       "scaling": [
         {
           "level": 8,
-          "change": "Radiant Invocations(2): learn two more; one may be greater"
+          "change": "Radiant Siphons(2): learn two more; one may be greater"
         }
       ],
       "duration": null,
@@ -11341,7 +11341,7 @@
     "key": "virtues_mend",
     "name": "Virtue's Mend",
     "type": "bonus",
-    "description": "Learn Virtue Invocations. Bonus action: touch a creature to restore 1d8 + Intellect HP. Uses = Intellect modifier (min 1) per long rest.",
+    "description": "Learn Virtue Siphons. Bonus action: touch a creature to restore 1d8 + Intellect HP. Uses = Intellect modifier (min 1) per long rest.",
     "data": {
       "dice": "1d8+Intellect",
       "save": null,

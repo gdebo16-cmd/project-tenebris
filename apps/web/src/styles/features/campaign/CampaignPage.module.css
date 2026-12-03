@@ -59,8 +59,6 @@
 
 /* ---- the monsters ---- */
 .monsters { display: flex; flex-direction: column; gap: 12px; }
-.monsterPick { display: flex; gap: 8px; }
-.monsterSelect { width: 240px; height: 38px; }
 .monsterList { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
 .monsterLink {
     display: inline-flex;
@@ -76,6 +74,4 @@
 @media (max-width: 800px) {
     .columns { grid-template-columns: minmax(0, 1fr); }
     .bannerImage { height: 150px; }
-    .monsterPick { flex-wrap: wrap; }
-    .monsterSelect { width: 100%; }
 }

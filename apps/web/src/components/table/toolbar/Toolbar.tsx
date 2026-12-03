@@ -8,7 +8,7 @@
 //            closes it again, so the board is free whenever no panel is needed.
 // What the picked tool needs (Click or Sweep, a shape's size, the brush) shows in a small card above the dock, only
 // while it is picked, with the hint (what a click does now, or what went wrong).
-import { type ReactNode, useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { type Tool } from '../../../features/table/hooks/tableTypes.ts'
 import hud from '../../../styles/components/table/hud/Hud.module.css'
 import { HudIcon, type HudIconName } from '../hud/HudIcon.tsx'
@@ -149,6 +149,23 @@ export function Toolbar(props: ToolbarProps & { dockExtras?: ReactNode }) {
         : null;
     const hint = <StatusLine message={message} guide={props.guide} selectedToken={selectedToken} tool={tool} editing={editing} isDm={isDm} sweep={sweep} eraseWhat={props.eraseWhat} inline={!!options} />;
 
+    // The options box is as tall as the picked tool needs (Click / Sweep and a hint, a brush, a shape...). Its top edge
+    // goes into --hud-over-dock, so the selected-object card (SelectedObjectCard.module.css) floats just above it and
+    // the two never overlap. With no options box the variable is unset and the card keeps its usual place.
+    const optionsBox = useRef<HTMLDivElement>(null);
+    const hasOptions = !!options;
+    useLayoutEffect(() => {
+        const root = document.documentElement.style;
+        const el = optionsBox.current;
+        if (!el) { root.removeProperty('--hud-over-dock'); return; }
+        const measure = () => root.setProperty('--hud-over-dock', `${Math.ceil(window.innerHeight - el.getBoundingClientRect().top) + 8}px`);
+        measure();
+        const watcher = new ResizeObserver(measure);
+        watcher.observe(el);
+        window.addEventListener('resize', measure);
+        return () => { watcher.disconnect(); window.removeEventListener('resize', measure); root.removeProperty('--hud-over-dock'); };
+    }, [hasOptions]);
+
     return (
         <>
             {panelOpen && (
@@ -162,7 +179,7 @@ export function Toolbar(props: ToolbarProps & { dockExtras?: ReactNode }) {
                     <div className={hud.cardBody}>{panelFor(currentTab, { ...props, editing })}</div>
                 </aside>
             )}
-            {options ? <div className={`${hud.glass} ${hud.options}`}>{options}{hint}</div> : hint}
+            {options ? <div ref={optionsBox} className={`${hud.glass} ${hud.options}`}>{options}{hint}</div> : hint}
             <nav className={`${hud.glass} ${hud.dock}`} aria-label="Table tools">
                 {tools.map((t) => (
                     <button key={t.id} type="button" className={`${hud.iconBtn} ${t.on ? hud.tool : ''}`}

@@ -4,16 +4,22 @@
     /* the background picture: the site's own (base/frost.css) */
     box-sizing: border-box;
     min-height: 100vh;
-    padding: 1rem;
+    padding: 1rem;
     color: var(--text);
     font-family: var(--fontfam, Georgia, serif);
 }
 
 .page * { box-sizing: border-box; }
 
-.back { margin: 0; }
-
-.back a { color: var(--accent); }
+/* the top: the title on the left, the ways out (Home, Back to character) as buttons on the right */
+.top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.topActions { display: flex; gap: 8px; flex-wrap: wrap; }
 
 .title {
     margin: 0;

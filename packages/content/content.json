@@ -5644,7 +5644,7 @@
       ],
       "skill_fixed": [],
       "spell_stat": "INT",
-      "spellcasting": "Pact Magic (Intellect): a few spell slots, all of your highest rank, that come back on a short or long rest. 1 slot at level 1, 2 from level 2; rank 2 at 3, rank 3 at 5, rank 4 at 7, rank 5 at 9; 3 slots at 11, 4 at 17.",
+      "spellcasting": "Bond Magic (Intellect): a few spell slots, all of your highest rank, that come back on a short or long rest. 1 slot at level 1, 2 from level 2; rank 2 at 3, rank 3 at 5, rank 4 at 7, rank 5 at 9; 3 slots at 11, 4 at 17.",
       "caster_type": "half",
       "saving_throws": [
         "CON",
@@ -5666,8 +5666,8 @@
           "proficiency": 2,
           "features": [
             {
-              "name": "Pact Magic",
-              "description": "You cast Wraith spells with a few pact slots, all of your highest slot rank, and every slot comes back on a short or long rest. Slots: 1 at level 1, 2 from level 2, 3 from 11, 4 from 17. Slot rank: 1st at level 1, 2nd from 3, 3rd from 5, 4th from 7, 5th from 9. Spell attack = proficiency + Intellect modifier; spell DC = 8 + proficiency + Intellect modifier. Casting stat: Intellect.",
+              "name": "Bond Magic",
+              "description": "You cast Wraith spells with a few bond slots, all of your highest slot rank, and every slot comes back on a short or long rest. Slots: 1 at level 1, 2 from level 2, 3 from 11, 4 from 17. Slot rank: 1st at level 1, 2nd from 3, 3rd from 5, 4th from 7, 5th from 9. Spell attack = proficiency + Intellect modifier; spell DC = 8 + proficiency + Intellect modifier. Casting stat: Intellect.",
               "data": {
                 "action_type": "passive"
               }
@@ -20566,7 +20566,7 @@
         "duration": null,
         "recharge": "long_rest",
         "action_type": "bonus",
-        "description": "Learn Virtue Invocations. Bonus action: touch a creature to restore 1d8 + Intellect HP. Uses = Intellect modifier (min 1) per long rest.",
+        "description": "Learn Virtue Siphons. Bonus action: touch a creature to restore 1d8 + Intellect HP. Uses = Intellect modifier (min 1) per long rest.",
         "scaling_rule": "Healing d8 every 5"
       },
       "link_id": 353,
@@ -20590,7 +20590,7 @@
       "hp_per_level": null,
       "description": null,
       "name": "Virtue's Mend",
-      "feature_description": "Learn Virtue Invocations. Bonus action: touch a creature to restore 1d8 + Intellect HP. Uses = Intellect modifier (min 1) per long rest."
+      "feature_description": "Learn Virtue Siphons. Bonus action: touch a creature to restore 1d8 + Intellect HP. Uses = Intellect modifier (min 1) per long rest."
     },
     {
       "calling_id": 49,
@@ -20807,7 +20807,7 @@
         "duration": "1 minute",
         "recharge": "long_rest",
         "action_type": "bonus",
-        "description": "Learn Seraphim Invocations. Bonus action: for 1 minute gain fly speed 30 feet (hover). Uses = proficiency bonus per long rest. While flying, Grace Bolt fire die becomes 1d6."
+        "description": "Learn Seraphim Siphons. Bonus action: for 1 minute gain fly speed 30 feet (hover). Uses = proficiency bonus per long rest. While flying, Grace Bolt fire die becomes 1d6."
       },
       "link_id": 347,
       "legacy_feature_id": null,
@@ -20830,7 +20830,7 @@
       "hp_per_level": null,
       "description": null,
       "name": "Burning Wings",
-      "feature_description": "Learn Seraphim Invocations. Bonus action: for 1 minute gain fly speed 30 feet (hover). Uses = proficiency bonus per long rest. While flying, Grace Bolt fire die becomes 1d6."
+      "feature_description": "Learn Seraphim Siphons. Bonus action: for 1 minute gain fly speed 30 feet (hover). Uses = proficiency bonus per long rest. While flying, Grace Bolt fire die becomes 1d6."
     },
     {
       "calling_id": 50,
@@ -21056,7 +21056,7 @@
         "duration": "1 minute",
         "recharge": "long_rest",
         "action_type": "bonus",
-        "description": "Learn the Nephilim Invocation list. Bonus action: bind a creature within 30 feet for 1 minute; it has disadvantage on attacks against creatures other than you. Uses = Intellect modifier (min 1) per long rest."
+        "description": "Learn the Nephilim Siphon list. Bonus action: bind a creature within 30 feet for 1 minute; it has disadvantage on attacks against creatures other than you. Uses = Intellect modifier (min 1) per long rest."
       },
       "link_id": 341,
       "legacy_feature_id": null,
@@ -21079,7 +21079,7 @@
       "hp_per_level": null,
       "description": null,
       "name": "Enochian Binding",
-      "feature_description": "Learn the Nephilim Invocation list. Bonus action: bind a creature within 30 feet for 1 minute; it has disadvantage on attacks against creatures other than you. Uses = Intellect modifier (min 1) per long rest."
+      "feature_description": "Learn the Nephilim Siphon list. Bonus action: bind a creature within 30 feet for 1 minute; it has disadvantage on attacks against creatures other than you. Uses = Intellect modifier (min 1) per long rest."
     },
     {
       "calling_id": 51,
@@ -37208,7 +37208,7 @@
       "key": "burning_wings",
       "name": "Burning Wings",
       "type": "bonus",
-      "description": "Learn Seraphim Invocations. Bonus action: for 1 minute gain fly speed 30 feet (hover). Uses = proficiency bonus per long rest. While flying, Grace Bolt fire die becomes 1d6.",
+      "description": "Learn Seraphim Siphons. Bonus action: for 1 minute gain fly speed 30 feet (hover). Uses = proficiency bonus per long rest. While flying, Grace Bolt fire die becomes 1d6.",
       "data": {
         "dice": null,
         "save": null,
@@ -38796,7 +38796,7 @@
       "key": "enochian_binding",
       "name": "Enochian Binding",
       "type": "bonus",
-      "description": "Learn the Nephilim Invocation list. Bonus action: bind a creature within 30 feet for 1 minute; it has disadvantage on attacks against creatures other than you. Uses = Intellect modifier (min 1) per long rest.",
+      "description": "Learn the Nephilim Siphon list. Bonus action: bind a creature within 30 feet for 1 minute; it has disadvantage on attacks against creatures other than you. Uses = Intellect modifier (min 1) per long rest.",
       "data": {
         "dice": null,
         "save": null,
@@ -42011,9 +42011,9 @@
     {
       "id": 884,
       "key": "radiant_invocations",
-      "name": "Radiant Invocations",
+      "name": "Radiant Siphons",
       "type": "passive",
-      "description": "Learn two Radiant Invocations (Seal lists add more). Invocations modify Grace Bolt or grant at-will lesser miracles. You learn more at Radiant Invocations(2).",
+      "description": "Learn two Radiant Siphons (Seal lists add more). Siphons modify Grace Bolt or grant at-will lesser miracles. You learn more at Radiant Siphons(2).",
       "data": {
         "dice": null,
         "save": null,
@@ -42023,7 +42023,7 @@
         "scaling": [
           {
             "level": 8,
-            "change": "Radiant Invocations(2): learn two more; one may be greater"
+            "change": "Radiant Siphons(2): learn two more; one may be greater"
           }
         ],
         "duration": null,
@@ -43797,7 +43797,7 @@
       "key": "virtues_mend",
       "name": "Virtue's Mend",
       "type": "bonus",
-      "description": "Learn Virtue Invocations. Bonus action: touch a creature to restore 1d8 + Intellect HP. Uses = Intellect modifier (min 1) per long rest.",
+      "description": "Learn Virtue Siphons. Bonus action: touch a creature to restore 1d8 + Intellect HP. Uses = Intellect modifier (min 1) per long rest.",
       "data": {
         "dice": "1d8+Intellect",
         "save": null,
@@ -116555,13 +116555,13 @@
         "scaling": [
           {
             "level": 8,
-            "change": "Radiant Invocations(2): learn two more; one may be greater"
+            "change": "Radiant Siphons(2): learn two more; one may be greater"
           }
         ],
         "duration": null,
         "recharge": null,
         "action_type": "passive",
-        "description": "Learn two Radiant Invocations (Seal lists add more). Invocations modify Grace Bolt or grant at-will lesser miracles. You learn more at Radiant Invocations(2)."
+        "description": "Learn two Radiant Siphons (Seal lists add more). Siphons modify Grace Bolt or grant at-will lesser miracles. You learn more at Radiant Siphons(2)."
       },
       "link_id": 366,
       "legacy_feature_id": null,
@@ -116582,8 +116582,8 @@
       "uses_scaling": null,
       "on_weapon_hit": false,
       "description": null,
-      "name": "Radiant Invocations",
-      "feature_description": "Learn two Radiant Invocations (Seal lists add more). Invocations modify Grace Bolt or grant at-will lesser miracles. You learn more at Radiant Invocations(2)."
+      "name": "Radiant Siphons",
+      "feature_description": "Learn two Radiant Siphons (Seal lists add more). Siphons modify Grace Bolt or grant at-will lesser miracles. You learn more at Radiant Siphons(2)."
     },
     {
       "role_id": 35,
@@ -117255,7 +117255,7 @@
         "duration": null,
         "recharge": null,
         "action_type": "passive",
-        "description": "Learn two additional Radiant Invocations."
+        "description": "Learn two additional Radiant Siphons."
       },
       "link_id": 387,
       "legacy_feature_id": null,
@@ -117276,8 +117276,8 @@
       "uses_scaling": null,
       "on_weapon_hit": false,
       "description": null,
-      "name": "Radiant Invocations",
-      "feature_description": "Learn two Radiant Invocations (Seal lists add more). Invocations modify Grace Bolt or grant at-will lesser miracles. You learn more at Radiant Invocations(2)."
+      "name": "Radiant Siphons",
+      "feature_description": "Learn two Radiant Siphons (Seal lists add more). Siphons modify Grace Bolt or grant at-will lesser miracles. You learn more at Radiant Siphons(2)."
     },
     {
       "role_id": 35,
@@ -138173,7 +138173,7 @@
     },
     {
       "key": "pact_of_the_sigil_blade",
-      "name": "Pact of the Sigil Blade",
+      "name": "Bond of the Sigil Blade",
       "owner": "wraith",
       "pool": "style",
       "level": 1,
@@ -138181,7 +138181,7 @@
     },
     {
       "key": "pact_of_the_choir",
-      "name": "Pact of the Choir",
+      "name": "Bond of the Choir",
       "owner": "wraith",
       "pool": "style",
       "level": 1,
@@ -138189,7 +138189,7 @@
     },
     {
       "key": "pact_of_the_scripture",
-      "name": "Pact of the Scripture",
+      "name": "Bond of the Scripture",
       "owner": "wraith",
       "pool": "style",
       "level": 1,
@@ -138197,7 +138197,7 @@
     },
     {
       "key": "pact_of_the_feather",
-      "name": "Pact of the Feather",
+      "name": "Bond of the Feather",
       "owner": "wraith",
       "pool": "style",
       "level": 1,
@@ -138281,7 +138281,7 @@
       "owner": "wraith",
       "pool": "talent",
       "level": 2,
-      "text": "Needs the Pact of the Sigil Blade. Your marked weapon sheds dim light 10 ft (on or off at will), and once per turn, while you have 1 or more Cracks, its hit can deal radiant instead of its normal damage type."
+      "text": "Needs the Bond of the Sigil Blade. Your marked weapon sheds dim light 10 ft (on or off at will), and once per turn, while you have 1 or more Cracks, its hit can deal radiant instead of its normal damage type."
     },
     {
       "key": "chain_reach",
@@ -138297,7 +138297,7 @@
       "owner": "wraith",
       "pool": "talent",
       "level": 2,
-      "text": "Bonus action: spend a Pact Magic slot to regain embers equal to its rank (up to your maximum).",
+      "text": "Bonus action: spend a Bond Magic slot to regain embers equal to its rank (up to your maximum).",
       "uses": {
         "count": 1,
         "rest": "long"
@@ -138313,11 +138313,11 @@
     },
     {
       "key": "twofold_pact",
-      "name": "Twofold Pact",
+      "name": "Twofold Bond",
       "owner": "wraith",
       "pool": "talent",
       "level": 2,
-      "text": "Choose a second Pact Boon.",
+      "text": "Choose a second Bond.",
       "extra_pick": "style"
     },
     {
@@ -138326,7 +138326,7 @@
       "owner": "wraith",
       "pool": "talent",
       "level": 6,
-      "text": "Needs the Pact of the Sigil Blade. When you take the Attack action, you attack 2 times."
+      "text": "Needs the Bond of the Sigil Blade. When you take the Attack action, you attack 2 times."
     },
     {
       "key": "ascendant_wings",
@@ -138362,7 +138362,7 @@
       "owner": "wraith",
       "pool": "talent",
       "level": 6,
-      "text": "Needs the Pact of the Choir. While your angel is within 100 ft, every die you roll to regain HP counts as its highest number."
+      "text": "Needs the Bond of the Choir. While your angel is within 100 ft, every die you roll to regain HP counts as its highest number."
     },
     {
       "key": "hymns_of_the_first_choir",
@@ -138370,7 +138370,7 @@
       "owner": "wraith",
       "pool": "talent",
       "level": 6,
-      "text": "Needs the Pact of the Scripture. Write two 1st-rank ritual spells from any role's list into your book and cast them as rituals. You can copy in more ritual spells you find, of ranks up to half your Wraith level."
+      "text": "Needs the Bond of the Scripture. Write two 1st-rank ritual spells from any role's list into your book and cast them as rituals. You can copy in more ritual spells you find, of ranks up to half your Wraith level."
     },
     {
       "key": "grace_leech",
@@ -138394,7 +138394,7 @@
       "owner": "wraith",
       "pool": "talent",
       "level": 10,
-      "text": "Needs the Pact of the Sigil Blade. Hits with your marked weapon deal + your Intellect modifier radiant (at least +1)."
+      "text": "Needs the Bond of the Sigil Blade. Hits with your marked weapon deal + your Intellect modifier radiant (at least +1)."
     },
     {
       "key": "brighter_wound",
@@ -138504,7 +138504,7 @@
       "owner": "wraith",
       "pool": "capstone",
       "level": 20,
-      "text": "Bonus action: for 1 minute Grace Bolt can hit up to six creatures within 60 ft (they needn't be near each other), Siphon Grace heals your Intellect modifier + proficiency, and you regain one Pact Magic slot at the start of each of your turns.",
+      "text": "Bonus action: for 1 minute Grace Bolt can hit up to six creatures within 60 ft (they needn't be near each other), Siphon Grace heals your Intellect modifier + proficiency, and you regain one Bond Magic slot at the start of each of your turns.",
       "uses": {
         "count": 1,
         "rest": "long"
@@ -138516,7 +138516,7 @@
       "owner": "wraith",
       "pool": "capstone",
       "level": 20,
-      "text": "Spend 1 minute in prayer to regain all your Pact Magic slots.",
+      "text": "Spend 1 minute in prayer to regain all your Bond Magic slots.",
       "uses": {
         "count": 1,
         "rest": "long"
@@ -138528,7 +138528,7 @@
       "owner": "wraith",
       "pool": "capstone",
       "level": 20,
-      "text": "You get one more Pact Magic slot (5 in all) and one more Heaven's Arcanum use per long rest.",
+      "text": "You get one more Bond Magic slot (5 in all) and one more Heaven's Arcanum use per long rest.",
       "more_uses": {
         "feature": "Heaven's Arcanum",
         "count": 1
@@ -138870,7 +138870,7 @@
       "owner": "seal_of_the_virtue",
       "pool": "talent",
       "level": 11,
-      "text": "Action: give any number of your temporary HP to allies within 30 ft. Or spend a Pact Magic slot: every ally within 30 ft regains 2d8 + your Intellect modifier HP (the slot heal is once per short rest).",
+      "text": "Action: give any number of your temporary HP to allies within 30 ft. Or spend a Bond Magic slot: every ally within 30 ft regains 2d8 + your Intellect modifier HP (the slot heal is once per short rest).",
       "uses": {
         "count": 1,
         "rest": "short"

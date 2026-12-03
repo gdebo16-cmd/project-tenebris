@@ -1,0 +1,115 @@
+/* MonsterBrowser.tsx: search and filters on top, then the matching monsters as cards in a box that scrolls.
+   Colours: base/frost.css. */
+
+.browser { display: flex; flex-direction: column; gap: 10px; }
+
+/* ---- search and faction ---- */
+.controls { display: flex; gap: 8px; flex-wrap: wrap; }
+.search, .faction {
+    height: 40px;
+    padding: 0 12px;
+    box-sizing: border-box;
+    border: 1px solid var(--ui-line);
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-field);
+    color: var(--ui-text);
+    font: inherit;
+    font-size: 16px;            /* smaller makes phones zoom in when it's tapped */
+}
+.search { flex: 2 1 220px; }
+.faction { flex: 1 1 180px; min-width: 0; cursor: pointer; }
+.search:focus, .faction:focus { outline: none; border-color: color-mix(in srgb, var(--ui-accent) 70%, transparent); }
+
+/* ---- the ranks: chips, the chosen one lit ---- */
+.ranks { display: flex; gap: 6px; flex-wrap: wrap; }
+.rank {
+    height: 30px;
+    padding: 0 12px;
+    border: 1px solid var(--ui-line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ui-muted);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+.rank:hover { background: var(--ui-hover); color: var(--ui-text); }
+.rank[aria-pressed='true'] {
+    border-color: color-mix(in srgb, var(--ui-accent) 55%, transparent);
+    background: var(--ui-active);
+    color: var(--ui-accent);
+}
+
+.note { margin: 0; color: var(--ui-faint); font-size: 13px; }
+
+/* ---- the results: grouped by faction, in a box that scrolls ---- */
+.results {
+    max-height: 460px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-right: 4px;
+}
+.group {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    margin: 0 0 6px;
+    padding: 4px 0;
+    background: var(--ui-glass-solid);
+    color: var(--ui-faint);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+.cards {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 8px;
+}
+.card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    border: 1px solid var(--ui-line);
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-chip);
+}
+.picture {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    object-fit: cover;
+    display: grid;
+    place-items: center;
+    background: var(--ui-active);
+    color: var(--ui-accent);
+    font-weight: 700;
+}
+.text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.meta { color: var(--ui-muted); font-size: 12px; }
+.add {
+    flex: none;
+    height: 32px;
+    min-width: 56px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-accent);
+    color: var(--ui-accent-ink);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.add:hover:not(:disabled) { filter: brightness(1.08); }
+.add:disabled { opacity: 0.6; cursor: default; }

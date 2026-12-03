@@ -5457,7 +5457,7 @@
     ],
     "skill_fixed": [],
     "spell_stat": "INT",
-    "spellcasting": "Pact Magic (Intellect): a few spell slots, all of your highest rank, that come back on a short or long rest. 1 slot at level 1, 2 from level 2; rank 2 at 3, rank 3 at 5, rank 4 at 7, rank 5 at 9; 3 slots at 11, 4 at 17.",
+    "spellcasting": "Bond Magic (Intellect): a few spell slots, all of your highest rank, that come back on a short or long rest. 1 slot at level 1, 2 from level 2; rank 2 at 3, rank 3 at 5, rank 4 at 7, rank 5 at 9; 3 slots at 11, 4 at 17.",
     "caster_type": "half",
     "saving_throws": [
       "CON",
@@ -5479,8 +5479,8 @@
         "proficiency": 2,
         "features": [
           {
-            "name": "Pact Magic",
-            "description": "You cast Wraith spells with a few pact slots, all of your highest slot rank, and every slot comes back on a short or long rest. Slots: 1 at level 1, 2 from level 2, 3 from 11, 4 from 17. Slot rank: 1st at level 1, 2nd from 3, 3rd from 5, 4th from 7, 5th from 9. Spell attack = proficiency + Intellect modifier; spell DC = 8 + proficiency + Intellect modifier. Casting stat: Intellect.",
+            "name": "Bond Magic",
+            "description": "You cast Wraith spells with a few bond slots, all of your highest slot rank, and every slot comes back on a short or long rest. Slots: 1 at level 1, 2 from level 2, 3 from 11, 4 from 17. Slot rank: 1st at level 1, 2nd from 3, 3rd from 5, 4th from 7, 5th from 9. Spell attack = proficiency + Intellect modifier; spell DC = 8 + proficiency + Intellect modifier. Casting stat: Intellect.",
             "data": {
               "action_type": "passive"
             }

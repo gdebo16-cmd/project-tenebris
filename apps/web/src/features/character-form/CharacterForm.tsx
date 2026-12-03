@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { ApiError } from '../../api.ts';
 import Loader from '../../components/ui/Loader.jsx';
 import styles from '../../styles/features/character-form/CharacterForm.module.css';
+import ui from '../../styles/components/layout/Page.module.css';
 import FormHeader from '../../components/character-form/FormHeader.tsx';
 import FormTabs, { isFormTab, type FormTabId } from '../../components/character-form/FormTabs.tsx';
 import { useCharacterForm, useCreateCharacter, useSaveTab } from './queries.ts';
@@ -29,8 +30,7 @@ export default function CharacterForm() {
     if (!id) {
         return (
             <div className={styles.page}>
-                <p className={styles.back}><Link to="/home">Back to home</Link></p>
-                <h1 className={styles.title}>New character</h1>
+                <FormTop title="New character" />
                 <NewCharacter tab={tab} />
             </div>
         );
@@ -38,8 +38,7 @@ export default function CharacterForm() {
 
     return (
         <div className={styles.page}>
-            <p className={styles.back}><Link to="/home">Back to home</Link></p>
-            <h1 className={styles.title}>Edit character</h1>
+            <EditTop id={id} />
             <SavedHeader id={id} />
             <FormTabs active={tab} onSelect={selectTab} />
             <div className={styles.panel} role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
@@ -51,6 +50,27 @@ export default function CharacterForm() {
             </div>
         </div>
     );
+}
+
+// The page's title, with the ways out as buttons beside it: Home, and back to the character's sheet once it's finished
+// (an unfinished character has no sheet yet)
+function FormTop({ title, sheetId }: { title: string; sheetId?: string }) {
+    return (
+        <div className={styles.top}>
+            <h1 className={styles.title}>{title}</h1>
+            <nav className={styles.topActions} aria-label="Leave the form">
+                <Link className={`${ui.btn} ${ui.small}`} to="/home">Home</Link>
+                {sheetId && <Link className={`${ui.btn} ${ui.small} ${ui.primary}`} to={`/characters/${sheetId}`}>Back to character</Link>}
+            </nav>
+        </div>
+    );
+}
+
+// The edit page's top: "Back to character" only for a finished character (the form data is already loading for
+// the header below, so this asks for nothing new)
+function EditTop({ id }: { id: string }) {
+    const form = useCharacterForm(id);
+    return <FormTop title="Edit character" sheetId={form.data && !form.data.is_draft ? id : undefined} />;
 }
 
 // /characters/new: makes the draft straight away (no name yet: the server calls it "One with no name"),
