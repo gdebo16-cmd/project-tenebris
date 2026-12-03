@@ -83,7 +83,7 @@ test('every sheet has a header and the roll feed', () => {
 
 test('the DM page has its own blocks, with no repeats', () => {
     const dm = SHEET_BLOCKS.dm;
-    for (const block of ['initiative', 'tableRolls', 'party', 'encounter', 'dmNotes', 'monHeader', 'pcHeader']) assert.ok(dm.includes(block));
+    for (const block of ['initiative', 'tableRolls', 'party', 'encounter', 'dmNotes', 'boardMap', 'monHeader', 'pcHeader']) assert.ok(dm.includes(block));
     assert.equal(new Set(dm).size, dm.length);
     assert.ok(dm.length <= MAX_ITEMS);
 });

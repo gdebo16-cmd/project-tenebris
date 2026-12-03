@@ -28,6 +28,7 @@ import { InitiativeBlock } from '../../dm/InitiativeBlock.tsx';
 import { NotesBlock } from '../../dm/NotesBlock.tsx';
 import { PartyBlock } from '../../dm/PartyBlock.tsx';
 import { TableRollsBlock } from '../../dm/TableRollsBlock.tsx';
+import { DmMapBlock } from '../../dm/DmMapBlock.tsx';
 
 // The phone tabs of each kind of layout (decision A: phones follow the layout, grouped under these). null = always shown.
 const SHEET_TABS = [
@@ -203,6 +204,7 @@ const DM_BLOCK_DEFS = {
     party: { label: 'Party', fills: true, sheets: ['dm'], phoneTab: 'party', Component: () => <PartyBlock /> },
     encounter: { label: 'Encounter', fills: true, sheets: ['dm'], phoneTab: 'encounter', Component: () => <EncounterBlock /> },
     dmNotes: { label: 'Notes', fills: true, sheets: ['dm'], phoneTab: 'notes', Component: () => <NotesBlock /> },
+    boardMap: { label: 'Map', fills: true, sheets: ['dm'], phoneTab: 'turns', Component: () => <DmMapBlock /> },
     monHeader: current('monster', 'header'),
     monHealth: current('monster', 'health'),
     monCore: current('monster', 'core'),

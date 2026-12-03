@@ -27,7 +27,7 @@ export const SHEET_BLOCKS: Record<SheetKind, readonly string[]> = {
     character: ['header', 'health', 'core', 'stats', 'skills', 'conditions', 'rest', 'actionPanel', 'actions', 'spells', 'gear', 'features', 'rollFeed'],
     monster: ['header', 'health', 'core', 'stats', 'skills', 'conditions', 'actions', 'legendary', 'features', 'traits', 'rollFeed'],
     // The DM page: its own blocks, then the current monster's and the current player's sheet blocks
-    dm: ['initiative', 'tableRolls', 'party', 'encounter', 'dmNotes',
+    dm: ['initiative', 'tableRolls', 'party', 'encounter', 'dmNotes', 'boardMap',
         'monHeader', 'monHealth', 'monCore', 'monStats', 'monSkills', 'monConditions', 'monActions', 'monLegendary', 'monFeatures', 'monTraits',
         'pcHeader', 'pcHealth', 'pcCore', 'pcStats', 'pcSkills', 'pcConditions', 'pcActions', 'pcSpells', 'pcGear', 'pcFeatures'],
 };

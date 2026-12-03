@@ -1,5 +1,10 @@
-/* The DM window's minimap (turn economy E5) */
+/* The DM's map: the Map tile of the DM sheet (DmMapBlock.tsx) */
 .map { width: 100%; height: 100%; display: block; user-select: none; touch-action: none; }
 .token { cursor: grab; }
 .initial { font-size: 6px; fill: #fff; font-weight: 700; pointer-events: none; }
 .hp { font-size: 5px; fill: #ffd8d0; pointer-events: none; paint-order: stroke; stroke: #000; stroke-width: 1.2px; }
+/* the tile: the heading, then the map in whatever room is left (the whole board always shows, never cut off) */
+.tile { display: flex; flex-direction: column; height: 100%; box-sizing: border-box; }
+.fit { flex: 1; min-height: 0; position: relative; }
+/* the map takes the room it is given and never asks for more: it is laid over the box, the whole board scaled to fit */
+.fit > .map { position: absolute; inset: 0; }

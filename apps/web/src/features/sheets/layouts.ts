@@ -51,10 +51,10 @@ export const DEFAULT_LAYOUTS: Record<SheetKind, SheetLayout> = {
         ],
     },
     //  columns 1–3             4–7                       8–12
-    //  initiative (1–7)        party (1–6)               encounter (1–6)
-    //  rolls (8–12)            player header (7–9)       monster header (7–9)
-    //  notes (13–16)           player health (10–12)     monster health (10–12)
-    //                          player afflictions (13–16) monster actions (13–16)
+    //  initiative (1–7)        map (1–9)                 encounter (1–6)
+    //  rolls (8–12)                                      monster header (7–9)
+    //  notes (13–16)           party (10–16)             monster health (10–12)
+    //                                                    monster actions (13–16)
     //  (the other current-monster / current-player blocks are hidden: add them in the editor)
     dm: {
         version: 2,
@@ -62,10 +62,8 @@ export const DEFAULT_LAYOUTS: Record<SheetKind, SheetLayout> = {
             { block: 'initiative', col: 1, row: 1, colSpan: 3, rowSpan: 7 },
             { block: 'tableRolls', col: 1, row: 8, colSpan: 3, rowSpan: 5 },
             { block: 'dmNotes', col: 1, row: 13, colSpan: 3, rowSpan: 4 },
-            { block: 'party', col: 4, row: 1, colSpan: 4, rowSpan: 6 },
-            { block: 'pcHeader', col: 4, row: 7, colSpan: 4, rowSpan: 3 },
-            { block: 'pcHealth', col: 4, row: 10, colSpan: 4, rowSpan: 3 },
-            { block: 'pcConditions', col: 4, row: 13, colSpan: 4, rowSpan: 4 },
+            { block: 'boardMap', col: 4, row: 1, colSpan: 4, rowSpan: 9 },
+            { block: 'party', col: 4, row: 10, colSpan: 4, rowSpan: 7 },
             { block: 'encounter', col: 8, row: 1, colSpan: 5, rowSpan: 6 },
             { block: 'monHeader', col: 8, row: 7, colSpan: 5, rowSpan: 3 },
             { block: 'monHealth', col: 8, row: 10, colSpan: 5, rowSpan: 3 },
