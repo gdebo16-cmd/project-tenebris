@@ -89,6 +89,19 @@ function SelectOptions({ sweep, setSweep, brush, setBrush }: Pick<ToolbarProps, 
     );
 }
 
+// The Delete tool: what a drag removes (the Map Editor; a Play Session has no painted ground, so objects), and the brush
+function DeleteOptions({ editing, eraseWhat, setEraseWhat, brush, setBrush }: Pick<ToolbarProps, 'eraseWhat' | 'setEraseWhat' | 'brush' | 'setBrush'> & { editing: boolean }) {
+    return (
+        <>
+            {editing && (
+                <Segmented label="What a drag removes" value={eraseWhat} onChange={setEraseWhat}
+                    options={[{ id: 'all', label: 'Everything', title: 'Objects and painted ground' }, { id: 'objects', label: 'Objects' }, { id: 'ground', label: 'Ground', title: 'What is painted: walls, rules, looks, height' }]} />
+            )}
+            <BrushRow brush={brush} setBrush={setBrush} />
+        </>
+    );
+}
+
 // The dock and its panel. Players see Move and Measure; the DM also gets Delete and the panels.
 // dockExtras: more dock buttons from the page (the camera menu), after a divider.
 export function Toolbar(props: ToolbarProps & { dockExtras?: ReactNode }) {
@@ -127,9 +140,9 @@ export function Toolbar(props: ToolbarProps & { dockExtras?: ReactNode }) {
     const options: ReactNode =
         tool.type === 'move' && isDm && !selectedToken ? <SelectOptions sweep={sweep} setSweep={setSweep} brush={brush} setBrush={setBrush} />
         : tool.type === 'measure' || tool.type === 'shape' ? <MeasureOptions tool={tool} setTool={setTool}>{props.children}</MeasureOptions>
-        : tool.type === 'erase' && editing ? <BrushRow brush={brush} setBrush={setBrush} />
+        : tool.type === 'erase' && isDm ? <DeleteOptions editing={editing} eraseWhat={props.eraseWhat} setEraseWhat={props.setEraseWhat} brush={brush} setBrush={setBrush} />
         : null;
-    const hint = <StatusLine message={message} guide={props.guide} selectedToken={selectedToken} tool={tool} editing={editing} isDm={isDm} sweep={sweep} inline={!!options} />;
+    const hint = <StatusLine message={message} guide={props.guide} selectedToken={selectedToken} tool={tool} editing={editing} isDm={isDm} sweep={sweep} eraseWhat={props.eraseWhat} inline={!!options} />;
 
     return (
         <>

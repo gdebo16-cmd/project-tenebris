@@ -1,7 +1,7 @@
 import { type ReactNode } from 'react'
 import { type SceneData, type Token } from './tableQueries.ts'
 import { type Tool } from './tableTypes.ts'
-import { type SelectedObject, type ObjectMode } from './useTableController.ts'
+import { type SelectedObject, type ObjectMode, type EraseWhat } from './useTableController.ts'
 import { type SceneLook } from '@tenebris/rules/board'
 
 export type ToolbarProps = {
@@ -25,7 +25,8 @@ export type ToolbarProps = {
         onResetFog: () => void;
         onClearMap: () => void;
         brush: number; setBrush: (b: number) => void;
-        sweep: boolean; setSweep: (on: boolean) => void;    // the DM's pointer: a drag selects objects (Sweep)
+        sweep: boolean; setSweep: (on: boolean) => void;
+        eraseWhat: EraseWhat; setEraseWhat: (what: EraseWhat) => void;   // the Delete tool: what a drag removes    // the DM's pointer: a drag selects objects (Sweep)
         message: string;                            // what went wrong (shown in red)
         guide?: string;                             // what the next click does, when that depends on the step (an act's target, a cone's second click)
         boardSize?: ReactNode;

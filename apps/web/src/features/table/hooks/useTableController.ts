@@ -78,7 +78,7 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
     // Sweep (the DM's pointer): a drag across the board selects every object it passes, instead of turning the camera
     const [sweep, setSweep] = useState(false);
     const sweeping = isDm && tool.type === 'move' && sweep;
-    const painting = isDm && (PAINT_TOOLS.includes(tool.type) || sweeping);
+    const painting = isDm && (PAINT_TOOLS.includes(tool.type) || sweeping);   // (the Delete tool is one: 'erase')
     function paintHexes(hexes: Hex[]) {
         const what = brushOf(tool);
         if (!data?.scene || !what || hexes.length === 0) return;
@@ -86,8 +86,11 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
     }
     // ---- the Delete tool (table toolbar TB5, spec: docs/specs/table-toolbar.md) ----
     // A click removes ONE thing, the top one: a token on that hex, else the object covering it, else what is painted
-    // there. A drag only erases paint, so sweeping the mouse can't take tokens or objects with it.
-    // In a Play Session nothing is painted by hand, so a click removes a token or an object and a drag does nothing.
+    // there. A drag removes what eraseWhat says, from every hex under the brush: 'all' (objects and painted ground),
+    // 'objects' or 'ground'. Tokens are never swept away: each one is a click, and asks first.
+    // In a Play Session nothing is painted by hand, so a drag removes objects only.
+    const [eraseWhat, setEraseWhat] = useState<EraseWhat>('all');
+    const erasing: EraseWhat = editing ? eraseWhat : 'objects';
     const lastDelete = useRef({ key: '', at: 0 });
     function deleteAt(hexes: Hex[], click: Hex | null) {
         if (!data?.scene || hexes.length === 0) return;
@@ -107,8 +110,13 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
             const objectHex = objectKey ? hexFromKey(objectKey) : null;
             if (objectHex) return paint.mutate({ sceneId, hexes: [objectHex], feature: null }, done);
         }
-        if (!editing) return;
-        paint.mutate({ sceneId, hexes, clear: 'paint' }, done);
+        // the objects under the stroke, by the hex each is saved under (a house covers several: it goes whole)
+        const objectHexes = erasing === 'ground' ? [] : [...new Set(hexes.map((h) => objectKeyAt(features, hexKey(h))).filter((k): k is string => !!k))]
+            .map(hexFromKey).filter((h): h is Hex => !!h);
+        const removeObjects = () => objectHexes.length > 0 && paint.mutate({ sceneId, hexes: objectHexes, feature: null }, done);
+        if (erasing === 'objects') return removeObjects();
+        // the ground first, then the objects: one after the other, so the two saves never cross
+        paint.mutate({ sceneId, hexes, clear: 'paint' }, { onSuccess: () => { setMessage(''); if (erasing === 'all') removeObjects(); }, onError: done.onError });
     }
     // a finished stroke from the board: the Delete tool has its own rule, every other brush paints
     function strokeOn(hexes: Hex[], click: Hex | null) {
@@ -134,8 +142,14 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
     const selectedObject = selectedObjects.length === 1 ? selectedObjects[0] : null;
     const setPickedObject = (key: string | null) => setPicked(key ? [key] : []);
     // a click: that object alone (empty ground: nothing). With Shift: add it to the selection, or take it off again.
+    // A click on an object reaches here twice (from the object, then from the board under it): the second, a moment
+    // later on the same object, is the same click and is dropped. (Without this, Shift + click added it, then took it off.)
+    const lastPick = useRef({ key: '', at: 0 });
     function pickAt(hex: Hex, add: boolean) {
         const key = objectKeyAt(features, hexKey(hex));
+        const now = Date.now();
+        if (key && lastPick.current.key === key && now - lastPick.current.at < 400) return;
+        lastPick.current = { key: key ?? '', at: now };
         if (!add) return setPickedObject(key);
         if (key) setPicked((keys) => (keys.includes(key) ? keys.filter((k) => k !== key) : [...keys, key]));
     }
@@ -374,9 +388,12 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
 
 
     return {
-        hexes, radius, frame, campId, editing, tv, eyesToken, eyesAt, eyesFace, shownTokens, shownFog, lookThrough, data, error, terrain, walkPlan, move, remove, cameraStyle, setCameraStyle, fitKey, setFitKey, surfaces, features, walls, look, heights, setLook, dpr, showPerf, noEffects, tool, setTool, selected, setSelected, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, summonKind, setSummonKind, message, setMessage, boardRef, lines, isDm, tokens, overlays, fog, feed, removeOverlay, resetFog, acting, setActing, brush, setBrush, clearMap, painting, shapeOrigin, newest, notices, selectedToken, turns, currentAt, selectedAt, canMove, done, onHexClick, onStroke, onTokenClick, mode, selectedObject, selectedObjects, clearObjects: () => setPicked([]), sweep, setSweep, turnObject, sizeObject, objectMode, setObjectMode, deleteObject,
+        hexes, radius, frame, campId, editing, tv, eyesToken, eyesAt, eyesFace, shownTokens, shownFog, lookThrough, data, error, terrain, walkPlan, move, remove, cameraStyle, setCameraStyle, fitKey, setFitKey, surfaces, features, walls, look, heights, setLook, dpr, showPerf, noEffects, tool, setTool, selected, setSelected, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, summonKind, setSummonKind, message, setMessage, boardRef, lines, isDm, tokens, overlays, fog, feed, removeOverlay, resetFog, acting, setActing, brush, setBrush, clearMap, painting, shapeOrigin, newest, notices, selectedToken, turns, currentAt, selectedAt, canMove, done, onHexClick, onStroke, onTokenClick, mode, selectedObject, selectedObjects, clearObjects: () => setPicked([]), sweep, setSweep, eraseWhat: erasing, setEraseWhat, turnObject, sizeObject, objectMode, setObjectMode, deleteObject,
     };
 }
+
+// What a drag with the Delete tool removes: everything, only objects, or only painted ground
+export type EraseWhat = 'all' | 'objects' | 'ground';
 
 // O5: what the next click on the board does to the selected object. null = an ordinary click (select / deselect).
 export type ObjectMode = 'move' | 'copy' | null;

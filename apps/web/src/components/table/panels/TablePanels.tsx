@@ -63,6 +63,7 @@ export function TablePanels({ c }: { c: TableController }) {
                 onClearMap={() => data?.scene && clearMap.mutate(data.scene.id, done)}
                 brush={brush} setBrush={setBrush}
                 sweep={c.sweep} setSweep={c.setSweep}
+                eraseWhat={c.eraseWhat} setEraseWhat={c.setEraseWhat}
                 dockExtras={<CameraMenu c={c} />}
                 boardSize={mode === 'editor' && scene ? (
                     <BoardSize scene={scene} error={setLook.error ? messageOf(setLook.error) : undefined}

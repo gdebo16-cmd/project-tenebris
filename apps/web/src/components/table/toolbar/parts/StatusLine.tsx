@@ -1,9 +1,12 @@
 import { type Token } from '../../../../features/table/hooks/tableQueries.ts'
 import { type Tool, PAINT_TOOLS } from '../../../../features/table/hooks/tableTypes.ts'
+import { type EraseWhat } from '../../../../features/table/hooks/useTableController.ts'
 import hud from '../../../../styles/components/table/hud/Hud.module.css'
 
 // What a click does now, in a few words (or, in red, what went wrong)
-function hintFor(tool: Tool, selectedToken: Token | null, editing: boolean, isDm: boolean, sweep: boolean): string {
+const ERASE_DRAG: Record<EraseWhat, string> = { all: 'drag removes objects and painted ground', objects: 'drag removes objects', ground: 'drag removes painted ground' };
+
+function hintFor(tool: Tool, selectedToken: Token | null, editing: boolean, isDm: boolean, sweep: boolean, eraseWhat: EraseWhat): string {
     if (selectedToken) return `${selectedToken.name}: click a hex to move there`;
     switch (tool.type) {
         case 'move':
@@ -12,7 +15,7 @@ function hintFor(tool: Tool, selectedToken: Token | null, editing: boolean, isDm
                 : 'Click a token to move it, or an object to select it · Shift + click selects more';
         case 'measure': return 'Drag from one hex to another to measure';
         case 'shape': return 'Click the board to place the shape';
-        case 'erase': return editing ? 'Click a token, an object or painted ground to remove it · drag erases paint' : 'Click a token or an object to remove it';
+        case 'erase': return `Click a token or an object to remove it · ${ERASE_DRAG[eraseWhat]}`;
         case 'place': return 'Click a hex to place it';
         case 'building': return 'Click a hex for the building\'s middle';
         case 'feature': return 'Click a hex to place it';
@@ -21,7 +24,7 @@ function hintFor(tool: Tool, selectedToken: Token | null, editing: boolean, isDm
 }
 
 // The hint above the dock. inline: inside the tool options card instead of its own pill.
-export function StatusLine({ message, guide = '', selectedToken, tool, editing, isDm, sweep = false, inline = false }: {
+export function StatusLine({ message, guide = '', selectedToken, tool, editing, isDm, sweep = false, eraseWhat = 'all', inline = false }: {
     message: string;
     guide?: string;
     selectedToken: Token | null;
@@ -29,9 +32,10 @@ export function StatusLine({ message, guide = '', selectedToken, tool, editing, 
     editing: boolean;
     isDm: boolean;
     sweep?: boolean;
+    eraseWhat?: EraseWhat;
     inline?: boolean;
 }) {
-    const text = message || guide || hintFor(tool, selectedToken, editing, isDm, sweep);
+    const text = message || guide || hintFor(tool, selectedToken, editing, isDm, sweep, eraseWhat);
     if (!text) return null;
     const look = inline ? hud.optionsHint : `${hud.glass} ${hud.hint}`;
     return <p className={`${look} ${message ? hud.hintError : ''}`} role={message ? 'alert' : 'status'}>{text}</p>;
