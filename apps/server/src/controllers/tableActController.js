@@ -26,6 +26,7 @@ import * as Dm from '../models/dmModel.js';
 import { turnOfToken, chargeOf, keyOfToken, madHeld } from './turnKeeper.js';
 import { ask, ASK_SECONDS } from './reactionAsk.js';
 import { rng } from '../dice.js';
+import { clearAttacksBy } from './attackController.js';
 
 // A token's sheet as a Creature: a character's, or a stat block (a monster's or a summon's, E2c). An old summon
 // placed before E2c has none (null).
@@ -43,7 +44,7 @@ export async function creatureOfToken(row) {
 
 // Who may act for this token: its owner (a player's own character), or the DM (anyone, monsters included).
 // Answers { token, isDm, creature } or null after sending an error.
-async function actorOf(req, res) {
+export async function actorOf(req, res) {
     if (!req.session.userId) { res.status(401).json({ error: 'Not logged in' }); return null; }
     const token = await Scenes.getToken(Number(req.params.id));
     const role = token ? await Monsters.memberRole(token.campaign_id, req.session.userId) : null;
@@ -185,6 +186,7 @@ export async function runAct(who, request) {
     const turnsNow = reacted.initiative ?? out.initiative;
     if (turnsNow) tellTurns(io, who.token.campaign_id, turnsNow);     // the action (or bonus / reaction) shows as used
     await tellTable(io, who.token.campaign_id, await Scenes.getScene(scene.id));
+    if (!who.reaction) clearAttacksBy(io, who.token.id);     // BA2: the attack it declared on the board has been rolled (an opportunity attack is not that one)
     return { forDm, forPlayers };
 }
 

@@ -18,6 +18,7 @@ import { dmKey, useDmChange, useDmPage } from './dmQueries.ts';
 import { DmContext, type DmTools } from '../../components/dm/DmContext.tsx';
 import { ReactionAsk, ReactionWait } from '../../components/table/panels/ReactionAsk.tsx';
 import { MadnessWheel } from '../../components/table/panels/MadnessWheel.tsx';
+import { PendingAttacks } from '../../components/sheets/PendingAttacks.tsx';
 import '../../styles/components/table/hud.css';     // the pop-ups below are in the board's HUD style
 
 type Pick = { id: number; turnKey: string } | null;
@@ -108,6 +109,8 @@ export default function DmPage() {
             <ReactionAsk />
             <ReactionWait />
             <MadnessWheel />
+            {/* BA2: attacks the DM declared on the board (monsters' and any other), rolled here */}
+            <PendingAttacks which={(a) => a.campaignId === Number(campId)} />
         </DmContext.Provider>
     );
 }

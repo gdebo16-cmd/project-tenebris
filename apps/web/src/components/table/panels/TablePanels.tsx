@@ -1,10 +1,10 @@
-import { useRef, useState, useEffect } from 'react'
+import { useRef } from 'react'
 import { type SceneLook } from '@tenebris/rules/board'
 import { type TableController } from '../../../features/table/hooks/useTableController.ts'
 import { Toolbar } from '../toolbar/Toolbar.tsx'
 import { messageOf } from '../../../features/table/hooks/tableUtils.ts'
 import { ActCard } from './ActCard.tsx'
-import { ActionSide } from './ActionSide.tsx'
+import { AttackBanner } from './AttackBanner.tsx'
 import { ShapeList } from '../toolbar/ShapePanels.tsx'
 import { Feed } from './Feed.tsx'
 import { TurnBar } from './TurnBar.tsx'
@@ -25,9 +25,6 @@ import '../../../styles/components/table/hud.css'
 export function TablePanels({ c }: { c: TableController }) {
     const { campId, editing, data, remove, look, setLook, tool, setTool, setSelected, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, summonKind, setSummonKind, message, setMessage, isDm, tokens, overlays, feed, removeOverlay, resetFog, acting, setActing, brush, setBrush, clearMap, shapeOrigin, selectedToken, turns, canMove, done, mode } = c;
     const scene = data?.scene;
-    // the selected token's action block beside the board (turn economy E3): opened by Attack on its card
-    const [attackOpen, setAttackOpen] = useState(false);
-    useEffect(() => setAttackOpen(false), [selectedToken?.id]);
     // BA1: the card (the action choice) for anything this person may act for: a player's own, any token for the DM.
     // Never on the TV (the players' view)
     const showCard = !editing && !c.tv && !!selectedToken && tool.type === 'move' && canMove(selectedToken);
@@ -94,14 +91,10 @@ export function TablePanels({ c }: { c: TableController }) {
             {/* E3: the selected token's turn (movement left, Dash, what it has used), on a card by the board (Play Session only) */}
             {showCard && selectedToken && (
                 <ActCard campId={campId} token={selectedToken} turns={turns} acting={acting} setMessage={setMessage} dm={isDm}
-                    setActing={(a) => { setActing(a); setMessage(''); }}
-                    attackOpen={attackOpen} onAttack={() => { setAttackOpen(!attackOpen); if (attackOpen) setActing(null); }} />
+                    setActing={(a) => { setActing(a); setMessage(''); }} />
             )}
-            {/* E3/E4: its action block beside the board, opened by Attack */}
-            {showCard && selectedToken && attackOpen && (
-                <ActionSide campId={campId} token={selectedToken} turns={turns} acting={acting} dm={isDm}
-                    setActing={(a) => { setActing(a); setMessage(''); }} onClose={() => { setAttackOpen(false); setActing(null); }} />
-            )}
+            {/* BA2: who attacks whom, on every board at the table (the TV too) */}
+            {!editing && <AttackBanner campId={campId} />}
             {/* the players' view (the TV) has no tools, only the camera */}
             {c.tv && <CameraDock c={c} />}
             {!editing && <BoardPill c={c} />}

@@ -10,15 +10,13 @@ import { ActionChoice } from './ActionChoice.tsx'
 import hud from '../../../styles/components/table/hud/Hud.module.css'
 import styles from '../../../styles/components/table/hud/ActionBar.module.css'
 
-export function ActCard({ campId, token, turns, acting, setActing, attackOpen, onAttack, setMessage, dm }: {
+export function ActCard({ campId, token, turns, acting, setActing, setMessage, dm }: {
     campId: string;
     token: Token;
     turns: Turns | null;
     dm: boolean;
     acting: Acting | null;
     setActing: (a: Acting | null) => void;
-    attackOpen: boolean;                 // the weapon and spell list is open beside the board
-    onAttack: () => void;                // open or close it
     setMessage: (m: string) => void;     // why the last move or action was refused (shown in the hint line)
 }) {
     const actions = useTokenActions(token.id);
@@ -42,8 +40,7 @@ export function ActCard({ campId, token, turns, acting, setActing, attackOpen, o
                 {marks.length > 0 && <span className={styles.mark}>{marks.join(' · ')}</span>}
                 {madOn && <span className={styles.mad}>Mad: attacks {madOn}</span>}
             </div>
-            <ActionChoice campId={campId} token={token} turns={turns} acting={acting} setActing={setActing} setMessage={setMessage}
-                attackOpen={attackOpen} onAttack={onAttack} dm={dm} />
+            <ActionChoice campId={campId} token={token} turns={turns} acting={acting} setActing={setActing} setMessage={setMessage} dm={dm} />
         </section>
     );
 }

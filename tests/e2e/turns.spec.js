@@ -88,6 +88,8 @@ test('turn economy: movement, actions, Dash and the reset, as the server keeps t
     const foeActions = await (await dm.request.get(`/api/tokens/${foe.id}/actions`)).json();
     const claw = foeActions.choices.find((c) => c.kind === 'weapon' && c.cost === 'action');
     if (claw) {
+      // the test hero has few HP and a hero at 0 can't walk: a temporary 30 keeps the strike from dropping it (the end clears it)
+      expect((await player.request.post(`${sheetUrl}/temp-hp`, { data: { amount: 30 } })).ok()).toBeTruthy();
       expect((await act(dm, foe.id, claw.key, hero.id)).ok()).toBeTruthy();
       expect((await turnsNow()).uses[foeKey].action).toBe(true);
     }

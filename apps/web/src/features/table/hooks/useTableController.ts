@@ -3,6 +3,7 @@ import { boardOf, boardHexes, wallsOf, sightOf, hexKey, hexFromKey, objectKeyAt,
 import { shownTurn } from '../../../components/table/board/models/BoardModels.tsx'
 import { useParams, useSearchParams } from 'react-router'
 import { useScene, usePaint, usePlaceToken, useMoveToken, useRemoveToken, useTableSync, useSetLook, useTableFeed, useTableAct, useAddAffliction, useAddOverlay, useRemoveOverlay, useResetFog, useClearMap, useChangeFeature, useTokenActions, type Token, type PlaceRequest } from './tableQueries.ts'
+import { DECLARE, useDeclareAttack } from './attackQueries.ts'
 import { turnBudgetOf } from './turnBudget.ts'
 import { FEET_PER_HEX } from '@tenebris/rules/board'
 import { visibleFrom } from '@tenebris/rules/sight'
@@ -73,6 +74,7 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
     const feed = useTableFeed(board).data;
     const tableAct = useTableAct(board);
     const addAffliction = useAddAffliction(board);
+    const declare = useDeclareAttack();
     const addOverlay = useAddOverlay();
     const removeOverlay = useRemoveOverlay();
     const resetFog = useResetFog();
@@ -395,6 +397,10 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
             e.stopPropagation();
             if (wasDrag(e)) return;
             if (acting.mode === 'area') return clickHex({ q: token.q, r: token.r }, e);
+            if (acting.choice.key === DECLARE.key) {       // BA2: Attack, then the target: declared, rolled on the sheet
+                return declare.mutate({ tokenId: selectedToken.id, target: token.id },
+                    { onSuccess: () => { setActing(null); setMessage(''); }, onError: (err) => setMessage(messageOf(err)) });
+            }
             tableAct.mutate({ tokenId: selectedToken.id, actionKey: acting.choice.key, castLevel: acting.castLevel ?? undefined, target: token.id },
                 { onSuccess: () => { setActing(null); setMessage(''); }, onError: (err) => setMessage(messageOf(err)) });
             return;

@@ -9,7 +9,7 @@ only thing done through the board are mechanics, movement, and action choice."
 This replaces turn-economy decision 5 ("Attack pulls up the character sheet's action block beside the board") and the
 action block that grew from it (weapons, spells, Help, Use an Object, condition rolls, Add affliction all on the board).
 
-**Status: written 2026-12-02 (Claude); Gabriel answered its questions the same day. BA1 and BA5 done (branch `feat/board-ultra`); BA2, BA3, BA4, BA6 and BA7 not started.** Ask before each step.
+**Status: written 2026-12-02 (Claude); Gabriel answered its questions the same day. BA1, BA2 and BA5 done (branch `feat/board-ultra`); BA3, BA4, BA6 and BA7 not started.** Ask before each step.
 
 ## What is there today (checked 2026-12-02)
 
@@ -87,6 +87,28 @@ action block that grew from it (weapons, spells, Help, Use an Object, condition 
   DM page's monster sheet) then shows "Attacking the Bandit" with only the weapons and spells that reach it; picking
   one rolls through the existing act route (range, sight, edges, reactions, the feed: all as now). It can be cancelled.
   Help also takes a target on the board, but needs no sheet.
+  **Done 2026-12-02 (Claude; Gabriel: "Go for it").** Board: **Attack** (the action bar) puts the board into "click
+  the target" (`DECLARE` in `features/table/hooks/attackQueries.ts`); the click sends `POST /api/tokens/:id/declare
+  { target }`. While one is declared, Attack shows pressed, and pressing it again cancels it. Every board at the table
+  (the TV too) shows "Pip attacks the Bandit" under the turn bar (`AttackBanner.tsx`, `GET /api/campaigns/:id/attacks`).
+  Sheet: a card in the HUD's look at the bottom right (`components/sheets/PendingAttacks.tsx`, `GET /api/attacks/pending`):
+  "Pip attacks the Bandit 5 ft", the weapons and spells that reach (`attacksReaching()` in `combat.ts`: in range, not
+  Help, not a healing spell), Cancel. The character sheet shows its own character's; the DM sheet shows every one the
+  DM declared at that table (monsters'). A click rolls it through `POST /api/tokens/:id/act` with the target, and the
+  card shows the feed entry ("… uses Longsword", hit or miss, damage). `runAct` then clears the declaration (not for an
+  opportunity attack). Server: `apps/server/src/controllers/attackController.js` (kept in memory; the declarer also
+  hears about it on their own channel, as the sheet page doesn't join the table's). **The weapon and spell list beside
+  the board is gone** (`ActionBlock.tsx`, `ActionSide.tsx` deleted). Checks: `packages/rules/test/combat.test.ts`, the
+  BA2 test in `tests/e2e/actions.spec.js` (declare off its turn refused; the DM cancels one; the sheet's card rolls it);
+  the card and the banner seen by screenshot.
+  Decisions made while building (Gabriel to keep or change):
+  - Declaring spends nothing; rolling it spends the action (or the bonus action for a bonus weapon or spell), as before.
+  - A new declaration replaces the creature's last one. A player declares on its own turn in a fight; the DM any time.
+  - Out of combat it works too (nothing is counted); BA4 makes such an attack start combat.
+  - Spells are cast at their lowest level on the one target. **Area spells (a fireball's circle) have no place to be
+    aimed now**; it needs an answer: aim the area on the board after picking it on the sheet, or cast it on the target's
+    hex?
+  - Declarations live in the server's memory: a restart forgets them (press Attack again).
 - **BA3 Initiate combat.** A board button for the DM: the lineup appears with every creature on the board; monsters
   are rolled at once; each player's slot waits for the Initiative tile on their sheet; an x takes anyone out. The fight
   starts when every slot is filled (or the DM starts it early). Replaces the DM's one-press "Roll initiative".

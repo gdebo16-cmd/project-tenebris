@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { characterToCreature, type SheetData } from '../src/creature.ts';
-import { checkTableAct, resolveTableAct, reachFt, outcomeLine, actChoices, actCostOf, type Placed } from '../src/combat.ts';
+import { checkTableAct, resolveTableAct, reachFt, outcomeLine, actChoices, actCostOf, attacksReaching, type ActChoice, type Placed } from '../src/combat.ts';
 import { canSee, areaHexes, visibleFrom, checkArea, hexLine } from '../src/sight.ts';
 import { hexKey } from '../src/board.ts';
 import { fixedDice } from './helpers.ts';
@@ -137,4 +137,13 @@ test('actCostOf: weapons spend the action, a spell what it is cast with (E2)', (
     assert.equal(actCostOf(quick, quick.spells.find((sp) => sp.name === 'Mend')!.key), 'bonus');
     assert.equal(actCostOf(hero, hero.spells.find((sp) => sp.name === 'Blaze')!.key), 'action');
     assert.equal(actCostOf(hero, 'nothing'), null);
+});
+
+test('attacksReaching: only what reaches the target, never Help or a healing spell (board actions BA2)', () => {
+    const c = (key: string, rangeFt: number, extra: Partial<ActChoice> = {}): ActChoice =>
+        ({ key, name: key, kind: 'weapon', rangeFt, area: false, heals: false, baseLevel: null, detail: '', cost: 'action', ...extra });
+    const all = [c('sword', 5), c('bow', 320), c('fire', 60, { kind: 'spell' }), c('mend', 30, { kind: 'spell', heals: true }), c('help', 5, { kind: 'help' })];
+    assert.deepEqual(attacksReaching(all, 5).map((x) => x.key), ['sword', 'bow', 'fire']);
+    assert.deepEqual(attacksReaching(all, 30).map((x) => x.key), ['bow', 'fire']);
+    assert.deepEqual(attacksReaching(all, 400).map((x) => x.key), []);
 });

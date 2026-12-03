@@ -1,0 +1,26 @@
+/* Who attacks whom (AttackBanner.tsx): small glass pills under the turn bar, top centre. Glass from Hud.module.css. */
+.list {
+    position: fixed;
+    top: calc(var(--hud-gap) + 104px);      /* under the turn bar */
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    pointer-events: none;
+}
+.banner {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    white-space: nowrap;
+    animation: bannerIn 160ms ease-out;
+}
+.banner svg { color: var(--hud-accent); }
+.banner strong { font-weight: 600; }
+@keyframes bannerIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }

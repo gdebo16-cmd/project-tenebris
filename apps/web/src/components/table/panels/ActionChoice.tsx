@@ -2,23 +2,24 @@
 // board. The same for a player's character and the DM's monster: Attack, Dash, Dodge, Disengage, Hide, Search, Help,
 // Use an Object, and End turn on its own turn. Everything else (which weapon or spell, rolls, conditions) is done on
 // the sheet. Drawn inside the action bar (ActCard.tsx).
-// For now Attack still opens the weapon and spell list beside the board (ActionBlock.tsx); BA2 moves that to the sheet.
-import { type Token, type Turns, useTokenActions, useDash, useDodge, useDisengage, useHide, useSearch, useUseObject, useEndTurn, useScene } from '../../../features/table/hooks/tableQueries.ts'
+// Attack (BA2): then a click on the target declares the attack; it is rolled on the attacker's sheet (PendingAttacks.tsx).
+// While one is declared, Attack shows pressed, and pressing it again cancels it.
+import { type Token, type Turns, campOf, useTokenActions, useDash, useDodge, useDisengage, useHide, useSearch, useUseObject, useEndTurn, useScene } from '../../../features/table/hooks/tableQueries.ts'
 import { type Acting } from '../../../features/table/hooks/tableTypes.ts'
 import { turnBudgetOf, tokenKey } from '../../../features/table/hooks/turnBudget.ts'
 import { messageOf } from '../../../features/table/hooks/tableUtils.ts'
 import { type ActChoice } from '@tenebris/rules/combat'
 import { HudIcon, type HudIconName } from '../hud/HudIcon.tsx'
+import { DECLARE, useTableAttacks, useCancelAttack } from '../../../features/table/hooks/attackQueries.ts'
 import styles from '../../../styles/components/table/hud/ActionBar.module.css'
 
 // Help is picked like an attack: then the foe next to the helper is clicked on the board
 const HELP: ActChoice = { key: 'help', name: 'Help', kind: 'help', rangeFt: 5, area: false, heals: false, baseLevel: null,
     detail: 'the next attack on a foe next to you has advantage', cost: 'action' };
 
-export function ActionChoice({ campId, token, turns, acting, setActing, setMessage, attackOpen, onAttack, dm }: {
+export function ActionChoice({ campId, token, turns, acting, setActing, setMessage, dm }: {
     campId: string; token: Token; turns: Turns | null; dm: boolean;
     acting: Acting | null; setActing: (a: Acting | null) => void; setMessage: (m: string) => void;
-    attackOpen: boolean; onAttack: () => void;          // the weapon and spell list beside the board (until BA2)
 }) {
     const actions = useTokenActions(token.id);
     const dash = useDash(campId);
@@ -29,6 +30,9 @@ export function ActionChoice({ campId, token, turns, acting, setActing, setMessa
     const useObject = useUseObject(campId);
     const endTurn = useEndTurn(campId);
     const scene = useScene(campId);
+    const declared = useTableAttacks(Number(campOf(campId))).find((a) => a.attackerTokenId === token.id);
+    const cancel = useCancelAttack();
+    const aiming = acting?.choice.key === DECLARE.key;
     const b = turnBudgetOf(token, turns, actions.data?.speedFt ?? null);
 
     // Mad (A2b-5): until it has attacked the one the wheel chose, its action is kept for that attack
@@ -50,7 +54,11 @@ export function ActionChoice({ campId, token, turns, acting, setActing, setMessa
 
     return (
         <div className={styles.row} aria-label="Action">
-            {button('attack', 'Attack', 'Pick what to attack with, then click the target', onAttack, { off: attackOff, pressed: attackOpen })}
+            {declared
+                ? button('attack', 'Attack', `Attacking ${declared.target}: roll it on the sheet. Press to cancel`, () => cancel.mutate(declared.id, done), { off: '', pressed: true })
+                : button('attack', 'Attack', 'Click the target; the attack is rolled on the sheet',
+                    () => setActing(aiming ? null : { choice: DECLARE, castLevel: null, mode: 'target', kind: 'circle', sizeFt: 10, keepTurns: 0 }),
+                    { off: attackOff, pressed: aiming })}
             {button('dash', 'Dash', `Another ${b.speedFt ?? '…'} ft of movement this turn`, () => dash.mutate(token.id, done), { pending: dash.isPending })}
             {button('dodge', 'Dodge', 'Until its next turn: attacks against it have disadvantage', () => dodge.mutate(token.id, done), { pending: dodge.isPending })}
             {button('disengage', 'Disengage', 'For the rest of this turn: moving away provokes no opportunity attacks', () => disengage.mutate(token.id, done), { pending: disengage.isPending })}
