@@ -31,7 +31,7 @@ import { usePhotoOn, setPhotoSamples } from '../../../features/table/hooks/photo
 import { PathTracer } from '../../three/PathTracer.tsx'
 import '../../three/shaderShim.ts'
 import { photoSky } from './lighting/photoSky.ts'
-import { liveMood, glideMood } from './lighting/moodGlide.ts'
+import { liveMood, glideMood, liveSun, glideSun } from './lighting/moodGlide.ts'
 import { startZoom } from '../../../features/table/hooks/tableUtils.ts'
 import { MeshReflectorMaterial, Environment, Lightformer, Clouds, Cloud } from '@react-three/drei'
 
@@ -281,28 +281,28 @@ const skySun = new Vector3(0, 1, 0);
 function Sun({ mood, reach, shadowSize, castShadow }: { mood: MoodTune; reach: number; shadowSize: number; castShadow: boolean }) {
     const L = useTune()['Lights'];
     const light = useRef<DirectionalLight>(null);
-    const now = useRef({ height: mood.sunHeight, turn: mood.sunTurn, power: mood.sunPower, skyHeight: mood.skyHeight });   // where the sun is right now
-    const goalColor = useMemo(() => new Color(), []);
-    const startColor = useRef(mood.sun).current;     // the colour on first load, so the sun doesn't fade in from white
+    // where this mood's sun should be: the light's direction and the sky's sun disc (moodGlide.ts moves it there along
+    // an arc across the sky, and remembers where it is even if the board's scene is rebuilt)
+    const goal = useMemo(() => ({
+        light: new Vector3(...sunFromAngles(mood.sunHeight, mood.sunTurn, 1)),
+        sky: new Vector3(...sunFromAngles(mood.skyHeight, mood.sunTurn, 1)),
+        power: mood.sunPower,
+        colour: mood.sun,
+    }), [mood.sunHeight, mood.sunTurn, mood.skyHeight, mood.sunPower, mood.sun]);
+    glideSun(goal, L.sunGlide, 0);                  // the very first time: start right there
 
     useFrame((_, delta) => {
         if (!light.current) return;
-        const sun = now.current;
-        const speed = L.sunGlide;
-        // each frame, move a little closer to where this mood's sun should be (delta keeps the speed the same at any frame rate)
-        sun.height = MathUtils.damp(sun.height, mood.sunHeight, speed, delta);
-        sun.turn = MathUtils.damp(sun.turn, mood.sunTurn, speed, delta);
-        sun.power = MathUtils.damp(sun.power, mood.sunPower, speed, delta);
-        sun.skyHeight = MathUtils.damp(sun.skyHeight, mood.skyHeight, speed, delta);
-        skySun.set(...sunFromAngles(sun.skyHeight, sun.turn, 1));   // distance 1: only the direction matters to the sky
-        // put the light there, at that strength, and blend its colour the same way
-        light.current.position.set(...sunFromAngles(sun.height, sun.turn, L.sunDistance));
-        light.current.intensity = sun.power * L.sunScale;
-        light.current.color.lerp(goalColor.set(mood.sun), 1 - Math.exp(-speed * delta));
+        // each frame, a little closer to where this mood's sun should be (delta keeps the speed the same at any frame rate)
+        glideSun(goal, L.sunGlide, Math.min(delta, 0.1));
+        skySun.copy(liveSun.sky);
+        light.current.position.copy(liveSun.light).multiplyScalar(L.sunDistance);
+        light.current.intensity = liveSun.power * L.sunScale;
+        light.current.color.copy(liveSun.colour);
     });
 
     return (
-        <directionalLight ref={light} castShadow={castShadow} color={startColor}
+        <directionalLight ref={light} castShadow={castShadow} color={liveSun.colour}
             shadow-mapSize={[shadowSize, shadowSize]} shadow-camera-near={1} shadow-camera-far={L.shadowFar}
             shadow-camera-left={-reach} shadow-camera-right={reach} shadow-camera-top={reach} shadow-camera-bottom={-reach}
             shadow-bias={L.shadowBias} shadow-normalBias={L.shadowNormalBias} />
