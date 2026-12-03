@@ -94,17 +94,10 @@ export default function DmPage() {
 
     return (
         <DmContext.Provider value={dm}>
-            <header id={layout.siteTitle}>
-                <img src="/icons/Logo.png" alt="Eldrid Tales Logo" className={layout.titleLogo} />
-            </header>
-
             <div className={`${sheet.page} ${layout.sheetArea}`}>
                 <SheetLayout kind="dm" />
             </div>
 
-            <footer className={layout.footer}>
-                <p>© Eldrid Tales LLC</p>
-            </footer>
             {/* a monster's reactions (opportunity attacks included) ask the DM here, and a Mad creature's wheel spins */}
             <ReactionAsk />
             <ReactionWait />

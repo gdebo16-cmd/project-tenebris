@@ -142,6 +142,7 @@ textarea.input { height: auto; min-height: 110px; padding: 10px 12px; resize: ve
 }
 @media (max-width: 640px) {
     .page { padding: 16px 16px 96px; gap: 20px; }          /* room at the bottom for the tab bar */
+    .actions .primary { order: -1; }                       /* the main button first, where the eye starts */
     .grid2, .grid3 { grid-template-columns: minmax(0, 1fr); }
     .grid4 { grid-template-columns: minmax(0, 1fr); }
 }

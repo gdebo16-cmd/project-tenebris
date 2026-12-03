@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api.ts';
 import { keys } from '../../queries.ts';
+import ui from '../../styles/components/layout/Page.module.css';
 import styles from '../../styles/features/campaign/JoinCampaign.module.css';
 
 
@@ -33,26 +34,18 @@ export default function JoinCampaign() {
     }, [code]);
 
     return (
-        <>
-        <header id={styles.siteTitle}>
-            <img src="/icons/Logo.png" alt="Eldrid Tales Logo" className={styles.titleLogo} />
-            <h1>Join a Tale</h1>
-        </header>
-        <main className={styles.page}>
-        <div>
-        {error ? (
-            <>
-              <p>{error}</p>
-              <Link to="/campaign_list">Back to your Tales</Link>
-            </>
-        ) : (
-            <p>Joining Tale...</p>
-        )}
-        </div>
+        <main className={ui.page}>
+            <div className={`${ui.card} ${ui.cardPad} ${styles.box}`}>
+                <h1 className={ui.title}>Join a tale</h1>
+                {error ? (
+                    <>
+                        <p className={ui.error} role="alert">{error}</p>
+                        <Link className={ui.btn} to="/campaign_list">Back to your tales</Link>
+                    </>
+                ) : (
+                    <p className={ui.subtitle}>Joining the tale…</p>
+                )}
+            </div>
         </main>
-        <footer>
-            <p className={styles.footerText}>© Eldrid Tales LLC</p>
-        </footer>
-        </>
     );
 }

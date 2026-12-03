@@ -59,10 +59,6 @@ export default function CharacterSheetPage() {
 
     return (
         <SheetContext.Provider value={tools}>
-            <header id={layout.siteTitle}>
-                <img src="/icons/Logo.png" alt="Eldrid Tales Logo" className={layout.titleLogo} />
-            </header>
-
             <div className={`${styles.page} ${layout.sheetArea}`}>
                 <SheetLayout />
                 <RollOrb open={orbOpen} rolls={feed} onToggle={() => setOrbOpen((o) => !o)} />
@@ -70,9 +66,6 @@ export default function CharacterSheetPage() {
             {/* BA2: an attack declared on the board for this character, rolled here */}
             <PendingAttacks which={(a) => a.characterId === Number(id)} />
 
-            <footer className={layout.footer}>
-                <p>© Eldrid Tales LLC</p>
-            </footer>
         </SheetContext.Provider>
     );
 }
