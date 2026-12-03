@@ -76,6 +76,11 @@ the action pieces; the TV never shows a player's actions or sheet.
 - **P2 Health on the remote.** The health bar (current, max, temp), the amount and − / + buttons, through the same
   server routes as the sheet; conditions as small notes under it. At 0 HP: the death boxes and the death roll.
   **Done when:** a change on the phone shows on the sheet and the TV at once, and back.
+  **Built 2026-12-03 (Claude):** `features/play/RemoteHealth.tsx` (the bar with the numbers on it, the notes, − amount +
+  and Ward, the death boxes and Death roll at 0 HP) and `features/play/useLiveSheet.ts` (the remote listens to the
+  table's news and reloads the sheet when its token's HP or conditions change). Checked in a throwaway tale: phone
+  Damage 1 -> the board's token 8/9; the DM's Heal 1 -> the phone 9/9 without a reload; the DM's Bleeding -> the note;
+  0 HP -> the death boxes. Not covered: the sheet page itself still only reloads on focus (as before the remote).
 - **P3 The pad moves.** The six arrows, one hex per press, movement left; up follows the TV's camera.
   **Done when:** a player walks round a wall to a spot using only the pad, and is stopped when out of movement.
 - **P4 The board's actions and targets.** The action bar's buttons and End turn on the remote; Attack and Help switch
