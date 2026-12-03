@@ -1,15 +1,11 @@
 /* The character form. Five tabs stay in one row at every width; phones use the short names. */
 
 .page {
+    /* the background picture: the site's own (base/frost.css) */
     box-sizing: border-box;
     min-height: 100vh;
-    padding: 1rem;
-    background: var(--background, rgb(23, 24, 25));
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
-    color: var(--text, #facd8d);
+    padding: 1rem;
+    color: var(--text);
     font-family: var(--fontfam, Georgia, serif);
 }
 
@@ -17,7 +13,7 @@
 
 .back { margin: 0; }
 
-.back a { color: var(--accent, #d4af37); }
+.back a { color: var(--accent); }
 
 .title {
     margin: 0;
@@ -30,15 +26,15 @@
     gap: 0.75rem 1rem;
     align-items: start;
     margin-bottom: 1rem;
-    border: 2px solid var(--border, #b27f50);
+    border: 2px solid var(--border);
     border-radius: 1.5rem;
     padding: 1rem;
-    background: var(--bg);
+    background: var(--ui-glass-deep);
 }
 
 .portraitButton {
     padding: 0;
-    border: 3px ridge var(--accent, #d4af37);
+    border: 3px ridge var(--accent);
     background: transparent;
     cursor: pointer;
     width: 4.75rem;
@@ -90,9 +86,9 @@
     width: 100%;
     font-size: 1rem;
     padding: 0.35rem 0.5rem;
-    color: var(--text, #facd8d);
-    background: var(--surface, #1a1030);
-    border: 1px solid var(--border, #b27f50);
+    color: var(--text);
+    background: var(--ui-glass);
+    border: 1px solid var(--border);
     border-radius: 4px;
     
 }
@@ -108,8 +104,8 @@
     align-self: flex-start;
     padding: 0.4rem 1rem;
     font: inherit;
-    color: var(--bg, #0d042c);
-    background: var(--accent, #d4af37);
+    color: var(--bg);
+    background: var(--accent);
     border: none;
     border-radius: 4px;
     cursor: pointer;
@@ -119,7 +115,7 @@
 
 .error {
     margin: 0.25rem 0 0;
-    color: #ffb4b4;
+    color: var(--ui-danger);
 }
 
 .portraitPanel {
@@ -127,7 +123,7 @@
     max-height: 16rem;
     overflow: auto;
     padding: 0.5rem;
-    border: 1px solid var(--border, #b27f50);
+    border: 1px solid var(--border);
     border-radius: 4px;
     scrollbar-width: none;
     border-radius: 1rem;
@@ -165,10 +161,10 @@
     height: 3rem;
     object-fit: cover;
     border-radius: 0.5rem;
-    border: 2px ridge var(--border, #b27f50);
+    border: 2px ridge var(--border);
 }
 
-.portraitPickSelected { border-color: var(--accent, #d4af37); }
+.portraitPickSelected { border-color: var(--accent); }
 
 .tabList {
     display: grid;
@@ -188,8 +184,8 @@
     font: inherit;
     font-size: 0.85rem;
     color: inherit;
-    background: var(--surface, #1a1030);
-    border: 1px solid var(--border, #b27f50);
+    background: var(--ui-glass);
+    border: 1px solid var(--border);
     border-radius: 1rem 1rem 0 0;
     cursor: pointer;
     margin-bottom: 0;
@@ -197,14 +193,14 @@
 
 .tabSelected {
     height: 4rem;
-    background: color-mix(in srgb, var(--accent, #d4af37) 35%, var(--surface, #1a1030));
-    border-bottom: 4px ridge var(--border, #b27f50);
+    background: color-mix(in srgb, var(--accent) 35%, var(--ui-glass));
+    border-bottom: 4px ridge var(--border);
 }
 
 .shortName { display: none; }
 
 .panel {
-    border: 2px ridge var(--border, #b27f50);
+    border: 2px ridge var(--border);
     border-radius: 0 0 1rem 1rem;
     padding: 0.75rem;
     height: 100%;

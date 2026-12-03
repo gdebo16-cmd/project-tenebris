@@ -87,7 +87,14 @@ export async function hiddenNow(campId) {
 // A hidden monster never reaches a player's (or the TV's) browser. A hidden character or summon still shows to its own
 // side, marked hidden (drawn faintly); the DM sees everyone, hidden ones marked.
 export const hiddenFromPlayers = (row, hidden) => row.kind === 'monster' && isHidden(hidden, row.id);
-const viewOf = (row, hidden) => (isHidden(hidden, row.id) ? { ...tokenView(row), hidden: true } : tokenView(row));
+// BA4: Dash out of combat makes a piece glide faster (looks only). By token id; kept in memory, off when a fight starts.
+const running = new Set();
+export function toggleRunning(tokenId) {
+    if (running.has(tokenId)) running.delete(tokenId); else running.add(tokenId);
+    return running.has(tokenId);
+}
+export function stopRunning(tokenIds) { for (const id of tokenIds) running.delete(id); }
+const viewOf = (row, hidden) => ({ ...tokenView(row), ...(isHidden(hidden, row.id) ? { hidden: true } : {}), ...(running.has(row.id) ? { running: true } : {}) });
 
 // The table as one viewer sees it. dm: everything. A player with the fog on: only what the party has seen.
 // hidden: who is hidden now (hiddenNow).
@@ -149,7 +156,9 @@ export async function tellTablesAbout(req, { characterId, campaignMonsterId }) {
 export function turnsView(raw) {
     const state = initiativeOf(raw);
     if (!state) return null;
-    return { round: state.round, turn: state.turn, order: state.order.map(({ kind, id, name }) => ({ kind, id, name })), uses: state.uses };
+    // BA3: while the lineup is open, who is in it and who has rolled (a character's roll; a monster's stays the DM's)
+    const lineup = state.lineup?.map(({ kind, id, name, roll, out }) => ({ kind, id, name, out, rolled: roll != null, roll: kind === 'character' ? roll : null }));
+    return { round: state.round, turn: state.turn, order: state.order.map(({ kind, id, name }) => ({ kind, id, name })), uses: state.uses, ...(lineup ? { lineup } : {}) };
 }
 
 // The DM rolled, moved on or ended the fight: tell every board in the campaign ('turns')

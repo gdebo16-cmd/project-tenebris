@@ -40,7 +40,6 @@ export function SettingsPanel({ editing, look, onLook, onResetFog, onClearMap, b
     const [size, setSize] = useState(look.map?.size ?? 30);
     return (
         <Section className={styles.panel} id="board-tab-panel-settings" labelledBy="board-tab-settings">
-            <h2 className={toolbar.panelTitle}>Settings</h2>
             <div className={styles.groups}>
                 <Group title="Mood and weather">
                     <Choice label="Mood">

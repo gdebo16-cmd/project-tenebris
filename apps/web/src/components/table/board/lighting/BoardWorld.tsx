@@ -109,7 +109,8 @@ function FogLayer({ y, seed, area, look }: { y: number; seed: number; area: numb
         uniforms: { uTime: waterTime, uSeed: { value: seed }, uColor: { value: new Color() }, uThickness: { value: 0 }, uDrift: { value: 0 } },
         vertexShader: FOG_VERTEX, fragmentShader: FOG_FRAGMENT, transparent: true, depthWrite: false, side: DoubleSide,
     }), [seed]);
-    material.uniforms.uColor.value.set(look.color);
+    if (typeof look.color === 'string') material.uniforms.uColor.value.set(look.color);
+    else material.uniforms.uColor.value = look.color;
     material.uniforms.uThickness.value = look.thickness;
     material.uniforms.uDrift.value = look.drift;
     useEffect(() => () => material.dispose(), [material]);
@@ -135,7 +136,8 @@ export function DriftingFog({ radius, look }: { radius: number; look: FogLook })
 // lands exactly on a pixel centre that's a divide by zero. The glow effect then smeared that one broken pixel into
 // a big black box across the screen: the flash. Here the brightness can never go above 1.)
 
-export type DustLook = { count: number; size: number; brightness: number; height: number; color: string };
+// color: a colour, or a shared Color object that changes by itself (the live, gliding mood colour: moodGlide.ts)
+export type DustLook = { count: number; size: number; brightness: number; height: number; color: string | Color };
 
 const DUST_VERTEX = /* glsl */ `
 uniform float uTime; uniform float uSize;

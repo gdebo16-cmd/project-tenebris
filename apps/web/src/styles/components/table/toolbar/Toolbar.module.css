@@ -1,286 +1,123 @@
-/* The DM's board tools: a compact, sectioned menu, collapsible, and usable on a phone. */
+/* The insides of the board's panels (Paint, Objects, Characters, Settings) and the tool options above the dock.
+   The panel card itself, the dock and the hint are the HUD's (hud/Hud.module.css); colours: ../hud.css. */
 
-.toolbar {
-    position: fixed;
-    top: 10dvh;
-    right: 0;
-    z-index: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    height: 89.85dvh;
-    max-width: 25dvw;
-    border-radius: 1.5rem 0 0 0;
-    border: 1px solid var(--border, #b27f50);
-    background: color-mix(in srgb, var(--background-color, #141414) 92%, transparent);
-    border-right: 1px solid var(--border, #b27f50);
-    
-    overflow: hidden;
-}
+/* ---- buttons: the look is TableControls.module.css (.tool); these only add what a place needs ---- */
+.btn { white-space: nowrap; }
+.btnRow { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.toolDanger, .toolDanger:hover { background: var(--hud-danger-bg); color: var(--hud-danger); }
 
-/* the Settings tab is open: a wider panel (its own width is set in SettingsPanel.module.css) */
-.toolbarWide {
-    max-width: min(52dvw, 780px);
-}
-
-.toolbarClosed {
-    width: 3.25dvw;
-    border-right: none;
-    
-}
-
-.headerTab.tabOn {
-    background: color-mix(in srgb, var(--accent, #d4af37) 28%, transparent);
-    
-}
-
-.toolbarOpen .headerTab {
-    padding: 0.25rem;
-    
-}
-
-.toolbarOpen {
-    flex-direction: row;
-    
-    
-}
-
-.header {
-    display: flex;
-    flex-direction: column;
-    padding: 0.5rem;
-    height: 100%;
-    gap: 8px;
-    border-right: 1px solid var(--border, #b27f50);
-}
-
-.headerTab {
-    margin: 0;
-    padding: 1rem;
-    min-height: 34px;
-    border-radius: 6px;
-    border: none;
-    background: color-mix(in srgb, var(--bg, #d4af37) 48%, transparent);
-    justify-content: center;
-    display: flex;
-    flex-direction: column;
-    flex-wrap: wrap;
-    flex: 1 0 auto;
-    gap: 6px;
-    color: inherit;
-    font: inherit;
-}
-.toolbarClosed .header {
-    border-bottom: none;
-}
-
-.tabIcon {
-    width: 1.5rem;
-    height: 1.5rem;
-    display: block;
-}
-
-/* the small gap between the tools (Move, Select, Delete) and the tabs (Paint, Object, Character, Settings) */
-.toolGap {
-    width: 60%;
-    height: 1px;
-    margin: 4px 0;
-    background: color-mix(in srgb, var(--accent, #d4af37) 45%, transparent);
-}
-
-.headerTools {
-    display: flex;
-    align-items: center;
-    flex-direction: column;
-    flex-wrap: wrap;
-    flex: 1 0 auto;
-    gap: 6px;
-}
-
-
-.moveBtn[aria-pressed="true"] {
-    background: color-mix(in srgb, var(--accent, #d4af37) 28%, transparent);
-    color: #1a1208;
-}
-
-
-.collapse {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: color-mix(in srgb, var(--bg, #d4af37) 48%, transparent);
-    border: none;
-    width: 2.75dvw;
-    height: 5.25dvh;
-    border-radius: 6px;
-    color: inherit;
-    font: inherit;
-    font-size: 14px;
-    line-height: 1;
-    cursor: pointer;
-    flex: 0 0 auto;      
-    padding: 0; 
-}
-
-.body {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    overflow: auto;
-    height: 100%;
-    scrollbar-width: none;
-}
-
-.panelTitle {
-    border-bottom: 1px solid color-mix(in srgb, var(--border, #b27f50) 40%, transparent);
-    padding: 8px;
-    margin: 8px;
-}
-
-.tool {
-    border: none;
-    border-radius: 6px;
-}
-
-.section {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 8px 0;
-    border-top: 1px solid color-mix(in srgb, var(--border, #b27f50) 40%, transparent);
-}
-
-.section:first-child {
-    border-top: none;
-    padding-top: 8px;
-}
-
+/* ---- sections inside a panel ---- */
+.section { display: flex; flex-direction: column; gap: 10px; }
 .sectionTitle {
-    margin: 0;
-    font-size: 10px;
-    font-weight: 650;
-    letter-spacing: 0.14em;
+    margin: 10px 0 0;
+    color: var(--hud-faint);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    opacity: 0.7;
 }
+.section > .sectionTitle:first-child { margin-top: 0; }
+.hint { margin: 0; color: var(--hud-muted); font-size: var(--hud-size-sm); }
+/* a panel mode's one-line explanation */
+.lead { margin: 0; color: var(--hud-muted); font-size: var(--hud-size-sm); line-height: 1.45; }
+/* the picked object's settings (brush, size, colour), boxed so they read as belonging to the pick */
+.picked { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: var(--hud-radius-sm); background: var(--hud-active); }
+.objectGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
 
-
-.tabs {
+/* ---- Terrain: a brush as a two-line row (name, then what it does) with a colour dot ---- */
+.rule {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(4.4rem, 1fr));
-    gap: 4px;
-    padding: 6px 0 4px;
-}
-
-.tab {
-    margin: 0;
-    border-radius: 6px;
-    border: 1px solid var(--border, #b27f50);
-    color: inherit;
-    font: inherit;
-    font-size: 11px;
-    font-weight: 650;
-    cursor: pointer;
-}
-
-.toolButtonList {
-    margin: 0;
-    padding: 0;
-}
-
-
-.surfaceButtonRow {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 4px;
-    margin: .5rem 0;
-    padding: 0;
-}
-
-.toolButton {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    margin: 5px 0;
-    padding: 0;
-    background: color-mix(in srgb, var(--bg, #d4af37) 48%, transparent);
-    border-radius: 6px;
-
-}
-
-.tabOn {
-    background: color-mix(in srgb, var(--accent, #d4af37) 28%, transparent);
-    border-color: var(--accent, #d4af37);
-}
-
-.hint {
-    margin: 0;
-    font-size: 12px;
-    opacity: 0.75;
-}
-
-
-
-.error { color: #f08a7a; opacity: 1; }
-
-.swatch {
-    display: inline-block;
-    width: 22px;
-    height: 22px;
-    border-radius: 4px;
-    vertical-align: middle;
-    margin-right: 6px;
-}
-
-.styleSelect { display: inline-flex; gap: 4px; }
-
-.toolDanger { border-color: #d0503c; color: #ffb3a6; }
-
-.inputRange {
-    accent-color: var(--accent, #d4af37);
-}
-
-.inputColor {
-    width: 32px;
-    height: 24px;
-    padding: 0;
-    border: 1px solid var(--border, #b27f50);
-    border-radius: 4px;
-    background: transparent;
-    cursor: pointer;
-}
-
-.mapForm {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
+    grid-template-columns: 14px 1fr;
+    column-gap: 10px;
     align-items: center;
+    width: 100%;
+    min-height: 0;
+    padding: 8px 10px;
+    text-align: left;
 }
+.rule:not([aria-pressed='true']):not(:hover) { background: transparent; }
+.ruleDot { grid-row: span 2; width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25); }
+.ruleName { font-weight: 600; }
+.ruleText { color: var(--hud-muted); font-size: var(--hud-size-sm); }
+.rule[aria-pressed='true'] .ruleText { color: inherit; opacity: 0.8; }
+.ruleDot[data-rule='rough'] { background: #a5835a; }
+.ruleDot[data-rule='steep'] { background: #d98b4b; }
+.ruleDot[data-rule='slick'] { background: #a8dcf0; }
+.ruleDot[data-rule='deep'] { background: #3d7fd6; }
+.ruleDot[data-rule='none'] { background: transparent; box-shadow: inset 0 0 0 1.5px var(--hud-faint); }
+.ruleDot[data-rule='slope'] { background: linear-gradient(135deg, #8a8a8a 50%, transparent 50%); }
+.ruleDot[data-rule='cliff'] { background: linear-gradient(90deg, #8a8a8a 50%, transparent 50%); border-radius: 2px; }
+.swatchNone { background: transparent; box-shadow: inset 0 0 0 1.5px var(--hud-faint); }
+.error { color: var(--hud-danger); }
 
+/* ---- the brush size (painting, placing objects, Delete in the editor) ---- */
+.brushRow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.brushLabel { color: var(--hud-muted); font-size: var(--hud-size-sm); }
+
+/* ---- Paint: effects, then the surfaces as a list with little pictures ---- */
+.paintSection { gap: 6px; }
+.paintList { display: flex; flex-direction: column; gap: 6px; }
+.paintCategory { display: flex; flex-direction: column; gap: 2px; }
+.surfaceTitle { margin: 6px 0 2px; color: var(--hud-muted); font-size: var(--hud-size-sm); font-weight: 600; text-transform: capitalize; }
+.surfaceButtonRow { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+.surfaceButton { display: flex; align-items: center; text-align: left; }
+/* list buttons sit flat on the panel until hovered or pressed */
+.surfaceButton:not([aria-pressed='true']):not(:hover), .objectButton:not([aria-pressed='true']):not(:hover) { background: transparent; }
+.swatchThumb {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin-right: 8px;
+    border-radius: 5px;
+    background: #444 center / cover no-repeat;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+.swatch { display: inline-block; width: 18px; height: 18px; margin-right: 8px; border-radius: 5px; vertical-align: middle; }
+
+/* ---- Objects and Characters: a search box, then lists of things to place ---- */
+.objectsSection, .objectsPanel, .objectList { display: flex; flex-direction: column; gap: 6px; }
+.objectCategory { display: flex; flex-direction: column; gap: 4px; }
+.searchInput { display: flex; }
+.objectButton { text-align: left; }
+.objectList .btnRow, .objectCategory .btnRow { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+
+/* ---- text boxes, dropdowns, sliders, colours ---- */
+.input, .select {
+    width: 100%;
+    min-height: 30px;
+    padding: 0 10px;
+    border: 1px solid var(--hud-line);
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.25);
+    color: var(--hud-text);
+    font: inherit;
+    font-size: var(--hud-size);
+}
+input.input[type='text'], input.input[type='search'] { height: 30px; padding: 0 10px; font-size: var(--hud-size); }
+.input:focus, .select:focus { outline: none; border-color: var(--hud-accent); }
+.textInput { font: inherit; font-size: var(--hud-size); }
+.inputRange { accent-color: var(--hud-accent); }
+.inputColor { width: 30px; height: 22px; padding: 0; border: 1px solid var(--hud-line); border-radius: 6px; background: transparent; cursor: pointer; }
+
+/* ---- Settings: the little forms (board size …) and the send arrow ---- */
+.mapForm { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .send {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 34px;
-    min-height: 34px;
+    display: inline-grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
     padding: 0;
-    border-radius: 6px;
-    border: 1px solid var(--accent, #d4af37);
-    background: var(--accent, #d4af37);
-    color: var(--bg, #0b4225);
+    border: 0;
+    border-radius: 8px;
+    background: var(--hud-accent);
+    color: #1a1208;
     font: inherit;
-    font-size: 16px;
-    line-height: 1;
+    font-size: 15px;
     cursor: pointer;
 }
+.send:disabled { opacity: 0.4; cursor: not-allowed; }
 
-.send:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-}
-
-/* Surface brush swatches: one colour per kind of ground (same colours as SURFACE_LOOK in TableScenery.tsx) */
+/* Surface swatches: one colour per kind of ground (same colours as SURFACE_LOOK in TableScenery.tsx) */
 .swatch[data-surface='grass'] { background: #3f6b2a; }
 .swatch[data-surface='moss'] { background: #5a6b33; }
 .swatch[data-surface='dirt'] { background: #6b5440; }
@@ -292,178 +129,3 @@
 .swatch[data-surface='bark'] { background: #5a4632; }
 .swatch[data-surface='woodfloor'] { background: #7a5a3a; }
 .swatch[data-surface='roof'] { background: #3a3a3e; }
-
-
-.paintList,
-.objectList {
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    height: 100%;
-    flex-wrap: nowrap;
-    align-items: center;
-    justify-content: flex-start;
-    
-}
-
-.paintCategory {
-    display: flex;
-    flex-direction: column;
-    
-
-}
-
-.surfaceTitle {
-    margin-bottom: 4px;
-    font-size: 12px;
-    font-weight: 650;
-    opacity: 0.85;
-    text-align: center;
-    text-transform: capitalize;
-    color: var(--text, #d4af37);
-    letter-spacing: 0.1em;
-}
-
-.paintSection {
-    scrollbar-width: none;
-}
-
-
-.surfaceButton {
-    width: 100%;
-    text-align: left;
-    background: color-mix(in srgb, var(--bg, #d4af37) 48%, transparent);
-    margin: .05rem 0;
-    padding: 0;
-    border-radius: 6px;
-}
-
-.swatchThumb {
-    display: inline-block;
-    width: 1.15em;
-    height: 1.15em;
-    margin-right: 6px;
-    border-radius: 3px;
-    background: #444 center / cover no-repeat;
-    vertical-align: -0.15em;
-    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 35%);
-    
-}
-
-.objectsPanel {
-    display: flex;
-    flex-direction: column;
-    
-    border-top: 1px solid color-mix(in srgb, var(--border, #b27f50) 40%, transparent);
-}
-
-
-.searchInput {
-    display: flex;
-    flex-direction: row;
-    width: 100%;
-    
-
-}
-.input {
-    width: 100%;
-    padding: 8px;
-    border-radius: 4px;
-    border: 1px solid color-mix(in srgb, var(--accent, #b27f50) 40%, transparent);
-    background: color-mix(in srgb, var(--bg, #d4af37) 48%, transparent);
-    color: var(--text, #d4af37);
-    
-}
-
-.input:focus {
-    outline: none;
-    border-color: var(--accent, #d4af37);
-}
-
-.objectList {
-    display: flex;
-    flex-direction: column;
-    scrollbar-width: none;
-
-}
-
-.objectCategory {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    padding: 1rem;
-    
-}
-
-
-.objectButton {
-    width: 100%;
-    text-align: left;
-    background: color-mix(in srgb, var(--bg, #d4af37) 48%, transparent);
-    margin: .25rem 0;
-    border-radius: 6px;
-}
-
-.select {
-    width: 100%;
-    padding: 8px;
-    border-radius: 4px;
-    border: 1px solid color-mix(in srgb, var(--accent, #b27f50) 40%, transparent);
-    background: color-mix(in srgb, var(--bg, #d4af37) 48%, transparent);
-    color: var(--text, #d4af37);
-    text-align: left;
-    background: color-mix(in srgb, var(--bg, #d4af37) 48%, transparent);
-    margin: .25rem 0;
-}
-
-@media (max-width: 700px) {
-    .toolbar {
-    right: 0;
-        bottom: max(8px, env(safe-area-inset-bottom));
-        max-width: 45dvw;
-    }
-
-    .toolbarClosed {
-        width: 10dvw;
-    }
-
-    .body {
-        scrollbar-width: none;
-    }
-
-    .btn {
-        min-height: 40px;
-        padding: 0 10px;
-    }
-
-    .send {
-        width: 40px;
-        min-height: 40px;
-    }
-
-    .collapse {
-        width: 40px;
-        height: 40px;
-    }
-
-    .tab {
-        min-height: 44px;
-        font-size: 11px;
-        padding: 6px 3px;
-    }
-
-    .paintList,
-    .objectList {
-        max-height: min(36dvh, 18rem);
-    }
-    .header .btn {
-        min-height: 40px;
-    }
-}
-
-/* a text box inside a tool panel (the summon's name): the site's base style makes inputs large, too large for here */
-.input.textInput {
-    font: inherit;
-    font-size: 13px;
-}

@@ -11,7 +11,7 @@ import { login } from './helpers.js';
 test.describe.configure({ mode: 'serial' });
 
 test('turn economy: movement, actions, Dash and the reset, as the server keeps them', async ({ browser }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(150_000);          // the player's 3D table and the TV view are slow pages in a test browser
   const dm = await (await browser.newContext()).newPage();
   const player = await (await browser.newContext()).newPage();
   await login(player, 'smoketest');
@@ -82,10 +82,14 @@ test('turn economy: movement, actions, Dash and the reset, as the server keeps t
     const waiting = await moveTo(player, hero.id, 0, -2);
     expect(waiting.status()).toBe(403);
     expect((await waiting.json()).error).toMatch(/isn't your turn/);
+    // a monster walks slower as it gets hurt, and the hero may have hit it: healed to full first
+    expect((await dm.request.post(`/api/sheets/monster/${monsterId}/hp`, { data: { action: 'heal', amount: 99 } })).ok()).toBeTruthy();
     expect((await moveTo(dm, foe.id, 1, -1)).ok()).toBeTruthy();                                    // next to the hero again
     const foeActions = await (await dm.request.get(`/api/tokens/${foe.id}/actions`)).json();
     const claw = foeActions.choices.find((c) => c.kind === 'weapon' && c.cost === 'action');
     if (claw) {
+      // the test hero has few HP and a hero at 0 can't walk: a temporary 30 keeps the strike from dropping it (the end clears it)
+      expect((await player.request.post(`${sheetUrl}/temp-hp`, { data: { amount: 30 } })).ok()).toBeTruthy();
       expect((await act(dm, foe.id, claw.key, hero.id)).ok()).toBeTruthy();
       expect((await turnsNow()).uses[foeKey].action).toBe(true);
     }
@@ -103,25 +107,29 @@ test('turn economy: movement, actions, Dash and the reset, as the server keeps t
     const longMove = await moveTo(player, hero.id, -(speedNow + 1), -1);
     expect(longMove.ok(), await longMove.text()).toBeTruthy();
 
-    // ---- the TV gets the players' view; the DM window opens ----
+    // ---- the TV gets the players' view; the DM sheet (the DM page) opens ----
     const tv = await (await dm.request.get(`/api/campaigns/${campaignId}/scene?view=players`)).json();
     expect(tv.isDm).toBe(false);
     expect(tv.placeable).toBeUndefined();
     expect(tv.tokens.find((t) => t.id === foe.id)?.hp ?? null).toBeNull();
-    await dm.goto(`/campaign/${campaignId}/dm-window`);
-    await expect(dm.getByRole('application', { name: 'Minimap of the board' })).toBeVisible();
-    await expect(dm.getByText(/Round 2/)).toBeVisible();
+    await dm.goto(`/campaign/${campaignId}/dm`);
+    await expect(dm.getByRole('heading', { name: 'Initiative' })).toBeVisible();
 
     // the table page itself draws, for the player and for the DM in both views, without a page error
     const errors = [];
     for (const page of [player, dm]) page.on('pageerror', (e) => errors.push(e.message));
     await player.goto(`/campaign/${campaignId}/table`);
-    await expect(player.getByRole('button', { name: 'Overview' })).toBeVisible({ timeout: 30_000 });     // the 3D table is the heaviest page
+    await expect(player.getByRole('button', { name: 'Camera', exact: true })).toBeVisible({ timeout: 30_000 });     // the 3D table is the heaviest page
     await dm.goto(`/campaign/${campaignId}/table`);
-    await expect(dm.getByRole('button', { name: 'DM sheet' })).toBeVisible({ timeout: 30_000 });
-    await dm.getByRole('button', { name: "Players' view", exact: true }).click();
+    // the DM's other screens are in the board pill's More menu (the HUD rework)
+    const more = dm.getByRole('button', { name: 'More' });
+    await expect(more).toBeVisible({ timeout: 30_000 });
+    await more.click();
+    await expect(dm.getByRole('menuitem', { name: /^DM sheet/ })).toBeVisible();
+    await dm.getByRole('menuitem', { name: /^Players' view/ }).click();
     await expect(dm).toHaveURL(/tv=1/);
-    await expect(dm.getByRole('button', { name: "Players' view: on" })).toBeVisible();
+    await dm.getByRole('button', { name: 'More' }).click();
+    await expect(dm.getByRole('menuitem', { name: /^Players' view/ })).toHaveAttribute('aria-pressed', 'true');
     expect(errors).toEqual([]);
   } finally {
     // put the character's HP back, then the tale goes (its board, tokens and monster with it)
@@ -188,9 +196,9 @@ test('turn economy: a summon takes its own turn; a monster reaction asks the DM'
     expect((await player.request.post(`/api/tokens/${pip.id}/move`, { data: { q: -1, r: 1 } })).ok()).toBeTruthy();
     expect((await player.request.post(`/api/tokens/${hero.id}/move`, { data: { q: 0, r: 1 } })).status()).toBe(403);
 
-    // the hero's turn: the DM window is open, the hero attacks the stalker, the DM is asked, says yes
-    await dm.goto(`/campaign/${campaignId}/dm-window`);
-    await expect(dm.getByRole('application', { name: 'Minimap of the board' })).toBeVisible();
+    // the hero's turn: the DM sheet is open, the hero attacks the stalker, the DM is asked, says yes
+    await dm.goto(`/campaign/${campaignId}/dm`);
+    await expect(dm.getByRole('heading', { name: 'Encounter' })).toBeVisible();
     for (let i = 0; i < 4 && whose(await turnsNow()) !== `character:${pc.id}`; i++) await initiative('next');
     const swing = (await (await player.request.get(`/api/tokens/${hero.id}/actions`)).json()).choices.find((c) => c.kind === 'weapon' && c.cost === 'action');
     test.skip(!swing, 'The character has no weapon');

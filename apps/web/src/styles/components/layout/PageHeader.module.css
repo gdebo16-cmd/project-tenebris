@@ -1,0 +1,31 @@
+/* PageHeader.jsx: the top of a page. Room on the right for the menu button (Sidebar), which sits over every page. */
+.header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--ui-gap);
+    max-width: var(--ui-page-width);
+    margin: 0 auto;
+    padding: 18px 64px 14px 20px;
+    box-sizing: border-box;
+}
+.titles { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.back {
+    width: fit-content;
+    color: var(--ui-muted);
+    font-size: var(--ui-size-sm);
+    text-decoration: none;
+}
+.back:hover { color: var(--ui-text); }
+.title {
+    margin: 0;
+    font-family: var(--ui-font-display);
+    font-size: clamp(22px, 3vw, 30px);
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--ui-text);
+}
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 768px) {
+    .header { padding: calc(env(safe-area-inset-top) + 12px) 60px 10px 16px; }
+}

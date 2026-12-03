@@ -1,0 +1,137 @@
+/* AppBar.jsx: the bar at the top of every page (and the phone's tab bar). It stays at the top while the page scrolls.
+   --app-bar-h is how tall it is, for pages that fit themselves to the screen (the sheets). Look: base/frost.css. */
+:root { --app-bar-h: 64px; }
+:root:has(.slim) { --app-bar-h: 48px; }
+
+.bar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    height: calc(var(--app-bar-h) + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) 28px 0;
+    box-sizing: border-box;
+    border-bottom: 1px solid var(--ui-line);
+    background: var(--ui-glass-deep);
+    backdrop-filter: var(--ui-blur);
+    -webkit-backdrop-filter: var(--ui-blur);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+}
+.slim { gap: 14px; padding-left: 20px; padding-right: 20px; }
+.spacer { flex: 1; }
+
+/* ---- the brand ---- */
+.brand { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; }
+.mark {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: var(--ui-active);
+    color: var(--ui-accent);
+    font-family: var(--ui-font-display);
+    font-weight: 700;
+    font-size: 14px;
+}
+.slim .mark { width: 28px; height: 28px; font-size: 13px; }
+.name { font-family: var(--ui-font-display); font-size: 20px; font-weight: 700; white-space: nowrap; }
+
+/* ---- the main places ---- */
+.nav { display: flex; gap: 4px; }
+.navLink {
+    padding: 7px 12px;
+    border-radius: var(--ui-radius-sm);
+    color: var(--ui-muted);
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+}
+.navLink:hover { color: var(--ui-text); background: var(--ui-chip); }
+.navLink[aria-current='page'] { color: var(--ui-text); background: var(--ui-hover); }
+
+/* ---- the right side ---- */
+.iconBtn {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-chip);
+    color: var(--ui-text);
+    cursor: pointer;
+}
+.iconBtn:hover { background: var(--ui-hover); }
+.slim .iconBtn { width: 32px; height: 32px; }
+.avatar {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--accent-2) 22%, var(--surface));
+    font-size: 12px;
+    font-weight: 600;
+}
+.textBtn {
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-chip);
+    color: var(--ui-text);
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+}
+.textBtn:hover { background: var(--ui-hover); }
+
+/* ---- the sheets' trail: Characters › Car Neval ---- */
+.trail { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--ui-muted); font-size: 13px; }
+.trail a { color: inherit; text-decoration: none; }
+.trail a:hover { color: var(--ui-text); }
+.here { color: var(--ui-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---- the phone's tab bar (hidden on bigger screens) ---- */
+.tabBar { display: none; }
+@media (max-width: 640px) {
+    .bar { gap: 10px; padding-left: 16px; padding-right: 16px; }
+    .nav { display: none; }
+    .bar:not(.slim) .iconBtn { display: none; }        /* the tab bar's "More" opens the menu instead */
+    .tabBar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 40;
+        display: flex;
+        justify-content: space-around;
+        padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+        border-top: 1px solid var(--ui-line);
+        background: var(--ui-glass-solid);
+        backdrop-filter: var(--ui-blur);
+        -webkit-backdrop-filter: var(--ui-blur);
+    }
+    .tab {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        min-width: 64px;
+        padding: 6px 0;
+        border: 0;
+        background: none;
+        color: var(--ui-muted);
+        font: inherit;
+        font-size: 10.5px;
+        text-decoration: none;
+        cursor: pointer;
+    }
+    .tab[aria-current='page'] { color: var(--ui-accent); }
+}

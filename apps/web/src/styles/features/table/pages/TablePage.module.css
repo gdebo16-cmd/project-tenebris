@@ -19,8 +19,8 @@
 .overlayLabel {
     padding: 1px 6px;
     border-radius: 6px;
-    background: color-mix(in srgb, #0c0907 70%, transparent);
-    color: #f3e8d4;
+    background: var(--ui-glass);
+    color: var(--ui-text);
     font-size: clamp(10px, 0.8vw, 15px);
     white-space: nowrap;
 }

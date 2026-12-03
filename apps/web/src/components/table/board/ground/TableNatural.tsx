@@ -7,6 +7,7 @@
 //   - ice (slick) is glassy with white cracks and frost over whatever ground is under it
 // How it works: a small picture with one pixel per hex (hexData: which ground, water depth, ice, height) goes to the
 // graphics card. For every pixel of the ground the shader finds the nearest hexes and mixes their pictures by distance.
+// The hills themselves are real geometry, shaped once when the map changes (naturalShape.ts), not in the shader.
 import { useEffect, useMemo } from 'react'
 import { useTexture } from '@react-three/drei'
 import { type Hex, hexKey, neighbors, distance, isSurface, DEFAULT_SURFACE, STEEP_RISE } from '@tenebris/rules/board'
@@ -19,6 +20,7 @@ import { useGraphics } from '../../../../features/table/hooks/graphicsSettings.t
 import { NOISE_GLSL, WHERE_GLSL, ICE_COLOUR, ICE_ROUGHNESS, WATER_COLOUR, WATER_FOAM, WATER_RIPPLES, waterTime, addGroundColours, setGroundColours } from './boardLooks.ts'
 import { useTune } from '../Tune.tsx'
 import { HEIGHT_STEP, sheetOf, type BoardFrame } from './hexMath.ts'
+import { shapeSheet } from './naturalShape.ts'
 
 type Shader = Parameters<Material['onBeforeCompile']>[0];
 const NO_CLIFFS: Record<string, 1> = {};
@@ -202,11 +204,10 @@ vec3 groundNormalAt(vec2 p, float dip) {
 }
 `;
 
-function shapeGround(shader: Shader, dip: string, lift: string) {
+// The sheet arrives already shaped (shapeSheet in naturalShape.ts): the shader only passes on its slope and where it is
+function shapeGround(shader: Shader) {
     shader.vertexShader = 'varying vec3 vGroundN;\n' + shader.vertexShader
-        .replace('void main() {', HEX_GLSL + 'void main() {')
-        .replace('#include <beginnormal_vertex>', `vec2 gp = cliffSnap(position.xz);   // T8: points by a cliff edge sit on it\nvec3 objectNormal = groundNormalAt(gp, ${dip});\nvGroundN = objectNormal;`)
-        .replace('#include <begin_vertex>', `#include <begin_vertex>\ntransformed.xz = gp;\ntransformed.y = groundYIn(gp, hexOfPoint(position.xz), ${dip}) + ${lift};`)
+        .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvGroundN = objectNormal;')
         .replace('#include <project_vertex>', WHERE_GLSL);
     shader.vertexShader = 'varying vec3 vPaintPos;\nvarying vec2 vPaintCenter;\n' + shader.vertexShader;
 }
@@ -332,7 +333,7 @@ function groundLook(uniforms: Uniforms) {
     return (shader: Shader) => {
         Object.assign(shader.uniforms, uniforms);
         addGroundColours(shader);
-        shapeGround(shader, 'uWaterDip', `${GROUND_TOP.toFixed(3)}`);
+        shapeGround(shader);
         shader.fragmentShader = 'varying vec3 vGroundN;\nuniform highp sampler2DArray uGroundColour;\nuniform highp sampler2DArray uGroundNormal;\nuniform float uTextureScale;\nuniform float uLayerKind[16];\n'
             + NOISE_GLSL + shader.fragmentShader
                 .replace('void main() {', HEX_GLSL + 'void main() {')
@@ -347,7 +348,7 @@ function naturalWaterLook(uniforms: Uniforms) {
         Object.assign(shader.uniforms, uniforms);
         shader.uniforms.uWaterTime = waterTime;
         addGroundColours(shader);
-        shapeGround(shader, '0.0', `${(GROUND_TOP + 0.005).toFixed(3)}`);
+        shapeGround(shader);
         shader.fragmentShader = 'varying vec3 vGroundN;\nuniform float uWaterTime;\n' + NOISE_GLSL + shader.fragmentShader
             .replace('void main() {', HEX_GLSL + 'void main() {')
             .replace('#include <color_fragment>', '#include <color_fragment>\n' + NEAR_HEXES + WATER_HERE + WATER_COLOUR + WATER_FOAM
@@ -422,21 +423,24 @@ export function NaturalGround({ hexes, terrain, surfaces, heights, cliffs = NO_C
     useEffect(() => () => { ground.dispose(); water.dispose(); }, [ground, water]);
 
     // one flat sheet over the board (laid flat in its own corners, so its positions are world positions), finely cut
-    // so it can follow the heights
-    const sheet = useMemo(() => {
+    // so it can follow the heights, then moved onto the land: the ground, and the water surface (which doesn't dip)
+    const sheets = useMemo(() => {
         const { x, z, width, depth } = sheetOf(frame ?? { board: { shape: 'hex', radius }, reach: radius, box: null });
-        const g = new PlaneGeometry(width, depth, Math.ceil(width * 3), Math.ceil(depth * 3));
-        g.rotateX(-Math.PI / 2);
-        g.translate(x, 0, z);                               // a rect board is not centred on hex 0,0 exactly
-        return g;
-    }, [radius, frame]);
-    useEffect(() => () => sheet.dispose(), [sheet]);
+        const flat = new PlaneGeometry(width, depth, Math.ceil(width * 3), Math.ceil(depth * 3));
+        flat.rotateX(-Math.PI / 2);
+        flat.translate(x, 0, z);                            // a rect board is not centred on hex 0,0 exactly
+        const px = { data: hexData.texture.image.data as Uint8Array, offset: hexData.offset, size: hexData.size };
+        const shaped = { ground: shapeSheet(flat, px, WATER_DIP, GROUND_TOP), water: shapeSheet(flat, px, 0, GROUND_TOP + 0.005) };
+        flat.dispose();
+        return shaped;
+    }, [radius, frame, hexData]);
+    useEffect(() => () => { sheets.ground.dispose(); sheets.water.dispose(); }, [sheets]);
     const hasWater = useMemo(() => hexes.some((h) => terrain[hexKey(h)] === 'deep'), [hexes, terrain]);
 
     return (
         <>
-            <mesh geometry={sheet} material={ground} receiveShadow />
-            {hasWater && <mesh geometry={sheet} material={water} renderOrder={1} />}
+            <mesh geometry={sheets.ground} material={ground} receiveShadow />
+            {hasWater && <mesh geometry={sheets.water} material={water} renderOrder={1} />}
         </>
     );
 }

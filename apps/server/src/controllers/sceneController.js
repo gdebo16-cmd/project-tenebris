@@ -10,7 +10,7 @@ import { saveConditionsOf } from '../models/conditionStore.js';
 import * as Scenes from '../models/sceneModel.js';
 import * as Monsters from '../models/monsterModel.js';   // for memberRole(campId, userId)
 import { getMonster } from '../models/monsterPack.js';
-import { tokenView, tellTable as sendTable, turnsView, tellTurns, visionOf, tableView, overlayView, hiddenNow } from './tableNews.js';
+import { tokenView, tellTable as sendTable, turnsView, tellTurns, visionOf, tableView, overlayView, hiddenNow, toggleRunning } from './tableNews.js';
 import { useOf, movementLeftFt, spendMove, dash } from '@tenebris/rules/turns';
 import { turnOfToken, chargeOf, keyOfToken, madHeld } from './turnKeeper.js';
 import { checkArea } from '@tenebris/rules/sight';
@@ -431,7 +431,8 @@ async function walkLeg(from, { isDm, speedFt, standFt, others, goal, watchers, t
             use = { ...use, movedFt: use.movedFt + standFt };
         }
         const leftFt = use ? movementLeftFt(use, speedFt) : null;
-        const maxSteps = use ? Math.floor(leftFt / FEET_PER_HEX) : isDm ? DM_MAX_STEPS : hexesForSpeed(speedFt);
+        // BA4, free roam: a move that isn't counted (out of combat; the DM off a creature's turn) goes any distance
+        const maxSteps = use ? Math.floor(leftFt / FEET_PER_HEX) : DM_MAX_STEPS;
         const start = { q: from.q, r: from.r };
         let walk = findWalk(start, goal, board, maxSteps, { radius });
         if (!walk) {
@@ -492,7 +493,8 @@ export async function dashToken(req, res) {
     const others = await tokensForTurn(token);
     const out = await Dm.withTurnOrder(token.campaign_id, async (raw) => {
         const turn = turnOfToken(raw, token, others);
-        if (!turn.fight) return { status: 400, error: "No fight is running: movement isn't counted, so there's nothing to Dash for" };
+        // BA4: out of combat Dash only makes the piece glide faster (looks only), until it is pressed again or a fight starts
+        if (!turn.fight) return { running: toggleRunning(token.id) };
         const charge = chargeOf({ isDm, ...turn });
         if (charge === 'refuse') return { status: 403, error: "It isn't your turn" };
         if (charge !== 'spend') return { status: 400, error: `${tokenView(token).name} can only Dash on its own turn` };
@@ -503,6 +505,10 @@ export async function dashToken(req, res) {
         return { initiative: { ...turn.state, uses: { ...turn.state.uses, [turn.key]: dashed } } };
     });
     if (out.error) return res.status(out.status ?? 400).json({ error: out.error });
+    if ('running' in out) {
+        res.json({ turns: turnsView((await Dm.getDmState(token.campaign_id))?.initiative), running: out.running });
+        return tellTable(req, token.campaign_id, await Scenes.getScene(token.scene_id));
+    }
     res.json({ turns: turnsView(out.initiative) });
     tellTurns(req.app.get('io'), token.campaign_id, out.initiative);
 }

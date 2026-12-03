@@ -8,26 +8,24 @@
 }
 
 .select {
-    min-height: 34px;
+    min-height: 30px;
     padding: 2px 8px;
-    border-radius: 6px;
+    border-radius: 8px;
     width: 100%;
-    border: 1px solid var(--border, #b27f50);
-    background: color-mix(in srgb, var(--bg, #d4af37) 48%, transparent);
+    border: 1px solid var(--hud-line);
+    background: rgba(0, 0, 0, 0.25);
     color: inherit;
     font: inherit;
     font-size: 13px;
 }
 
 .select option {
-    background: color-mix(in srgb, var(--bg, #d4af37) 48%, transparent);
-    color: var(--text, #000000);
-    font: var(--font, #000000);
-    font-size: 13px;
+    background: #17151b;
+    color: var(--hud-text);
 }
 
 .error {
-    color: #ff9a8a;
+    color: var(--hud-danger);
 }
 
 /* board shapes (B4): the columns and rows of a rectangle or square */
@@ -45,12 +43,12 @@
 }
 
 .number {
-    min-height: 34px;
+    min-height: 30px;
     padding: 2px 8px;
-    border-radius: 6px;
+    border-radius: 8px;
     width: 100%;
-    border: 1px solid var(--border, #b27f50);
-    background: color-mix(in srgb, var(--bg, #d4af37) 48%, transparent);
+    border: 1px solid var(--hud-line);
+    background: rgba(0, 0, 0, 0.25);
     color: inherit;
     font: inherit;
     font-size: 13px;

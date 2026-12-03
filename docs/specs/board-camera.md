@@ -1,5 +1,36 @@
 # Spec — Board camera and the world around the board (side track)
 
+## Today (2026-12-02, later): five styles and three helpers
+
+Gabriel asked what other cameras there are, then: "Do em all". Replaces the two-style list below (the controls there
+still hold for 3D and Map).
+
+- **Styles** (camera menu; the dock switch and **V** go round 3D -> Isometric -> Map):
+  **3D**, **Isometric** (a flat camera, no perspective, fixed lean; TUNE 'View: iso'), **Map**, **Shoulder** (behind and
+  above the selected token, else whoever's turn it is, following it; TUNE 'View: shoulder') and **Fly** (drag to look,
+  W A S D to fly, Q E down and up, Shift faster; TUNE 'View: fly').
+- **Helpers** (on or off in the menu): **Follow the turn** (on: a new turn glides in on them, TUNE 'Follow'),
+  **Showcase when idle** (a slow circle after a while untouched, TUNE 'Showcase') and **TV director** (on by default in
+  the players' view: frames each turn, a close-up on a hit, a slow circle between fights; pauses when someone moves the
+  camera; TUNE 'Director').
+- Framing note for whoever works here next: `fitToBox` measures from the nearest quarter turn and straight angle to
+  where the camera is heading. `frame()` therefore heads for straight above at the shot's own turn first (with the lean
+  lock lifted while measuring), so every framing of a style comes out the same.
+
+
+Gabriel: "I'd rather have 'switch camera style' and full control rather than a ton of angles to click", and "a better
+starting look". The four angles (Overview, Across, Close, Top-down) are gone; this replaces them:
+
+- **3D** (Play Session starts here; its framing: TUNE 'View: overview') and **Map** (straight down; the Map Editor
+  starts here; TUNE 'View: top'). One dock button switches, or **V**. Switching keeps where you look and how close you
+  are; only the lean changes.
+- **Full control:** 3D: left-drag turns, right-drag pans; Map: left-drag pans, right-drag turns the map. The wheel
+  zooms towards the mouse. **W A S D** or the arrows pan, **+ / -** zoom. **F** (Reset view) glides back to the
+  style's framing of the whole board.
+- **The first look:** from high above, turned a quarter away, a slow swoop down into the 3D framing
+  (TUNE Camera.introGlide).
+
+
 Gabriel wants to tune the cameras from `Tune.tsx` like everything else about the board's look, have several camera
 angles (play will almost never be top-down), and a world around the board (ground, distance, sky).
 

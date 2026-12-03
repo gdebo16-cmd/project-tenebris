@@ -80,17 +80,10 @@ export default function MonsterSheetPage() {
 
     return (
         <SheetContext.Provider value={tools}>
-            <header id={layout.siteTitle}>
-                <img src="/icons/Logo.png" alt="Eldrid Tales Logo" className={layout.titleLogo} />
-            </header>
-
             <div className={`${styles.page} ${layout.sheetArea}`}>
                 <SheetLayout />
             </div>
 
-            <footer className={layout.footer}>
-                <p>copyrite Eldrid Tales LLC</p>
-            </footer>
         </SheetContext.Provider>
     );
 }

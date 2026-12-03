@@ -1,0 +1,33 @@
+/* The board's HUD: one look for everything laid over the board (the dock, panels, menus, cards).
+   Frosted dark glass, hairline borders, monochrome icons; the accent only for what is active or the main action.
+   Its values are the site's (base/frost.css), so the board follows the chosen theme.
+   Every HUD style reads these, so the whole HUD changes from here. Loaded by TablePanels.tsx (and BoardLibrary.tsx, which also shows outside the board). */
+:root {
+    /* the site's Frost tokens (base/frost.css), so the board follows the theme like every other page */
+    --hud-glass: var(--ui-glass);
+    --hud-glass-solid: var(--ui-glass-solid);
+    --hud-blur: var(--ui-blur);
+    --hud-line: var(--ui-line);
+    --hud-line-strong: var(--ui-line-strong);
+    --hud-text: var(--ui-text);
+    --hud-muted: var(--ui-muted);
+    --hud-faint: var(--ui-faint);
+    --hud-hover: var(--ui-hover);
+    --hud-press: var(--ui-press);
+    --hud-chip: var(--ui-chip);
+    --hud-accent: var(--ui-accent);
+    --hud-accent-ink: var(--ui-accent-ink);
+    --hud-active: var(--ui-active);
+    --hud-seg-on: var(--ui-seg-on);
+    --hud-danger: var(--ui-danger);
+    --hud-danger-bg: var(--ui-danger-bg);
+    --hud-good: var(--ui-good);
+    --hud-good-bg: var(--ui-good-bg);
+    --hud-radius: var(--ui-radius);
+    --hud-radius-sm: var(--ui-radius-sm);
+    --hud-shadow: var(--ui-shadow);
+    --hud-font: var(--ui-font);
+    --hud-size: 13px;
+    --hud-size-sm: 11.5px;
+    --hud-gap: 10px;             /* the space between the HUD and the screen's edge */
+}

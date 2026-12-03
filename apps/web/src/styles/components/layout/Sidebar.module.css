@@ -1,265 +1,128 @@
-/* The hamburger: fixed in the top-left corner on every page */
+/* The site menu (Sidebar.jsx and its parts: SidebarCharacter, SidebarCampaign, SidebarTable, SidebarSheetLayout).
+   A frosted drawer from the left: what belongs to the page you're on first, then Adventures; Home, Settings and Log out
+   always at the foot. The link for the page you're on is marked (NavLink sets aria-current). Look: base/frost.css. */
+
+/* ---- the menu button: top right on every page ---- */
 .hamburger {
     position: fixed;
-    /* centered in the 8dvh header, below the status bar (44px tall, so up by half) */
+    /* centered in the page header, below the status bar (44px tall, so up by half) */
     top: calc(env(safe-area-inset-top) + max(8dvh, 52px) / 2 - 22px);
     right: 2dvw;
     z-index: 50;
     width: 44px;
     height: 44px;
-    padding: 11px 10px;
+    padding: 14px 12px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    border-radius: 10px;
-    background: none;
-    border: none;
+    border: 1px solid var(--ui-line);
+    border-radius: 12px;
+    background: var(--ui-glass);
+    backdrop-filter: var(--ui-blur);
+    -webkit-backdrop-filter: var(--ui-blur);
     cursor: pointer;
 }
-.hamburger span { height: 2px; border-radius: 1px; background: var(--text, #facd8d); }
+.hamburger:hover { background: var(--ui-glass-solid); }
+.hamburger span { height: 1.75px; border-radius: 1px; background: var(--ui-text); }
 
-/* The panel: full height on the left, slides in */
+/* ---- the drawer ---- */
 .panel {
     margin: 0;
     padding: 0;
-    width: 28dvw;
-    min-width: 260px;
+    width: min(320px, 86vw);
     height: 100dvh;
     max-height: none;
     border: none;
-    border-right: 1px solid var(--border, #b27f50);
-    background: var(--surface, #1a1030);
-    color: var(--text, #facd8d);
+    border-right: 1px solid var(--ui-line);
+    background: var(--ui-glass-solid);
+    backdrop-filter: var(--ui-blur);
+    -webkit-backdrop-filter: var(--ui-blur);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    box-shadow: var(--ui-shadow);
 }
-.panel::backdrop { background: rgba(0, 0, 0, 0.55); }
+.panel::backdrop { background: rgba(0, 0, 0, 0.45); backdrop-filter: blur(3px); }
 .panel[open] { animation: slideIn 0.2s ease-out; }
 @keyframes slideIn { from { transform: translateX(-100%); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .panel[open] { animation: none; } }
 
-.inner { 
+.inner {
     height: 100%;
     width: 100%;
-    overflow-y: auto; 
+    overflow-y: auto;
     overflow-x: hidden;
-    padding: 16px;
+    padding: 14px 12px;
     /* stay clear of the phone's status bar and home bar */
-    padding-top: calc(16px + env(safe-area-inset-top));
-    padding-bottom: calc(16px + env(safe-area-inset-bottom)); 
-    display: flex; 
-    flex-direction: column;
-     gap: 12px; 
-     box-sizing: border-box; 
-     
-    }
-
-.top { 
+    padding-top: calc(14px + env(safe-area-inset-top));
+    padding-bottom: calc(14px + env(safe-area-inset-bottom));
     display: flex;
-    align-items: center;
-    padding-bottom: 5px;
-    margin-bottom: 2px;
+    flex-direction: column;
+    gap: 6px;
+    box-sizing: border-box;
 }
 
-.title { 
-    flex: 1;
-     margin: 0; 
-     font-size: 24px;
-     font-weight: 600;
-     color: var(--txt-color-1);
-     text-align: left;
-
-    }
-
-    .titleContainer {
-        display: flex;
-        align-items: center;
-        width: 100%;
-        border-bottom: 1px solid var(--border, #b27f50);
-        padding-bottom: 12px;
-        margin-bottom: 12px;
-        justify-content: space-evenly;
-    }
-
-.iconButton { 
-    min-width: 44px;
-    min-height: 44px;
-    border: none;
+/* ---- its header: Back (in Settings), the title, Close ---- */
+.top { padding: 0 4px 8px; border-bottom: 1px solid var(--ui-line); }
+.titleContainer { display: flex; align-items: center; gap: 8px; }
+.title { flex: 1; margin: 0; font-family: var(--ui-font-display); font-size: 20px; font-weight: 700; }
+.iconButton, .backButton {
+    flex: none;
+    height: 32px;
+    min-width: 32px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: var(--ui-radius-sm);
     background: transparent;
-    color: inherit;
+    color: var(--ui-muted);
     font: inherit;
-    font-size: 44px; 
+    font-size: 20px;
+    line-height: 1;
     cursor: pointer;
-    border-radius: 10px;
-    flex-shrink: 0;
-    }
+}
+.backButton { font-size: var(--ui-size); }
+.iconButton:hover, .backButton:hover { background: var(--ui-hover); color: var(--ui-text); }
 
-.backButton {
-    min-width: 44px;
-    min-height: 44px;
-    border: none;
+/* ---- the links: the page's own sections, then the foot ---- */
+.links { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; min-height: 0; }
+.sections { display: flex; flex-direction: column; gap: 1px; }
+.foot { display: flex; flex-direction: column; gap: 1px; padding-top: 8px; border-top: 1px solid var(--ui-line); }
+
+/* a section's label ("Character editor", the tale's name, "Adventures") */
+.group, .characterTitle {
+    margin: 14px 10px 4px;
+    color: var(--ui-faint);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+.sections > :first-child { margin-top: 4px; }
+
+/* one row */
+.link, .sheetLink {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 36px;
+    padding: 0 10px;
+    box-sizing: border-box;
+    border: 0;
+    border-radius: var(--ui-radius-sm);
     background: transparent;
-    color: inherit;
+    color: var(--ui-text);
     font: inherit;
-    font-size: 24px; 
-    cursor: pointer;
-    border-radius: 10px;
-    flex-shrink: 0;
-}
-/* Focus ring in the theme's colors (the browser's blue one showed when the panel opened) */
-.iconButton:focus { outline: none; }
-.iconButton:focus-visible { outline: 2px solid var(--border, #b27f50); }
-
-.links { 
-    display: flex; 
-    flex-direction: column; 
-    flex: 1 1 auto;
-    justify-content: flex-start;
-    align-items: stretch;
-    gap: 10px; 
-    height: 100%;
-    overflow-y: auto;   
-    scrollbar-width: none;
-
-    
-}
-
-.group { 
-    display: flex;
-    flex-direction: column;
-    border-bottom: var(--tileBorder);
-    padding-bottom: 16px;
-    border-bottom: 1px solid var(--border, #b27f50);
-    padding-bottom: 12px;
-    margin-bottom: 12px;
-    
-
-}
-.adventureLinks {
-    display: flex;
-    flex-direction: column;
-
-
-}
-
-.settingsLink {
-    font-size: 20px;
-    font-weight: 600;
-    color: var(--txt-color-1);
-    text-decoration: none;
-    cursor: pointer;
-    border: 1px solid var(--border, #b27f50);
-    border-radius: 10px;
-    padding: 5px;
-    margin: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: none;
-    transition: all 0.2s ease-in-out;
-    &:hover {
-        background: var(--border, #3a2e1c);
-    }
-}
-
-.logoutLink {
-    font-size: 20px;
-    font-weight: 600;
-    color: var(--txt-color-1);
-    text-decoration: none;
-    cursor: pointer;
-    border: 1px solid var(--border, #b27f50);
-    border-radius: 10px;
-    padding: 5px;
-    margin: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.2s ease-in-out;
-    &:hover {
-        background: var(--border, #3a2e1c);
-    }
-}
-
-.characterTitle {
-    font-size: 18px;
-    font-weight: 600;
-    color: var(--txt-color-1);
-    margin-left: 10px;
-    background: none;
-    border: none;
+    font-size: var(--ui-size);
     text-align: left;
-    border-bottom: 1px solid var(--border, #b27f50);
-    padding-bottom: 12px;
-    margin-bottom: 12px;
-}
-
-.sheetLink {
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--txt-color-1);
-    margin-left: 18px;
-    background: none;
-    border: none;
-    text-align: left;
-}
-
-.homeLink {
-    font-size: 20px;
-    font-weight: 600;
-    color: var(--txt-color-1);
     text-decoration: none;
     cursor: pointer;
-    border: 1px solid var(--border, #b27f50);
-    border-radius: 10px;
-    padding: 5px;
-    margin: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.2s ease-in-out;
-    &:hover {
-        background: var(--border, #3a2e1c);
-    }
 }
+.link:hover, .link:focus-visible, .sheetLink:hover, .sheetLink:focus-visible { background: var(--ui-hover); }
+.link[aria-current='page'] { background: var(--ui-active); color: var(--ui-accent); }
+.sheetSubLink { color: var(--ui-muted); }
+.sheetSubLink:hover { color: var(--ui-text); }
+.chev { margin-left: auto; color: var(--ui-faint); }
+.logout { color: var(--ui-danger); }
 
-/* Every link and button in the menu: theme text color, no underline (the browser's blue/purple was showing).
-   :where() keeps it weak, so .homeLink and the others still win. */
-:where(.links) a,
-.link {
- 
-    font: inherit;
-    font-size: 15px;
-    color: var(--txt-color-1);
-    text-decoration: none;
-    text-align: left;
-    background: none;
-    border: none;
-    cursor: pointer;
-    padding-left: 18px;
-    border: 1px solid var(--border, #b27f50);
-    padding: 5px;
-    border-radius: 6px;
-    transition: all 0.2s ease-in-out;
-    &:hover {
-        background: var(--border, #3a2e1c);
-    }
-}
-:where(.links) a:hover, :where(.links) a:focus-visible,
-.link:hover, .link:focus-visible { background: rgba(255, 255, 255, 0.08); }
-
-
-
-/* The character's name above its links */
-.groupTitle {
-
-    font-size: 18px;
-    color: var(--txt-color-1);
-}
-
-.settings { display: flex; flex-direction: column; gap: 16px; }
-
-
-
-/* Phones: a wider panel, so links don't wrap a word per line */
-@media (max-width: 720px) {
-    .panel { width: min(85vw, 340px); min-width: 0; }
-}
+/* ---- the settings view ---- */
+.settings { display: flex; flex-direction: column; gap: 14px; padding-top: 6px; }

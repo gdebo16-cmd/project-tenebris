@@ -1,79 +1,53 @@
+/* The small controls inside the HUD's panels and cards: buttons, labelled fields, text boxes, dropdowns.
+   Colours come from the HUD's tokens (../hud.css): quiet until hovered, gold only while pressed. */
 
-.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center;  }
+.row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 
-
+/* a button (a tool, a choice, an action) */
 .tool {
-    min-height: 32px;
-    padding: 0 12px;
-    border-radius: 6px;
-    border: 1px solid var(--border, #b27f50);
-    color: inherit;
-    font: inherit;
-    font-size: 13px;
-    cursor: pointer;
-}
-
-
-.toolOn {
-    border-color: var(--accent, #d4af37);
-    background: var(--accent, #d4af37);
-    color: var(--bg, #0b4225);
-}
-
-
-.field {
-    min-height: 32px;
-    max-width: 220px;
+    min-height: 28px;
+    padding: 0 10px;
+    border: 0;
     border-radius: 8px;
-    border: 1px solid var(--border, #b27f50);
-    font-size: 13px;
-    padding: 0 12px;
-    margin: 0;
+    background: var(--hud-chip);
+    color: var(--hud-text);
+    font: inherit;
+    font-size: var(--hud-size);
+    cursor: pointer;
+    transition: background 120ms, color 120ms;
+}
+.tool:hover { background: rgba(255, 255, 255, 0.1); }
+.tool:active { background: var(--hud-press); }
+.tool:focus-visible { outline: 2px solid var(--hud-accent); outline-offset: 1px; }
+.tool:disabled { opacity: 0.45; cursor: default; }
+
+/* pressed: the choice that is on */
+.toolOn, .toolOn:hover { background: var(--hud-active); color: var(--hud-accent); }
+
+/* a label with its control beside it (Size, Colour …) */
+.field {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 6px;
-    flex-wrap: wrap;
-    flex-direction: row;
-    flex-grow: 1;
+    gap: 8px;
+    min-height: 28px;
+    margin: 0;
+    color: var(--hud-muted);
+    font-size: var(--hud-size-sm);
 }
 
-
-.tool.isActive {
-    border-color: var(--accent, #d4af37);
-    background: var(--accent, #d4af37);
-    color: var(--bg, #0b4225);
-}
-
-
-.input {
-    border: 1px solid var(--border, #b27f50);
+.input, .select {
+    min-height: 28px;
+    padding: 0 9px;
+    border: 1px solid var(--hud-line);
     border-radius: 8px;
-    background: transparent;
-    color: var(--text, #000000);
-    font: var(--font, #000000);
-    font-size: 13px;
+    background: rgba(0, 0, 0, 0.25);
+    color: var(--hud-text);
+    font: inherit;
+    font-size: var(--hud-size);
 }
+/* input.input[type]: beats the site's large text boxes (base.css) */
+input.input[type='text'], input.input[type='number'], input.input[type='search'] { height: 28px; padding: 0 9px; font-size: var(--hud-size); }
+.input:focus, .select:focus { outline: none; border-color: var(--hud-accent); }
+.option { background: #17151b; color: var(--hud-text); }
 
-
-.status { margin: 0; font-size: 13px; opacity: 0.85; }
-
-
-.option {
-    background: var(--background-color, #141414);
-    color: var(--text, #000000);
-    font: var(--font, #000000);
-    font-size: 13px;
-}
-
-
-.select {
-    min-height: 32px;
-    max-width: 220px;
-    border-radius: 8px;
-    border: none;
-    background: transparent;
-    color: var(--text, #000000);
-    font: var(--font, #000000);
-    font-size: 13px;
-}
+.number { width: 64px; }

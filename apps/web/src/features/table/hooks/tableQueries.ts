@@ -22,7 +22,10 @@ export type Scene = {
 
 // The turn order the table shows (everyone sees it): whose turn, which round, and what each creature has used of its
 // turn (turn economy E2: feet moved, Dashes, action / bonus action / reaction; by key "character:12", "monster:3")
-export type Turns = { round: number; turn: number; order: { kind: 'character' | 'monster'; id: number; name: string }[]; uses: TurnUses };
+export type Turns = { round: number; turn: number; order: { kind: 'character' | 'monster'; id: number; name: string }[]; uses: TurnUses; lineup?: LineupView[] };
+// Initiate combat (board actions BA3): while the lineup is open (the order is still empty), who is in it, who is out
+// (the DM's x), and who has rolled (a character's roll shows; a monster's stays the DM's)
+export type LineupView = { kind: 'character' | 'monster'; id: number; name: string; out: boolean; rolled: boolean; roll: number | null };
 
 export type Token = {
     id: number;
@@ -40,6 +43,7 @@ export type Token = {
     health: string | null;      // 'Unhurt' | 'Wounded' | 'Bloodied' | 'Near death' | 'Down' (monsters show only this)
     conditions: string[];
     hidden?: true;              // hidden (actions A6): only its own side gets it, drawn faintly
+    running?: true;             // Dash out of combat (board actions BA4): the piece glides faster (looks only)
 }
 
 // What the DM can put on the table (only sent to the DM)
@@ -292,6 +296,27 @@ export const useDisengage = (campId: string) => useTurnMark(campId, 'disengage')
 // Who is hidden then comes with the table (Token.hidden).
 export const useHide = (campId: string) => useTurnMark(campId, 'hide');
 export const useSearch = (campId: string) => useTurnMark(campId, 'search');
+
+// End turn (board actions BA1): the creature whose turn it is ends it (its player, or the DM). key: that turn
+// ("character:12"), so a second click can't end the next one too. The new turn order comes to every board as 'turns'.
+export function useEndTurn(campId: string) {
+    return useMutation({
+        mutationFn: (key: string) => api<unknown>(`/api/campaigns/${campId}/end-turn`, { method: 'POST', body: { key } }),
+    });
+}
+
+// Use an Object (actions A7): uses the action; what: a few words for the feed ("drinks a potion"), may be empty
+export function useUseObject(campId: string) {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: ({ tokenId, what }: { tokenId: number; what: string }) =>
+            api<{ turns: Turns | null; entry: FeedEntry }>(`/api/tokens/${tokenId}/use-object`, { method: 'POST', body: { what } }),
+        onSuccess: ({ turns, entry }) => {
+            queryClient.setQueryData<SceneData>(sceneKey(campId), (old) => (old ? { ...old, turns } : old));
+            addToFeed(queryClient, campId, entry);
+        },
+    });
+}
 
 // An action that only uses the action on the turn (Dodge, Disengage, Hide, Search). The answer carries the new turn
 // order and the feed line.

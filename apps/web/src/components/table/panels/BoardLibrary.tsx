@@ -1,6 +1,6 @@
-// The board library (Map Editor) and the board selector (Play Session).
+// The board library (Map Editor).
 //   BoardLibrary  : the DM's boards: open one to edit it, make new ones (empty or a copy), rename, delete, put one on the table
-//   BoardSelector : in the play session, which board is on the table; the DM switches boards from it, players just see the name
+//   (the play session's board switcher is the HUD's pill: hud/BoardPill.tsx)
 //   MeasureLine   : the Measure tool's line and its distance (5 ft per hex)
 import { useState, type RefObject } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -11,29 +11,12 @@ import { ApiError } from '../../../api.ts'
 import { useBoards, useCreateBoard, useRenameBoard, useDeleteBoard, useSetLiveBoard, type BoardInfo } from '../../../features/table/hooks/tableQueries.ts'
 import { HexPatches } from '../board/overlays/BoardActs.tsx'
 import { hexToWorld, liftOf } from '../board/ground/TableScenery.tsx'
+import { HudIcon } from '../hud/HudIcon.tsx'
 import styles from '../../../styles/components/table/panels/BoardLibrary.module.css'
+import hud from '../../../styles/components/table/hud/Hud.module.css'
+import '../../../styles/components/table/hud.css'
 
 const messageOf = (err: unknown) => (err instanceof ApiError ? err.message : 'Something went wrong');
-
-// ---- Play Session: which board is on the table ----
-
-export function BoardSelector({ campId, isDm }: { campId: string; isDm: boolean }) {
-    const { data } = useBoards(campId);
-    const setLive = useSetLiveBoard(campId);
-    const boards = data?.scenes ?? [];
-    const live = boards.find((b) => b.isActive);
-    if (!isDm) return live ? <span className={styles.boardName}>{live.name}</span> : null;
-    return (
-        <label className={styles.selector}>
-            <span className={styles.selectorLabel}>Board</span>
-            {/* choosing a board puts it on everyone's table at once */}
-            <select value={live?.id ?? ''} disabled={setLive.isPending}
-                onChange={(e) => setLive.mutate(Number(e.target.value))} aria-label="Board on the table">
-                {boards.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
-            </select>
-        </label>
-    );
-}
 
 // ---- Map Editor: the DM's boards ----
 
@@ -61,14 +44,23 @@ export function BoardLibrary({ campId, currentId, compact = false }: { campId: s
     }
 
     if (compact && !open) {
-        return <button type="button" className={`${styles.panel} ${styles.compact} ${styles.opener}`} onClick={() => setOpen(true)}>Boards ▸</button>;
+        // closed: the HUD's pill at the top left, with this board's name and a button that opens the list
+        const current = boards.find((b) => b.id === currentId);
+        return (
+            <div className={`${hud.glass} ${hud.pill}`}>
+                <span className={hud.pillText}>{current?.name ?? 'Map Editor'}</span>
+                <button type="button" className={hud.iconBtn} aria-label="Boards" title="Boards" onClick={() => setOpen(true)}>
+                    <HudIcon name="boards" />
+                </button>
+            </div>
+        );
     }
     return (
-        <section className={compact ? `${styles.panel} ${styles.compact}` : `${styles.panel} ${styles.page}`} aria-label="Boards">
+        <section className={compact ? `${hud.glass} ${styles.panel} ${styles.compact}` : `${styles.panel} ${styles.page}`} aria-label="Boards">
             <header className={styles.header}>
-                <h2 className={styles.title}>Map Editor</h2>
+                <h2 className={styles.title}>{compact ? 'Boards' : 'Map Editor'}</h2>
                 {compact
-                    ? <button type="button" className={styles.small} onClick={() => setOpen(false)}>Hide ◂</button>
+                    ? <button type="button" className={`${hud.iconBtn} ${hud.small}`} aria-label="Close" title="Close" onClick={() => setOpen(false)}><HudIcon name="close" size={16} /></button>
                     : <Link className={styles.small} to={`/campaign/${campId}`}>Back to the campaign</Link>}
             </header>
             {error && <p className={styles.error} role="alert">{messageOf(error)}</p>}

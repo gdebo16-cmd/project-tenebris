@@ -92,6 +92,13 @@ export function actChoices(c: Creature): ActChoice[] {
     return [...weapons, ...spells];
 }
 
+// Board actions BA2 (docs/specs/board-actions.md): an attack declared on the board is rolled on the attacker's sheet,
+// which offers only what can reach the target, feet away: its weapons and spells with the range for it. Healing
+// spells and Help aren't attacks. (Sight and walls are still checked when it is rolled.)
+export function attacksReaching(choices: ActChoice[], feet: number): ActChoice[] {
+    return choices.filter((c) => c.kind !== 'help' && !c.heals && feet <= c.rangeFt);
+}
+
 // A spell the table can resolve: it attacks, asks for a save, deals damage or heals
 const hasTableEffect = (s: SpellAction) =>
     !!(s.attack_type || s.opponent_save_roll || spellDiceAt(s, s.base_level) || spellHealAt(s, s.base_level) || SPELL_CAUSES[s.name]?.length);

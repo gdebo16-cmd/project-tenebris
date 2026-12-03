@@ -1,7 +1,7 @@
-// The DM window's minimap (turn economy E5, spec item 10): the board in play, flat and seen from above. It shows
-// everything, as only the DM may see it: every hex, walls, doors and water, every token including monsters the party
-// can't see (outlined dashed), monster HP, and the party's fog as a dim shade. Click a token to pick it; with an attack
-// picked, click its target (or where its area goes); drag a token (or click a hex with one picked) to move it.
+// The DM's map (turn economy E5 spec item 10; now the "Map" tile of the DM sheet, DmMapBlock.tsx): the board in play,
+// flat and seen from above. It shows everything, as only the DM may see it: every hex, walls, doors and water, every
+// token including monsters the party can't see (outlined dashed), monster HP, and the party's fog as a dim shade.
+// Click a token to show its sheet; drag a token to move it.
 // Flat on purpose: it's a layout for the DM, quick to read, not a second 3D board. Hexes are flat-topped, laid out
 // with the same maths as the 3D board (hexToWorld), so the two always match.
 import { useMemo, useRef, useState } from 'react'

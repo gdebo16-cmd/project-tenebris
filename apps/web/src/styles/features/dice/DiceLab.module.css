@@ -6,29 +6,29 @@
     padding: 8px 10px;
     border-radius: 12px;
     background: color-mix(in srgb, var(--background-color, #0e1815) 88%, transparent);
-    color: var(--text, #eee);
-    font-size: 13px;
+    color: var(--text);
+    font-size: 10px;
     cursor: pointer;
     box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.5);
 }
 
 .rollButtonRoll {
     background: none;
-    border: 1px solid var(--border, #b27f50);
+    border: 1px solid var(--border);
     border-radius: 1rem;
     margin-bottom: 1rem;
-    color: var(--text, #eee);
+    color: var(--text);
     width: 100%;
     height: 100%;
-    padding: 1.5rem;
+    padding: .7rem;
     cursor: pointer;
     box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.5);
     font-size: 1.5rem;
 }
 :root {
-    --dice-color: #132033;
+    --dice-color: #3a7bd5;
     --dice-number: #ffffff;
-    --hex-open: #2b4a2f;
+    --hex-open: #070807;
     --hex-wall: #4a4a4a;
     --dice-button-selected: #725c89;
     --table-color: #281616;
@@ -45,9 +45,9 @@
     width: 56px;
     padding: 6px 4px;
     border-radius: 10px;
-    border: 1px solid var(--border, #b27f50);
+    border: 1px solid var(--border);
     background: transparent;
-    color: var(--text, #eee);
+    color: var(--text);
     font-size: 12px;
     cursor: pointer;
 }
@@ -66,28 +66,29 @@
 .landed {
     font-size: 1.5rem;
     font-weight: bold;
-    color: var(--text, #eee);
+    color: var(--text);
     position: fixed;
     bottom: 25dvh;
     right: 2dvw;
-    border: 1px solid var(--border, #b27f50);
+    border: 1px solid var(--border);
     padding: 2rem;
     border-radius: 1rem;
-    color: var(--text, #eee);
+    color: var(--text);
     background: color-mix(in srgb, var(--background-color, #0e1815) 88%, transparent);
 }
 
 .feed {
+    display: none;
     list-style: none;
     position: fixed;
     left: 2dvw;
     bottom: 16dvh;
     width: 20dvw;
     text-align: center;
-    border: 1px solid var(--border, #b27f50);
+    border: 1px solid var(--border);
     padding: 2rem;
     border-radius: 1rem;
-    color: var(--text, #eee);
+    color: var(--text);
     background: color-mix(in srgb, var(--background-color, #0e1815) 88%, transparent);
 }
 
@@ -101,6 +102,21 @@
     justify-content: space-between;
     gap: 8px;
     margin: 0.75rem 0;
+    height: .2rem;
+}
+
+.bonusRow {
+    gap: 8px;
+    margin: 0.75rem 0;
+    height: .2rem;
+    position: absolute;
+    bottom: .3rem;
+    right: .3rem;
+}
+
+.bonusInput {
+    width: 4rem;
+    height: 0.75rem;
 }
 
 .poolRow input { width: 4rem; }

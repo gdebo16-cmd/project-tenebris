@@ -5,7 +5,7 @@
 .orb {
     position: fixed;
     left: var(--orb-left, auto);
-    top: var(--orb-top, calc(6.5vh - 3.75rem + env(safe-area-inset-top)));
+    top: var(--orb-top, calc(100dvh - 88px - env(safe-area-inset-bottom)));   /* the bottom-right corner (the sheets have no header for it now) */
     right: var(--orb-right, 5%);
     z-index: 1000;
     background-color: var(--bgc-orb);
@@ -126,7 +126,7 @@
 .orbPanel[hidden] { display: none; }
 
 @media (max-width: 768px) {
-    .orb { top: var(--orb-top, calc(6.5vh - 1.5rem + env(safe-area-inset-top))); }
+    .orb { top: var(--orb-top, calc(100dvh - 80px - env(safe-area-inset-bottom))); }
 
     .orbClosed,
     .orbClosedDragging {

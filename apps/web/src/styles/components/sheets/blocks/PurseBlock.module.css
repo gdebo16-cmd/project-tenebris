@@ -7,8 +7,8 @@
     gap: 8px;
     padding: 12px;
     border-radius: .5rem;
-    background: var(--surface, #1a1030);
-    border: 1px solid var(--border, #b27f50);
+    background: var(--ui-glass);
+    border: 1px solid var(--border);
 }
 
 .heading {
@@ -21,7 +21,7 @@
 }
 
 .error {
-    color: #ffb4b4;
+    color: var(--ui-danger);
     font-size: 13px;
 }
 
@@ -29,8 +29,8 @@
     height: 40px;
     padding: 0 8px;
     border-radius: 8px;
-    border: 1px solid var(--border, #b27f50);
-    background: var(--bg, #0d042c);
+    border: 1px solid var(--border);
+    background: var(--ui-glass-deep);
     color: inherit;
     font: inherit;
 }
@@ -39,7 +39,7 @@
     min-height: 44px;
     padding: 0 12px;
     border-radius: 10px;
-    border: 1px solid var(--accent, #d4af37);
+    border: 1px solid var(--accent);
     background: transparent;
     color: inherit;
     font: inherit;
@@ -54,16 +54,16 @@
 
 .damage {
     flex: 1;
-    background: #8a3b2e;
-    border-color: #8a3b2e;
-    color: #fcefea;
+    background: var(--ui-danger-bg);
+    border-color: transparent;
+    color: var(--ui-danger);
 }
 
 .heal {
     flex: 1;
-    background: #3e6b3a;
-    border-color: #3e6b3a;
-    color: #eef8ea;
+    background: var(--ui-good-bg);
+    border-color: transparent;
+    color: var(--ui-good);
 }
 
 .chip {
@@ -74,7 +74,7 @@
     font-size: 12px;
     color: inherit;
     background: transparent;
-    border: 1px solid var(--border, #b27f50);
+    border: 1px solid var(--border);
     cursor: pointer;
 }
 
@@ -118,7 +118,7 @@
 }
 
 .coinCopper {
-    background: #b87333;
+    background: #b0835a;
 }
 
 .coinSilver {
@@ -126,12 +126,12 @@
 }
 
 .coinGold {
-    background: var(--accent, #d4af37);
+    background: var(--accent);
 }
 
 .coinCrowns {
-    background: #8e6b12;
-    border-color: #5b2a86;
+    background: #b39a5e;
+    border-color: transparent;
 }
 
 .coinOracles {
@@ -145,8 +145,8 @@
     gap: 8px;
     padding: 10px;
     border-radius: 10px;
-    border: 1px solid var(--border, #b27f50);
-    background: var(--bg, #0d042c);
+    border: 1px solid var(--border);
+    background: var(--ui-glass-deep);
 }
 
 .purseInputs {

@@ -1,8 +1,9 @@
 // Dice lab (step 15): you throw real physics dice; what lands goes to the server and into everyone's roll feed.
-import { useState, useRef, useEffect, Suspense } from 'react';
+import '../../components/three/shaderShim.ts';   // first: puts back a shader piece three 0.187 removed
+import { useState, useRef, useEffect, Suspense, type ComponentProps } from 'react';
 import { useParams } from 'react-router';
 import { Canvas } from '@react-three/fiber';
-import { OrbitControls, Environment, Lightformer, MeshTransmissionMaterial, Sky } from '@react-three/drei';
+import { OrbitControls, Environment, Lightformer, MeshTransmissionMaterial, Sky, Backdrop } from '@react-three/drei';
 import socket from '../../utils/socket.js';
 import { api } from '../../api.ts';
 import { useCssColor } from '../../hooks/useCssColor.ts';
@@ -10,6 +11,14 @@ import styles from '../../styles/features/dice/DiceLab.module.css';
 import { Physics, RigidBody, CuboidCollider } from '@react-three/rapier';
 import { PhysicsDie } from '../../components/dice/PhysicsDie.tsx';
 import { DicePicker, notation } from '../../components/dice/DicePicker.tsx';
+import { PathTracer } from '../../components/three/PathTracer.tsx';
+import { Studio, Table, Lens } from '../../components/dice/DiceStudio.tsx';
+import { AgXToneMapping } from 'three';
+
+
+
+
+
 
 // one line in the roll feed, as the server sends it
 type FeedLine = { dice: { sides: number; value: number }[]; bonus: number; total: number; by: number; name: string; at: number };
@@ -28,6 +37,11 @@ export default function DiceLab() {
     const results = useRef<(number | null)[]>([]);     // what each thrown die landed on (null = still rolling)
     const sent = useRef(false);                          // this throw already went to the server?
     const [rolling, setRolling] = useState(false);
+    // Photo mode (PathTracer.tsx): once the dice settle, a path tracer slowly "develops" a realistic picture.
+    // It needs the dice still, so it is off while they roll. samples = how far the picture has got.
+    const [photo, setPhoto] = useState(false);
+    const [samples, setSamples] = useState(0);
+    const tracing = photo && !rolling && thrown.dice.length > 0;
 
     // everyone in the campaign hears every roll (including your own)
     useEffect(() => {
@@ -49,6 +63,7 @@ export default function DiceLab() {
         results.current = pool.map(() => null);           // one empty slot per die
         sent.current = false;
         setRolling(true);
+        setSamples(0);
         setThrown({ id: thrown.id + 1, dice: [...pool] });
     };
 
@@ -73,13 +88,21 @@ export default function DiceLab() {
 
                 <DicePicker pool={pool} onPick={(d) => setPool([...pool, d])} />
 
-                <div className={styles.poolRow}>
+                <div className={styles.bonusRow}>
                     <label>
                         Bonus{' '}
-                        <input type="number" value={bonus} min={-100} max={100}
+                        <input className={styles.bonusInput} type="number" value={bonus} min={-100} max={100}
                             onChange={(e) => setBonus(Number(e.target.value) || 0)} />
                     </label>
                     {pool.length > 0 && <button type="button" onClick={() => setPool([])}>Clear dice</button>}
+                </div>
+
+                <div className={styles.photoMode}>
+                    <label>
+                        <input type="checkbox" checked={photo} onChange={(e) => { setPhoto(e.target.checked); setSamples(0); }} />{' '}
+                        Photo mode
+                    </label>
+                    {photo && <span>{rolling ? 'waits for the dice to settle' : tracing ? `developing… ${samples} samples` : 'roll to take a picture'}</span>}
                 </div>
 
                 <ul className={styles.feed}>
@@ -95,21 +118,10 @@ export default function DiceLab() {
                 </ul>
             </div>
 
-            <Canvas shadows camera={{ position: [0, 5, 5] }}>
-                <Sky distance={450000} sunPosition={[0, 1, 0]} inclination={0} azimuth={0.25} />
-                <Environment resolution={256}>
-                    <Lightformer intensity={2} position={[0, 5, -2]} scale={[10, 3, 1]} />
-                    <Lightformer intensity={1} position={[-5, 1, 1]} scale={[3, 3, 1]} />
-                    <Lightformer intensity={1} position={[5, 1, 1]} scale={[3, 3, 1]} />
-                </Environment>
-                <ambientLight intensity={1} />
-                <directionalLight position={[5, 10, 5]} intensity={0.6} castShadow />
-
-                {/* the table you see (looks only) */}
-                <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-                    <planeGeometry args={[30, 30]} />
-                    <meshPhysicalMaterial color={tableColor} roughness={1} metalness={0.2} clearcoat={1} clearcoatRoughness={0.15} />
-                </mesh>
+            <Canvas shadows camera={{ position: [0, 5, 5] }} gl={{ toneMapping: AgXToneMapping }}>
+                {/* the room: studio lights and the glossy table (DiceStudio.tsx, memo: rolling doesn't rebuild them) */}
+                <Studio />
+                <Table color={tableColor} />
 
                 {/* the physics world: everything inside falls and collides */}
                 <Suspense fallback={null}>
@@ -122,9 +134,9 @@ export default function DiceLab() {
                             <CuboidCollider args={[0.1, 2, 6]} position={[-6, 2, 0]} />          {/* left */}
                             <CuboidCollider args={[0.1, 2, 6]} position={[6, 2, 0]} />           {/* right */}
                         </RigidBody>
-                        {/* one die per entry, spread front to back and stacked a little so they don't start inside each other */}
+
                         {thrown.dice.map((sides, i) => (
-                            <PhysicsDie key={`${thrown.id}-${i}`} sides={sides}
+                            <PhysicsDie key={`${thrown.id}-${i}`} sides={sides} photo={tracing}
                                 start={[4.5, 2 + Math.floor(i / 5) * 1.3, ((i % 5) - 2) * 1.3]}
                                 onLand={(value) => landedOn(i, value)} />
                         ))}
@@ -132,6 +144,9 @@ export default function DiceLab() {
                 </Suspense>
 
                 <OrbitControls maxPolarAngle={Math.PI / 2.3} />
+                {/* the lens (tone mapping) while live; photo mode draws its own picture */}
+                {!tracing && <Lens />}
+                <PathTracer enabled={tracing} drawWhenOff={false} onSamples={setSamples} />
             </Canvas>
         </div>
     );

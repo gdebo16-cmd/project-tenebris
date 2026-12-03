@@ -1,11 +1,12 @@
-// The card for a selected object (table toolbar TB4, spec: docs/specs/table-toolbar.md; the object editor O3–O5).
-// It sits over the bottom of the board and shows only while the Select tool has an object picked, so its controls
-// are there whatever tab is open, or with the tools closed. The keys still work: Q / E turn, M move, D duplicate,
-// Delete, Esc.
+// The card for the selected objects (table toolbar TB4, spec: docs/specs/table-toolbar.md; the object editor O3–O5).
+// It sits above the dock and shows only while the DM's pointer has objects selected, whatever panel is open.
+//   one object : turn, size, move, duplicate, delete. Keys: Q / E turn, M move, D duplicate, Delete, Esc.
+//   several    : how many, Delete them all, or clear the selection (Shift + click or Sweep selects several).
 import { useState, useEffect } from 'react'
 import { modelById, type Feature } from '@tenebris/rules/board'
 import { FEATURE_LOOK } from '../board/models/BoardFeatures.tsx'
 import { type SelectedObject, type ObjectMode } from '../../../features/table/hooks/useTableController.ts'
+import { HudIcon } from '../hud/HudIcon.tsx'
 import styles from '../../../styles/components/table/panels/SelectedObjectCard.module.css'
 
 // What a placed object is called: a model's own name, or the simple shape's label
@@ -29,16 +30,30 @@ function ObjectSize({ size, onSize }: { size: number; onSize: (size: number) => 
     );
 }
 
-export function SelectedObjectCard({ object, onTurn, onSize, mode, setMode, onDelete, message }: {
-    object: SelectedObject | null;
+export function SelectedObjectCard({ objects, onTurn, onSize, mode, setMode, onDelete, onClear, message }: {
+    objects: SelectedObject[];
     onTurn: (steps: 1 | -1) => void;
     onSize: (size: number) => void;
     mode: ObjectMode;                              // Move or Duplicate is waiting for a click on the board
     setMode: (mode: ObjectMode) => void;
-    onDelete: () => void;
+    onDelete: () => void;                          // every selected object
+    onClear: () => void;                           // select nothing
     message: string;                               // why the last change was refused, if it was
 }) {
-    if (!object) return null;
+    if (objects.length === 0) return null;
+    if (objects.length > 1) return (
+        <section className={styles.card} aria-label="Selected objects">
+            <div className={styles.row}>
+                <p className={styles.name} role="status"><strong>{objects.length} objects</strong> selected</p>
+                <button type="button" className={`${styles.button} ${styles.danger}`} onClick={onDelete} title="Delete them all (Del)">
+                    <HudIcon name="delete" size={15} /> Delete all
+                </button>
+                <button type="button" className={styles.button} onClick={onClear} title="Select nothing (Esc)">Clear</button>
+            </div>
+            {message && <p className={styles.error} role="alert">{message}</p>}
+        </section>
+    );
+    const object = objects[0];
     const press = (on: boolean) => (on ? `${styles.button} ${styles.on}` : styles.button);
     return (
         <section className={styles.card} aria-label="Selected object">
@@ -51,7 +66,7 @@ export function SelectedObjectCard({ object, onTurn, onSize, mode, setMode, onDe
                     onClick={() => setMode(mode === 'move' ? null : 'move')}>Move</button>
                 <button type="button" className={press(mode === 'copy')} aria-pressed={mode === 'copy'} title="Duplicate (D)"
                     onClick={() => setMode(mode === 'copy' ? null : 'copy')}>Duplicate</button>
-                <button type="button" className={`${styles.button} ${styles.danger}`} onClick={onDelete} title="Delete (Del)">Delete</button>
+                <button type="button" className={`${styles.button} ${styles.danger}`} onClick={onDelete} title="Delete (Del)"><HudIcon name="delete" size={15} /> Delete</button>
             </div>
             {/* what the next click does, or why the last change was refused */}
             {mode && <p className={styles.hint}>{mode === 'move' ? 'Click the hex to move it to.' : 'Click the hex for the copy.'} Esc cancels.</p>}

@@ -7,7 +7,8 @@ import { api } from '../../../api.ts'
 import socket from '../../../utils/socket.js'
 import styles from '../../../styles/components/table/panels/ReactionAsk.module.css'
 
-type Question = { id: string; seconds: number; title: string; reactor: string; options: { key: string; name: string; detail: string }[] };
+// ask / no: a question's own words instead of "Use Pip's reaction?" / "Don't" (the DM's Hide decision, BA4)
+type Question = { id: string; seconds: number; title: string; reactor: string; ask?: string; no?: string; options: { key: string; name: string; detail: string }[] };
 
 export function ReactionAsk() {
     const [questions, setQuestions] = useState<(Question & { until: number })[]>([]);
@@ -42,7 +43,7 @@ export function ReactionAsk() {
     return (
         <div className={styles.box} role="alertdialog" aria-labelledby="reaction-title">
             <p id="reaction-title" className={styles.title}>{q.title}</p>
-            <p className={styles.ask}>Use {q.reactor}'s reaction? <span className={styles.left}>{left}s</span></p>
+            <p className={styles.ask}>{q.ask ?? `Use ${q.reactor}'s reaction?`} <span className={styles.left}>{left}s</span></p>
             <div className={styles.options}>
                 {q.options.map((o) => (
                     <button key={o.key} type="button" className={styles.option} onClick={() => answer(o.key)}>
@@ -50,7 +51,7 @@ export function ReactionAsk() {
                         <span className={styles.detail}>{o.detail}</span>
                     </button>
                 ))}
-                <button type="button" className={styles.no} onClick={() => answer(null)}>Don't</button>
+                <button type="button" className={styles.no} onClick={() => answer(null)}>{q.no ?? "Don't"}</button>
             </div>
             {error && <p className={styles.error}>{error}</p>}
         </div>

@@ -1,0 +1,61 @@
+/* The action bar (board actions BA1, ActCard.tsx and ActionChoice.tsx): bottom centre, above the dock and its hint
+   line. One quiet line (movement left, the action / bonus / reaction dots), then the action choice: icon over word,
+   like the dock's buttons. Its glass comes from Hud.module.css (.glass); every colour from the tokens in ../hud.css. */
+.bar {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--hud-gap) + 98px);     /* the dock (bottom), then the hint line just over it */
+    transform: translateX(-50%);
+    z-index: 4;
+    max-width: calc(100vw - 2 * var(--hud-gap));
+    padding: 6px 6px 5px;
+    border-radius: calc(var(--hud-radius) + 4px);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    animation: barIn 140ms ease-out;
+}
+@keyframes barIn { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translateX(-50%); } }
+
+/* the quiet line on top */
+.status { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 0 8px; color: var(--hud-muted); font-size: var(--hud-size-sm); }
+.dots { display: flex; gap: 10px; }
+.dot { display: inline-flex; align-items: center; gap: 5px; }
+.dot::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--hud-text); }
+.spent { color: var(--hud-faint); }
+.spent::before { background: transparent; box-shadow: inset 0 0 0 1.5px var(--hud-faint); }
+.mark { color: var(--hud-good); }                /* Dodging, Disengaged, Hidden, Helping */
+.mad { color: var(--hud-danger); }
+
+/* the buttons: icon over a short word */
+.row { display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: 2px; }
+.act {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    min-width: 58px;
+    padding: 6px 6px 5px;
+    border: 0;
+    border-radius: var(--hud-radius-sm);
+    background: transparent;
+    color: var(--hud-muted);
+    font: 500 10.5px/1.1 var(--hud-font);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 120ms, color 120ms;
+}
+.act:hover:not(:disabled) { background: var(--hud-hover); color: var(--hud-text); }
+.act:active:not(:disabled) { background: var(--hud-press); }
+.act:focus-visible { outline: 2px solid var(--hud-accent); outline-offset: 1px; }
+.act:disabled { color: var(--hud-faint); opacity: 0.55; cursor: default; }
+/* what the next click on the board does (Attack open, Help waiting for its foe): amber, as everywhere in the HUD */
+.act[aria-pressed='true'], .act[aria-pressed='true']:hover { background: var(--hud-active); color: var(--hud-accent); }
+.divider { width: 1px; margin: 6px 4px; background: var(--hud-line-strong); }
+/* End turn: the one main action of the bar */
+.end, .end:hover:not(:disabled) { color: var(--hud-accent); }
+
+@media (max-width: 700px) {
+    .bar { bottom: calc(var(--hud-gap) + 92px); }
+    .act { min-width: 48px; padding: 5px 3px 4px; }
+}

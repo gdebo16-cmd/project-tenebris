@@ -60,9 +60,9 @@ test('spells: beams, upcasts, heals, and things a spell cannot do', () => {
 });
 
 test('checks: initiative, stats and skills use the server-side bonus', () => {
-    assert.deepEqual(resolveAct(creature, { actionKey: 'initiative', kind: 'check' }, null, fixedDice(10)), { text: `Initiative: ${10 + creature.initiative}`, critKey: null });
-    assert.deepEqual(resolveAct(creature, { actionKey: 'stat:cha', kind: 'check' }, null, fixedDice(10)), { text: 'Confidence roll: 14', critKey: null });
+    assert.deepEqual(resolveAct(creature, { actionKey: 'initiative', kind: 'check' }, null, fixedDice(10)), { text: `Initiative: ${10 + creature.initiative}`, critKey: null, total: 10 + creature.initiative });
+    assert.deepEqual(resolveAct(creature, { actionKey: 'stat:cha', kind: 'check' }, null, fixedDice(10)), { text: 'Confidence roll: 14', critKey: null, total: 14 });
     const finesse = creature.skills.find((s) => s.id === 'finesse')!;
-    assert.deepEqual(resolveAct(creature, { actionKey: 'skill:finesse', kind: 'check' }, null, fixedDice(3)), { text: `Finesse check: ${3 + finesse.value}`, critKey: null });
+    assert.deepEqual(resolveAct(creature, { actionKey: 'skill:finesse', kind: 'check' }, null, fixedDice(3)), { text: `Finesse check: ${3 + finesse.value}`, critKey: null, total: 3 + finesse.value });
     assert.ok('error' in resolveAct(creature, { actionKey: 'stat:nope', kind: 'check' }, null, fixedDice(3)));
 });

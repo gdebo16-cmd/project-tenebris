@@ -12,11 +12,11 @@
 //      if it needs a slider, add a value to its group in TUNE and read it with useTune().
 //
 // Looks only: nothing here changes the rules, and nothing here is saved on the server.
-import { createContext, Suspense, useContext, useMemo, useRef, type ComponentRef, type ReactNode } from 'react'
+import { createContext, Suspense, useContext, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { PerspectiveCamera, OrthographicCamera, Stars, Sky } from '@react-three/drei'
+import { PerspectiveCamera, OrthographicCamera, Stars, Sky, useProgress } from '@react-three/drei'
 import { EffectComposer, N8AO, Bloom, Vignette, ToneMapping } from '@react-three/postprocessing'
-import { ToneMappingMode } from 'postprocessing'
+import { ToneMappingMode, type VignetteEffect } from 'postprocessing'
 import { Leva, useControls, button, levaStore } from 'leva'
 import * as THREE from 'three'
 import { Color, MathUtils, Vector3, type DirectionalLight, type Mesh, type ShaderMaterial, MeshBasicMaterial } from 'three'
@@ -27,6 +27,11 @@ import { waterTime } from './ground/boardLooks.ts'
 import { Rain, Snow, DriftingFog, Dust } from './lighting/BoardWorld.tsx'
 import { World } from './lighting/World.tsx'
 import { useGraphics } from '../../../features/table/hooks/graphicsSettings.ts'
+import { usePhotoOn, setPhotoSamples } from '../../../features/table/hooks/photoMode.ts'
+import { PathTracer } from '../../three/PathTracer.tsx'
+import '../../three/shaderShim.ts'
+import { photoSky } from './lighting/photoSky.ts'
+import { liveMood, glideMood, liveSun, glideSun } from './lighting/moodGlide.ts'
 import { startZoom } from '../../../features/table/hooks/tableUtils.ts'
 import { MeshReflectorMaterial, Environment, Lightformer, Clouds, Cloud } from '@react-three/drei'
 
@@ -123,6 +128,14 @@ export const TUNE = {
     
     'Sky': { on: true, haze: 2, blue: .01, glow: 0.001, glowTight: 0.5, distance: 800 },
 
+    // the clouds: a ring far out around the horizon (never over the board). distance: how far from the board's middle;
+    // height: how high (some sit a little higher or lower); count: how many; size: how wide each one is
+    'Clouds': { on: true, distance: 330, height: 55, count: 8, size: 80 },
+
+    // Photo mode (Ultra graphics, the Photo button): skyPower = how bright the photo's sky light is (made from the mood's
+    // sky, horizon and ground colours: lighting/photoSky.ts); bounces = how often light bounces (more = richer, slower)
+    'Photo': { skyPower: 1, bounces: 4 },
+
     // the water (both board styles): shallow and deep colour, how see-through each is (1 = solid), the foam by the shore;
     // roughness: how blurry its reflections are (0 = a mirror, more = a calmer, softer sun glint), coat/coatRough: its clear shiny top layer
     'Water': { shallow: '#86c4c8', deep: '#306586', shallowOpacity: 0.42, deepOpacity: 0.96, foam: '#f3f9fa', roughness: 0.08, coat: 1, coatRough: 0.05 },
@@ -132,12 +145,16 @@ export const TUNE = {
     'Natural': { snowTint: '#f7faff', snowTintAmount: 0.42, snowCool: [0.98, 1.0, 1.06], snowLift: [0.04, 0.045, 0.06],
         grassTint: '#81ad6f', grassTintAmount: 0.3, grassGrade: [0.88, 1.06, 0.78] },
 
-    'Camera': { type: 'perspective', glide: 0.35, dragGlide: 0.08, zoomMin: 10, zoomMax: 250, nearest: 6, farthest: 180 },
+    'Camera': { type: 'perspective', glide: 0.35, dragGlide: 0.08, zoomMin: 10, zoomMax: 250, nearest: 6, farthest: 180, introGlide: 1.4, keyPan: 0.45 },   // introGlide: the first look's swoop (seconds, roughly); keyPan: W A S D speed (screens a second)
 
-    'View: overview': { lean: 45, turn: 0, fit: 1, lens: 30 },
-    'View: across':   { lean: 65, turn: 0, fit: 0.9, lens: 26 },
-    'View: close':    { lean: 55, turn: 0, size: 5, lens: 30 },
-    'View: top':      { turn: 0, fit: 1, lens: 30 },
+    'View: overview': { lean: 52, turn: -30, fit: 1.2, lens: 30 },   // the 3D camera's framing (and the first look): turn -30 puts a corner towards you
+    'View: top':      { turn: 0, fit: 1.08, lens: 30 },
+    'View: iso':      { lean: 55, turn: 45, fit: 0.9 },   // Isometric: a flat camera (no perspective) at a fixed lean; right-drag turns it
+    'View: shoulder': { distance: 9, lean: 68, lens: 42, lift: 1.2 },   // behind and above a token: how far, how low, the lens, how high it looks
+    'View: fly':      { speed: 14, lens: 55 },            // Free fly: W A S D / Q E speed (units a second; Shift x3), the lens
+    'Follow':         { size: 9 },                        // Follow the turn: how much of the board around whoever's turn it is (units each way)
+    'Showcase':       { after: 20, speed: 3 },            // Showcase: seconds of nobody touching anything, then a slow circle (degrees a second)
+    'Director':       { turnSize: 7, hitSize: 3.5, hitHold: 2.5, lean: 58, pause: 15 },   // the TV director: a turn's framing, a hit's close-up and how long it holds, the lean, seconds it waits after someone moves the camera
 };
 
 export type TuneSheet = typeof TUNE;
@@ -150,8 +167,6 @@ const LIMITS: Record<string, [number, number]> = {
     'Camera.glide': [0, 2], 'Camera.dragGlide': [0, 1], 'Camera.zoomMin': [1, 100], 'Camera.zoomMax': [50, 600],
     'Camera.nearest': [1, 60], 'Camera.farthest': [20, 600],
     'View: overview.lean': [0, 86], 'View: overview.turn': [-180, 180], 'View: overview.fit': [0.3, 2], 'View: overview.lens': [10, 90],
-    'View: across.lean': [0, 86], 'View: across.turn': [-180, 180], 'View: across.fit': [0.3, 2], 'View: across.lens': [10, 90],
-    'View: close.lean': [0, 86], 'View: close.turn': [-180, 180], 'View: close.size': [1.5, 20], 'View: close.lens': [10, 90],
     'View: top.turn': [-180, 180], 'View: top.fit': [0.3, 2], 'View: top.lens': [10, 90],
     'Grid.edgeInner': [0.5, 1], 'Grid.edgeOuter': [1, 1.3],
     'Room.tableTop': [-2, 1], 'Doors.open': [0, 180],
@@ -268,31 +283,52 @@ const skySun = new Vector3(0, 1, 0);
 function Sun({ mood, reach, shadowSize, castShadow }: { mood: MoodTune; reach: number; shadowSize: number; castShadow: boolean }) {
     const L = useTune()['Lights'];
     const light = useRef<DirectionalLight>(null);
-    const now = useRef({ height: mood.sunHeight, turn: mood.sunTurn, power: mood.sunPower, skyHeight: mood.skyHeight });   // where the sun is right now
-    const goalColor = useMemo(() => new Color(), []);
-    const startColor = useRef(mood.sun).current;     // the colour on first load, so the sun doesn't fade in from white
+    // where this mood's sun should be: the light's direction and the sky's sun disc (moodGlide.ts moves it there along
+    // an arc across the sky, and remembers where it is even if the board's scene is rebuilt)
+    const goal = useMemo(() => ({
+        light: new Vector3(...sunFromAngles(mood.sunHeight, mood.sunTurn, 1)),
+        sky: new Vector3(...sunFromAngles(mood.skyHeight, mood.sunTurn, 1)),
+        power: mood.sunPower,
+        colour: mood.sun,
+    }), [mood.sunHeight, mood.sunTurn, mood.skyHeight, mood.sunPower, mood.sun]);
+    glideSun(goal, L.sunGlide, 0);                  // the very first time: start right there
 
     useFrame((_, delta) => {
         if (!light.current) return;
-        const sun = now.current;
-        const speed = L.sunGlide;
-        // each frame, move a little closer to where this mood's sun should be (delta keeps the speed the same at any frame rate)
-        sun.height = MathUtils.damp(sun.height, mood.sunHeight, speed, delta);
-        sun.turn = MathUtils.damp(sun.turn, mood.sunTurn, speed, delta);
-        sun.power = MathUtils.damp(sun.power, mood.sunPower, speed, delta);
-        sun.skyHeight = MathUtils.damp(sun.skyHeight, mood.skyHeight, speed, delta);
-        skySun.set(...sunFromAngles(sun.skyHeight, sun.turn, 1));   // distance 1: only the direction matters to the sky
-        // put the light there, at that strength, and blend its colour the same way
-        light.current.position.set(...sunFromAngles(sun.height, sun.turn, L.sunDistance));
-        light.current.intensity = sun.power * L.sunScale;
-        light.current.color.lerp(goalColor.set(mood.sun), 1 - Math.exp(-speed * delta));
+        // each frame, a little closer to where this mood's sun should be (delta keeps the speed the same at any frame rate)
+        glideSun(goal, L.sunGlide, Math.min(delta, 0.1));
+        skySun.copy(liveSun.sky);
+        light.current.position.copy(liveSun.light).multiplyScalar(L.sunDistance);
+        light.current.intensity = liveSun.power * L.sunScale;
+        light.current.color.copy(liveSun.colour);
     });
 
     return (
-        <directionalLight ref={light} castShadow={castShadow} color={startColor}
+        <directionalLight ref={light} castShadow={castShadow} color={liveSun.colour}
             shadow-mapSize={[shadowSize, shadowSize]} shadow-camera-near={1} shadow-camera-far={L.shadowFar}
             shadow-camera-left={-reach} shadow-camera-right={reach} shadow-camera-top={reach} shadow-camera-bottom={-reach}
             shadow-bias={L.shadowBias} shadow-normalBias={L.shadowNormalBias} />
+    );
+}
+
+// A ring of clouds far out around the horizon ('Clouds' in TUNE), each at its own angle, distance and height so the
+// ring doesn't look regular. They drift slowly. Never over the board, so they don't hide the map from above.
+function DistantClouds() {
+    const c = useTune()['Clouds'];
+    const count = Math.max(1, Math.round(c.count));
+    const ring = useMemo(() => Array.from({ length: count }, (_, i) => {
+        const wobble = Math.sin(i * 12.9898) * 0.5 + 0.5;            // a steady "random" 0..1 per cloud
+        const angle = (i / count) * Math.PI * 2 + wobble * 0.5;
+        const far = c.distance * (0.85 + wobble * 0.3);
+        return { position: [Math.cos(angle) * far, c.height * (0.8 + wobble * 0.4), Math.sin(angle) * far] as [number, number, number], seed: i + 1 };
+    }), [count, c.distance, c.height]);
+    return (
+        <Clouds material={THREE.MeshLambertMaterial} limit={400}>
+            {ring.map((cloud) => (
+                <Cloud key={cloud.seed} position={cloud.position} bounds={[c.size, c.size * 0.2, c.size * 0.35]}
+                    segments={Math.max(8, Math.floor(400 / count))} volume={c.size * 0.6} color="white" speed={0.1} seed={cloud.seed} />
+            ))}
+        </Clouds>
     );
 }
 
@@ -308,22 +344,26 @@ function SkyDome() {
 }
 
 // The sky light, the soft fill, the sun (it casts the shadows) and the lamp over the table
-function Lights({ mood, moodName, radius, shadowMapSize, castShadow }: { mood: MoodTune; moodName: SceneMood; radius: number; shadowMapSize: number; castShadow: boolean }) {
+function Lights({ mood, moodName, radius, shadowMapSize, castShadow, photo, gliding }: { mood: MoodTune; moodName: SceneMood; radius: number; shadowMapSize: number; castShadow: boolean; photo: boolean; gliding: boolean }) {
     const t = useTune();
     const fill = t['Fill'], stars = t['Stars'];
+    // the fill light's colour follows the time of day as it glides (moodGlide.ts); its picture of the light is redrawn
+    // every frame only while the time of day is changing (frames: Infinity), then once and kept
+    const lamp = useRef<Mesh>(null);
+    useFrame(() => {
+        const material = lamp.current?.material as MeshBasicMaterial | undefined;
+        material?.color.copy(liveMood.lamp).multiplyScalar(fill.power);
+    });
     const reach = rimOuter(radius) + 3;     // how far the sun's shadows reach from the centre: the whole board and its rim
     const shadowSize = Math.max(512, shadowMapSize);
     return (
         <>
-            <Environment resolution={fill.resolution}>
-                <Lightformer intensity={fill.power} color={mood.lamp} position={[0, fill.height, 0]} scale={fill.size}/>
+            <Environment resolution={fill.resolution} frames={gliding ? Infinity : 1}>
+                <Lightformer ref={lamp} intensity={fill.power} color={mood.lamp} position={[0, fill.height, 0]} scale={fill.size}/>
 
             </Environment>
-            <Clouds material={THREE.MeshLambertMaterial} limit={400}>
-                <Cloud position={[-100, 30, -120]} bounds={[60, 6, 20]} segments={20} volume={40} color="white" speed={0.1} />
-                <Cloud position={[30, 40, -10]} bounds={[50, 15, 20]} segments={36} volume={35} color="white" speed={0.1} seed={2} />
-                <Cloud position={[20, 50, -30]} bounds={[90, 28, 30]} segments={24} volume={50} color="white" speed={0.1} seed={3} />
-            </Clouds>
+            {/* photo mode: no clouds (they're flat cards that turn to face the camera; the path tracer would see white sheets) */}
+            {!photo && t['Clouds'].on && <DistantClouds />}
             <Sun mood={mood} reach={reach} shadowSize={shadowSize} castShadow={castShadow} />
             {t['Sky'].on && <SkyDome />}
             {moodName === 'night' && <Stars radius={stars.radius} depth={stars.depth} count={stars.count} factor={stars.size} saturation={stars.saturation} fade={stars.fade} speed={stars.speed} />}.
@@ -341,11 +381,14 @@ function Effects({ mood }: { mood: MoodTune }) {
     const ao = t['AO'], bloom = t['Bloom'], vignette = t['Vignette'];
     const toneMode = ToneMappingMode[t['Canvas'].toneMapping as keyof typeof ToneMappingMode] ?? ToneMappingMode.ACES_FILMIC;
     const samples = Math.round(t['Canvas'].multisampling);
+    // the vignette darkens and lightens with the time of day as it glides (moodGlide.ts)
+    const vignetteRef = useRef<VignetteEffect>(null);
+    useFrame(() => { if (vignetteRef.current) vignetteRef.current.darkness = vignette.on ? liveMood.vignette * vignette.darknessScale : 0; });
     return (
         <EffectComposer key={samples} multisampling={samples}>
             <N8AO enabled={ao.on} halfRes={ao.halfRes} aoRadius={ao.radius} distanceFalloff={ao.distanceFalloff} intensity={ao.intensity} color={ao.color} />
             <Bloom opacity={bloom.on ? 1 : 0} luminanceThreshold={bloom.threshold} luminanceSmoothing={bloom.smoothing} intensity={bloom.intensity} mipmapBlur />
-            <Vignette offset={vignette.offset} darkness={vignette.on ? mood.vignette * vignette.darknessScale : 0} />
+            <Vignette ref={vignetteRef} offset={vignette.offset} darkness={vignette.on ? mood.vignette * vignette.darknessScale : 0} />
             <ToneMapping mode={toneMode} />
         </EffectComposer>
     );
@@ -400,13 +443,54 @@ function Room({ radius }: { radius: number }) {
     );
 }
 
-// The camera itself. BoardCamera.tsx moves it (framing, glides, turning, the turn's focus); this picks what kind it is.
-// Switching type swaps the camera; the controls pick up the new one and frame the board again.
-function TuneCamera() {
+// The camera itself. BoardCamera.tsx moves it (framing, glides, turning, the turn's focus); this picks what kind it is:
+// Tune -> Camera -> type, unless the camera style needs one kind (kind: Isometric is flat, Fly and Shoulder aren't).
+// Switching kind swaps the camera; the controls pick up the new one and frame the board again.
+export type CameraKind = 'perspective' | 'orthographic';
+function TuneCamera({ kind }: { kind?: CameraKind }) {
     const cam = useTune()['Camera'];
-    return cam.type === 'perspective'
+    return (kind ?? cam.type) === 'perspective'
         ? <PerspectiveCamera key="perspective" makeDefault position={[0, 60, 40]} near={0.5} far={3000} />   // its lens: the angle's (BoardCamera)
         : <OrthographicCamera key="orthographic" makeDefault position={[0, 100, 0]} zoom={startZoom()} near={0.1} far={3000} />;
+}
+
+// Photo mode on the board (Ultra, the Photo button). Turning it on swaps trees and figures to their light models (fewer
+// triangles: BoardModels.tsx, TokenOnBoard.tsx); once they've loaded and nothing has changed for a moment, the path tracer
+// gets the scene, lit by the photo's sky light (lighting/photoSky.ts) and the sun. Its values: 'Photo' in TUNE.
+function BoardPhoto({ photo, drawWhenOff, mood }: { photo: boolean; drawWhenOff: boolean; mood: MoodTune }) {
+    const look = useTune()['Photo'];
+    // ready: photo mode has been on, with nothing loading, for 0.7 s. The loading state is checked a few times a second
+    // (subscribing to it re-renders this while other parts of the board are still rendering, which React warns about).
+    const [ready, setReady] = useState(false);
+    useEffect(() => {
+        setReady(false);
+        if (!photo) return;
+        let quietSince = 0;
+        const check = setInterval(() => {
+            if (useProgress.getState().active) { quietSince = 0; return; }
+            if (!quietSince) quietSince = performance.now();
+            if (performance.now() - quietSince >= 700) { setReady(true); clearInterval(check); }
+        }, 100);
+        return () => clearInterval(check);
+    }, [photo]);
+    const sky = useMemo(() => photoSky({ sky: mood.sky, horizon: mood.horizon, ground: mood.ground }, look.skyPower),
+        [mood.sky, mood.horizon, mood.ground, look.skyPower]);
+    useEffect(() => () => sky.dispose(), [sky]);
+    return <PathTracer enabled={photo && ready} drawWhenOff={drawWhenOff} onSamples={setPhotoSamples}
+        environment={sky} bounces={look.bounces} screenResolution />;
+}
+
+// Moves the live colours towards this mood every frame, at the sun's pace (Lights.sunGlide), and says when a change
+// starts and ends (only then: a re-render per frame would be wasteful)
+function MoodGlide({ mood, onGliding }: { mood: MoodTune; onGliding: (on: boolean) => void }) {
+    const speed = useTune()['Lights'].sunGlide;
+    const was = useRef(false);
+    glideMood(mood, speed, 0);                      // the very first time: start at this mood
+    useFrame((_, delta) => {
+        const moving = glideMood(mood, speed, Math.min(delta, 0.1));
+        if (moving !== was.current) { was.current = moving; onGliding(moving); }
+    });
+    return null;
 }
 
 // Keeps the clock that water, fog and dust read
@@ -416,39 +500,48 @@ function Clock() {
 }
 
 // Everything about the look that sits around the game: placed inside the canvas
-function TuneStage({ look, radius, frame, noEffects, children }: { look: SceneLook; radius: number; frame: BoardFrame; noEffects: boolean; children: ReactNode }) {
+function TuneStage({ look, radius, frame, noEffects, cameraKind, children }: { look: SceneLook; radius: number; frame: BoardFrame; noEffects: boolean; cameraKind?: CameraKind; children: ReactNode }) {
     const graphics = useGraphics();
     const values = useTuneValues();
     const moodName: SceneMood = look.mood && `Mood: ${look.mood}` in values ? look.mood : 'day';
     const mood = values[`Mood: ${moodName}`];
     const show = values['Show'];
     const room = look.room;                     // the scene's own Room setting (Settings → Room and candles)
+    // Photo mode (Ultra only, the Photo button): the path tracer draws instead of the lens; weather and dust step aside
+    // until they have photo stand-ins (board-ultra step 2)
+    const photo = usePhotoOn() && graphics.ultra;
+    const lens = show.effects && !noEffects && !photo;
+    const [gliding, setGliding] = useState(false);       // the time of day is changing right now (MoodGlide)
     return (
         <TuneContext.Provider value={values}>
             <Clock />
-            <TuneCamera />
-            <color attach="background" args={[mood.background]} />
-            <Lights mood={mood} moodName={moodName} radius={radius} shadowMapSize={graphics.shadowMapSize} castShadow={graphics.shadows !== 'off'} />
+            <TuneCamera kind={cameraKind} />
+            {/* the time of day glides: every colour from the mood moves with the sun (moodGlide.ts) */}
+            <MoodGlide mood={mood} onGliding={setGliding} />
+            <primitive object={liveMood.background} attach="background" />
+            <Lights mood={mood} moodName={moodName} radius={radius} shadowMapSize={graphics.shadowMapSize} castShadow={graphics.shadows !== 'off'} photo={photo} gliding={gliding} />
             {/* the felt goes on forever unless the Room or the World is on */}
             <Tabletop wood={values['Table'].wood} surface={values['Table'].felt} felt={!room && !values['World'].on} radius={radius} frame={frame} />
             {room && <Room radius={radius} />}
-            {!room && values['World'].on && <World look={values['World']} moodName={moodName} horizon={mood.horizon} radius={radius} />}
+            {!room && values['World'].on && <World look={values['World']} moodName={moodName} radius={radius} />}
 
             {/* the game: hexes, tokens, overlays, the camera (BoardCanvas.tsx) */}
             {children}
 
-            {show.weather && look.weather === 'rain' && <Rain radius={radius} look={values['Rain']} />}
-            {show.weather && look.weather === 'snow' && <Snow radius={radius} look={values['Snow']} />}
-            {show.weather && look.weather === 'fog' && <DriftingFog radius={radius} look={values['Fog']} />}
-            {show.dust && <Dust radius={radius} look={{ ...values['Dust'], color: mood.dust }} />}
+            {show.weather && !photo && look.weather === 'rain' && <Rain radius={radius} look={values['Rain']} />}
+            {show.weather && !photo && look.weather === 'snow' && <Snow radius={radius} look={values['Snow']} />}
+            {show.weather && !photo && look.weather === 'fog' && <DriftingFog radius={radius} look={values['Fog']} />}
+            {show.dust && !photo && <Dust radius={radius} look={{ ...values['Dust'], color: liveMood.dust }} />}
             {/* ?nofx in the address turns the lens off too: a quick test without opening the panel */}
-            {show.effects && !noEffects && <Effects mood={mood} />}
+            {lens && <Effects mood={mood} />}
+            {/* Ultra: photo mode's path tracer (it draws the picture itself only while photo mode is on) */}
+            {graphics.ultra && <BoardPhoto photo={photo} drawWhenOff={!lens} mood={mood} />}
         </TuneContext.Provider>
     );
 }
 
 // The board's canvas: the renderer's own settings (from the player's Graphics settings), the stage, and the panel
-export function TunedCanvas({ look, radius, frame, noEffects, children }: { look: SceneLook; radius: number; frame: BoardFrame; noEffects: boolean; children: ReactNode }) {
+export function TunedCanvas({ look, radius, frame, noEffects, cameraKind, children }: { look: SceneLook; radius: number; frame: BoardFrame; noEffects: boolean; cameraKind?: CameraKind; children: ReactNode }) {
     const graphics = useGraphics();
     return (
         <>
@@ -458,7 +551,7 @@ export function TunedCanvas({ look, radius, frame, noEffects, children }: { look
             </div>
             {/* the camera is set inside, by TuneCamera (Tune -> Camera -> type) */}
             <Canvas key={graphics.level} shadows={graphics.shadows !== 'off'} dpr={graphics.dpr} gl={{ antialias: graphics.antialias }}>
-                <TuneStage look={look} radius={radius} frame={frame} noEffects={noEffects}>{children}</TuneStage>
+                <TuneStage look={look} radius={radius} frame={frame} noEffects={noEffects} cameraKind={cameraKind}>{children}</TuneStage>
             </Canvas>
         </>
     );

@@ -1,0 +1,61 @@
+/* An attack declared on the board, to roll on the sheet (PendingAttacks.tsx): a card in the board's HUD look at the
+   bottom right of the sheet, over everything, with the HUD's menu rows (Hud.module.css). */
+.card {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 30;
+    width: min(340px, calc(100vw - 32px));
+    max-height: 70dvh;
+    overflow-y: auto;
+    padding: 8px;
+    border-radius: var(--hud-radius);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    animation: cardIn 140ms ease-out;
+}
+@keyframes cardIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.attack { display: flex; flex-direction: column; gap: 1px; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.title { margin: 0; padding: 4px 6px; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; }
+.title svg { color: var(--hud-accent); flex: none; }
+.feet { color: var(--hud-faint); font-size: var(--hud-size-sm); font-weight: 400; }
+
+.choice {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    width: 100%;
+    padding: 7px 10px;
+    border: 0;
+    border-radius: var(--hud-radius-sm);
+    background: transparent;
+    color: var(--hud-text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background 120ms, color 120ms;
+}
+.choice:hover:not(:disabled) { background: var(--hud-active); color: var(--hud-accent); }
+.choice:focus-visible, .quiet:focus-visible { outline: 2px solid var(--hud-accent); outline-offset: 1px; }
+.choice:disabled { opacity: 0.5; cursor: default; }
+.detail { color: var(--hud-muted); font-size: var(--hud-size-sm); }
+.choice:hover:not(:disabled) .detail { color: inherit; opacity: 0.8; }
+
+.line { margin: 0; padding: 1px 6px; color: var(--hud-muted); }
+.note { margin: 0; padding: 2px 6px; color: var(--hud-faint); font-size: var(--hud-size-sm); }
+.error { margin: 0; padding: 2px 6px; color: var(--hud-danger); font-size: var(--hud-size-sm); }
+.quiet {
+    align-self: flex-end;
+    padding: 5px 12px;
+    border: 0;
+    border-radius: var(--hud-radius-sm);
+    background: var(--hud-chip);
+    color: var(--hud-text);
+    font: inherit;
+    cursor: pointer;
+}
+.quiet:hover { background: var(--hud-hover); }

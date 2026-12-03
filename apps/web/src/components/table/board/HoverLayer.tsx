@@ -37,6 +37,10 @@ export function HoverLayer({ radius, board, heights, walls, walker, walkPlan, pr
     const lastHex = useRef<Hex | null>(null);   // where the stroke was at the last mouse move
     const firstHex = useRef<Hex | null>(null);  // where the stroke started
     const dragged = useRef(false);              // the stroke has reached another hex
+    // the press began on an object (a tree, a wall, a house): a plain click there is the object's own (it knows which
+    // object it is; the hex under the mouse's line can be the one behind a tall tree), so the stroke stays out of it.
+    // A drag that starts on one is still a drag. (Objects used to swallow the press, so such a drag did nothing.)
+    const onObject = useRef(false);
     const [strokeHexes, setStrokeHexes] = useState<Hex[]>([]);
     const addToStroke = (h: Hex) => {
         if (!stroke.current || brush === null) return;
@@ -59,6 +63,7 @@ export function HoverLayer({ radius, board, heights, walls, walker, walkPlan, pr
         const hexes = [...stroke.current.values()];
         stroke.current = null;
         setStrokeHexes([]);
+        if (!dragged.current && onObject.current) return;
         if (hexes.length) onStroke(hexes, dragged.current ? null : firstHex.current);
     };
     // ---- measuring: from where the mouse was pressed to where it is now (stays on show until the next press) ----
@@ -108,6 +113,7 @@ export function HoverLayer({ radius, board, heights, walls, walker, walkPlan, pr
                     lastHex.current = null;
                     firstHex.current = null;
                     dragged.current = false;
+                    onObject.current = !!e.intersections[0] && e.intersections[0].eventObject !== e.eventObject;   // something nearer, with its own click
                     addToStroke(hexUnder(e.ray, heights));
                 }}
                 onPointerUp={() => { measuringNow.current = false; endStroke(); }}

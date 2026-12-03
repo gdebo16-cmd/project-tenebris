@@ -1,17 +1,23 @@
-/* The turn bar (TurnBar.tsx): across the top left, sized for a TV across the room */
+/* The turn bar (TurnBar.tsx): across the top centre, sized for a TV across the room (the HUD: ../hud.css) */
 .bar {
     position: fixed;
-    top: 2dvh;
-    left: 2vw;                       /* it was left 10% with a -50% shift (made for centring), which cut "Round 1" off */
+    top: var(--hud-gap);
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: calc(100vw - 2 * var(--hud-gap) - 460px);    /* room for the pill on the left, the panel on the right */
     z-index: 1;
     display: flex;
     align-items: center;
     gap: 14px;
     padding: 8px 16px;
-    border-radius: 1.5rem;
-    background: color-mix(in srgb, #0c0907 70%, transparent);
-    border: 1px solid color-mix(in srgb, var(--accent, #d4af37) 40%, transparent);
-    color: #f3e8d4;
+    border-radius: 999px;
+    backdrop-filter: var(--hud-blur);
+    -webkit-backdrop-filter: var(--hud-blur);
+    box-shadow: var(--hud-shadow);
+    font-family: var(--hud-font);
+    background: var(--hud-glass);
+    border: 1px solid var(--hud-line-strong);
+    color: var(--hud-text);
     pointer-events: none;
 }
 
@@ -54,8 +60,8 @@
 /* whose turn it is: bigger, fully lit, with a gold glow */
 .current { width: clamp(64px, 5.6vw, 120px); opacity: 1; }
 .current > .picture, .current > .letter {
-    border-color: var(--accent, #d4af37);
-    box-shadow: 0 0 18px color-mix(in srgb, var(--accent, #d4af37) 70%, transparent);
+    border-color: var(--hud-accent);
+    box-shadow: 0 0 18px color-mix(in srgb, var(--hud-accent) 70%, transparent);
 }
 .current > .name { font-weight: 700; font-size: clamp(11px, 0.95vw, 19px); }
 

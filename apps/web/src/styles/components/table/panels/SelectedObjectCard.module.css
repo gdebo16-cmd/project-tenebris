@@ -1,7 +1,7 @@
-/* The selected-object card: over the bottom of the board, in the middle (the view buttons are bottom left) */
+/* The selected-object card: bottom centre, above the dock and its hint */
 .card {
     position: fixed;
-    bottom: calc(2.5dvh + 52px);     /* above the view buttons' line, so a long row of them never runs under it */
+    bottom: calc(var(--hud-gap) + 98px);     /* above the dock (bottom) and the hint line just over it */
     left: 50%;
     transform: translateX(-50%);
     z-index: 1;
@@ -10,11 +10,15 @@
     gap: 6px;
     max-width: min(92vw, 720px);
     padding: 8px 12px;
-    border-radius: 12px;
-    border: 1px solid var(--border, #b27f50);
-    background: color-mix(in srgb, var(--background-color, #141414) 90%, transparent);
-    color: var(--text, #eee);
-    font-size: 13px;
+    border-radius: var(--hud-radius);
+    border: 1px solid var(--hud-line);
+    background: var(--hud-glass);
+    box-shadow: var(--hud-shadow);
+    color: var(--hud-text);
+    font-size: var(--hud-size);
+    backdrop-filter: var(--hud-blur);
+    -webkit-backdrop-filter: var(--hud-blur);
+    font-family: var(--hud-font);
 }
 
 .name {
@@ -31,10 +35,13 @@
 }
 
 .button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     padding: 6px 10px;
     border-radius: 8px;
-    border: 1px solid var(--border, #b27f50);
-    background: color-mix(in srgb, var(--bg, #d4af37) 30%, transparent);
+    border: 0;
+    background: rgba(255, 255, 255, 0.05);
     color: inherit;
     font: inherit;
     font-size: 13px;
@@ -42,18 +49,18 @@
 }
 
 .button:hover {
-    border-color: var(--accent, #d4af37);
+    background: var(--hud-hover);
 }
 
 /* Move or Duplicate is waiting for a click on the board */
-.on {
-    background: color-mix(in srgb, var(--accent, #d4af37) 45%, transparent);
-    border-color: var(--accent, #d4af37);
+.on, .on:hover {
+    background: var(--hud-active);
+    color: var(--hud-accent);
 }
 
-.danger {
-    border-color: #f08a7a;
-    color: #f8b4a8;
+.danger, .danger:hover {
+    background: var(--hud-danger-bg);
+    color: var(--hud-danger);
 }
 
 .size {
@@ -66,7 +73,7 @@
 
 .slider {
     width: 110px;
-    accent-color: var(--accent, #d4af37);
+    accent-color: var(--hud-accent);
 }
 
 .hint,
@@ -81,13 +88,13 @@
 }
 
 .error {
-    color: #f08a7a;
+    color: var(--hud-danger);
 }
 
 /* phones: the card sits above the view buttons, full width */
 @media (max-width: 700px) {
     .card {
-        bottom: 56px;
+        bottom: calc(var(--hud-gap) + 96px);
         max-width: 96vw;
     }
 }

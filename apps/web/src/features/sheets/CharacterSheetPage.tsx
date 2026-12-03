@@ -14,6 +14,7 @@ import layout from '../../styles/features/sheets/CharacterSheetPage.module.css';
 import useHeaderStatusBar from '../../hooks/useHeaderStatusBar.ts';
 import SheetLayout from '../../components/sheets/SheetLayout.tsx';
 import { SheetContext } from '../../components/sheets/blocks/SheetContext.tsx';
+import { PendingAttacks } from '../../components/sheets/PendingAttacks.tsx';
 
 export default function CharacterSheetPage() {
     const { id = '' } = useParams();
@@ -58,18 +59,13 @@ export default function CharacterSheetPage() {
 
     return (
         <SheetContext.Provider value={tools}>
-            <header id={layout.siteTitle}>
-                <img src="/icons/Logo.png" alt="Eldrid Tales Logo" className={layout.titleLogo} />
-            </header>
-
             <div className={`${styles.page} ${layout.sheetArea}`}>
                 <SheetLayout />
                 <RollOrb open={orbOpen} rolls={feed} onToggle={() => setOrbOpen((o) => !o)} />
             </div>
+            {/* BA2: an attack declared on the board for this character, rolled here */}
+            <PendingAttacks which={(a) => a.characterId === Number(id)} />
 
-            <footer className={layout.footer}>
-                <p>copyrite Eldrid Tales LLC</p>
-            </footer>
         </SheetContext.Provider>
     );
 }

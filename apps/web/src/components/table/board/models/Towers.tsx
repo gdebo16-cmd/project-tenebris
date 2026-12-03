@@ -44,12 +44,12 @@ export function Towers({ features, heights, onHexClick }: { features: Record<str
     return (
         <>
             {built.blocks && (
-                <mesh geometry={built.blocks} castShadow receiveShadow onPointerDown={(e) => e.stopPropagation()} onClick={onClick}>
+                <mesh geometry={built.blocks} castShadow receiveShadow onClick={onClick}>
                     <PictureMaterial set="surfaces/rock" color="#ffffff" vertexColors boost={look.pictureBoost} pictures={look.pictures} onBeforeCompile={moss} shaderKey={`${look.moss}:${look.mossAmount}`} />
                 </mesh>
             )}
             {built.slate && (
-                <mesh geometry={built.slate} castShadow receiveShadow onPointerDown={(e) => e.stopPropagation()} onClick={onClick}>
+                <mesh geometry={built.slate} castShadow receiveShadow onClick={onClick}>
                     <PictureMaterial set="roof/slate" color={tower.slate} boost={look.pictureBoost} pictures={look.pictures} roughness={tower.slateRough} />
                 </mesh>
             )}

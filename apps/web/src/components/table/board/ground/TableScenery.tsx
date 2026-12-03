@@ -395,7 +395,7 @@ function StoneWalls({ geometry, onClick }: { geometry: BufferGeometry; onClick: 
     const stone = useTexture(filesFor('wall', 'wall')) as Record<string, Texture>;
     useMemo(() => prepare(stone), [stone]);
     return (
-        <mesh geometry={geometry} castShadow receiveShadow onPointerDown={(e) => e.stopPropagation()} onClick={onClick}>
+        <mesh geometry={geometry} castShadow receiveShadow onClick={onClick}>
             <meshPhysicalMaterial {...pictures(stone, 'wall')} color="white" roughness={1} onBeforeCompile={paintStone} />
         </mesh>
     );
@@ -433,12 +433,12 @@ function Walls({ walls, features, roofs = NO_ROOFS, wallTypes = NO_TYPES, height
         onHexClick(hex, e);
     };
     const plain = geometry && (
-        <mesh geometry={geometry} castShadow receiveShadow onPointerDown={(e) => e.stopPropagation()} onClick={onClick}>
+        <mesh geometry={geometry} castShadow receiveShadow onClick={onClick}>
             <meshPhysicalMaterial color={look.plainStone} roughness={1} onBeforeCompile={paintStone} />
         </mesh>
     );
     const typedMesh = (g: BufferGeometry | null, material: React.ReactNode) => g && (
-        <mesh geometry={g} castShadow receiveShadow onPointerDown={(e) => e.stopPropagation()} onClick={onClick}>{material}</mesh>
+        <mesh geometry={g} castShadow receiveShadow onClick={onClick}>{material}</mesh>
     );
     return (
         <>
@@ -455,7 +455,7 @@ function Walls({ walls, features, roofs = NO_ROOFS, wallTypes = NO_TYPES, height
             {typedMesh(built.typed.timber, <PictureMaterial set="wood/dark-planks" color={look.timber} boost={look.pictureBoost} pictures={look.pictures} roughness={look.woodRough} />)}
             {/* the wooden doors (T10.2), standing open */}
             {built.wood && (
-                <mesh geometry={built.wood} castShadow receiveShadow onPointerDown={(e) => e.stopPropagation()} onClick={onClick}>
+                <mesh geometry={built.wood} castShadow receiveShadow onClick={onClick}>
                     <PictureMaterial set="wood/medieval" color={doors.wood} boost={look.pictureBoost} pictures={look.pictures} roughness={look.woodRough} />
                 </mesh>
             )}

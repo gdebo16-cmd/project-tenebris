@@ -4,7 +4,7 @@
 // the desktop layout's reading order until the player has arranged it.
 import { useCallback, useEffect, useMemo } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { checkLayout, layoutKey, phoneStack, type LayoutDevice, type SheetKind, type SheetLayout } from '@tenebris/rules/layout';
+import { checkLayout, layoutKey, mirrorLayout, phoneStack, type LayoutDevice, type SheetKind, type SheetLayout } from '@tenebris/rules/layout';
 import { api } from '../../api.ts';
 import { blocksFor } from '../../components/sheets/blocks/registry.tsx';
 
@@ -51,10 +51,10 @@ export const DEFAULT_LAYOUTS: Record<SheetKind, SheetLayout> = {
         ],
     },
     //  columns 1–3             4–7                       8–12
-    //  initiative (1–7)        party (1–6)               encounter (1–6)
-    //  rolls (8–12)            player header (7–9)       monster header (7–9)
-    //  notes (13–16)           player health (10–12)     monster health (10–12)
-    //                          player afflictions (13–16) monster actions (13–16)
+    //  initiative (1–7)        map (1–9)                 encounter (1–6)
+    //  rolls (8–12)                                      monster header (7–9)
+    //  notes (13–16)           party (10–16)             monster health (10–12)
+    //                                                    monster actions (13–16)
     //  (the other current-monster / current-player blocks are hidden: add them in the editor)
     dm: {
         version: 2,
@@ -62,10 +62,8 @@ export const DEFAULT_LAYOUTS: Record<SheetKind, SheetLayout> = {
             { block: 'initiative', col: 1, row: 1, colSpan: 3, rowSpan: 7 },
             { block: 'tableRolls', col: 1, row: 8, colSpan: 3, rowSpan: 5 },
             { block: 'dmNotes', col: 1, row: 13, colSpan: 3, rowSpan: 4 },
-            { block: 'party', col: 4, row: 1, colSpan: 4, rowSpan: 6 },
-            { block: 'pcHeader', col: 4, row: 7, colSpan: 4, rowSpan: 3 },
-            { block: 'pcHealth', col: 4, row: 10, colSpan: 4, rowSpan: 3 },
-            { block: 'pcConditions', col: 4, row: 13, colSpan: 4, rowSpan: 4 },
+            { block: 'boardMap', col: 4, row: 1, colSpan: 4, rowSpan: 9 },
+            { block: 'party', col: 4, row: 10, colSpan: 4, rowSpan: 7 },
             { block: 'encounter', col: 8, row: 1, colSpan: 5, rowSpan: 6 },
             { block: 'monHeader', col: 8, row: 7, colSpan: 5, rowSpan: 3 },
             { block: 'monHealth', col: 8, row: 10, colSpan: 5, rowSpan: 3 },
@@ -73,6 +71,33 @@ export const DEFAULT_LAYOUTS: Record<SheetKind, SheetLayout> = {
         ],
     },
 };
+
+// Starting layouts the editor offers (Layouts menu), besides arranging by hand. Each is checked before it's offered.
+//   Default  : the layout above
+//   Mirrored : the default flipped left to right (the panel on the other side)
+//   Wide panel (character): the action panel takes half the screen; the stats squeeze into the other half
+const WIDE_PANEL: SheetLayout = {
+    version: 2,
+    items: [
+        { block: 'header', col: 1, row: 1, colSpan: 6, rowSpan: 3 },
+        { block: 'actionPanel', col: 7, row: 1, colSpan: 6, rowSpan: 16 },
+        { block: 'health', col: 1, row: 4, colSpan: 3, rowSpan: 4 },
+        { block: 'core', col: 4, row: 4, colSpan: 3, rowSpan: 4 },
+        { block: 'stats', col: 1, row: 8, colSpan: 3, rowSpan: 6 },
+        { block: 'skills', col: 4, row: 8, colSpan: 3, rowSpan: 6 },
+        { block: 'conditions', col: 1, row: 14, colSpan: 4, rowSpan: 3 },
+        { block: 'rest', col: 5, row: 14, colSpan: 2, rowSpan: 3 },
+    ],
+};
+export type LayoutPreset = { id: string; label: string; note: string; layout: SheetLayout };
+export function layoutPresets(kind: SheetKind): LayoutPreset[] {
+    const all: LayoutPreset[] = [
+        { id: 'default', label: 'Default', note: 'The standard arrangement', layout: DEFAULT_LAYOUTS[kind] },
+        { id: 'mirrored', label: 'Mirrored', note: 'The default, flipped left to right', layout: mirrorLayout(DEFAULT_LAYOUTS[kind]) },
+        ...(kind === 'character' ? [{ id: 'wide', label: 'Wide panel', note: 'Actions, spells and gear take half the screen', layout: WIDE_PANEL }] : []),
+    ];
+    return all.filter((p) => 'layout' in checkLayout(p.layout, blocksFor(kind), 'desktop', kind));
+}
 
 // Whether a kind of sheet groups its blocks under phone tabs on a phone
 export const PHONE_TABS_ON: Record<SheetKind, boolean> = { character: true, monster: true, dm: true };

@@ -20,8 +20,9 @@ Every AI reads this first and adds a Log entry last. Newest entry on top.
 - **Side track, Table toolbar rebuild:** **TB1–TB6 are done and ticked**, on branch `feat/toolbar-rebuild` (not merged, not pushed; Gabriel merges). The buttons are Move, Select, Delete (tools: they never change the panel), then Paint, Object, Character, Settings (tabs). Spec `docs/specs/table-toolbar.md`. Gabriel saw the mood change, an object turn and a token Delete in a Play Session, each followed by a second window. Open in the spec: remember the open tab; keys for the tools. Shapes and Measure icons are placeholders.
 - **Side track, Turn economy:** **E1–E8 built and checked** on branch `feat/board-tune` (not merged, not pushed), plus E2b (reactions) and E2c (summons). Spec `docs/specs/turn-economy.md`; check `tests/e2e/turns.spec.js`. Gabriel kept all five "Decisions made while building" (2026-12-01). Not yet seen by Gabriel on a real board.
 - **Board tokens (2026-12-01, same branch):** no floating name/health labels (Gabriel); 3D **figures** stand on the base in place of the card (`tokens/figures.ts`: by portrait, a monster without a picture by its pack name; Wyrdling, Amethyst Vellari, Bandit); the piece is **sized** by the creature (Tiny … Titanic, all on one hex for now).
-- **Side track, Actions:** the other 5e actions (Dodge, Help, Disengage, Hide, Search, Use an Object, Ready), spec `docs/specs/actions.md`, steps A1–A9. **A1, A2, A2b (all the conditions' effects, death rolls, the madness wheel), A3 (Dodge, Help), A4 (opportunity attacks), A5 (Disengage) and A6 (Hide and Search) done** on `feat/board-tune`, with `sleep` renamed `grabbed` and exhaustion capped at 8. **After merging into `main`, run `npm run migrate`** (`1796159537552_conditions-grabbed-exhaustion-8`, plus the gear rework's `simple-armor`, `simple-weapons` and `simple-items`; written, not run). Next: A7 Use an Object (ask Gabriel first).
-- **In progress:** Claude — role and calling talents (spec `docs/specs/talents.md`, all 16 roles done, T1–T7), branch `feat/talents-roles`, waiting for Gabriel's review and merge.
+- **Side track, Actions:** the other 5e actions (Dodge, Help, Disengage, Hide, Search, Use an Object, Ready), spec `docs/specs/actions.md`, steps A1–A9. **A1, A2, A2b (all the conditions' effects, death rolls, the madness wheel), A3 (Dodge, Help), A4 (opportunity attacks), A5 (Disengage), A6 (Hide and Search) and A7 (Use an Object) done** on `feat/board-tune`, with `sleep` renamed `grabbed` and exhaustion capped at 8. **After merging into `main`, run `npm run migrate`** (`1796159537552_conditions-grabbed-exhaustion-8`, plus the gear rework's `simple-armor`, `simple-weapons` and `simple-items`; written, not run). A1–A6 are in `main`; A7 is on `feat/dice-raytrace` and `feat/board-ultra`. **On hold** (Gabriel, 2026-12-02) for the board-actions track below; A8 Ready waits for spec question 5.
+- **Side track, Board actions** (`docs/specs/board-actions.md`): the board does mechanics only (movement, the action choice, End turn); attacks are rolled on the sheets; Initiate combat with a lineup; free roam out of combat; the skull for afflictions; death rolls in the health block. **BA1–BA6 done** on `feat/board-ultra` (the DM sheet is the DM page, with a 2D map tile; the DM window is gone). Next: BA7, the check of the whole track (ask Gabriel first). Open question in the spec: where an area spell is aimed now that attacks are rolled on the sheet.
+- **In progress:** Claude — site restyle (`feat/site-restyle`, in `tenebris-claude`), waiting for Gabriel's look. Before that: role and calling talents (spec `docs/specs/talents.md`, all 16 roles done, T1–T7), branch `feat/talents-roles`, waiting for Gabriel's review and merge.
 
 ## Next
 
@@ -38,6 +39,103 @@ Every AI reads this first and adds a Log entry last. Newest entry on top.
 See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
+
+### 2026-12-03 (later) — Claude (site redesign from the mockups; Gabriel: "Proceed")
+Same branch, **`feat/site-restyle`** (`tenebris-claude`), not merged, not pushed. Mockups: the artifact
+"Eldrid Tales redesign" (claude.ai, private to Gabriel).
+- **`653ca20`:** `components/layout/AppBar.jsx` (+ `appBarKind.js`): one top bar (brand, Home / Tales / Characters,
+  menu, you), a slim strip on the sheets, none on the board / map editor / dice lab; a phone tab bar. The site menu
+  opens from it (an event). `styles/components/layout/Page.module.css`: the page kit every page builds from. Home,
+  Tales, Create tale, the tale page, Login / Register (`AuthLayout.jsx`) rebuilt; a new **Characters page**
+  (`/characters`, Delete lives there now). Inter for the interface. `tests/e2e/login.spec.js` follows the new wording.
+- **This commit:** the sheet pages lose their logo header and footer (the slim strip; `--sheet-chrome` follows it);
+  the roll orb starts bottom right; Join as one card.
+- Checks: typecheck clean, `npm test` 358 pass; every rebuilt page looked at in the browser, desktop and phone.
+  **Not run:** the e2e suite (it shares the smoke-test accounts; run it before merging).
+- **Not built, on purpose:** the mockup's character strip on the sheet: health and core stats are blocks people place
+  with Edit sheet layout, and a fixed strip would duplicate them. Ask Gabriel if he still wants it.
+
+### 2026-12-03 — Claude (site restyle: the whole site in the board's frost look; Gabriel: "full reigns")
+Branch **`feat/site-restyle`** in `tenebris-claude` (cut from `feat/board-ultra` at `c62a97b`), not merged, not pushed.
+- **`84fd98d` foundation:** `styles/base/frost.css` (the site's design tokens, all from the theme's 8 colours; one
+  washed backdrop for every page: `.fixed-bg`); `themes.css` rewritten: 27 muted themes (ids kept, names in
+  `LookSettings.jsx`), every other colour derived in one block; displays Frost / Compact / Clear glass / Minimal /
+  Classic lettering (old ones map onto these); the board HUD takes the same tokens, so it follows the theme.
+- **`9c2575c`:** every non-board stylesheet onto glass and the tokens (old-palette fallbacks gone); sheet block titles
+  as quiet labels; muted meaning colours (damage, heal, ward, death rolls); new `components/layout/PageHeader.jsx`
+  (inventory); the item shop as one compact list; `ui/TabList` as a segmented switch.
+- **`004ffbb`:** the menu as a frosted drawer (page links first, Home / Settings / Log out at the foot, NavLink marks
+  the current page); settings as labelled fields. **This commit:** role list fits its icons, 16px text boxes, `©`.
+- Checks: typecheck clean, `npm test` 353 pass; looked at in the browser: home, campaign, sheet, DM page, inventory,
+  character form, tale list, create tale, login, menu, settings, the board; themes Ember, Moss, Mist.
+- Not touched: the dice lab's colours (Gabriel's), `components/table` beyond the HUD tokens.
+- **Left for later:** the pages' headers and footers are still one copy per page (a shared one would change each
+  page's height maths); `components/ui` Button/Field/Section are unused; the monster sheet and join page not looked at.
+
+### 2026-12-03 — Claude (board actions BA1 to BA6; Gabriel drove it: "Go for it", "Yes", "Do it")
+Branch **`feat/board-ultra`**, not pushed. Spec: `docs/specs/board-actions.md` (every step has what was built and the
+decisions for Gabriel).
+- After BA1 (`0cd43ae`), on Gabriel's word: the card became the HUD's action bar (`b8e2768`); the board's "DM sheet"
+  opens the DM page and the DM window is gone (`0100dec`); the DM page has the 2D map as a tile (`542cbb7`).
+- **BA5** the skull (`f3d8cb1`), **BA2** attacks declared on the board and rolled on the sheet (`db95445`), **BA3**
+  Initiate combat, the lineup and Start (`685bf20`), **BA4** free roam out of combat (`86b173e`), **BA6** death rolls in
+  the health block (this entry's commit).
+- Tests: `actions.spec.js` has 6 tests now (2 full runs green after each step); `turns.spec.js`'s first test follows the
+  HUD rework, gives the hero temporary HP, and has 150 s. Its summon test still skips (no Gloam Stalker in the new pack).
+- **Deleted on the test accounts** (local database): the Look Check tale (campaign 60), on Gabriel's word; and every
+  leftover tale named "Smoke …" (32: five from timed-out runs of the last two days, and 27 "Smoke Test Campaign …" from
+  `campaign.spec.js` runs since 2026-11-19, which makes one each run and never deletes it). Claude meant to delete only
+  the five; nothing referred to the others.
+- Gabriel's other work in this folder while this ran (dice ray tracing, talents) was committed by their own sessions;
+  `9374a39` is his leftover `DiceLab.module.css`, committed on his word.
+
+### 2026-12-02 (late) — Claude (board actions: spec and BA1; Gabriel's four complaints and answers)
+Branch **`feat/board-ultra`** (the branch this folder was on; Gabriel: "Commit it all, my branches are done"). Not pushed.
+- **Branches, for whoever comes next:** while this session worked, `feat/board-tune` was merged into `main` (A1–A6
+  are there) and the folder moved on to `feat/dice-raytrace`, then `feat/board-ultra`. Claude's A7 commits
+  (`829c516`, `a76bb58`, `4928d26`) landed on `feat/dice-raytrace` (and so in `feat/board-ultra`), not on
+  `feat/board-tune` as their log entry below says. Check `git branch --show-current` before committing here.
+- Gabriel: no way for the DM to attack, no way to end a turn, nothing for out of combat, and the board should offer
+  only the action choice (everything else on the sheets). The plan: `docs/specs/board-actions.md` (`57566c3`), BA1–BA7.
+- **`0cd43ae` BA1:** the action choice and End turn (see the spec).
+- **`7f475f7`:** `turns.spec.js` follows the HUD rework (DM sheet and Players' view in the board pill's More menu; the
+  Camera button) and heals the monster before it walks (a hurt monster is slower). `actions.spec.js` waits for the
+  Camera button too.
+- **`9374a39`:** Gabriel's leftover `DiceLab.module.css` change, committed on his word.
+- Checks: typecheck clean (`PathTracer.tsx`'s missing type file was fixed by its own session); the A6/A7/BA1 e2e, the
+  older `actions.spec.js` test and the first `turns.spec.js` test pass. `turns.spec.js`'s summon test still skips (no
+  Gloam Stalker in the new monster pack).
+- **Next:** BA2, Attack through the sheet. Ask Gabriel first.
+
+### 2026-12-02 (night) — Claude (board Ultra, then the HUD and camera rework; Gabriel: "full control", "full reigns")
+Branch **`feat/board-ultra`**, not merged, not pushed.
+- **Board Ultra:** `03023a8` Natural hills as real geometry · `749c011` Ultra graphics level + Photo button (path
+  tracer shared with the dice lab) · `9890a4d` photo fixes + distant cloud ring · `3ac7512` the time of day glides
+  (sky, light, haze, land) · `a9dbf9a` the sun moves along an arc. Not yet seen by Gabriel: Photo, the glide, the arc.
+- **HUD (`bc9de61`, `e5349e7`):** one dock bottom centre (Select, Measure, Delete | Terrain, Add, Scene | camera),
+  panels as a glass card on the right, a top-left board pill. Select = old Move + Select, with multi-select (Shift +
+  click, Sweep) and Delete all. Terrain = Look / Height / Walls / Movement in plain words. Add = Objects + Characters.
+  Colours: `styles/components/table/hud.css` (amber = what your next click does). Spec: `docs/specs/table-toolbar.md`.
+- **Camera (`b96ea71`, `48eaed0`):** two styles, 3D and Map (button or V), full control (drag, wheel, W A S D, + -,
+  F resets), a slow first swoop into a three-quarter view. TUNE edited by Claude with Gabriel's OK: Camera.introGlide,
+  keyPan; 'View: overview' {lean 52, turn -30, fit 0.82}; 'View: across' and 'View: close' removed.
+  Spec: `docs/specs/board-camera.md`.
+- Checks: typecheck clean, `npm test` 353 pass; the HUD and camera were looked at in the browser. Not tried on real
+  objects: multi-select delete (to keep his board untouched).
+- Left alone: `apps/web/src/styles/features/dice/DiceLab.module.css` (Gabriel's uncommitted change).
+- **Next:** Gabriel tries the HUD and camera; then the rest of Ultra (photo stand-ins, live water and fog, extras).
+
+### 2026-12-02 (late night, later) — Claude (actions A7 Use an Object; Gabriel: "go for it")
+Branch **`feat/board-tune`**, not merged, not pushed.
+- **`829c516` A7:** a Use an Object button with an optional few words for the feed; uses the action. `POST
+  /api/tokens/:id/use-object`, `objectWordsOf()` in `@tenebris/rules/turns`. **`a76bb58`:** its text box was drawn at
+  2rem by the page-wide `input[type="text"]` rule in `styles/base/base.css`; its own rule now wins (seen by screenshot).
+- Checks: `npm test` 353 pass; typecheck clean except `apps/web/src/components/dice/PathTracer.tsx` (untracked dice
+  work in progress by someone else: no type file for `three-gpu-pathtracer`). The A6/A7 e2e passed 10 runs out of 11;
+  the one failure's message was lost and it didn't come back in 9 more runs.
+- Left alone: the uncommitted dice files (`DicePicker.tsx`, `PhysicsDie.tsx`, `DiceLab.tsx`, `PathTracer.tsx`,
+  `apps/web/package.json`, `package-lock.json`, `apps/web/src/types/`, `dice-*.tmp.*`).
+- **Next:** A8 Ready. Spec question 5 first: build it at all?
 
 ### 2026-12-02 — Claude (talents T7: all 15 other roles; the Wraith as an angelic warlock)
 Branch **`feat/talents-roles`** (from main after T5 was merged), not merged, not pushed.

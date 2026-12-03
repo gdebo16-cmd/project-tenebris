@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { rollInitiative, nextTurn, currentKey, checkInitiativeRequest, initiativeOf, type Combatant } from '../src/initiative.ts';
+import { rollInitiative, nextTurn, currentKey, checkInitiativeRequest, initiativeOf, openLineup, lineupRoll, lineupToggle, startFight, noFight, type Combatant, type InitiativeState } from '../src/initiative.ts';
 import { fixedDice } from './helpers.ts';
 
 const party: Combatant[] = [
@@ -52,4 +52,46 @@ test('the turn moving on resets only the creature whose turn starts (E2)', () =>
     assert.deepEqual(s.uses['monster:7'], { movedFt: 0, dashes: 0, action: false, bonus: false, reaction: false });
     assert.deepEqual(s.uses['character:2'], used);                   // Bram's reaction stays spent until his own turn
     assert.equal(currentKey({ round: 1, turn: 0, order: [], uses: {}, hidden: {} }), null);
+});
+
+test('Initiate combat: monsters roll at once, players wait for their sheet; the first roll counts (BA3)', () => {
+    const s = openLineup(party, fixedDice(9));                       // only the Hound rolls: 9 + 6
+    assert.deepEqual(s.order, []);                                    // no fight yet
+    assert.deepEqual(s.lineup!.map((e) => [e.name, e.roll, e.out]), [['Ash', null, false], ['Ash Hound', 15, false], ['Bram', null, false]]);
+    const rolled = lineupRoll(s, 'character:1', 18)!;
+    assert.equal(rolled.lineup![0].roll, 18);
+    assert.equal(lineupRoll(rolled, 'character:1', 3), null);         // already rolled
+    assert.equal(lineupRoll(rolled, 'character:99', 3), null);        // not in it
+    assert.deepEqual(checkInitiativeRequest({ op: 'out', key: 'monster:7' }), { op: 'out', key: 'monster:7' });
+    assert.ok('error' in checkInitiativeRequest({ op: 'out' }));
+});
+
+test('the x takes a creature out (and back in); Start rolls for anyone still waiting and orders the rest (BA3)', () => {
+    let s: InitiativeState = openLineup(party, fixedDice(9));
+    s = lineupRoll(s, 'character:1', 18)!;
+    s = lineupToggle(s, 'monster:7')!;
+    assert.equal(s.lineup![1].out, true);
+    assert.equal(lineupToggle(s, 'monster:99'), null);
+    const fight = startFight(s, fixedDice(4)) as InitiativeState;    // Bram hadn't rolled: 4 + 1
+    assert.deepEqual(fight.order.map((e) => [e.name, e.roll]), [['Ash', 18], ['Bram', 5]]);
+    assert.equal(fight.round, 1);
+    assert.equal(fight.lineup, undefined);
+    s = lineupToggle(lineupToggle(s, 'character:1')!, 'character:2')!;   // Ash and Bram out too
+    assert.ok('error' in startFight(s, fixedDice()));
+});
+
+test('a stored lineup is cleaned, and kept only while the fight has not started (BA3)', () => {
+    const raw = { round: 0, turn: 0, order: [], lineup: [{ kind: 'monster', id: '7', name: 'Hound', bonus: 6, roll: 'x', out: 'yes' }] };
+    assert.deepEqual(initiativeOf(raw)!.lineup, [{ kind: 'monster', id: 7, name: 'Hound', bonus: 6, roll: null, out: false }]);
+    const started = { round: 1, turn: 0, order: [{ kind: 'monster', id: 7, name: 'Hound', bonus: 6, roll: 9 }], lineup: [] };
+    assert.equal(initiativeOf(started)!.lineup, undefined);
+});
+
+test('between fights: hiding is kept, through the lineup and into the fight (BA4)', () => {
+    const between = noFight({ 5: 14 });
+    assert.deepEqual(between.order, []);
+    assert.deepEqual(initiativeOf(between)!.hidden, { 5: 14 });
+    const lineup = openLineup(party, fixedDice(9), between.hidden);
+    const fight = startFight(lineup, fixedDice(4, 4)) as InitiativeState;
+    assert.deepEqual(fight.hidden, { 5: 14 });
 });

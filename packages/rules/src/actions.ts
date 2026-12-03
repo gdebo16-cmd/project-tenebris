@@ -27,7 +27,8 @@ export function checkActRequest(body: unknown): { error: string } | { request: A
     return { request: { actionKey: b.actionKey, kind: b.kind as ActKind, castLevel, extra, featureKey } };
 }
 
-export type ActResult = { error: string } | { text: string; critKey: string | null };
+// total: a check's result (BA3: an initiative roll on the sheet fills the player's place in the lineup)
+export type ActResult = { error: string } | { text: string; critKey: string | null; total?: number };
 
 // lastCritKey = the action whose last to-hit was a natural 20 (the server remembers it), so its next damage crits.
 export function resolveAct(creature: Creature, request: ActRequest, lastCritKey: string | null, rng: Rng): ActResult {
@@ -120,5 +121,6 @@ function resolveCheck(creature: Creature, key: string, rng: Rng): ActResult {
     const skill = key.startsWith('skill:') ? creature.skills.find((s) => s.id === key.slice(6)) : undefined;
     if (skill) { label = `${skill.name} check`; bonus = skill.value; }
     if (!label) return { error: `That isn't a check ${whose(creature).replace("'s", "")} can roll` };
-    return { text: `${label}: ${rollToHit(bonus, rng).total}`, critKey: null };
+    const total = rollToHit(bonus, rng).total;
+    return { text: `${label}: ${total}`, critKey: null, total };
 }
