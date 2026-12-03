@@ -40,6 +40,19 @@ See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
 
+### 2026-12-03 (login freeze) — Claude (Gabriel's phone stuck on "Summoning your stories..." after Log in; "Do it")
+`feat/site-restyle`, pushed. Findings: his phone uses the Render service **`tenebris`** (tenebris-hxir.onrender.com),
+which has **auto-deploy off** and ran the 04:55 UTC code, so pushing main never reaches it (it's deployed by hand). Login
+itself worked; Home's `/api/home` never answered. Couldn't reproduce locally; the pool waited forever by default.
+- `apps/web/src/features/auth/LoginPage.jsx`: "Logging in…" (button disabled) while it runs; after 4 s a note that the
+  server is waking up.
+- `apps/server/src/db.js`: connection wait 10 s, query 30 s, keepAlive, and `pool.on('error')` (a connection Neon drops
+  while idle used to crash the server). A hang now errors and the page's own retry recovers.
+- `apps/server/src/timing.js`: logs requests over 5 s, and ones unanswered after 15 s (method and path only).
+- Checks: typecheck, 361/361, full e2e 24 passed / 1 skipped. The new log caught `POST /api/tokens/:id/move` at 20.4 s
+  and `/act` at 12.6 s in e2e: worth a look (likely waiting on the turn-order lock).
+**Open:** deploying `tenebris` and turning its auto-deploy on are Gabriel's call.
+
 ### 2026-12-03 (e2e: turns.spec) — Claude (the one failure left at merge 11bbb8b)
 `feat/site-restyle` fast-forwarded to main (11bbb8b: the merge plus main's 278 monster portraits), then one fix.
 - Not a stale test, not a HUD bug: `turns.spec`'s "More" button wasn't found because the DM's table page was still on
