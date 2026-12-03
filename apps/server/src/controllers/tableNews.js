@@ -149,7 +149,9 @@ export async function tellTablesAbout(req, { characterId, campaignMonsterId }) {
 export function turnsView(raw) {
     const state = initiativeOf(raw);
     if (!state) return null;
-    return { round: state.round, turn: state.turn, order: state.order.map(({ kind, id, name }) => ({ kind, id, name })), uses: state.uses };
+    // BA3: while the lineup is open, who is in it and who has rolled (a character's roll; a monster's stays the DM's)
+    const lineup = state.lineup?.map(({ kind, id, name, roll, out }) => ({ kind, id, name, out, rolled: roll != null, roll: kind === 'character' ? roll : null }));
+    return { round: state.round, turn: state.turn, order: state.order.map(({ kind, id, name }) => ({ kind, id, name })), uses: state.uses, ...(lineup ? { lineup } : {}) };
 }
 
 // The DM rolled, moved on or ended the fight: tell every board in the campaign ('turns')

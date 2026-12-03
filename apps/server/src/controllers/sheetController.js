@@ -4,6 +4,7 @@
 import { cleanConditions, exhaustionReached, storeConditions } from '@tenebris/rules/afflictions';
 import { characterToCreature } from '@tenebris/rules/creature';
 import { checkActRequest, resolveAct } from '@tenebris/rules/actions';
+import { initiativeRolled } from './dmController.js';
 import { spendFeatureUse, takeRest, checkRestRequest, castSpell, checkCastRequest, checkConditionsRequest, applyConditions, checkRuneRequest, useMendingRune } from '@tenebris/rules/sheetState';
 import { checkSpellbookRequest } from '@tenebris/rules/spellbook';
 import { useItem, checkUseItemRequest } from '@tenebris/rules/items';
@@ -83,6 +84,9 @@ export async function act(req, res) {
         if (result.critKey) lastCrit.set(charId, result.critKey);
         else lastCrit.delete(charId);
     }
+    // BA3: an initiative roll fills this character's place in a lineup waiting for it (before answering, so the
+    // lineup is already up to date when the sheet hears back)
+    if (checked.request.actionKey === 'initiative' && result.total != null) await initiativeRolled(req.app.get('io'), charId, result.total);
     res.json({ text: result.text });
 }
 

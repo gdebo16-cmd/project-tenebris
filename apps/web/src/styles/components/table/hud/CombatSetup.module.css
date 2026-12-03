@@ -1,0 +1,55 @@
+/* Initiate combat (CombatSetup.tsx): the DM's button and the lineup, top centre where the turn bar will be.
+   Glass from Hud.module.css; colours from ../hud.css. */
+.start {
+    position: fixed;
+    top: var(--hud-gap);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 18px;
+    border-radius: 999px;
+    color: var(--hud-accent);
+    font-weight: 600;
+    cursor: pointer;
+}
+.start:hover:not(:disabled) { background: var(--hud-glass-solid); }
+.start:focus-visible { outline: 2px solid var(--hud-accent); outline-offset: 2px; }
+
+.lineup {
+    position: fixed;
+    top: var(--hud-gap);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3;
+    width: min(360px, calc(100vw - 2 * var(--hud-gap)));
+    max-height: 60dvh;
+    overflow-y: auto;
+    padding: 10px 10px 8px;
+    border-radius: var(--hud-radius);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    animation: lineupIn 140ms ease-out;
+}
+@keyframes lineupIn { from { opacity: 0; transform: translate(-50%, -6px); } to { opacity: 1; transform: translateX(-50%); } }
+.title { margin: 0; padding: 0 4px; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 14px; font-weight: 600; }
+.waiting { color: var(--hud-muted); font-size: var(--hud-size-sm); font-weight: 400; }
+
+.list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 1px; }
+.entry { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 4px 0 8px; border-radius: var(--hud-radius-sm); }
+.entry:hover { background: var(--hud-hover); }
+.name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.roll { color: var(--hud-muted); font-size: var(--hud-size-sm); font-variant-numeric: tabular-nums; }
+.out .name, .out .roll { color: var(--hud-faint); }
+.out .name { text-decoration: line-through; }
+
+.buttons { display: flex; justify-content: flex-end; gap: 6px; padding-top: 2px; }
+.quiet, .go { padding: 7px 14px; border: 0; border-radius: var(--hud-radius-sm); font: inherit; cursor: pointer; }
+.quiet { background: transparent; color: var(--hud-muted); }
+.quiet:hover:not(:disabled) { background: var(--hud-hover); color: var(--hud-text); }
+.go { background: var(--hud-accent); color: var(--hud-accent-ink); font-weight: 600; }
+.go:hover:not(:disabled) { filter: brightness(1.08); }
+.quiet:focus-visible, .go:focus-visible { outline: 2px solid var(--hud-accent); outline-offset: 1px; }

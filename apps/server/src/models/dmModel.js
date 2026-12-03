@@ -38,6 +38,12 @@ export async function saveInitiative(campId, state) {
 //     { initiative: newState, ... }  the new turn order is saved; the whole answer is handed back
 //     anything else                  saved as it was (nothing to change)
 // If work throws (a taken hex, say), everything it did through `client` is undone too.
+// The campaigns this character plays in (board actions BA3: its sheet's initiative roll goes to their lineups)
+export async function campaignsWithCharacter(characterId) {
+    const { rows } = await pool.query(`SELECT campaign_id FROM campaign_members WHERE character_id = $1`, [characterId]);
+    return rows.map((r) => r.campaign_id);
+}
+
 export async function withTurnOrder(campId, work) {
     const client = await pool.connect();
     try {

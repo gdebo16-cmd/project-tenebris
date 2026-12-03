@@ -3,7 +3,7 @@
 // (/api/sheets/character/:id/… and /api/sheets/monster/:id/…), which already let the DM do it.
 import { characterToCreature } from '@tenebris/rules/creature';
 import { healthWord, checkNotes } from '@tenebris/rules/monster';
-import { checkInitiativeRequest, rollInitiative, nextTurn, initiativeOf, currentKey } from '@tenebris/rules/initiative';
+import { checkInitiativeRequest, rollInitiative, nextTurn, initiativeOf, currentKey, openLineup, lineupToggle, lineupRoll, startFight } from '@tenebris/rules/initiative';
 import * as Dm from '../models/dmModel.js';
 import * as Monsters from '../models/monsterModel.js';
 import { loadSheetData } from './sheetController.js';
@@ -58,8 +58,10 @@ export async function getDmPage(req, res) {
     });
 }
 
-// POST /api/campaigns/:id/initiative   body: { op: 'roll' | 'next' | 'clear' }
-// roll: the server rolls d20 + initiative for every character and monster and sorts them.
+// POST /api/campaigns/:id/initiative   body: { op: 'roll' | 'next' | 'clear' | 'lineup' | 'out' | 'start', key? }
+// roll: the server rolls d20 + initiative for every character and monster and sorts them (the DM page's quick roll).
+// Initiate combat (board actions BA3): lineup opens the lineup (monsters rolled, players wait for their sheet's roll),
+// out (with key) is the x on one creature, start orders everyone still in and begins round 1.
 export async function initiative(req, res) {
     const campId = await dmOf(req, res);
     if (campId == null) return;
@@ -68,14 +70,33 @@ export async function initiative(req, res) {
 
     let next = null;
     let ended = null;
-    if (checked.op === 'roll') {
+    if (checked.op === 'roll' || checked.op === 'lineup') {
         const { party, monsters } = await creaturesOf(campId);
         const combatants = [
             ...party.map(({ creature: c }) => ({ kind: 'character', id: c.id, name: c.name, bonus: c.initiative })),
             ...monsters.map((c) => ({ kind: 'monster', id: c.id, name: c.name, bonus: c.initiative })),
         ];
         if (combatants.length === 0) return res.status(400).json({ error: 'Nobody to roll initiative for yet' });
-        next = rollInitiative(combatants, rng);
+        if (checked.op === 'roll') next = rollInitiative(combatants, rng);
+        else {
+            // BA3: the lineup is everyone standing on the board in play (the encounter may hold monsters not placed yet)
+            const onBoard = await onBoardKeys(campId);
+            const here = onBoard ? combatants.filter((c) => onBoard.has(`${c.kind}:${c.id}`)) : combatants;
+            if (here.length === 0) return res.status(400).json({ error: 'Nobody is on the board yet' });
+            next = openLineup(here, rng);
+        }
+    } else if (checked.op === 'out' || checked.op === 'start') {
+        const out = await Dm.withTurnOrder(campId, async (raw) => {
+            const now = initiativeOf(raw);
+            if (!now?.lineup) return { error: 'Press Initiate combat first' };
+            const changed = checked.op === 'out' ? lineupToggle(now, checked.key) ?? { error: "That creature isn't in the lineup" } : startFight(now, rng);
+            return 'error' in changed ? changed : { initiative: changed };
+        });
+        if (out.error) return res.status(400).json({ error: out.error });
+        res.json({ initiative: initiativeOf(out.initiative) });
+        if (checked.op === 'out') return tellTurns(req.app.get('io'), campId, out.initiative);
+        await tellTable(req.app.get('io'), campId, await Scenes.activeScene(campId));      // A6: a new fight, nobody hidden
+        return turnsChanged(req.app.get('io'), campId, out.initiative, null, out.initiative);
     } else if (checked.op === 'next') {
         // under the turn order's lock (E2): the creature whose turn starts gets its movement and actions back
         // (nextTurn), and a move being spent at that same moment isn't lost
@@ -92,7 +113,28 @@ export async function initiative(req, res) {
     res.json({ initiative: initiativeOf(saved.initiative) });
     // A6: a new fight or no fight ends all hiding: the hidden come back on the players' boards
     if (checked.op !== 'next') await tellTable(req.app.get('io'), campId, await Scenes.activeScene(campId));
-    await turnsChanged(req.app.get('io'), campId, next ? saved.initiative : null, ended, saved.initiative);
+    const started = next && next.order.length > 0 ? saved.initiative : null;         // a lineup hasn't started anything
+    await turnsChanged(req.app.get('io'), campId, started, ended, saved.initiative);
+}
+
+// The creatures with a token on the board in play, as turn-order keys ("monster:3"), or null when no board is in play
+async function onBoardKeys(campId) {
+    const scene = await Scenes.activeScene(campId);
+    if (!scene) return null;
+    return new Set((await Scenes.listTokens(scene.id)).map(keyOfToken).filter(Boolean));
+}
+
+// A player rolled initiative on their sheet (sheetController.act): it fills their place in any lineup that waits for
+// it (board actions BA3). Only the first roll counts.
+export async function initiativeRolled(io, characterId, total) {
+    for (const campId of await Dm.campaignsWithCharacter(characterId)) {
+        const out = await Dm.withTurnOrder(campId, async (raw) => {
+            const now = initiativeOf(raw);
+            const next = now?.lineup ? lineupRoll(now, `character:${characterId}`, total) : null;
+            return next ? { initiative: next } : {};
+        });
+        if (out?.initiative) tellTurns(io, campId, out.initiative);
+    }
 }
 
 // The turn order changed: tell every board, and run what comes with a turn ending and the next one starting.

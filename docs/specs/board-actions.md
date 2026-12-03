@@ -9,7 +9,7 @@ only thing done through the board are mechanics, movement, and action choice."
 This replaces turn-economy decision 5 ("Attack pulls up the character sheet's action block beside the board") and the
 action block that grew from it (weapons, spells, Help, Use an Object, condition rolls, Add affliction all on the board).
 
-**Status: written 2026-12-02 (Claude); Gabriel answered its questions the same day. BA1, BA2 and BA5 done (branch `feat/board-ultra`); BA3, BA4, BA6 and BA7 not started.** Ask before each step.
+**Status: written 2026-12-02 (Claude); Gabriel answered its questions the same day. BA1, BA2, BA3 and BA5 done (branch `feat/board-ultra`); BA4, BA6 and BA7 not started.** Ask before each step.
 
 ## What is there today (checked 2026-12-02)
 
@@ -112,6 +112,24 @@ action block that grew from it (weapons, spells, Help, Use an Object, condition 
 - **BA3 Initiate combat.** A board button for the DM: the lineup appears with every creature on the board; monsters
   are rolled at once; each player's slot waits for the Initiative tile on their sheet; an x takes anyone out. The fight
   starts when every slot is filled (or the DM starts it early). Replaces the DM's one-press "Roll initiative".
+  **Done 2026-12-03 (Claude; Gabriel: "Yes", and "Dm hits start").** Rules in `packages/rules/src/initiative.ts`:
+  `openLineup()` (monsters rolled, players `roll: null`), `lineupRoll()` (a player's first roll fills their place),
+  `lineupToggle()` (the x: out, or back in), `startFight()` (everyone still in, in order; round 1). The lineup lives in
+  the turn order as `lineup` while its order is empty, so nothing counts as a fight until Start. Server: the DM's
+  initiative route takes `lineup`, `out` (with the creature's key) and `start`; a check rolled on the sheet now answers
+  its total (`actions.ts`), and an initiative roll fills the character's place in any open lineup before the sheet
+  hears back (`initiativeRolled` in `dmController.js`). Every board gets the lineup in its turn order (a character's
+  roll; a monster's only "rolled"). Board: **Initiate combat** for the DM, top centre where the turn bar goes; then
+  the **lineup** panel (`CombatSetup.tsx`): each creature with its roll, "rolled" or "rolling…", the DM's x, Cancel and
+  **Start**. Everyone sees it (the TV too). The DM page's Initiative tile says the fight is being gathered on the
+  board. Checks: `packages/rules/test/initiative.test.ts`, the BA3 test in `tests/e2e/actions.spec.js`; the button and
+  the lineup seen by screenshot.
+  Decisions made while building (Gabriel to keep or change):
+  - The lineup holds every creature **on the board in play** (a monster in the encounter but not placed stays out).
+  - Start with someone still "rolling…" rolls for them (d20 + their initiative), so the DM never waits on a player.
+  - Only a player's first roll counts while the lineup is open; rolling again on the sheet doesn't change it.
+  - A monster's initiative number isn't shown on the board (only "rolled"); the DM page has it once the fight starts.
+  - The DM page's "Roll initiative" (everyone at once, no lineup) is still there.
 - **BA4 Out of combat.** Free roam (no distance limit). The action choice works uncounted: Attack rolls on the sheet
   as in BA2 and then opens BA3's lineup; Hide asks the DM (works / doesn't); Dash makes the piece glide faster; Search
   rolls; Dodge, Disengage, Help and Use an Object write their line in the feed.

@@ -22,7 +22,10 @@ export type Scene = {
 
 // The turn order the table shows (everyone sees it): whose turn, which round, and what each creature has used of its
 // turn (turn economy E2: feet moved, Dashes, action / bonus action / reaction; by key "character:12", "monster:3")
-export type Turns = { round: number; turn: number; order: { kind: 'character' | 'monster'; id: number; name: string }[]; uses: TurnUses };
+export type Turns = { round: number; turn: number; order: { kind: 'character' | 'monster'; id: number; name: string }[]; uses: TurnUses; lineup?: LineupView[] };
+// Initiate combat (board actions BA3): while the lineup is open (the order is still empty), who is in it, who is out
+// (the DM's x), and who has rolled (a character's roll shows; a monster's stays the DM's)
+export type LineupView = { kind: 'character' | 'monster'; id: number; name: string; out: boolean; rolled: boolean; roll: number | null };
 
 export type Token = {
     id: number;

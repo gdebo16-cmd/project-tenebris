@@ -403,3 +403,70 @@ test('board actions: an attack declared on the board is rolled on the sheet (BA2
     expect((await dm.request.delete(`/api/campaigns/${campaignId}`)).ok()).toBeTruthy();
   }
 });
+
+// BA3, Initiate combat. The DM opens the lineup: the bandit is rolled at once, the hero waits; the player rolls
+// initiative on their character sheet (the Initiative tile's request) and their place fills in; the DM's x takes the
+// bandit out and back in; Start orders them and begins round 1. A player can't open a lineup.
+test('board actions: Initiate combat, the lineup and Start (BA3)', async ({ browser }) => {
+  test.setTimeout(60_000);
+  const dm = await (await browser.newContext()).newPage();
+  const player = await (await browser.newContext()).newPage();
+  await login(player, 'smoketest');
+  const theirs = (await (await player.request.get('/api/home')).json()).characters ?? [];
+  test.skip(!theirs.length, 'The test account has no finished character');
+  const pc = theirs[0];
+  await login(dm, 'smoketest2');
+  const created = await dm.request.post('/api/campaigns', { data: { name: `Smoke Lineup ${Date.now()}`, description: 'Created by the smoke tests (lineup).' } });
+  expect(created.ok()).toBeTruthy();
+  const campaignId = (await created.json()).id;
+  try {
+    const code = (await (await dm.request.get(`/api/campaigns/${campaignId}`)).json()).campaign.invite_code;
+    expect((await player.request.post('/api/campaigns/join', { data: { code } })).ok()).toBeTruthy();
+    expect((await player.request.put(`/api/campaigns/${campaignId}/character`, { data: { characterId: pc.id } })).ok()).toBeTruthy();
+    const catalog = await (await dm.request.get('/api/monsters')).json();
+    const pick = catalog.find((m) => m.name === 'Bandit') ?? catalog[0];
+    const mId = (await (await dm.request.post(`/api/campaigns/${campaignId}/monsters`, { data: { monster_id: pick.id } })).json()).id;
+    const awayId = (await (await dm.request.post(`/api/campaigns/${campaignId}/monsters`, { data: { monster_id: pick.id } })).json()).id;   // in the encounter, not on the board
+    const sceneUrl = `/api/campaigns/${campaignId}/scene`;
+    const sceneId = (await (await dm.request.get(sceneUrl)).json()).scene.id;
+    expect((await dm.request.post(`/api/scenes/${sceneId}/tokens`, { data: { kind: 'character', characterId: pc.id, q: 0, r: 0 } })).ok()).toBeTruthy();
+    expect((await dm.request.post(`/api/scenes/${sceneId}/tokens`, { data: { kind: 'monster', campaignMonsterId: mId, q: 2, r: 0 } })).ok()).toBeTruthy();
+    const step = (page, body) => page.request.post(`/api/campaigns/${campaignId}/initiative`, { data: body });
+    const turnsFor = async (page) => (await (await page.request.get(sceneUrl)).json()).turns;
+    const entry = (turns, key) => turns.lineup.find((e) => `${e.kind}:${e.id}` === key);
+    const heroKey = `character:${pc.id}`;
+    const banditKey = `monster:${mId}`;
+
+    expect((await step(player, { op: 'lineup' })).ok()).toBe(false);           // the DM's button
+    expect((await step(dm, { op: 'lineup' })).ok()).toBeTruthy();
+    let turns = await turnsFor(player);
+    expect(turns.order).toEqual([]);                                            // no fight yet
+    expect(entry(turns, banditKey)).toMatchObject({ rolled: true, roll: null, out: false });   // a monster's number stays the DM's
+    expect(entry(turns, heroKey)).toMatchObject({ rolled: false, roll: null });
+    expect(entry(turns, `monster:${awayId}`)).toBeUndefined();                  // only who is on the board
+
+    // the player rolls on their sheet: the place fills in; a second roll doesn't change it
+    const rolled = await player.request.post(`/api/sheets/character/${pc.id}/act`, { data: { actionKey: 'initiative', kind: 'check' } });
+    expect(rolled.ok(), await rolled.text()).toBeTruthy();
+    const total = Number((await rolled.json()).text.match(/Initiative: (-?\d+)/)[1]);
+    expect(entry(await turnsFor(player), heroKey)).toMatchObject({ rolled: true, roll: total });
+    await player.request.post(`/api/sheets/character/${pc.id}/act`, { data: { actionKey: 'initiative', kind: 'check' } });
+    expect(entry(await turnsFor(player), heroKey).roll).toBe(total);
+
+    // the x: out, and back in
+    expect((await step(dm, { op: 'out', key: banditKey })).ok()).toBeTruthy();
+    expect(entry(await turnsFor(dm), banditKey).out).toBe(true);
+    expect((await step(dm, { op: 'out', key: banditKey })).ok()).toBeTruthy();
+    expect(entry(await turnsFor(dm), banditKey).out).toBe(false);
+
+    // Start: both in order, round 1, the lineup gone
+    expect((await step(dm, { op: 'start' })).ok()).toBeTruthy();
+    turns = await turnsFor(player);
+    expect(turns.round).toBe(1);
+    expect(turns.order.map((e) => `${e.kind}:${e.id}`).sort()).toEqual([heroKey, banditKey].sort());
+    expect(turns.lineup).toBeUndefined();
+    expect((await step(dm, { op: 'start' })).status()).toBe(400);              // nothing to start now
+  } finally {
+    expect((await dm.request.delete(`/api/campaigns/${campaignId}`)).ok()).toBeTruthy();
+  }
+});

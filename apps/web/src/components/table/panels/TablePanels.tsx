@@ -5,6 +5,7 @@ import { Toolbar } from '../toolbar/Toolbar.tsx'
 import { messageOf } from '../../../features/table/hooks/tableUtils.ts'
 import { ActCard } from './ActCard.tsx'
 import { AttackBanner } from './AttackBanner.tsx'
+import { CombatSetup } from './CombatSetup.tsx'
 import { ShapeList } from '../toolbar/ShapePanels.tsx'
 import { Feed } from './Feed.tsx'
 import { TurnBar } from './TurnBar.tsx'
@@ -84,6 +85,8 @@ export function TablePanels({ c }: { c: TableController }) {
             {!editing && <MadnessWheel />}
             {/* the turn order, portraits across the top (TurnBar.tsx) */}
             <TurnBar turns={turns} tokens={tokens} />
+            {/* BA3: Initiate combat (the DM's button) and the lineup while players roll on their sheets */}
+            {!editing && <CombatSetup campId={campId} turns={turns} isDm={isDm} tv={c.tv} setMessage={setMessage} />}
             {/* the selected objects' controls (table toolbar TB4): there whatever panel is open */}
             <SelectedObjectCard objects={c.selectedObjects} onTurn={c.turnObject} onSize={c.sizeObject}
                 mode={c.objectMode} setMode={(next) => { c.setObjectMode(next); setMessage(''); }}
