@@ -69,7 +69,7 @@ export async function visionOf(scene, rows) {
         scene.explored = Object.fromEntries([...explored].map((key) => [key, 1]));
         await Scenes.saveExplored(scene.id, scene.explored);
     }
-    return { visible, explored };
+    return { visible, explored, grew };      // grew: the party saw new ground (its terrain is news for the players)
 }
 
 const overlayKeys = (o) => areaHexes(o.shape.area, o.shape.from ?? o.shape.area.at).map(hexKey);
@@ -117,8 +117,13 @@ export function tableView(scene, rows, overlays, vision, dm, hidden = {}) {
     };
 }
 
-// Send the table to everyone in the campaign ('table'): the DM's room gets everything, everyone else the players' view
-export async function tellTable(io, campId, scene) {
+// Send the table to everyone in the campaign: the DM's room gets everything, everyone else the players' view.
+//   'table'        : the whole board (terrain, objects, looks, pieces, overlays, fog), after the board itself changed
+//   'table-pieces' : only the pieces, overlays and fog (piecesOnly: a move, an act, an HP change). The board's ground
+//                    stays as it is on every screen, so nothing redraws it (Gabriel, 2026-12-03: "make the computer lag
+//                    out"; performance is a core rule). The players still get the whole board when a move showed the
+//                    party new ground, since they need that ground's terrain.
+export async function tellTable(io, campId, scene, { piecesOnly = false } = {}) {
     if (!io || !scene) return;
     // everyone else at the table waits on this to see a move: ask for all of it at once
     const [activeId, rows, overlays, hidden] = await Promise.all([
@@ -127,8 +132,13 @@ export async function tellTable(io, campId, scene) {
     if (activeId !== scene.id) return;     // a board in the editor that nobody is playing on
     const vision = await visionOf(scene, rows);
     const room = `campaign:${campId}`;
-    io.to(`${room}:dm`).emit('table', tableView(scene, rows, overlays, vision, true, hidden));
-    io.to(room).except(`${room}:dm`).emit('table', tableView(scene, rows, overlays, vision, false, hidden));
+    const send = (to, dm) => {
+        const view = tableView(scene, rows, overlays, vision, dm, hidden);
+        if (piecesOnly && (dm || !vision?.grew)) to.emit('table-pieces', { sceneId: view.sceneId, tokens: view.tokens, overlays: view.overlays, fog: view.fog });
+        else to.emit('table', view);
+    };
+    send(io.to(`${room}:dm`), true);
+    send(io.to(room).except(`${room}:dm`), false);
 }
 
 // A creature's turn just ended: count down the overlays that count its turns (step 17, spec: Overlays)
@@ -139,7 +149,7 @@ export async function endOfTurn(io, campId, ended) {
     const rows = await Scenes.listTokens(scene.id);
     const mine = rows.filter((r) => (ended.kind === 'character' ? r.character_id === ended.id : r.campaign_monster_id === ended.id));
     const changed = await Scenes.tickOverlays(mine.map((r) => r.id));
-    if (changed.includes(scene.id)) await tellTable(io, campId, { ...scene, campaign_id: campId });
+    if (changed.includes(scene.id)) await tellTable(io, campId, { ...scene, campaign_id: campId }, { piecesOnly: true });
 }
 
 // A character's or monster's HP or conditions changed: update every table it stands on
@@ -147,7 +157,7 @@ export async function tellTablesAbout(req, { characterId, campaignMonsterId }) {
     const io = req.app.get('io');
     if (!io) return;
     for (const scene of await Scenes.scenesWith({ characterId, campaignMonsterId })) {
-        await tellTable(io, scene.campaign_id, scene);
+        await tellTable(io, scene.campaign_id, scene, { piecesOnly: true });
     }
 }
 

@@ -193,21 +193,37 @@ export function useRemoveToken(campId: string) {
 // stay as they are (they're about who's looking, not what's on the board).
 type TableUpdate = { sceneId: number; terrain: Record<string, string>; surfaces: Record<string, string>; features: Record<string, Feature>; look: SceneLook; tokens: Token[]; overlays: Overlay[]; fog: Fog | null };
 
+type PiecesUpdate = Pick<TableUpdate, 'sceneId' | 'tokens' | 'overlays' | 'fog'>;
+// the copy already held when the new one is the same (so whatever is drawn from it isn't redrawn)
+const same = <T,>(held: T, next: T): T => (JSON.stringify(held) === JSON.stringify(next) ? held : next);
+
 export function useTableSync(campId: string) {
     const queryClient = useQueryClient();
     useEffect(() => {
         if (!campId) return;
         // the players' view (E6) stays out of the DM's room: the server then sends it only what players may see
         const join = () => socket.emit('join-campaign', campOf(campId), { view: tvOf(campId) ? 'players' : 'own' });
+        // The whole board ('table', after the board itself changed). A part that didn't really change keeps the copy the
+        // board already has: the 3D board redraws what it's handed anew, and a fresh copy of the same ground would
+        // rebuild it all (Gabriel, 2026-12-03: performance is a core rule).
         const onTable = (update: TableUpdate) => {
             debugLog("socket: 'table' news (someone painted or moved)");
             queryClient.setQueryData<SceneData>(sceneKey(campId), (old) =>
                 old?.scene && old.scene.id === update.sceneId
-                    ? { ...old, scene: { ...old.scene, terrain: update.terrain, surfaces: update.surfaces, features: update.features, look: update.look },
+                    ? { ...old, scene: { ...old.scene, terrain: same(old.scene.terrain, update.terrain), surfaces: same(old.scene.surfaces, update.surfaces),
+                        features: same(old.scene.features, update.features), look: same(old.scene.look, update.look) },
                         tokens: update.tokens, overlays: update.overlays, fog: update.fog }
                     : old,
             );
         };
+        // Only the pieces, overlays and fog changed ('table-pieces': a move, an act, an HP change): the ground is untouched
+        const onPieces = (update: PiecesUpdate) => {
+            debugLog("socket: 'table-pieces' news (a piece moved or changed)");
+            queryClient.setQueryData<SceneData>(sceneKey(campId), (old) =>
+                old?.scene && old.scene.id === update.sceneId ? { ...old, tokens: update.tokens, overlays: update.overlays, fog: same(old.fog, update.fog) } : old,
+            );
+        };
+        socket.on('table-pieces', onPieces);
         // the DM opened the table for the first time: anyone waiting loads it
         const onOpened = () => queryClient.invalidateQueries({ queryKey: sceneKey(campId) });
         // the DM switched the table to another board: the session loads it (the editor keeps the board it's on)
@@ -240,6 +256,7 @@ export function useTableSync(campId: string) {
             socket.off('table-switch', onSwitch);
             socket.off('connect', join);
             socket.off('table', onTable);
+            socket.off('table-pieces', onPieces);
             socket.off('turns', onTurns);
             socket.off('connect', onConnect);
             socket.off('disconnect', onDisconnect);

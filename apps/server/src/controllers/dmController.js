@@ -110,7 +110,7 @@ export async function initiative(req, res) {
         if (out.error) return res.status(400).json({ error: out.error });
         res.json({ initiative: initiativeOf(out.initiative) });
         if (checked.op === 'out') return tellTurns(req.app.get('io'), campId, out.initiative);
-        await tellTable(req.app.get('io'), campId, await Scenes.activeScene(campId));      // A6: a new fight, nobody hidden
+        await tellTable(req.app.get('io'), campId, await Scenes.activeScene(campId), { piecesOnly: true });      // A6: a new fight, nobody hidden
         return turnsChanged(req.app.get('io'), campId, out.initiative, null, out.initiative);
     } else if (checked.op === 'join') {
         // Add to fight (Gabriel, 2026-12-03): a monster rolls at once and slots in; a player's character waits in
@@ -142,7 +142,7 @@ export async function initiative(req, res) {
     const saved = checked.op === 'next' ? { initiative: next } : await Dm.saveInitiative(campId, next);
     res.json({ initiative: initiativeOf(saved.initiative) });
     // A6: a new fight or no fight ends all hiding: the hidden come back on the players' boards
-    if (checked.op !== 'next') await tellTable(req.app.get('io'), campId, await Scenes.activeScene(campId));
+    if (checked.op !== 'next') await tellTable(req.app.get('io'), campId, await Scenes.activeScene(campId), { piecesOnly: true });
     const started = next && next.order.length > 0 ? saved.initiative : null;         // a lineup hasn't started anything
     await turnsChanged(req.app.get('io'), campId, started, ended, saved.initiative);
 }
@@ -175,7 +175,7 @@ export async function combatFromAttack(io, campId) {
     if ('error' in opened) return;
     await Dm.saveInitiative(campId, opened.initiative);
     tellTurns(io, campId, opened.initiative);
-    await tellTable(io, campId, await Scenes.activeScene(campId));
+    await tellTable(io, campId, await Scenes.activeScene(campId), { piecesOnly: true });
 }
 
 // A player rolled initiative on their sheet (sheetController.act): it fills their place in any lineup that waits for
@@ -208,12 +208,12 @@ async function turnsChanged(io, campId, started, ended, raw) {
 export async function endTurn(req, res) {
     if (!req.session.userId) return res.status(401).json({ error: 'Not logged in' });
     const campId = Number(req.params.id);
-    const role = Number.isInteger(campId) ? await Monsters.memberRole(campId, req.session.userId) : null;
-    if (!role) return res.status(404).json({ error: 'Campaign not found' });
     const key = req.body?.key;
     if (typeof key !== 'string') return res.status(400).json({ error: 'key must name the turn to end' });
-    const scene = await Scenes.activeScene(campId);
-    const rows = scene ? await Scenes.listTokens(scene.id) : [];
+    // who's asking and the board in play, at once; the pieces only for a player (to check it's their creature's turn)
+    const [role, scene] = Number.isInteger(campId) ? await Promise.all([Monsters.memberRole(campId, req.session.userId), Scenes.activeScene(campId)]) : [null, null];
+    if (!role) return res.status(404).json({ error: 'Campaign not found' });
+    const rows = scene && role !== 'dm' ? await Scenes.listTokens(scene.id) : [];
     const out = await Dm.withTurnOrder(campId, async (raw) => {
         const now = initiativeOf(raw);
         if (!now || now.order.length === 0) return { error: 'No fight is running', status: 400 };

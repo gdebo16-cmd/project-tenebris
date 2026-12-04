@@ -37,7 +37,8 @@ async function roleIn(req, res, campId) {
 }
 
 // Step 14: tell everyone at the table what changed, so their boards update without a reload (tableNews.js).
-const tellTable = (req, campId, scene) => sendTable(req.app.get('io'), campId, scene);
+const tellTable = (req, campId, scene, opts) => sendTable(req.app.get('io'), campId, scene, opts);
+const PIECES = { piecesOnly: true };      // only the pieces, overlays and fog changed (tableNews.js tellTable)
 
 // The scene answer: the scene, its tokens, who's asking; for the DM also what they can place
 async function sceneAnswer(campId, role, userId, scene) {
@@ -318,7 +319,7 @@ export async function placeToken(req, res) {
         throw err;
     }
     res.json(await sceneAnswer(scene.campaign_id, role, req.session.userId, scene));
-    await tellTable(req, scene.campaign_id, scene);
+    await tellTable(req, scene.campaign_id, scene, PIECES);
 }
 
 // A token's walking speed in feet: the character's sheet, the stat block (a monster's or a summon's), 30 ft for an
@@ -421,7 +422,7 @@ export async function moveToken(req, res) {
         if (!out.leaving) break;
 
         // it stands where it leaves their reach: everyone sees it there, then they are asked
-        await tellTable(req, campId, await Scenes.getScene(token.scene_id));
+        await tellTable(req, campId, await Scenes.getScene(token.scene_id), PIECES);
         here = { ...here, q: out.to.q, r: out.to.r };
         await askAndStrike(io, here, nameOf(token, creature), out.leaving);
         raw = (await Dm.getDmState(campId))?.initiative ?? null;              // the reactions they spent
@@ -433,7 +434,7 @@ export async function moveToken(req, res) {
 
     // the mover's own screen already shows it there (it moved at once); the turn order comes with the answer
     res.json({ moved: { tokenId: token.id, q: moved.q, r: moved.r }, turns: turnsView(raw), ...(stopped ? { stopped } : {}) });
-    await tellTable(req, campId, await Scenes.getScene(token.scene_id));
+    await tellTable(req, campId, await Scenes.getScene(token.scene_id), PIECES);
 }
 
 const MAX_LEGS = 20;            // A4: a move pauses once per foe it leaves, so this is far more than a board ever needs
@@ -533,7 +534,7 @@ export async function dashToken(req, res) {
     if (out.error) return res.status(out.status ?? 400).json({ error: out.error });
     if ('running' in out) {
         res.json({ turns: turnsView((await Dm.getDmState(token.campaign_id))?.initiative), running: out.running });
-        return tellTable(req, token.campaign_id, await Scenes.getScene(token.scene_id));
+        return tellTable(req, token.campaign_id, await Scenes.getScene(token.scene_id), PIECES);
     }
     res.json({ turns: turnsView(out.initiative) });
     tellTurns(req.app.get('io'), token.campaign_id, out.initiative);
@@ -550,7 +551,7 @@ export async function removeToken(req, res) {
     if (token.kind === 'summon' && token.campaign_monster_id) await Monsters.remove(token.campaign_monster_id);     // a summon is gone for good
     const scene = await Scenes.getScene(token.scene_id);
     res.json(await sceneAnswer(token.campaign_id, role, req.session.userId, scene));
-    await tellTable(req, token.campaign_id, scene);
+    await tellTable(req, token.campaign_id, scene, PIECES);
 }
 
 // PUT /api/scenes/:id/look  body: any of { mood, weather, room, map, radius, shape + cols + rows, ... }  -> the scene's look
@@ -628,7 +629,7 @@ export async function addOverlay(req, res) {
     }
     await Scenes.addOverlay(scene.id, { name, ownerId: req.session.userId, shape: { area: checked.area, from: from ?? checked.area.at }, turnsLeft: turns, countsTokenId });
     res.status(201).json({ overlays: (await Scenes.listOverlays(scene.id)).map(overlayView) });
-    await tellTable(req, scene.campaign_id, scene);
+    await tellTable(req, scene.campaign_id, scene, PIECES);
 }
 
 // DELETE /api/overlays/:id  overlay.remove: whoever placed it, or the DM. The DM removing someone else's tells the feed.
@@ -646,7 +647,7 @@ export async function removeOverlay(req, res) {
         const note = { id: `note-${Date.now()}`, at: Date.now(), title: `DM removed ${overlay.name}`, lines: [], area: null, outcomes: [], actorTokenId: null };
         req.app.get('io')?.to(`campaign:${overlay.campaign_id}`).emit('table-feed', note);
     }
-    await tellTable(req, overlay.campaign_id, await Scenes.getScene(overlay.scene_id));
+    await tellTable(req, overlay.campaign_id, await Scenes.getScene(overlay.scene_id), PIECES);
 }
 
 // ---- The board library (map editor, DM only) and the live board (play session) ----

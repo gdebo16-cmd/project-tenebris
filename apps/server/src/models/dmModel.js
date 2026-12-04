@@ -30,21 +30,41 @@ export async function saveInitiative(campId, state) {
     return rows[0];
 }
 
-// Change the turn order safely (turn economy E2). A move, an act, a Dash and the DM's "Next turn" all read and rewrite
-// the same saved turn order, so each one locks the campaign's row first: a second request waits until the first is
-// saved, and nothing is lost when two arrive together.
-//   work(raw, client) gets the saved turn order (or null: no fight) and the transaction's client, and answers:
-//     { error }                      nothing is saved
-//     { initiative: newState, ... }  the new turn order is saved; the whole answer is handed back
-//     anything else                  saved as it was (nothing to change)
-// If work throws (a taken hex, say), everything it did through `client` is undone too.
 // The campaigns this character plays in (board actions BA3: its sheet's initiative roll goes to their lineups)
 export async function campaignsWithCharacter(characterId) {
     const { rows } = await pool.query(`SELECT campaign_id FROM campaign_members WHERE character_id = $1`, [characterId]);
     return rows.map((r) => r.campaign_id);
 }
 
+// Change the turn order safely (turn economy E2). A move, an act, a Dash and the DM's "Next turn" all read and rewrite
+// the same saved turn order, and nothing may be lost when two arrive together.
+//   work(raw) gets the saved turn order (or null: no fight) and answers:
+//     { error }                      nothing is saved
+//     { initiative: newState, ... }  the new turn order is saved; the whole answer is handed back
+//     anything else                  saved as it was (nothing to change)
+// Two database trips (Gabriel, 2026-12-03: performance is a core rule): read the turn order, then save the new one
+// only if it is still what was read. If someone changed it meanwhile, it's read again and work runs again (work must
+// not save anything itself: what it decided, its dice included, was never shown or kept, so trying again is fair).
+// A work that writes other things in the same transaction takes a second argument, `client`, and gets the locked
+// version below instead (begin, lock, its writes, save, commit).
 export async function withTurnOrder(campId, work) {
+    if (work.length >= 2) return withLockedTurnOrder(campId, work);
+    for (let tries = 0; tries < 6; tries++) {
+        const { rows } = await pool.query(`SELECT initiative FROM campaigns WHERE id = $1`, [campId]);
+        const before = rows[0]?.initiative ?? null;
+        const out = await work(before);
+        if (out?.error || !(out && 'initiative' in out)) return out;
+        const saved = await pool.query(
+            `UPDATE campaigns SET initiative = $2::jsonb WHERE id = $1 AND initiative IS NOT DISTINCT FROM $3::jsonb`,
+            [campId, out.initiative == null ? null : JSON.stringify(out.initiative), before == null ? null : JSON.stringify(before)]);
+        if (saved.rowCount > 0) return out;
+    }
+    return { status: 409, error: 'The turn order kept changing: try again' };
+}
+
+// The locked version: work(raw, client) also writes through `client` in the same transaction; if it throws (a taken
+// hex, say), everything it did is undone too.
+async function withLockedTurnOrder(campId, work) {
     const client = await pool.connect();
     try {
         await client.query('BEGIN');

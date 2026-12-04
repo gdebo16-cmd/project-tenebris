@@ -12,7 +12,6 @@ import { actChoices, attacksReaching } from '@tenebris/rules/combat';
 import { distance, FEET_PER_HEX } from '@tenebris/rules/board';
 import * as Scenes from '../models/sceneModel.js';
 import * as Monsters from '../models/monsterModel.js';
-import * as Dm from '../models/dmModel.js';
 import { actorOf, creatureOfToken } from './tableActController.js';
 import { tokenView } from './tableNews.js';
 import { turnOfToken, chargeOf } from './turnKeeper.js';
@@ -48,11 +47,11 @@ export async function declareAttack(req, res) {
     if (!who) return;
     const targetId = req.body?.target;
     if (!Number.isInteger(targetId)) return res.status(400).json({ error: 'Pick the target on the board' });
-    const target = await Scenes.getToken(targetId);
+    // the target and the board's pieces at once; the turn order came with the attacker's token (getTokenFor)
+    const [target, rows] = await Promise.all([Scenes.getToken(targetId), Scenes.listTokens(who.token.scene_id)]);
     if (!target || target.scene_id !== who.token.scene_id) return res.status(400).json({ error: "That target isn't on this board" });
     if (target.id === who.token.id) return res.status(400).json({ error: `${who.creature.name} can't attack itself` });
-    const rows = await Scenes.listTokens(who.token.scene_id);
-    const turn = turnOfToken((await Dm.getDmState(who.token.campaign_id))?.initiative, who.token, rows);
+    const turn = turnOfToken(who.token.initiative ?? null, who.token, rows);
     if (chargeOf({ isDm: who.isDm, ...turn }) === 'refuse') return res.status(403).json({ error: "It isn't your turn" });
 
     clearAttacksBy(req.app.get('io'), who.token.id);
