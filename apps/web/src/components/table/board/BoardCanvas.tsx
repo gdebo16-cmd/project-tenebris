@@ -22,6 +22,7 @@ import { EyeCamera } from './EyeCamera.tsx'
 import { TvUp } from './TvUp.tsx'
 import { AimRing } from './moments/AimRing.tsx'
 import { HexGrid } from './HexGrid.tsx'
+import { WakeOnChange, useFramesWhile, FRAMES } from './frameDriver.tsx'
 
 // The 3D board: the GAME on it (hexes, walls, what's placed, tokens, overlays, fog of war, the camera).
 // How it all LOOKS (the canvas, lights, moods, table and room, weather, dust, lens effects) lives in Tune.tsx.
@@ -33,6 +34,9 @@ const StillMap = memo(MapPicture);
 export function BoardCanvas({ c }: { c: TableController }) {
     const { radius, frame, hexes, data, terrain, surfaces, features, walls, look, heights, showPerf, noEffects, tool, selected, boardRef, isDm, tokens, overlays, fog, acting, brush, painting, shapeOrigin, newest, notices, selectedToken, currentAt, selectedAt, onHexClick, onStroke, onTokenClick, fitKey } = c;
     const style = styleOf(look);              // T1: Tiles or Natural
+    // water ripples by itself: the board keeps drawing gently while there is any (frameDriver.tsx)
+    const hasWater = useMemo(() => Object.values(surfaces).includes('water') || Object.values(terrain).includes('deep'), [surfaces, terrain]);
+    useFramesWhile(FRAMES.gentle, hasWater);
     const tokensAt = useMemo(() => tokens.map((t) => `${t.q},${t.r}`).sort().join(' '), [tokens]);   // T10.4: which roofs have someone under them
     // the TV director's close-up: the newest feed entry's first creature hit or hurt, where it stands
     const moment = useMemo(() => {
@@ -44,6 +48,8 @@ export function BoardCanvas({ c }: { c: TableController }) {
     }, [newest?.id]);   // eslint-disable-line react-hooks/exhaustive-deps -- once per entry
     return (
         <TunedCanvas look={look} radius={radius} frame={frame} noEffects={noEffects} cameraKind={cameraKindOf(c.cameraStyle)}>
+            {/* anything on the board changed (a move, news, a pick): draw at the busy rate for a moment (frameDriver.tsx) */}
+            <WakeOnChange />
             {tableDebug && <FrameWatch />}
             {showPerf && <StatsGl />}
 

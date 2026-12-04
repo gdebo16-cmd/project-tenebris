@@ -19,6 +19,7 @@ import { rimOuter } from './ground/TableScenery.tsx'
 import { RIM_WOOD, type BoardBox } from './ground/hexMath.ts'
 import { useThree, useFrame } from '@react-three/fiber'
 import { follow, spotOf } from './followTarget.ts'
+import { useFramesWhile, FRAMES } from './frameDriver.tsx'
 import { useTune, type CameraKind } from './Tune.tsx'
 
 export type CameraStyle = '3d' | 'iso' | 'map' | 'shoulder' | 'fly';
@@ -109,6 +110,7 @@ export function BoardCamera({ style, fitKey, focus, focusId = null, turnAt, turn
     box?: BoardBox | null;
 }) {
     const controls = useRef<CameraControlsImpl>(null);
+    useFramesWhile(FRAMES.busy, showcase || director);     // the showcase circle and the TV director move the camera by themselves
     const size = useThree((s) => s.size);
     const camera = useThree((s) => s.camera);            // swapped when the camera's kind changes
     const tune = useTune();

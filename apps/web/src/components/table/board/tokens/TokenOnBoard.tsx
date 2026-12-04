@@ -12,6 +12,7 @@ import { Html, Billboard, useGLTF } from '@react-three/drei'
 import { HitBurst } from '../moments/BoardMoments.tsx'
 import styles from '../../../../styles/components/table/board/tokens/TokenOnBoard.module.css'
 import { follow, drawnAt } from '../followTarget.ts'
+import { useFramesWhile, FRAMES } from '../frameDriver.tsx'
 import { useTune } from '../Tune.tsx'
 
 // Token colours: yours, another player's, a monster (the DM's), a summon
@@ -159,6 +160,7 @@ function TokenPiece({ token, mine, selected, labels, walls, heights, notice, onC
     walls: Set<string>; heights: Record<string, number>; notice: Notice | null; onClick: (e: ThreeEvent<MouseEvent>) => void;
 }) {
     const look = useTune()['Tokens'];
+    useFramesWhile(FRAMES.gentle, selected);     // the selection ring breathes by itself (frameDriver.tsx)
     // ---- walking ----
     const piece = useRef<Group>(null);
     const shown = useRef<Hex>({ q: token.q, r: token.r });    // the hex the piece is drawn on right now

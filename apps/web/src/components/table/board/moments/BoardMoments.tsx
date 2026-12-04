@@ -4,6 +4,7 @@
 //   PathPreview   : footprints show the way a selected token would walk
 //   HitBurst      : a ring of light bursts out when a token is hurt (red) or healed (green)
 import { useMemo, useRef } from 'react'
+import { useFramesWhile, FRAMES } from '../frameDriver.tsx'
 import { useFrame } from '@react-three/fiber'
 import { Instance, Instances } from '@react-three/drei'
 import { Color, type Mesh, type MeshBasicMaterial, type SpotLight } from 'three'
@@ -53,6 +54,7 @@ export function TurnRing({ at, who, aim = false }: { at: [number, number, number
         return [c.r * ringGlow, c.g * ringGlow, c.b * ringGlow] as [number, number, number];   // brighter than white: the glow picks it up
     }, [ringColor, ringGlow]);
     const ring = useRef<Mesh>(null);
+    useFramesWhile(FRAMES.gentle, !!at);     // it pulses by itself: the board keeps drawing gently (frameDriver.tsx)
     useFrame(({ clock }) => {
         const m = ring.current;
         if (!m || !at) return;

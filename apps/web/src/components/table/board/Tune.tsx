@@ -12,6 +12,7 @@
 //      if it needs a slider, add a value to its group in TUNE and read it with useTune().
 //
 // Looks only: nothing here changes the rules, and nothing here is saved on the server.
+import { FrameDriver, useFramesWhile, FRAMES, DRAW_ALWAYS } from './frameDriver.tsx'
 import { createContext, Suspense, useContext, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { PerspectiveCamera, OrthographicCamera, Stars, Sky, useProgress } from '@react-three/drei'
@@ -461,6 +462,7 @@ function TuneCamera({ kind }: { kind?: CameraKind }) {
 // gets the scene, lit by the photo's sky light (lighting/photoSky.ts) and the sun. Its values: 'Photo' in TUNE.
 function BoardPhoto({ photo, drawWhenOff, mood }: { photo: boolean; drawWhenOff: boolean; mood: MoodTune }) {
     const look = useTune()['Photo'];
+    useFramesWhile(FRAMES.busy, photo);      // the path tracer builds its picture over many frames
     // ready: photo mode has been on, with nothing loading, for 0.7 s. The loading state is checked a few times a second
     // (subscribing to it re-renders this while other parts of the board are still rendering, which React warns about).
     const [ready, setReady] = useState(false);
@@ -552,7 +554,9 @@ export function TunedCanvas({ look, radius, frame, noEffects, cameraKind, childr
                 <Leva fill hidden={!TUNING} collapsed={false} titleBar={{ title: 'Tune (copy values to keep them)', filter: true }} />
             </div>
             {/* the camera is set inside, by TuneCamera (Tune -> Camera -> type) */}
-            <Canvas key={graphics.level} shadows={graphics.shadows !== 'off'} dpr={graphics.dpr} gl={{ antialias: graphics.antialias }}>
+            {/* frameloop demand: a new picture only when frameDriver.tsx asks (busy 60, gentle 30, still 0), not every screen refresh */}
+            <Canvas key={graphics.level} frameloop={DRAW_ALWAYS ? 'always' : 'demand'} shadows={graphics.shadows !== 'off'} dpr={graphics.dpr} gl={{ antialias: graphics.antialias }}>
+                {!DRAW_ALWAYS && <FrameDriver />}
                 <TuneStage look={look} radius={radius} frame={frame} noEffects={noEffects} cameraKind={cameraKind}>{children}</TuneStage>
             </Canvas>
         </>

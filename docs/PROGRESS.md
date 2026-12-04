@@ -40,6 +40,12 @@ See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
 
+### 2026-12-03 (the board draws only when it needs to) — Claude (Gabriel: "it seems to be pushing my CPU pretty hard", then "do both": a 60 cap and drawing only on change)
+- His chrome://gpu: the RTX 5080 is used (hardware WebGL), but both screens run at 240 Hz, so the board built 240 pictures a second, nonstop. New `apps/web/src/components/table/board/frameDriver.tsx`: the canvas is `frameloop="demand"`, and one clock asks for pictures: busy 60 a second for 3 s after anything happens (mouse, keys, a board change via `WakeOnChange`, news) and while a piece walks or the camera moves faster than 0.25 units a second; gentle 30 while something moves by itself (`useFramesWhile`: fire lights, rain, snow, fog, water, the turn and selection rings); 20 for the dust; none when still. Showcase, the TV director and photo mode keep 60. Pictures come on every Nth screen refresh (even pacing at 240/144/60 Hz); after a still spell the clock restarts so a walk doesn't leap. `?always` in the address brings back the old way (to compare, or if anything ever looks frozen).
+- Measured (real GPU, 60 Hz test browser, still board): 60 → 20 pictures a second, the page's CPU 7.1% → 3.4% of a core (at 240 Hz the old way was 240 a second). With dust off (Show) a still board draws nothing.
+- Seen while measuring: the camera's opening glide creeps on for ~30 s after a page loads (too slow to see). Left as is.
+- Checked: typecheck, 373/373, e2e 24 pass + 1 skip.
+
 ### 2026-12-03 (the jolt when you click to move) — Claude (Gabriel: "the second you click where you want to go is when the jitter happens")
 - A click moves the token at once, while its piece walks there. The turn ring jumped to the target, the spotlight raced ahead, the camera glided to the target then was pulled back to the walking piece, and in a fight every move re-framed the whole view. Now each piece writes where it is drawn every frame (`followTarget.ts drawnAt` / `spotOf`); the ring, spotlight, aim ring and Shoulder camera follow that; `BoardCamera` glides on a new pick or a new turn only when it is a different token (`focusId`, `turnId`).
 - Checked: typecheck, `turns.spec.js` (1 pass, 1 skip). Not measurable in the test browser (no graphics card, ~4 frames a second): Gabriel to check by eye.
