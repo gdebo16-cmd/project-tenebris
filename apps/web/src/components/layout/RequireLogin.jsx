@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router';
 import Loader from '../ui/Loader';
 import { useMe, useProfile } from '../../queries.ts';
+import { ContentProvider } from '../../hooks/ContentContext';
 
 // Saved look settings follow the account to any device: copy them onto the page.
 const LOOKS = [['site_theme', 'siteTheme', 'data-theme'], ['site_background', 'siteBackground', 'data-background'], ['site_display', 'siteDisplay', 'data-display']];
@@ -26,7 +27,8 @@ function RequireLogin() {
 
     if (me.isPending) return <Loader />;
     if (me.isError) return <Navigate to={`/login?next=${encodeURIComponent(location.pathname)}`} replace />;
-    return <Outlet />;
+    // the game content pack (~380 KB) loads here, once someone is logged in: the login page doesn't download it
+    return <ContentProvider><Outlet /></ContentProvider>;
 }
 
 export default RequireLogin;

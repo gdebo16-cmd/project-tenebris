@@ -1,0 +1,17 @@
+/* The Characters page (CharactersPage.jsx). The cards are Home's (home/HomePage.module.css); the frame and buttons:
+   components/layout/Page.module.css (ui). Only the delete button is this page's own. */
+.delete {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    margin-right: 10px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ui-radius-sm);
+    background: transparent;
+    color: var(--ui-faint);
+    cursor: pointer;
+}
+.delete:hover { background: var(--ui-danger-bg); color: var(--ui-danger); }

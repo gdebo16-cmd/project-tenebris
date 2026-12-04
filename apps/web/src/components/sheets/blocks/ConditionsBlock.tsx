@@ -1,5 +1,6 @@
-// Afflictions as tiles, 4 across (lit when on): tap to toggle when you may edit. Exhaustion is one wide tile below.
-// Others only see the ones that are on.
+// Afflictions as chips, each as wide as its name (lit when on): tap to toggle when you may edit. They wrap onto as many
+// lines as the block needs, so a name is never cut short. Exhaustion is a small stepper on the title line.
+// Others only see the afflictions that are on.
 import styles from '../../../styles/components/sheets/blocks/ConditionsBlock.module.css';
 import type { BlockProps } from '../../../features/sheets/types.ts';
 
@@ -14,36 +15,35 @@ type Props = Pick<BlockProps, 'creature' | 'canEdit'> & {
 export default function ConditionsBlock({ creature, canEdit, onChange }: Props) {
     const on = creature.conditions;
     const shown = canEdit ? CONDITIONS : CONDITIONS.filter((name) => on[name]);
+    const tired = creature.exhaustion > 0;
     return (
         <section className={styles.block} aria-label="Conditions">
-            <h2 className={styles.title}>Afflictions</h2>
-            {shown.length === 0 && <span className={styles.muted}>None</span>}
-            {/* the tile area: a size container, so the grid can pick its columns from the area's shape (CSS) */}
-            <div className={styles.gridArea}>
-                <div className={styles.grid}>
-                    {shown.map((name) => (
-                        <button key={name} type="button" disabled={!canEdit} aria-pressed={!!on[name]}
-                            title={on[name] && creature.causes?.[name]?.name ? `Caused by ${creature.causes[name].name}` : undefined}
-                            className={`${styles.tile} ${on[name] ? styles.tileOn : ''}`}
-                            onClick={() => onChange({ conditions: { [name]: !on[name] } })}>
-                            <span className={styles.tileLabel}>{label(name)}</span>
-                        </button>
-                    ))}
+            <div className={styles.head}>
+                <h2 className={styles.title}>Afflictions</h2>
+                {/* exhaustion: "Exhaustion 1 / 8", then − and + (just the level for those who can't change it) */}
+                <div className={`${styles.exhaustion} ${tired ? styles.exhaustionOn : ''}`} role="group" aria-label="Exhaustion">
+                    <span className={styles.exhaustionLabel}>Exhaustion</span>{' '}
+                    <span className={styles.exhaustionValue}>{creature.exhaustion} / {MAX_EXHAUSTION}</span>
+                    {canEdit && (
+                        <button type="button" className={styles.step} aria-label="Less exhaustion" disabled={creature.exhaustion <= 0}
+                            onClick={() => onChange({ exhaustion: creature.exhaustion - 1 })}>−</button>
+                    )}
+                    {canEdit && (
+                        <button type="button" className={styles.step} aria-label="More exhaustion" disabled={creature.exhaustion >= MAX_EXHAUSTION}
+                            onClick={() => onChange({ exhaustion: creature.exhaustion + 1 })}>+</button>
+                    )}
                 </div>
             </div>
-            <div className={`${styles.exhaustion} ${creature.exhaustion > 0 ? styles.tileOn : ''}`}>
-                {canEdit && (
-                    <button type="button" className={styles.step} aria-label="Less exhaustion" disabled={creature.exhaustion <= 0}
-                        onClick={() => onChange({ exhaustion: creature.exhaustion - 1 })}>−</button>
-                )}
-                <span className={styles.exhaustionText}>
-                    <span className={styles.tileLabel}>Exhaustion</span>{' '}
-                    <span className={styles.tileValue}>{creature.exhaustion} / {MAX_EXHAUSTION}</span>
-                </span>
-                {canEdit && (
-                    <button type="button" className={styles.step} aria-label="More exhaustion" disabled={creature.exhaustion >= MAX_EXHAUSTION}
-                        onClick={() => onChange({ exhaustion: creature.exhaustion + 1 })}>+</button>
-                )}
+            {shown.length === 0 && <span className={styles.muted}>None</span>}
+            <div className={styles.chips}>
+                {shown.map((name) => (
+                    <button key={name} type="button" disabled={!canEdit} aria-pressed={!!on[name]}
+                        title={on[name] && creature.causes?.[name]?.name ? `Caused by ${creature.causes[name].name}` : undefined}
+                        className={`${styles.chip} ${on[name] ? styles.chipOn : ''}`}
+                        onClick={() => onChange({ conditions: { [name]: !on[name] } })}>
+                        {label(name)}
+                    </button>
+                ))}
             </div>
         </section>
     );

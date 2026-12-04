@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { rollInitiative, nextTurn, currentKey, checkInitiativeRequest, initiativeOf, openLineup, lineupRoll, lineupToggle, startFight, noFight, type Combatant, type InitiativeState } from '../src/initiative.ts';
+import { rollInitiative, nextTurn, currentKey, checkInitiativeRequest, initiativeOf, openLineup, lineupRoll, lineupToggle, startFight, noFight, joinFight, joiningRoll, type Combatant, type InitiativeState } from '../src/initiative.ts';
 import { fixedDice } from './helpers.ts';
 
 const party: Combatant[] = [
@@ -94,4 +94,46 @@ test('between fights: hiding is kept, through the lineup and into the fight (BA4
     const lineup = openLineup(party, fixedDice(9), between.hidden);
     const fight = startFight(lineup, fixedDice(4, 4)) as InitiativeState;
     assert.deepEqual(fight.hidden, { 5: 14 });
+});
+
+// ---- Add to fight (Gabriel, 2026-12-03) ----
+const fight = (): InitiativeState => ({
+    round: 1, turn: 1, uses: {}, hidden: {},
+    order: [
+        { kind: 'character', id: 1, name: 'Pip', bonus: 2, roll: 18 },
+        { kind: 'monster', id: 5, name: 'Bandit', bonus: 1, roll: 12 },
+        { kind: 'monster', id: 6, name: 'Wolf', bonus: 2, roll: 6 },
+    ],
+});
+
+test('joinFight: a monster with a roll slots in by it, and whoever has the turn keeps it', () => {
+    const joined = joinFight(fight(), { kind: 'monster', id: 7, name: 'Ogre', bonus: 0 }, 15);
+    if ('error' in joined) throw new Error(joined.error);
+    assert.deepEqual(joined.order.map((e) => e.name), ['Pip', 'Ogre', 'Bandit', 'Wolf']);
+    assert.equal(currentKey(joined), 'monster:5');      // still the Bandit's turn
+});
+
+test('joinFight: a character without a roll waits, then slots in when it rolls', () => {
+    const waiting = joinFight(fight(), { kind: 'character', id: 2, name: 'Mira', bonus: 3 }, null);
+    if ('error' in waiting) throw new Error(waiting.error);
+    assert.equal(waiting.order.length, 3);
+    assert.deepEqual(waiting.joining?.map((e) => e.name), ['Mira']);
+    // it survives being saved and read back (initiativeOf)
+    const read = initiativeOf(JSON.parse(JSON.stringify(waiting)))!;
+    assert.deepEqual(read.joining?.map((e) => e.name), ['Mira']);
+    const rolled = joiningRoll(read, 'character:2', 20)!;
+    assert.deepEqual(rolled.order.map((e) => e.name), ['Mira', 'Pip', 'Bandit', 'Wolf']);
+    assert.equal(rolled.joining, undefined);
+    assert.equal(currentKey(rolled), 'monster:5');
+    assert.equal(joiningRoll(rolled, 'character:2', 5), null);     // not waiting any more
+});
+
+test('joinFight refuses no fight, and someone already in it or joining', () => {
+    const none: InitiativeState = { round: 1, turn: 0, order: [], uses: {}, hidden: {} };
+    assert.ok('error' in joinFight(none, { kind: 'monster', id: 7, name: 'Ogre', bonus: 0 }, 10));
+    assert.ok('error' in joinFight(fight(), { kind: 'monster', id: 5, name: 'Bandit', bonus: 1 }, 10));
+    const waiting = joinFight(fight(), { kind: 'character', id: 2, name: 'Mira', bonus: 3 }, null) as InitiativeState;
+    assert.ok('error' in joinFight(waiting, { kind: 'character', id: 2, name: 'Mira', bonus: 3 }, null));
+    assert.deepEqual(checkInitiativeRequest({ op: 'join', key: 'monster:7' }), { op: 'join', key: 'monster:7' });
+    assert.ok('error' in checkInitiativeRequest({ op: 'join' }));
 });

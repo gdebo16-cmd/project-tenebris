@@ -1,7 +1,9 @@
 import compression from 'compression';
 import express from "express";
 import connectPgSimple from 'connect-pg-simple';
+import { withSessionCache } from './sessionCache.js';
 import pool from './db.js';
+import { greetRemote, listenForRemote } from './remoteSockets.js';
 import apiRoutes from './routes/api.js';
 import session from "express-session"; //import use of per-session structure
 import path from "path";
@@ -9,17 +11,19 @@ import { fileURLToPath } from "url";
 import { createServer } from "http";
 import { Server } from "socket.io";
 import { serverTiming } from './timing.js';
+import { webpPictures, cacheHeaders } from './webpPictures.js';
 
 
 const app = express();
 const PgStore = connectPgSimple(session);
-const store = new PgStore({
+// withSessionCache (sessionCache.js): a login read recently comes from memory, not a database trip per request
+const store = withSessionCache(new PgStore({
 	pool, createTableIfMissing: true,
 	// No database write on every request just to push the session's expiry back.
 	// Nothing changes for players: the cookie isn't rolling (rolling is off), so a login lasts
 	// maxAge from when the session was last saved either way; touch only moved the database row's date.
 	disableTouch: true,
-});
+}));
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -38,9 +42,14 @@ const sessionMiddleware = session({               //defines security and rule se
 });
 
 app.use(serverTiming); // first, so the session's database read is in the number
-app.use(sessionMiddleware);
-
 app.use(compression()); // gzip every response, including /api/content
+
+// The site's files (pictures, the built code) before the session: they're the same for everyone, so they don't need
+// a database read to find out who's asking. Pictures go as WebP where there's a copy (webpPictures.js).
+app.use(webpPictures(clientDist));
+app.use(express.static(clientDist, { setHeaders: cacheHeaders }));
+
+app.use(sessionMiddleware);
 app.use(express.json()); //to accept JSON strings
 app.use(express.urlencoded({ extended: true }));  //to accept forms
 
@@ -50,9 +59,8 @@ app.get('/health', (req, res) => {
   res.json({ ok: true });
 });
 
-app.use(express.static(clientDist));
-
 app.get(/^(?!\/api).*/, (req, res) => {
+	res.setHeader('Cache-Control', 'no-cache');      // a deploy reaches everyone on their next visit
 	res.sendFile('index.html', { root: clientDist });
 });
 
@@ -93,7 +101,11 @@ io.on('connection', (socket) => {
 		socket.join(`campaign:${campId}`);
 		if (rows[0].role === 'dm' && opts?.view !== 'players') socket.join(`campaign:${campId}:dm`);
 		else socket.leave(`campaign:${campId}:dm`);
+		if (rows[0].role === 'dm') (socket.data.dmOf ??= new Set()).add(campId);
+		greetRemote(socket, campId);      // step 20: the TV's way up, and whose phone remote is open
 	});
+	// step 20, the phone remote: the TV's way up, and remotes opening and closing (remoteSockets.js)
+	listenForRemote(io, socket, userId);
 	socket.on('roll', (label) => {
 		if (!socket.data.characterId || typeof label !== 'string') return;
 		const roll = {

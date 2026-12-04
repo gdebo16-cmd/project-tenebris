@@ -6,9 +6,18 @@
     <link rel="icon" type="image/png" href="/icons/Logo.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Almendra:ital,wght@0,400;0,700;1,400;1,700&family=Delicious+Handrawn&family=Geist+Pixel&family=New+Rocker&family=Uncial+Antiqua&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Almendra:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600;700&family=Delicious+Handrawn&family=Geist+Pixel&family=New+Rocker&family=Uncial+Antiqua&display=swap" rel="stylesheet">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <!-- iPhone and iPad only: don't zoom in when a box is tapped (iOS still lets you pinch to zoom). Not on Android,
+         where this would stop pinch zoom too. -->
+    <script>
+      if (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+        document.querySelector('meta[name="viewport"]').content += ', maximum-scale=1';
+      }
+    </script>
+    <!-- The Home Screen app's status bar: solid, in the theme-color (usePageTheme.js), with the page starting below it.
+         'black-translucent' put the page under it, and since iOS 26.1 iOS blurs that part of the page. -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router';
+import { NavLink, useLocation } from 'react-router';
 import LogoutLink from './LogoutLink';
 import LookSettings from './settings/LookSettings';
 import GraphicsSettings from './settings/GraphicsSettings';
@@ -9,8 +9,10 @@ import SidebarCharacter from './SidebarCharacter';
 import SidebarCampaign from './SidebarCampaign';
 import SidebarSheetLayout from './SidebarSheetLayout';
 import SidebarTable from './SidebarTable';
+import { appBarKind, OPEN_MENU } from './appBarKind';
 
-// The site menu: a hamburger button that opens a side panel.
+// The site menu: a side panel. The top bar's menu button opens it (AppBar.jsx); pages without a top bar (the board,
+// the map editor, the dice lab) get this file's own floating button.
 // Two views in the same panel: the menu (Home, Adventures, Settings, Log Out) and Settings (look + account).
 export default function Sidebar() {
     const dialog = useRef(null);
@@ -20,6 +22,16 @@ export default function Sidebar() {
 
     const open = () => { setView('menu'); dialog.current.showModal(); };
     const close = () => dialog.current?.close();
+
+    // the top bar's menu button (and the phone tab bar's More) ask for the menu with an event
+    const opener = useRef(open);
+    opener.current = open;
+    useEffect(() => {
+        const onOpen = () => opener.current();
+        window.addEventListener(OPEN_MENU, onOpen);
+        return () => window.removeEventListener(OPEN_MENU, onOpen);
+    }, []);
+    const ownButton = appBarKind(pathname) === null;      // no top bar on this page: show the floating button
 
     // Following a link changes the page: close the panel
     useEffect(() => { close(); }, [pathname]);
@@ -32,9 +44,11 @@ export default function Sidebar() {
 
     return (
         <>
-            <button type="button" className={styles.hamburger} aria-label="Open menu" aria-haspopup="dialog" onClick={open}>
-                <span /><span /><span />
-            </button>
+            {ownButton && (
+                <button type="button" className={styles.hamburger} aria-label="Open menu" aria-haspopup="dialog" onClick={open}>
+                    <span /><span /><span />
+                </button>
+            )}
 
             <dialog ref={dialog} className={styles.panel} aria-label="Menu" onClick={onDialogClick}>
                 
@@ -51,18 +65,23 @@ export default function Sidebar() {
 
                     {view === 'menu' ? (
                         <nav className={styles.links}>
-                            <Link className={styles.homeLink} to="/home" onClick={close}>Home</Link>
-                            <button type="button" className={styles.settingsLink} onClick={() => setView('settings')}>Settings ›</button>
-                            <LogoutLink className={styles.logoutLink} />
-                            <SidebarCharacter />
-                            <SidebarCampaign />
-                            <SidebarTable />
-                            <SidebarSheetLayout onDone={close} />
-                            <h3 className={styles.group}>Adventures</h3>
-                                <Link className={styles.createCharacterLink} to="/characters/new">Create Character</Link>
-                                <Link className={styles.createTaleLink} to="/create_campaign">Create Tale</Link>
-                                <Link className={styles.taleListLink} to="/campaign_list">Tale List</Link>
-
+                            {/* what belongs to this page first (this character, this tale, the table), then the rest */}
+                            <div className={styles.sections}>
+                                <SidebarCharacter />
+                                <SidebarCampaign />
+                                <SidebarTable />
+                                <SidebarSheetLayout onDone={close} />
+                                <h3 className={styles.group}>Adventures</h3>
+                                <NavLink className={styles.link} to="/campaign_list">Tale list</NavLink>
+                                <NavLink className={styles.link} to="/create_campaign">Create a tale</NavLink>
+                                <NavLink className={styles.link} to="/characters/new">Create a character</NavLink>
+                            </div>
+                            {/* always at the foot */}
+                            <div className={styles.foot}>
+                                <NavLink className={styles.link} to="/home" onClick={close}>Home</NavLink>
+                                <button type="button" className={styles.link} onClick={() => setView('settings')}>Settings <span className={styles.chev}>›</span></button>
+                                <LogoutLink className={`${styles.link} ${styles.logout}`} />
+                            </div>
                         </nav>
                     ) : (
                         <div className={styles.settings}>

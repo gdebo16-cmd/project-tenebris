@@ -19,7 +19,10 @@ import { TokenOnBoard } from './tokens/TokenOnBoard.tsx'
 import { BoardCamera, cameraKindOf } from './BoardCamera.tsx'
 import { hexToWorld, liftOf } from './ground/TableScenery.tsx'
 import { EyeCamera } from './EyeCamera.tsx'
+import { TvUp } from './TvUp.tsx'
+import { AimRing } from './moments/AimRing.tsx'
 import { HexGrid } from './HexGrid.tsx'
+import { WakeOnChange, useFramesWhile, FRAMES } from './frameDriver.tsx'
 
 // The 3D board: the GAME on it (hexes, walls, what's placed, tokens, overlays, fog of war, the camera).
 // How it all LOOKS (the canvas, lights, moods, table and room, weather, dust, lens effects) lives in Tune.tsx.
@@ -31,6 +34,9 @@ const StillMap = memo(MapPicture);
 export function BoardCanvas({ c }: { c: TableController }) {
     const { radius, frame, hexes, data, terrain, surfaces, features, walls, look, heights, showPerf, noEffects, tool, selected, boardRef, isDm, tokens, overlays, fog, acting, brush, painting, shapeOrigin, newest, notices, selectedToken, currentAt, selectedAt, onHexClick, onStroke, onTokenClick, fitKey } = c;
     const style = styleOf(look);              // T1: Tiles or Natural
+    // water ripples by itself: the board keeps drawing gently while there is any (frameDriver.tsx)
+    const hasWater = useMemo(() => Object.values(surfaces).includes('water') || Object.values(terrain).includes('deep'), [surfaces, terrain]);
+    useFramesWhile(FRAMES.gentle, hasWater);
     const tokensAt = useMemo(() => tokens.map((t) => `${t.q},${t.r}`).sort().join(' '), [tokens]);   // T10.4: which roofs have someone under them
     // the TV director's close-up: the newest feed entry's first creature hit or hurt, where it stands
     const moment = useMemo(() => {
@@ -42,6 +48,8 @@ export function BoardCanvas({ c }: { c: TableController }) {
     }, [newest?.id]);   // eslint-disable-line react-hooks/exhaustive-deps -- once per entry
     return (
         <TunedCanvas look={look} radius={radius} frame={frame} noEffects={noEffects} cameraKind={cameraKindOf(c.cameraStyle)}>
+            {/* anything on the board changed (a move, news, a pick): draw at the busy rate for a moment (frameDriver.tsx) */}
+            <WakeOnChange />
             {tableDebug && <FrameWatch />}
             {showPerf && <StatsGl />}
 
@@ -61,7 +69,7 @@ export function BoardCanvas({ c }: { c: TableController }) {
             <Overlays overlays={overlays} userId={data?.userId ?? 0} heights={heights} labels={boardRef} />
             <AreaFlash keys={newest?.area ?? null} flashId={newest?.id ?? null} heights={heights} />
             {/* step 18: the fog over what the party hasn't seen */}
-            <Fog hexes={hexes} fog={c.shownFog} dm={isDm && !c.eyesToken} />
+            <Fog hexes={hexes} fog={c.shownFog} dm={c.seesAsDm && !c.eyesToken} />   {/* the drawn fog follows the view, not the tools: the TV keeps the players fog */}
             {/* T4: thin hex lines from a shader on one sheet (not as objects). Off = the sheet is not drawn. */}
             <HexGrid frame={frame} heights={heights} cliffs={look.cliffs} mode={gridOf(look)} />
             {/* buildings: one object each, drawn as a house (Houses.tsx) */}
@@ -81,11 +89,18 @@ export function BoardCanvas({ c }: { c: TableController }) {
             {/* the camera: frames the board, glides between views, DM can still pan / turn / zoom (BoardCamera.tsx) */}
             {c.eyesToken && c.eyesAt
                 ? <EyeCamera key={c.eyesToken.id} tokenId={c.eyesToken.id} at={c.eyesAt} lookAt={c.eyesFace ?? (frame.box ? [(frame.box.minX + frame.box.maxX) / 2, 0, (frame.box.minZ + frame.box.maxZ) / 2] : [0, 0, 0])} />   /* E7: first person, facing the nearest creature it sees (else the board's middle) */
-                : <BoardCamera style={c.cameraStyle} fitKey={fitKey} focus={selectedAt ?? currentAt} turnAt={currentAt} anchor={selectedAt ?? currentAt} moment={moment}
+                : <BoardCamera style={c.cameraStyle} fitKey={fitKey} focus={selectedAt ?? currentAt} focusId={selectedToken?.id ?? c.currentId} turnAt={currentAt} turnId={c.currentId} anchor={selectedAt ?? currentAt} moment={moment}
                     followTurn={c.followTurn} showcase={c.showcase} director={c.director} painting={painting || tool.type === 'measure'} radius={radius} box={frame.box} />}
-            {/* whose turn it is: a soft spotlight and a glowing ring under them (BoardMoments.tsx; their look is in Tune.tsx) */}
-            <TurnSpotlight at={selectedAt} />
-            <TurnRing at={selectedAt} />
+            {/* whose turn it is: a soft spotlight and a glowing ring under them (BoardMoments.tsx; their look is in Tune.tsx).
+                In a fight they follow the turn (Gabriel, 2026-12-03: "shouldn't a spotlight illuminate who's turn it is?"),
+                so the TV shows it with nobody selecting; out of a fight, the selected token (2026-11-27). A hidden
+                monster's turn isn't on the players' board, so the TV's spotlight doesn't give it away. */}
+            <TurnSpotlight at={currentAt ?? selectedAt} who={c.spotId} />
+            <TurnRing at={currentAt ?? selectedAt} who={c.spotId} />
+            {/* step 20: the TV tells the phone remotes which way is up on its screen (TvUp.tsx) */}
+            {c.tv && <TvUp campId={c.campId} />}
+            {/* step 20: a red ring on the creature a player is aiming at from their phone (AimRing.tsx) */}
+            {!c.editing && <AimRing tokens={c.shownTokens} heights={heights} />}
         </TunedCanvas>
     );
 }

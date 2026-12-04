@@ -84,8 +84,20 @@ export const MONSTER_FACTIONS: { key: string; label: string; kind: 'Factions' | 
 ];
 
 // One monster as the pickers see it
-export type CatalogMonster = { id: number; name: string; faction?: string | null; rank?: string | null; threat?: number | null };
+export type CatalogMonster = { id: number; name: string; faction?: string | null; rank?: string | null; threat?: number | null; art_url?: string | null };
 export type CatalogGroup = { label: string; monsters: CatalogMonster[] };
+
+// The monsters a DM is looking for: every word typed must be in the name or the faction's name ("orc rook" finds the
+// Orc Rooks... and any Orc whose faction or name says so), and only that faction ('' = every faction).
+export function findInCatalog(list: CatalogMonster[], { search = '', faction = '' }: { search?: string; faction?: string } = {}): CatalogMonster[] {
+    const words = search.toLowerCase().split(/\s+/).filter(Boolean);
+    const factionName = (key: string | null | undefined) => MONSTER_FACTIONS.find((f) => f.key === key)?.label ?? '';
+    return list.filter((m) => {
+        if (faction && m.faction !== faction) return false;
+        const text = `${m.name} ${factionName(m.faction)} ${rankLabel(m.rank)}`.toLowerCase();
+        return words.every((w) => text.includes(w));
+    });
+}
 
 // The catalog as groups for a picker: one group per faction, in MONSTER_FACTIONS order ("Peoples · Orcs"), each sorted
 // weakest first. rank: only that rank ('' = every rank). A monster in a faction not listed above goes under "Other".

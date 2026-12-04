@@ -7,6 +7,8 @@ import formStyles from '../../../styles/features/character-form/CharacterForm.mo
 import styles from '../../../styles/components/character-form/tabs/TraitsTab.module.css';
 import { useCharacterForm, useSaveTab, useStatRoll } from '../../../features/character-form/queries.ts';
 import { messageOf } from '../../../features/character-form/messageOf.ts';
+import { useAutoSave } from '../../../features/character-form/useAutoSave.ts';
+import { SaveStatus } from '../SaveStatus.tsx';
 
 const STAT_LABELS: Record<string, string> = {
     str: 'Might', dex: 'Precision', con: 'Endurance', int: 'Intellect',
@@ -51,6 +53,16 @@ function TraitsFields({ id }: { id: string }) {
         setGifts(saved.gifts ?? []);
         setFilled(true);
     }, [form.data, filled]);
+
+    // Auto-save (useAutoSave.ts): what this tab saves now, once it's filled from the saved character.
+    // An empty stat is sent as -1 (no roll placed there).
+    const autosave = useAutoSave(filled ? {
+        placement: Object.fromEntries(STAT_COLUMNS.map((stat) => {
+            const raw = placement[stat];
+            return [stat, raw == null || raw === '' ? -1 : Number(raw)];
+        })),
+        plus2, plus1, gifts,
+    } : null, (body) => save.mutateAsync(body));
 
     if (form.isPending || !form.data) return null;
     if (form.error) return <p className={formStyles.error} role="alert">{messageOf(form.error)}</p>;
@@ -99,20 +111,8 @@ function TraitsFields({ id }: { id: string }) {
         setGifts((current) => current.includes(giftId) ? current.filter((id) => id !== giftId) : [...current, giftId]);
     }
 
-    async function onSave() {
-        setError('');
-        const placed: Record<string, number> = {};
-        for (const stat of STAT_COLUMNS) {
-            const raw = placement[stat];
-            placed[stat] = raw == null || raw === '' ? -1 : Number(raw);
-        }
-        try {
-            await save.mutateAsync({ placement: placed, plus2, plus1, gifts });
-        } catch (err) { setError(messageOf(err)); }
-    }
-
     return (
-        <form className={styles.stat} onSubmit={(event) => { event.preventDefault(); onSave(); }}>
+        <form className={styles.stat} onSubmit={(event) => { event.preventDefault(); void autosave.flush(); }}>
             <section className={styles.traits}>
             <div className={styles.rollsContainer}>
                 <div className={styles.actions}>
@@ -210,7 +210,7 @@ function TraitsFields({ id }: { id: string }) {
             
             </section>
             <section className={styles.saveContainer}>
-                <button type="submit" className={styles.save} disabled={save.isPending}>{save.isPending ? 'Saving…' : 'Save'}</button>
+                <SaveStatus status={autosave.status} />
                 {error && <p className={formStyles.error} role="alert">{error}</p>}
             </section>
         </form>

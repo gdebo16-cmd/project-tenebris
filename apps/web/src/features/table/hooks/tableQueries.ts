@@ -22,7 +22,9 @@ export type Scene = {
 
 // The turn order the table shows (everyone sees it): whose turn, which round, and what each creature has used of its
 // turn (turn economy E2: feet moved, Dashes, action / bonus action / reaction; by key "character:12", "monster:3")
-export type Turns = { round: number; turn: number; order: { kind: 'character' | 'monster'; id: number; name: string }[]; uses: TurnUses; lineup?: LineupView[] };
+// joining (Add to fight): players' characters the DM added to the running fight, waiting for their initiative roll
+export type Turns = { round: number; turn: number; order: { kind: 'character' | 'monster'; id: number; name: string }[]; uses: TurnUses; lineup?: LineupView[];
+    joining?: { kind: 'character' | 'monster'; id: number; name: string }[] };
 // Initiate combat (board actions BA3): while the lineup is open (the order is still empty), who is in it, who is out
 // (the DM's x), and who has rolled (a character's roll shows; a monster's stays the DM's)
 export type LineupView = { kind: 'character' | 'monster'; id: number; name: string; out: boolean; rolled: boolean; roll: number | null };
@@ -43,6 +45,7 @@ export type Token = {
     health: string | null;      // 'Unhurt' | 'Wounded' | 'Bloodied' | 'Near death' | 'Down' (monsters show only this)
     conditions: string[];
     hidden?: true;              // hidden (actions A6): only its own side gets it, drawn faintly
+    waiting?: string;           // TV2: the Map Editor group it waits in ("Ambush"): the DM's alone until revealed, drawn faintly
     running?: true;             // Dash out of combat (board actions BA4): the piece glides faster (looks only)
 }
 
@@ -68,7 +71,8 @@ export type FeedEntry = {
 
 export type SceneData = {
     scene: Scene | null;
-    isDm: boolean;
+    isDm: boolean;               // this is the DM's view of the board (everything); false for players and the TV
+    dmTools?: boolean;           // step 21: the TV's players' view, opened by the DM, who runs the session from it
     userId: number;              // who's asking: their tokens are the ones they can move
     tokens: Token[];
     overlays: Overlay[];
@@ -81,7 +85,7 @@ export type SceneData = {
 // What token.place sends
 export type PlaceRequest =
     | { kind: 'character'; characterId: number }
-    | { kind: 'monster'; campaignMonsterId: number }
+    | { kind: 'monster'; campaignMonsterId: number; group?: string }       // group: placed in the Map Editor, it waits (TV2)
     | { kind: 'summon'; monsterId: number; name: string; ownerId: number | null };      // monsterId: its stat block (E2c)
 
 // Which board a page shows: "41" = campaign 41's live board (play session); "41@7" = board 7 in the map editor;
@@ -114,6 +118,7 @@ export function usePaint(campId: string) {
         mutationFn: ({ sceneId, hexes, ...brush }: { sceneId: number; hexes: { q: number; r: number }[] } & Brush) =>
             api<Pick<Scene, 'terrain' | 'surfaces' | 'features' | 'look'>>(`/api/scenes/${sceneId}/paint`, { method: 'POST', body: { hexes, ...brush } }),
         onSuccess: ({ terrain, surfaces, features, look }) => {
+            if (tvOf(campId)) return;          // the TV gets the players' (fogged) ground from the table's news
             queryClient.setQueryData<SceneData>(sceneKey(campId), (old) =>
                 old?.scene ? { ...old, scene: { ...old.scene, terrain, surfaces, features, look } } : old,
             );
@@ -128,6 +133,7 @@ export function useChangeFeature(campId: string) {
         mutationFn: ({ sceneId, key, ...change }: { sceneId: number; key: string } & FeatureChange) =>
             api<Pick<Scene, 'terrain' | 'surfaces' | 'features' | 'look'>>(`/api/scenes/${sceneId}/features/${encodeURIComponent(key)}`, { method: 'PATCH', body: change }),
         onSuccess: ({ terrain, surfaces, features, look }) => {
+            if (tvOf(campId)) return;          // the TV gets the players' (fogged) ground from the table's news
             queryClient.setQueryData<SceneData>(sceneKey(campId), (old) =>
                 old?.scene ? { ...old, scene: { ...old.scene, terrain, surfaces, features, look } } : old,
             );
@@ -140,7 +146,8 @@ function useTokenChange<Vars>(campId: string, send: (vars: Vars) => Promise<Scen
     const queryClient = useQueryClient();
     return useMutation({
         mutationFn: send,
-        onSuccess: (answer) => queryClient.setQueryData<SceneData>(sceneKey(campId), answer),
+        // the TV (step 21) keeps the players' view: the DM's full answer isn't copied in; the table's news brings its own
+        onSuccess: (answer) => { if (!tvOf(campId)) queryClient.setQueryData<SceneData>(sceneKey(campId), answer); },
     });
 }
 
@@ -149,9 +156,50 @@ export function usePlaceToken(campId: string) {
         api<SceneData>(`/api/scenes/${sceneId}/tokens`, { method: 'POST', body: { ...place, q, r } }));
 }
 
+// A move shows at once: the token starts walking the moment it's dropped, instead of waiting for the server's trip
+// (Gabriel: play as smooth as possible). The server's answer then confirms it, or puts it where the server says (a
+// walk that stopped early). If the server refuses, the token walks back to where it was and the page shows why.
+// The answer is small (Gabriel, 2026-12-03: performance is a core rule): where the token ended and the turn order;
+// the rest of the board (fog, the others' views) comes with the table's news, as for every other screen.
+type MoveVars = { tokenId: number; q: number; r: number };
+export type MoveAnswer = { moved: { tokenId: number; q: number; r: number }; turns: Turns | null; stopped?: string };
+// Moves of this screen's own still on their way to the server: token id -> where it is going. News sent before the
+// server saved such a move still has the piece where it was; it must not pull the piece back while the move is under
+// way (Gabriel, 2026-12-03: "the character fazes back to where they were, or juts around"). n: which move, so an older
+// move finishing doesn't clear a newer one.
+const movesUnderWay = new Map<number, { q: number; r: number; n: number }>();
+const withMovesUnderWay = (tokens: Token[]): Token[] =>
+    movesUnderWay.size === 0 ? tokens : tokens.map((t) => { const to = movesUnderWay.get(t.id); return to ? { ...t, q: to.q, r: to.r } : t; });
+
 export function useMoveToken(campId: string) {
-    return useTokenChange(campId, ({ tokenId, q, r }: { tokenId: number; q: number; r: number }) =>
-        api<SceneData>(`/api/tokens/${tokenId}/move`, { method: 'POST', body: { q, r } }));
+    const queryClient = useQueryClient();
+    const key = sceneKey(campId);
+    const place = (tokenId: number, q: number, r: number, turns?: Turns | null) =>
+        queryClient.setQueryData<SceneData>(key, (old) => old ? {
+            ...old,
+            tokens: old.tokens.map((t) => (t.id === tokenId ? { ...t, q, r } : t)),
+            ...(turns !== undefined ? { turns } : {}),
+        } : old);
+    return useMutation({
+        mutationFn: ({ tokenId, q, r }: MoveVars) => api<MoveAnswer>(`/api/tokens/${tokenId}/move`, { method: 'POST', body: { q, r } }),
+        onMutate: async ({ tokenId, q, r }) => {
+            await queryClient.cancelQueries({ queryKey: key });          // a scene still loading mustn't overwrite the move
+            const was = queryClient.getQueryData<SceneData>(key)?.tokens.find((t) => t.id === tokenId);
+            const n = (movesUnderWay.get(tokenId)?.n ?? 0) + 1;
+            movesUnderWay.set(tokenId, { q, r, n });
+            place(tokenId, q, r);
+            return { was, n };
+        },
+        // answered (or refused): news can move this piece again, unless a newer move of it is under way
+        onSettled: (_answer, _err, { tokenId }, context) => {
+            if (movesUnderWay.get(tokenId)?.n === context?.n) movesUnderWay.delete(tokenId);
+        },
+        // refused: only this token goes back where it was (anything else that changed meanwhile stays)
+        onError: (_err, { tokenId }, context) => {
+            if (context?.was) place(tokenId, context.was.q, context.was.r);
+        },
+        onSuccess: ({ moved, turns }) => place(moved.tokenId, moved.q, moved.r, turns),
+    });
 }
 
 export function useRemoveToken(campId: string) {
@@ -162,23 +210,45 @@ export function useRemoveToken(campId: string) {
 // Step 14: live updates. Joins the campaign's room; when anyone paints or moves something, the server sends the new
 // terrain and tokens ('table'), which go straight into the stored scene. This page's own isDm / userId / placeable
 // stay as they are (they're about who's looking, not what's on the board).
-type TableUpdate = { sceneId: number; terrain: Record<string, string>; surfaces: Record<string, string>; features: Record<string, Feature>; look: SceneLook; tokens: Token[]; overlays: Overlay[]; fog: Fog | null };
+type TableUpdate = { seq?: number; sceneId: number; terrain: Record<string, string>; surfaces: Record<string, string>; features: Record<string, Feature>; look: SceneLook; tokens: Token[]; overlays: Overlay[]; fog: Fog | null };
+
+type PiecesUpdate = Pick<TableUpdate, 'seq' | 'sceneId' | 'tokens' | 'overlays' | 'fog'>;
+// the copy already held when the new one is the same (so whatever is drawn from it isn't redrawn)
+const same = <T,>(held: T, next: T): T => (JSON.stringify(held) === JSON.stringify(next) ? held : next);
 
 export function useTableSync(campId: string) {
     const queryClient = useQueryClient();
     useEffect(() => {
         if (!campId) return;
         // the players' view (E6) stays out of the DM's room: the server then sends it only what players may see
-        const join = () => socket.emit('join-campaign', campOf(campId), { view: tvOf(campId) ? 'players' : 'own' });
+        // the newest news so far (its seq): older news arriving late doesn't move the pieces back (tableNews.js tellTable).
+        // Back to 0 on every (re)connect, as a restarted server counts from 1 again.
+        let newest = 0;
+        const isOld = (seq?: number) => { if (seq == null) return false; if (seq < newest) return true; newest = seq; return false; };
+        const join = () => { newest = 0; socket.emit('join-campaign', campOf(campId), { view: tvOf(campId) ? 'players' : 'own' }); };
+        // The whole board ('table', after the board itself changed). A part that didn't really change keeps the copy the
+        // board already has: the 3D board redraws what it's handed anew, and a fresh copy of the same ground would
+        // rebuild it all (Gabriel, 2026-12-03: performance is a core rule).
         const onTable = (update: TableUpdate) => {
             debugLog("socket: 'table' news (someone painted or moved)");
+            const late = isOld(update.seq);      // late: its ground still counts, its pieces are out of date
             queryClient.setQueryData<SceneData>(sceneKey(campId), (old) =>
                 old?.scene && old.scene.id === update.sceneId
-                    ? { ...old, scene: { ...old.scene, terrain: update.terrain, surfaces: update.surfaces, features: update.features, look: update.look },
-                        tokens: update.tokens, overlays: update.overlays, fog: update.fog }
+                    ? { ...old, scene: { ...old.scene, terrain: same(old.scene.terrain, update.terrain), surfaces: same(old.scene.surfaces, update.surfaces),
+                        features: same(old.scene.features, update.features), look: same(old.scene.look, update.look) },
+                        ...(late ? {} : { tokens: withMovesUnderWay(update.tokens), overlays: update.overlays, fog: update.fog }) }
                     : old,
             );
         };
+        // Only the pieces, overlays and fog changed ('table-pieces': a move, an act, an HP change): the ground is untouched
+        const onPieces = (update: PiecesUpdate) => {
+            debugLog("socket: 'table-pieces' news (a piece moved or changed)");
+            if (isOld(update.seq)) return;
+            queryClient.setQueryData<SceneData>(sceneKey(campId), (old) =>
+                old?.scene && old.scene.id === update.sceneId ? { ...old, tokens: withMovesUnderWay(update.tokens), overlays: update.overlays, fog: same(old.fog, update.fog) } : old,
+            );
+        };
+        socket.on('table-pieces', onPieces);
         // the DM opened the table for the first time: anyone waiting loads it
         const onOpened = () => queryClient.invalidateQueries({ queryKey: sceneKey(campId) });
         // the DM switched the table to another board: the session loads it (the editor keeps the board it's on)
@@ -211,6 +281,7 @@ export function useTableSync(campId: string) {
             socket.off('table-switch', onSwitch);
             socket.off('connect', join);
             socket.off('table', onTable);
+            socket.off('table-pieces', onPieces);
             socket.off('turns', onTurns);
             socket.off('connect', onConnect);
             socket.off('disconnect', onDisconnect);
@@ -228,6 +299,7 @@ export function useSetLook(campId: string) {
         mutationFn: ({ sceneId, ...change }: { sceneId: number } & Partial<SceneLook>) =>
             api<SceneLook>(`/api/scenes/${sceneId}/look`, { method: 'PUT', body: change }),
         onSuccess: (look, change) => {
+            if (tvOf(campId)) return;          // the TV gets the players' look (known heights only) from the table's news
             queryClient.setQueryData<SceneData>(sceneKey(campId), (old) =>
                 old?.scene ? { ...old, scene: { ...old.scene, look } } : old);
             // a new size or shape can trim the board on the server (terrain, objects, fog memory): fetch it again
@@ -242,7 +314,10 @@ export function useSetLook(campId: string) {
 export const feedKey = (campId: string) => ['campaign', campId, 'table-feed'];
 const FEED_LENGTH = 8;
 
-function addToFeed(queryClient: ReturnType<typeof useQueryClient>, campId: string, entry: FeedEntry) {
+// answer: the entry came back from this screen's own request. On the TV (step 21) that's the DM's version (a monster's
+// numbers), so it waits for the players' version, which the table's news brings ('table-feed').
+function addToFeed(queryClient: ReturnType<typeof useQueryClient>, campId: string, entry: FeedEntry, answer = false) {
+    if (answer && tvOf(campId)) return;
     queryClient.setQueryData<FeedEntry[]>(feedKey(campId), (old = []) =>
         old.some((e) => e.id === entry.id) ? old : [entry, ...old].slice(0, FEED_LENGTH));
 }
@@ -272,7 +347,7 @@ export function useTableAct(campId: string) {
     return useMutation({
         mutationFn: ({ tokenId, ...body }: ActRequest) => api<FeedEntry>(`/api/tokens/${tokenId}/act`, { method: 'POST', body }),
         onSuccess: (entry, { tokenId }) => {
-            addToFeed(queryClient, campId, entry);
+            addToFeed(queryClient, campId, entry, true);
             queryClient.invalidateQueries({ queryKey: ['token-actions', tokenId] });     // spell slots changed
         },
     });
@@ -305,6 +380,15 @@ export function useEndTurn(campId: string) {
     });
 }
 
+// The DM's fight steps on the board (Gabriel, 2026-12-03): End combat (clear) and Add to fight (join, with the
+// creature's key "monster:5"). Every board hears the new turn order as 'turns'.
+export function useFightStep(campId: string) {
+    return useMutation({
+        mutationFn: (body: { op: 'clear' } | { op: 'join'; key: string }) =>
+            api<unknown>(`/api/campaigns/${campOf(campId)}/initiative`, { method: 'POST', body }),
+    });
+}
+
 // Use an Object (actions A7): uses the action; what: a few words for the feed ("drinks a potion"), may be empty
 export function useUseObject(campId: string) {
     const queryClient = useQueryClient();
@@ -313,7 +397,7 @@ export function useUseObject(campId: string) {
             api<{ turns: Turns | null; entry: FeedEntry }>(`/api/tokens/${tokenId}/use-object`, { method: 'POST', body: { what } }),
         onSuccess: ({ turns, entry }) => {
             queryClient.setQueryData<SceneData>(sceneKey(campId), (old) => (old ? { ...old, turns } : old));
-            addToFeed(queryClient, campId, entry);
+            addToFeed(queryClient, campId, entry, true);
         },
     });
 }
@@ -326,7 +410,7 @@ function useTurnMark(campId: string, route: 'dodge' | 'disengage' | 'hide' | 'se
         mutationFn: (tokenId: number) => api<{ turns: Turns | null; entry: FeedEntry }>(`/api/tokens/${tokenId}/${route}`, { method: 'POST' }),
         onSuccess: ({ turns, entry }) => {
             queryClient.setQueryData<SceneData>(sceneKey(campId), (old) => (old ? { ...old, turns } : old));
-            addToFeed(queryClient, campId, entry);
+            addToFeed(queryClient, campId, entry, true);
         },
     });
 }
@@ -339,7 +423,7 @@ export function useConditionRoll(campId: string) {
         mutationFn: ({ tokenId, roll }: { tokenId: number; roll: ConditionRollKey }) =>
             api<FeedEntry>(`/api/tokens/${tokenId}/condition-roll`, { method: 'POST', body: { roll } }),
         onSuccess: (entry, { tokenId }) => {
-            addToFeed(queryClient, campId, entry);
+            addToFeed(queryClient, campId, entry, true);
             queryClient.invalidateQueries({ queryKey: ['token-actions', tokenId] });
         },
     });
@@ -352,7 +436,7 @@ export function useAddAffliction(campId: string) {
         mutationFn: ({ tokenId, condition, by }: { tokenId: number; condition: string; by: number | null }) =>
             api<FeedEntry>(`/api/tokens/${tokenId}/affliction`, { method: 'POST', body: { condition, by } }),
         onSuccess: (entry, { tokenId }) => {
-            addToFeed(queryClient, campId, entry);
+            addToFeed(queryClient, campId, entry, true);
             queryClient.invalidateQueries({ queryKey: ['token-actions', tokenId] });
         },
     });
@@ -380,8 +464,8 @@ export function useClearMap(campId: string) {
     const queryClient = useQueryClient();
     return useMutation({
         mutationFn: (sceneId: number) => api<Pick<Scene, 'terrain' | 'surfaces' | 'features' | 'look'>>(`/api/scenes/${sceneId}/clear`, { method: 'POST' }),
-        onSuccess: ({ terrain, surfaces, features, look }) => queryClient.setQueryData<SceneData>(sceneKey(campId), (old) =>
-            old?.scene ? { ...old, scene: { ...old.scene, terrain, surfaces, features, look } } : old),
+        onSuccess: ({ terrain, surfaces, features, look }) => { if (!tvOf(campId)) queryClient.setQueryData<SceneData>(sceneKey(campId), (old) =>
+            old?.scene ? { ...old, scene: { ...old.scene, terrain, surfaces, features, look } } : old); },
     });
 }
 

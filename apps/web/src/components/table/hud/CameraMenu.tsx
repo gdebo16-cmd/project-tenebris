@@ -2,7 +2,7 @@
 //   the style switch : one click (or V) goes round 3D -> Isometric -> Map. Its icon shows the style you're in.
 //   the camera menu  : every style (Shoulder and Fly too), the three helpers (Follow the turn, Showcase, TV director),
 //                      Reset view (F), a token's eyes, Photo mode (Ultra only), and how the mouse and keys work
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { type TableController } from '../../../features/table/hooks/useTableController.ts'
 import { type CameraStyle, CAMERA_STYLES, CAMERA_STYLE_LABEL, SWITCH_STYLES } from '../board/BoardCamera.tsx'
 import { useGraphics } from '../../../features/table/hooks/graphicsSettings.ts'
@@ -103,11 +103,13 @@ export function CameraMenu({ c }: { c: TableController }) {
     );
 }
 
-// The camera on its own little dock: the players' view (the TV) has no tools, but still needs the camera
-export function CameraDock({ c }: { c: TableController }) {
+// The camera on its own little dock: the players' view (the TV) has no tools, but still needs the camera.
+// `children` go after it (the TV's Join button, RemoteJoin.tsx).
+export function CameraDock({ c, children }: { c: TableController; children?: ReactNode }) {
     return (
         <nav className={`${hud.glass} ${hud.dock}`} aria-label="Camera">
             <CameraMenu c={c} />
+            {children}
         </nav>
     );
 }

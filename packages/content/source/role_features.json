@@ -37186,13 +37186,13 @@
       "scaling": [
         {
           "level": 8,
-          "change": "Radiant Invocations(2): learn two more; one may be greater"
+          "change": "Radiant Siphons(2): learn two more; one may be greater"
         }
       ],
       "duration": null,
       "recharge": null,
       "action_type": "passive",
-      "description": "Learn two Radiant Invocations (Seal lists add more). Invocations modify Grace Bolt or grant at-will lesser miracles. You learn more at Radiant Invocations(2)."
+      "description": "Learn two Radiant Siphons (Seal lists add more). Siphons modify Grace Bolt or grant at-will lesser miracles. You learn more at Radiant Siphons(2)."
     },
     "link_id": 366,
     "legacy_feature_id": null,
@@ -37213,8 +37213,8 @@
     "uses_scaling": null,
     "on_weapon_hit": false,
     "description": null,
-    "name": "Radiant Invocations",
-    "feature_description": "Learn two Radiant Invocations (Seal lists add more). Invocations modify Grace Bolt or grant at-will lesser miracles. You learn more at Radiant Invocations(2)."
+    "name": "Radiant Siphons",
+    "feature_description": "Learn two Radiant Siphons (Seal lists add more). Siphons modify Grace Bolt or grant at-will lesser miracles. You learn more at Radiant Siphons(2)."
   },
   {
     "role_id": 35,
@@ -37886,7 +37886,7 @@
       "duration": null,
       "recharge": null,
       "action_type": "passive",
-      "description": "Learn two additional Radiant Invocations."
+      "description": "Learn two additional Radiant Siphons."
     },
     "link_id": 387,
     "legacy_feature_id": null,
@@ -37907,8 +37907,8 @@
     "uses_scaling": null,
     "on_weapon_hit": false,
     "description": null,
-    "name": "Radiant Invocations",
-    "feature_description": "Learn two Radiant Invocations (Seal lists add more). Invocations modify Grace Bolt or grant at-will lesser miracles. You learn more at Radiant Invocations(2)."
+    "name": "Radiant Siphons",
+    "feature_description": "Learn two Radiant Siphons (Seal lists add more). Siphons modify Grace Bolt or grant at-will lesser miracles. You learn more at Radiant Siphons(2)."
   },
   {
     "role_id": 35,

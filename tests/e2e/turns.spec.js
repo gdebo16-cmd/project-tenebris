@@ -5,10 +5,12 @@
 // and uses its action, the next round gives everything back, Dash adds a speed. The players' view (the TV) gets no
 // monster HP; the DM window opens with its minimap. The character's HP is put back, and the tale deleted, at the end.
 import { test, expect } from '@playwright/test';
-import { login } from './helpers.js';
+import { login, closePagesAfterEach } from './helpers.js';
 
 // Both tests fight with the same test character: one at a time, or one's hits change the other's HP
 test.describe.configure({ mode: 'serial' });
+
+closePagesAfterEach(test);
 
 test('turn economy: movement, actions, Dash and the reset, as the server keeps them', async ({ browser }) => {
   test.setTimeout(150_000);          // the player's 3D table and the TV view are slow pages in a test browser
@@ -110,7 +112,7 @@ test('turn economy: movement, actions, Dash and the reset, as the server keeps t
     // ---- the TV gets the players' view; the DM sheet (the DM page) opens ----
     const tv = await (await dm.request.get(`/api/campaigns/${campaignId}/scene?view=players`)).json();
     expect(tv.isDm).toBe(false);
-    expect(tv.placeable).toBeUndefined();
+    expect(tv.placeable?.monsters ?? []).toEqual([]);              // the TV may place the party, never sees the monster list
     expect(tv.tokens.find((t) => t.id === foe.id)?.hp ?? null).toBeNull();
     await dm.goto(`/campaign/${campaignId}/dm`);
     await expect(dm.getByRole('heading', { name: 'Initiative' })).toBeVisible();
@@ -122,13 +124,13 @@ test('turn economy: movement, actions, Dash and the reset, as the server keeps t
     await expect(player.getByRole('button', { name: 'Camera', exact: true })).toBeVisible({ timeout: 30_000 });     // the 3D table is the heaviest page
     await dm.goto(`/campaign/${campaignId}/table`);
     // the DM's other screens are in the board pill's More menu (the HUD rework)
-    const more = dm.getByRole('button', { name: 'More' });
+    const more = dm.getByRole('button', { name: 'Menu', exact: true });
     await expect(more).toBeVisible({ timeout: 30_000 });
     await more.click();
     await expect(dm.getByRole('menuitem', { name: /^DM sheet/ })).toBeVisible();
     await dm.getByRole('menuitem', { name: /^Players' view/ }).click();
     await expect(dm).toHaveURL(/tv=1/);
-    await dm.getByRole('button', { name: 'More' }).click();
+    await dm.getByRole('button', { name: 'Menu', exact: true }).click();
     await expect(dm.getByRole('menuitem', { name: /^Players' view/ })).toHaveAttribute('aria-pressed', 'true');
     expect(errors).toEqual([]);
   } finally {

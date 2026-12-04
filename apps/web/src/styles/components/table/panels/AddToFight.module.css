@@ -1,0 +1,29 @@
+/* Add to fight (AddToFight.tsx): where the action bar would be (bottom centre, above the dock), for a piece the DM
+   picked that isn't in the fight. Its glass is Hud.module.css; its colours the HUD's tokens (../hud.css). */
+.card {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--hud-gap) + 98px);
+    transform: translateX(-50%);
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 8px 8px 16px;
+    border-radius: calc(var(--hud-radius) + 4px);
+}
+.text { margin: 0; color: var(--hud-muted); font-size: var(--hud-size-sm); }
+.add {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: var(--hud-radius-sm);
+    background: var(--hud-active);
+    color: var(--hud-accent);
+    font: 600 var(--hud-size-sm) var(--hud-font);
+    cursor: pointer;
+}
+.add:hover { filter: brightness(1.15); }
+.add:disabled { opacity: 0.5; cursor: wait; }

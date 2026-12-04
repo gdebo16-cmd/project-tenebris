@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
-import { login } from './helpers.js';
+import { login, closePagesAfterEach } from './helpers.js';
+
+closePagesAfterEach(test);
 
 // The block sheet (R5) is the sheet at /characters/:id: it loads from /api/sheets, and a to-hit roll comes back from the server.
 test('new sheet: loads and rolls through the server', async ({ page }) => {
@@ -202,36 +204,40 @@ test('new sheet: gear tab equips, unequips and sets weapon options through the s
   expect(await weaponsNow()).toEqual(start);
 });
 
-// The Gear tab's weapon filter (category, rarity, sort), as on the old sheet. Nothing is saved.
-test('new sheet: gear tab filters the weapon list', async ({ page }) => {
+// The weapon filter (GearFilter: search, type, sort). The sheet only shows it for 5 or more weapons, which the test
+// character doesn't own, so this uses the form's Inventory tab, where it always sits over every weapon. Nothing is saved.
+test('gear filter: search, type and sort the weapon list', async ({ page }) => {
   await login(page);
   const home = await (await page.request.get('/api/home')).json();
   test.skip(!home.characters?.length, 'The test account has no finished character');
   const id = home.characters[0].id;
-  const { creature } = await (await page.request.get(`/api/sheets/character/${id}`)).json();
-  const weapon = creature.gear.weapons.find((w) => w.weapon_category);
-  test.skip(!weapon, 'The test character has no weapon with a category');
 
-  await page.goto(`/characters/${id}`);
-  await page.getByRole('button', { name: 'Gear', exact: true }).click();
-  const gear = page.getByRole('region', { name: 'Gear', exact: true });
-  const row = gear.getByText(weapon.name, { exact: true });
-  await expect(row).toBeVisible();
+  await page.goto(`/characters/${id}/edit?tab=gear`);
+  const weapons = page.getByRole('group', { name: /^Weapon: / });
+  const chips = weapons.getByRole('button');
+  await expect(chips.first()).toBeVisible();
+  const total = await chips.count();
+  const first = (await chips.first().textContent()).replace(' ✗', '');
 
-  // Its own category keeps it; another category hides it and says so
-  await gear.getByLabel('Weapon category').selectOption(weapon.weapon_category);
-  await expect(row).toBeVisible();
-  const other = weapon.weapon_category === 'Minor' ? 'Reach' : 'Minor';
-  const othersOwned = creature.gear.weapons.some((w) => w.weapon_category === other);
-  await gear.getByLabel('Weapon category').selectOption(other);
-  await expect(row).toBeHidden();
-  if (!othersOwned) await expect(gear.getByText('No weapons match.')).toBeVisible();
+  // Search by name keeps it; nonsense hides everything and says so
+  await page.getByLabel('Search weapons').fill(first);
+  await expect(weapons.getByRole('button', { name: first })).toBeVisible();
+  await page.getByLabel('Search weapons').fill('zzzz no such weapon');
+  await expect(weapons.getByText('Nothing matches.')).toBeVisible();
+  await page.getByLabel('Search weapons').fill('');
+  await expect(chips).toHaveCount(total);
 
-  // Back to all; the sort picker offers name, category and rarity
-  await gear.getByLabel('Weapon category').selectOption('');
-  await expect(row).toBeVisible();
-  await gear.getByLabel('Sort weapons').selectOption('rarity');
-  await expect(row).toBeVisible();
+  // One type: only that type's group heading is left
+  const type = page.getByLabel('Type of weapons');
+  const firstType = await type.locator('option').nth(1).getAttribute('value');
+  await type.selectOption(firstType);
+  await expect(weapons.getByRole('heading')).toHaveText([firstType]);
+  await type.selectOption('');
+  await expect(chips).toHaveCount(total);
+
+  // Sorting changes the order, not what's listed
+  await page.getByLabel('Sort weapons').selectOption('name');
+  await expect(chips).toHaveCount(total);
 });
 
 

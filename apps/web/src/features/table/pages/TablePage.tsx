@@ -1,4 +1,5 @@
 import { debugDraw } from '../hooks/tableDebug.ts'
+import { useKeepAwake } from '../../../hooks/useKeepAwake.ts'
 import { useTableController } from '../hooks/useTableController.ts'
 import { messageOf } from '../hooks/tableUtils.ts'
 import { TablePanels } from '../../../components/table/panels/TablePanels.tsx'
@@ -16,6 +17,7 @@ import styles from '../../../styles/features/table/pages/TablePage.module.css'
 //       'editor'  = Map Editor for one board (painting, erasing, features, heights, the board's look; no combat).
 export default function TablePage({ mode = 'session', editSceneId = null }: { mode?: 'session' | 'editor'; editSceneId?: number | null }) {
     debugDraw('TablePage');
+    useKeepAwake();                 // the free server doesn't fall asleep mid-session (useKeepAwake.ts)
     const c = useTableController(mode, editSceneId);
     if (c.error) return <p className={styles.notice} role="alert">{messageOf(c.error)}</p>;
     if (c.data && !c.data.scene) return <p className={styles.notice}>The DM hasn't opened the table yet.</p>;

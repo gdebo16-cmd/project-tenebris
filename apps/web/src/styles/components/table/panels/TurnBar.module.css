@@ -68,3 +68,24 @@
 .down { filter: grayscale(1); opacity: 0.4; }
 
 @media (prefers-reduced-motion: reduce) { .face { transition: none; } }
+
+/* Add to fight: a character waiting to roll, faint and dashed until it slots in */
+.joining { opacity: 0.55; }
+.joining > .letter { border-style: dashed; }
+
+/* the DM's End combat, after the portraits (the bar itself lets clicks through to the board; its buttons don't) */
+.end, .yes, .no {
+    pointer-events: auto;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--hud-line-strong);
+    background: transparent;
+    color: var(--hud-muted);
+    font: 600 var(--hud-size-sm) var(--hud-font);
+    white-space: nowrap;
+    cursor: pointer;
+}
+.end:hover, .no:hover { background: var(--hud-hover); color: var(--hud-text); }
+.ask { display: flex; align-items: center; gap: 8px; font-size: var(--hud-size-sm); white-space: nowrap; pointer-events: auto; }
+.yes { border-color: var(--hud-danger); color: var(--hud-danger); }
+.yes:hover { background: color-mix(in srgb, var(--hud-danger) 18%, transparent); }

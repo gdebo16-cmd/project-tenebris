@@ -12,6 +12,8 @@ function hintFor(tool: Tool, selectedToken: Token | null, editing: boolean, isDm
     switch (tool.type) {
         case 'move':
             if (!isDm) return 'Click your token, then a hex';
+            // selecting objects is the Map Editor's job; in a session the DM just moves pieces (Gabriel, 2026-12-03)
+            if (!editing) return 'Click a piece, then a hex to move it there';
             return sweep ? 'Drag across objects to select them · right-drag turns the camera'
                 : 'Click a token to move it, or an object to select it · Shift + click selects more';
         case 'measure': return 'Drag from one hex to another to measure';

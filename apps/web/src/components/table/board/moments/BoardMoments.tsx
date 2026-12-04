@@ -4,12 +4,14 @@
 //   PathPreview   : footprints show the way a selected token would walk
 //   HitBurst      : a ring of light bursts out when a token is hurt (red) or healed (green)
 import { useMemo, useRef } from 'react'
+import { useFramesWhile, FRAMES } from '../frameDriver.tsx'
 import { useFrame } from '@react-three/fiber'
 import { Instance, Instances } from '@react-three/drei'
 import { Color, type Mesh, type MeshBasicMaterial, type SpotLight } from 'three'
 import { type Hex } from '@tenebris/rules/board'
 import { hexToWorld, fixedRandom, liftOf } from '../ground/TableScenery.tsx'
 import { useTune } from '../Tune.tsx'
+import { spotOf } from '../followTarget.ts'
 
 type Heights = Record<string, number>;
 
@@ -18,7 +20,8 @@ type Heights = Record<string, number>;
 // Always there (so the scene's lights never change count, which would make the graphics card rebuild every
 // material and flash); with nobody's turn it simply fades to dark.
 // Its strength, width and colour: the 'Turn' group in Tune.tsx.
-export function TurnSpotlight({ at }: { at: [number, number, number] | null }) {
+// who: the token it shines on: it follows that piece as it is drawn (walking), not where the token is going
+export function TurnSpotlight({ at, who }: { at: [number, number, number] | null; who?: number | null }) {
     const tune = useTune();
     const { spotStrength: strength, spotAngle: angle, spotColor, spotSoftness, spotReach } = tune['Turn'];
     const on = tune['Show'].turnSpotlight;
@@ -29,27 +32,34 @@ export function TurnSpotlight({ at }: { at: [number, number, number] | null }) {
         const ease = Math.min(1, delta * 7);       
         l.intensity += ((at && on ? strength : 0) - l.intensity) * ease;
         if (at) {
-            l.target.position.x += (at[0] - l.target.position.x) * ease;
-            l.target.position.z += (at[2] - l.target.position.z) * ease;
-            l.target.position.y = at[1];
-            l.position.set(l.target.position.x, at[1] + 7, l.target.position.z + 0.5);
+            const [x, y, z] = spotOf(who, at);
+            l.target.position.x += (x - l.target.position.x) * ease;
+            l.target.position.z += (z - l.target.position.z) * ease;
+            l.target.position.y = y;
+            l.position.set(l.target.position.x, y + 7, l.target.position.z + 0.5);
             l.target.updateMatrixWorld();
         }
     });
     return <spotLight ref={light} angle={angle} penumbra={spotSoftness} decay={2} distance={spotReach} intensity={0} color={spotColor} />;}
 
-// The current turn's glowing ring on the board, under the token
-export function TurnRing({ at }: { at: [number, number, number] | null }) {
-    const { ringColor, ringGlow, ringOpacity } = useTune()['Turn'];
+// The current turn's glowing ring on the board, under the token. aim: the red one instead, on the creature a player is
+// aiming at from their phone remote (AimRing.tsx)
+export function TurnRing({ at, who, aim = false }: { at: [number, number, number] | null; who?: number | null; aim?: boolean }) {
+    const turn = useTune()['Turn'];
+    const ringColor = aim ? turn.aimColor : turn.ringColor;
+    const ringGlow = aim ? turn.aimGlow : turn.ringGlow;
+    const ringOpacity = aim ? turn.aimOpacity : turn.ringOpacity;
     const ringRgb = useMemo(() => {
         const c = new Color(ringColor);
         return [c.r * ringGlow, c.g * ringGlow, c.b * ringGlow] as [number, number, number];   // brighter than white: the glow picks it up
     }, [ringColor, ringGlow]);
     const ring = useRef<Mesh>(null);
+    useFramesWhile(FRAMES.gentle, !!at);     // it pulses by itself: the board keeps drawing gently (frameDriver.tsx)
     useFrame(({ clock }) => {
         const m = ring.current;
         if (!m || !at) return;
-        m.position.set(at[0], at[1] + 0.006, at[2]);
+        const [x, y, z] = spotOf(who, at);          // under the piece as it is drawn (walking), not where it is going
+        m.position.set(x, y + 0.006, z);
         const s = 1 + Math.sin(clock.elapsedTime * 2.5) * 0.05;
         m.scale.set(s, s, s);
     });

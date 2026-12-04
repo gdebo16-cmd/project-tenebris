@@ -13803,7 +13803,7 @@
       "duration": null,
       "recharge": "long_rest",
       "action_type": "bonus",
-      "description": "Learn Virtue Invocations. Bonus action: touch a creature to restore 1d8 + Intellect HP. Uses = Intellect modifier (min 1) per long rest.",
+      "description": "Learn Virtue Siphons. Bonus action: touch a creature to restore 1d8 + Intellect HP. Uses = Intellect modifier (min 1) per long rest.",
       "scaling_rule": "Healing d8 every 5"
     },
     "link_id": 353,
@@ -13827,7 +13827,7 @@
     "hp_per_level": null,
     "description": null,
     "name": "Virtue's Mend",
-    "feature_description": "Learn Virtue Invocations. Bonus action: touch a creature to restore 1d8 + Intellect HP. Uses = Intellect modifier (min 1) per long rest."
+    "feature_description": "Learn Virtue Siphons. Bonus action: touch a creature to restore 1d8 + Intellect HP. Uses = Intellect modifier (min 1) per long rest."
   },
   {
     "calling_id": 49,
@@ -14044,7 +14044,7 @@
       "duration": "1 minute",
       "recharge": "long_rest",
       "action_type": "bonus",
-      "description": "Learn Seraphim Invocations. Bonus action: for 1 minute gain fly speed 30 feet (hover). Uses = proficiency bonus per long rest. While flying, Grace Bolt fire die becomes 1d6."
+      "description": "Learn Seraphim Siphons. Bonus action: for 1 minute gain fly speed 30 feet (hover). Uses = proficiency bonus per long rest. While flying, Grace Bolt fire die becomes 1d6."
     },
     "link_id": 347,
     "legacy_feature_id": null,
@@ -14067,7 +14067,7 @@
     "hp_per_level": null,
     "description": null,
     "name": "Burning Wings",
-    "feature_description": "Learn Seraphim Invocations. Bonus action: for 1 minute gain fly speed 30 feet (hover). Uses = proficiency bonus per long rest. While flying, Grace Bolt fire die becomes 1d6."
+    "feature_description": "Learn Seraphim Siphons. Bonus action: for 1 minute gain fly speed 30 feet (hover). Uses = proficiency bonus per long rest. While flying, Grace Bolt fire die becomes 1d6."
   },
   {
     "calling_id": 50,
@@ -14293,7 +14293,7 @@
       "duration": "1 minute",
       "recharge": "long_rest",
       "action_type": "bonus",
-      "description": "Learn the Nephilim Invocation list. Bonus action: bind a creature within 30 feet for 1 minute; it has disadvantage on attacks against creatures other than you. Uses = Intellect modifier (min 1) per long rest."
+      "description": "Learn the Nephilim Siphon list. Bonus action: bind a creature within 30 feet for 1 minute; it has disadvantage on attacks against creatures other than you. Uses = Intellect modifier (min 1) per long rest."
     },
     "link_id": 341,
     "legacy_feature_id": null,
@@ -14316,7 +14316,7 @@
     "hp_per_level": null,
     "description": null,
     "name": "Enochian Binding",
-    "feature_description": "Learn the Nephilim Invocation list. Bonus action: bind a creature within 30 feet for 1 minute; it has disadvantage on attacks against creatures other than you. Uses = Intellect modifier (min 1) per long rest."
+    "feature_description": "Learn the Nephilim Siphon list. Bonus action: bind a creature within 30 feet for 1 minute; it has disadvantage on attacks against creatures other than you. Uses = Intellect modifier (min 1) per long rest."
   },
   {
     "calling_id": 51,

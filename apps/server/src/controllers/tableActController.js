@@ -15,7 +15,7 @@ import { reactionOptions, reactionOffers, applyReactions, strikeDamage } from '@
 import { spendSlot } from '@tenebris/rules/sheetState';
 import { initiativeOf } from '@tenebris/rules/initiative';
 import { areaHexes } from '@tenebris/rules/sight';
-import { sightOf, hexKey, distance } from '@tenebris/rules/board';
+import { sightOf, hexKey, distance, waitingOf, groupOf } from '@tenebris/rules/board';
 import { characterToCreature } from '@tenebris/rules/creature';
 import { applyMonsterHp } from '@tenebris/rules/monster';
 import * as Scenes from '../models/sceneModel.js';
@@ -46,10 +46,11 @@ export async function creatureOfToken(row) {
 
 // Who may act for this token: its owner (a player's own character), or the DM (anyone, monsters included).
 // Answers { token, isDm, creature } or null after sending an error.
+// (the token comes with this person's role in the same database trip: getTokenFor)
 export async function actorOf(req, res) {
     if (!req.session.userId) { res.status(401).json({ error: 'Not logged in' }); return null; }
-    const token = await Scenes.getToken(Number(req.params.id));
-    const role = token ? await Monsters.memberRole(token.campaign_id, req.session.userId) : null;
+    const token = await Scenes.getTokenFor(Number(req.params.id), req.session.userId);
+    const role = token?.member_role ?? null;
     if (!token || !role) { res.status(404).json({ error: 'Token not found' }); return null; }
     const isDm = role === 'dm';
     if (!isDm && token.owner_id !== req.session.userId) { res.status(403).json({ error: "That token isn't yours" }); return null; }
@@ -92,18 +93,16 @@ export async function act(req, res) {
 //             not the action; line goes on top of its feed entry
 // Answers { forDm, forPlayers } (the feed entry each side was sent), or { status, error } when it is refused.
 export async function runAct(who, request) {
-    const scene = await Scenes.getScene(who.token.scene_id);
-    const rows = await Scenes.listTokens(scene.id);
+    // the board and its tokens don't depend on each other: asked for at once (performance is a core rule)
+    const [scene, allRows] = await Promise.all([Scenes.getScene(who.token.scene_id), Scenes.listTokens(who.token.scene_id)]);
+    const rows = allRows.filter((r) => !groupOf(waitingOf(scene.look), r.id));     // TV2: a monster still waiting isn't in play yet
     const me = { q: who.token.q, r: who.token.r };
 
-    // Load the sheets the action may touch: the one target, or everyone inside the area (one at a time, in order)
+    // Load the sheets the action may touch: the one target, or everyone inside the area (side by side, not one by one)
     const inArea = request.area ? new Set(areaHexes(request.area, me).map(hexKey)) : null;
     const needs = (r) => (request.target != null ? r.id === request.target : inArea.has(hexKey(r)));
-    const everyone = [];
-    for (const r of rows) {
-        const creature = r.id === who.token.id ? who.creature : needs(r) ? await creatureOfToken(r) : null;
-        everyone.push({ tokenId: r.id, hex: { q: r.q, r: r.r }, name: tokenView(r).name, creature });
-    }
+    const sheets = await Promise.all(rows.map((r) => (r.id === who.token.id ? who.creature : needs(r) ? creatureOfToken(r) : null)));
+    const everyone = rows.map((r, i) => ({ tokenId: r.id, hex: { q: r.q, r: r.r }, name: tokenView(r).name, creature: sheets[i] }));
     const actor = everyone.find((p) => p.tokenId === who.token.id);
 
     // Turn economy E2: in a fight a player acts only on the token's turn, and the act uses its action, bonus action or
@@ -187,10 +186,14 @@ export async function runAct(who, request) {
     io?.to(room).except(`${room}:dm`).emit('table-feed', forPlayers);
     const turnsNow = reacted.initiative ?? out.initiative;
     if (turnsNow) tellTurns(io, who.token.campaign_id, turnsNow);     // the action (or bonus / reaction) shows as used
-    await tellTable(io, who.token.campaign_id, await Scenes.getScene(scene.id));
     // BA2: the attack it declared on the board has been rolled (an opportunity attack is not that one). BA4: rolled out of
     // combat, it starts combat (the lineup opens)
+    // (this comes before the answer: whoever attacked out of combat sees the lineup open as soon as they hear back)
     if (!who.reaction && clearAttacksBy(io, who.token.id) > 0) await combatFromAttack(io, who.token.campaign_id);
+    // The pieces (HP, conditions) go to every board after the answer: the one who acted doesn't wait for that. The
+    // board as loaded above is reused: an act doesn't change the ground (performance is a core rule).
+    tellTable(io, who.token.campaign_id, scene, { piecesOnly: true })
+        .catch((err) => console.error('After an act, telling the table failed:', err.message));
     return { forDm, forPlayers };
 }
 
@@ -269,8 +272,7 @@ export async function conditionRoll(req, res) {
     if (!['breakFree', 'pickUp', 'bleed', 'death'].includes(key)) return res.status(400).json({ error: 'roll must be breakFree, pickUp, bleed or death' });
     const choice = conditionRollsOf(who.creature).find((c) => c.key === key);
     if (!choice) return res.status(400).json({ error: `${who.creature.name} has nothing to roll for that now` });
-    const scene = await Scenes.getScene(who.token.scene_id);
-    const rows = await Scenes.listTokens(scene.id);
+    const [scene, rows] = await Promise.all([Scenes.getScene(who.token.scene_id), Scenes.listTokens(who.token.scene_id)]);     // at once
     const out = await Dm.withTurnOrder(who.token.campaign_id, async (raw) => {
         const turn = turnOfToken(raw, who.token, rows);
         const charge = chargeOf({ isDm: who.isDm, ...turn });
@@ -302,7 +304,7 @@ export async function conditionRoll(req, res) {
     res.json(entry);
     const io = req.app.get('io');
     if (out.initiative) tellTurns(io, who.token.campaign_id, out.initiative);
-    await tellTable(io, who.token.campaign_id, await Scenes.getScene(scene.id));
+    await tellTable(io, who.token.campaign_id, await Scenes.getScene(scene.id), { piecesOnly: true });
 }
 
 // POST /api/tokens/:id/affliction  body { condition, by: tokenId | null }  -> the feed entry   (DM)
@@ -316,8 +318,7 @@ export async function addAffliction(req, res) {
     if (!CONDITIONS.includes(condition)) return res.status(400).json({ error: `There is no affliction called "${condition}"` });
     const byId = req.body?.by ?? null;
     if (byId != null && !Number.isInteger(byId)) return res.status(400).json({ error: 'by must be a token id, or null' });
-    const scene = await Scenes.getScene(who.token.scene_id);
-    const rows = await Scenes.listTokens(scene.id);
+    const [scene, rows] = await Promise.all([Scenes.getScene(who.token.scene_id), Scenes.listTokens(who.token.scene_id)]);     // at once
     const byRow = byId != null ? rows.find((r) => r.id === byId) : null;
     if (byId != null && !byRow) return res.status(400).json({ error: "The one who caused it isn't on this scene" });
     const causer = byRow ? await creatureOfToken(byRow) : null;
@@ -329,7 +330,7 @@ export async function addAffliction(req, res) {
     const entry = await tellPlainFeed(req, who, scene, rows, `${who.creature.name} is ${word}`,
         [causer ? `Caused by ${causer.name} (DC ${causer.spellcasting.saveDc})` : 'Added by the DM']);
     res.json(entry);
-    await tellTable(req.app.get('io'), who.token.campaign_id, await Scenes.getScene(scene.id));
+    await tellTable(req.app.get('io'), who.token.campaign_id, await Scenes.getScene(scene.id), { piecesOnly: true });
 }
 
 // The start of a creature's turn (called after the DM moves the turn on, or rolls initiative): Bleeding counts a turn
@@ -364,7 +365,7 @@ export async function startOfTurn(io, campId, rawState) {
     }
     if (lines.length === 0) return;
     await sendPlainFeed(io, row, scene, rows, `${creature.name}'s turn starts`, lines);
-    await tellTable(io, campId, await Scenes.getScene(scene.id));
+    await tellTable(io, campId, await Scenes.getScene(scene.id), { piecesOnly: true });
 }
 
 // POST /api/tokens/:id/dodge  -> { turns, entry }
@@ -373,8 +374,7 @@ export async function dodgeAct(req, res) {
     if (!who) return;
     const cant = whyCantAct(who.creature, null);
     if (cant) return res.status(400).json({ error: cant });
-    const scene = await Scenes.getScene(who.token.scene_id);
-    const rows = await Scenes.listTokens(scene.id);
+    const [scene, rows] = await Promise.all([Scenes.getScene(who.token.scene_id), Scenes.listTokens(who.token.scene_id)]);     // at once
     const out = await Dm.withTurnOrder(who.token.campaign_id, async (raw) => spendMark(raw, who, rows, 'Dodge', dodge));
     if (out.error) return res.status(out.status ?? 400).json({ error: out.error });
     const name = who.creature.name;
@@ -386,14 +386,13 @@ export async function dodgeAct(req, res) {
 
 // POST /api/tokens/:id/disengage  -> { turns, entry }
 // Disengage (actions A5): uses the action; its movement provokes no opportunity attacks for the rest of this turn
-// (walkLeg in sceneController.js reads the mark).
+// (planLeg in sceneController.js reads the mark).
 export async function disengageAct(req, res) {
     const who = await actorOf(req, res);
     if (!who) return;
     const cant = whyCantAct(who.creature, null);
     if (cant) return res.status(400).json({ error: cant });
-    const scene = await Scenes.getScene(who.token.scene_id);
-    const rows = await Scenes.listTokens(scene.id);
+    const [scene, rows] = await Promise.all([Scenes.getScene(who.token.scene_id), Scenes.listTokens(who.token.scene_id)]);     // at once
     const out = await Dm.withTurnOrder(who.token.campaign_id, async (raw) => spendMark(raw, who, rows, 'Disengage', disengage));
     if (out.error) return res.status(out.status ?? 400).json({ error: out.error });
     const name = who.creature.name;
@@ -424,8 +423,7 @@ export async function hideAct(req, res) {
     if (!who) return;
     const cant = whyCantAct(who.creature, null);
     if (cant) return res.status(400).json({ error: cant });
-    const scene = await Scenes.getScene(who.token.scene_id);
-    const rows = await Scenes.listTokens(scene.id);
+    const [scene, rows] = await Promise.all([Scenes.getScene(who.token.scene_id), Scenes.listTokens(who.token.scene_id)]);     // at once
     const foes = await foesOf(who.token, rows);
     const name = who.creature.name;
     if (!turnOfToken((await Dm.getDmState(who.token.campaign_id))?.initiative, who.token, rows).fight) return hideOutOfCombat(req, res, who, scene, rows);
@@ -446,7 +444,7 @@ export async function hideAct(req, res) {
     res.json({ turns: turnsView(out.initiative), entry });
     const io = req.app.get('io');
     tellTurns(io, who.token.campaign_id, out.initiative);
-    await tellTable(io, who.token.campaign_id, scene);
+    await tellTable(io, who.token.campaign_id, scene, { piecesOnly: true });
 }
 
 // Hide out of combat (board actions BA4, Gabriel: "If a player hides the dm decides if it works or not"): the Stealth
@@ -471,7 +469,7 @@ async function hideOutOfCombat(req, res, who, scene, rows) {
     const entry = await tellPlainFeed(req, who, scene, rows, works ? `${name} hides` : `${name} tries to hide`,
         [line], who.token.kind === 'monster' ? [] : [line]);
     res.json({ turns: turnsView((await Dm.getDmState(campId))?.initiative), entry });
-    await tellTable(req.app.get('io'), campId, scene);
+    await tellTable(req.app.get('io'), campId, scene, { piecesOnly: true });
 }
 
 // POST /api/tokens/:id/search  -> { turns, entry }
@@ -481,8 +479,7 @@ export async function searchAct(req, res) {
     if (!who) return;
     const cant = whyCantAct(who.creature, null);
     if (cant) return res.status(400).json({ error: cant });
-    const scene = await Scenes.getScene(who.token.scene_id);
-    const rows = await Scenes.listTokens(scene.id);
+    const [scene, rows] = await Promise.all([Scenes.getScene(who.token.scene_id), Scenes.listTokens(who.token.scene_id)]);     // at once
     const foes = await foesOf(who.token, rows);
     const me = { tokenId: who.token.id, name: who.creature.name, hex: { q: who.token.q, r: who.token.r }, creature: who.creature };
     let rolled;
@@ -501,7 +498,7 @@ export async function searchAct(req, res) {
     res.json({ turns: turnsView(out.initiative), entry });
     const io = req.app.get('io');
     tellTurns(io, who.token.campaign_id, out.initiative);
-    await tellTable(io, who.token.campaign_id, scene);
+    await tellTable(io, who.token.campaign_id, scene, { piecesOnly: true });
 }
 
 // POST /api/tokens/:id/use-object  body { what? }  -> { turns, entry }
@@ -514,8 +511,7 @@ export async function useObjectAct(req, res) {
     if ('error' in words) return res.status(400).json({ error: words.error });
     const cant = whyCantAct(who.creature, null);
     if (cant) return res.status(400).json({ error: cant });
-    const scene = await Scenes.getScene(who.token.scene_id);
-    const rows = await Scenes.listTokens(scene.id);
+    const [scene, rows] = await Promise.all([Scenes.getScene(who.token.scene_id), Scenes.listTokens(who.token.scene_id)]);     // at once
     const out = await Dm.withTurnOrder(who.token.campaign_id, async (raw) => spendMark(raw, who, rows, 'Use an Object', (use) => spendAct(use, 'action')));
     if (out.error) return res.status(out.status ?? 400).json({ error: out.error });
     const name = who.creature.name;
@@ -532,8 +528,7 @@ async function helpAct(req, res, who, request) {
     if (request.target == null) return res.status(400).json({ error: 'Help: pick the foe next to you' });
     const cant = whyCantAct(who.creature, null);
     if (cant) return res.status(400).json({ error: cant });
-    const scene = await Scenes.getScene(who.token.scene_id);
-    const rows = await Scenes.listTokens(scene.id);
+    const [scene, rows] = await Promise.all([Scenes.getScene(who.token.scene_id), Scenes.listTokens(who.token.scene_id)]);     // at once
     const foe = rows.find((r) => r.id === request.target);
     if (!foe) return res.status(400).json({ error: "That token isn't on this scene" });
     if (foe.id === who.token.id) return res.status(400).json({ error: 'Help is against a foe next to you: pick one' });

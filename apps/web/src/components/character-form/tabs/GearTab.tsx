@@ -8,6 +8,8 @@ import { useCharacterForm, useDefaultGear, useFinish, useSaveTab } from '../../.
 import { COINS, MONEY_PRESETS, MONEY_PRESET_KEYS, type MoneyPresetKey, type Purse } from '@tenebris/rules/money';
 import type { CharacterFormData } from '../../../features/character-form/types.ts';
 import { messageOf } from '../../../features/character-form/messageOf.ts';
+import { useAutoSave } from '../../../features/character-form/useAutoSave.ts';
+import { SaveStatus } from '../SaveStatus.tsx';
 import GearPicker from './GearPicker.tsx';
 
 type Props = { id: string };
@@ -36,6 +38,13 @@ function GearFields({ id }: { id: string }) {
         setFilled(true);
     }, [form.data, filled]);
 
+    // The money pick is sent with each save and with Create character; only a draft may pick
+    const moneyBody = form.data?.gear.can_pick_money && moneyPreset ? { money_preset: moneyPreset } : {};
+    // Auto-save (useAutoSave.ts): what this tab saves now, once it's filled (and a role is picked: no gear before that)
+    const autosave = useAutoSave(filled && form.data?.role.role_id ? {
+        weapon_id: Number(weaponId), armor_id: armorId || null, item_ids: itemIds, ...moneyBody,
+    } : null, (body) => save.mutateAsync(body));
+
     if (form.error) return <p className={formStyles.error} role="alert">{messageOf(form.error)}</p>;
     if (form.isPending || !form.data) return null;
 
@@ -54,17 +63,6 @@ function GearFields({ id }: { id: string }) {
         setMoneyPreset(data.gear.money_preset);
     }
 
-    // The pick is sent with Save and with Finish; only a draft may pick
-    const moneyBody = gear.can_pick_money && moneyPreset ? { money_preset: moneyPreset } : {};
-
-    async function onSave() {
-        setError('');
-        setMissing([]);
-        try {
-            const saved = await save.mutateAsync({ weapon_id: Number(weaponId), armor_id: armorId || null, item_ids: itemIds, ...moneyBody });
-            apply(saved);
-        } catch (err) { setError(messageOf(err)); }
-    }
 
     async function onDefault() {
         setError('');
@@ -77,6 +75,7 @@ function GearFields({ id }: { id: string }) {
         setError('');
         setMissing([]);
         try {
+            await autosave.flush();               // the latest picks reach the server before it checks the whole character
             await finish.mutateAsync(moneyBody);
             navigate(`/characters/${id}`);
         } catch (err) {
@@ -91,7 +90,7 @@ function GearFields({ id }: { id: string }) {
     }
 
     return (
-        <form className={styles.gear} onSubmit={(event) => { event.preventDefault(); onSave(); }}>
+        <form className={styles.gear} onSubmit={(event) => { event.preventDefault(); void autosave.flush(); }}>
             <section className={styles.profCard}>
                 <div className={styles.cardHead}>
                     <h2 className={styles.cardTitle}>Proficiencies</h2>
@@ -150,7 +149,7 @@ function GearFields({ id }: { id: string }) {
                     </ul>
                 )}
                 <div className={styles.actionButtons}>
-                    <button type="submit" className={styles.secondary} disabled={save.isPending}>{save.isPending ? 'Saving…' : 'Save'}</button>
+                    <SaveStatus status={autosave.status} />
                     <button type="button" className={styles.finish} disabled={finish.isPending} onClick={onFinish}>Create character</button>
                 </div>
             </div>

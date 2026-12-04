@@ -3,9 +3,10 @@ import { Link, useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api.ts';
 import { keys } from '../../queries.ts';
-import styles from '../../styles/features/auth/RegisterPage.module.css';
+import AuthLayout from './AuthLayout';
+import ui from '../../styles/components/layout/Page.module.css';
 
-// Replaces Public/registration.html
+// Make an account, then go straight Home logged in
 function RegisterPage() {
     const navigate = useNavigate();
     // one state object for the whole form
@@ -31,53 +32,26 @@ function RegisterPage() {
         }
     };
 
+    // one labelled box
+    const field = (name, label, type = 'text', extra = {}) => (
+        <div className={ui.field}>
+            <label className={ui.fieldLabel} htmlFor={`reg-${name}`}>{label}</label>
+            <input className={ui.input} id={`reg-${name}`} type={type} name={name} value={form[name]} onChange={update} {...extra} />
+        </div>
+    );
+
     return (
-        <>
-            <header id={styles.siteTitle}>
-                <img src="/icons/Logo.png" alt="Eldrid Tales Logo" className={styles.titleLogo} />
-                <h1>Eldrid Tales</h1>
-            </header>
-
-            <main className={styles.page}>
-                <section className={styles.formContainer}>
-                    <article className={styles.formTitle}>
-                        <h2>Create Your Legend</h2>
-                    </article>
-                    <form onSubmit={submit}>
-                        <article className={styles.userNameContainer}>
-                            <label className={styles.signinLabel} htmlFor="userName">Username</label>
-                            <input className={styles.signinValue} type="text" name="username" value={form.username} onChange={update} required />
-                        </article>
-
-                        <article className={styles.passwordContainer}>
-                            <label className={styles.signinLabel} htmlFor="password">Password</label>
-                            <input className={styles.signinValue} type="password" name="password" value={form.password} onChange={update} required />
-                        </article>
-
-                        <article className={styles.emailContainer}>
-                            <label className={styles.signinLabel} htmlFor="email">Email</label>
-                            <input className={styles.signinValue} type="email" name="email" value={form.email} onChange={update} />
-                        </article>
-
-                        <article className={styles.nameContainer}>
-                            <label className={styles.signinLabel} htmlFor="name">Display Name</label>
-                            <input className={styles.signinValue} type="text" name="name" value={form.name} onChange={update} />
-                        </article>
-        
-                        {error && <p>{error}</p>}
-
-                        <article className={styles.buttonContainer}>
-                            <button className={styles.btnForm} type="submit" disabled={busy}>Create Account</button>
-                            <Link className={styles.btnForm} to="/login">Back to login</Link>
-                        </article>
-                    </form>
-                </section>
-            </main>
-            <footer>
-                <p className={styles.footerText}>© 2026 Eldrid Tales. All rights reserved.</p>
-                
-            </footer>
-        </>
+        <AuthLayout heading="Create your account" intro="A name and a password is all it takes.">
+            <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                {field('username', 'Username', 'text', { required: true, autoComplete: 'username' })}
+                {field('password', 'Password', 'password', { required: true, autoComplete: 'new-password' })}
+                {field('email', 'Email (optional)', 'email', { autoComplete: 'email' })}
+                {field('name', 'Display name (optional)')}
+                {error && <p className={ui.error} role="alert">{error}</p>}
+                <button className={`${ui.btn} ${ui.primary}`} style={{ height: 42 }} type="submit" disabled={busy}>Create account</button>
+                <p className={ui.hint} style={{ textAlign: 'center', fontSize: 13 }}>Already have one? <Link className={ui.more} style={{ fontSize: 13 }} to="/login">Log in</Link></p>
+            </form>
+        </AuthLayout>
     );
 }
 

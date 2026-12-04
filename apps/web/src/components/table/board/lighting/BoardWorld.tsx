@@ -3,6 +3,7 @@
 // board's style sheet, so tune them there (or live with ?tune in the address bar), not here.
 // All looks only: none of it changes the rules.
 import { useEffect, useMemo, useState } from 'react'
+import { useFramesWhile, FRAMES } from '../frameDriver.tsx'
 import { useFrame } from '@react-three/fiber'
 import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, DoubleSide, ShaderMaterial, SRGBColorSpace, TextureLoader, type Texture } from 'three'
 import type { SceneMap } from '@tenebris/rules/board'
@@ -29,6 +30,7 @@ function usePoints(count: number, perItem: number) {
 export type RainLook = { count: number; speed: number; slant: number; length: number; color: string; opacity: number };
 
 export function Rain({ radius, look }: { radius: number; look: RainLook }) {
+    useFramesWhile(FRAMES.gentle);          // it moves by itself: the board keeps drawing gently (frameDriver.tsx)
     const area = weatherArea(radius);
     const count = Math.round(look.count);
     const drops = useMemo(() => Array.from({ length: count }, () => ({
@@ -57,6 +59,7 @@ export function Rain({ radius, look }: { radius: number; look: RainLook }) {
 export type SnowLook = { count: number; speed: number; sway: number; size: number; color: string; opacity: number };
 
 export function Snow({ radius, look }: { radius: number; look: SnowLook }) {
+    useFramesWhile(FRAMES.gentle);          // it moves by itself: the board keeps drawing gently (frameDriver.tsx)
     const area = weatherArea(radius);
     const count = Math.round(look.count);
     const flakes = useMemo(() => Array.from({ length: count }, () => ({
@@ -122,6 +125,7 @@ function FogLayer({ y, seed, area, look }: { y: number; seed: number; area: numb
 }
 
 export function DriftingFog({ radius, look }: { radius: number; look: FogLook }) {
+    useFramesWhile(FRAMES.gentle);          // it moves by itself: the board keeps drawing gently (frameDriver.tsx)
     const area = weatherArea(radius);
     return (
         <>
@@ -164,6 +168,7 @@ void main() {
 `;
 
 export function Dust({ radius, look }: { radius: number; look: DustLook }) {
+    useFramesWhile(FRAMES.drift);           // slow motes: a few pictures a second are enough (frameDriver.tsx)          // it moves by itself: the board keeps drawing gently (frameDriver.tsx)
     const count = Math.round(look.count);
     const geometry = useMemo(() => {
         const g = new BufferGeometry();

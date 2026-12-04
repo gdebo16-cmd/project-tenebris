@@ -5,7 +5,7 @@
 import { monsterToCreature, healthWord } from '@tenebris/rules/monster';
 import { cleanConditions } from '@tenebris/rules/afflictions';
 import { initiativeOf } from '@tenebris/rules/initiative';
-import { wallsOf, sightOf, hexKey, boardOf } from '@tenebris/rules/board';
+import { wallsOf, sightOf, hexKey, boardOf, waitingOf, groupOf } from '@tenebris/rules/board';
 import { visibleFrom, areaHexes } from '@tenebris/rules/sight';
 import { isHidden } from '@tenebris/rules/hiding';
 import * as Scenes from '../models/sceneModel.js';
@@ -69,7 +69,7 @@ export async function visionOf(scene, rows) {
         scene.explored = Object.fromEntries([...explored].map((key) => [key, 1]));
         await Scenes.saveExplored(scene.id, scene.explored);
     }
-    return { visible, explored };
+    return { visible, explored, grew };      // grew: the party saw new ground (its terrain is news for the players)
 }
 
 const overlayKeys = (o) => areaHexes(o.shape.area, o.shape.from ?? o.shape.area.at).map(hexKey);
@@ -95,39 +95,59 @@ export function toggleRunning(tokenId) {
 }
 export function stopRunning(tokenIds) { for (const id of tokenIds) running.delete(id); }
 const viewOf = (row, hidden) => ({ ...tokenView(row), ...(isHidden(hidden, row.id) ? { hidden: true } : {}), ...(running.has(row.id) ? { running: true } : {}) });
+// TV2: a monster waiting in a group (placed in the Map Editor, not revealed yet) is the DM's alone, marked with its group
+const waitView = (view, waiting) => { const group = groupOf(waiting, view.id); return group ? { ...view, waiting: group } : view; };
 
 // The table as one viewer sees it. dm: everything. A player with the fog on: only what the party has seen.
 // hidden: who is hidden now (hiddenNow).
 export function tableView(scene, rows, overlays, vision, dm, hidden = {}) {
     const fog = vision ? { visible: [...vision.visible], explored: [...vision.explored] } : null;
+    const waiting = waitingOf(scene.look);
+    const { waiting: _groups, ...look } = scene.look ?? {};     // the group names stay the DM's (players get the look without them)
     const full = {
         sceneId: scene.id, terrain: scene.terrain ?? {}, surfaces: scene.surfaces ?? {}, features: scene.features ?? {},
-        look: scene.look ?? {}, tokens: rows.map((r) => viewOf(r, hidden)), overlays: overlays.map(overlayView), fog,
+        look, tokens: rows.map((r) => viewOf(r, hidden)), overlays: overlays.map(overlayView), fog,
     };
-    if (dm) return full;
-    const shown = rows.filter((r) => !hiddenFromPlayers(r, hidden));
+    if (dm) return { ...full, look: scene.look ?? {}, tokens: full.tokens.map((t) => waitView(t, waiting)) };
+    const shown = rows.filter((r) => !hiddenFromPlayers(r, hidden) && !groupOf(waiting, r.id));
     if (!vision) return { ...full, tokens: shown.map((r) => viewOf(r, hidden)) };
     const known = (map) => Object.fromEntries(Object.entries(map ?? {}).filter(([key]) => vision.explored.has(key)));
     return {
         ...full,
         terrain: known(scene.terrain), surfaces: known(scene.surfaces), features: known(scene.features),
-        look: { ...scene.look, heights: known(scene.look?.heights) },
+        look: { ...look, heights: known(scene.look?.heights) },
         tokens: shown.filter((r) => isEye(r) || vision.visible.has(hexKey(r))).map((r) => viewOf(r, hidden)),
         overlays: overlays.filter((o) => overlayKeys(o).some((key) => vision.explored.has(key))).map(overlayView),
     };
 }
 
-// Send the table to everyone in the campaign ('table'): the DM's room gets everything, everyone else the players' view
-export async function tellTable(io, campId, scene) {
+// Send the table to everyone in the campaign: the DM's room gets everything, everyone else the players' view.
+//   'table'        : the whole board (terrain, objects, looks, pieces, overlays, fog), after the board itself changed
+//   'table-pieces' : only the pieces, overlays and fog (piecesOnly: a move, an act, an HP change). The board's ground
+//                    stays as it is on every screen, so nothing redraws it (Gabriel, 2026-12-03: "make the computer lag
+//                    out"; performance is a core rule). The players still get the whole board when a move showed the
+//                    party new ground, since they need that ground's terrain.
+// seq: news is numbered in the order it was asked for. Two moves close together can finish their reads out of order;
+// a screen then skips news older than what it already has, so a piece never walks back a step (Gabriel, 2026-12-03:
+// "juts around"). It starts again at 1 when the server restarts; screens start counting again when they reconnect.
+let newsCount = 0;
+export async function tellTable(io, campId, scene, { piecesOnly = false } = {}) {
     if (!io || !scene) return;
-    if (await Scenes.activeSceneId(campId) !== scene.id) return;     // a board in the editor that nobody is playing on
-    const rows = await Scenes.listTokens(scene.id);
-    const overlays = await Scenes.listOverlays(scene.id);
+    const seq = ++newsCount;
+    // everyone else at the table waits on this to see a move: ask for all of it at once
+    const [activeId, rows, overlays, hidden] = await Promise.all([
+        Scenes.activeSceneId(campId), Scenes.listTokens(scene.id), Scenes.listOverlays(scene.id), hiddenNow(campId),
+    ]);
+    if (activeId !== scene.id) return;     // a board in the editor that nobody is playing on
     const vision = await visionOf(scene, rows);
-    const hidden = await hiddenNow(campId);
     const room = `campaign:${campId}`;
-    io.to(`${room}:dm`).emit('table', tableView(scene, rows, overlays, vision, true, hidden));
-    io.to(room).except(`${room}:dm`).emit('table', tableView(scene, rows, overlays, vision, false, hidden));
+    const send = (to, dm) => {
+        const view = tableView(scene, rows, overlays, vision, dm, hidden);
+        if (piecesOnly && (dm || !vision?.grew)) to.emit('table-pieces', { seq, sceneId: view.sceneId, tokens: view.tokens, overlays: view.overlays, fog: view.fog });
+        else to.emit('table', { seq, ...view });
+    };
+    send(io.to(`${room}:dm`), true);
+    send(io.to(room).except(`${room}:dm`), false);
 }
 
 // A creature's turn just ended: count down the overlays that count its turns (step 17, spec: Overlays)
@@ -138,7 +158,7 @@ export async function endOfTurn(io, campId, ended) {
     const rows = await Scenes.listTokens(scene.id);
     const mine = rows.filter((r) => (ended.kind === 'character' ? r.character_id === ended.id : r.campaign_monster_id === ended.id));
     const changed = await Scenes.tickOverlays(mine.map((r) => r.id));
-    if (changed.includes(scene.id)) await tellTable(io, campId, { ...scene, campaign_id: campId });
+    if (changed.includes(scene.id)) await tellTable(io, campId, { ...scene, campaign_id: campId }, { piecesOnly: true });
 }
 
 // A character's or monster's HP or conditions changed: update every table it stands on
@@ -146,7 +166,7 @@ export async function tellTablesAbout(req, { characterId, campaignMonsterId }) {
     const io = req.app.get('io');
     if (!io) return;
     for (const scene of await Scenes.scenesWith({ characterId, campaignMonsterId })) {
-        await tellTable(io, scene.campaign_id, scene);
+        await tellTable(io, scene.campaign_id, scene, { piecesOnly: true });
     }
 }
 
@@ -158,7 +178,10 @@ export function turnsView(raw) {
     if (!state) return null;
     // BA3: while the lineup is open, who is in it and who has rolled (a character's roll; a monster's stays the DM's)
     const lineup = state.lineup?.map(({ kind, id, name, roll, out }) => ({ kind, id, name, out, rolled: roll != null, roll: kind === 'character' ? roll : null }));
-    return { round: state.round, turn: state.turn, order: state.order.map(({ kind, id, name }) => ({ kind, id, name })), uses: state.uses, ...(lineup ? { lineup } : {}) };
+    // Add to fight: players' characters waiting to roll before they slot into the order
+    const joining = state.joining?.map(({ kind, id, name }) => ({ kind, id, name }));
+    return { round: state.round, turn: state.turn, order: state.order.map(({ kind, id, name }) => ({ kind, id, name })), uses: state.uses,
+        ...(lineup ? { lineup } : {}), ...(joining ? { joining } : {}) };
 }
 
 // The DM rolled, moved on or ended the fight: tell every board in the campaign ('turns')

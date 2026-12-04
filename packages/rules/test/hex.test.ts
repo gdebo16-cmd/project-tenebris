@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { distance, neighbors, hexKey, findPath, hexesWithin, wallsOf, hexesForSpeed, isTerrainKind, checkLookChange, waterShoreEdges } from '../src/board.ts';
+import { distance, neighbors, hexKey, findPath, hexesWithin, wallsOf, hexesForSpeed, isTerrainKind, checkLookChange, waterShoreEdges, sideAlong, padSteps, UP_SIDE } from '../src/board.ts';
 
 test('distance counts the fewest steps between two hexes', () => {
     assert.equal(distance({q:0,r:0}, {q:2,r:2}), 4)
@@ -93,4 +93,34 @@ test('waterShoreEdges foams only sides that face land', () => {
     assert.equal(waterShoreEdges({ q: 0, r: 0 }, river), 54);       // bits 0 and 3 (the river) are off; 63-1-8=54
     assert.ok((waterShoreEdges({ q: 0, r: 0 }, river) & 1) === 0);
     assert.ok((waterShoreEdges({ q: 0, r: 0 }, river) & 8) === 0);
+});
+
+// ---- the phone remote's pad (step 20 P3) ----
+
+test('sideAlong picks the hex side nearest a direction on the board', () => {
+    assert.equal(sideAlong(0, -1), 2);                 // north (away from a camera in the south): { q: 0, r: -1 }
+    assert.equal(sideAlong(0, 1), 5);                  // south: { q: 0, r: 1 }
+    assert.equal(sideAlong(1, 0.2), 0);                // east, a little south: { q: 1, r: 0 }
+    assert.equal(sideAlong(-1, -0.2), 3);              // west, a little north: { q: -1, r: 0 }
+});
+
+test('padSteps: the default view has up = north and the arrows go clockwise', () => {
+    assert.deepEqual(padSteps(UP_SIDE), [
+        { q: 0, r: -1 },     // up
+        { q: 1, r: -1 },     // up-right
+        { q: 1, r: 0 },      // down-right
+        { q: 0, r: 1 },      // down
+        { q: -1, r: 1 },     // down-left
+        { q: -1, r: 0 },     // up-left
+    ]);
+});
+
+test('padSteps: up follows the TV when its camera has turned', () => {
+    // the camera in the north looking south: up on the pad walks south
+    assert.deepEqual(padSteps(sideAlong(0, 1))[0], { q: 0, r: 1 });
+    // up and down are always opposite sides
+    for (let up = 0; up < 6; up++) {
+        const [u, , , d] = padSteps(up);
+        assert.deepEqual({ q: u.q + d.q, r: u.r + d.r }, { q: 0, r: 0 });
+    }
 });

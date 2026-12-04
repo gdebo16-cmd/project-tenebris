@@ -22,7 +22,7 @@ Every AI reads this first and adds a Log entry last. Newest entry on top.
 - **Board tokens (2026-12-01, same branch):** no floating name/health labels (Gabriel); 3D **figures** stand on the base in place of the card (`tokens/figures.ts`: by portrait, a monster without a picture by its pack name; Wyrdling, Amethyst Vellari, Bandit); the piece is **sized** by the creature (Tiny … Titanic, all on one hex for now).
 - **Side track, Actions:** the other 5e actions (Dodge, Help, Disengage, Hide, Search, Use an Object, Ready), spec `docs/specs/actions.md`, steps A1–A9. **A1, A2, A2b (all the conditions' effects, death rolls, the madness wheel), A3 (Dodge, Help), A4 (opportunity attacks), A5 (Disengage), A6 (Hide and Search) and A7 (Use an Object) done** on `feat/board-tune`, with `sleep` renamed `grabbed` and exhaustion capped at 8. **After merging into `main`, run `npm run migrate`** (`1796159537552_conditions-grabbed-exhaustion-8`, plus the gear rework's `simple-armor`, `simple-weapons` and `simple-items`; written, not run). A1–A6 are in `main`; A7 is on `feat/dice-raytrace` and `feat/board-ultra`. **On hold** (Gabriel, 2026-12-02) for the board-actions track below; A8 Ready waits for spec question 5.
 - **Side track, Board actions** (`docs/specs/board-actions.md`): the board does mechanics only (movement, the action choice, End turn); attacks are rolled on the sheets; Initiate combat with a lineup; free roam out of combat; the skull for afflictions; death rolls in the health block. **BA1–BA6 done** on `feat/board-ultra` (the DM sheet is the DM page, with a 2D map tile; the DM window is gone). Next: BA7, the check of the whole track (ask Gabriel first). Open question in the spec: where an area spell is aimed now that attacks are rolled on the sheet.
-- **In progress:** Claude — role and calling talents (spec `docs/specs/talents.md`, all 16 roles done, T1–T7), branch `feat/talents-roles`, waiting for Gabriel's review and merge.
+- **In progress:** Claude — Stage 4 step 20, the phone remote (`/play`), branch `feat/phone-controller` in `tenebris-claude`; spec `docs/specs/phone-controller.md` (P1–P6), answered by Gabriel 2026-12-03; **P1–P4 done** (the page, Join on the TV, the Remote button, the wake lock; health with − / + / Ward, condition notes, death rolls, live; the hexagon pad, up following the TV; the board's actions, aiming with the pad and a red ring on the TV, the attack card, Your turn + buzz, "Playing from your phone" on the laptop; then the pad became a trackpad: hold to walk, swipe for targets, tap = OK); **P5 done** (six round buttons: Actions, Rolls, Inventory, Spellbook, Rest drawers with the sheet's own blocks, and Sheet). Step 20's "Done when" met in a check (not ticked: Gabriel tries it on a real phone first). P6 (an e2e test of the remote) next, ask first.
 
 ## Next
 
@@ -39,6 +39,215 @@ Every AI reads this first and adds a Log entry last. Newest entry on top.
 See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
+
+### 2026-12-03 (lighter graphics: the four suggestions) — Claude (Gabriel: "I was told to look at these things too", then "yes")
+- No visible change: the canvas smooths edges itself only when the effects don't (they multisample already; `Tune.tsx` Canvas `antialias`). The shadow map is rebuilt only on busy pictures (`frameDriver.tsx`: `shadowMap.autoUpdate = false`, `needsUpdate` while busy); the sun's glide between times of day keeps the board busy (`Lights`, `useFramesWhile(busy, gliding)`).
+- High is now the fast setting, Ultra the full look (`graphicsSettings.ts`): High has 2048 shadows (was 4096), the light trees and figures, and draws at most `HIGH_PIXELS` (4 million; a 5120 x 1440 ultrawide draws at 3771 x 1060 and is scaled up, `useCappedDpr` in `Tune.tsx`). Low and Medium have the cap too. Ultra is unchanged (4096, full models, every pixel, photo mode). The Settings > Graphics hint says so.
+- Measured at 5120 x 1440, busy: page CPU 13.2% (old way) → 11.2% of a core. The GPU timer reads 0 in the test browser, so the GPU savings aren't measured here: Gabriel can compare High and Ultra with `?perf` (its panel shows GPU time).
+- Checked: typecheck, 373/373, e2e 24 pass + 1 skip.
+
+### 2026-12-03 (the board draws only when it needs to) — Claude (Gabriel: "it seems to be pushing my CPU pretty hard", then "do both": a 60 cap and drawing only on change)
+- His chrome://gpu: the RTX 5080 is used (hardware WebGL), but both screens run at 240 Hz, so the board built 240 pictures a second, nonstop. New `apps/web/src/components/table/board/frameDriver.tsx`: the canvas is `frameloop="demand"`, and one clock asks for pictures: busy 60 a second for 3 s after anything happens (mouse, keys, a board change via `WakeOnChange`, news) and while a piece walks or the camera moves faster than 0.25 units a second; gentle 30 while something moves by itself (`useFramesWhile`: fire lights, rain, snow, fog, water, the turn and selection rings); 20 for the dust; none when still. Showcase, the TV director and photo mode keep 60. Pictures come on every Nth screen refresh (even pacing at 240/144/60 Hz); after a still spell the clock restarts so a walk doesn't leap. `?always` in the address brings back the old way (to compare, or if anything ever looks frozen).
+- Measured (real GPU, 60 Hz test browser, still board): 60 → 20 pictures a second, the page's CPU 7.1% → 3.4% of a core (at 240 Hz the old way was 240 a second). With dust off (Show) a still board draws nothing.
+- Seen while measuring: the camera's opening glide creeps on for ~30 s after a page loads (too slow to see). Left as is.
+- Checked: typecheck, 373/373, e2e 24 pass + 1 skip.
+
+### 2026-12-03 (the jolt when you click to move) — Claude (Gabriel: "the second you click where you want to go is when the jitter happens")
+- A click moves the token at once, while its piece walks there. The turn ring jumped to the target, the spotlight raced ahead, the camera glided to the target then was pulled back to the walking piece, and in a fight every move re-framed the whole view. Now each piece writes where it is drawn every frame (`followTarget.ts drawnAt` / `spotOf`); the ring, spotlight, aim ring and Shoulder camera follow that; `BoardCamera` glides on a new pick or a new turn only when it is a different token (`focusId`, `turnId`).
+- Checked: typecheck, `turns.spec.js` (1 pass, 1 skip). Not measurable in the test browser (no graphics card, ~4 frames a second): Gabriel to check by eye.
+
+### 2026-12-03 (pieces jumping back) — Claude (Gabriel: "whenever the server is updated, the character fazes back ... every couple moves, the character piece jumps back but its reported position is where the light is")
+- Three causes, three fixes:
+  - `TokenOnBoard.tsx`: the piece's first position was worked out again on every draw (its height). On raised ground it changed, and the board put the piece back where it first appeared. It is now worked out once.
+  - `tableQueries.ts`: news sent before the server saved your own move pulled the piece back. A move under way (`movesUnderWay`) now keeps the piece where it is going until the answer comes.
+  - `tableNews.tellTable` numbers its news (`seq`); screens skip pieces news older than what they have (a late `table` still brings its ground). It counts again from 0 on every reconnect, since a restarted server starts from 1.
+- Checked: typecheck, 373/373, e2e 24 pass + 1 skip, and a scratch walk (onto raised ground, then five quick moves: the piece ends where the server has it).
+
+### 2026-12-03 (TV2: waiting groups in the Map Editor) — Claude (Gabriel: "yes" to TV2)
+- Step 21 TV2 (`docs/specs/tv-host.md`): a monster placed in the Map Editor goes in a named group ("Ambush") and waits: on the DM's board (faint, its group's name over it), not on a player's or the TV's, not in the lineup, area effects or opportunity attacks. Rules `packages/rules/src/board/waiting.ts` (+ tests); server `tableNews.tableView`, `sceneController` place/remove, `dmController.lineupNow`, `tableActController.runAct`, `opportunity.watchersOf`, `sceneModel.createScene` (a copy drops the groups); web `AddPanel` (the group field), `TokenOnBoard` (faint + tag), `useTableController` (`placeGroup`). Toolbar text boxes now fit their panel (`box-sizing`).
+- Stored on `scenes.look.waiting`: no migration.
+- Next: TV3, the session's Reveal button (ask first).
+
+### 2026-12-03 (TV1: the DM's bar on the TV) — Claude (Gabriel: "Do it")
+- Step 21 TV1 (`docs/specs/tv-host.md`): on the TV (`?tv=1`) the DM keeps the whole Play Session toolbar, Join, the camera, Initiate / End combat and the board switch, while the board stays the players' view. Server `sceneAnswer(..., { tvDm })` adds `dmTools` and lists only the party to place; web `useTableController` splits `seesAsDm` (fog, drawing) from `isDm` (tools); the TV skips copying DM answers into its data and the DM-only feed lines. The board pill's menu is now a labelled **Menu** button (`HudMenu wordy`, a new `menu` icon).
+- Checked: typecheck, 368/368, `turns.spec.js` (1 pass, 1 skip as before; it now finds the board's Menu with `exact: true`, as the site has an "Open menu" too), and a scratch run as the DM on `?tv=1` (no monster HP sent, no monsters to place, End combat shows). Restart the API tab: the server changed.
+- Next: TV2 (named monster groups in the Map Editor) and TV3 (Reveal), ask first.
+
+### 2026-12-03 (play-through fixes, fights, speed) — Claude (Gabriel playing on PC + phone: "a few fixes", "do those, then do 1-3 of the lag list")
+`feat/phone-controller`, not pushed. Commits: `e6c62ea` square trackpad, `02d2936` spotlight follows the turn,
+`901d547` only the turn's piece moves (DM too; a summon only on its own turn), the piece stays picked, no jump back,
+Click/Sweep editor-only, `f3c4362` faster moves, `72ac22e` End combat + Add to fight, `24f01a8` less lag in play.
+- **Speed (Gabriel: "performance is a core rule"):** a move 13 DB trips -> 4-5 (0.6-0.9 s -> 0.14-0.2 s on the test
+  setup); attack 0.69 -> 0.40 s; End turn 0.30 -> 0.18 s. How: `getTokenFor` (token + role + turn order), reads in
+  parallel, `Dm.saveMove` / `withTurnOrder` save with a guard ("only if unchanged", re-planned on a clash; a work taking
+  `client` still gets the old lock), `sessionCache.js` (logins from memory), pool keeps idle connections 5 min
+  (`db.js`), small move answer `{ moved, turns }`, `tellTable(..., { piecesOnly })` -> 'table-pieces' (the ground isn't
+  re-sent or redrawn; players still get the full board when the fog shows new ground).
+- **Fights:** End combat on the turn bar (asks first); Add to fight: the DM picks a piece not in the fight -> card ->
+  op 'join' (rules `joinFight` / `joiningRoll`, 3 tests): a monster rolls at once; a character waits ("rolling…") until
+  it rolls initiative on its sheet or remote. Whose turn it is never changes.
+- Checks: typecheck, 368/368, full e2e 24 pass + 1 skip (data). Gabriel's test servers (4001/5174) run from this
+  folder: restart his "phone test API" tab for server changes. Next on the lag list: TV frame rate (Gabriel measures).
+
+### 2026-12-03 (phone remote P2–P4 and the trackpad) — Claude (Gabriel: "Go for it" each step; "go track pad instead of dial arrows")
+`feat/phone-controller`, not pushed: P2 `e04972c` (health), P3 `cf898dd` (pad, up follows the TV), P4 `604132e` (the
+board's actions, aiming, ring on the TV, one device at a time), then the trackpad. Details and checks: the spec's P2–P4
+notes. New server bits: `POST /api/tokens/:id/aim`, `apps/server/src/remoteSockets.js` ('tv-up', 'remote-open'/
+'remote-closed' -> 'remotes'). Rules: `sideAlong`, `padSteps` (board/hex.ts, 3 tests). Tune: 'Turn' aimColor/aimGlow/aimOpacity.
+- **For every AI:** `npm run dev` in apps/server is `node --watch`; ending the server by its port leaves the watcher,
+  which restarts the server on the next file change (it grabbed 4001 again and gave empty 502s mid-test). For checks,
+  start it as `node --env-file=../../.env src/index.js`. 14 orphan watchers from today are left on this PC (folder
+  unknown, none serving); Gabriel decides whether to end them. Port 4000's server (12-01) is Gabriel's: untouched.
+- Next: P5 (the drawers), then P6 (an e2e test). Step 20 not ticked: Gabriel tries it on a real phone first.
+
+### 2026-12-03 (phone remote P1) — Claude (Gabriel: "Let's start the remote track", "go ahead and start")
+Branch `feat/phone-controller` (from `feat/site-restyle` at `aaa3e93`), not pushed. Spec `docs/specs/phone-controller.md`
+(Gabriel's answers: a real remote, hex arrow pad that also steps through targets, drawers Actions / Rolls / Inventory /
+Spellbook / Rest / Full sheet, health with − / + and conditions as notes, the board's actions on it, one device at a time,
+up = up on the TV, wake lock, a buzz on your turn). **P1:**
+- `features/play/PlayPage.tsx` at `/campaign/:campId/play`: outside `AppLayout` (no site menus), inside `RequireLogin`
+  (logged out -> login -> back). Shows the player's character (one per tale) and the tale; the DM and a player with no
+  character get a message. Controls come in P2–P5. `features/play/useWakeLock.ts` keeps the screen on.
+- **Join** on the TV's dock (`hud/RemoteJoin.tsx`; `CameraDock` takes children): a big QR code in the middle, drawn into
+  `<body>` with a portal (the dock's transform/blur would pin a fixed child to the dock). New dependency `qrcode-generator`.
+- The tale's page: a **Remote** button for players. New HUD icon `phone`.
+- Checked: typecheck, 361/361, screenshots (iPhone-sized remote in a throwaway tale, deleted after; the TV's Join code).
+- Note: the QR holds the TV page's address, so on a home network open the board on the laptop's IP, not localhost.
+- Test data: in the leftover "Smoke Test Campaign" tales, `smoketest` is the DM and `smoketest2` (no characters) a player.
+
+### 2026-12-03 (status bar seam) — Claude (Gabriel: "some of the themes header doesn't quite match the status bar")
+`feat/site-restyle`, pushed. The status bar is solid (theme-color) but the top bar was 82% see-through, so the
+backdrop shifted its shade by theme. On touch screens (`pointer: coarse`) the bar is solid `--bg` now; theme-color
+is `--bg` too (usePageTheme.js reads it directly). Removed `useHeaderStatusBar` (sheets and DM page set the status
+bar to `--surface` for the old page header the redesign replaced) and its base.css rule. Checked: all 27 themes,
+Home and a sheet, status colour = bar colour; desktop keeps the frosted bar.
+### 2026-12-03 (character form on phones) — Claude (Gabriel: "You can't scroll to the save button in character form", then "have it auto save? ... Do it")
+Branch `fix/form-save-phone` (from `main` at `49fd636`), separate from the phone remote so it can ship now.
+- `3522c0b`: on phones (640px and under) the form leaves room under itself for the app's fixed tab bar
+  (`CharacterForm.module.css`); before, each tab's Save and Create character stayed under it, so no character could
+  be made on a phone.
+- Auto-save: `features/character-form/useAutoSave.ts` + `components/character-form/SaveStatus.tsx`. Each tab's Save
+  button is gone: about a second after the last change the tab saves itself, and again when the tab closes or the page
+  is left. The server checks a whole tab, so a half-done one shows "Not saved yet: <the server's reason>" and saves
+  once complete. Create character waits for any pending save first. e2e: `autoSaved(page)` in helpers.js waits for
+  "Saved ✓" (character, form-species, form-role, form-personality specs).
+- Checked: typecheck, 361/361, the 7 form e2e tests pass (incl. the whole create-a-character journey); phone-sized
+  screenshots. Note: `smoketest`'s character has a stored size its species no longer allows (old data), so its
+  Species tab says "Not saved yet: That size is not allowed for this species" until a size is picked.
+
+### 2026-12-03 (speed) — Claude (Gabriel: "Do 2-5" of the speed list; #1, a paid Render instance, is his)
+`feat/site-restyle`, pushed. Four commits, each measured:
+- **Pictures (90fca44):** `scripts/webp.js` makes `x.png.webp` next to every big picture (754, 371 MB -> 43 MB;
+  run it again after adding pictures). `apps/server/src/webpPictures.js` sends the copy to browsers that show WebP,
+  so no path changes (content pack, saved portraits, CSS). Cache headers: built code 1 year, pictures 1 day,
+  index.html always checked. The site's files are served before the session (no DB read per picture).
+  Not textures/hdri/models (they go to the graphics card). The desktop backdrop (3840 px, 815 KB) was left as is.
+- **Code (0566c51):** every page's code 710 KB -> 172 KB gzipped. PendingAttacks and DmMapBlock took `messageOf`
+  from the table's tableUtils.ts, which pulled three.js into every page; they use sheetTools.ts's now. three.js is
+  its own chunk, loaded only by the table, map editor and dice lab.
+- **Content pack (5f77149):** loads after login (ContentProvider moved into RequireLogin.jsx), not on the login page.
+- **Server (this):** independent reads run together: sceneAnswer (7 -> 2 waits), the move's plan, and tellTable
+  (what other players wait on to see a move). Locally: a move 733 -> 476 ms, a scene 381 -> 172 ms.
+- Checks: typecheck, 361/361, full e2e 24 passed / 1 skipped; production build checked for pictures and the split.
+
+### 2026-12-03 (sheet corners) — Claude (Gabriel: "some weirdness with the sheet corners")
+`feat/site-restyle`, pushed. The grid cell (`.item`, SheetLayout.module.css) clips its block at 16 px, but the blocks
+drew their own corners at 8 px (24 px for Core stats and Traits), so the cell cut across them. Now the cell and all 17
+blocks (the 15 `.block` rules, ActionPanel `.panel`, SheetHeader `.headerBlock`) use `--ui-radius` (14 px), one
+place. Checked: every cell matches its block on the phone tabs and the desktop grid.
+Noticed, left alone: on a 390 px phone, Afflictions needs a third row of chips and scrolls inside its cell.
+
+### 2026-12-03 (iPhone fixes) — Claude (Gabriel's screenshots: Safari and the Home Screen app)
+`feat/site-restyle`, pushed.
+- **Blur over the top of the Home Screen app:** iOS 26.1+ blurs the part of the page under a `black-translucent`
+  status bar, and a page can't turn that off. `index.html` now uses `default`: a solid status bar in the theme-color,
+  the page starting below it. **An app already on the Home Screen keeps the old style until it's removed and added again.**
+- **theme-color was black:** usePageTheme read `color(srgb 0.07 …)` (a color-mix) as 0–255. Fixed; it's now the bar's colour.
+- **Safari's bottom strip:** the page background showed under the tab bar. On phones `html` and the tab bar are both
+  `--surface` now (frost.css, AppBar.module.css).
+- **Zoom on tapping boxes:** GearFilter's dropdowns were 14 px (`font: inherit` beat the global 16 px); now 16 px. On
+  iPhone/iPad only, the viewport gets `maximum-scale=1` (iOS still allows pinch zoom; Android untouched).
+- Manifest colours: the old red `#1a0608` became the Ember background `#121014`.
+- Checked in a phone-sized browser; **still to check on a real iPhone** (the iOS blur can't be reproduced off-device).
+
+### 2026-12-03 (smooth moves) — Claude (the slow token moves; Gabriel: "performance is one of the core rules")
+`feat/site-restyle`, pushed. What the 20 s moves in e2e were, and the fix that makes moves feel instant:
+- The 20.4 s move / 12.6 s attack were the **reaction asks** (opportunity attack: the foe's owner gets 10 s to answer,
+  `ASK_SECONDS`), unanswered in the tests: by design, not slow code.
+- A plain move is **17 queries in a row** (the session, the token, the role, the sheet, two token lists, the locked
+  transaction, then the whole scene for the answer). From this PC each is ~42 ms to Neon, so ~0.7 s locally; Neon and
+  Render are both in Oregon, so live that's roughly 20–50 ms. Not the bottleneck live.
+- The board only moved a token **after the server answered**. Now `useMoveToken` (tableQueries.ts) moves it at once
+  (optimistic): it starts walking the moment it's dropped; the answer confirms or corrects it; a refusal walks it back
+  and shows why. Both the board and the DM minimap use it. Checked in the UI with the server held back 2 s.
+- Left as Gabriel's call (cost): Render's free plan sleeps after 15 min idle (the first click after takes up to a
+  minute), and Neon's compute suspends after 5 min idle (~1 s to wake).
+
+### 2026-12-03 (login freeze) — Claude (Gabriel's phone stuck on "Summoning your stories..." after Log in; "Do it")
+`feat/site-restyle`, pushed. Findings: his phone uses the Render service **`tenebris`** (tenebris-hxir.onrender.com),
+which has **auto-deploy off** and ran the 04:55 UTC code, so pushing main never reaches it (it's deployed by hand). Login
+itself worked; Home's `/api/home` never answered. Couldn't reproduce locally; the pool waited forever by default.
+- `apps/web/src/features/auth/LoginPage.jsx`: "Logging in…" (button disabled) while it runs; after 4 s a note that the
+  server is waking up.
+- `apps/server/src/db.js`: connection wait 10 s, query 30 s, keepAlive, and `pool.on('error')` (a connection Neon drops
+  while idle used to crash the server). A hang now errors and the page's own retry recovers.
+- `apps/server/src/timing.js`: logs requests over 5 s, and ones unanswered after 15 s (method and path only).
+- Checks: typecheck, 361/361, full e2e 24 passed / 1 skipped. The new log caught `POST /api/tokens/:id/move` at 20.4 s
+  and `/act` at 12.6 s in e2e: worth a look (likely waiting on the turn-order lock).
+**Open:** deploying `tenebris` and turning its auto-deploy on are Gabriel's call.
+
+### 2026-12-03 (e2e: turns.spec) — Claude (the one failure left at merge 11bbb8b)
+`feat/site-restyle` fast-forwarded to main (11bbb8b: the merge plus main's 278 monster portraits), then one fix.
+- Not a stale test, not a HUD bug: `turns.spec`'s "More" button wasn't found because the DM's table page was still on
+  its lazy-load loader (App.jsx:48) after 30 s. It passed alone and failed only late in a full one-worker run: the tests
+  open their own windows (`browser.newContext()`, 20 of them) and never closed them, so earlier 3D tables kept drawing
+  in the same browser. The new portraits made each table heavier and tipped it over.
+- `tests/e2e/helpers.js`: `closePagesAfterEach(test)` closes every window after each test; called in actions,
+  campaign, sheet-new and turns specs.
+- Full e2e locally on the merged code: 24 passed, 1 skipped, 0 failed (5.1 min).
+
+### 2026-12-03 (e2e fixes) — Claude (the 6 failing e2e tests after the merge; Gabriel: "Yes")
+Same branch, **`feat/site-restyle`**, not pushed. All 6 were tests to update, none an app bug or the unrun migrations:
+- `playwright.config.js`: **one worker always**. The tests share smoketest's first character; two files at once
+  collided (the BA6 death roll refused by another file's fight; the DM-HP test's "404 before the tale" got 200).
+- `character.spec`: drafts are now cards in Home's "Your characters" (the redesign dropped `#unfinished-character-container`).
+- `form-gear` / `sheet-new` gear filter: follow GearFilter (5e518d1, already on main). The filter test now uses the
+  form's Inventory tab, since the sheet only shows the filter for 5+ weapons.
+- `form-role`: below level 3 callings stay listed but locked (since 9c5c36a); the test checks that.
+- Full e2e locally on one worker: 23 passed, 2 skipped, 0 failed (4.4 min).
+**For the push bot:** re-merge `feat/site-restyle` into main to pick these up; e2e is slower now (one worker).
+
+### 2026-12-03 (later) — Claude (site redesign from the mockups; Gabriel: "Proceed")
+Same branch, **`feat/site-restyle`** (`tenebris-claude`), not merged, not pushed. Mockups: the artifact
+"Eldrid Tales redesign" (claude.ai, private to Gabriel).
+- **`653ca20`:** `components/layout/AppBar.jsx` (+ `appBarKind.js`): one top bar (brand, Home / Tales / Characters,
+  menu, you), a slim strip on the sheets, none on the board / map editor / dice lab; a phone tab bar. The site menu
+  opens from it (an event). `styles/components/layout/Page.module.css`: the page kit every page builds from. Home,
+  Tales, Create tale, the tale page, Login / Register (`AuthLayout.jsx`) rebuilt; a new **Characters page**
+  (`/characters`, Delete lives there now). Inter for the interface. `tests/e2e/login.spec.js` follows the new wording.
+- **This commit:** the sheet pages lose their logo header and footer (the slim strip; `--sheet-chrome` follows it);
+  the roll orb starts bottom right; Join as one card.
+- Checks: typecheck clean, `npm test` 358 pass; every rebuilt page looked at in the browser, desktop and phone.
+  **Not run:** the e2e suite (it shares the smoke-test accounts; run it before merging).
+- **Not built, on purpose:** the mockup's character strip on the sheet: health and core stats are blocks people place
+  with Edit sheet layout, and a fixed strip would duplicate them. Ask Gabriel if he still wants it.
+
+### 2026-12-03 — Claude (site restyle: the whole site in the board's frost look; Gabriel: "full reigns")
+Branch **`feat/site-restyle`** in `tenebris-claude` (cut from `feat/board-ultra` at `c62a97b`), not merged, not pushed.
+- **`84fd98d` foundation:** `styles/base/frost.css` (the site's design tokens, all from the theme's 8 colours; one
+  washed backdrop for every page: `.fixed-bg`); `themes.css` rewritten: 27 muted themes (ids kept, names in
+  `LookSettings.jsx`), every other colour derived in one block; displays Frost / Compact / Clear glass / Minimal /
+  Classic lettering (old ones map onto these); the board HUD takes the same tokens, so it follows the theme.
+- **`9c2575c`:** every non-board stylesheet onto glass and the tokens (old-palette fallbacks gone); sheet block titles
+  as quiet labels; muted meaning colours (damage, heal, ward, death rolls); new `components/layout/PageHeader.jsx`
+  (inventory); the item shop as one compact list; `ui/TabList` as a segmented switch.
+- **`004ffbb`:** the menu as a frosted drawer (page links first, Home / Settings / Log out at the foot, NavLink marks
+  the current page); settings as labelled fields. **This commit:** role list fits its icons, 16px text boxes, `©`.
+- Checks: typecheck clean, `npm test` 353 pass; looked at in the browser: home, campaign, sheet, DM page, inventory,
+  character form, tale list, create tale, login, menu, settings, the board; themes Ember, Moss, Mist.
+- Not touched: the dice lab's colours (Gabriel's), `components/table` beyond the HUD tokens.
+- **Left for later:** the pages' headers and footers are still one copy per page (a shared one would change each
+  page's height maths); `components/ui` Button/Field/Section are unused; the monster sheet and join page not looked at.
 
 ### 2026-12-03 — Claude (board actions BA1 to BA6; Gabriel drove it: "Go for it", "Yes", "Do it")
 Branch **`feat/board-ultra`**, not pushed. Spec: `docs/specs/board-actions.md` (every step has what was built and the

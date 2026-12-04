@@ -1,4 +1,4 @@
-import { Link, useMatch } from 'react-router';
+import { Link, NavLink, useMatch } from 'react-router';
 import { FORM_TAB_LIST } from '../character-form/FormTabs.tsx';
 import { useSheet } from '../../features/sheets/queries.ts';
 import styles from '../../styles/components/layout/Sidebar.module.css';
@@ -20,13 +20,13 @@ function CharacterLinks({ id }) {
 
     return (
         <>
-            <h3 className={styles.characterTitle}>Character Editor</h3>
+            <h3 className={styles.characterTitle}>Character editor</h3>
             {FORM_TAB_LIST.map((tab) => (
                 <Link key={tab.id} className={`${styles.sheetLink} ${styles.sheetSubLink}`} to={`/characters/${id}/edit?tab=${tab.id}`}>
-                    Edit · {tab.long}
+                    {tab.long}
                 </Link>
             ))}
-            <Link className={styles.link} to={`/characters/${id}/inventory`}>Inventory</Link>
+            <NavLink end className={styles.link} to={`/characters/${id}/inventory`}>Inventory</NavLink>
         </>
     );
 }

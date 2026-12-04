@@ -12,6 +12,7 @@
 //      if it needs a slider, add a value to its group in TUNE and read it with useTune().
 //
 // Looks only: nothing here changes the rules, and nothing here is saved on the server.
+import { FrameDriver, useFramesWhile, FRAMES, DRAW_ALWAYS } from './frameDriver.tsx'
 import { createContext, Suspense, useContext, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { PerspectiveCamera, OrthographicCamera, Stars, Sky, useProgress } from '@react-three/drei'
@@ -84,8 +85,10 @@ export const TUNE = {
 
     'Grid': { color: '#6b5236', glow: '#382410', glowStrength: 0.45, roughness: 0.75, edgeInner: 0.91, edgeOuter: 1.035, opacityOn: 0.85, opacityFaint: 0.35 },
 
-    // spotSoftness: how soft the spotlight's edge is (0 = hard); spotReach: how far down it shines
-    'Turn': { spotStrength: 500, spotAngle: 0.14, spotSoftness: 0.8, spotReach: 20, spotColor: '#fff0c8', ringColor: '#ffd966', ringGlow: 2.4, ringOpacity: 0.9 },
+    // spotSoftness: how soft the spotlight's edge is (0 = hard); spotReach: how far down it shines.
+    // aim*: the ring on the creature a player is aiming at from their phone remote (step 20 P4)
+    'Turn': { spotStrength: 500, spotAngle: 0.14, spotSoftness: 0.8, spotReach: 20, spotColor: '#fff0c8', ringColor: '#ffd966', ringGlow: 2.4, ringOpacity: 0.9,
+        aimColor: '#ff5a4a', aimGlow: 3, aimOpacity: 0.95 },
 
     // a token's base and card (Shine = metalness, Rough = roughness, Coat = the clear varnish on top), the gold ring
     // under the selected token, and the health ring's colours
@@ -346,6 +349,7 @@ function SkyDome() {
 // The sky light, the soft fill, the sun (it casts the shadows) and the lamp over the table
 function Lights({ mood, moodName, radius, shadowMapSize, castShadow, photo, gliding }: { mood: MoodTune; moodName: SceneMood; radius: number; shadowMapSize: number; castShadow: boolean; photo: boolean; gliding: boolean }) {
     const t = useTune();
+    useFramesWhile(FRAMES.busy, gliding);      // the time of day changing: the sun and its shadows move for a while
     const fill = t['Fill'], stars = t['Stars'];
     // the fill light's colour follows the time of day as it glides (moodGlide.ts); its picture of the light is redrawn
     // every frame only while the time of day is changing (frames: Infinity), then once and kept
@@ -459,6 +463,7 @@ function TuneCamera({ kind }: { kind?: CameraKind }) {
 // gets the scene, lit by the photo's sky light (lighting/photoSky.ts) and the sun. Its values: 'Photo' in TUNE.
 function BoardPhoto({ photo, drawWhenOff, mood }: { photo: boolean; drawWhenOff: boolean; mood: MoodTune }) {
     const look = useTune()['Photo'];
+    useFramesWhile(FRAMES.busy, photo);      // the path tracer builds its picture over many frames
     // ready: photo mode has been on, with nothing loading, for 0.7 s. The loading state is checked a few times a second
     // (subscribing to it re-renders this while other parts of the board are still rendering, which React warns about).
     const [ready, setReady] = useState(false);
@@ -540,9 +545,23 @@ function TuneStage({ look, radius, frame, noEffects, cameraKind, children }: { l
     );
 }
 
+// How sharp the board is drawn: the Graphics setting's, but on a huge screen at most maxPixels (graphicsSettings.ts):
+// a 5120 x 1440 ultrawide on High draws at 75% and the browser scales it up. Follows the window's size.
+function useCappedDpr(dpr: number, maxPixels: number | null) {
+    const [area, setArea] = useState(() => window.innerWidth * window.innerHeight);
+    useEffect(() => {
+        const resized = () => setArea(window.innerWidth * window.innerHeight);
+        window.addEventListener('resize', resized);
+        return () => window.removeEventListener('resize', resized);
+    }, []);
+    if (!maxPixels) return dpr;
+    return Math.min(dpr, Math.sqrt(maxPixels / Math.max(1, area)));
+}
+
 // The board's canvas: the renderer's own settings (from the player's Graphics settings), the stage, and the panel
 export function TunedCanvas({ look, radius, frame, noEffects, cameraKind, children }: { look: SceneLook; radius: number; frame: BoardFrame; noEffects: boolean; cameraKind?: CameraKind; children: ReactNode }) {
     const graphics = useGraphics();
+    const dpr = useCappedDpr(graphics.dpr, graphics.maxPixels);
     return (
         <>
             {/* the panel sits on the left, under the Boards button, so it never covers the toolbar */}
@@ -550,7 +569,12 @@ export function TunedCanvas({ look, radius, frame, noEffects, cameraKind, childr
                 <Leva fill hidden={!TUNING} collapsed={false} titleBar={{ title: 'Tune (copy values to keep them)', filter: true }} />
             </div>
             {/* the camera is set inside, by TuneCamera (Tune -> Camera -> type) */}
-            <Canvas key={graphics.level} shadows={graphics.shadows !== 'off'} dpr={graphics.dpr} gl={{ antialias: graphics.antialias }}>
+            {/* frameloop demand: a new picture only when frameDriver.tsx asks (busy 60, gentle 30, still 0), not every screen refresh */}
+            {/* antialias: the canvas smooths edges itself only when the effects don't (they smooth the picture with their own
+                multisampling, and the canvas's would then only smooth the finished flat picture: work for nothing) */}
+            <Canvas key={graphics.level} frameloop={DRAW_ALWAYS ? 'always' : 'demand'} shadows={graphics.shadows !== 'off'} dpr={dpr}
+                gl={{ antialias: graphics.antialias && (noEffects || !TUNE['Show'].effects) }}>
+                {!DRAW_ALWAYS && <FrameDriver />}
                 <TuneStage look={look} radius={radius} frame={frame} noEffects={noEffects} cameraKind={cameraKind}>{children}</TuneStage>
             </Canvas>
         </>

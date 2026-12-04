@@ -7,10 +7,10 @@ import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import Loader from '../../components/ui/Loader.jsx';
+import { useKeepAwake } from '../../hooks/useKeepAwake.ts';
 import socket from '../../utils/socket.js';
 import sheet from '../../styles/components/sheets/Sheet.module.css';
 import layout from '../../styles/features/sheets/CharacterSheetPage.module.css'; // the sheet pages' header, footer and sheet area
-import useHeaderStatusBar from '../../hooks/useHeaderStatusBar.ts';
 import SheetLayout from '../../components/sheets/SheetLayout.tsx';
 import type { FeedEntry } from '../../components/sheets/blocks/RollFeed.tsx';
 import { messageOf, useCharacterSheetTools, useMonsterSheetTools, type Reporter } from '../sheets/sheetTools.ts';
@@ -25,6 +25,7 @@ type Pick = { id: number; turnKey: string } | null;
 
 export default function DmPage() {
     const { campId = '' } = useParams();
+    useKeepAwake();                 // the free server doesn't fall asleep mid-session (useKeepAwake.ts)
     const page = useDmPage(campId);
     const change = useDmChange(campId);
     const queryClient = useQueryClient();
@@ -32,7 +33,6 @@ export default function DmPage() {
     const nextId = useRef(1);
     const [pickedMonster, setPickedMonster] = useState<Pick>(null);
     const [pickedPlayer, setPickedPlayer] = useState<Pick>(null);
-    useHeaderStatusBar(); // the phone's status bar matches the header
 
     const addToFeed = (who: string, text: string) =>
         setFeed((old) => [{ id: nextId.current++, who, text }, ...old].slice(0, 40));
@@ -94,17 +94,10 @@ export default function DmPage() {
 
     return (
         <DmContext.Provider value={dm}>
-            <header id={layout.siteTitle}>
-                <img src="/icons/Logo.png" alt="Eldrid Tales Logo" className={layout.titleLogo} />
-            </header>
-
             <div className={`${sheet.page} ${layout.sheetArea}`}>
                 <SheetLayout kind="dm" />
             </div>
 
-            <footer className={layout.footer}>
-                <p>copyrite Eldrid Tales LLC</p>
-            </footer>
             {/* a monster's reactions (opportunity attacks included) ask the DM here, and a Mad creature's wheel spins */}
             <ReactionAsk />
             <ReactionWait />

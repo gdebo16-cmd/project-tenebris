@@ -196,6 +196,32 @@ export function setPanelTabs(layout: SheetLayout, tabs: PanelTab[], blocks: read
     return checkLayout({ ...copy(layout), panelTabs: [...tabs] }, blocks, device, kind);
 }
 
+// The block covering a cell (other than `except`), or null: dropping a dragged block on it swaps the two (swapBlocks)
+export function blockAt(layout: SheetLayout, col: number, row: number, except?: string): string | null {
+    const hit = layout.items.find((i) => i.block !== except && col >= i.col && col < i.col + i.colSpan && row >= i.row && row < i.row + i.rowSpan);
+    return hit ? hit.block : null;
+}
+
+// Two blocks trade places: each takes the other's spot and size. It always fits, since the two spots were free of
+// everything else already.
+export function swapBlocks(layout: SheetLayout, a: string, b: string): Result {
+    const next = copy(layout);
+    const x = next.items.find((i) => i.block === a), y = next.items.find((i) => i.block === b);
+    if (!x || !y) return { error: 'That block is not on the sheet' };
+    if (x === y) return { layout: next };
+    const spotX = { col: x.col, row: x.row, colSpan: x.colSpan, rowSpan: x.rowSpan };
+    Object.assign(x, { col: y.col, row: y.row, colSpan: y.colSpan, rowSpan: y.rowSpan });
+    Object.assign(y, spotX);
+    return { layout: next };
+}
+
+// The whole layout flipped left to right (the panel on the other side). Nothing can overlap that didn't before.
+export function mirrorLayout(layout: SheetLayout): SheetLayout {
+    const next = copy(layout);
+    for (const it of next.items) it.col = GRID.columns - (it.col + it.colSpan - 1) + 1;
+    return next;
+}
+
 // ---- The mobile layout: a stack of blocks, one under another ----
 
 // Items stacked in reading order: column 1, full width, rows numbered 1, 2, 3 … (heights kept)

@@ -5,7 +5,8 @@ import { useMemo, useState } from 'react';
 import { type Hex } from '@tenebris/rules/board';
 import sheet from '../../styles/components/sheets/Sheet.module.css';
 import { useScene, useTableSync, useMoveToken, type Token } from '../../features/table/hooks/tableQueries.ts';
-import { messageOf } from '../../features/table/hooks/tableUtils.ts';
+// from the sheets' tools, not the table's: tableUtils.ts brings the whole 3D engine into every page's download
+import { messageOf } from '../../features/sheets/sheetTools.ts';
 import { tokenFor } from '../table/panels/TurnBar.tsx';
 import { useDmTools } from './DmContext.tsx';
 import { Minimap, type MinimapToken } from './Minimap.tsx';

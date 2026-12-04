@@ -72,7 +72,7 @@ function AccountForm({ saved }) {
                     <button className={styles.profileButton} type="submit">Update Account</button>
                 </article>
             </form>
-            <button className={styles.profileButton} type="button" onClick={deleteAccount}>Delete Profile</button>
+            <button className={`${styles.profileButton} ${styles.danger}`} type="button" onClick={deleteAccount}>Delete profile</button>
         </section>
     );
 }

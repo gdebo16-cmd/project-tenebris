@@ -33,10 +33,10 @@
 }
 
 .slot {
-    border: 1px solid var(--border, #b27f50);
+    border: 1px solid var(--border);
     border-radius: 0.5rem;
     padding: 0.5rem 0.7rem;
-    background: color-mix(in srgb, var(--bg, #d4af37) 15%, var(--surface, #1a1030));
+    background: color-mix(in srgb, var(--ui-glass-deep) 15%, var(--ui-glass));
 }
 
 .slotHead {
@@ -65,10 +65,10 @@
 
 .slotButton {
     flex: none;
-    border: 1px solid var(--border, #b27f50);
+    border: 1px solid var(--border);
     border-radius: 0.4rem;
     padding: 0.25rem 0.7rem;
-    background: var(--surface, #1a1030);
+    background: var(--ui-glass);
     color: inherit;
     cursor: pointer;
 }
@@ -84,9 +84,9 @@
     width: 100%;
     box-sizing: border-box;
     padding: 0.35rem 0.5rem;
-    border: 1px solid var(--border, #b27f50);
+    border: 1px solid var(--border);
     border-radius: 0.4rem;
-    background: var(--surface, #1a1030);
+    background: var(--ui-glass);
     color: inherit;
 }
 
@@ -110,16 +110,16 @@
     width: 100%;
     text-align: left;
     padding: 0.4rem 0.6rem;
-    border: 1px solid var(--border, #b27f50);
+    border: 1px solid var(--border);
     border-radius: 0.4rem;
-    background: var(--surface, #1a1030);
+    background: var(--ui-glass);
     color: inherit;
     cursor: pointer;
 }
 
 .choiceSelected {
-    background: color-mix(in srgb, var(--bg, #d4af37) 45%, var(--surface, #1a1030));
-    outline: 2px solid var(--border, #b27f50);
+    background: color-mix(in srgb, var(--ui-glass-deep) 45%, var(--ui-glass));
+    outline: 2px solid var(--border);
 }
 
 .choiceName {
@@ -129,7 +129,7 @@
 .tag {
     font-size: 0.75rem;
     padding: 0 0.4rem;
-    border: 1px solid var(--border, #b27f50);
+    border: 1px solid var(--border);
     border-radius: 1rem;
     opacity: 0.85;
 }

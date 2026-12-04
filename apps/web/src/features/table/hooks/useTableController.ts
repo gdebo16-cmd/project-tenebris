@@ -1,10 +1,11 @@
 import { useMemo, useState, useRef, useEffect, useCallback } from 'react'
-import { boardOf, boardHexes, wallsOf, sightOf, hexKey, hexFromKey, objectKeyAt, modelFootprint, TURNS, type SceneLook, type Hex, type Feature, type FeatureChange } from '@tenebris/rules/board'
+import { boardOf, boardHexes, findWalk, wallsOf, sightOf, hexKey, hexFromKey, objectKeyAt, modelFootprint, TURNS, NEW_GROUP, type SceneLook, type Hex, type Feature, type FeatureChange } from '@tenebris/rules/board'
 import { shownTurn } from '../../../components/table/board/models/BoardModels.tsx'
 import { useParams, useSearchParams } from 'react-router'
 import { useScene, usePaint, usePlaceToken, useMoveToken, useRemoveToken, useTableSync, useSetLook, useTableFeed, useTableAct, useAddAffliction, useAddOverlay, useRemoveOverlay, useResetFog, useClearMap, useChangeFeature, useTokenActions, type Token, type PlaceRequest } from './tableQueries.ts'
 import { DECLARE, useDeclareAttack } from './attackQueries.ts'
-import { turnBudgetOf } from './turnBudget.ts'
+import { useRemotesOpen } from './remoteQueries.ts'
+import { turnBudgetOf, tokenKey } from './turnBudget.ts'
 import { FEET_PER_HEX } from '@tenebris/rules/board'
 import { visibleFrom } from '@tenebris/rules/sight'
 import { type CameraStyle } from '../../../components/table/board/BoardCamera.tsx'
@@ -58,6 +59,7 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
     const [placing, setPlacing] = useState('');                       // 'character:3', 'monster:7' or 'summon'
     const [summonName, setSummonName] = useState('');
     const [summonOwner, setSummonOwner] = useState('');               // a player's user id, or '' for the DM
+    const [placeGroup, setPlaceGroup] = useState('');                 // TV2: the Map Editor group a monster waits in ("Ambush")
     const [summonKind, setSummonKind] = useState('');                 // the stat block it gets: a monster's id from the pack (E2c)
     const [message, setMessage] = useState('');
     // Token names are page elements drawn over the board. They go in the board's own box: without a box named
@@ -65,8 +67,12 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
     const boardRef = useRef<HTMLDivElement>(null);
     const lines = useMemo(() => gridLines(hexes, heights), [hexes, heights]);
 
-
-    const isDm = data?.isDm ?? false;
+    // Two different things (step 21, the TV runs the session; Gabriel, 2026-12-03: "player display needs the same bar"):
+    //   seesAsDm : this board holds the DM's view (everything). Only what's DRAWN follows it (the fog): on the TV it's
+    //              false, so the room sees the players' view: their fog, no monster HP, no hidden monsters.
+    //   isDm     : this person may use the DM's tools here: the DM's own board, and the TV the DM opened (dmTools).
+    const seesAsDm = data?.isDm ?? false;
+    const isDm = seesAsDm || !!data?.dmTools;
     const tokens = data?.tokens ?? [];
     // ---- step 17: acting, shapes on the board, the feed. Step 18: the fog. ----
     const overlays = data?.overlays ?? NO_OVERLAYS;
@@ -261,6 +267,8 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
     // whose turn it is, and where they stand (for the spotlight, the ring and the camera)
     const turns = editing ? null : data?.turns ?? null;   // the editor has no turn order on show
     const current = turns && turns.order.length > 0 ? tokenFor(turns.order[turns.turn % turns.order.length], tokens) : null;
+    const currentId = current?.id ?? null;                           // whose turn it is (their token)
+    const spotId = currentId ?? selectedToken?.id ?? null;      // who the turn ring and spotlight are on (currentAt ?? selectedAt)
     const currentAt = useMemo<[number, number, number] | null>(() => {
         if (!current) return null;
         const [x, , z] = hexToWorld(current, 1);
@@ -274,7 +282,15 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
         return [x, 0.1 + liftOf(heights, selectedToken), z];
     }, [selectedToken?.q, selectedToken?.r, heights]);
 
-    const canMove = (t: Token) => isDm || t.ownerId === data?.userId;
+    // step 20: while this player's phone remote is open, they move and act from it, not from this board
+    const onPhone = useRemotesOpen(board).includes(data?.userId ?? -1) && !isDm;
+    // In a fight only the creature whose turn it is may be picked to move or act, the DM's too (Gabriel, 2026-12-03; the
+    // server refuses the rest as well). A summon always has a turn of its own (Gabriel, 2026-12-03).
+    const offTurn = (t: Token) => {
+        if (!turns || turns.order.length === 0) return false;           // out of a fight (and in the Map Editor)
+        return t.id !== current?.id;                                    // (no current: a creature this board isn't shown has the turn)
+    };
+    const canMove = (t: Token) => !offTurn(t) && (isDm || (t.ownerId === data?.userId && !onPhone));
 
     // ---- first person (camera C4 / turn economy E7): look through a token's eyes ----
     // The DM can look through any token, a player through their own (the same tokens they may move). Fog applies: the
@@ -311,7 +327,7 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
         }
         return best;
     }, [eyesId]);   // eslint-disable-line react-hooks/exhaustive-deps -- on purpose: only when Eyes opens on a token
-    const lookThrough = (t: Token | null) => setEyesId(t && canMove(t) ? t.id : null);
+    const lookThrough = (t: Token | null) => setEyesId(t && (isDm || t.ownerId === data?.userId) ? t.id : null);   // looking is fine with a remote open
     // E3: in a fight, on the selected token's own turn, the way it would walk is shown, red past the movement it has
     // left (HoverLayer). Out of a fight, or off its turn, nothing is drawn (the board stays clean, as before).
     const movable = !editing && selectedToken && canMove(selectedToken) ? selectedToken : null;
@@ -328,7 +344,8 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
     function placeRequest(): PlaceRequest | null {
         const [kind, id] = placing.split(':');
         if (kind === 'character') return { kind, characterId: Number(id) };
-        if (kind === 'monster') return { kind, campaignMonsterId: Number(id) };
+        // TV2: a monster placed in the Map Editor always waits in a group, off the players' board until revealed
+        if (kind === 'monster') return { kind, campaignMonsterId: Number(id), ...(editing ? { group: placeGroup.trim() || NEW_GROUP } : {}) };
         if (kind === 'summon') return summonKind ? { kind, monsterId: Number(summonKind), name: summonName, ownerId: summonOwner ? Number(summonOwner) : null } : null;
         return null;
     }
@@ -358,8 +375,17 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
             if (there) afflict(there);
             else setMessage('Click a creature');
         } else if (tool.type === 'move' && selectedToken) {
+            // the turn moved on since it was picked
+            if (offTurn(selectedToken)) return setMessage(`It's ${current?.name ?? 'someone else'}'s turn`);
+            // In a counted move (a fight, its turn) check the walk first, as the server will: a move it can't afford
+            // isn't sent, so the piece never jumps there and back (Gabriel, 2026-12-03: "that seems to make the computer
+            // lag out"). walkPlan is the path preview's own plan (movement left, in hexes).
+            if (walkPlan && !findWalk(walkPlan.from, hex, walkPlan.board, walkPlan.budget, { radius: frame.board })) {
+                return setMessage(`Not enough movement to get there (${walkPlan.budget * FEET_PER_HEX} ft left)`);
+            }
+            // the piece stays picked after it moves, ready for its next move or action (Gabriel, 2026-12-03)
             move.mutate({ tokenId: selectedToken.id, q: hex.q, r: hex.r }, {
-                onSuccess: (answer) => { setMessage(answer.stopped ?? ''); setSelected(null); },
+                onSuccess: (answer) => setMessage(answer.stopped ?? ''),
                 onError: (err) => setMessage(messageOf(err)),
             });
         } else if (selecting && !sweeping) {
@@ -413,7 +439,11 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
         if (tool.type !== 'move') return;           // other tools act on the hex underneath
         e.stopPropagation();                        // don't also click the hex below
         if (wasDrag(e)) return;
-        if (!canMove(token)) return setMessage(`${token.name} isn't yours to move`);
+        if (onPhone && token.ownerId === data?.userId) return setMessage('Playing from your phone: move and act on the remote');
+        // in a fight the DM may still pick a piece that isn't in it (Add to fight's card); it doesn't move
+        const outsideFight = isDm && !!turns && !turns.order.some((o) => `${o.kind}:${o.id}` === tokenKey(token));
+        if (offTurn(token) && !outsideFight) return setMessage(`It's ${current?.name ?? 'someone else'}'s turn: only they move now`);
+        if (!canMove(token) && !outsideFight) return setMessage(`${token.name} isn't yours to move`);
         setMessage('');
         setPicked([]);                              // a token or objects: one kind of selection at a time
         setSelected(selected === token.id ? null : token.id);
@@ -421,7 +451,7 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
 
 
     return {
-        hexes, radius, frame, campId, editing, tv, eyesToken, eyesAt, eyesFace, shownTokens, shownFog, lookThrough, data, error, terrain, walkPlan, move, remove, cameraStyle, setCameraStyle, followTurn, setFollowTurn, showcase, setShowcase, director, setDirector, fitKey, setFitKey, surfaces, features, walls, look, heights, setLook, dpr, showPerf, noEffects, tool, setTool, selected, setSelected, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, summonKind, setSummonKind, message, setMessage, boardRef, lines, isDm, tokens, overlays, fog, feed, removeOverlay, resetFog, acting, setActing, brush, setBrush, clearMap, painting, shapeOrigin, newest, notices, selectedToken, turns, currentAt, selectedAt, canMove, done, onHexClick, onStroke, onTokenClick, mode, selectedObject, selectedObjects, clearObjects: () => setPicked([]), sweep, setSweep, eraseWhat: erasing, setEraseWhat, turnObject, sizeObject, objectMode, setObjectMode, deleteObject,
+        hexes, radius, frame, campId, editing, tv, seesAsDm, eyesToken, eyesAt, eyesFace, shownTokens, shownFog, lookThrough, data, error, terrain, walkPlan, move, remove, cameraStyle, setCameraStyle, followTurn, setFollowTurn, showcase, setShowcase, director, setDirector, fitKey, setFitKey, surfaces, features, walls, look, heights, setLook, dpr, showPerf, noEffects, tool, setTool, selected, setSelected, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, summonKind, setSummonKind, placeGroup, setPlaceGroup, message, setMessage, boardRef, lines, isDm, tokens, overlays, fog, feed, removeOverlay, resetFog, acting, setActing, brush, setBrush, clearMap, painting, shapeOrigin, newest, notices, selectedToken, turns, currentAt, selectedAt, spotId, currentId, canMove, done, onHexClick, onStroke, onTokenClick, mode, selectedObject, selectedObjects, clearObjects: () => setPicked([]), sweep, setSweep, eraseWhat: erasing, setEraseWhat, turnObject, sizeObject, objectMode, setObjectMode, deleteObject,
     };
 }
 

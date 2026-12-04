@@ -9,12 +9,14 @@ import { CombatSetup } from './CombatSetup.tsx'
 import { ShapeList } from '../toolbar/ShapePanels.tsx'
 import { Feed } from './Feed.tsx'
 import { TurnBar } from './TurnBar.tsx'
+import { AddToFight, inFight } from './AddToFight.tsx'
 import { BoardSize } from '../toolbar/BoardSize.tsx'
 import { SelectedObjectCard } from './SelectedObjectCard.tsx'
 import { ReactionAsk, ReactionWait } from './ReactionAsk.tsx'
 import { MadnessWheel } from './MadnessWheel.tsx'
 import { CameraMenu, CameraDock } from '../hud/CameraMenu.tsx'
 import { BoardPill } from '../hud/BoardPill.tsx'
+import { RemoteJoin } from '../hud/RemoteJoin.tsx'
 import '../../../styles/components/table/hud.css'
 
 // The HUD laid over the board (the Canvas itself is BoardCanvas.tsx). Its look: styles/components/table/hud.css.
@@ -24,11 +26,16 @@ import '../../../styles/components/table/hud.css'
 //   right        : the open panel, and the selected token's or object's card
 //   left         : what just happened (the feed)
 export function TablePanels({ c }: { c: TableController }) {
-    const { campId, editing, data, remove, look, setLook, tool, setTool, setSelected, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, summonKind, setSummonKind, message, setMessage, isDm, tokens, overlays, feed, removeOverlay, resetFog, acting, setActing, brush, setBrush, clearMap, shapeOrigin, selectedToken, turns, canMove, done, mode } = c;
+    const { campId, editing, data, remove, look, setLook, tool, setTool, setSelected, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, summonKind, setSummonKind, placeGroup, setPlaceGroup, message, setMessage, isDm, tokens, overlays, feed, removeOverlay, resetFog, acting, setActing, brush, setBrush, clearMap, shapeOrigin, selectedToken, turns, canMove, done, mode } = c;
     const scene = data?.scene;
     // BA1: the card (the action choice) for anything this person may act for: a player's own, any token for the DM.
-    // Never on the TV (the players' view)
-    const showCard = !editing && !c.tv && !!selectedToken && tool.type === 'move' && canMove(selectedToken);
+    // On the TV too when the DM runs the session from it (step 21: the card shows actions, never a monster's numbers)
+    const showCard = !editing && !!selectedToken && tool.type === 'move' && canMove(selectedToken);
+    // the TV's players' view: with the DM's tools (the DM opened it, step 21) or, for anyone else, only the camera
+    const tvTools = c.tv && isDm;
+    // Add to fight: the DM picked a piece that isn't in the running fight
+    const fightOn = !!turns && turns.order.length > 0;
+    const showJoin = !editing && isDm && fightOn && !!selectedToken && inFight(selectedToken, turns) !== 'in';
     // Changes to the board's look are sent one at a time, each after the one before has come back. The server saves
     // the whole look on every change, so two sent together would each save over the other (pick Dusk, then Rain
     // quickly, and only one would stick).
@@ -39,8 +46,9 @@ export function TablePanels({ c }: { c: TableController }) {
     };
     return (
         <>
-            {/* E6: the players' view (the TV) has no tools panel: the DM works from the DM window */}
-            {!c.tv && <Toolbar
+            {/* the tools: the DM's (the TV's too, step 21) or a player's; a TV view without the DM gets only the camera, below */}
+            {(!c.tv || tvTools) && <Toolbar
+                isDm={isDm}
                 mode={mode}
                 data={data}
                 tool={tool}
@@ -48,7 +56,7 @@ export function TablePanels({ c }: { c: TableController }) {
                 placing={placing} setPlacing={setPlacing}
                 summonName={summonName} setSummonName={setSummonName}
                 summonOwner={summonOwner} setSummonOwner={setSummonOwner}
-                summonKind={summonKind} setSummonKind={setSummonKind}
+                summonKind={summonKind} setSummonKind={setSummonKind} placeGroup={placeGroup} setPlaceGroup={setPlaceGroup}
                 selectedToken={selectedToken}
                 selectedObject={c.selectedObject}
                 onTurnObject={c.turnObject}
@@ -63,7 +71,7 @@ export function TablePanels({ c }: { c: TableController }) {
                 brush={brush} setBrush={setBrush}
                 sweep={c.sweep} setSweep={c.setSweep}
                 eraseWhat={c.eraseWhat} setEraseWhat={c.setEraseWhat}
-                dockExtras={<CameraMenu c={c} />}
+                dockExtras={<><CameraMenu c={c} />{c.tv && <RemoteJoin campId={campId} />}</>}
                 boardSize={mode === 'editor' && scene ? (
                     <BoardSize scene={scene} error={setLook.error ? messageOf(setLook.error) : undefined}
                         onChange={(change) => sendLook(scene.id, change)} />
@@ -84,9 +92,11 @@ export function TablePanels({ c }: { c: TableController }) {
             {/* A2b-5: a Mad creature's wheel, on every screen (the TV too) */}
             {!editing && <MadnessWheel />}
             {/* the turn order, portraits across the top (TurnBar.tsx) */}
-            <TurnBar turns={turns} tokens={tokens} />
+            <TurnBar turns={turns} tokens={tokens} campId={campId} dm={isDm} setMessage={setMessage} />
+            {/* Add to fight (the DM's): a piece picked during a fight that isn't in it */}
+            {showJoin && selectedToken && <AddToFight campId={campId} token={selectedToken} turns={turns} setMessage={setMessage} />}
             {/* BA3: Initiate combat (the DM's button) and the lineup while players roll on their sheets */}
-            {!editing && <CombatSetup campId={campId} turns={turns} isDm={isDm} tv={c.tv} setMessage={setMessage} />}
+            {!editing && <CombatSetup campId={campId} turns={turns} isDm={isDm} tv={c.tv && !isDm} setMessage={setMessage} />}
             {/* the selected objects' controls (table toolbar TB4): there whatever panel is open */}
             <SelectedObjectCard objects={c.selectedObjects} onTurn={c.turnObject} onSize={c.sizeObject}
                 mode={c.objectMode} setMode={(next) => { c.setObjectMode(next); setMessage(''); }}
@@ -98,8 +108,8 @@ export function TablePanels({ c }: { c: TableController }) {
             )}
             {/* BA2: who attacks whom, on every board at the table (the TV too) */}
             {!editing && <AttackBanner campId={campId} />}
-            {/* the players' view (the TV) has no tools, only the camera */}
-            {c.tv && <CameraDock c={c} />}
+            {/* a TV view without the DM's tools: only the camera, and Join (step 20: the QR code for the phone remote) */}
+            {c.tv && !tvTools && <CameraDock c={c}><RemoteJoin campId={campId} /></CameraDock>}
             {!editing && <BoardPill c={c} />}
         </>
     );

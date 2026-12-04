@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './styles/themes/themes.css'
+import './styles/base/frost.css'
 import './styles/base/base.css'
 import App from './App.jsx'
 import { QueryClientProvider } from '@tanstack/react-query'

@@ -7,7 +7,7 @@
     letter-spacing: 0.06em;
     text-transform: uppercase;
     opacity: 0.75;
-    border-bottom: 1px solid var(--border, #b27f50);
+    border-bottom: 1px solid var(--border);
     padding-bottom: 0.5rem;
     margin-bottom: 0.5rem;
 }
@@ -21,15 +21,19 @@
     box-sizing: border-box;
     gap: 8px;
     padding: 12px;
-    border-radius: .5rem;
-    background: var(--surface, #1a1030);
-    border: 1px solid var(--border, #b27f50);
+    border-radius: var(--ui-radius);   /* the same as the grid cell around it (SheetLayout.module.css) */
+    background: var(--ui-glass);
+    border: 1px solid var(--border);
 }
 
 .title {
     margin: 0;
-    font-family: Almendra, Georgia, serif;
-    font-size: 24px;
+    font-family: var(--ui-font);
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ui-muted);
     line-height: 1.1;
 }
 
@@ -59,8 +63,8 @@
     min-width: 0;
     padding: 2px;   /* the tile stretches to fill, so its content just sits centred: no room lost to padding on a short tile */
     border-radius: 10px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid var(--border, #b27f50);
+    background: var(--ui-chip);
+    border: 1px solid var(--border);
     color: inherit;
     font: inherit;
     cursor: pointer;
@@ -74,8 +78,8 @@
 
 /* trained skills */
 .tileOn {
-    border-color: var(--accent, #d4af37);
-    background: color-mix(in srgb, var(--accent, #d4af37) 25%, transparent);
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 25%, transparent);
 }
 
 .tileLabel {

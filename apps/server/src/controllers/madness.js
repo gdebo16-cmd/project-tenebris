@@ -138,6 +138,6 @@ async function walkTo(io, campId, scene, token, creature, to) {
     if (out.error) return out;
     if (standFt > 0) await saveConditionsOf(token, { ...storeConditions(creature.conditions, creature.causes), ground: false });     // it got up
     tellTurns(io, campId, out.initiative);
-    await tellTable(io, campId, await Scenes.getScene(scene.id));
+    await tellTable(io, campId, await Scenes.getScene(scene.id), { piecesOnly: true });
     return {};
 }

@@ -1,32 +1,35 @@
-/* Global base rules for form controls, used on every page (was the element half of components.css). */
+/* Global base rules for form controls, used on every page. Their look: the Frost tokens (frost.css).
+   16px text in boxes: smaller makes phones zoom in when a box is tapped. */
 input[type="text"],
 input[type="email"],
-input[type="password"] {
-  font-size: 2rem; 
-}
-
+input[type="password"],
+input[type="number"],
+input[type="search"],
+textarea,
 select {
     font: inherit;
-    color: var(--txt-color-1);
-    background-color: var(--bgc-char-stat);
-    border: var(--tileBorder);
-    border-radius: var(--rad1);
+    font-size: 16px;
+    color: var(--ui-text);
+    background-color: var(--ui-field);
+    border: 1px solid var(--ui-line);
+    border-radius: var(--ui-radius-sm);
 }
-
-select:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 1px;
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+input[type="number"]:focus,
+input[type="search"]:focus,
+textarea:focus,
+select:focus {
+    outline: none;
+    border-color: color-mix(in srgb, var(--ui-accent) 70%, transparent);
 }
+select option, select optgroup { background: var(--ui-glass-solid); color: var(--ui-text); }
+input::placeholder, textarea::placeholder { color: var(--ui-faint); }
+input[type="range"], input[type="checkbox"], input[type="radio"] { accent-color: var(--ui-accent); }
 
 body {
   margin: 0;
-}
-
-/* A page can ask for the status bar to match its header: <html data-status-bar="surface">.
-   usePageTheme reads --status-bar for the theme-color tag, and the html background covers newer Safari. */
-html[data-status-bar="surface"] {
-  --status-bar: var(--surface);
-  background-color: var(--surface);
 }
 
 /* Phone header: the status-bar inset plus a comfortable bar. Every page's header and the menu button use it,

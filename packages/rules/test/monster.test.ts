@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { monsterToCreature, healthWord, monsterGlimpse, applyMonsterHp, applyMonsterTempHp, checkAddMonster, checkNotes, groupCatalog, rankLabel, MONSTER_FACTIONS, MONSTER_RANKS, type PackMonster, type CampaignMonsterRow } from '../src/monster.ts';
+import { monsterToCreature, healthWord, monsterGlimpse, applyMonsterHp, applyMonsterTempHp, checkAddMonster, checkNotes, groupCatalog, findInCatalog, rankLabel, MONSTER_FACTIONS, MONSTER_RANKS, type PackMonster, type CampaignMonsterRow } from '../src/monster.ts';
 import { resolveAct } from '../src/actions.ts';
 import { fixedDice } from './helpers.ts';
 
@@ -122,6 +122,21 @@ test('groupCatalog: one group per faction in the DM order, weakest first, and a 
     assert.deepEqual(groupCatalog(list, 'chorus').map((g) => g.label), ['Hollows', 'Peoples · Orcs']);
     assert.equal(rankLabel('bishop'), 'Bishop');
     assert.equal(rankLabel(null), 'Unranked');
+});
+
+test('findInCatalog: every word in the name, faction or rank; and a faction filter', () => {
+    const list = [
+        { id: 3, name: 'Gaunt', faction: 'hollows', rank: 'rook', threat: 5 },
+        { id: 1, name: 'Husk', faction: 'hollows', rank: 'chorus', threat: 1 },
+        { id: 5, name: 'Orc Shieldhand', faction: 'orcs', rank: 'chorus', threat: 1 },
+    ];
+    const names = (found: { name: string }[]) => found.map((m) => m.name);
+    assert.deepEqual(names(findInCatalog(list)), ['Gaunt', 'Husk', 'Orc Shieldhand']);          // nothing typed: all
+    assert.deepEqual(names(findInCatalog(list, { search: 'husk' })), ['Husk']);                   // any case
+    assert.deepEqual(names(findInCatalog(list, { search: 'hollows' })), ['Gaunt', 'Husk']);       // the faction's name
+    assert.deepEqual(names(findInCatalog(list, { search: 'hollows rook' })), ['Gaunt']);          // every word
+    assert.deepEqual(names(findInCatalog(list, { search: 'chorus', faction: 'orcs' })), ['Orc Shieldhand']);
+    assert.deepEqual(names(findInCatalog(list, { search: 'dragon' })), []);
 });
 
 test('every monster in the content pack has a known faction and rank', () => {

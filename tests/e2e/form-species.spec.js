@@ -1,6 +1,6 @@
 // R4.4: the species tab saves, and a size above Large is refused even if the request is edited.
 import { test, expect } from '@playwright/test';
-import { login } from './helpers.js';
+import { login, autoSaved } from './helpers.js';
 
 test('species tab keeps a save and refuses a size above Large', async ({ page }) => {
     await login(page);
@@ -33,9 +33,7 @@ test('species tab keeps a save and refuses a size above Large', async ({ page })
     expect(sizeNames.join(' ')).not.toMatch(/Enormous|Titanic/);
 
 
-    const saveResponse = page.waitForResponse((res) => res.url().includes('/form/species') && res.request().method() === 'PUT');
-    await page.getByRole('tabpanel').getByRole('button', { name: 'Save' }).click();
-    expect((await saveResponse).ok()).toBeTruthy();
+    await autoSaved(page);                       // the tab saves by itself
 
     await page.reload();
     await expect(species).toHaveValue(String(withVariant.id));

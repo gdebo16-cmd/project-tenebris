@@ -3,18 +3,20 @@
 // (/api/sheets/character/:id/… and /api/sheets/monster/:id/…), which already let the DM do it.
 import { characterToCreature } from '@tenebris/rules/creature';
 import { healthWord, checkNotes } from '@tenebris/rules/monster';
-import { checkInitiativeRequest, rollInitiative, nextTurn, initiativeOf, currentKey, openLineup, lineupToggle, lineupRoll, startFight } from '@tenebris/rules/initiative';
+import { checkInitiativeRequest, rollInitiative, nextTurn, initiativeOf, currentKey, openLineup, lineupToggle, lineupRoll, startFight, joinFight, joiningRoll } from '@tenebris/rules/initiative';
 import { stopRunning } from './tableNews.js';
 import * as Dm from '../models/dmModel.js';
 import * as Monsters from '../models/monsterModel.js';
 import { loadSheetData } from './sheetController.js';
 import { creatureOfRow, monsterSummary } from './apiMonsterController.js';
 import { rng } from '../dice.js';
+import { rollToHit } from '@tenebris/rules/dice';
 import { tellTurns, endOfTurn, tellTable } from './tableNews.js';
 import * as Scenes from '../models/sceneModel.js';
 import { startOfTurn } from './tableActController.js';
 import { madnessTurn } from './madness.js';
 import { keyOfToken } from './turnKeeper.js';
+import { waitingOf, groupOf } from '@tenebris/rules/board';
 
 // Answers the campaign id, or null after sending 401/403/404
 async function dmOf(req, res) {
@@ -28,14 +30,29 @@ async function dmOf(req, res) {
 
 // Every player's character and every monster, as Creatures
 async function creaturesOf(campId) {
-    const members = await Dm.partyOf(campId);
-    const party = [];
-    for (const m of members) {
-        const data = await loadSheetData(m.character_id, m.user_id);
-        if (data) party.push({ username: m.username, creature: characterToCreature(data) });
-    }
-    const monsters = (await Monsters.listForCampaign(campId)).map(creatureOfRow).filter(Boolean);
+    // the party and the monsters at once, and every party sheet side by side (not one after another)
+    const [members, monsterRows] = await Promise.all([Dm.partyOf(campId), Monsters.listForCampaign(campId)]);
+    const sheets = await Promise.all(members.map((m) => loadSheetData(m.character_id, m.user_id)));
+    const party = members.flatMap((m, i) => (sheets[i] ? [{ username: m.username, creature: characterToCreature(sheets[i]) }] : []));
+    const monsters = monsterRows.map(creatureOfRow).filter(Boolean);
     return { party, monsters };
+}
+
+// One creature of this tale as a combatant for the turn order (Add to fight), by its key ("monster:5"), or null
+async function combatantOf(campId, key) {
+    const [kind, idText] = key.split(':');
+    const id = Number(idText);
+    if (!Number.isInteger(id)) return null;
+    let creature = null;
+    if (kind === 'monster') {
+        const row = await Monsters.getOne(id);
+        creature = row && Number(row.campaign_id) === Number(campId) ? creatureOfRow(row) : null;
+    } else if (kind === 'character') {
+        const member = (await Dm.partyOf(campId)).find((m) => Number(m.character_id) === id);
+        const data = member ? await loadSheetData(member.character_id, member.user_id) : null;
+        creature = data ? characterToCreature(data) : null;
+    }
+    return creature ? { kind, id, name: creature.name, bonus: creature.initiative } : null;
 }
 
 const onConditions = (c) => Object.entries(c.conditions).filter(([, on]) => on).map(([name]) => name);
@@ -94,8 +111,23 @@ export async function initiative(req, res) {
         if (out.error) return res.status(400).json({ error: out.error });
         res.json({ initiative: initiativeOf(out.initiative) });
         if (checked.op === 'out') return tellTurns(req.app.get('io'), campId, out.initiative);
-        await tellTable(req.app.get('io'), campId, await Scenes.activeScene(campId));      // A6: a new fight, nobody hidden
+        await tellTable(req.app.get('io'), campId, await Scenes.activeScene(campId), { piecesOnly: true });      // A6: a new fight, nobody hidden
         return turnsChanged(req.app.get('io'), campId, out.initiative, null, out.initiative);
+    } else if (checked.op === 'join') {
+        // Add to fight (Gabriel, 2026-12-03): a monster rolls at once and slots in; a player's character waits in
+        // `joining` until it rolls initiative on its sheet or remote (initiativeRolled). Whose turn it is doesn't change.
+        const who = await combatantOf(campId, checked.key);
+        if (!who) return res.status(404).json({ error: "That creature isn't in this tale" });
+        const roll = who.kind === 'monster' ? rollToHit(who.bonus, rng).total : null;
+        const out = await Dm.withTurnOrder(campId, async (raw) => {
+            const now = initiativeOf(raw);
+            if (!now) return { error: 'There is no fight running: Initiate combat first' };
+            const joined = joinFight(now, who, roll);
+            return 'error' in joined ? joined : { initiative: joined };
+        });
+        if (out.error) return res.status(400).json({ error: out.error });
+        res.json({ initiative: initiativeOf(out.initiative) });
+        return tellTurns(req.app.get('io'), campId, out.initiative);
     } else if (checked.op === 'next') {
         // under the turn order's lock (E2): the creature whose turn starts gets its movement and actions back
         // (nextTurn), and a move being spent at that same moment isn't lost
@@ -111,17 +143,19 @@ export async function initiative(req, res) {
     const saved = checked.op === 'next' ? { initiative: next } : await Dm.saveInitiative(campId, next);
     res.json({ initiative: initiativeOf(saved.initiative) });
     // A6: a new fight or no fight ends all hiding: the hidden come back on the players' boards
-    if (checked.op !== 'next') await tellTable(req.app.get('io'), campId, await Scenes.activeScene(campId));
+    if (checked.op !== 'next') await tellTable(req.app.get('io'), campId, await Scenes.activeScene(campId), { piecesOnly: true });
     const started = next && next.order.length > 0 ? saved.initiative : null;         // a lineup hasn't started anything
     await turnsChanged(req.app.get('io'), campId, started, ended, saved.initiative);
 }
 
 // BA3: a lineup of everyone standing on the board in play (the encounter may hold monsters not placed yet). Who hid
-// before the fight stays hidden (BA4), and the pieces stop running (Dash out of combat).
+// before the fight stays hidden (BA4), and the pieces stop running (Dash out of combat). A monster still waiting in a
+// Map Editor group (TV2) isn't in it: the players would see it in the turn order. Reveal it first, or Add to fight.
 async function lineupNow(campId, combatants) {
     const scene = await Scenes.activeScene(campId);
     const rows = scene ? await Scenes.listTokens(scene.id) : null;
-    const onBoard = rows ? new Set(rows.map(keyOfToken).filter(Boolean)) : null;
+    const waiting = waitingOf(scene?.look);
+    const onBoard = rows ? new Set(rows.filter((r) => !groupOf(waiting, r.id)).map(keyOfToken).filter(Boolean)) : null;
     const here = onBoard ? combatants.filter((c) => onBoard.has(`${c.kind}:${c.id}`)) : combatants;
     if (here.length === 0) return { error: 'Nobody is on the board yet' };
     if (rows) stopRunning(rows.map((r) => r.id));
@@ -144,16 +178,17 @@ export async function combatFromAttack(io, campId) {
     if ('error' in opened) return;
     await Dm.saveInitiative(campId, opened.initiative);
     tellTurns(io, campId, opened.initiative);
-    await tellTable(io, campId, await Scenes.activeScene(campId));
+    await tellTable(io, campId, await Scenes.activeScene(campId), { piecesOnly: true });
 }
 
 // A player rolled initiative on their sheet (sheetController.act): it fills their place in any lineup that waits for
-// it (board actions BA3). Only the first roll counts.
+// it (board actions BA3), or slots them into a running fight they were added to (Add to fight). Only the first roll counts.
 export async function initiativeRolled(io, characterId, total) {
     for (const campId of await Dm.campaignsWithCharacter(characterId)) {
         const out = await Dm.withTurnOrder(campId, async (raw) => {
             const now = initiativeOf(raw);
-            const next = now?.lineup ? lineupRoll(now, `character:${characterId}`, total) : null;
+            const key = `character:${characterId}`;
+            const next = now?.lineup ? lineupRoll(now, key, total) : now?.joining ? joiningRoll(now, key, total) : null;
             return next ? { initiative: next } : {};
         });
         if (out?.initiative) tellTurns(io, campId, out.initiative);
@@ -176,12 +211,12 @@ async function turnsChanged(io, campId, started, ended, raw) {
 export async function endTurn(req, res) {
     if (!req.session.userId) return res.status(401).json({ error: 'Not logged in' });
     const campId = Number(req.params.id);
-    const role = Number.isInteger(campId) ? await Monsters.memberRole(campId, req.session.userId) : null;
-    if (!role) return res.status(404).json({ error: 'Campaign not found' });
     const key = req.body?.key;
     if (typeof key !== 'string') return res.status(400).json({ error: 'key must name the turn to end' });
-    const scene = await Scenes.activeScene(campId);
-    const rows = scene ? await Scenes.listTokens(scene.id) : [];
+    // who's asking and the board in play, at once; the pieces only for a player (to check it's their creature's turn)
+    const [role, scene] = Number.isInteger(campId) ? await Promise.all([Monsters.memberRole(campId, req.session.userId), Scenes.activeScene(campId)]) : [null, null];
+    if (!role) return res.status(404).json({ error: 'Campaign not found' });
+    const rows = scene && role !== 'dm' ? await Scenes.listTokens(scene.id) : [];
     const out = await Dm.withTurnOrder(campId, async (raw) => {
         const now = initiativeOf(raw);
         if (!now || now.order.length === 0) return { error: 'No fight is running', status: 400 };

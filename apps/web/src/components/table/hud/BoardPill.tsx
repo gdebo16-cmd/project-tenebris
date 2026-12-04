@@ -1,4 +1,4 @@
-// The pill at the top left of a play session: which board is on the table (the DM can switch it), and a "more" menu
+// The pill at the top left of a play session: which board is on the table (the DM can switch it), and the Menu
 // for the DM's other screens (the players' view for the TV, the DM sheet in its own window).
 import { useSearchParams } from 'react-router'
 import { type TableController } from '../../../features/table/hooks/useTableController.ts'
@@ -13,7 +13,7 @@ export function BoardPill({ c }: { c: TableController }) {
     const setLive = useSetLiveBoard(campId);
     const boards = data?.scenes ?? [];
     const live = boards.find((b) => b.isActive);
-    const canSwitch = isDm && !tv;
+    const canSwitch = isDm;                 // the DM switches the board from the TV too (step 21: the TV runs the session)
     return (
         <div className={`${hud.glass} ${hud.pill}`}>
             {canSwitch ? (
@@ -26,7 +26,8 @@ export function BoardPill({ c }: { c: TableController }) {
                 live && <span className={hud.pillText}>{live.name}</span>
             )}
             {(isDm || tv) && (
-                <HudMenu icon="more" label="More">
+                // a labelled Menu, not three faint dots (Gabriel, 2026-12-03: it was hard to find)
+                <HudMenu icon="menu" label="Menu" wordy>
                     {(close) => (
                         <>
                             {/* E6: what the players see (the party's fog, no monster HP): put this screen on the TV */}

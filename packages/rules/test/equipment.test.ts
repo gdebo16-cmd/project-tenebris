@@ -8,7 +8,7 @@ import type { SheetWeapon } from '../src/creature.ts';
 
 const fighter = { role: 'Warrior', calling: null, level: 5 };
 const reaver = { role: 'Reaver', calling: null, level: 5 };
-// a Wraith marks a weapon only with the Pact of the Sigil Blade (its Pact Boon)
+// a Wraith marks a weapon only with the Bond of the Sigil Blade (its Bond; the key is still pact_of_the_sigil_blade)
 const wraith = { role: 'Wraith', calling: null, level: 5, talents: [{ key: 'pact_of_the_sigil_blade' }] };
 const choirWraith = { role: 'Wraith', calling: null, level: 5, talents: [{ key: 'pact_of_the_choir' }] };
 const weaver = (level: number) => ({ role: 'Mage', calling: 'Tome of Inscription', level });

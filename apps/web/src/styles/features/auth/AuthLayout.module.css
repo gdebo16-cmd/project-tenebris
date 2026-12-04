@@ -1,0 +1,54 @@
+/* The login and register frame (AuthLayout.jsx). The picture side shows the site's backdrop (.fixed-bg, frost.css)
+   through a lighter veil; the form side is frosted glass. Fields and buttons: components/layout/Page.module.css (ui). */
+.page {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    min-height: 100dvh;
+    color: var(--ui-text);
+}
+
+/* ---- the picture side ---- */
+.art {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 48px;
+    background: linear-gradient(to top, color-mix(in srgb, var(--bg) 70%, transparent), transparent 55%);
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.mark {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background: var(--ui-active);
+    color: var(--ui-accent);
+    font-family: var(--ui-font-display);
+    font-weight: 700;
+    font-size: 18px;
+}
+.name { font-family: var(--ui-font-display); font-size: 24px; font-weight: 700; }
+.big { margin: 0; font-family: var(--ui-font-display); font-size: clamp(30px, 4vw, 44px); font-weight: 700; line-height: 1.1; }
+.small { margin: 10px 0 0; max-width: 420px; color: var(--ui-muted); line-height: 1.5; }
+
+/* ---- the form side ---- */
+.formSide {
+    display: grid;
+    place-items: center;
+    padding: 48px;
+    border-left: 1px solid var(--ui-line);
+    background: var(--ui-glass-deep);
+    backdrop-filter: var(--ui-blur);
+    -webkit-backdrop-filter: var(--ui-blur);
+}
+.formBox { width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 18px; }
+.heading { margin: 0; font-family: var(--ui-font); font-size: 24px; font-weight: 600; }
+.intro { margin: -10px 0 0; color: var(--ui-muted); }
+
+@media (max-width: 800px) {
+    .page { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+    .art { padding: calc(24px + env(safe-area-inset-top)) 24px 24px; gap: 32px; }
+    .big { font-size: 28px; }
+    .formSide { place-items: start center; padding: 28px 24px 48px; border-left: 0; border-top: 1px solid var(--ui-line); }
+}

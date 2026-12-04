@@ -18,6 +18,7 @@ export default defineConfig(({ mode }) => {
     proxy: {
       '/api': api,
       '/socket.io': { target: api, ws: true },
+      '/health': api,          // the play pages' keep-awake check (hooks/useKeepAwake.ts), as on the live site
     },
   },
   };

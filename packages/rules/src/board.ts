@@ -8,3 +8,4 @@ export * from './board/paintLibrary.ts';
 export * from './board/models.ts';
 export * from './board/objects.ts';
 export * from './board/buildings.ts';
+export * from './board/waiting.ts';

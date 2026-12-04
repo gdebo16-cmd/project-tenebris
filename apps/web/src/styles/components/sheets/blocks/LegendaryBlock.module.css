@@ -6,9 +6,9 @@
     flex-direction: column;
     gap: 8px;
     padding: 12px;
-    border-radius: .5rem;
-    background: var(--surface, #1a1030);
-    border: 1px solid var(--border, #b27f50);
+    border-radius: var(--ui-radius);   /* the same as the grid cell around it (SheetLayout.module.css) */
+    background: var(--ui-glass);
+    border: 1px solid var(--border);
 }
 
 .heading {
@@ -32,7 +32,7 @@
     gap: 2px;
     padding: 8px;
     border-radius: 10px;
-    background: rgba(255, 255, 255, 0.06);
+    background: var(--ui-chip);
 }
 
 .rowName { font-weight: 600; }

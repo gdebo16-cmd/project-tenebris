@@ -91,10 +91,10 @@ function ItemShop({ characterId, onDone }) {
 
     return (
         <>
-            <section>
-                <h3 className={styles.shopTitle}>Item Shop</h3>
+            <section className={styles.shopHead}>
+                <h3 className={styles.shopTitle}>Item shop</h3>
+                {saveError && <p className={styles.saveError} role="alert">{saveError}</p>}
                 <button type="button" className={styles.shopButton} onClick={onDone}>Done browsing</button>
-                {saveError && <p>{saveError}</p>}
             </section>
             
             <section className={`${styles.panelShell} ${styles.itemShop}`}>

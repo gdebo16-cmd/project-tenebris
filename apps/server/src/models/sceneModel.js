@@ -74,6 +74,20 @@ export async function getToken(tokenId) {
     return upgraded(rows[0]);
 }
 
+// One token as getToken gives it, plus in the same trip what a move or an action needs next (Gabriel: as few database
+// trips as possible): `member_role` (this person's role in the tale, null if not a member) and `initiative` (the
+// tale's saved turn order). Or null.
+export async function getTokenFor(tokenId, userId) {
+    const { rows } = await pool.query(
+        `SELECT t.*, s.campaign_id, s.terrain, s.features, s.look, c.initiative, m.role AS member_role
+         FROM tokens t
+         JOIN scenes s ON s.id = t.scene_id
+         JOIN campaigns c ON c.id = s.campaign_id
+         LEFT JOIN campaign_members m ON m.campaign_id = s.campaign_id AND m.user_id = $2
+         WHERE t.id = $1`, [tokenId, userId]);
+    return upgraded(rows[0]);
+}
+
 // Put a token on a scene. Throws the database's "unique" error (code 23505) when the hex is taken.
 export async function addToken(sceneId, { kind, characterId, campaignMonsterId, ownerId, name, q, r }) {
     const { rows } = await pool.query(
@@ -179,12 +193,13 @@ export async function listScenes(campId) {
     return rows;
 }
 
-// A new, empty board (not live). copyFrom: start from another board's map and look instead (tokens aren't copied).
+// A new, empty board (not live). copyFrom: start from another board's map and look instead (tokens aren't copied,
+// so neither are its waiting groups, TV2).
 export async function createScene(campId, name, copyFrom = null) {
     const { rows } = copyFrom
         ? await pool.query(
             `INSERT INTO scenes (campaign_id, name, terrain, surfaces, features, look)
-             SELECT campaign_id, $2, terrain, surfaces, features, look FROM scenes WHERE id = $3 AND campaign_id = $1
+             SELECT campaign_id, $2, terrain, surfaces, features, look - 'waiting' FROM scenes WHERE id = $3 AND campaign_id = $1
              RETURNING id, name`, [campId, name, copyFrom])
         : await pool.query(`INSERT INTO scenes (campaign_id, name) VALUES ($1, $2) RETURNING id, name`, [campId, name]);
     return rows[0] ?? null;

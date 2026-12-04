@@ -1,7 +1,9 @@
-/* The selected-object card: bottom centre, above the dock and its hint */
+/* The selected-object card: bottom centre, above the dock and its hint. When the picked tool shows an options box
+   (Click / Sweep, a brush...), the toolbar measures its top edge into --hud-over-dock (Toolbar.tsx) and the card sits
+   just above that instead, so the two never overlap. */
 .card {
     position: fixed;
-    bottom: calc(var(--hud-gap) + 98px);     /* above the dock (bottom) and the hint line just over it */
+    bottom: var(--hud-over-dock, calc(var(--hud-gap) + 98px));
     left: 50%;
     transform: translateX(-50%);
     z-index: 1;
@@ -94,7 +96,7 @@
 /* phones: the card sits above the view buttons, full width */
 @media (max-width: 700px) {
     .card {
-        bottom: calc(var(--hud-gap) + 96px);
+        bottom: var(--hud-over-dock, calc(var(--hud-gap) + 96px));
         max-width: 96vw;
     }
 }

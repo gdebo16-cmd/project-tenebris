@@ -16,17 +16,15 @@ export function keyOfToken(token) {
 //   state     : the turn order (null when no fight is running)
 //   fight     : a turn order is running
 //   key       : the token's own key, or null (a summon)
-//   theirTurn : it is this token's turn. An old summon (no stat block) has no turn of its own: it goes on its
-//               owner's character's turn, so sceneTokens (the scene's tokens) is needed to find that character.
-export function turnOfToken(raw, token, sceneTokens = []) {
+//   theirTurn : it is this token's turn. A summon only ever goes on its own turn, never its owner's (Gabriel,
+//               2026-12-03); an old summon with no stat block has no turn, so it doesn't move or act in a fight.
+// sceneTokens: kept for the callers (it found an old summon's owner, which no longer counts).
+export function turnOfToken(raw, token, sceneTokens = []) {     // eslint-disable-line no-unused-vars
     const state = initiativeOf(raw);
     const fight = !!state && state.order.length > 0;
     const key = keyOfToken(token);
     const now = fight ? currentKey(state) : null;
-    let theirTurn = key != null && key === now;
-    if (!theirTurn && token.kind === 'summon' && key == null && now) {
-        theirTurn = sceneTokens.some((t) => keyOfToken(t) === now && t.kind === 'character' && t.owner_id === token.owner_id);
-    }
+    const theirTurn = key != null && key === now;
     return { state, fight, key, theirTurn };
 }
 

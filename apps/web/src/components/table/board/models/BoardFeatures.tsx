@@ -5,6 +5,7 @@
 // Every piece is built from simple shapes in code, in the same painted style as the board. Clicking a piece clicks
 // its hex, so the DM's brushes still work on top of it.
 import { useMemo, useRef } from 'react'
+import { useFramesWhile, FRAMES } from '../frameDriver.tsx'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import { Color, type Mesh, type PointLight } from 'three'
 import { type BoardStyle, type Hex, type Feature, pictureOf } from '@tenebris/rules/board'
@@ -39,6 +40,7 @@ export const FEATURE_LOOK: Record<Feature['kind'], { label: string }> = {
 // A light that flickers gently (fire) or glows steadily (magic). How strong each kind is: 'Object lights' in Tune.tsx.
 function useFlicker(light: React.RefObject<PointLight | null>, base: number, seed: number, fire: boolean) {
     const on = useTune()['Show'].objectLights;
+    useFramesWhile(FRAMES.gentle);          // a flicker (and its flame) moves by itself: the board keeps drawing gently (frameDriver.tsx)
     useFrame(({ clock }) => {
         if (!light.current) return;
         if (!on) { light.current.intensity = 0; return; }
