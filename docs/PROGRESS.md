@@ -40,6 +40,10 @@ See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
 
+### 2026-12-03 (the jolt when you click to move) — Claude (Gabriel: "the second you click where you want to go is when the jitter happens")
+- A click moves the token at once, while its piece walks there. The turn ring jumped to the target, the spotlight raced ahead, the camera glided to the target then was pulled back to the walking piece, and in a fight every move re-framed the whole view. Now each piece writes where it is drawn every frame (`followTarget.ts drawnAt` / `spotOf`); the ring, spotlight, aim ring and Shoulder camera follow that; `BoardCamera` glides on a new pick or a new turn only when it is a different token (`focusId`, `turnId`).
+- Checked: typecheck, `turns.spec.js` (1 pass, 1 skip). Not measurable in the test browser (no graphics card, ~4 frames a second): Gabriel to check by eye.
+
 ### 2026-12-03 (pieces jumping back) — Claude (Gabriel: "whenever the server is updated, the character fazes back ... every couple moves, the character piece jumps back but its reported position is where the light is")
 - Three causes, three fixes:
   - `TokenOnBoard.tsx`: the piece's first position was worked out again on every draw (its height). On raised ground it changed, and the board put the piece back where it first appeared. It is now worked out once.

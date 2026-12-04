@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, type RefObject, useRef, memo, useCallback, Suspense, type ReactNode } from 'react'
-import { type Texture, TextureLoader, SRGBColorSpace, CanvasTexture, Group, type MeshStandardMaterial, Box3, type Mesh, type Material } from 'three'
+import { type Texture, TextureLoader, SRGBColorSpace, CanvasTexture, Group, Vector3, type MeshStandardMaterial, Box3, type Mesh, type Material } from 'three'
 import { useGraphics } from '../../../../features/table/hooks/graphicsSettings.ts'
 import { usePhotoOn } from '../../../../features/table/hooks/photoMode.ts'
 import { figureFor, FIGURE_VERSION, type Figure } from './figures.ts'
@@ -11,7 +11,7 @@ import { hexToWorld, liftOf } from '../ground/TableScenery.tsx'
 import { Html, Billboard, useGLTF } from '@react-three/drei'
 import { HitBurst } from '../moments/BoardMoments.tsx'
 import styles from '../../../../styles/components/table/board/tokens/TokenOnBoard.module.css'
-import { follow } from '../followTarget.ts'
+import { follow, drawnAt } from '../followTarget.ts'
 import { useTune } from '../Tune.tsx'
 
 // Token colours: yours, another player's, a monster (the DM's), a summon
@@ -167,6 +167,9 @@ function TokenPiece({ token, mine, selected, labels, walls, heights, notice, onC
     // where it first appears, height and all, worked out once. The board sets a piece's position only when this
     // changes, so it must never change: a height worked out again each draw (stepping onto raised ground) made the
     // board put the piece back here, where it first appeared (Gabriel, 2026-12-03: "the character piece jumps back").
+    // where the piece is drawn, for the turn ring, its spotlight and the camera (followTarget.ts drawnAt)
+    const drawn = useMemo(() => { const [x, , z] = hexToWorld(token, 1); return new Vector3(x, 0.1 + liftOf(heights, token), z); }, []);   // eslint-disable-line react-hooks/exhaustive-deps -- once
+    useEffect(() => { drawnAt.set(token.id, drawn); return () => { drawnAt.delete(token.id); }; }, [token.id, drawn]);
     const start = useMemo((): [number, number, number] => { const [x, , z] = hexToWorld(token, 1); return [x, 0.1 + liftOf(heights, token), z]; }, []);   // eslint-disable-line react-hooks/exhaustive-deps -- once
 
     useEffect(() => {
@@ -219,6 +222,7 @@ function TokenPiece({ token, mine, selected, labels, walls, heights, notice, onC
             // standing still: settle onto the ground's height (it may have been raised or lowered)
             g.position.y += (0.1 + liftOf(heights, shown.current) - g.position.y) * Math.min(1, delta * 10);
             if (follow.id === token.id) follow.walking = false;
+            drawn.set(g.position.x, 0.1 + liftOf(heights, shown.current), g.position.z);
             return;
         }
         // a step takes 0.15 s; a piece that Dashed out of combat (BA4) takes 0.07 s
@@ -230,6 +234,7 @@ function TokenPiece({ token, mine, selected, labels, walls, heights, notice, onC
         const ground = liftOf(heights, shown.current) + (liftOf(heights, route.current[0]) - liftOf(heights, shown.current)) * t;
         g.position.set(ax + (bx - ax) * t, 0.1 + ground + Math.sin(Math.PI * t) * 0.15, az + (bz - az) * t);
         follow.at.set(g.position.x, 0.1 + ground, g.position.z); follow.walking = true; follow.id = token.id;
+        drawn.copy(follow.at);
         if (t >= 1) {
             shown.current = route.current.shift()!;
             step.current = 0;

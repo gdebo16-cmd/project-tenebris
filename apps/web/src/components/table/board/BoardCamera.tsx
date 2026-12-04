@@ -18,7 +18,7 @@ import { Box3, Vector3, PerspectiveCamera, OrthographicCamera } from 'three'
 import { rimOuter } from './ground/TableScenery.tsx'
 import { RIM_WOOD, type BoardBox } from './ground/hexMath.ts'
 import { useThree, useFrame } from '@react-three/fiber'
-import { follow } from './followTarget.ts'
+import { follow, spotOf } from './followTarget.ts'
 import { useTune, type CameraKind } from './Tune.tsx'
 
 export type CameraStyle = '3d' | 'iso' | 'map' | 'shoulder' | 'fly';
@@ -92,10 +92,12 @@ function frameSpot(c: CameraControlsImpl, at: Spot, size: number, angle?: { lean
     c.rotateTo(turn, Math.min(lean, MAX_LEAN), true);
 }
 
-export function BoardCamera({ style, fitKey, focus, turnAt, anchor, moment, followTurn, showcase, director, painting = false, radius, box = null }: {
+export function BoardCamera({ style, fitKey, focus, focusId = null, turnAt, turnId = null, anchor, moment, followTurn, showcase, director, painting = false, radius, box = null }: {
     style: CameraStyle;
     fitKey: number;                               // change it (count up) to reset the view
     focus?: Spot | null;                          // the selected token, else whoever's turn it is: Follow slides over to them
+    focusId?: number | null;                      // which token focus (and anchor) is on: when that same piece moves, the walk is followed instead
+    turnId?: number | null;                       // which token turnAt is on
     turnAt?: Spot | null;                         // whoever's turn it is (Follow and the director frame them)
     anchor?: Spot | null;                         // who Shoulder stands behind (the selected token, else whoever's turn it is)
     moment?: { key: string; at: Spot } | null;    // the last big moment (a hit): the director's close-up
@@ -295,9 +297,16 @@ export function BoardCamera({ style, fitKey, focus, turnAt, anchor, moment, foll
     const focusKey = focus ? `${focus[0].toFixed(2)},${focus[2].toFixed(2)}` : '';
     const moves = mode !== 'fly' && mode !== 'shoulder';
     const swing = useRef(1);
+    // The same piece moving is not a new turn or a new pick: its walk is followed (below), so these don't glide to where
+    // it is going while it is still walking there (Gabriel, 2026-12-03: "the second you click where you want to go is
+    // when the jitter happens"). A fight's turn token moving also kept re-framing the whole view.
+    const lastTurnId = useRef<number | null>(null);
+    const lastFocusId = useRef<number | null>(null);
     useEffect(() => {
         const c = controls.current;
-        if (!c || !turnAt || !moves) return;
+        const sameOne = turnId != null && turnId === lastTurnId.current;
+        lastTurnId.current = turnId;
+        if (sameOne || !c || !turnAt || !moves) return;
         if (director) {
             if (!directing()) return;
             // the director frames each turn from a slightly different angle, so the TV doesn't look static
@@ -307,6 +316,9 @@ export function BoardCamera({ style, fitKey, focus, turnAt, anchor, moment, foll
         } else if (followTurn) frameSpot(c, turnAt, tune['Follow'].size);
     }, [turnKey]);   // eslint-disable-line react-hooks/exhaustive-deps
     useEffect(() => {
+        const sameOne = focusId != null && focusId === lastFocusId.current;
+        lastFocusId.current = focusId;
+        if (sameOne) return;
         if (!director && followTurn && moves && focus && controls.current) controls.current.moveTo(focus[0], focus[1], focus[2], true);
     }, [focusKey]);   // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -337,8 +349,8 @@ export function BoardCamera({ style, fitKey, focus, turnAt, anchor, moment, foll
         if (reframeIn.current > 0 && --reframeIn.current === 0) frame(c, shot, false);
         // Shoulder stays on its token (walking or not); Follow and the director follow a walk
         if (mode === 'shoulder' && anchor) {
-            const a = follow.walking ? follow.at : { x: anchor[0], y: anchor[1], z: anchor[2] };
-            c.moveTo(a.x, a.y + tune['View: shoulder'].lift, a.z, true);
+            const [ax, ay, az] = spotOf(focusId, anchor);        // behind the piece as it is drawn, walking or not
+            c.moveTo(ax, ay + tune['View: shoulder'].lift, az, true);
         } else if ((followTurn || director) && moves && follow.walking) c.moveTo(follow.at.x, follow.at.y, follow.at.z, true);
 
         // the keys

@@ -38,5 +38,5 @@ export function AimRing({ tokens, heights }: { tokens: Token[]; heights: Record<
         });
     }, [aims, tokens, heights]);
 
-    return <>{spots.map((s) => <TurnRing key={s.id} at={s.at} aim />)}</>;
+    return <>{spots.map((s) => <TurnRing key={s.id} at={s.at} who={s.id} aim />)}</>;
 }

@@ -83,14 +83,14 @@ export function BoardCanvas({ c }: { c: TableController }) {
             {/* the camera: frames the board, glides between views, DM can still pan / turn / zoom (BoardCamera.tsx) */}
             {c.eyesToken && c.eyesAt
                 ? <EyeCamera key={c.eyesToken.id} tokenId={c.eyesToken.id} at={c.eyesAt} lookAt={c.eyesFace ?? (frame.box ? [(frame.box.minX + frame.box.maxX) / 2, 0, (frame.box.minZ + frame.box.maxZ) / 2] : [0, 0, 0])} />   /* E7: first person, facing the nearest creature it sees (else the board's middle) */
-                : <BoardCamera style={c.cameraStyle} fitKey={fitKey} focus={selectedAt ?? currentAt} turnAt={currentAt} anchor={selectedAt ?? currentAt} moment={moment}
+                : <BoardCamera style={c.cameraStyle} fitKey={fitKey} focus={selectedAt ?? currentAt} focusId={selectedToken?.id ?? c.currentId} turnAt={currentAt} turnId={c.currentId} anchor={selectedAt ?? currentAt} moment={moment}
                     followTurn={c.followTurn} showcase={c.showcase} director={c.director} painting={painting || tool.type === 'measure'} radius={radius} box={frame.box} />}
             {/* whose turn it is: a soft spotlight and a glowing ring under them (BoardMoments.tsx; their look is in Tune.tsx).
                 In a fight they follow the turn (Gabriel, 2026-12-03: "shouldn't a spotlight illuminate who's turn it is?"),
                 so the TV shows it with nobody selecting; out of a fight, the selected token (2026-11-27). A hidden
                 monster's turn isn't on the players' board, so the TV's spotlight doesn't give it away. */}
-            <TurnSpotlight at={currentAt ?? selectedAt} />
-            <TurnRing at={currentAt ?? selectedAt} />
+            <TurnSpotlight at={currentAt ?? selectedAt} who={c.spotId} />
+            <TurnRing at={currentAt ?? selectedAt} who={c.spotId} />
             {/* step 20: the TV tells the phone remotes which way is up on its screen (TvUp.tsx) */}
             {c.tv && <TvUp campId={c.campId} />}
             {/* step 20: a red ring on the creature a player is aiming at from their phone (AimRing.tsx) */}
