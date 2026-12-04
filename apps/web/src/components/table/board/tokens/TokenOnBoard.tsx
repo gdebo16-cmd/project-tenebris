@@ -303,6 +303,12 @@ function TokenPiece({ token, mine, selected, labels, walls, heights, notice, onC
                     </Html>
                 </group>
             ))}
+            {/* TV2: a waiting monster's group over it (only the DM ever gets a waiting monster) */}
+            {token.waiting && (
+                <Html position={[0, (figure?.height ?? CARD_H) * scale + 0.4, 0]} center pointerEvents="none" portal={labels as RefObject<HTMLElement>}>
+                    <span className={styles.groupTag}>{token.waiting}</span>
+                </Html>
+            )}
             {/* selected: a glowing gold ring left on the board under the lifted piece */}
             {selected && (
                 <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.005, 0]}>
@@ -313,7 +319,7 @@ function TokenPiece({ token, mine, selected, labels, walls, heights, notice, onC
 
             {/* everything on the base grows or shrinks with the creature's size; the selection ring stays the hex's size */}
             <group scale={scale}>
-                <Ghost on={!!token.hidden}>
+                <Ghost on={!!token.hidden || !!token.waiting}>
                 <group ref={lift}>
                     {/* the stand: a metal disc in the owner's colour */}
                     <mesh position={[0, 0.06, 0]} castShadow receiveShadow onClick={onClick}>

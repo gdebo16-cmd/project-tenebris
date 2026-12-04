@@ -15,7 +15,7 @@ import { reactionOptions, reactionOffers, applyReactions, strikeDamage } from '@
 import { spendSlot } from '@tenebris/rules/sheetState';
 import { initiativeOf } from '@tenebris/rules/initiative';
 import { areaHexes } from '@tenebris/rules/sight';
-import { sightOf, hexKey, distance } from '@tenebris/rules/board';
+import { sightOf, hexKey, distance, waitingOf, groupOf } from '@tenebris/rules/board';
 import { characterToCreature } from '@tenebris/rules/creature';
 import { applyMonsterHp } from '@tenebris/rules/monster';
 import * as Scenes from '../models/sceneModel.js';
@@ -94,7 +94,8 @@ export async function act(req, res) {
 // Answers { forDm, forPlayers } (the feed entry each side was sent), or { status, error } when it is refused.
 export async function runAct(who, request) {
     // the board and its tokens don't depend on each other: asked for at once (performance is a core rule)
-    const [scene, rows] = await Promise.all([Scenes.getScene(who.token.scene_id), Scenes.listTokens(who.token.scene_id)]);
+    const [scene, allRows] = await Promise.all([Scenes.getScene(who.token.scene_id), Scenes.listTokens(who.token.scene_id)]);
+    const rows = allRows.filter((r) => !groupOf(waitingOf(scene.look), r.id));     // TV2: a monster still waiting isn't in play yet
     const me = { q: who.token.q, r: who.token.r };
 
     // Load the sheets the action may touch: the one target, or everyone inside the area (side by side, not one by one)

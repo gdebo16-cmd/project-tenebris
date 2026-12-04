@@ -1,5 +1,5 @@
 import { useMemo, useState, useRef, useEffect, useCallback } from 'react'
-import { boardOf, boardHexes, findWalk, wallsOf, sightOf, hexKey, hexFromKey, objectKeyAt, modelFootprint, TURNS, type SceneLook, type Hex, type Feature, type FeatureChange } from '@tenebris/rules/board'
+import { boardOf, boardHexes, findWalk, wallsOf, sightOf, hexKey, hexFromKey, objectKeyAt, modelFootprint, TURNS, NEW_GROUP, type SceneLook, type Hex, type Feature, type FeatureChange } from '@tenebris/rules/board'
 import { shownTurn } from '../../../components/table/board/models/BoardModels.tsx'
 import { useParams, useSearchParams } from 'react-router'
 import { useScene, usePaint, usePlaceToken, useMoveToken, useRemoveToken, useTableSync, useSetLook, useTableFeed, useTableAct, useAddAffliction, useAddOverlay, useRemoveOverlay, useResetFog, useClearMap, useChangeFeature, useTokenActions, type Token, type PlaceRequest } from './tableQueries.ts'
@@ -59,6 +59,7 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
     const [placing, setPlacing] = useState('');                       // 'character:3', 'monster:7' or 'summon'
     const [summonName, setSummonName] = useState('');
     const [summonOwner, setSummonOwner] = useState('');               // a player's user id, or '' for the DM
+    const [placeGroup, setPlaceGroup] = useState('');                 // TV2: the Map Editor group a monster waits in ("Ambush")
     const [summonKind, setSummonKind] = useState('');                 // the stat block it gets: a monster's id from the pack (E2c)
     const [message, setMessage] = useState('');
     // Token names are page elements drawn over the board. They go in the board's own box: without a box named
@@ -341,7 +342,8 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
     function placeRequest(): PlaceRequest | null {
         const [kind, id] = placing.split(':');
         if (kind === 'character') return { kind, characterId: Number(id) };
-        if (kind === 'monster') return { kind, campaignMonsterId: Number(id) };
+        // TV2: a monster placed in the Map Editor always waits in a group, off the players' board until revealed
+        if (kind === 'monster') return { kind, campaignMonsterId: Number(id), ...(editing ? { group: placeGroup.trim() || NEW_GROUP } : {}) };
         if (kind === 'summon') return summonKind ? { kind, monsterId: Number(summonKind), name: summonName, ownerId: summonOwner ? Number(summonOwner) : null } : null;
         return null;
     }
@@ -447,7 +449,7 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
 
 
     return {
-        hexes, radius, frame, campId, editing, tv, seesAsDm, eyesToken, eyesAt, eyesFace, shownTokens, shownFog, lookThrough, data, error, terrain, walkPlan, move, remove, cameraStyle, setCameraStyle, followTurn, setFollowTurn, showcase, setShowcase, director, setDirector, fitKey, setFitKey, surfaces, features, walls, look, heights, setLook, dpr, showPerf, noEffects, tool, setTool, selected, setSelected, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, summonKind, setSummonKind, message, setMessage, boardRef, lines, isDm, tokens, overlays, fog, feed, removeOverlay, resetFog, acting, setActing, brush, setBrush, clearMap, painting, shapeOrigin, newest, notices, selectedToken, turns, currentAt, selectedAt, canMove, done, onHexClick, onStroke, onTokenClick, mode, selectedObject, selectedObjects, clearObjects: () => setPicked([]), sweep, setSweep, eraseWhat: erasing, setEraseWhat, turnObject, sizeObject, objectMode, setObjectMode, deleteObject,
+        hexes, radius, frame, campId, editing, tv, seesAsDm, eyesToken, eyesAt, eyesFace, shownTokens, shownFog, lookThrough, data, error, terrain, walkPlan, move, remove, cameraStyle, setCameraStyle, followTurn, setFollowTurn, showcase, setShowcase, director, setDirector, fitKey, setFitKey, surfaces, features, walls, look, heights, setLook, dpr, showPerf, noEffects, tool, setTool, selected, setSelected, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, summonKind, setSummonKind, placeGroup, setPlaceGroup, message, setMessage, boardRef, lines, isDm, tokens, overlays, fog, feed, removeOverlay, resetFog, acting, setActing, brush, setBrush, clearMap, painting, shapeOrigin, newest, notices, selectedToken, turns, currentAt, selectedAt, canMove, done, onHexClick, onStroke, onTokenClick, mode, selectedObject, selectedObjects, clearObjects: () => setPicked([]), sweep, setSweep, eraseWhat: erasing, setEraseWhat, turnObject, sizeObject, objectMode, setObjectMode, deleteObject,
     };
 }
 

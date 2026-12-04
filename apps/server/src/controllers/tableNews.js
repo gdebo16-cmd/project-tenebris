@@ -5,7 +5,7 @@
 import { monsterToCreature, healthWord } from '@tenebris/rules/monster';
 import { cleanConditions } from '@tenebris/rules/afflictions';
 import { initiativeOf } from '@tenebris/rules/initiative';
-import { wallsOf, sightOf, hexKey, boardOf } from '@tenebris/rules/board';
+import { wallsOf, sightOf, hexKey, boardOf, waitingOf, groupOf } from '@tenebris/rules/board';
 import { visibleFrom, areaHexes } from '@tenebris/rules/sight';
 import { isHidden } from '@tenebris/rules/hiding';
 import * as Scenes from '../models/sceneModel.js';
@@ -95,23 +95,27 @@ export function toggleRunning(tokenId) {
 }
 export function stopRunning(tokenIds) { for (const id of tokenIds) running.delete(id); }
 const viewOf = (row, hidden) => ({ ...tokenView(row), ...(isHidden(hidden, row.id) ? { hidden: true } : {}), ...(running.has(row.id) ? { running: true } : {}) });
+// TV2: a monster waiting in a group (placed in the Map Editor, not revealed yet) is the DM's alone, marked with its group
+const waitView = (view, waiting) => { const group = groupOf(waiting, view.id); return group ? { ...view, waiting: group } : view; };
 
 // The table as one viewer sees it. dm: everything. A player with the fog on: only what the party has seen.
 // hidden: who is hidden now (hiddenNow).
 export function tableView(scene, rows, overlays, vision, dm, hidden = {}) {
     const fog = vision ? { visible: [...vision.visible], explored: [...vision.explored] } : null;
+    const waiting = waitingOf(scene.look);
+    const { waiting: _groups, ...look } = scene.look ?? {};     // the group names stay the DM's (players get the look without them)
     const full = {
         sceneId: scene.id, terrain: scene.terrain ?? {}, surfaces: scene.surfaces ?? {}, features: scene.features ?? {},
-        look: scene.look ?? {}, tokens: rows.map((r) => viewOf(r, hidden)), overlays: overlays.map(overlayView), fog,
+        look, tokens: rows.map((r) => viewOf(r, hidden)), overlays: overlays.map(overlayView), fog,
     };
-    if (dm) return full;
-    const shown = rows.filter((r) => !hiddenFromPlayers(r, hidden));
+    if (dm) return { ...full, look: scene.look ?? {}, tokens: full.tokens.map((t) => waitView(t, waiting)) };
+    const shown = rows.filter((r) => !hiddenFromPlayers(r, hidden) && !groupOf(waiting, r.id));
     if (!vision) return { ...full, tokens: shown.map((r) => viewOf(r, hidden)) };
     const known = (map) => Object.fromEntries(Object.entries(map ?? {}).filter(([key]) => vision.explored.has(key)));
     return {
         ...full,
         terrain: known(scene.terrain), surfaces: known(scene.surfaces), features: known(scene.features),
-        look: { ...scene.look, heights: known(scene.look?.heights) },
+        look: { ...look, heights: known(scene.look?.heights) },
         tokens: shown.filter((r) => isEye(r) || vision.visible.has(hexKey(r))).map((r) => viewOf(r, hidden)),
         overlays: overlays.filter((o) => overlayKeys(o).some((key) => vision.explored.has(key))).map(overlayView),
     };

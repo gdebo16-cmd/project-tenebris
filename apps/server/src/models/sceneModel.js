@@ -193,12 +193,13 @@ export async function listScenes(campId) {
     return rows;
 }
 
-// A new, empty board (not live). copyFrom: start from another board's map and look instead (tokens aren't copied).
+// A new, empty board (not live). copyFrom: start from another board's map and look instead (tokens aren't copied,
+// so neither are its waiting groups, TV2).
 export async function createScene(campId, name, copyFrom = null) {
     const { rows } = copyFrom
         ? await pool.query(
             `INSERT INTO scenes (campaign_id, name, terrain, surfaces, features, look)
-             SELECT campaign_id, $2, terrain, surfaces, features, look FROM scenes WHERE id = $3 AND campaign_id = $1
+             SELECT campaign_id, $2, terrain, surfaces, features, look - 'waiting' FROM scenes WHERE id = $3 AND campaign_id = $1
              RETURNING id, name`, [campId, name, copyFrom])
         : await pool.query(`INSERT INTO scenes (campaign_id, name) VALUES ($1, $2) RETURNING id, name`, [campId, name]);
     return rows[0] ?? null;

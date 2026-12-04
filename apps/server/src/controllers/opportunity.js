@@ -8,7 +8,7 @@
 // Only in a fight, and only on the mover's own turn: a move that isn't counted (the DM fixing a token's place) provokes
 // nothing. Being pushed or pulled never comes through moveToken, so it provokes nothing either.
 import { opportunityAttacksOf, longestReachFt } from '@tenebris/rules/opportunity';
-import { distance, FEET_PER_HEX } from '@tenebris/rules/board';
+import { distance, FEET_PER_HEX, waitingOf, groupOf } from '@tenebris/rules/board';
 import { useOf } from '@tenebris/rules/turns';
 import * as Scenes from '../models/sceneModel.js';
 import { creatureOfToken, runAct, sendPlainFeed } from './tableActController.js';
@@ -27,7 +27,8 @@ const MAX_REACH_HEXES = 4;        // the longest opportunity reach a sheet could
 export async function watchersOf(mover, moverCreature, { rows, nearHexes } = {}) {
     const foesOfMover = (r) => (r.kind === 'monster') !== (mover.kind === 'monster');
     const all = rows ?? await Scenes.listTokens(mover.scene_id);
-    const foes = all.filter((row) => row.id !== mover.id && foesOfMover(row) && keyOfToken(row)
+    const waiting = waitingOf(mover.look);       // TV2: a monster still waiting in a Map Editor group isn't in play yet
+    const foes = all.filter((row) => row.id !== mover.id && foesOfMover(row) && keyOfToken(row) && !groupOf(waiting, row.id)
         && (nearHexes == null || distance(mover, row) <= nearHexes + MAX_REACH_HEXES));
     const creatures = await Promise.all(foes.map((row) => creatureOfToken(row)));
     const out = [];

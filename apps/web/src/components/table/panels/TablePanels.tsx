@@ -26,7 +26,7 @@ import '../../../styles/components/table/hud.css'
 //   right        : the open panel, and the selected token's or object's card
 //   left         : what just happened (the feed)
 export function TablePanels({ c }: { c: TableController }) {
-    const { campId, editing, data, remove, look, setLook, tool, setTool, setSelected, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, summonKind, setSummonKind, message, setMessage, isDm, tokens, overlays, feed, removeOverlay, resetFog, acting, setActing, brush, setBrush, clearMap, shapeOrigin, selectedToken, turns, canMove, done, mode } = c;
+    const { campId, editing, data, remove, look, setLook, tool, setTool, setSelected, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, summonKind, setSummonKind, placeGroup, setPlaceGroup, message, setMessage, isDm, tokens, overlays, feed, removeOverlay, resetFog, acting, setActing, brush, setBrush, clearMap, shapeOrigin, selectedToken, turns, canMove, done, mode } = c;
     const scene = data?.scene;
     // BA1: the card (the action choice) for anything this person may act for: a player's own, any token for the DM.
     // On the TV too when the DM runs the session from it (step 21: the card shows actions, never a monster's numbers)
@@ -56,7 +56,7 @@ export function TablePanels({ c }: { c: TableController }) {
                 placing={placing} setPlacing={setPlacing}
                 summonName={summonName} setSummonName={setSummonName}
                 summonOwner={summonOwner} setSummonOwner={setSummonOwner}
-                summonKind={summonKind} setSummonKind={setSummonKind}
+                summonKind={summonKind} setSummonKind={setSummonKind} placeGroup={placeGroup} setPlaceGroup={setPlaceGroup}
                 selectedToken={selectedToken}
                 selectedObject={c.selectedObject}
                 onTurnObject={c.turnObject}

@@ -16,6 +16,7 @@ import * as Scenes from '../models/sceneModel.js';
 import { startOfTurn } from './tableActController.js';
 import { madnessTurn } from './madness.js';
 import { keyOfToken } from './turnKeeper.js';
+import { waitingOf, groupOf } from '@tenebris/rules/board';
 
 // Answers the campaign id, or null after sending 401/403/404
 async function dmOf(req, res) {
@@ -148,11 +149,13 @@ export async function initiative(req, res) {
 }
 
 // BA3: a lineup of everyone standing on the board in play (the encounter may hold monsters not placed yet). Who hid
-// before the fight stays hidden (BA4), and the pieces stop running (Dash out of combat).
+// before the fight stays hidden (BA4), and the pieces stop running (Dash out of combat). A monster still waiting in a
+// Map Editor group (TV2) isn't in it: the players would see it in the turn order. Reveal it first, or Add to fight.
 async function lineupNow(campId, combatants) {
     const scene = await Scenes.activeScene(campId);
     const rows = scene ? await Scenes.listTokens(scene.id) : null;
-    const onBoard = rows ? new Set(rows.map(keyOfToken).filter(Boolean)) : null;
+    const waiting = waitingOf(scene?.look);
+    const onBoard = rows ? new Set(rows.filter((r) => !groupOf(waiting, r.id)).map(keyOfToken).filter(Boolean)) : null;
     const here = onBoard ? combatants.filter((c) => onBoard.has(`${c.kind}:${c.id}`)) : combatants;
     if (here.length === 0) return { error: 'Nobody is on the board yet' };
     if (rows) stopRunning(rows.map((r) => r.id));

@@ -2,7 +2,7 @@
 // The server decides everything (hard rule): painting, placing and removing are DM only; moving is the token's
 // owner or the DM, and a move must have a path around walls (findPath from @tenebris/rules/hex).
 // Spec: docs/specs/table.md.
-import { isTerrainKind, isSurface, isFeatureKind, LIGHT_FEATURES, WALL_OPENINGS, MAX_LIGHTS, MAX_HEIGHT, checkLookChange, applyLookChange, boardOf, keepOnBoard, paintCliffs, paintRoofs, paintWallTypes, isWallType, buildingById, buildingParts, findWalk, wallsOf, hexKey, hexFromKey, hexesForSpeed, onBoard, modelById, checkFacing, checkFeatureChange, footprintOnBoard, coversToken, ON_A_TOKEN, FEET_PER_HEX, sightOf, distance } from '@tenebris/rules/board';
+import { isTerrainKind, isSurface, isFeatureKind, LIGHT_FEATURES, WALL_OPENINGS, MAX_LIGHTS, MAX_HEIGHT, checkLookChange, applyLookChange, boardOf, keepOnBoard, paintCliffs, paintRoofs, paintWallTypes, isWallType, buildingById, buildingParts, findWalk, wallsOf, hexKey, hexFromKey, hexesForSpeed, onBoard, modelById, checkFacing, checkFeatureChange, footprintOnBoard, coversToken, ON_A_TOKEN, FEET_PER_HEX, sightOf, distance, waitingOf, groupOf, addWaiting, dropWaiting, cleanGroupName } from '@tenebris/rules/board';
 import { characterToCreature } from '@tenebris/rules/creature';
 import { whyCantMove, standUpCostFt, storeConditions } from '@tenebris/rules/afflictions';
 import { canSee } from '@tenebris/rules/sight';
@@ -279,7 +279,7 @@ export async function placeToken(req, res) {
     const role = await Monsters.memberRole(scene.campaign_id, req.session.userId);
     if (role !== 'dm') return res.status(403).json({ error: 'Only the DM can place tokens' });
 
-    const { kind, characterId, campaignMonsterId, monsterId, name, ownerId, q, r } = req.body ?? {};
+    const { kind, characterId, campaignMonsterId, monsterId, name, ownerId, q, r, group } = req.body ?? {};
     if (!isWholeNumber(q) || !isWholeNumber(r)) return res.status(400).json({ error: 'q and r must be whole numbers' });
     if (!onBoard({ q, r }, boardOf(scene.look))) return res.status(400).json({ error: "That hex isn't on the board" });
     if (wallsOf(scene.terrain, scene.features).has(hexKey({ q, r }))) return res.status(400).json({ error: "A token can't stand there (a wall, tree, boulder or pillar)" });
@@ -315,12 +315,19 @@ export async function placeToken(req, res) {
     if (existing.some((t) => t.q === q && t.r === r)) return res.status(409).json({ error: 'Another token is already on that hex' });
     // a summon's stat block: its own campaign monster (its HP and conditions live there, as a monster's do)
     if (token.monsterPackId) token.campaignMonsterId = (await Monsters.add(scene.campaign_id, token.monsterPackId, token.name, token.hp)).id;
+    let tokenId;
     try {
-        await Scenes.addToken(scene.id, { ...token, q, r });
+        tokenId = await Scenes.addToken(scene.id, { ...token, q, r });
     } catch (err) {
         if (token.monsterPackId) await Monsters.remove(token.campaignMonsterId);
         if (err.code === TAKEN) return res.status(409).json({ error: 'Another token is already on that hex' });
         throw err;
+    }
+    // TV2: a monster placed in the Map Editor waits in the group the DM named, off the players' and the TV's boards
+    const groupName = kind === 'monster' ? cleanGroupName(group) : '';
+    if (groupName) {
+        scene.look = { ...scene.look, waiting: addWaiting(waitingOf(scene.look), groupName, tokenId) };
+        await Scenes.saveLook(scene.id, scene.look);
     }
     res.json(await sceneAnswer(scene.campaign_id, role, req.session.userId, scene));
     await tellTable(req, scene.campaign_id, scene, PIECES);
@@ -554,6 +561,10 @@ export async function removeToken(req, res) {
     await Scenes.removeToken(token.id);
     if (token.kind === 'summon' && token.campaign_monster_id) await Monsters.remove(token.campaign_monster_id);     // a summon is gone for good
     const scene = await Scenes.getScene(token.scene_id);
+    if (groupOf(waitingOf(scene.look), token.id)) {       // TV2: it leaves its waiting group (an empty group is gone)
+        scene.look = { ...scene.look, waiting: dropWaiting(waitingOf(scene.look), [token.id]) };
+        await Scenes.saveLook(scene.id, scene.look);
+    }
     res.json(await sceneAnswer(token.campaign_id, role, req.session.userId, scene));
     await tellTable(req, token.campaign_id, scene, PIECES);
 }

@@ -83,6 +83,7 @@
 
 /* ---- text boxes, dropdowns, sliders, colours ---- */
 .input, .select {
+    box-sizing: border-box;      /* the padding inside the width: a text box fits its panel like a select does */
     width: 100%;
     min-height: 30px;
     padding: 0 10px;

@@ -13,3 +13,15 @@
 .hitHeal { color: #7be08a; }
 
 .hitPlain { color: #e8e0d0; }
+
+/* TV2: the group a waiting monster is in, over it on the DM's board ("Ambush"): waits until revealed */
+.groupTag {
+    display: block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(20, 16, 12, 0.78);
+    border: 1px dashed rgba(232, 224, 208, 0.6);
+    color: #e8e0d0;
+    font: 600 12px system-ui, sans-serif;
+    white-space: nowrap;
+}

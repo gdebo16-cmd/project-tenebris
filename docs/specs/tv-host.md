@@ -37,5 +37,11 @@ run the campaign on the TV." Today the TV (the players' view, `?tv=1`) has only 
 - **TV2 Groups in the Map Editor.** Placing a monster in the editor puts it in a group (pick one, or type a new name);
   the group shows on the editor's board. Those monsters wait: players and the TV don't get them.
   **Done when:** a monster placed in the editor in "Ambush" is on the DM's board and not on a player's or the TV's.
+  **Built (2026-12-03, Claude):** the groups live on the board's look (`look.waiting = { Ambush: [tokenId] }`, rules
+  `board/waiting.ts`; no migration; a copied board starts without them). The editor's Add > Tokens shows a "Group it
+  waits in" field for a monster (pick a group or type one; empty = "Waiting"). `tableView` leaves waiting monsters and
+  the group names out of every view but the DM's, and marks the DM's tokens `waiting: "Ambush"` (drawn faint, the
+  group's name over it). A waiting monster is also left out of Initiate combat's lineup, area effects and opportunity
+  attacks; deleting it drops it from its group. Monsters placed in the session itself don't wait (as before).
 - **TV3 Reveal.** The session bar's Reveal lists the waiting groups by name; a tap reveals one to everyone.
   **Done when:** tapping "Ambush" on the TV puts its monsters on every board at once, and the list no longer has it.

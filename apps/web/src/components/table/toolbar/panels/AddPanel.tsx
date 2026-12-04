@@ -3,9 +3,11 @@
 //   Buildings : a house over several hexes, its middle on the clicked hex, and which way it faces; Map Editor only
 //   Tokens    : the party, the campaign's monsters, and summons or pets (a creature from the monster list with an
 //               owner and, if you like, its own name). Picking one is enough: the next click places it.
+//               In the Map Editor a monster goes in a named group ("Ambush") and waits there, off the players' and
+//               the TV's boards, until the DM reveals the group in the session (step 21, TV2).
 // Taking something off the board is the Delete tool; changing a placed object is Select (its card by the board).
 import { useState } from 'react'
-import { SHAPE_FEATURE_KINDS, BOARD_MODELS, BUILDINGS, TURNS } from '@tenebris/rules/board'
+import { SHAPE_FEATURE_KINDS, BOARD_MODELS, BUILDINGS, TURNS, NEW_GROUP, MAX_GROUP_NAME } from '@tenebris/rules/board'
 import { FEATURE_LOOK } from '../../board/models/BoardFeatures.tsx'
 import { TUNE } from '../../board/Tune.tsx'
 import { type PanelProps } from '../../../../features/table/hooks/toolbarTypes.ts'
@@ -122,8 +124,10 @@ function Buildings({ tool, setTool }: PanelProps) {
 }
 
 // ---- Tokens: pick who, then click a hex ----
-function Tokens({ data, setTool, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, summonKind, setSummonKind }: PanelProps) {
+function Tokens({ data, editing, setTool, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, summonKind, setSummonKind, placeGroup, setPlaceGroup }: PanelProps) {
     const catalog = useMonsterCatalog(placing === 'summon');
+    // the board's waiting groups so far, to pick from (or type a new one)
+    const groups = [...new Set((data?.tokens ?? []).map((t) => t.waiting).filter((g): g is string => !!g))];
     const choose = (value: string) => { setPlacing(value); if (value) setTool({ type: 'place' }); };
     return (
         <>
@@ -147,6 +151,14 @@ function Tokens({ data, setTool, placing, setPlacing, summonName, setSummonName,
                         <option className={controls.option} value="">Owner: the DM</option>
                         {data?.placeable?.party.map((p) => <option className={controls.option} key={p.ownerId} value={p.ownerId}>Owner: {p.username}</option>)}
                     </select>
+                </>
+            )}
+            {editing && placing.startsWith('monster:') && (
+                <>
+                    <input className={styles.input} type="text" list="waiting-groups" maxLength={MAX_GROUP_NAME} placeholder={`Group (${NEW_GROUP})`}
+                        aria-label="Group it waits in" value={placeGroup} onChange={(e) => setPlaceGroup(e.target.value)} />
+                    <datalist id="waiting-groups">{groups.map((g) => <option key={g} value={g} />)}</datalist>
+                    <p className={styles.hint}>It waits off the players' board until you Reveal its group in the session.</p>
                 </>
             )}
             <p className={styles.hint}>Then click a hex to place it. To take a token off, use Delete.</p>

@@ -40,6 +40,11 @@ See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
 
+### 2026-12-03 (TV2: waiting groups in the Map Editor) — Claude (Gabriel: "yes" to TV2)
+- Step 21 TV2 (`docs/specs/tv-host.md`): a monster placed in the Map Editor goes in a named group ("Ambush") and waits: on the DM's board (faint, its group's name over it), not on a player's or the TV's, not in the lineup, area effects or opportunity attacks. Rules `packages/rules/src/board/waiting.ts` (+ tests); server `tableNews.tableView`, `sceneController` place/remove, `dmController.lineupNow`, `tableActController.runAct`, `opportunity.watchersOf`, `sceneModel.createScene` (a copy drops the groups); web `AddPanel` (the group field), `TokenOnBoard` (faint + tag), `useTableController` (`placeGroup`). Toolbar text boxes now fit their panel (`box-sizing`).
+- Stored on `scenes.look.waiting`: no migration.
+- Next: TV3, the session's Reveal button (ask first).
+
 ### 2026-12-03 (TV1: the DM's bar on the TV) — Claude (Gabriel: "Do it")
 - Step 21 TV1 (`docs/specs/tv-host.md`): on the TV (`?tv=1`) the DM keeps the whole Play Session toolbar, Join, the camera, Initiate / End combat and the board switch, while the board stays the players' view. Server `sceneAnswer(..., { tvDm })` adds `dmTools` and lists only the party to place; web `useTableController` splits `seesAsDm` (fog, drawing) from `isDm` (tools); the TV skips copying DM answers into its data and the DM-only feed lines. The board pill's menu is now a labelled **Menu** button (`HudMenu wordy`, a new `menu` icon).
 - Checked: typecheck, 368/368, `turns.spec.js` (1 pass, 1 skip as before; it now finds the board's Menu with `exact: true`, as the site has an "Open menu" too), and a scratch run as the DM on `?tv=1` (no monster HP sent, no monsters to place, End combat shows). Restart the API tab: the server changed.

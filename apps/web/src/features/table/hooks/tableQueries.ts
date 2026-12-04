@@ -45,6 +45,7 @@ export type Token = {
     health: string | null;      // 'Unhurt' | 'Wounded' | 'Bloodied' | 'Near death' | 'Down' (monsters show only this)
     conditions: string[];
     hidden?: true;              // hidden (actions A6): only its own side gets it, drawn faintly
+    waiting?: string;           // TV2: the Map Editor group it waits in ("Ambush"): the DM's alone until revealed, drawn faintly
     running?: true;             // Dash out of combat (board actions BA4): the piece glides faster (looks only)
 }
 
@@ -84,7 +85,7 @@ export type SceneData = {
 // What token.place sends
 export type PlaceRequest =
     | { kind: 'character'; characterId: number }
-    | { kind: 'monster'; campaignMonsterId: number }
+    | { kind: 'monster'; campaignMonsterId: number; group?: string }       // group: placed in the Map Editor, it waits (TV2)
     | { kind: 'summon'; monsterId: number; name: string; ownerId: number | null };      // monsterId: its stat block (E2c)
 
 // Which board a page shows: "41" = campaign 41's live board (play session); "41@7" = board 7 in the map editor;
