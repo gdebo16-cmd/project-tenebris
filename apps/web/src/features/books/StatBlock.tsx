@@ -1,12 +1,14 @@
 // One monster in the Monster Manual, laid out like a classic monster manual stat block:
 //   name · size, type, faction · rank and threat
+//   the full uncropped painting (assets/images/monsters/full/{slug}.webp), falling back to the portrait (art_url)
 //   Armor Class, Hit Points, Speed
 //   the eight stats with their modifiers
 //   saves, skills, damage resistances / immunities / weaknesses, condition immunities, senses, languages
 //   Traits · Actions · Reactions · Legendary Actions
-//   the description, and the full, uncropped picture (there is only one image per monster: art_url)
+//   the description
 // Only what the content pack (content.json, "monsters") has for this monster is shown; nothing is worked out or added.
-import type { ReactNode } from 'react';
+// The pack's art_url stays the cropped portrait, so the board, sheets and the tale-page browser are unchanged.
+import { useState, type ReactNode } from 'react';
 import { modOf, signed, capitalize } from '@tenebris/rules/math';
 import { STATS, SKILLS, statName } from '@tenebris/rules/stats';
 import { MONSTER_FACTIONS, rankLabel, type PackAttack, type PackAbility } from '@tenebris/rules/monster';
@@ -36,6 +38,30 @@ export const factionLabel = (key: string | null | undefined): string => {
     const f = MONSTER_FACTIONS.find((x) => x.key === key);
     return f ? (f.kind === 'Factions' ? f.label : `${f.kind} · ${f.label}`) : '';
 };
+
+// art_url is /images/monsters/{slug}.png (the portrait). The full painting lives next to it at
+// /images/monsters/full/{slug}.webp. If that file isn't there, the <img> falls back to the portrait.
+function fullArtUrl(art_url: string | null | undefined): string | null {
+    const match = art_url?.match(/^\/images\/monsters\/([^/]+)\.(?:png|jpe?g|webp)$/i);
+    return match ? `/images/monsters/full/${match[1]}.webp` : null;
+}
+
+function Art({ name, art_url }: { name: string; art_url: string }) {
+    const portrait = art_url;
+    const full = fullArtUrl(art_url);
+    const [src, setSrc] = useState(full ?? portrait);
+    return (
+        <div className={styles.artWrap}>
+            <img
+                className={styles.art}
+                src={src}
+                alt={name}
+                loading="lazy"
+                onError={() => { if (src !== portrait) setSrc(portrait); }}
+            />
+        </div>
+    );
+}
 
 // "Hungry Grasp. Melee attack: Might +1 to hit, reach 5 ft. Hit: 1d6 + 1 (Might) bludgeoning plus 1d4 necrotic."
 function Attack({ a }: { a: PackAttack }) {
@@ -95,11 +121,7 @@ export default function StatBlock({ m, sizes }: { m: BookMonster; sizes: SizeRow
                     </p>
                 </div>
             </div>
-            {m.art_url && (
-                <div className={styles.artWrap}>
-                    <img className={styles.art} src={m.art_url} alt={m.name} loading="lazy" />
-                </div>
-            )}
+            {m.art_url && <Art name={m.name} art_url={m.art_url} />}
 
             <hr className={styles.rule} />
             {m.armor != null && <Line label="Armor Class">{m.armor}</Line>}
