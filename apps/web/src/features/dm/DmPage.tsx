@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import Loader from '../../components/ui/Loader.jsx';
+import { useKeepAwake } from '../../hooks/useKeepAwake.ts';
 import socket from '../../utils/socket.js';
 import sheet from '../../styles/components/sheets/Sheet.module.css';
 import layout from '../../styles/features/sheets/CharacterSheetPage.module.css'; // the sheet pages' header, footer and sheet area
@@ -24,6 +25,7 @@ type Pick = { id: number; turnKey: string } | null;
 
 export default function DmPage() {
     const { campId = '' } = useParams();
+    useKeepAwake();                 // the free server doesn't fall asleep mid-session (useKeepAwake.ts)
     const page = useDmPage(campId);
     const change = useDmChange(campId);
     const queryClient = useQueryClient();

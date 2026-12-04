@@ -26,12 +26,14 @@ import { RemoteHealth } from './RemoteHealth.tsx';
 import { RemotePad, type Aiming } from './RemotePad.tsx';
 import { RemoteActions } from './RemoteActions.tsx';
 import { RemoteDrawers } from './RemoteDrawers.tsx';
+import { useKeepAwake } from '../../hooks/useKeepAwake.ts';
 import styles from '../../styles/features/play/PlayPage.module.css';
 
 function PlayPage() {
     const { campId = '' } = useParams();
     const { data, isPending, error } = useCampaign(campId);
-    useWakeLock();
+    useWakeLock();                  // the phone's screen stays on
+    useKeepAwake();                 // and the free server doesn't fall asleep mid-session (hooks/useKeepAwake.ts)
 
     if (isPending) return <Loader text="Picking up the remote..." />;
     if (error) return <Notice text={`The remote couldn't load: ${error.message}`} campId={campId} />;
