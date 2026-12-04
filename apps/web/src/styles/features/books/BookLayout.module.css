@@ -1,0 +1,134 @@
+/* BookLayout.tsx: the frame of the three reference books. Contents on the left (search, filters, entries by group),
+   the reading pane on the right. On a phone (760px and under) they stack: the contents list, then the entry; with an
+   entry open the list folds away behind the "Contents" button. Room under the page for the phone's tab bar.
+   Colours: base/frost.css. */
+
+.page {
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 24px 28px 48px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    color: var(--ui-text);
+}
+
+/* ---- the book's name, and links to the other two books ---- */
+.head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.title { margin: 0; font-family: var(--ui-font-display); font-size: clamp(26px, 3vw, 34px); font-weight: 700; line-height: 1.1; }
+.books { display: flex; gap: 4px; flex-wrap: wrap; }
+.bookLink {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--ui-line);
+    color: var(--ui-muted);
+    font-size: 13px;
+    text-decoration: none;
+}
+.bookLink:hover { background: var(--ui-hover); color: var(--ui-text); }
+.bookLink[aria-current='page'] { background: var(--ui-active); border-color: color-mix(in srgb, var(--ui-accent) 55%, transparent); color: var(--ui-accent); }
+
+/* ---- contents | reading ---- */
+.layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 20px; align-items: start; }
+
+.toc {
+    position: sticky;
+    top: calc(var(--app-bar-h, 64px) + 16px);
+    max-height: calc(100dvh - var(--app-bar-h, 64px) - 32px);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    box-sizing: border-box;
+    background: var(--ui-glass);
+    backdrop-filter: var(--ui-blur);
+    -webkit-backdrop-filter: var(--ui-blur);
+    border: 1px solid var(--ui-line);
+    border-radius: var(--ui-radius);
+}
+.search {
+    height: 40px;
+    padding: 0 12px;
+    box-sizing: border-box;
+    border: 1px solid var(--ui-line);
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-field);
+    color: var(--ui-text);
+    font: inherit;
+    font-size: 16px;            /* smaller makes phones zoom in when it's tapped */
+}
+.search:focus { outline: none; border-color: color-mix(in srgb, var(--ui-accent) 70%, transparent); }
+.count { margin: 0; color: var(--ui-faint); font-size: 12px; }
+
+.list { overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; }
+.group { display: flex; flex-direction: column; gap: 1px; }
+.groupLabel {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    margin: 0;
+    padding: 6px 8px 4px;
+    background: var(--ui-glass-solid);
+    color: var(--ui-faint);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+.items { list-style: none; margin: 0; padding: 0; }
+.item {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 34px;
+    padding: 6px 8px;
+    box-sizing: border-box;
+    border-radius: var(--ui-radius-sm);
+    color: var(--ui-text);
+    text-decoration: none;
+}
+.item:hover, .item:focus-visible { background: var(--ui-hover); }
+.item[aria-current='page'] { background: var(--ui-active); color: var(--ui-accent); }
+.itemTitle { min-width: 0; }
+.itemNote { flex: none; color: var(--ui-faint); font-size: 12px; }
+.none { margin: 0; padding: 6px 8px; color: var(--ui-muted); }
+
+/* ---- the reading pane ---- */
+.reading {
+    min-width: 0;
+    padding: 28px 32px;
+    background: var(--ui-glass);
+    backdrop-filter: var(--ui-blur);
+    -webkit-backdrop-filter: var(--ui-blur);
+    border: 1px solid var(--ui-line);
+    border-radius: var(--ui-radius);
+}
+.contentsBtn {
+    display: none;
+    margin-bottom: 14px;
+    height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--ui-line);
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-chip);
+    color: var(--ui-text);
+    font: inherit;
+    cursor: pointer;
+}
+
+/* ---- phones ---- */
+@media (max-width: 760px) {
+    .page { padding: 16px 12px calc(84px + env(safe-area-inset-bottom)); gap: 14px; }
+    .layout { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .toc { position: static; max-height: none; }
+    .list { max-height: 60dvh; }
+    .reading { padding: 18px 16px; }
+    .contentsBtn { display: inline-flex; align-items: center; }
+    /* an entry is open: the contents fold away, unless the Contents button opened them */
+    .tocFolded { display: none; }
+    /* no entry open: the front page sits under the list */
+    .readingFolded { display: none; }
+}

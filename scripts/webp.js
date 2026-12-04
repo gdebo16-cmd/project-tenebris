@@ -10,7 +10,7 @@ import { readdir, stat, unlink } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
 
-const FOLDERS = ['assets/images', 'assets/portraits', 'assets/races', 'assets/subclasses', 'assets/glyphs', 'assets/classes', 'assets/campaigns'];
+const FOLDERS = ['assets/images', 'assets/portraits', 'assets/races', 'assets/subclasses', 'assets/glyphs', 'assets/classes', 'assets/campaigns', 'assets/books'];
 const LONGEST = 1920;     // wider than any place shows them, even on a big screen
 const QUALITY = 80;
 

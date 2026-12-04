@@ -1,0 +1,75 @@
+/* StatBlock.tsx: a monster's stat block in the Monster Manual, in the style of a classic monster manual:
+   a tinted panel with rules between the header, the defenses, the stats and the abilities. Uses the site's
+   display font for names and the accent for the rules. Colours: base/frost.css. */
+
+.block {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 20px 22px 22px;
+    border: 1px solid var(--ui-line-strong);
+    border-radius: var(--ui-radius);
+    background: color-mix(in srgb, var(--ui-accent) 5%, var(--ui-chip));
+}
+
+.top { display: flex; gap: 18px; align-items: flex-start; justify-content: space-between; }
+.topText { min-width: 0; flex: 1; }
+.name { margin: 0; font-family: var(--ui-font-display); font-size: clamp(26px, 3.4vw, 36px); line-height: 1.05; color: var(--ui-accent); }
+.subtitle { margin: 4px 0 0; font-style: italic; color: var(--ui-muted); }
+.rankLine { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 0; }
+.chip {
+    padding: 2px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--ui-line-strong);
+    font-size: 12px;
+    color: var(--ui-text);
+}
+.artWrap {
+    display: flex;
+    justify-content: center;
+    margin: 14px 0 2px;
+}
+.art {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 420px;
+    object-fit: contain;
+    object-position: center;
+    border: 1px solid var(--ui-line-strong);
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-chip);
+}
+
+.rule { border: 0; border-top: 2px solid color-mix(in srgb, var(--ui-accent) 70%, transparent); margin: 12px 0; }
+.line { margin: 3px 0; line-height: 1.45; }
+.line strong { color: var(--ui-accent); }
+
+/* ---- the eight stats ---- */
+.stats { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; text-align: center; }
+.stat { display: flex; flex-direction: column; gap: 2px; padding: 4px 2px; }
+.statName { font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ui-accent); }
+.statScore { font-size: 15px; white-space: nowrap; }
+.statMod { color: var(--ui-muted); font-size: 13px; }
+
+/* ---- traits, actions, reactions, legendary ---- */
+.section { margin-top: 14px; }
+.sectionTitle {
+    margin: 0 0 6px;
+    padding-bottom: 3px;
+    border-bottom: 1px solid color-mix(in srgb, var(--ui-accent) 45%, transparent);
+    font-family: var(--ui-font-display);
+    font-size: 20px;
+    color: var(--ui-accent);
+}
+.ability { margin: 6px 0; line-height: 1.5; }
+.abilityName { font-weight: 600; }
+
+.lore { margin-top: 18px; padding-top: 4px; }
+.loreText { margin: 6px 0 0; line-height: 1.6; color: var(--ui-muted); font-style: italic; }
+
+@media (max-width: 560px) {
+    .block { padding: 16px 14px; }
+    .art { max-height: 280px; }
+    .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 8px; }
+}
