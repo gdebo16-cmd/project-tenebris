@@ -349,6 +349,7 @@ function SkyDome() {
 // The sky light, the soft fill, the sun (it casts the shadows) and the lamp over the table
 function Lights({ mood, moodName, radius, shadowMapSize, castShadow, photo, gliding }: { mood: MoodTune; moodName: SceneMood; radius: number; shadowMapSize: number; castShadow: boolean; photo: boolean; gliding: boolean }) {
     const t = useTune();
+    useFramesWhile(FRAMES.busy, gliding);      // the time of day changing: the sun and its shadows move for a while
     const fill = t['Fill'], stars = t['Stars'];
     // the fill light's colour follows the time of day as it glides (moodGlide.ts); its picture of the light is redrawn
     // every frame only while the time of day is changing (frames: Infinity), then once and kept
@@ -544,9 +545,23 @@ function TuneStage({ look, radius, frame, noEffects, cameraKind, children }: { l
     );
 }
 
+// How sharp the board is drawn: the Graphics setting's, but on a huge screen at most maxPixels (graphicsSettings.ts):
+// a 5120 x 1440 ultrawide on High draws at 75% and the browser scales it up. Follows the window's size.
+function useCappedDpr(dpr: number, maxPixels: number | null) {
+    const [area, setArea] = useState(() => window.innerWidth * window.innerHeight);
+    useEffect(() => {
+        const resized = () => setArea(window.innerWidth * window.innerHeight);
+        window.addEventListener('resize', resized);
+        return () => window.removeEventListener('resize', resized);
+    }, []);
+    if (!maxPixels) return dpr;
+    return Math.min(dpr, Math.sqrt(maxPixels / Math.max(1, area)));
+}
+
 // The board's canvas: the renderer's own settings (from the player's Graphics settings), the stage, and the panel
 export function TunedCanvas({ look, radius, frame, noEffects, cameraKind, children }: { look: SceneLook; radius: number; frame: BoardFrame; noEffects: boolean; cameraKind?: CameraKind; children: ReactNode }) {
     const graphics = useGraphics();
+    const dpr = useCappedDpr(graphics.dpr, graphics.maxPixels);
     return (
         <>
             {/* the panel sits on the left, under the Boards button, so it never covers the toolbar */}
@@ -555,7 +570,10 @@ export function TunedCanvas({ look, radius, frame, noEffects, cameraKind, childr
             </div>
             {/* the camera is set inside, by TuneCamera (Tune -> Camera -> type) */}
             {/* frameloop demand: a new picture only when frameDriver.tsx asks (busy 60, gentle 30, still 0), not every screen refresh */}
-            <Canvas key={graphics.level} frameloop={DRAW_ALWAYS ? 'always' : 'demand'} shadows={graphics.shadows !== 'off'} dpr={graphics.dpr} gl={{ antialias: graphics.antialias }}>
+            {/* antialias: the canvas smooths edges itself only when the effects don't (they smooth the picture with their own
+                multisampling, and the canvas's would then only smooth the finished flat picture: work for nothing) */}
+            <Canvas key={graphics.level} frameloop={DRAW_ALWAYS ? 'always' : 'demand'} shadows={graphics.shadows !== 'off'} dpr={dpr}
+                gl={{ antialias: graphics.antialias && (noEffects || !TUNE['Show'].effects) }}>
                 {!DRAW_ALWAYS && <FrameDriver />}
                 <TuneStage look={look} radius={radius} frame={frame} noEffects={noEffects} cameraKind={cameraKind}>{children}</TuneStage>
             </Canvas>

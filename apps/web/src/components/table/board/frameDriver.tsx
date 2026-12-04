@@ -40,6 +40,13 @@ export function useFramesWhile(rate: number, on = true) {
     }, [rate, on]);
 }
 
+// Busy right now: something happened lately, a piece walks, or a part that needs the busy rate is on
+function isBusy() {
+    if (performance.now() < busyUntil || follow.walking) return true;
+    for (const r of needs.values()) if (r >= FRAMES.busy) return true;
+    return false;
+}
+
 // Put inside a component that draws again whenever the board changes: each of its draws wakes the board
 export function WakeOnChange() {
     useEffect(() => { wake(); });
@@ -49,12 +56,21 @@ export function WakeOnChange() {
 // The one clock that asks the canvas for pictures. Inside the Canvas, once.
 export function FrameDriver() {
     const invalidate = useThree((s) => s.invalidate);
+    const gl = useThree((s) => s.gl);
     const camera = useThree((s) => s.camera);
     const clock = useThree((s) => s.clock);
     // the camera is moving (a glide, a drag, the follow cam): stay busy until it settles. How fast it changes, per
     // second, so the answer doesn't depend on how often pictures are drawn; the very end of a glide is too slow to see.
     const seen = useRef(new Matrix4());
+    // Shadows: the shadow map (4096 pixels a side on Ultra) is rebuilt only on busy pictures, when something may have
+    // moved. The gentle ones (dust, flames, the rings pulsing) cast no shadows that change, so they reuse the last map.
+    useEffect(() => {
+        gl.shadowMap.autoUpdate = false;
+        gl.shadowMap.needsUpdate = true;
+        return () => { gl.shadowMap.autoUpdate = true; };
+    }, [gl]);
     useFrame((_, delta) => {
+        if (isBusy()) gl.shadowMap.needsUpdate = true;
         const a = seen.current.elements, b = camera.matrixWorld.elements;
         let most = 0;
         for (let i = 0; i < 16; i++) most = Math.max(most, Math.abs(b[i] - a[i]));

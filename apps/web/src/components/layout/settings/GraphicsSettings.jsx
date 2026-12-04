@@ -22,7 +22,7 @@ export default function GraphicsSettings() {
                     ))}
                 </select>
             </article>
-            <p className={styles.hint}>This device only. Not saved with the board or your account.</p>
+            <p className={styles.hint}>High runs light for long sessions; Ultra is the full look (sharpest shadows, detailed trees and figures, every pixel, photo mode). This device only. Not saved with the board or your account.</p>
         </section>
     );
 }

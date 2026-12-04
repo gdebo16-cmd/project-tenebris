@@ -40,6 +40,12 @@ See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
 
+### 2026-12-03 (lighter graphics: the four suggestions) — Claude (Gabriel: "I was told to look at these things too", then "yes")
+- No visible change: the canvas smooths edges itself only when the effects don't (they multisample already; `Tune.tsx` Canvas `antialias`). The shadow map is rebuilt only on busy pictures (`frameDriver.tsx`: `shadowMap.autoUpdate = false`, `needsUpdate` while busy); the sun's glide between times of day keeps the board busy (`Lights`, `useFramesWhile(busy, gliding)`).
+- High is now the fast setting, Ultra the full look (`graphicsSettings.ts`): High has 2048 shadows (was 4096), the light trees and figures, and draws at most `HIGH_PIXELS` (4 million; a 5120 x 1440 ultrawide draws at 3771 x 1060 and is scaled up, `useCappedDpr` in `Tune.tsx`). Low and Medium have the cap too. Ultra is unchanged (4096, full models, every pixel, photo mode). The Settings > Graphics hint says so.
+- Measured at 5120 x 1440, busy: page CPU 13.2% (old way) → 11.2% of a core. The GPU timer reads 0 in the test browser, so the GPU savings aren't measured here: Gabriel can compare High and Ultra with `?perf` (its panel shows GPU time).
+- Checked: typecheck, 373/373, e2e 24 pass + 1 skip.
+
 ### 2026-12-03 (the board draws only when it needs to) — Claude (Gabriel: "it seems to be pushing my CPU pretty hard", then "do both": a 60 cap and drawing only on change)
 - His chrome://gpu: the RTX 5080 is used (hardware WebGL), but both screens run at 240 Hz, so the board built 240 pictures a second, nonstop. New `apps/web/src/components/table/board/frameDriver.tsx`: the canvas is `frameloop="demand"`, and one clock asks for pictures: busy 60 a second for 3 s after anything happens (mouse, keys, a board change via `WakeOnChange`, news) and while a piece walks or the camera moves faster than 0.25 units a second; gentle 30 while something moves by itself (`useFramesWhile`: fire lights, rain, snow, fog, water, the turn and selection rings); 20 for the dust; none when still. Showcase, the TV director and photo mode keep 60. Pictures come on every Nth screen refresh (even pacing at 240/144/60 Hz); after a still spell the clock restarts so a walk doesn't leap. `?always` in the address brings back the old way (to compare, or if anything ever looks frozen).
 - Measured (real GPU, 60 Hz test browser, still board): 60 → 20 pictures a second, the page's CPU 7.1% → 3.4% of a core (at 240 Hz the old way was 240 a second). With dust off (Show) a still board draws nothing.

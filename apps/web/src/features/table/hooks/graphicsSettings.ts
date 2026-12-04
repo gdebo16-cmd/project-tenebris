@@ -20,6 +20,7 @@ export type GraphicsOptions = {
     shadowMapSize: number;
     textureQuality: TextureQuality;
     lightModels: boolean;
+    maxPixels: number | null;    // the most pixels the board draws (a huge screen draws smaller and is scaled up); null: no limit
     ultra: boolean;              // Ultra: photo mode and the heavier live effects
 };
 
@@ -41,17 +42,22 @@ export function defaultGraphicsLevel(): GraphicsLevel {
     return isCoarseMobile() ? 'low' : 'high';
 }
 
+// The most pixels Low to High draw: about a 2560 x 1440 screen's (a 5120 x 1440 ultrawide draws at 75% and is scaled up)
+export const HIGH_PIXELS = 4_000_000;
+
 export function graphicsOptions(level: GraphicsLevel, devicePixelRatio = 1): GraphicsOptions {
     if (level === 'low') {
-        return { level, dpr: 1, antialias: false, shadows: 'off', shadowMapSize: 0, textureQuality: '1k', lightModels: true, ultra: false };
+        return { level, dpr: 1, antialias: false, shadows: 'off', shadowMapSize: 0, textureQuality: '1k', lightModels: true, maxPixels: HIGH_PIXELS, ultra: false };
     }
     if (level === 'medium') {
-        return { level, dpr: Math.min(1.5, devicePixelRatio), antialias: true, shadows: 'medium', shadowMapSize: 2048, textureQuality: '1k', lightModels: true, ultra: false };
+        return { level, dpr: Math.min(1.5, devicePixelRatio), antialias: true, shadows: 'medium', shadowMapSize: 2048, textureQuality: '1k', lightModels: true, maxPixels: HIGH_PIXELS, ultra: false };
     }
     if (level === 'ultra') {
-        return { level, dpr: Math.min(2, devicePixelRatio), antialias: true, shadows: 'high', shadowMapSize: 4096, textureQuality: '2k', lightModels: false, ultra: true };
+        return { level, dpr: Math.min(2, devicePixelRatio), antialias: true, shadows: 'high', shadowMapSize: 4096, textureQuality: '2k', lightModels: false, maxPixels: null, ultra: true };
     }
-    return { level, dpr: Math.min(2, devicePixelRatio), antialias: true, shadows: 'high', shadowMapSize: 4096, textureQuality: '2k', lightModels: false, ultra: false };
+    // High: the fast one for long sessions (Gabriel, 2026-12-03): 2048 shadows, the light trees and figures, and at most
+    // HIGH_PIXELS drawn. Ultra keeps the full looks (4096 shadows, the full models, every pixel) and photo mode.
+    return { level, dpr: Math.min(2, devicePixelRatio), antialias: true, shadows: 'high', shadowMapSize: 2048, textureQuality: '2k', lightModels: true, maxPixels: HIGH_PIXELS, ultra: false };
 }
 
 export function readGraphicsLevel(): GraphicsLevel {
