@@ -4,11 +4,12 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { HudIcon, type HudIconName } from './HudIcon.tsx'
 import hud from '../../../styles/components/table/hud/Hud.module.css'
 
-export function HudMenu({ icon, label, up = false, on = false, children }: {
+export function HudMenu({ icon, label, up = false, on = false, wordy = false, children }: {
     icon: HudIconName;
     label: string;
     up?: boolean;
     on?: boolean;                                   // the button looks pressed (something in the menu is on)
+    wordy?: boolean;                                // show the label beside the icon (the board's Menu: easy to find)
     children: (close: () => void) => ReactNode;     // the menu's items; call close() after picking one
 }) {
     const [open, setOpen] = useState(false);
@@ -23,9 +24,10 @@ export function HudMenu({ icon, label, up = false, on = false, children }: {
     }, [open]);
     return (
         <div className={hud.menuWrap} ref={wrap}>
-            <button type="button" className={`${hud.iconBtn} ${open || on ? hud.on : ''}`} aria-haspopup="menu" aria-expanded={open}
+            <button type="button" className={`${hud.iconBtn} ${wordy ? hud.wordy : ''} ${open || on ? hud.on : ''}`} aria-haspopup="menu" aria-expanded={open}
                 aria-label={label} title={label} onClick={() => setOpen(!open)}>
                 <HudIcon name={icon} />
+                {wordy && <span>{label}</span>}
             </button>
             {open && (
                 <div role="menu" className={`${hud.glass} ${hud.menu} ${up ? hud.up : hud.down}`}>

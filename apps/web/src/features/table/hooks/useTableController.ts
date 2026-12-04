@@ -66,8 +66,12 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
     const boardRef = useRef<HTMLDivElement>(null);
     const lines = useMemo(() => gridLines(hexes, heights), [hexes, heights]);
 
-
-    const isDm = data?.isDm ?? false;
+    // Two different things (step 21, the TV runs the session; Gabriel, 2026-12-03: "player display needs the same bar"):
+    //   seesAsDm : this board holds the DM's view (everything). Only what's DRAWN follows it (the fog): on the TV it's
+    //              false, so the room sees the players' view: their fog, no monster HP, no hidden monsters.
+    //   isDm     : this person may use the DM's tools here: the DM's own board, and the TV the DM opened (dmTools).
+    const seesAsDm = data?.isDm ?? false;
+    const isDm = seesAsDm || !!data?.dmTools;
     const tokens = data?.tokens ?? [];
     // ---- step 17: acting, shapes on the board, the feed. Step 18: the fog. ----
     const overlays = data?.overlays ?? NO_OVERLAYS;
@@ -443,7 +447,7 @@ export function useTableController(mode: 'session' | 'editor', editSceneId: numb
 
 
     return {
-        hexes, radius, frame, campId, editing, tv, eyesToken, eyesAt, eyesFace, shownTokens, shownFog, lookThrough, data, error, terrain, walkPlan, move, remove, cameraStyle, setCameraStyle, followTurn, setFollowTurn, showcase, setShowcase, director, setDirector, fitKey, setFitKey, surfaces, features, walls, look, heights, setLook, dpr, showPerf, noEffects, tool, setTool, selected, setSelected, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, summonKind, setSummonKind, message, setMessage, boardRef, lines, isDm, tokens, overlays, fog, feed, removeOverlay, resetFog, acting, setActing, brush, setBrush, clearMap, painting, shapeOrigin, newest, notices, selectedToken, turns, currentAt, selectedAt, canMove, done, onHexClick, onStroke, onTokenClick, mode, selectedObject, selectedObjects, clearObjects: () => setPicked([]), sweep, setSweep, eraseWhat: erasing, setEraseWhat, turnObject, sizeObject, objectMode, setObjectMode, deleteObject,
+        hexes, radius, frame, campId, editing, tv, seesAsDm, eyesToken, eyesAt, eyesFace, shownTokens, shownFog, lookThrough, data, error, terrain, walkPlan, move, remove, cameraStyle, setCameraStyle, followTurn, setFollowTurn, showcase, setShowcase, director, setDirector, fitKey, setFitKey, surfaces, features, walls, look, heights, setLook, dpr, showPerf, noEffects, tool, setTool, selected, setSelected, placing, setPlacing, summonName, setSummonName, summonOwner, setSummonOwner, summonKind, setSummonKind, message, setMessage, boardRef, lines, isDm, tokens, overlays, fog, feed, removeOverlay, resetFog, acting, setActing, brush, setBrush, clearMap, painting, shapeOrigin, newest, notices, selectedToken, turns, currentAt, selectedAt, canMove, done, onHexClick, onStroke, onTokenClick, mode, selectedObject, selectedObjects, clearObjects: () => setPicked([]), sweep, setSweep, eraseWhat: erasing, setEraseWhat, turnObject, sizeObject, objectMode, setObjectMode, deleteObject,
     };
 }
 

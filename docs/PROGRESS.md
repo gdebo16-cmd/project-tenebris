@@ -40,6 +40,11 @@ See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
 
+### 2026-12-03 (TV1: the DM's bar on the TV) — Claude (Gabriel: "Do it")
+- Step 21 TV1 (`docs/specs/tv-host.md`): on the TV (`?tv=1`) the DM keeps the whole Play Session toolbar, Join, the camera, Initiate / End combat and the board switch, while the board stays the players' view. Server `sceneAnswer(..., { tvDm })` adds `dmTools` and lists only the party to place; web `useTableController` splits `seesAsDm` (fog, drawing) from `isDm` (tools); the TV skips copying DM answers into its data and the DM-only feed lines. The board pill's menu is now a labelled **Menu** button (`HudMenu wordy`, a new `menu` icon).
+- Checked: typecheck, 368/368, `turns.spec.js` (1 pass, 1 skip as before; it now finds the board's Menu with `exact: true`, as the site has an "Open menu" too), and a scratch run as the DM on `?tv=1` (no monster HP sent, no monsters to place, End combat shows). Restart the API tab: the server changed.
+- Next: TV2 (named monster groups in the Map Editor) and TV3 (Reveal), ask first.
+
 ### 2026-12-03 (play-through fixes, fights, speed) — Claude (Gabriel playing on PC + phone: "a few fixes", "do those, then do 1-3 of the lag list")
 `feat/phone-controller`, not pushed. Commits: `e6c62ea` square trackpad, `02d2936` spotlight follows the turn,
 `901d547` only the turn's piece moves (DM too; a summon only on its own turn), the piece stays picked, no jump back,

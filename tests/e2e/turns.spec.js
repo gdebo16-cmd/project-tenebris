@@ -112,7 +112,7 @@ test('turn economy: movement, actions, Dash and the reset, as the server keeps t
     // ---- the TV gets the players' view; the DM sheet (the DM page) opens ----
     const tv = await (await dm.request.get(`/api/campaigns/${campaignId}/scene?view=players`)).json();
     expect(tv.isDm).toBe(false);
-    expect(tv.placeable).toBeUndefined();
+    expect(tv.placeable?.monsters ?? []).toEqual([]);              // the TV may place the party, never sees the monster list
     expect(tv.tokens.find((t) => t.id === foe.id)?.hp ?? null).toBeNull();
     await dm.goto(`/campaign/${campaignId}/dm`);
     await expect(dm.getByRole('heading', { name: 'Initiative' })).toBeVisible();
@@ -124,13 +124,13 @@ test('turn economy: movement, actions, Dash and the reset, as the server keeps t
     await expect(player.getByRole('button', { name: 'Camera', exact: true })).toBeVisible({ timeout: 30_000 });     // the 3D table is the heaviest page
     await dm.goto(`/campaign/${campaignId}/table`);
     // the DM's other screens are in the board pill's More menu (the HUD rework)
-    const more = dm.getByRole('button', { name: 'More' });
+    const more = dm.getByRole('button', { name: 'Menu', exact: true });
     await expect(more).toBeVisible({ timeout: 30_000 });
     await more.click();
     await expect(dm.getByRole('menuitem', { name: /^DM sheet/ })).toBeVisible();
     await dm.getByRole('menuitem', { name: /^Players' view/ }).click();
     await expect(dm).toHaveURL(/tv=1/);
-    await dm.getByRole('button', { name: 'More' }).click();
+    await dm.getByRole('button', { name: 'Menu', exact: true }).click();
     await expect(dm.getByRole('menuitem', { name: /^Players' view/ })).toHaveAttribute('aria-pressed', 'true');
     expect(errors).toEqual([]);
   } finally {

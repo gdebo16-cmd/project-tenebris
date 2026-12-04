@@ -63,7 +63,7 @@ export function BoardCanvas({ c }: { c: TableController }) {
             <Overlays overlays={overlays} userId={data?.userId ?? 0} heights={heights} labels={boardRef} />
             <AreaFlash keys={newest?.area ?? null} flashId={newest?.id ?? null} heights={heights} />
             {/* step 18: the fog over what the party hasn't seen */}
-            <Fog hexes={hexes} fog={c.shownFog} dm={isDm && !c.eyesToken} />
+            <Fog hexes={hexes} fog={c.shownFog} dm={c.seesAsDm && !c.eyesToken} />   {/* the drawn fog follows the view, not the tools: the TV keeps the players fog */}
             {/* T4: thin hex lines from a shader on one sheet (not as objects). Off = the sheet is not drawn. */}
             <HexGrid frame={frame} heights={heights} cliffs={look.cliffs} mode={gridOf(look)} />
             {/* buildings: one object each, drawn as a house (Houses.tsx) */}

@@ -18,6 +18,7 @@ const PATHS: Record<string, string> = {
     more: 'M5 12h.01M12 12h.01M19 12h.01',
     boards: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
     tv: 'M3 5h18v12H3zM8 21h8M12 17v4',
+    menu: 'M4 7h16M4 12h16M4 17h16',
     phone: 'M7 2.5h10a1 1 0 0 1 1 1v17a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-17a1 1 0 0 1 1-1zM11 18.5h2',
     // the phone remote's drawers (step 20 P5): rolls, inventory, spell book, rest
     dice: 'M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01',

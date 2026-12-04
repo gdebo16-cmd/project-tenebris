@@ -31,6 +31,9 @@ run the campaign on the TV." Today the TV (the players' view, `?tv=1`) has only 
   stays the players' view. The labelled Menu button.
   **Done when:** on the TV the DM can move, select, delete, measure, draw a shape, add an affliction and change the
   scene without leaving the TV view, and nothing DM-only shows.
+  **Built (2026-12-03, Claude):** the server sends the TV `dmTools: true` beside the players' view (the party's fog,
+  no monster HP, only the party to place); the screen splits `seesAsDm` (what is drawn) from `isDm` (the tools). The
+  TV shows the toolbar, Join, the camera, Initiate combat / End combat, and copies no DM-only answers or feed lines.
 - **TV2 Groups in the Map Editor.** Placing a monster in the editor puts it in a group (pick one, or type a new name);
   the group shows on the editor's board. Those monsters wait: players and the TV don't get them.
   **Done when:** a monster placed in the editor in "Ambush" is on the DM's board and not on a player's or the TV's.

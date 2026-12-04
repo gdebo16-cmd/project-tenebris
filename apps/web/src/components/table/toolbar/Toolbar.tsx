@@ -108,9 +108,10 @@ function DeleteOptions({ editing, eraseWhat, setEraseWhat, brush, setBrush }: Pi
 
 // The dock and its panel. Players see Move and Measure; the DM also gets Delete and the panels.
 // dockExtras: more dock buttons from the page (the camera menu), after a divider.
-export function Toolbar(props: ToolbarProps & { dockExtras?: ReactNode }) {
+// isDm: may use the DM's tools here (the board says; on the TV the DM has them though its data is the players').
+export function Toolbar(props: ToolbarProps & { dockExtras?: ReactNode; isDm?: boolean }) {
     const { data, tool, setTool, selectedToken, message, brush, setBrush, sweep, setSweep } = props;
-    const isDm = data?.isDm ?? false;
+    const isDm = props.isDm ?? data?.isDm ?? false;
     const editing = props.mode === 'editor';
     const tools = toolsFor(isDm, tool, editing);
     const allowedTabs = tabsFor(isDm, editing);

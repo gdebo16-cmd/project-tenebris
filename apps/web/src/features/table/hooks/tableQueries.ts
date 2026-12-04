@@ -70,7 +70,8 @@ export type FeedEntry = {
 
 export type SceneData = {
     scene: Scene | null;
-    isDm: boolean;
+    isDm: boolean;               // this is the DM's view of the board (everything); false for players and the TV
+    dmTools?: boolean;           // step 21: the TV's players' view, opened by the DM, who runs the session from it
     userId: number;              // who's asking: their tokens are the ones they can move
     tokens: Token[];
     overlays: Overlay[];
@@ -116,6 +117,7 @@ export function usePaint(campId: string) {
         mutationFn: ({ sceneId, hexes, ...brush }: { sceneId: number; hexes: { q: number; r: number }[] } & Brush) =>
             api<Pick<Scene, 'terrain' | 'surfaces' | 'features' | 'look'>>(`/api/scenes/${sceneId}/paint`, { method: 'POST', body: { hexes, ...brush } }),
         onSuccess: ({ terrain, surfaces, features, look }) => {
+            if (tvOf(campId)) return;          // the TV gets the players' (fogged) ground from the table's news
             queryClient.setQueryData<SceneData>(sceneKey(campId), (old) =>
                 old?.scene ? { ...old, scene: { ...old.scene, terrain, surfaces, features, look } } : old,
             );
@@ -130,6 +132,7 @@ export function useChangeFeature(campId: string) {
         mutationFn: ({ sceneId, key, ...change }: { sceneId: number; key: string } & FeatureChange) =>
             api<Pick<Scene, 'terrain' | 'surfaces' | 'features' | 'look'>>(`/api/scenes/${sceneId}/features/${encodeURIComponent(key)}`, { method: 'PATCH', body: change }),
         onSuccess: ({ terrain, surfaces, features, look }) => {
+            if (tvOf(campId)) return;          // the TV gets the players' (fogged) ground from the table's news
             queryClient.setQueryData<SceneData>(sceneKey(campId), (old) =>
                 old?.scene ? { ...old, scene: { ...old.scene, terrain, surfaces, features, look } } : old,
             );
@@ -142,7 +145,8 @@ function useTokenChange<Vars>(campId: string, send: (vars: Vars) => Promise<Scen
     const queryClient = useQueryClient();
     return useMutation({
         mutationFn: send,
-        onSuccess: (answer) => queryClient.setQueryData<SceneData>(sceneKey(campId), answer),
+        // the TV (step 21) keeps the players' view: the DM's full answer isn't copied in; the table's news brings its own
+        onSuccess: (answer) => { if (!tvOf(campId)) queryClient.setQueryData<SceneData>(sceneKey(campId), answer); },
     });
 }
 
@@ -274,6 +278,7 @@ export function useSetLook(campId: string) {
         mutationFn: ({ sceneId, ...change }: { sceneId: number } & Partial<SceneLook>) =>
             api<SceneLook>(`/api/scenes/${sceneId}/look`, { method: 'PUT', body: change }),
         onSuccess: (look, change) => {
+            if (tvOf(campId)) return;          // the TV gets the players' look (known heights only) from the table's news
             queryClient.setQueryData<SceneData>(sceneKey(campId), (old) =>
                 old?.scene ? { ...old, scene: { ...old.scene, look } } : old);
             // a new size or shape can trim the board on the server (terrain, objects, fog memory): fetch it again
@@ -288,7 +293,10 @@ export function useSetLook(campId: string) {
 export const feedKey = (campId: string) => ['campaign', campId, 'table-feed'];
 const FEED_LENGTH = 8;
 
-function addToFeed(queryClient: ReturnType<typeof useQueryClient>, campId: string, entry: FeedEntry) {
+// answer: the entry came back from this screen's own request. On the TV (step 21) that's the DM's version (a monster's
+// numbers), so it waits for the players' version, which the table's news brings ('table-feed').
+function addToFeed(queryClient: ReturnType<typeof useQueryClient>, campId: string, entry: FeedEntry, answer = false) {
+    if (answer && tvOf(campId)) return;
     queryClient.setQueryData<FeedEntry[]>(feedKey(campId), (old = []) =>
         old.some((e) => e.id === entry.id) ? old : [entry, ...old].slice(0, FEED_LENGTH));
 }
@@ -318,7 +326,7 @@ export function useTableAct(campId: string) {
     return useMutation({
         mutationFn: ({ tokenId, ...body }: ActRequest) => api<FeedEntry>(`/api/tokens/${tokenId}/act`, { method: 'POST', body }),
         onSuccess: (entry, { tokenId }) => {
-            addToFeed(queryClient, campId, entry);
+            addToFeed(queryClient, campId, entry, true);
             queryClient.invalidateQueries({ queryKey: ['token-actions', tokenId] });     // spell slots changed
         },
     });
@@ -368,7 +376,7 @@ export function useUseObject(campId: string) {
             api<{ turns: Turns | null; entry: FeedEntry }>(`/api/tokens/${tokenId}/use-object`, { method: 'POST', body: { what } }),
         onSuccess: ({ turns, entry }) => {
             queryClient.setQueryData<SceneData>(sceneKey(campId), (old) => (old ? { ...old, turns } : old));
-            addToFeed(queryClient, campId, entry);
+            addToFeed(queryClient, campId, entry, true);
         },
     });
 }
@@ -381,7 +389,7 @@ function useTurnMark(campId: string, route: 'dodge' | 'disengage' | 'hide' | 'se
         mutationFn: (tokenId: number) => api<{ turns: Turns | null; entry: FeedEntry }>(`/api/tokens/${tokenId}/${route}`, { method: 'POST' }),
         onSuccess: ({ turns, entry }) => {
             queryClient.setQueryData<SceneData>(sceneKey(campId), (old) => (old ? { ...old, turns } : old));
-            addToFeed(queryClient, campId, entry);
+            addToFeed(queryClient, campId, entry, true);
         },
     });
 }
@@ -394,7 +402,7 @@ export function useConditionRoll(campId: string) {
         mutationFn: ({ tokenId, roll }: { tokenId: number; roll: ConditionRollKey }) =>
             api<FeedEntry>(`/api/tokens/${tokenId}/condition-roll`, { method: 'POST', body: { roll } }),
         onSuccess: (entry, { tokenId }) => {
-            addToFeed(queryClient, campId, entry);
+            addToFeed(queryClient, campId, entry, true);
             queryClient.invalidateQueries({ queryKey: ['token-actions', tokenId] });
         },
     });
@@ -407,7 +415,7 @@ export function useAddAffliction(campId: string) {
         mutationFn: ({ tokenId, condition, by }: { tokenId: number; condition: string; by: number | null }) =>
             api<FeedEntry>(`/api/tokens/${tokenId}/affliction`, { method: 'POST', body: { condition, by } }),
         onSuccess: (entry, { tokenId }) => {
-            addToFeed(queryClient, campId, entry);
+            addToFeed(queryClient, campId, entry, true);
             queryClient.invalidateQueries({ queryKey: ['token-actions', tokenId] });
         },
     });
@@ -435,8 +443,8 @@ export function useClearMap(campId: string) {
     const queryClient = useQueryClient();
     return useMutation({
         mutationFn: (sceneId: number) => api<Pick<Scene, 'terrain' | 'surfaces' | 'features' | 'look'>>(`/api/scenes/${sceneId}/clear`, { method: 'POST' }),
-        onSuccess: ({ terrain, surfaces, features, look }) => queryClient.setQueryData<SceneData>(sceneKey(campId), (old) =>
-            old?.scene ? { ...old, scene: { ...old.scene, terrain, surfaces, features, look } } : old),
+        onSuccess: ({ terrain, surfaces, features, look }) => { if (!tvOf(campId)) queryClient.setQueryData<SceneData>(sceneKey(campId), (old) =>
+            old?.scene ? { ...old, scene: { ...old.scene, terrain, surfaces, features, look } } : old); },
     });
 }
 

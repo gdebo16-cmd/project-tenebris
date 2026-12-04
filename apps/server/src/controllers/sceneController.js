@@ -41,7 +41,10 @@ const tellTable = (req, campId, scene, opts) => sendTable(req.app.get('io'), cam
 const PIECES = { piecesOnly: true };      // only the pieces, overlays and fog changed (tableNews.js tellTable)
 
 // The scene answer: the scene, its tokens, who's asking; for the DM also what they can place
-async function sceneAnswer(campId, role, userId, scene) {
+// tvDm (step 21, TV1): the DM asked for the players' view, for the TV. The board stays the players' (their fog, no
+// monster HP, no hidden monsters), but the DM runs the session from it (Gabriel, 2026-12-03: "player display needs the
+// same bar"): it says so (dmTools) and gets the party to place. No monster list: on the TV everyone would see it.
+async function sceneAnswer(campId, role, userId, scene, { tvDm = false } = {}) {
     const dm = role === 'dm';
     // these don't depend on each other: ask the database for all of them at once (one wait instead of six)
     const [dmState, rows, overlays, hidden, party, monsters] = await Promise.all([
@@ -49,10 +52,11 @@ async function sceneAnswer(campId, role, userId, scene) {
         scene ? Scenes.listTokens(scene.id) : [],
         scene ? Scenes.listOverlays(scene.id) : [],
         scene ? hiddenNow(campId) : {},
-        dm ? Scenes.partyForTable(campId) : [],
+        dm || tvDm ? Scenes.partyForTable(campId) : [],
         dm ? Monsters.listForCampaign(campId) : [],
     ]);
-    const answer = { scene: null, isDm: dm, userId, tokens: [], overlays: [], fog: null, turns: turnsView(dmState?.initiative) };
+    const answer = { scene: null, isDm: dm, userId, tokens: [], overlays: [], fog: null, turns: turnsView(dmState?.initiative),
+        ...(tvDm ? { dmTools: true } : {}) };
     if (scene) {
         // the table as this person may see it (the fog leaves out what the party hasn't seen: tableView)
         const view = tableView(scene, rows, overlays, await visionOf(scene, rows), dm, hidden);
@@ -61,7 +65,7 @@ async function sceneAnswer(campId, role, userId, scene) {
         answer.overlays = view.overlays;
         answer.fog = view.fog;
     }
-    if (dm) {
+    if (dm || tvDm) {
         answer.placeable = {
             party: party.map((p) => ({ characterId: p.character_id, name: p.name, ownerId: p.user_id, username: p.username })),
             monsters: monsters.map((m) => ({ id: m.id, name: m.nickname ?? getMonster(m.monster_id)?.name ?? 'Monster' })),
@@ -84,7 +88,7 @@ export async function getActiveScene(req, res) {
         scene = await Scenes.createActiveScene(campId, 'Scene 1');
         req.app.get('io')?.to(`campaign:${campId}`).emit('table-opened', { sceneId: scene.id });
     }
-    res.json(await sceneAnswer(campId, role, req.session.userId, scene));
+    res.json(await sceneAnswer(campId, role, req.session.userId, scene, { tvDm: realRole === 'dm' && role !== 'dm' }));
 }
 
 // POST /api/scenes/:id/paint  body: the hexes, then ONE brush  -> { terrain, surfaces, features, look }
