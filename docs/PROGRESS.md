@@ -40,6 +40,22 @@ See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
 
+### 2026-12-03 (play-through fixes, fights, speed) — Claude (Gabriel playing on PC + phone: "a few fixes", "do those, then do 1-3 of the lag list")
+`feat/phone-controller`, not pushed. Commits: `e6c62ea` square trackpad, `02d2936` spotlight follows the turn,
+`901d547` only the turn's piece moves (DM too; a summon only on its own turn), the piece stays picked, no jump back,
+Click/Sweep editor-only, `f3c4362` faster moves, `72ac22e` End combat + Add to fight, `24f01a8` less lag in play.
+- **Speed (Gabriel: "performance is a core rule"):** a move 13 DB trips -> 4-5 (0.6-0.9 s -> 0.14-0.2 s on the test
+  setup); attack 0.69 -> 0.40 s; End turn 0.30 -> 0.18 s. How: `getTokenFor` (token + role + turn order), reads in
+  parallel, `Dm.saveMove` / `withTurnOrder` save with a guard ("only if unchanged", re-planned on a clash; a work taking
+  `client` still gets the old lock), `sessionCache.js` (logins from memory), pool keeps idle connections 5 min
+  (`db.js`), small move answer `{ moved, turns }`, `tellTable(..., { piecesOnly })` -> 'table-pieces' (the ground isn't
+  re-sent or redrawn; players still get the full board when the fog shows new ground).
+- **Fights:** End combat on the turn bar (asks first); Add to fight: the DM picks a piece not in the fight -> card ->
+  op 'join' (rules `joinFight` / `joiningRoll`, 3 tests): a monster rolls at once; a character waits ("rolling…") until
+  it rolls initiative on its sheet or remote. Whose turn it is never changes.
+- Checks: typecheck, 368/368, full e2e 24 pass + 1 skip (data). Gabriel's test servers (4001/5174) run from this
+  folder: restart his "phone test API" tab for server changes. Next on the lag list: TV frame rate (Gabriel measures).
+
 ### 2026-12-03 (phone remote P2–P4 and the trackpad) — Claude (Gabriel: "Go for it" each step; "go track pad instead of dial arrows")
 `feat/phone-controller`, not pushed: P2 `e04972c` (health), P3 `cf898dd` (pad, up follows the TV), P4 `604132e` (the
 board's actions, aiming, ring on the TV, one device at a time), then the trackpad. Details and checks: the spec's P2–P4
