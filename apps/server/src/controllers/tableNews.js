@@ -127,8 +127,13 @@ export function tableView(scene, rows, overlays, vision, dm, hidden = {}) {
 //                    stays as it is on every screen, so nothing redraws it (Gabriel, 2026-12-03: "make the computer lag
 //                    out"; performance is a core rule). The players still get the whole board when a move showed the
 //                    party new ground, since they need that ground's terrain.
+// seq: news is numbered in the order it was asked for. Two moves close together can finish their reads out of order;
+// a screen then skips news older than what it already has, so a piece never walks back a step (Gabriel, 2026-12-03:
+// "juts around"). It starts again at 1 when the server restarts; screens start counting again when they reconnect.
+let newsCount = 0;
 export async function tellTable(io, campId, scene, { piecesOnly = false } = {}) {
     if (!io || !scene) return;
+    const seq = ++newsCount;
     // everyone else at the table waits on this to see a move: ask for all of it at once
     const [activeId, rows, overlays, hidden] = await Promise.all([
         Scenes.activeSceneId(campId), Scenes.listTokens(scene.id), Scenes.listOverlays(scene.id), hiddenNow(campId),
@@ -138,8 +143,8 @@ export async function tellTable(io, campId, scene, { piecesOnly = false } = {}) 
     const room = `campaign:${campId}`;
     const send = (to, dm) => {
         const view = tableView(scene, rows, overlays, vision, dm, hidden);
-        if (piecesOnly && (dm || !vision?.grew)) to.emit('table-pieces', { sceneId: view.sceneId, tokens: view.tokens, overlays: view.overlays, fog: view.fog });
-        else to.emit('table', view);
+        if (piecesOnly && (dm || !vision?.grew)) to.emit('table-pieces', { seq, sceneId: view.sceneId, tokens: view.tokens, overlays: view.overlays, fog: view.fog });
+        else to.emit('table', { seq, ...view });
     };
     send(io.to(`${room}:dm`), true);
     send(io.to(room).except(`${room}:dm`), false);

@@ -164,7 +164,10 @@ function TokenPiece({ token, mine, selected, labels, walls, heights, notice, onC
     const shown = useRef<Hex>({ q: token.q, r: token.r });    // the hex the piece is drawn on right now
     const route = useRef<Hex[]>([]);                           // hexes still to walk through
     const step = useRef(0);                                    // 0 → 1: progress towards the next hex
-    const start = useMemo(() => hexToWorld(token, 1), []);    // where it first appears (only used once)
+    // where it first appears, height and all, worked out once. The board sets a piece's position only when this
+    // changes, so it must never change: a height worked out again each draw (stepping onto raised ground) made the
+    // board put the piece back here, where it first appeared (Gabriel, 2026-12-03: "the character piece jumps back").
+    const start = useMemo((): [number, number, number] => { const [x, , z] = hexToWorld(token, 1); return [x, 0.1 + liftOf(heights, token), z]; }, []);   // eslint-disable-line react-hooks/exhaustive-deps -- once
 
     useEffect(() => {
         const from = shown.current;
@@ -294,7 +297,7 @@ function TokenPiece({ token, mine, selected, labels, walls, heights, notice, onC
     );
 
     return (
-        <group ref={piece} position={[start[0], 0.1 + liftOf(heights, token), start[2]]}>
+        <group ref={piece} position={start}>
             {hits.map((h) => (
                 <group key={h.id}>
                     {!h.plain && <HitBurst heal={h.heal} />}

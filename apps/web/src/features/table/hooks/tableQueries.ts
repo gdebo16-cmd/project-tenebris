@@ -163,6 +163,14 @@ export function usePlaceToken(campId: string) {
 // the rest of the board (fog, the others' views) comes with the table's news, as for every other screen.
 type MoveVars = { tokenId: number; q: number; r: number };
 export type MoveAnswer = { moved: { tokenId: number; q: number; r: number }; turns: Turns | null; stopped?: string };
+// Moves of this screen's own still on their way to the server: token id -> where it is going. News sent before the
+// server saved such a move still has the piece where it was; it must not pull the piece back while the move is under
+// way (Gabriel, 2026-12-03: "the character fazes back to where they were, or juts around"). n: which move, so an older
+// move finishing doesn't clear a newer one.
+const movesUnderWay = new Map<number, { q: number; r: number; n: number }>();
+const withMovesUnderWay = (tokens: Token[]): Token[] =>
+    movesUnderWay.size === 0 ? tokens : tokens.map((t) => { const to = movesUnderWay.get(t.id); return to ? { ...t, q: to.q, r: to.r } : t; });
+
 export function useMoveToken(campId: string) {
     const queryClient = useQueryClient();
     const key = sceneKey(campId);
@@ -177,8 +185,14 @@ export function useMoveToken(campId: string) {
         onMutate: async ({ tokenId, q, r }) => {
             await queryClient.cancelQueries({ queryKey: key });          // a scene still loading mustn't overwrite the move
             const was = queryClient.getQueryData<SceneData>(key)?.tokens.find((t) => t.id === tokenId);
+            const n = (movesUnderWay.get(tokenId)?.n ?? 0) + 1;
+            movesUnderWay.set(tokenId, { q, r, n });
             place(tokenId, q, r);
-            return { was };
+            return { was, n };
+        },
+        // answered (or refused): news can move this piece again, unless a newer move of it is under way
+        onSettled: (_answer, _err, { tokenId }, context) => {
+            if (movesUnderWay.get(tokenId)?.n === context?.n) movesUnderWay.delete(tokenId);
         },
         // refused: only this token goes back where it was (anything else that changed meanwhile stays)
         onError: (_err, { tokenId }, context) => {
@@ -196,9 +210,9 @@ export function useRemoveToken(campId: string) {
 // Step 14: live updates. Joins the campaign's room; when anyone paints or moves something, the server sends the new
 // terrain and tokens ('table'), which go straight into the stored scene. This page's own isDm / userId / placeable
 // stay as they are (they're about who's looking, not what's on the board).
-type TableUpdate = { sceneId: number; terrain: Record<string, string>; surfaces: Record<string, string>; features: Record<string, Feature>; look: SceneLook; tokens: Token[]; overlays: Overlay[]; fog: Fog | null };
+type TableUpdate = { seq?: number; sceneId: number; terrain: Record<string, string>; surfaces: Record<string, string>; features: Record<string, Feature>; look: SceneLook; tokens: Token[]; overlays: Overlay[]; fog: Fog | null };
 
-type PiecesUpdate = Pick<TableUpdate, 'sceneId' | 'tokens' | 'overlays' | 'fog'>;
+type PiecesUpdate = Pick<TableUpdate, 'seq' | 'sceneId' | 'tokens' | 'overlays' | 'fog'>;
 // the copy already held when the new one is the same (so whatever is drawn from it isn't redrawn)
 const same = <T,>(held: T, next: T): T => (JSON.stringify(held) === JSON.stringify(next) ? held : next);
 
@@ -207,25 +221,31 @@ export function useTableSync(campId: string) {
     useEffect(() => {
         if (!campId) return;
         // the players' view (E6) stays out of the DM's room: the server then sends it only what players may see
-        const join = () => socket.emit('join-campaign', campOf(campId), { view: tvOf(campId) ? 'players' : 'own' });
+        // the newest news so far (its seq): older news arriving late doesn't move the pieces back (tableNews.js tellTable).
+        // Back to 0 on every (re)connect, as a restarted server counts from 1 again.
+        let newest = 0;
+        const isOld = (seq?: number) => { if (seq == null) return false; if (seq < newest) return true; newest = seq; return false; };
+        const join = () => { newest = 0; socket.emit('join-campaign', campOf(campId), { view: tvOf(campId) ? 'players' : 'own' }); };
         // The whole board ('table', after the board itself changed). A part that didn't really change keeps the copy the
         // board already has: the 3D board redraws what it's handed anew, and a fresh copy of the same ground would
         // rebuild it all (Gabriel, 2026-12-03: performance is a core rule).
         const onTable = (update: TableUpdate) => {
             debugLog("socket: 'table' news (someone painted or moved)");
+            const late = isOld(update.seq);      // late: its ground still counts, its pieces are out of date
             queryClient.setQueryData<SceneData>(sceneKey(campId), (old) =>
                 old?.scene && old.scene.id === update.sceneId
                     ? { ...old, scene: { ...old.scene, terrain: same(old.scene.terrain, update.terrain), surfaces: same(old.scene.surfaces, update.surfaces),
                         features: same(old.scene.features, update.features), look: same(old.scene.look, update.look) },
-                        tokens: update.tokens, overlays: update.overlays, fog: update.fog }
+                        ...(late ? {} : { tokens: withMovesUnderWay(update.tokens), overlays: update.overlays, fog: update.fog }) }
                     : old,
             );
         };
         // Only the pieces, overlays and fog changed ('table-pieces': a move, an act, an HP change): the ground is untouched
         const onPieces = (update: PiecesUpdate) => {
             debugLog("socket: 'table-pieces' news (a piece moved or changed)");
+            if (isOld(update.seq)) return;
             queryClient.setQueryData<SceneData>(sceneKey(campId), (old) =>
-                old?.scene && old.scene.id === update.sceneId ? { ...old, tokens: update.tokens, overlays: update.overlays, fog: same(old.fog, update.fog) } : old,
+                old?.scene && old.scene.id === update.sceneId ? { ...old, tokens: withMovesUnderWay(update.tokens), overlays: update.overlays, fog: same(old.fog, update.fog) } : old,
             );
         };
         socket.on('table-pieces', onPieces);

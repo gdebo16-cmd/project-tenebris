@@ -40,6 +40,13 @@ See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
 
+### 2026-12-03 (pieces jumping back) — Claude (Gabriel: "whenever the server is updated, the character fazes back ... every couple moves, the character piece jumps back but its reported position is where the light is")
+- Three causes, three fixes:
+  - `TokenOnBoard.tsx`: the piece's first position was worked out again on every draw (its height). On raised ground it changed, and the board put the piece back where it first appeared. It is now worked out once.
+  - `tableQueries.ts`: news sent before the server saved your own move pulled the piece back. A move under way (`movesUnderWay`) now keeps the piece where it is going until the answer comes.
+  - `tableNews.tellTable` numbers its news (`seq`); screens skip pieces news older than what they have (a late `table` still brings its ground). It counts again from 0 on every reconnect, since a restarted server starts from 1.
+- Checked: typecheck, 373/373, e2e 24 pass + 1 skip, and a scratch walk (onto raised ground, then five quick moves: the piece ends where the server has it).
+
 ### 2026-12-03 (TV2: waiting groups in the Map Editor) — Claude (Gabriel: "yes" to TV2)
 - Step 21 TV2 (`docs/specs/tv-host.md`): a monster placed in the Map Editor goes in a named group ("Ambush") and waits: on the DM's board (faint, its group's name over it), not on a player's or the TV's, not in the lineup, area effects or opportunity attacks. Rules `packages/rules/src/board/waiting.ts` (+ tests); server `tableNews.tableView`, `sceneController` place/remove, `dmController.lineupNow`, `tableActController.runAct`, `opportunity.watchersOf`, `sceneModel.createScene` (a copy drops the groups); web `AddPanel` (the group field), `TokenOnBoard` (faint + tag), `useTableController` (`placeGroup`). Toolbar text boxes now fit their panel (`box-sizing`).
 - Stored on `scenes.look.waiting`: no migration.
