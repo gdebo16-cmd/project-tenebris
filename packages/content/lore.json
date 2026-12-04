@@ -1,0 +1,2498 @@
+{
+ "book": {
+  "title": "Tales of\nEldrathar",
+  "subtitle": "A Compendium of the World",
+  "eyebrow": "A World Bible",
+  "tagline": "The living chronicle of a world of four continents, old wars, and fading wonders",
+  "cover": {
+   "src": "/campaigns/tree-of-life.webp",
+   "alt": "The Tree of Life"
+  }
+ },
+ "parts": [
+  {
+   "title": "The World",
+   "chapters": [
+    "welcome",
+    "world",
+    "history",
+    "cosmology"
+   ]
+  },
+  {
+   "title": "Peoples & Paths",
+   "chapters": [
+    "species",
+    "roles",
+    "stats",
+    "magic"
+   ]
+  },
+  {
+   "title": "Realms & Names",
+   "chapters": [
+    "gehenna",
+    "languages",
+    "figures",
+    "bestiary"
+   ]
+  }
+ ],
+ "chapters": [
+  {
+   "id": "about",
+   "part": null,
+   "kicker": "Front matter",
+   "title": "About This Book",
+   "deck": "",
+   "blocks": [
+    {
+     "type": "epigraph",
+     "text": "“Before there were kings, there were trees.\nBefore there were trees, there were dragons.”",
+     "cite": "A saying of Tenebrae"
+    },
+    {
+     "type": "p",
+     "text": "This compendium gathers the locked lore of **Eldrathar** (adjective **Eldrathen**) from the living chronicle and the Player’s Handbook lore chapters locked on 25 October 2026, with later locked names and looks from 29 October 2026, and with Gabriel’s canon answers of 3 December 2026. It is written for players and Game Masters of *Tales of Eldrathar*."
+    },
+    {
+     "type": "p",
+     "text": "Where a fact is locked, it is stated plainly. Where a matter is still open — including questions raised by later app data that have not yet been confirmed — it appears only in a sidebar marked **Pending canon**, and is not to be treated as settled lore. This book does not invent what has not been decided."
+    },
+    {
+     "type": "p",
+     "text": "Modern in-world names are used throughout. Older file names (for maps, art, and folders) may still show earlier words such as Eldridia, Umbermere, or the former species and role names; those labels are historical, not current."
+    },
+    {
+     "type": "fine",
+     "text": "Compiled 3 December 2026, and updated the same day with Gabriel’s canon answers. The chronicle remains a living document."
+    }
+   ]
+  },
+  {
+   "id": "welcome",
+   "part": "The World",
+   "kicker": "Chapter I",
+   "title": "Welcome to Eldrathar",
+   "deck": "A world of four continents, old wars, and fading wonders. Its history is long, its gods are distant, and its magic has a price.",
+   "blocks": [
+    {
+     "type": "figure",
+     "src": "/campaigns/royal-capital-dusk.webp",
+     "alt": "A royal capital at dusk",
+     "caption": "A city of the midlands at dusk. The heart of this book is Tenebrae, and the kingdom that once ruled its grassy belt.",
+     "hero": true
+    },
+    {
+     "type": "lead",
+     "text": "Eldrathar is divided among four continents, shown on the old parchment maps: **Tenebrae** in the west, **Aurendal** (called the Forge Lands) in the center-north, **Atheria** in the east, and vast **Thae** (called the Wild Lands) in the south. This book will help you make a hero and step into that world. Your Game Master will tell you which Age your story is set in."
+    },
+    {
+     "type": "p",
+     "text": "The heart of the chronicle is Tenebrae: snowy peaks in the north, midland plains and forest, and jungle in the south. There the three primordial dragons left their anchors — great trees, hundreds of feet tall — and there the kingdom of **Lys** rose, split, and at last became **Arborveil**."
+    },
+    {
+     "type": "h2",
+     "id": "the-four-continents",
+     "text": "The Four Continents"
+    },
+    {
+     "type": "table",
+     "head": [
+      "Continent",
+      "Where",
+      "In brief"
+     ],
+     "rows": [
+      [
+       "**Tenebrae**",
+       "West / northwest",
+       "Long north-to-south land of snowy peaks, midland plains and forest, and southern jungle. The heart of this book."
+      ],
+      [
+       "**Aurendal** (the Forge Lands)",
+       "Center-north",
+       "A separate continent joined to Tenebrae by land bridges. Little is known about it."
+      ],
+      [
+       "**Atheria**",
+       "East / northeast",
+       "A land ruled by a paladin order, home to many peoples but still mostly human."
+      ],
+      [
+       "**Thae** (the Wild Lands)",
+       "South",
+       "A lawless sprawl of desert and jungle, where clever monsters have built settlements and an immense city answers to one who calls himself a High Lord."
+      ]
+     ]
+    },
+    {
+     "type": "h2",
+     "id": "the-ages-in-brief",
+     "text": "The Ages in Brief"
+    },
+    {
+     "type": "p",
+     "text": "Tenebrae’s history books count **four Ages**, and each Age has ended in a Great War."
+    },
+    {
+     "type": "p",
+     "text": "**The First Age.** The dragons and their trees. Morrow Elves settle the north and Uron settle Caldera. Their colonies clash in the midland forests, and the First Great War ends when Olivius Alterius brokers peace and founds the kingdom of Lys."
+    },
+    {
+     "type": "p",
+     "text": "**The Second Age.** Lys grows under human kings and opens its borders to new peoples. A betrayal at court splits the kingdom in three, and the Second Great War leaves behind a curse called **Spell Rot**, which cuts magic off from the land. After it, casting a single spell can kill."
+    },
+    {
+     "type": "p",
+     "text": "**The Third Age, the Dark Age.** Centuries of civil war. Whispers spread of **the Hollow**, the dead who rise hungry for the mana of the living. The Age ends as magic leaves the land entirely."
+    },
+    {
+     "type": "p",
+     "text": "**The Fourth Age** (from year 1400). Lys is now **Arborveil**, ruled by a council of elders. The dragons are called superstition, and magic is thought foolish or devilish. What comes next is unwritten."
+    },
+    {
+     "type": "box",
+     "kind": "sidebar",
+     "label": "A word on names",
+     "title": "Nicknames and true names",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "“The Wild Lands” is only a nickname; the southern continent is **Thae**. “The Forge Lands” (and the older “Forge Realms”) is only a nickname; the central continent is **Aurendal**. Peoples are **species**, and a hero’s path is a **role**, with a **Calling** chosen at level 3."
+      }
+     ]
+    },
+    {
+     "type": "closing",
+     "text": "Welcome to Eldrathar. The trees are still standing. What you do beneath them is up to you."
+    }
+   ]
+  },
+  {
+   "id": "world",
+   "part": "The World",
+   "kicker": "Chapter II",
+   "title": "The World & Its Continents",
+   "deck": "Tenebrae is elongated north to south. Land bridges join it to Aurendal in the center and south. Thae connects only by a narrow passage.",
+   "blocks": [
+    {
+     "type": "figure",
+     "src": "/books/compendium/map-eldrathar.jpg",
+     "alt": "Map of Eldrathar",
+     "caption": "The canonical overview map. Some painted labels may still show earlier names; the continent in the west is Tenebrae, the center Aurendal, the east Atheria, and the south Thae.",
+     "hero": true
+    },
+    {
+     "type": "h2",
+     "id": "tenebrae",
+     "text": "Tenebrae"
+    },
+    {
+     "type": "lead",
+     "text": "Tenebrae stretches long from north to south, Japan-like in its elongated form, not circular. In the north rise snowy mountains, home of the Morrow Elves and their city **Historia**, also called **the White Galleries**, built around Umbria’s Tree of Afterlife. In the middle lie the grassy midlands of the kingdom of **Lys** — only that midland belt, not the whole continent — with its royal seat at **Alteria** on the far-western peninsula, by Ochre’s Tree of Life. In the south is **Caldera**, a jungle land whose capital is **Vorash**, first settled by the bear-like Uron. Sable’s Tree of Death stands at the center of the Caldera crater."
+    },
+    {
+     "type": "p",
+     "text": "At the eastern edge of the midlands, where a land bridge reaches toward Aurendal, stands **Black Hearth** and its enormous **Black Gate**. The Kobblfoot family has commanded it since year 12, and its soldiers hold back the mechanical soldiers that march across from Aurendal."
+    },
+    {
+     "type": "p",
+     "text": "West of Alteria’s peninsula lie **Silverveil Isle** and the **Windward Keys**. In the far north, the **White Gate** at **Vael Arbitas** — a towering wall of GemSteel, bright white as the surrounding snow — controls the only mountain pass into **Hearthline**, a town at the base of the **White Stair** that climbs toward Historia."
+    },
+    {
+     "type": "p",
+     "text": "**Gestalt** is a small Lumiere village near Black Hearth, site of the first Hollow outbreak in the year 1335. **New Valholm**, far to the north of the Lys belt (but not so far as Historia), was capital of New Lys in wartime and later of Uranhall under the Alterian Crown."
+    },
+    {
+     "type": "figure",
+     "src": "/campaigns/misty-forest-road.webp",
+     "alt": "A forested road in the midlands",
+     "caption": "The midland forests of Tenebrae, where Morrow Elf and Uron colonies first came to blows, and where Lys was later founded."
+    },
+    {
+     "type": "box",
+     "kind": "sidebar",
+     "label": "Geography lock",
+     "title": "Lys is the grass belt",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Lys is only the grassy midland of Tenebrae, not the full silhouette of the continent. Historia and the White Galleries lie north of Lys; Caldera lies south; Black Hearth sits at Lumiere’s edge on the land-bridge entrance toward Aurendal; Alteria holds the far-west peninsula."
+      }
+     ]
+    },
+    {
+     "type": "h2",
+     "id": "atheria",
+     "text": "Atheria"
+    },
+    {
+     "type": "p",
+     "text": "Across the eastern channel lies Atheria, the northeastern continent, with a main landmass and northern and eastern islands. It is a theocracy of the sword. The ruling order, named **the Order of the Crossed Hammers** (after the emblem on the map), sits in a fortress-capital on the main landmass. A council of senior paladins rules, with a single Grand Paladin elected for life."
+    },
+    {
+     "type": "p",
+     "text": "Atheria’s paladins do not swear by Tenebrae’s anchors. They believe in a stern, law-bound divine order and see devils and devil-blood as the great enemy. That is why they hunt Gehennans on sight, why Reavers are executed when caught, and why even a Wraith’s stolen grace is treated as blasphemy. Dwarves, halflings, and many other peoples live there, though most of its people are human. The Dross keep the coasts and ships. Faith inspections at the gates are common, and the hood-up, long-sleeved Gehennan is a familiar sight in the back streets."
+    },
+    {
+     "type": "figure",
+     "src": "/campaigns/coastal-port.webp",
+     "alt": "A coastal port",
+     "caption": "Coasts and channels such as those the Dross keep, between Atheria and Aurendal."
+    },
+    {
+     "type": "box",
+     "kind": "hook",
+     "label": "For the table",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "A paladin who has started to doubt; a Gehennan child hidden in a shrine; a Dross captain smuggling the hunted across the channel."
+      }
+     ]
+    },
+    {
+     "type": "h2",
+     "id": "thae-the-wild-lands",
+     "text": "Thae, the Wild Lands"
+    },
+    {
+     "type": "p",
+     "text": "The vast southern continent of desert and jungle is lawless, with settlements built by monsters of moderate to high intellect, and an immense city ruled by one who calls himself a **High Lord**. The High Lord’s city is a walled sprawl at the heart of Thae, where monster-clans pay tribute in exchange for protection and trade. Outside his reach, the land is a patchwork of rival settlements, ruins, and wild country. The Vellari guide travelers between them."
+    },
+    {
+     "type": "p",
+     "text": "There is no law but strength and bargain. A deal witnessed by three is binding. Travelers include fortune-hunters, exiles from Tenebrae and Atheria, and anyone the paladins want dead. The only land route to Tenebrae is a **narrow passage**, so Tenebrae fears what might come through it."
+    },
+    {
+     "type": "figure",
+     "src": "/campaigns/desert-ruins.webp",
+     "alt": "Ruins in a desert land",
+     "caption": "Thae is desert and jungle, ruins and rival settlements, beyond the High Lord’s reach."
+    },
+    {
+     "type": "box",
+     "kind": "hook",
+     "label": "For the table",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Deliver a message to the High Lord; find a caravan that vanished in the jungle; negotiate between two monster-clans at war."
+      }
+     ]
+    },
+    {
+     "type": "h2",
+     "id": "aurendal-the-forge-lands",
+     "text": "Aurendal, the Forge Lands"
+    },
+    {
+     "type": "p",
+     "text": "Aurendal is a separate continent in the center-north, reached from Tenebrae by land bridges in the center and the south. Mechanical soldiers march across in droves; the soldiers of the Black Gate at Black Hearth hold them back. Almost nothing else is known. **Who or what the Forge Master is stays a mystery.**"
+    },
+    {
+     "type": "box",
+     "kind": "sidebar",
+     "label": "Rumors only",
+     "title": "What people in Tenebrae say",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Each of these may be true, false, or half-true. Nothing here is an answer. “There’s no one inside the machines. Open one up and it’s empty.” — “There’s someone inside every one of them.” — “The Forge Master was once a mortal smith from Tenebrae.” — “The machines aren’t attacking. They’re trying to get *home*.” — “On still nights at Black Hearth, you can hear a hammer ringing across the bridge.” — “Captured parts don’t rust, and they’re warm to the touch.” — “Technomancers know more than they say, and none of them will say where the knowledge comes from.” — “Sailors who’ve seen Aurendal’s coast say there’s smoke, and no trees.”"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "history",
+   "part": "The World",
+   "kicker": "Chapter III",
+   "title": "History & the Ages",
+   "deck": "Four Ages, each ending in a Great War. The chronicle of Tenebrae is a story of trees, crowns, and a curse that taught the living to fear their own spells.",
+   "blocks": [
+    {
+     "type": "h2",
+     "id": "the-first-age",
+     "text": "The First Age"
+    },
+    {
+     "type": "lead",
+     "text": "In the first age the primordial dragons were born — Ochre of Life, Umbria of the Afterlife, and Sable of Death — and with them their three anchor trees. **Morrow Elves** arrived in north Tenebrae, found Umbria’s enormous red-barked oak in a mountain basin, and built Historia, the White Galleries, around it. They worshipped by mana sharing: pouring their mana into the tree, which poured mana back into them."
+    },
+    {
+     "type": "p",
+     "text": "Soon after, the **Uron** arrived on the south shores, in a jungle they named Caldera, and built their capital at Vorash, living in villages led by an elder. Hundreds of years passed before Morrow Elves and Uron crossed paths."
+    },
+    {
+     "type": "p",
+     "text": "By the end of the First Age both peoples had colonies in the middle forested region. Grievances sparked the **First Great War**. The fighting was quelled by a human warrior bound to the soul of Ochre: **Olivius Alterius**, the first AnchorBound, and a SunBound. He facilitated a ceasefire. The Uron secluded themselves in Caldera; the Morrow Elves returned to the mountains. In the plains and forest, the Warrior became king of a new nation. Near the grove of the Tree of Life, he and any elves or Uron who joined the cause built **Alteria**, capital of the kingdom of **Lys**. So began the Second Age."
+    },
+    {
+     "type": "p",
+     "text": "Some Uron, called **the Noth**, pledged themselves to Lys. The Uron of Caldera are known as **the Shai**. Morrow Elves who elected to join Lys became the **Dawn Elves**."
+    },
+    {
+     "type": "h2",
+     "id": "the-second-age-kingdom-of-lys",
+     "text": "The Second Age — Kingdom of Lys"
+    },
+    {
+     "type": "p",
+     "text": "Age two began under the rule of humanity, in the midland of Tenebrae only. Its capital was Alteria. Several descendants of Olivius passed. **King Barathos**, four generations after the first SunBound, was a kind and gentle ruler. He allowed dwarves, orcs, and Ouros into Lys, and brokered open trade with the Morrow Elves of the mountains and the Shai of Caldera."
+    },
+    {
+     "type": "p",
+     "text": "Barathos had three children: **Thanatos**, the eldest, a keen strategist; **Thalia**, about two years younger, born with immense magic, who drew from the land’s mana instead of her own; and **Athoren**, five years younger than Thanatos, kind-hearted, drawn to fighting and battle magic."
+    },
+    {
+     "type": "p",
+     "text": "To become the next ruler of Lys, the candidate was chosen by the king and the elders at the base of the Tree of Life. They asked Ochre for a blessing. Ochre never truly answered; the elders pretended she did."
+    },
+    {
+     "type": "h3",
+     "id": "sable-s-deceit",
+     "text": "Sable’s deceit"
+    },
+    {
+     "type": "p",
+     "text": "At Thanatos’s coronation as chosen prince, at the age of sixteen, a great bright-green dragon descended from the tree — appearing as Ochre as depicted in the stories — and stated that Athoren was to take the throne instead. It was later discovered, in the Second Great War, that this was not Ochre. It was **Sable**, disguised as Ochre, who engineered the naming to set brother against brother and pave the road to the Bloody Coronation and the wars that followed."
+    },
+    {
+     "type": "h3",
+     "id": "the-bloody-coronation",
+     "text": "The Bloody Coronation"
+    },
+    {
+     "type": "p",
+     "text": "Later that same night, Athoren could not sleep. Passing his father’s study, he heard King Barathos and Thanatos shouting, then a squelch of blood. Through a crack in the door he saw his father dead, Thanatos holding a sinister magic dagger, and the guard in the room standing still, unmoving or compelled. Thanatos ordered the guard to find Athoren and execute him in his sleep, and to execute their father’s advisors as well."
+    },
+    {
+     "type": "p",
+     "text": "Athoren’s mentor **Aron** pulled him away. They fled with Thalia through a passageway in the wine cellar. At the exit a guard seized Thalia; she fired a magic blast that sealed the way, buying Athoren and Aron their escape. The two hid in a small town in the far north of the kingdom: **New Valholm**."
+    },
+    {
+     "type": "h3",
+     "id": "year-720-lys-splits",
+     "text": "Year 720 — Lys splits"
+    },
+    {
+     "type": "p",
+     "text": "In Second Age year 720, after the Bloody Coronation, Lys broke into three successor nations."
+    },
+    {
+     "type": "table",
+     "head": [
+      "Nation",
+      "Region",
+      "Ruler",
+      "Capital"
+     ],
+     "rows": [
+      [
+       "**Aceir**",
+       "Southeast",
+       "Thanatos",
+       "Alteria (Tree of Life)"
+      ],
+      [
+       "**Lumiere**",
+       "Southwest",
+       "A council of three Regional Chairmen",
+       "Black Hearth"
+      ],
+      [
+       "**New Lys**",
+       "North of the Lys belt",
+       "Barnabas Rex, until Athoren came of age",
+       "New Valholm"
+      ]
+     ]
+    },
+    {
+     "type": "p",
+     "text": "Lumiere’s council was **Sasha Oglen**, a human sorcerer and former head of the Alterium, the order of magic of Alteria; **Kerchan Redveil**, an Uron nobleman, master of politics, obscenely wealthy, descended from one of the first Uron to help found Lys; and **Ludvig Kobblfoot**, a Dawn Elf, military strategist and one of the most prolific warriors of the Second Age. Ludvig lost an arm in a skirmish with Uron bandits; it was replaced with a mechanical arm. His family has commanded Black Gate since year 12."
+    },
+    {
+     "type": "p",
+     "text": "**Barnabas Rex**, a black-coated Uron, eight feet tall (average Uron are six to seven), lost his left eye and wears an eyepatch; his right eye is bright red, and his fangs overlap his jaw. He carries an enormous axe. He was away the night of the Bloody Coronation. New Valholm is his home city. He harbored Athoren and Aron, and ruled New Lys until Athoren came of age, then ceded the crown."
+    },
+    {
+     "type": "h3",
+     "id": "the-second-great-war",
+     "text": "The Second Great War"
+    },
+    {
+     "type": "p",
+     "text": "About ten years after the split, the Second Great War began. New Lys was now led by Athoren, with Barnabas Rex and Aron at his side. Thanatos led Aceir’s armies into Lumiere and New Lys, attempting to seize all three realms. The war culminated in a monstrous battle at the heart of Alteria. Athoren led a force there to stop a curse that Barnabas intended to release with the aid of Sable — now revealed as the dragon who had appeared at the naming, disguised as Ochre."
+    },
+    {
+     "type": "p",
+     "text": "Athoren, empowered by the **real Ochre**, fought his brother Thanatos, who was possessed by Sable. Athoren **sealed Sable in a black cage**, but failed to stop the curse. It unleashed across the lands of Tenebrae."
+    },
+    {
+     "type": "stat",
+     "title": "Spell Rot",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "The curse cuts the flow of magic off from the land. With no new magic rising from Tenebrae, every spell cast feeds on the magic already residing in the living. **Casting a single spell can now be fatal.**"
+      }
+     ]
+    },
+    {
+     "type": "p",
+     "text": "Athoren took the throne and reunited Lys under the **Alterian Crown**. This ended the Second Age and began the Third Age, often called the Dark Age. After reintegration, the northern region was renamed **Uranhall** (capital still New Valholm). Lumiere kept its name and capital at Black Hearth. Aceir kept its name, out of Athoren’s respect for Thanatos. Alteria resumed as capital of Aceir and as the seat of power for all of Lys — Aceir, Lumiere, and Uranhall under the Alterian Crown."
+    },
+    {
+     "type": "h2",
+     "id": "the-third-age-the-dark-age",
+     "text": "The Third Age — The Dark Age"
+    },
+    {
+     "type": "p",
+     "text": "Reunited Lys stood under Athoren and the Alterian Crown, with Spell Rot gripping the continent. Athoren ruled for another fifty years, keeping the peace. In **year 780** he died. The crown passed to his son **Arthur**. Civil war broke out on his passing. Many blamed the crown for the deaths caused by Spell Rot. The **Lys Civil Wars** began in 780 and lasted for hundreds of years, ravaging the lands. The White Gate has held back the Morrow Elves since Arthur’s reign."
+    },
+    {
+     "type": "h3",
+     "id": "year-1315-king-kaelen-alterius",
+     "text": "Year 1315 — King Kaelen Alterius"
+    },
+    {
+     "type": "p",
+     "text": "In year 1315 the king was a young lord of the Alterius line, descendant of both Olivius and Athoren: **Kaelen Alterius**, astute and highly skilled in strategy. His reign was pressed on every side. **The Lost**, a peasant faction who had suffered from Spell Rot, led by a hidden master called **the Shepherd**, waged guerrilla skirmishes against guards and lords. Along the northern borders, Morrow Elves blamed Alteria for being cut off from Umbria, and believed ending the royal line would restore magic. In the south, an Ouros faction called **the Primordials** rose and went to war with the Uron. And across all Tenebrae, whispers said those who died to Spell Rot might rise again as ghouls called **the Hollow**, feeding on the mana of the living. Anyone drained by a Hollow becomes Hollow themselves. No one knew why this had suddenly begun."
+    },
+    {
+     "type": "p",
+     "text": "Kaelen’s primary use of forces was the defense of Morrow Elf attacks in the north, at Vael Arbitas and the White Gate. Forces left in Lys were dispersed among the colonies to combat The Lost. For the first twenty years of his reign he hunted the Shepherd and never found him."
+    },
+    {
+     "type": "figure",
+     "src": "/campaigns/the-fall-of-gestalt.webp",
+     "alt": "The fall of Gestalt",
+     "caption": "Year 1335. The first Hollow outbreak struck Gestalt, a small Lumiere village near Black Hearth. Not a living soul remained who was not Hollow.",
+     "hero": true
+    },
+    {
+     "type": "h3",
+     "id": "year-1335-gestalt",
+     "text": "Year 1335 — Gestalt"
+    },
+    {
+     "type": "p",
+     "text": "A trader passing through Gestalt to trade furs noticed the creatures near the gate and had the sense to run. By the time he alerted officials at Black Hearth and they sent a scouting party, the entire town was overrun. Black Hearth sent a squad to slaughter the Hollows of Gestalt. After this, Kaelen turned from the Shepherd hunt toward identifying a cure for Spell Rot and stopping the Hollow plague."
+    },
+    {
+     "type": "h3",
+     "id": "year-1350-the-red-banquet",
+     "text": "Year 1350 — The Red Banquet"
+    },
+    {
+     "type": "p",
+     "text": "By year 1350 the nation was in anarchy. Kaelen pulled his forces out of the towns that had been defending against The Lost and sent them north. He believed ending Spell Rot required collecting pieces of each AnchorTree’s roots and performing a rite called **Trinity Resonance**."
+    },
+    {
+     "type": "p",
+     "text": "He opened the White Gate and invited the Morrow Elf king **Vaeryn** to a peace feast in Vael Arbitas. During the feast — later called **the Red Banquet** — Vaeryn killed King Kaelen and took the White Gate. The occupation did not last. Kaelen rose again as a **Hollow Lord**, driven by rage, and led an army of risen Hollow that grew with every fallen combatant. He slaughtered Vaeryn and his forces, then drove the Hollow into north Tenebrae, slaughtering the residents of Hearthline and driving survivors up the White Stair toward Historia. After this, the Morrow Elves are **believed extinct**."
+    },
+    {
+     "type": "p",
+     "text": "Kaelen’s twelve-year-old son **Amos** had been at the banquet. He hid beneath Vaeryn’s bed for three days, then found an **Umberroot** in the room where Vaeryn had stayed. Moderately adept in magic, Amos struck the chains holding the White Gate open, closing it and trapping the Hollow army in north Tenebrae. He brought the Umberroot and the steps of the spell back to Alteria, took an OchreRoot from the Tree of Life, and a branch of the Tree of Death — the same tree-stuff used to seal Sable in the black cage."
+    },
+    {
+     "type": "h3",
+     "id": "trinity-resonance-magic-leaves-the-land",
+     "text": "Trinity Resonance — magic leaves the land"
+    },
+    {
+     "type": "p",
+     "text": "Upon grasping the Tree of Death branch, an echo of Sable forced its way into Amos’s mind and took over. Sable whispered that the rite would be the first steps in the world’s end, and proceeded with it. Sable told Amos that to finish Trinity Resonance, blood of Alterius must be spilt across the roots. Just before Sable forced Amos to cut his own throat, **Ochre and Umbria appeared and seized the blade**. Umbria touched Amos’s shoulder, and he ascended to the afterlife."
+    },
+    {
+     "type": "p",
+     "text": "The three Anchors finished the rite themselves and **severed their ties with the land**. The trees remain, but magic dissipated entirely from the land. The death of Amos marked the end of the line of Alterius. Lys’s government fell. In Caldera, the Primordials drove out the Uron, who went into hiding in secluded areas of Caldera and Lys."
+    },
+    {
+     "type": "h2",
+     "id": "the-fourth-age-from-year-1400",
+     "text": "The Fourth Age — from year 1400"
+    },
+    {
+     "type": "p",
+     "text": "By year 1400 a new regime had taken over. A **council of elders** rules the newly renamed **Arborveil** (formerly Lys). This reformation ended the Third Age and began the Fourth Age. Ochre, Umbria, and Sable became nothing but superstition. In the public eye, the idea of magic is either foolish or a devilish practice."
+    },
+    {
+     "type": "p",
+     "text": "The council sits at Alteria under the Tree of Life, ruling from the same grove where kings were once chosen, but no one prays there now. Its laws forbid the open practice of magic. Small circles still pour their hopes into the three trees in secret; Anchor faith survives as folk charms and whispered prayers. With the land’s magic gone, any power that still works draws from somewhere else: stolen grace (Wraiths), devil pacts (Reavers), relics, blood. That is exactly why the council calls magic devilish."
+    },
+    {
+     "type": "p",
+     "text": "The White Gate still stands. No one goes beyond it. Rumors say the north is not as dead as Arborveil believes. The Primordials rule the south; Uron communities live hidden in Caldera and Arborveil, wary of strangers. The Morrow Elves are believed extinct. Adventurers are a reality the council tolerates: someone has to deal with ruins, Hollow, and what comes across the land bridge. Further Fourth Age chronicle is still to be written."
+    },
+    {
+     "type": "figure",
+     "src": "/campaigns/battlefield-aftermath.webp",
+     "alt": "Aftermath of war",
+     "caption": "The civil wars of the Dark Age lasted for hundreds of years. Ruins and battlefields still mark the midlands."
+    }
+   ]
+  },
+  {
+   "id": "cosmology",
+   "part": "The World",
+   "kicker": "Chapter IV",
+   "title": "Cosmology & the Primordials",
+   "deck": "Three primordial dragons, three anchors, and the titles of those bound to them.",
+   "blocks": [
+    {
+     "type": "figure",
+     "src": "/campaigns/tree-of-life.webp",
+     "alt": "The Tree of Life",
+     "caption": "Ochre’s Tree of Life: vibrant living green, in a grove on Alteria’s peninsula. The three trees are spaced evenly across Tenebrae, each surrounded by a land that reflects its dragon.",
+     "hero": true
+    },
+    {
+     "type": "lead",
+     "text": "In the First Age, three primordial dragons were born. They are Tenebrae’s great deities, and each has an **anchor**: a tree hundreds of feet tall and about eighty feet wide, surrounded by a land that reflects its dragon. Together the three brought life to Tenebrae, and the land once flowed with magic."
+    },
+    {
+     "type": "table",
+     "head": [
+      "Dragon",
+      "Domain",
+      "Anchor tree"
+     ],
+     "rows": [
+      [
+       "**Ochre** (she)",
+       "Life",
+       "The **Tree of Life**, vibrant living green, in a grove on Alteria’s peninsula"
+      ],
+      [
+       "**Umbria**",
+       "Afterlife",
+       "The **Tree of Afterlife**, a vast oak with deep red bark, in a mountain basin at Historia"
+      ],
+      [
+       "**Sable**",
+       "Death",
+       "The **Tree of Death**, black-barked, at the center of the Caldera crater"
+      ]
+     ]
+    },
+    {
+     "type": "p",
+     "text": "Those bound to one of the dragons are called **AnchorBound**: **SunBound** to Ochre, **SoulBound** to Umbria, and **StarBound** to Sable. The first AnchorBound was the SunBound hero Olivius Alterius, root of the Alterius royal line. (An earlier vessel title, UmberGuard, is retired.)"
+    },
+    {
+     "type": "p",
+     "text": "Sable was formerly called Null; that name was changed on 14 October 2026. Gehenna is the realm Sable created, the shadow-side of death: where Umbria’s afterlife receives the dead in peace, Gehenna is a realm of hunger, rank, and bargains."
+    },
+    {
+     "type": "p",
+     "text": "After Trinity Resonance, the three Anchors severed their ties with the land. The trees remain, but magic left Tenebrae. In the Fourth Age the dragons are called superstition, though small circles still pour their hopes into the three trees in secret."
+    },
+    {
+     "type": "p",
+     "text": "**Vaelith** is the son of Umbria and therefore a god, but he has no tree. There are three trees, for the three primordials. The afterlife goddess’s name is Umbria."
+    },
+    {
+     "type": "box",
+     "kind": "sidebar",
+     "label": "From the repository, not independently locked",
+     "title": "Hearthtrees, leaf colors, and dual forms",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Later bestiary files also use the term **Hearthtrees**, give leaf-color notes (Ochre yellow-green, Umbria red-orange, Sable purple-indigo), and show Ochre, Umbria, Sable, and Vaelith each in an elven form and a dragon form. Those details have not been independently locked, and are not treated as settled here."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "species",
+   "part": "Peoples & Paths",
+   "kicker": "Chapter V",
+   "title": "Species of Eldrathar",
+   "deck": "Your hero’s species is their people: where they come from, how they look, and how the world sees them. This chapter is flavor. Rules live in the rules volumes.",
+   "blocks": [
+    {
+     "type": "lead",
+     "text": "Species are grouped by how long they have been part of Tenebrae’s story. First come the peoples of the chronicle; then the newer peoples, whose origins, homelands, and cultures were locked with the handbook; then Homunculi, Radiant, and Vespar."
+    },
+    {
+     "type": "h2",
+     "id": "peoples-of-the-chronicle",
+     "text": "Peoples of the Chronicle"
+    },
+    {
+     "type": "card",
+     "title": "Human",
+     "look": "As varied as the lands they live in, with warm skin tones common among midlanders.",
+     "blocks": [
+      {
+       "type": "figure",
+       "src": "/races/human.png",
+       "alt": "Human"
+      },
+      {
+       "type": "p",
+       "text": "Humans came to Tenebrae’s shores in great numbers and became the backbone of Lys. The first AnchorBound, Olivius Alterius, was human, and his line ruled for more than a thousand years. Humans are the most common people in the Lys midlands and in Atheria."
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Uron",
+     "look": "Bear-like minotaur-kin, broad-snouted and thick-furred, usually six to seven feet tall.",
+     "blocks": [
+      {
+       "type": "figure",
+       "src": "/races/uron.png",
+       "alt": "Uron"
+      },
+      {
+       "type": "p",
+       "text": "They first settled the jungles of Caldera on Tenebrae’s south shore and built their capital at Vorash, living in villages led by an elder. Some Uron, called **the Noth**, pledged themselves to Lys in the First Age. The Uron of Caldera are known as **the Shai**. Uron fought in every Age of Lys’s history, as founders, nobles, and warlords. After the Primordials’ victory, many went into hiding."
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Morrow Elf",
+     "look": "Rugged machinists of average human build, with snow-pale, cool-toned skin, long ears, and bright red eyes.",
+     "blocks": [
+      {
+       "type": "figure",
+       "src": "/races/umber.png",
+       "alt": "Morrow Elf"
+      },
+      {
+       "type": "p",
+       "text": "The Morrow Elves were the first people of northern Tenebrae. They built Historia, the White Galleries, around Umbria’s red-barked Tree of Afterlife, and worshipped by mana sharing. The mountains made them hard, and they have never forgotten a grievance. After the events of 1350 they are believed extinct, though rumors in the Fourth Age say the north is not as dead as Arborveil believes."
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Dawn Elf",
+     "look": "Known for bright green eyes and often silver or pale hair.",
+     "blocks": [
+      {
+       "type": "figure",
+       "src": "/races/ochre.png",
+       "alt": "Dawn Elf"
+      },
+      {
+       "type": "p",
+       "text": "Dawn Elves are Morrow Elves who chose to join Lys when it was founded, leaving the mountains for the midlands and Ochre’s Tree of Life. One of the most famous, Ludvig Kobblfoot, is among the greatest warriors of the Second Age."
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Ouros",
+     "look": "Tall, scaled humanoids whose scale colors vary widely.",
+     "blocks": [
+      {
+       "type": "figure",
+       "src": "/races/wyrmkin.png",
+       "alt": "Ouros"
+      },
+      {
+       "type": "p",
+       "text": "King Barathos welcomed the Ouros into Lys in the Second Age. In Caldera, an Ouros faction called **the Primordials** later rose and went to war with the Uron, and by the Fourth Age they hold the south."
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Dwarf",
+     "look": "Short and stout (Small), with broad features and often thick hair and beards. They favor practical gear.",
+     "blocks": [
+      {
+       "type": "figure",
+       "src": "/races/dwarf.png",
+       "alt": "Dwarf"
+      },
+      {
+       "type": "p",
+       "text": "Dwarves have an affinity for tools and grew up at sea. They were welcomed into Lys under King Barathos and are also found in the towns of the midlands and in Atheria, where they run much of the craft and engineering."
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Halfling",
+     "look": "Small and nimble, with large curious eyes and lively faces. They like bright trim on practical clothes.",
+     "blocks": [
+      {
+       "type": "figure",
+       "src": "/races/gnome.png",
+       "alt": "Halfling"
+      },
+      {
+       "type": "p",
+       "text": "Halflings live among Atheria’s many peoples and are allowed in Lys."
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Orc",
+     "look": "Strong, broad, and hard to kill.",
+     "blocks": [
+      {
+       "type": "figure",
+       "src": "/races/orc.png",
+       "alt": "Orc"
+      },
+      {
+       "type": "p",
+       "text": "Orcs came to Lys under King Barathos, when the kindest of the Alterian kings opened the realm’s borders. They came as workers, soldiers, and settlers, and many earned their place the hard way, through the Second Great War and the long Civil Wars that followed. They are known in Lys for loyalty to whoever treats them fairly, and long memories for whoever doesn’t. Where they came from before Lys is a story each clan tells differently."
+      }
+     ]
+    },
+    {
+     "type": "h3",
+     "id": "gehennan",
+     "text": "Gehennan"
+    },
+    {
+     "type": "card",
+     "look": "They look very much like humans, but they are born with devil blood. From the neck down to the toes, their skin carries markings: recessed grooves they are born with, not ink. Dark magic flows through their veins and shows in those grooves, and their irises (red, purple, gold, or orange, around white pupils) match it exactly. Both the markings and the eyes give off a faint glow in that color. Every Gehennan has decorative horns, and the bigger the horns, the longer that Gehennan has lived.",
+     "blocks": [
+      {
+       "type": "figure",
+       "src": "/races/gehennan.png",
+       "alt": "A Gehennan"
+      },
+      {
+       "type": "swatches",
+       "items": [
+        {
+         "type": "figure",
+         "src": "/races/gehennan-red.png",
+         "alt": "Red-veined",
+         "caption": "Red"
+        },
+        {
+         "type": "figure",
+         "src": "/races/gehennan-purple.png",
+         "alt": "Purple-veined",
+         "caption": "Purple"
+        },
+        {
+         "type": "figure",
+         "src": "/races/gehennan-gold.png",
+         "alt": "Gold-veined",
+         "caption": "Gold"
+        },
+        {
+         "type": "figure",
+         "src": "/races/gehennan-orange.png",
+         "alt": "Orange-veined",
+         "caption": "Orange"
+        }
+       ]
+      },
+      {
+       "type": "p",
+       "text": "Each bloodline is believed to come from a devil house of Gehenna, the realm Sable created. Gehennans do not age; they die only when struck down. Most of them aren’t truly evil, but that doesn’t matter to Atheria’s paladins, who persecute Gehennans on sight."
+      }
+     ]
+    },
+    {
+     "type": "h2",
+     "id": "the-newer-peoples",
+     "text": "The Newer Peoples"
+    },
+    {
+     "type": "p",
+     "text": "Origins, homelands, and cultures below are canon, locked with the handbook on 25 October 2026. Looks noted as locked later that month are incorporated here."
+    },
+    {
+     "type": "card",
+     "title": "Dusk Elf",
+     "look": "Locked look C: obsidian skin, dreads, glowing purple eyes, and ceremonial charcoal-indigo robes with night-blooming flowers and vine work.",
+     "blocks": [
+      {
+       "type": "figure",
+       "src": "/races/sable-elf.png",
+       "alt": "Dusk Elf"
+      },
+      {
+       "type": "p",
+       "text": "When the elves first came to Tenebrae, most went north to Umbria’s red oak. A smaller company went south and found the black Tree of Death in the Caldera crater. They stayed in its shadow and over generations took on Sable’s look. They have no devil blood; they are touched by death, not by Gehenna. They live in hidden enclaves on the crater’s rim and in the jungle around it, long before the Uron reached the coast. Quiet, ritual-minded keepers of endings, they prepare the dead, sit with the dying, and believe a good death is a sacred thing. The faint spectral wisps around them are said to be the last breaths of those they have tended. After Sable’s deceit was revealed, suspicion fell hard on them, and many went into hiding. In Atheria they are often mistaken for something devilish."
+      },
+      {
+       "type": "box",
+       "kind": "hook",
+       "label": "A hook",
+       "blocks": [
+        {
+         "type": "p",
+         "text": "*Your family kept a vigil at the Tree of Death for centuries. Since magic left the land, the tree has stopped answering, and you’ve been sent to learn why.*"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Vantus",
+     "look": "Ashen, see-through grey skin with hollow voids showing through and no glow. Long pale hair fades into smoky wisps; dark traveler clothes. The mood is cold and monstrous.",
+     "blocks": [
+      {
+       "type": "figure",
+       "src": "/races/hollowkin.png",
+       "alt": "Vantus"
+      },
+      {
+       "type": "p",
+       "text": "Born of the Third Age. A rare few who were drained by a Hollow did not turn. Something in them held, and they came back partly emptied. The first Vantus appeared in the years after the Gestalt outbreak (1335). They have no homeland; they are scattered across Lys and later Arborveil, often in the north near the White Gate, where the Hollow were thickest. Every Vantus is the first of their line, so they build families out of each other. Many feel a cold pull toward the Hollow and fight it every day. They are feared nearly everywhere."
+      },
+      {
+       "type": "box",
+       "kind": "hook",
+       "label": "A hook",
+       "blocks": [
+        {
+         "type": "p",
+         "text": "*A Hollow drained you and you lived. Ever since, you can feel where the Hollow are, and lately, one of them has started to feel you back.*"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Ent",
+     "look": "Sturdy, broad folk with bark for skin and leaves for hair, calm as old wood.",
+     "blocks": [
+      {
+       "type": "figure",
+       "src": "/races/rootborn.png",
+       "alt": "Ent"
+      },
+      {
+       "type": "p",
+       "text": "Grown from the roots of Ochre’s Tree of Life. In the First Age, roots that broke the surface of the grove sometimes swelled into pods, and from them stepped people of bark and leaf. Most were born in the Second Age, when the land’s magic was strongest. They count age in rings and seasons, shed and regrow their leaf-hair with the year, and treat the Tree of Life as a mother rather than a god. When Spell Rot came, then the severing, fewer pods appeared; by the Fourth Age, new Ent are almost unheard of."
+      },
+      {
+       "type": "box",
+       "kind": "hook",
+       "label": "A hook",
+       "blocks": [
+        {
+         "type": "p",
+         "text": "*You may be the last Ent the Tree will ever make. You want to know whether that’s a sentence or a summons.*"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Igni",
+     "look": "Humanoids with a fire affinity: warm bronze skin, copper hair with ember tips, amber eyes, and glowing ember veins on the arms and neck. No flame hair and no magma cracks.",
+     "blocks": [
+      {
+       "type": "figure",
+       "src": "/races/cindral.png",
+       "alt": "Igni"
+      },
+      {
+       "type": "p",
+       "text": "Children of the volcanic south, from the rim and ash plains of southern Caldera. Igni tell that they were made when the earth’s fire mixed with the death-magic around Sable’s tree. They are desert-cloth, heat-hardened traders and smiths. Their ember veins brighten with emotion, which makes them poor liars and fierce friends. Old trading partners of the Shai Uron. When the Primordials rose, many Igni were forced to pick sides; some fought with the Ouros, most sheltered the Uron. The split still stings."
+      },
+      {
+       "type": "box",
+       "kind": "hook",
+       "label": "A hook",
+       "blocks": [
+        {
+         "type": "p",
+         "text": "*Your clan hid Uron families from the Primordials. Someone has sold that secret, and the Ouros are coming.*"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Vellari",
+     "look": "Upright fox folk with white fox faces and ears and two to five tails. The default line is the pearly Opal; the other lines are Onyx, Amethyst, Topaz, Quartz, Emerald, Ruby, Sapphire, and Moss Agate. Moss Agate Vellari have frosted white crystal fur veined with dark-green moss agate.",
+     "blocks": [
+      {
+       "type": "figure",
+       "src": "/races/vellari.png",
+       "alt": "Vellari"
+      },
+      {
+       "type": "p",
+       "text": "Fox folk of Thae. Legends say each line was born from a gem buried in the earth. A Vellari gains tails with age and wisdom, from two up to five. They live in mobile family dens in the deserts and jungles of Thae, and are peerless trackers and guides. Tail count is honour; a five-tailed Vellari is an elder whose word ends arguments. They are the only people many Thae monster-settlements will trade with."
+      },
+      {
+       "type": "figure",
+       "src": "/books/compendium/vellari-gems.jpg",
+       "alt": "Vellari gem lines",
+       "caption": "The gem lines of the Vellari, whose fur color follows the line."
+      },
+      {
+       "type": "box",
+       "kind": "hook",
+       "label": "A hook",
+       "blocks": [
+        {
+         "type": "p",
+         "text": "*You guided a caravan into Thae and came out alone. You know the way back. You don’t know who to tell.*"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Dross",
+     "look": "Blue-gray skin, gill marks, and webbed hands.",
+     "blocks": [
+      {
+       "type": "figure",
+       "src": "/races/saltborn.png",
+       "alt": "Dross"
+      },
+      {
+       "type": "p",
+       "text": "A sea people of Atheria’s coasts and islands. Their tale is that the first Dross were sailors who drowned and the sea refused to keep them. Sailors, pilots, and traders bound by ship-law: a crew is a family, and a debt at sea is paid at sea. They know the channel between Atheria and Aurendal better than anyone, including what moves in it. Tolerated by Atheria’s paladin order because the country needs its ships, though the order watches them. Dross have quietly ferried Gehennans out of reach more than once."
+      },
+      {
+       "type": "box",
+       "kind": "hook",
+       "label": "A hook",
+       "blocks": [
+        {
+         "type": "p",
+         "text": "*Your ship saw lights moving under the water near Aurendal’s coast. The paladins told you to forget it.*"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Wyrdling",
+     "look": "Small fae, about three feet tall, with moth wings, antennae, and glowing eyes, dressed in dusty grey-brown.",
+     "blocks": [
+      {
+       "type": "figure",
+       "src": "/races/wyrdling.png",
+       "alt": "Wyrdling"
+      },
+      {
+       "type": "p",
+       "text": "Wyrdlings say they are born where something old is forgotten: a dead city, a fallen tower, a burned village. They keep hoards of scraps from “their” ruin. Shy, curious, and drawn to lantern-light. Many villages think them a bad omen. Scholars and Songsmiths value them as living archives."
+      },
+      {
+       "type": "box",
+       "kind": "hook",
+       "label": "A hook",
+       "blocks": [
+        {
+         "type": "p",
+         "text": "*You were born in the ashes of a village no map remembers. You’ve started to wonder why.*"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Lumen",
+     "look": "Medium fae with large, bright butterfly wings of gold, turquoise, and magenta marked with eyespots, and warm, luminous skin. Where Wyrdlings are small and dusky, Lumen are sunlit.",
+     "blocks": [
+      {
+       "type": "figure",
+       "src": "/races/lumenwing.png",
+       "alt": "Lumen"
+      },
+      {
+       "type": "p",
+       "text": "Butterfly fae of the sunlit groves, born from blossoms where life-magic gathered. Their legends link them to Ochre’s light, as the Wyrdlings are linked to dusk. They dress in petals and leaves and live by the seasons of bloom, most of all near the Tree of Life. Since magic left the land, their groves have been dimming."
+      },
+      {
+       "type": "box",
+       "kind": "hook",
+       "label": "A hook",
+       "blocks": [
+        {
+         "type": "p",
+         "text": "*Your grove’s flowers stopped opening the year you were born. Your elders think you’re the reason. You intend to prove them wrong.*"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Gemine",
+     "look": "Tall, heavy, and solemn, with living granite skin cracked and grown over with lichen and moss, and glowing amber eyes.",
+     "blocks": [
+      {
+       "type": "figure",
+       "src": "/races/graniar.png",
+       "alt": "Gemine"
+      },
+      {
+       "type": "p",
+       "text": "Ancient mountain folk, as old as the peaks. They say they woke when the primordial dragons first breathed life into Tenebrae, and that they were here before the elves. They speak rarely and remember everything; moss and lichen on their skin mark their years. They keep oaths for centuries. The Morrow Elves traded with them for stone and ore. A Gemine who walks down into the lowlands is a sign that something important is happening."
+      },
+      {
+       "type": "box",
+       "kind": "hook",
+       "label": "A hook",
+       "blocks": [
+        {
+         "type": "p",
+         "text": "*Your mountain felt Aurendal’s marching armies through the rock. You were sent down to see them for yourself.*"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Morvyne",
+     "look": "Raven folk with true raven heads and beaks, glossy blue-black feathers, red irises around black pupils, and taloned feet. Shorter and compact, with wing-cloak arms, scaly talon hands, short sturdy bird legs, and often a messenger kit.",
+     "blocks": [
+      {
+       "type": "figure",
+       "src": "/races/corvani.png",
+       "alt": "Morvyne"
+      },
+      {
+       "type": "p",
+       "text": "They watch over the dead. Morvyne believe they were set to their task by Umbria, to carry word and memory between the living and those who pass on. Rookeries stand near graveyards, battlefields, and the northern mountains near Historia. Every Morvyne carries a letter tube and bone charms. Breaking a confidence is their worst crime. Trusted as couriers by all sides, even in war. In the Third Age, with the dead rising as Hollow and the afterlife cut off, many turned to hunting Hollow."
+      },
+      {
+       "type": "box",
+       "kind": "hook",
+       "label": "A hook",
+       "blocks": [
+        {
+         "type": "p",
+         "text": "*You carry a dead man’s last letter. The man it’s addressed to died before the sender did.*"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Quillary",
+     "look": "Small, stocky hedgehog folk with brown and cream spines and strong digging claws.",
+     "blocks": [
+      {
+       "type": "figure",
+       "src": "/races/quillary.png",
+       "alt": "Quillary"
+      },
+      {
+       "type": "p",
+       "text": "They burrow beneath the midlands and hills. Warrens are run by matriarchs, and every Quillary learns to dig before they can read. Their spines rise when they’re upset, which makes them bad card players. During the Civil Wars, Quillary warrens sheltered refugees from every side, and they still don’t take sides."
+      },
+      {
+       "type": "box",
+       "kind": "hook",
+       "label": "A hook",
+       "blocks": [
+        {
+         "type": "p",
+         "text": "*Your warren broke into a sealed chamber beneath the midlands. Something in there was waiting.*"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Lupine",
+     "look": "Upright dog folk with true dog heads and one tail, whose looks follow their breed: mastiff, greyhound, husky, rottweiler, shepherd, or hound.",
+     "blocks": [
+      {
+       "type": "figure",
+       "src": "/races/lupine.png",
+       "alt": "Lupine"
+      },
+      {
+       "type": "p",
+       "text": "Loyal, social, and pack-minded. Lupines choose a “pack” (family, unit, or adventuring party) and stand by it. Breed lines carry pride but rarely rivalry. Welcome almost everywhere as soldiers, guards, and scouts. Many served the Alterian Crown and the Black Gate. Husky Lupines have long dealings with the Morrow Elves."
+      },
+      {
+       "type": "figure",
+       "src": "/races/lupine-breeds.png",
+       "alt": "Lupine breeds",
+       "caption": "Breed lines of the Lupine."
+      },
+      {
+       "type": "box",
+       "kind": "hook",
+       "label": "A hook",
+       "blocks": [
+        {
+         "type": "p",
+         "text": "*Your pack was lost holding a pass against the Hollow. You were the only one who came home, and you don’t remember how.*"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "h2",
+     "id": "homunculi",
+     "text": "Homunculi"
+    },
+    {
+     "type": "card",
+     "look": "Porcelain skin with gold seam rings; an artificial soul of sentient glossy black liquid that drifts around them as ribbons and droplets, often curling around a forearm like a companion. Medium; no subspecies. They can change face and build.",
+     "blocks": [
+      {
+       "type": "figure",
+       "src": "/races/homunculi.png",
+       "alt": "A Homunculus"
+      },
+      {
+       "type": "p",
+       "text": "Locked in Gabriel’s words: “They are artificial souls created by alchemists seeking immortality. Most are considered failed experiments and treated poorly but some are treated as family. They are rare and most can blend into normal society.”"
+      }
+     ]
+    },
+    {
+     "type": "h2",
+     "id": "radiant-and-vespar",
+     "text": "Radiant and Vespar"
+    },
+    {
+     "type": "card",
+     "title": "Radiant",
+     "look": "Seams of living gold light run beneath their skin like veins of ore, and the light flares brighter with emotion. They have no wings; their gift is inner light. Medium humanoid.",
+     "blocks": [
+      {
+       "type": "figure",
+       "src": "/races/radiants.png",
+       "alt": "Radiant"
+      },
+      {
+       "type": "p",
+       "text": "Folk born with starlight in their blood. Eldrathen lore says the first Radiants were born where falling stars struck the earth. They are warm, steady protectors who see it as their duty to stand where the dark is deepest. (Added 3 December 2026 from repository data; the stale world-name “Eldridian” in that source is given here as Eldrathen.)"
+      },
+      {
+       "type": "box",
+       "kind": "hook",
+       "label": "A hook",
+       "blocks": [
+        {
+         "type": "p",
+         "text": "*Your veins brighten when the dark presses in. You left home to stand where it is deepest, and to find out whether the first falling stars still remember you.*"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Vespar",
+     "look": "Cloud people; elemental-humanoid hybrids. They live in a city in the sky above the clouds and float down to earth when they want to interact.",
+     "blocks": [
+      {
+       "type": "figure",
+       "src": "/races/vespar-cumulus.png",
+       "alt": "Vespar"
+      },
+      {
+       "type": "p",
+       "text": "Formerly called Skyborn. Gabriel’s words of 3 December 2026 are the locked core of this entry. The city’s name has not been given."
+      },
+      {
+       "type": "p",
+       "text": "**DRAFT** look and culture, invented beyond those words and not locked: pale-blue skin, and storm-white hair that is never still, even in a closed room. They have no wings; the wind itself holds them. The city hangs in still air above the weather. A Vespar who visits the ground steps off and is borne down on a slow fall of cloud, then lifts home the same way. Cheerful, restless, and unwilling to leave anyone behind."
+      },
+      {
+       "type": "box",
+       "kind": "hook",
+       "label": "A hook (DRAFT)",
+       "blocks": [
+        {
+         "type": "p",
+         "text": "*You floated down to ask a question the city in the sky would not answer, and the wind that carried you has not yet agreed to carry you home.*"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "roles",
+   "part": "Peoples & Paths",
+   "kicker": "Chapter VI",
+   "title": "Roles & Callings",
+   "deck": "Your role is what your hero does: how they fight, what they’ve trained for, and where their power comes from. Every role grows from level 1 to level 30, picks a Calling at level 3, and earns signature titles at high levels. Levels 21 to 30 are the Tier of Legends.",
+   "blocks": [
+    {
+     "type": "lead",
+     "text": "There are sixteen roles. In the Third Age, Spell Rot makes every spell cast feed on the caster’s own life. After it, magic has left the land. Ask your Game Master how magic works in your story."
+    },
+    {
+     "type": "p",
+     "text": "Callings listed here follow Gabriel’s confirmation of 3 December 2026 that the repository names are right, including Path of Revenge, Order of the Morrow, Eyes of the Raven, Moon, and Lycan, and Tranquil Fist. Level 20 titles for Warrior, Mage, Templar, Assassin, Knight, Ranger, Berserker, Pugilist, and Lancer were locked with the handbook on 25 October 2026; other titles stand as in that same table. Reaver’s level 20 and 30 titles remain draft. Mapping each new Calling to an older path name is still draft, except where a replacement is already noted (Wraith Seals, Reaver’s Mark of Corruption)."
+    },
+    {
+     "type": "card",
+     "title": "Warrior",
+     "glyph": "/glyphs/classes/warrior.png",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Soldiers, sellswords, and shield-wall veterans who trust steel over spells. Warriors wear any armor and wield any weapon, and they keep fighting long after others fall."
+      },
+      {
+       "type": "stat",
+       "title": "Warrior",
+       "sub": "Role of Eldrathar",
+       "blocks": [
+        {
+         "type": "row",
+         "text": "**Callings** Path of the Reaper, Path of Revenge, Path of the Hero"
+        },
+        {
+         "type": "row",
+         "text": "**Level 20** Champion · **Level 30** Apex Warrior"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Mage",
+     "glyph": "/glyphs/classes/mage.png",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Scholars of the arcane who bend magic through study and discipline. In an age when spells can kill their casters, a mage’s learning is both a gift and a gamble."
+      },
+      {
+       "type": "stat",
+       "title": "Mage",
+       "sub": "Role of Eldrathar",
+       "blocks": [
+        {
+         "type": "row",
+         "text": "**Callings** Tome of Evocation, Tome of Conjuration, Tome of Dreaming, Tome of Inscription"
+        },
+        {
+         "type": "row",
+         "text": "**Level 20** Archmage · **Level 30** Apex Mage"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Witch",
+     "glyph": "/glyphs/classes/witch.png",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Witches work hexes and curses through force of personality, with a ritual blade in hand and a familiar spirit at their side, such as a crow, cat, moth, snake, ash-fox, or gallery-wisp. Fewer great spells than a mage, but a relentless knack for the hex."
+      },
+      {
+       "type": "stat",
+       "title": "Witch",
+       "sub": "Role of Eldrathar",
+       "blocks": [
+        {
+         "type": "row",
+         "text": "**Callings** Fate Magic, Hex Magic, Blood Magic, Dark Magic"
+        },
+        {
+         "type": "row",
+         "text": "**Level 20** Crone / Warlock · **Level 30** Apex Witch"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Templar",
+     "glyph": "/glyphs/classes/templar.png",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Holy warriors sworn to an Order. Tenebrae’s Templars swear by the anchors and the dragons who made the world, from Ochre’s living green to Umbria’s red oak to the hush of Sable. They sense the unholy and the Hollow, and their faith lands with every blow."
+      },
+      {
+       "type": "stat",
+       "title": "Templar",
+       "sub": "Role of Eldrathar",
+       "blocks": [
+        {
+         "type": "row",
+         "text": "**Callings** Order of the Shade (Vaelith), Order of the Willow (Ochre), Order of the Tower (Sable), Order of the Morrow (Umbria)"
+        },
+        {
+         "type": "row",
+         "text": "**Level 20** High Templar · **Level 30** Arch Templar"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Assassin",
+     "glyph": "/glyphs/classes/assassin.png",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Quiet killers who strike where it hurts and are gone before the body falls, whether with poisons, gadgets, or perfect timing."
+      },
+      {
+       "type": "stat",
+       "title": "Assassin",
+       "sub": "Role of Eldrathar",
+       "blocks": [
+        {
+         "type": "row",
+         "text": "**Callings** Art of Venom, Art of the Ghost, Art of the Trickster"
+        },
+        {
+         "type": "row",
+         "text": "**Level 20** Master Assassin · **Level 30** Apex Assassin"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Knight",
+     "glyph": "/glyphs/classes/knight.png",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Armored champions in heavy plate, with lance and shield. A knight challenges a foe and dares it to look away."
+      },
+      {
+       "type": "stat",
+       "title": "Knight",
+       "sub": "Role of Eldrathar",
+       "blocks": [
+        {
+         "type": "row",
+         "text": "**Callings** Champion, Guardian, Slayer"
+        },
+        {
+         "type": "row",
+         "text": "**Level 20** Knight Commander · **Level 30** Apex Knight"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Ranger",
+     "glyph": "/glyphs/classes/ranger.png",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Trackers and hunters of the wild places, from Caldera’s jungles to the frozen Galleries, with a touch of nature magic."
+      },
+      {
+       "type": "stat",
+       "title": "Ranger",
+       "sub": "Role of Eldrathar",
+       "blocks": [
+        {
+         "type": "row",
+         "text": "**Callings** Inquisitor, Warden, Wildling"
+        },
+        {
+         "type": "row",
+         "text": "**Level 20** Warden · **Level 30** Apex Ranger"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Seer",
+     "glyph": "/glyphs/classes/seer.png",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Keepers of the living world who draw their magic from the land and take the shapes of beasts."
+      },
+      {
+       "type": "stat",
+       "title": "Seer",
+       "sub": "Role of Eldrathar",
+       "blocks": [
+        {
+         "type": "row",
+         "text": "**Callings** Eyes of the Raven, Eyes of the Moon, Eyes of the Lycan"
+        },
+        {
+         "type": "row",
+         "text": "**Level 20** Archseer · **Level 30** Apex Seer"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Berserker",
+     "glyph": "/glyphs/classes/berserker.png",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Fighters who turn fury into strength. In a rage, a berserker shrugs off wounds and hits harder than anyone on the field."
+      },
+      {
+       "type": "stat",
+       "title": "Berserker",
+       "sub": "Role of Eldrathar",
+       "blocks": [
+        {
+         "type": "row",
+         "text": "**Callings** Crown of Thorns, Crown of Reeds, Crown of Bone"
+        },
+        {
+         "type": "row",
+         "text": "**Level 20** Ragebound · **Level 30** Wrathborn"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Pugilist",
+     "glyph": "/glyphs/classes/pugilist.png",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Unarmored masters of fist, knuckle, and focus, who fight with speed, balance, and inner discipline."
+      },
+      {
+       "type": "stat",
+       "title": "Pugilist",
+       "sub": "Role of Eldrathar",
+       "blocks": [
+        {
+         "type": "row",
+         "text": "**Callings** Mage-breaker, Shield-Splitter, Tranquil Fist"
+        },
+        {
+         "type": "row",
+         "text": "**Level 20** Master · **Level 30** Grand Master"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Lancer",
+     "glyph": "/glyphs/classes/lancer.png",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Spear-fighters and polearm specialists who own the space around them. Nothing reaches a lancer without paying for it."
+      },
+      {
+       "type": "stat",
+       "title": "Lancer",
+       "sub": "Role of Eldrathar",
+       "blocks": [
+        {
+         "type": "row",
+         "text": "**Callings** Dance of the Eagle, Dance of the Viper, Dance of the Spider"
+        },
+        {
+         "type": "row",
+         "text": "**Level 20** Wyrmlance · **Level 30** Dragonspear"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Priest",
+     "glyph": "/glyphs/classes/priest.png",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Healers, warders, and servants of the divine, able to turn back the unholy and bind the Hollow."
+      },
+      {
+       "type": "stat",
+       "title": "Priest",
+       "sub": "Role of Eldrathar",
+       "blocks": [
+        {
+         "type": "row",
+         "text": "**Callings** Idol of Light, Idol of Deliverance, Idol of Whispers"
+        },
+        {
+         "type": "row",
+         "text": "**Level 20** High Priest · **Level 30** Arch Priest"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Summoner",
+     "glyph": "/glyphs/classes/summoner.png",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Binders who call others to fight for them: the dead, stranger things, or machines. Hollowmancers are taboo in Lys, and no Technomancer can explain where the Forge’s secrets come from."
+      },
+      {
+       "type": "stat",
+       "title": "Summoner",
+       "sub": "Role of Eldrathar",
+       "blocks": [
+        {
+         "type": "row",
+         "text": "**Callings** Necromancer, Hollowmancer, Technomancer"
+        },
+        {
+         "type": "row",
+         "text": "**Level 20** Lich · **Level 30** Arch Lich"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Songsmith",
+     "glyph": "/glyphs/classes/songsmith.png",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Musicians whose songs rally armies, keep lore alive, or unsettle enemies."
+      },
+      {
+       "type": "stat",
+       "title": "Songsmith",
+       "sub": "Role of Eldrathar",
+       "blocks": [
+        {
+         "type": "row",
+         "text": "**Callings** Ballad of the Tulip, Ballad of the Marigold, Ballad of the Black Rose"
+        },
+        {
+         "type": "row",
+         "text": "**Level 20** Maestro · **Level 30** Renowned Songbird"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Wraith",
+     "glyph": "/glyphs/classes/wraith.png",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "A taboo role. A Wraith seals a bright godly or angelic being inside themselves against its will and steals its grace. The being is a prisoner, not a willing patron, and Wraiths have no prayers. The same bond is also Pact Magic: the Wraith is an angelic warlock whose stolen grace is worked as pact spells. Both are true; the prisoner is the source of the pact. The world calls it sacrilege, yet most Wraiths use their stolen power to protect people. The prisoner resists, and the seal can crack. Wraiths fight with chains, flails, and a sigil blade. The Callings were renamed from Rite of the Archon, Rite of the Seraph, and Rite of the Virtue. Older notes describe the Archon as a judge of law, the Seraph as six-winged and burning, and the Virtue as a being of mercy; whether those descriptions still attach to the new Seal names is unconfirmed."
+      },
+      {
+       "type": "stat",
+       "title": "Wraith",
+       "sub": "Role of Eldrathar",
+       "blocks": [
+        {
+         "type": "row",
+         "text": "**Callings** Seal of the Nephilim, Seal of the Seraphim, Seal of the Virtue"
+        },
+        {
+         "type": "row",
+         "text": "**Level 20** Sacred Chains · **Level 30** Divine Chains"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "title": "Reaver",
+     "glyph": "/glyphs/classes/reaver.png",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Reavers make pacts with devils and bind themselves to them, which lets devils cross into the mortal world. The role itself is locked. The Marks are named for the kind of devil: Crossroads (deal devils), Possession (possession devils), and Corruption (which replaces Legion; battle devils in the older notes)."
+      },
+      {
+       "type": "stat",
+       "title": "Reaver",
+       "sub": "Role of Eldrathar",
+       "blocks": [
+        {
+         "type": "row",
+         "text": "**Callings** Mark of Crossroads, Mark of Possession, Mark of Corruption"
+        },
+        {
+         "type": "row",
+         "text": "**Level 20** Soulwright (draft) · **Level 30** Twin-Souled (draft)"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "kind": "sidebar",
+     "label": "A note on Atheria",
+     "title": "Paladins of the Crossed Hammers",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Atheria’s ruling order and its Grand Paladin are still named as paladins in the locked regional lore, pending a later decision on whether those titles become Templar."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "stats",
+   "part": "Peoples & Paths",
+   "kicker": "Chapter VII",
+   "title": "Stats & Skills",
+   "deck": "Eight base stats and fifteen skills, locked 29 October 2026. These replace earlier six-stat and sixteen-skill drafts.",
+   "blocks": [
+    {
+     "type": "lead",
+     "text": "A hero in Eldrathar is measured by eight base stats and trained in a smaller list of skills. Which stat each skill falls under has not been set in the chronicle. Older role indexes that still show abbreviations such as STR or CHA are historical; they have not been remapped here."
+    },
+    {
+     "type": "h2",
+     "id": "the-eight-stats",
+     "text": "The Eight Stats"
+    },
+    {
+     "type": "table",
+     "head": [
+      "#",
+      "Stat"
+     ],
+     "rows": [
+      [
+       "1",
+       "Might"
+      ],
+      [
+       "2",
+       "Precision"
+      ],
+      [
+       "3",
+       "Confidence"
+      ],
+      [
+       "4",
+       "Intellect"
+      ],
+      [
+       "5",
+       "Speed"
+      ],
+      [
+       "6",
+       "Judgment"
+      ],
+      [
+       "7",
+       "Endurance"
+      ],
+      [
+       "8",
+       "Luck"
+      ]
+     ]
+    },
+    {
+     "type": "h2",
+     "id": "the-fifteen-skills",
+     "text": "The Fifteen Skills"
+    },
+    {
+     "type": "table",
+     "head": [
+      "Skills"
+     ],
+     "rows": [
+      [
+       "Finesse",
+       "Memory",
+       "Awareness"
+      ],
+      [
+       "Knowledge",
+       "Faith",
+       "Arcana"
+      ],
+      [
+       "Botany",
+       "Triage",
+       "Diplomacy"
+      ],
+      [
+       "Misdirection",
+       "Silence",
+       "Presence"
+      ],
+      [
+       "Showmanship",
+       "Dominance",
+       "Balance"
+      ]
+     ]
+    },
+    {
+     "type": "box",
+     "kind": "pending",
+     "label": "Pending canon",
+     "title": "Stealth in later files",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Some later role data still lists Stealth among skill options. Stealth is not one of the fifteen locked skills. Whether it should be dropped, or mapped to Silence or Misdirection, has not been decided in the chronicle."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "magic",
+   "part": "Peoples & Paths",
+   "kicker": "Chapter VIII",
+   "title": "Magic",
+   "deck": "Each spell is written as a magic state (what it does), an element (what it’s made of), and an alignment color (what it’s for), with role and species affinities and opposed pairs.",
+   "blocks": [
+    {
+     "type": "lead",
+     "text": "The glyphs were locked on 24 October 2026, and on 3 December 2026 Gabriel confirmed two further states from the repository, bringing the official count to sixteen magic states, with fifteen elements and nine alignments. Each glyph is an abstract curved sigil in quill ink on its own colored tile. Codex sets the numbers. After Spell Rot, and after the Anchors severed their ties, how — or whether — a spell can still be cast is a matter for the Age you play in, and for your Game Master."
+    },
+    {
+     "type": "h2",
+     "id": "the-sixteen-states",
+     "text": "The Sixteen States"
+    },
+    {
+     "type": "p",
+     "text": "The states are manipulate, conjure, bind, transmute, illusion (not “Elusion”), restore, bless, create, seal, break, curse, summon, subjugate, destroy, evoke, and release. Evoke is the act of conjuring and then manipulating an object in one motion; release is the act of freeing what is bound, sealed, or locked. Opposed pairs include Seal and Break, Bless and Curse, and Create and Destroy."
+    },
+    {
+     "type": "glyphs",
+     "items": [
+      {
+       "src": "/glyphs/states/manipulate.png",
+       "name": "manipulate"
+      },
+      {
+       "src": "/glyphs/states/conjure.png",
+       "name": "conjure"
+      },
+      {
+       "src": "/glyphs/states/bind.png",
+       "name": "bind"
+      },
+      {
+       "src": "/glyphs/states/transmute.png",
+       "name": "transmute"
+      },
+      {
+       "src": "/glyphs/states/illusion.png",
+       "name": "illusion"
+      },
+      {
+       "src": "/glyphs/states/restore.png",
+       "name": "restore"
+      },
+      {
+       "src": "/glyphs/states/bless.png",
+       "name": "bless"
+      },
+      {
+       "src": "/glyphs/states/create.png",
+       "name": "create"
+      },
+      {
+       "src": "/glyphs/states/seal.png",
+       "name": "seal"
+      },
+      {
+       "src": "/glyphs/states/break.png",
+       "name": "break"
+      },
+      {
+       "src": "/glyphs/states/curse.png",
+       "name": "curse"
+      },
+      {
+       "src": "/glyphs/states/summon.png",
+       "name": "summon"
+      },
+      {
+       "src": "/glyphs/states/subjugate.png",
+       "name": "subjugate"
+      },
+      {
+       "src": "/glyphs/states/destroy.png",
+       "name": "destroy"
+      },
+      {
+       "src": "/glyphs/states/evoke.png",
+       "name": "evoke"
+      },
+      {
+       "src": "/glyphs/states/release.png",
+       "name": "release"
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "kind": "sidebar",
+     "label": "Reported instruction",
+     "title": "Create, subjugate, and destroy",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Codex reports that Gabriel told him these three states are high-level magic anyone can learn, at spell levels 6 through 9. Every full caster gains at least one at level 20: Priest and Seer gain a create spell, Summoner a subjugate spell, and Mage and Witch a destroy spell. This is logged in the chronicle as agent-reported, not as a separately locked handbook chapter."
+      }
+     ]
+    },
+    {
+     "type": "h2",
+     "id": "the-fifteen-elements",
+     "text": "The Fifteen Elements"
+    },
+    {
+     "type": "p",
+     "text": "Astral, blood, body, flame, flood, frost, gale, shade, spirit, star, stone, storm, temporal, venom, and vine."
+    },
+    {
+     "type": "glyphs",
+     "items": [
+      {
+       "src": "/glyphs/elements/astral.png",
+       "name": "astral"
+      },
+      {
+       "src": "/glyphs/elements/blood.png",
+       "name": "blood"
+      },
+      {
+       "src": "/glyphs/elements/body.png",
+       "name": "body"
+      },
+      {
+       "src": "/glyphs/elements/flame.png",
+       "name": "flame"
+      },
+      {
+       "src": "/glyphs/elements/flood.png",
+       "name": "flood"
+      },
+      {
+       "src": "/glyphs/elements/frost.png",
+       "name": "frost"
+      },
+      {
+       "src": "/glyphs/elements/gale.png",
+       "name": "gale"
+      },
+      {
+       "src": "/glyphs/elements/shade.png",
+       "name": "shade"
+      },
+      {
+       "src": "/glyphs/elements/spirit.png",
+       "name": "spirit"
+      },
+      {
+       "src": "/glyphs/elements/star.png",
+       "name": "star"
+      },
+      {
+       "src": "/glyphs/elements/stone.png",
+       "name": "stone"
+      },
+      {
+       "src": "/glyphs/elements/storm.png",
+       "name": "storm"
+      },
+      {
+       "src": "/glyphs/elements/temporal.png",
+       "name": "temporal"
+      },
+      {
+       "src": "/glyphs/elements/venom.png",
+       "name": "venom"
+      },
+      {
+       "src": "/glyphs/elements/vine.png",
+       "name": "vine"
+      }
+     ]
+    },
+    {
+     "type": "h2",
+     "id": "the-nine-alignments",
+     "text": "The Nine Alignments"
+    },
+    {
+     "type": "p",
+     "text": "Each alignment has a color, and its glyph sits on a tile of that color."
+    },
+    {
+     "type": "glyphs",
+     "items": [
+      {
+       "src": "/glyphs/alignments/life.png",
+       "name": "life(white)"
+      },
+      {
+       "src": "/glyphs/alignments/strengthen.png",
+       "name": "strengthen(yellow)"
+      },
+      {
+       "src": "/glyphs/alignments/freedom.png",
+       "name": "freedom(green)"
+      },
+      {
+       "src": "/glyphs/alignments/defense.png",
+       "name": "defense(blue)"
+      },
+      {
+       "src": "/glyphs/alignments/neutrality.png",
+       "name": "neutrality(grey)"
+      },
+      {
+       "src": "/glyphs/alignments/offense.png",
+       "name": "offense(red)"
+      },
+      {
+       "src": "/glyphs/alignments/restrict.png",
+       "name": "restrict(orange)"
+      },
+      {
+       "src": "/glyphs/alignments/weaken.png",
+       "name": "weaken(purple)"
+      },
+      {
+       "src": "/glyphs/alignments/death.png",
+       "name": "death(black)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gehenna",
+   "part": "Realms & Names",
+   "kicker": "Chapter IX",
+   "title": "Gehenna",
+   "deck": "The realm Sable created, home of the devils, who rule it at many ranks. Devils are not supposed to walk the mortal world, yet their blood runs in the Gehennans, and Reavers make pacts that let devils cross over.",
+   "blocks": [
+    {
+     "type": "figure",
+     "src": "/campaigns/cavern-city.webp",
+     "alt": "A deep and lightless city",
+     "caption": "A glimpse of a deep, many-layered place. Gehenna is described as layered, each layer ruled from the court of a great noble.",
+     "hero": true
+    },
+    {
+     "type": "lead",
+     "text": "Sable made Gehenna as the shadow-side of death: where Umbria’s afterlife receives the dead in peace, Gehenna is a realm of hunger, rank, and bargains. Devils are bound to Gehenna and cannot cross into the mortal world on their own; they need an invitation, a pact, or a bloodline to hold the door."
+    },
+    {
+     "type": "p",
+     "text": "The 72 demons of the Ars Goetia, under their real names, are part of its lore, and its ranks follow the Goetia’s: **King, Duke, Prince, Marquis, Earl/Count, President, Knight**. Gabriel will rename the ranks himself; until then the Goetic names stand for rank, and are not replaced here by any suggested Eldrathen titles."
+    },
+    {
+     "type": "h2",
+     "id": "how-the-houses-work",
+     "text": "How the Houses Work"
+    },
+    {
+     "type": "p",
+     "text": "**One noble, one house.** Each of the 72 Goetic nobles heads a house named for them (House Bael, House Paimon, and so on). A house is the noble, their court, and every lesser devil sworn to them."
+    },
+    {
+     "type": "p",
+     "text": "**Rank is the noble’s, not the house’s age.** Kings rule the great courts; Dukes and Princes command armies and domains; Marquises, Earls, and Presidents hold lesser seats, offices, and knowledge; Knights serve. Several nobles hold two ranks (for example, Viné is King and Earl); the higher one decides their seat at court."
+    },
+    {
+     "type": "p",
+     "text": "**Houses rise and fall.** Rank can be won, lost, or traded through bargains and war among houses. Mortal pacts are one of the ways a house gains power. Each Gehennan line is believed to come from one house. No one can prove it, so families keep their claimed house like an heirloom. Some claims are surely wrong, and some families argue over them. A Reaver’s devil belongs to a house, and the house may want something from the bargain the Reaver doesn’t see."
+    },
+    {
+     "type": "fine",
+     "text": "Rank counts in the Goetia, with nobles who hold two ranks counted twice: King 9, Duke 23, Prince 7, Marquis 15, Earl 12, President 14, Knight 1. Ranks follow the common Lemegeton listing; some sources differ slightly for a few nobles."
+    },
+    {
+     "type": "h2",
+     "id": "the-seventy-two-nobles",
+     "text": "The Seventy-Two Nobles"
+    },
+    {
+     "type": "nobles",
+     "items": [
+      "**1.** Bael — King",
+      "**2.** Agares — Duke",
+      "**3.** Vassago — Prince",
+      "**4.** Samigina — Marquis",
+      "**5.** Marbas — President",
+      "**6.** Valefor — Duke",
+      "**7.** Amon — Marquis",
+      "**8.** Barbatos — Duke",
+      "**9.** Paimon — King",
+      "**10.** Buer — President",
+      "**11.** Gusion — Duke",
+      "**12.** Sitri — Prince",
+      "**13.** Beleth — King",
+      "**14.** Leraje — Marquis",
+      "**15.** Eligos — Duke",
+      "**16.** Zepar — Duke",
+      "**17.** Botis — President, Earl",
+      "**18.** Bathin — Duke",
+      "**19.** Sallos — Duke",
+      "**20.** Purson — King",
+      "**21.** Marax — Earl, President",
+      "**22.** Ipos — Earl, Prince",
+      "**23.** Aim — Duke",
+      "**24.** Naberius — Marquis",
+      "**25.** Glasya-Labolas — President, Earl",
+      "**26.** Bune — Duke",
+      "**27.** Ronove — Marquis, Earl",
+      "**28.** Berith — Duke",
+      "**29.** Astaroth — Duke",
+      "**30.** Forneus — Marquis",
+      "**31.** Foras — President",
+      "**32.** Asmoday — King",
+      "**33.** Gaap — President, Prince",
+      "**34.** Furfur — Earl",
+      "**35.** Marchosias — Marquis",
+      "**36.** Stolas — Prince",
+      "**37.** Phenex — Marquis",
+      "**38.** Halphas — Earl",
+      "**39.** Malphas — President",
+      "**40.** Räum — Earl",
+      "**41.** Focalor — Duke",
+      "**42.** Vepar — Duke",
+      "**43.** Sabnock — Marquis",
+      "**44.** Shax — Marquis",
+      "**45.** Viné — King, Earl",
+      "**46.** Bifrons — Earl",
+      "**47.** Vual — Duke",
+      "**48.** Haagenti — President",
+      "**49.** Crocell — Duke",
+      "**50.** Furcas — Knight",
+      "**51.** Balam — King",
+      "**52.** Alloces — Duke",
+      "**53.** Camio — President",
+      "**54.** Murmur — Duke, Earl",
+      "**55.** Orobas — Prince",
+      "**56.** Gremory — Duke",
+      "**57.** Ose — President",
+      "**58.** Amy — President",
+      "**59.** Orias — Marquis",
+      "**60.** Vapula — Duke",
+      "**61.** Zagan — King, President",
+      "**62.** Valac — President",
+      "**63.** Andras — Marquis",
+      "**64.** Haures — Duke",
+      "**65.** Andrealphus — Marquis",
+      "**66.** Cimejes — Marquis",
+      "**67.** Amdusias — Duke",
+      "**68.** Belial — King",
+      "**69.** Decarabia — Marquis",
+      "**70.** Seere — Prince",
+      "**71.** Dantalion — Duke",
+      "**72.** Andromalius — Earl"
+     ]
+    },
+    {
+     "type": "box",
+     "kind": "sidebar",
+     "label": "Still open",
+     "title": "Questions not yet decided",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Which Goetic nobles matter most in Eldrathar, and whether any are tied to Sable directly. Whether every Gehennan house is one of the 72, or whether lesser houses exist too. Final rank names."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "languages",
+   "part": "Realms & Names",
+   "kicker": "Chapter X",
+   "title": "Languages",
+   "deck": "Tongues of Eldrathar, locked 25 October 2026.",
+   "blocks": [
+    {
+     "type": "lead",
+     "text": "**Trade** is the common tongue. The other locked languages belong to particular peoples. Glassvoice, the tongue of the Homunculi, is silent, shared through their soul-liquid."
+    },
+    {
+     "type": "table",
+     "head": [
+      "Language",
+      "Spoken by",
+      "Notes"
+     ],
+     "rows": [
+      [
+       "**Trade**",
+       "Common tongue",
+       "The speech of markets, roads, and mixed company."
+      ],
+      [
+       "**Arbor**",
+       "Elves",
+       "Dawn, Morrow, and Dusk Elves."
+      ],
+      [
+       "**Leafiane**",
+       "Halflings",
+       "—"
+      ],
+      [
+       "**Drakhar**",
+       "Ouros",
+       "—"
+      ],
+      [
+       "**Khazrun**",
+       "Dwarves",
+       "—"
+      ],
+      [
+       "**Uric**",
+       "Uron",
+       "—"
+      ],
+      [
+       "**Infernal**",
+       "Gehennans",
+       "—"
+      ],
+      [
+       "**Glassvoice**",
+       "Homunculi",
+       "Silent; shared through their soul-liquid."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "figures",
+   "part": "Realms & Names",
+   "kicker": "Chapter XI",
+   "title": "Notable Figures & Places",
+   "deck": "Heroes, traitors, and the sites where Tenebrae’s story turned.",
+   "blocks": [
+    {
+     "type": "h2",
+     "id": "figures-of-the-chronicle",
+     "text": "Figures of the Chronicle"
+    },
+    {
+     "type": "lead",
+     "text": "**Olivius Alterius**, a human, was the first AnchorBound and a SunBound, founder of Lys and of the Alterius royal line. **King Barathos**, four generations later, opened Lys to dwarves, orcs, and Ouros, and was murdered by his eldest son in the Bloody Coronation. His children were Thanatos, Thalia, and Athoren."
+    },
+    {
+     "type": "p",
+     "text": "**Thanatos** took Aceir and Alteria, later fought the Second Great War possessed by Sable, and gave that nation its lasting name. **Thalia** sealed the wine-cellar passage with a magic blast so that Athoren and Aron could flee; her fate after capture remains an open thread. **Athoren**, empowered by the real Ochre, sealed Sable in a black cage, failed to stop Spell Rot, reunited Lys under the Alterian Crown, and kept fifty years of peace before his death in 780. His mentor was **Aron**."
+    },
+    {
+     "type": "p",
+     "text": "**Barnabas Rex**, the eight-foot black-coated Uron of New Valholm, harbored the fugitive prince and later stood beside him in the Second Great War; why he moved to release the curse with Sable is not yet known. **Ludvig Kobblfoot**, Dawn Elf of the mechanical arm, was among the greatest warriors of the age and a Chairman of Lumiere. **Sasha Oglen** and **Kerchan Redveil** sat with him on that council."
+    },
+    {
+     "type": "p",
+     "text": "**Arthur**, son of Athoren, inherited a realm that blamed the crown for Spell Rot. **Kaelen Alterius** ruled from 1315, hunted the Shepherd, met the first Hollow outbreak at Gestalt, and died at the Red Banquet, only to rise as Hollow Lord. The Morrow Elf king **Vaeryn** killed him at that feast and did not long survive the rising. **Amos**, Kaelen’s twelve-year-old son, closed the White Gate, carried the roots to Alteria, and died as the Anchors finished Trinity Resonance — the last of the Alterius line. The identity of **the Shepherd** remains unknown."
+    },
+    {
+     "type": "h2",
+     "id": "lord-vaelith-and-godric",
+     "text": "Lord Vaelith and Godric"
+    },
+    {
+     "type": "figure",
+     "src": "/campaigns/umbermere-galleries.webp",
+     "alt": "The White Galleries",
+     "caption": "Historia, the White Galleries, in the frozen mountains of north Tenebrae, around Umbria’s Tree of Afterlife.",
+     "hero": true
+    },
+    {
+     "type": "p",
+     "text": "Vaelith is the son of Umbria and a god, but he has no tree. The Lord Vaelith of the one-shot is a **murmur of Vaelith** — a scarred memory of him. They are the same person."
+    },
+    {
+     "type": "p",
+     "text": "A fairy-tale of Historia says: never enter the Galleries after dark. A shadow as old as Umbria — once a branch of the Tree of Afterlife — fell, woke as an elf, only took mana, was cut off from afterlife (an undying mana-hunger), claimed the Galleries, and feeds on curious travelers. In living play that figure is **Lord Vaelith**, the murmur. The tale *Shadow of the Mountains* is set in his manor above Historia."
+    },
+    {
+     "type": "p",
+     "text": "Vaelith Manor is a large gothic mansion secluded deep in the frozen galleries. The **Red Gallery** is a hall within the manor — ice and red-black rootlets, blood-lanterns, a melt channel, captive cages — not a free-standing ice cave alone. A Warm Chapel stands outside. Three keys (Taking, Shadow, and Hunger) open Vaelith’s Door into the Red Gallery, where he offers the “gift of immortality.”"
+    },
+    {
+     "type": "card",
+     "look": "Spelling: Vaelith. Pale Morrow Elf, bright red eyes, soft-voice calm (never feral). Chapel idol: bright white and cream false-saint robes, crimson panels, gold filigree, inviting gesture. True Gallery form: dark filigree coat-armor, glowing red chest core, shadow-dissolving cloak — no frost-thorn crown, no handheld blood-lantern.",
+     "blocks": [
+      {
+       "type": "figure",
+       "src": "/books/compendium/vaelith-chapel.jpg",
+       "alt": "Vaelith’s chapel idol"
+      },
+      {
+       "type": "figure",
+       "src": "/books/compendium/vaelith-gallery.jpg",
+       "alt": "Vaelith’s true gallery form"
+      }
+     ]
+    },
+    {
+     "type": "card",
+     "look": "Vaelith’s Warm Chapel herald. Pale Morrow Elf; iron-grey hair; dim ember-red eyes, dimmer than Vaelith’s. Charcoal vestry coat with muted crimson lining; inviting gloved gesture; mist hem. Courteous dread; he does not outshine Vaelith. Spelling: Godric.",
+     "blocks": [
+      {
+       "type": "figure",
+       "src": "/books/compendium/godric.jpg",
+       "alt": "Godric, chapel herald"
+      }
+     ]
+    },
+    {
+     "type": "figure",
+     "src": "/campaigns/shadow-of-the-mountains.webp",
+     "alt": "Shadow of the Mountains",
+     "caption": "The frozen approaches above Historia, where Vaelith Manor is secluded deep in the galleries."
+    },
+    {
+     "type": "box",
+     "kind": "sidebar",
+     "label": "From the repository, not independently locked",
+     "title": "Elven and dragon forms",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Later monster data also gives Vaelith an elven form and a dragon form, and a Warm Chapel that almost everyone who meets him believes is kind. Those details have not been independently locked."
+      }
+     ]
+    },
+    {
+     "type": "h2",
+     "id": "places",
+     "text": "Places"
+    },
+    {
+     "type": "table",
+     "head": [
+      "Place",
+      "Where",
+      "Notes"
+     ],
+     "rows": [
+      [
+       "**Alteria**",
+       "Far-west peninsula of the Lys midlands",
+       "Capital of Lys and later of Aceir; royal seat by the Tree of Life. (An early founding name in older notes was Eternia.)"
+      ],
+      [
+       "**Historia** / the White Galleries",
+       "North Tenebrae, mountain basin",
+       "First Morrow Elf city, at the Tree of Afterlife."
+      ],
+      [
+       "**Vorash**",
+       "Caldera",
+       "Uron capital; the old Caldera map’s Elder Seat is Vorash."
+      ],
+      [
+       "**Black Hearth** & Black Gate",
+       "Entrance of the land bridge to Aurendal",
+       "Capital of Lumiere; Kobblfoot command since year 12."
+      ],
+      [
+       "**Gestalt**",
+       "Lumiere, near Black Hearth",
+       "First Hollow outbreak, 1335."
+      ],
+      [
+       "**New Valholm**",
+       "North of the Lys belt",
+       "Capital of New Lys, later of Uranhall; Barnabas’s home city."
+      ],
+      [
+       "**Vael Arbitas**",
+       "Lys northern stronghold",
+       "Site of the White Gate and the Red Banquet."
+      ],
+      [
+       "**The White Gate**",
+       "Vael Arbitas",
+       "A towering wall of GemSteel; only mountain pass into Hearthline."
+      ],
+      [
+       "**Hearthline**",
+       "North Tenebrae, base of the White Stair",
+       "A town held by the Morrow Elves from the First Age."
+      ],
+      [
+       "**White Stair**",
+       "From Hearthline toward Historia",
+       "The ascent survivors fled in 1350."
+      ],
+      [
+       "**Silverveil Isle** & Windward Keys",
+       "Off Tenebrae’s west coast",
+       "Near the Tree of Life peninsula."
+      ],
+      [
+       "**Vaelith Manor**",
+       "Frozen galleries above Historia",
+       "Lord Vaelith’s seat; the Red Gallery is a hall within."
+      ]
+     ]
+    },
+    {
+     "type": "figure",
+     "src": "/campaigns/frozen-keep.webp",
+     "alt": "A keep in the snow",
+     "caption": "North Tenebrae is a land of snowy peaks, locked gates, and galleries of ice and red bark."
+    },
+    {
+     "type": "h2",
+     "id": "other-tales",
+     "text": "Other Tales"
+    },
+    {
+     "type": "p",
+     "text": "**The Memory Thief** is a short tale set after the Third Great War. After the war, memories begin to disappear across the land. The truth: one person was erasing their own bad memories, and that erasing set off a wider memory wipe, by summoning a Mementos Door, the door to the Vault of Memory, where the collective memories of the living are stored. The thief was stopped, and his own memories were wiped instead. Open questions remain: the spelling of the door (Momentos or Mementos), the thief’s name, the setting, and who stopped him."
+    },
+    {
+     "type": "p",
+     "text": "The Gestalt one-shot, still in development, is locked in premise: the party are villagers of Gestalt in 1335. They see the first person turn into a Hollow, and they have to solve the mystery of what started it before everyone turns. It fits the canon outbreak, in which every villager turned and Black Hearth purged the village. The villain, the cause, and the ending are still being developed."
+    }
+   ]
+  },
+  {
+   "id": "bestiary",
+   "part": "Realms & Names",
+   "kicker": "Appendix",
+   "title": "Bestiary Highlights",
+   "deck": "A short note on creatures that already belong to the chronicle, and a clearly marked summary of later bestiary files that have not been locked.",
+   "blocks": [
+    {
+     "type": "h2",
+     "id": "from-the-chronicle",
+     "text": "From the Chronicle"
+    },
+    {
+     "type": "stat",
+     "title": "The Hollow",
+     "sub": "Locked in the history of the Third Age",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Those who die to Spell Rot may rise again as ghouls called the Hollow, feeding on the mana of the living. Anyone drained by a Hollow becomes Hollow themselves. The first outbreak was at Gestalt in 1335, where not a living soul remained who was not Hollow. In 1350 Kaelen rose as a Hollow Lord and led an army that grew with every fallen combatant, until Amos closed the White Gate and trapped that host in north Tenebrae. How the Hollow persist after magic left the land is still an open thread. A rare few who were drained did not turn, and became Vantus."
+      }
+     ]
+    },
+    {
+     "type": "p",
+     "text": "Mechanical soldiers march from Aurendal across the land bridges; almost nothing else about them is known. Devils are bound to Gehenna and cannot cross into the mortal world on their own. The Hollow, the machines, and the houses of Gehenna are the chronicle’s great threats; this appendix does not invent a wider bestiary."
+    },
+    {
+     "type": "figure",
+     "src": "/campaigns/haunted-swamp.webp",
+     "alt": "A haunted wet land",
+     "caption": "Places the living have abandoned. The Hollow rose first in a village, not a wilderness, but fear of them spread across all Tenebrae."
+    },
+    {
+     "type": "h2",
+     "id": "from-later-bestiary-files",
+     "text": "From Later Bestiary Files"
+    },
+    {
+     "type": "p",
+     "text": "The following summaries are taken from *project-tenebris* monsters.json on main (commit 2f2e7125, including the 278-monster set from fe99d921, December 2026). They are **not independently locked** in the chronicle, and several of them touch the open questions in Cosmology. They are included only so a Game Master can see what the later files say, and are not to be read as the world bible."
+    },
+    {
+     "type": "box",
+     "kind": "pending",
+     "label": "From the repository",
+     "title": "Hearthtrees and the god writeups",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Confirmed on 3 December 2026: there are three trees, for the three primordials; the afterlife goddess is Umbria; Vaelith is her son and a god, and he has no tree. The files also present Ochre, Umbria, and Sable each in Elven and Dragon form, “Bound to the Hearthtree.” While the tree stands, the god cannot truly die and is reborn there at the next dawn; harming the tree harms the god. Ochre is called the goddess of life, Umbria the goddess of the afterlife, Sable the god — and primordial dragon — of death. Dusk Elves, in the Sable writeup, “say he walks among them, and that he is kind, in his way.” Vaelith is called the god of shadow, “made from a branch of Umbra’s.” The Hearthtree term, the leaf-color notes, and the elven and dragon forms have not been independently locked."
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "kind": "pending",
+     "label": "From the repository, not independently locked",
+     "title": "Cultists of Sable",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "A faction of seven: Ashen Acolyte, Pale Knife, Bell-Ringer, Grave-Mauler, Mourning Priest, Black Deacon, and the Hierophant of Sable, “said to have died once already and walked back from Sable’s door with a message.”"
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "kind": "pending",
+     "label": "From the repository, not independently locked",
+     "title": "Umbria’s Wardens, and Judgment",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "A faction of four (the files spell the name Umbra’s Wardens): Ferryman, a hooded boatman with a grey-flame lantern who fetches stray souls; Veil Watcher; Gate Keeper; and **Judgment**, “Umbra’s scales made flesh: a tall, veiled figure holding a balance of grey light. Every soul is weighed by Judgment for passage into the afterlife, and every soul that fled the weighing is brought back to it.”"
+      }
+     ]
+    },
+    {
+     "type": "closing",
+     "text": "The trees are still standing."
+    }
+   ]
+  }
+ ]
+}

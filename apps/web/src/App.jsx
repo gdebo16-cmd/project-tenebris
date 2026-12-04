@@ -24,6 +24,10 @@ import Loader from './components/ui/Loader.jsx';
 const TablePage = lazy(() => import('./features/table/pages/TablePage.tsx'));
 const MapEditorPage = lazy(() => import('./features/table/pages/MapEditorPage.tsx'));
 const DiceLab = lazy(() => import('./features/dice/DiceLab.tsx'));
+// the three reference books (in the site menu) are only downloaded when someone opens one
+const HandbookPage = lazy(() => import('./features/books/HandbookPage.tsx'));
+const MonsterManualPage = lazy(() => import('./features/books/MonsterManualPage.tsx'));
+const CompendiumPage = lazy(() => import('./features/books/CompendiumPage.tsx'));
 
 function ThemeWatcher() {
     usePageTheme();
@@ -60,6 +64,14 @@ function App() {
                         <Route path="/characters/:id" element={<CharacterSheetPage />} />
                         <Route path="/characters/:id/inventory" element={<InventoryPage />} />
                         <Route path="/characters/:id/edit" element={<CharacterForm />} />
+                        {/* the reference books: contents, and one entry */}
+                        <Route path="/books/handbook" element={<Suspense fallback={<Loader />}><HandbookPage /></Suspense>} />
+                        <Route path="/books/handbook/:chapter" element={<Suspense fallback={<Loader />}><HandbookPage /></Suspense>} />
+                        <Route path="/books/handbook/:chapter/:entry" element={<Suspense fallback={<Loader />}><HandbookPage /></Suspense>} />
+                        <Route path="/books/monsters" element={<Suspense fallback={<Loader />}><MonsterManualPage /></Suspense>} />
+                        <Route path="/books/monsters/:id" element={<Suspense fallback={<Loader />}><MonsterManualPage /></Suspense>} />
+                        <Route path="/books/compendium" element={<Suspense fallback={<Loader />}><CompendiumPage /></Suspense>} />
+                        <Route path="/books/compendium/:chapter" element={<Suspense fallback={<Loader />}><CompendiumPage /></Suspense>} />
                     </Route>
                 </Route>
                 <Route path="*" element={<p>Page not found. <a href="/home">Go home</a></p>} />

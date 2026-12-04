@@ -75,6 +75,10 @@ export default function Sidebar() {
                                 <NavLink className={styles.link} to="/campaign_list">Tale list</NavLink>
                                 <NavLink className={styles.link} to="/create_campaign">Create a tale</NavLink>
                                 <NavLink className={styles.link} to="/characters/new">Create a character</NavLink>
+                                <h3 className={styles.group}>Books</h3>
+                                <NavLink className={styles.link} to="/books/handbook">Players Handbook</NavLink>
+                                <NavLink className={styles.link} to="/books/monsters">Monster Manual</NavLink>
+                                <NavLink className={styles.link} to="/books/compendium">Eldrathar Compendium</NavLink>
                             </div>
                             {/* always at the foot */}
                             <div className={styles.foot}>
