@@ -1,34 +1,34 @@
-| Category | Piece | Size X x Y x Z (cm) | Faces |
-|---|---|---|---|
-| Walls | SM_Elf_Wall_Straight | 400 x 72 x 400 | 2366 |
-| Walls | SM_Elf_Wall_Window | 400 x 72 x 400 | 2164 |
-| Walls | SM_Elf_Wall_Door | 400 x 72 x 400 | 1842 |
-| Walls | SM_Elf_Wall_Gate | 400 x 72 x 403 | 1374 |
-| Walls | SM_Elf_Wall_Pier | 92 x 92 x 457 | 1226 |
-| Walls | SM_Elf_Wall_Walk | 400 x 184 x 135 | 490 |
-| Walls | SM_Elf_Column | 59 x 58 x 400 | 240 |
-| Walls | SM_Elf_Colonnade_Arch | 403 x 60 x 400 | 798 |
-| Towers | SM_Elf_Tower_Base | 412 x 412 x 400 | 8398 |
-| Towers | SM_Elf_Tower_Mid | 412 x 412 x 400 | 8410 |
-| Towers | SM_Elf_Tower_Plain | 412 x 412 x 400 | 8450 |
-| Towers | SM_Elf_Tower_Top | 560 x 560 x 570 | 8684 |
-| Stairs | SM_Elf_Stairs_Narrow | 603 x 206 x 451 | 1152 |
-| Stairs | SM_Elf_Stairs_Wide | 603 x 406 x 451 | 1152 |
-| Bridges | SM_Elf_Bridge_Arch | 800 x 246 x 289 | 1690 |
-| Bridges | SM_Elf_Walkway | 400 x 202 x 402 | 1222 |
-| Houses | SM_Elf_House_Small_Shell | 888 x 888 x 400 | 17928 |
-| Houses | SM_Elf_House_Hall_Shell | 1288 x 888 x 400 | 22386 |
-| Houses | SM_Elf_Floor_800x800 | 800 x 800 x 26 | 546 |
-| Houses | SM_Elf_Floor_1200x800 | 1200 x 800 x 26 | 546 |
-| Houses | SM_Elf_Balcony | 386 x 142 x 120 | 442 |
-| Roofs | SM_Elf_Roof_Swept_800x800 | 940 x 940 x 266 | 18082 |
-| Roofs | SM_Elf_Roof_LeafGable_800x800 | 872 x 940 x 223 | 16878 |
-| Roofs | SM_Elf_Roof_Terrace_800x800 | 828 x 828 x 200 | 1672 |
-| Roofs | SM_Elf_Roof_Swept_1200x800 | 1340 x 940 x 208 | 25654 |
-| Roofs | SM_Elf_Roof_LeafGable_1200x800 | 1272 x 940 x 223 | 24478 |
-| Roofs | SM_Elf_Roof_Terrace_1200x800 | 1228 x 828 x 200 | 1960 |
-| Clutter | SM_Elf_Lamp_Post | 76 x 32 x 262 | 390 |
-| Clutter | SM_Elf_Bench | 164 x 48 x 108 | 156 |
-| Clutter | SM_Elf_Planter | 84 x 82 x 156 | 538 |
-| Clutter | SM_Elf_Banner_Pole | 100 x 32 x 328 | 76 |
-| Clutter | SM_Elf_Hanging_Lantern | 32 x 32 x 130 | 222 |
+| Category | Piece | Size X x Y x Z (cm) | Faces | UCX hulls |
+|---|---|---|---|---|
+| Walls | SM_Elf_Wall_Straight | 400 x 73 x 401 | 41592 | 1 |
+| Walls | SM_Elf_Wall_Window | 400 x 75 x 401 | 39261 | 4 |
+| Walls | SM_Elf_Wall_Door | 400 x 73 x 409 | 36818 | 3 |
+| Walls | SM_Elf_Wall_Gate | 400 x 73 x 401 | 26659 | 3 |
+| Walls | SM_Elf_Wall_Pier | 91 x 91 x 457 | 8160 | 1 |
+| Walls | SM_Elf_Wall_Walk | 400 x 189 x 142 | 8924 | 2 |
+| Walls | SM_Elf_Column | 53 x 53 x 400 | 594 | 1 |
+| Walls | SM_Elf_Colonnade_Arch | 400 x 65 x 401 | 6253 | 3 |
+| Towers | SM_Elf_Tower_Base | 415 x 415 x 401 | 146760 | 8 |
+| Towers | SM_Elf_Tower_Mid | 413 x 415 x 401 | 133308 | 14 |
+| Towers | SM_Elf_Tower_Plain | 413 x 413 x 401 | 138532 | 8 |
+| Towers | SM_Elf_Tower_Top | 579 x 579 x 571 | 53565 | 1 |
+| Stairs | SM_Elf_Stairs_Narrow | 606 x 207 x 449 | 12192 | 1 |
+| Stairs | SM_Elf_Stairs_Wide | 607 x 407 x 449 | 26994 | 1 |
+| Bridges | SM_Elf_Bridge_Arch | 804 x 247 x 304 | 15206 | 1 |
+| Bridges | SM_Elf_Walkway | 401 x 204 x 403 | 12700 | 1 |
+| Houses | SM_Elf_House_Small_Shell | 886 x 886 x 410 | 277421 | 19 |
+| Houses | SM_Elf_House_Hall_Shell | 1286 x 886 x 410 | 343907 | 27 |
+| Houses | SM_Elf_Floor_800x800 | 800 x 800 x 21 | 19884 | 1 |
+| Houses | SM_Elf_Floor_1200x800 | 1200 x 800 x 21 | 25474 | 1 |
+| Houses | SM_Elf_Balcony | 381 x 144 x 141 | 6250 | 1 |
+| Roofs | SM_Elf_Roof_Swept_800x800 | 960 x 960 x 304 | 53848 | 1 |
+| Roofs | SM_Elf_Roof_LeafGable_800x800 | 888 x 959 x 279 | 44017 | 1 |
+| Roofs | SM_Elf_Roof_Terrace_800x800 | 833 x 833 x 200 | 22332 | 1 |
+| Roofs | SM_Elf_Roof_Swept_1200x800 | 1360 x 960 x 305 | 71096 | 1 |
+| Roofs | SM_Elf_Roof_LeafGable_1200x800 | 1288 x 959 x 279 | 61215 | 1 |
+| Roofs | SM_Elf_Roof_Terrace_1200x800 | 1233 x 833 x 200 | 28464 | 1 |
+| Clutter | SM_Elf_Lamp_Post | 77 x 30 x 262 | 374 | 1 |
+| Clutter | SM_Elf_Bench | 164 x 47 x 109 | 2532 | 1 |
+| Clutter | SM_Elf_Planter | 81 x 81 x 161 | 2699 | 1 |
+| Clutter | SM_Elf_Banner_Pole | 100 x 30 x 328 | 276 | 1 |
+| Clutter | SM_Elf_Hanging_Lantern | 32 x 30 x 130 | 274 | 0 |
