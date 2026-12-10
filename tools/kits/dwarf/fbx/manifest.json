@@ -1,0 +1,470 @@
+[
+ {
+  "name": "SM_Dwarf_Wall_Straight",
+  "size": [
+   401.3,
+   98.9,
+   401.1
+  ],
+  "tris": 17040
+ },
+ {
+  "name": "SM_Dwarf_Wall_Door",
+  "size": [
+   400.9,
+   98.9,
+   401.7
+  ],
+  "tris": 19872
+ },
+ {
+  "name": "SM_Dwarf_Wall_Window",
+  "size": [
+   401.1,
+   99.8,
+   401.0
+  ],
+  "tris": 18972
+ },
+ {
+  "name": "SM_Dwarf_Wall_Gate",
+  "size": [
+   400.9,
+   100.0,
+   400.7
+  ],
+  "tris": 14548
+ },
+ {
+  "name": "SM_Dwarf_Wall_Slit",
+  "size": [
+   401.4,
+   99.8,
+   401.0
+  ],
+  "tris": 17676
+ },
+ {
+  "name": "SM_Dwarf_Wall_Corner",
+  "size": [
+   249.6,
+   249.9,
+   401.1
+  ],
+  "tris": 23260
+ },
+ {
+  "name": "SM_Dwarf_Wall_Pier",
+  "size": [
+   160.5,
+   161.1,
+   401.1
+  ],
+  "tris": 8524
+ },
+ {
+  "name": "SM_Dwarf_Wall_Buttress",
+  "size": [
+   401.3,
+   205.1,
+   401.5
+  ],
+  "tris": 21088
+ },
+ {
+  "name": "SM_Dwarf_Wall_Parapet",
+  "size": [
+   400.6,
+   69.2,
+   136.3
+  ],
+  "tris": 9148
+ },
+ {
+  "name": "SM_Dwarf_Wall_Walk",
+  "size": [
+   400.5,
+   170.8,
+   99.9
+  ],
+  "tris": 6592
+ },
+ {
+  "name": "SM_Dwarf_Tower_Base",
+  "size": [
+   429.0,
+   428.8,
+   401.5
+  ],
+  "tris": 57520
+ },
+ {
+  "name": "SM_Dwarf_Tower_Base_Door",
+  "size": [
+   428.9,
+   428.6,
+   401.9
+  ],
+  "tris": 61360
+ },
+ {
+  "name": "SM_Dwarf_Tower_Mid",
+  "size": [
+   409.4,
+   409.7,
+   401.3
+  ],
+  "tris": 57632
+ },
+ {
+  "name": "SM_Dwarf_Tower_Mid_Slit",
+  "size": [
+   409.4,
+   409.8,
+   401.7
+  ],
+  "tris": 55676
+ },
+ {
+  "name": "SM_Dwarf_Tower_Mid_Window",
+  "size": [
+   409.5,
+   412.3,
+   401.6
+  ],
+  "tris": 60068
+ },
+ {
+  "name": "SM_Dwarf_Tower_Crown",
+  "size": [
+   452.8,
+   467.5,
+   207.1
+  ],
+  "tris": 37276
+ },
+ {
+  "name": "SM_Dwarf_Tower_HullRoof",
+  "size": [
+   472.0,
+   472.0,
+   407.9
+  ],
+  "tris": 5008
+ },
+ {
+  "name": "SM_Dwarf_Tower_Floor",
+  "size": [
+   260.4,
+   280.3,
+   49.3
+  ],
+  "tris": 3920
+ },
+ {
+  "name": "SM_Dwarf_Gatehouse",
+  "size": [
+   1210.4,
+   490.1,
+   927.8
+  ],
+  "tris": 349564
+ },
+ {
+  "name": "SM_Dwarf_Portcullis",
+  "size": [
+   236.0,
+   10.0,
+   307.0
+  ],
+  "tris": 1056
+ },
+ {
+  "name": "SM_Dwarf_Gate_Doors",
+  "size": [
+   236.1,
+   23.9,
+   296.6
+  ],
+  "tris": 10876
+ },
+ {
+  "name": "SM_Dwarf_Drawbridge",
+  "size": [
+   240.0,
+   404.1,
+   110.7
+  ],
+  "tris": 16152
+ },
+ {
+  "name": "SM_Dwarf_House_Stone_Wall",
+  "size": [
+   401.1,
+   73.2,
+   301.5
+  ],
+  "tris": 15076
+ },
+ {
+  "name": "SM_Dwarf_House_Stone_Door",
+  "size": [
+   401.0,
+   73.7,
+   301.6
+  ],
+  "tris": 18788
+ },
+ {
+  "name": "SM_Dwarf_House_Stone_Window",
+  "size": [
+   401.0,
+   74.0,
+   301.4
+  ],
+  "tris": 16376
+ },
+ {
+  "name": "SM_Dwarf_House_Timber_Wall",
+  "size": [
+   400.7,
+   67.3,
+   300.4
+  ],
+  "tris": 20960
+ },
+ {
+  "name": "SM_Dwarf_House_Timber_Window",
+  "size": [
+   400.5,
+   67.7,
+   300.6
+  ],
+  "tris": 22948
+ },
+ {
+  "name": "SM_Dwarf_House_Stone_Corner",
+  "size": [
+   238.6,
+   239.5,
+   301.0
+  ],
+  "tris": 13120
+ },
+ {
+  "name": "SM_Dwarf_House_Timber_Corner",
+  "size": [
+   234.3,
+   234.5,
+   300.5
+  ],
+  "tris": 10632
+ },
+ {
+  "name": "SM_Dwarf_House_Floor_Plank",
+  "size": [
+   400.6,
+   399.4,
+   52.4
+  ],
+  "tris": 4352
+ },
+ {
+  "name": "SM_Dwarf_House_Floor_Stone",
+  "size": [
+   400.2,
+   401.7,
+   21.3
+  ],
+  "tris": 2552
+ },
+ {
+  "name": "SM_Dwarf_Roof_Hull_Straight",
+  "size": [
+   400.0,
+   540.0,
+   205.8
+  ],
+  "tris": 5084
+ },
+ {
+  "name": "SM_Dwarf_Roof_Hull_Hip",
+  "size": [
+   540.0,
+   540.0,
+   214.9
+  ],
+  "tris": 4040
+ },
+ {
+  "name": "SM_Dwarf_Roof_Hull_End",
+  "size": [
+   270.0,
+   540.0,
+   198.2
+  ],
+  "tris": 4104
+ },
+ {
+  "name": "SM_Dwarf_Roof_Hull_Gable",
+  "size": [
+   21.0,
+   406.0,
+   190.0
+  ],
+  "tris": 804
+ },
+ {
+  "name": "SM_Dwarf_Roof_Hull_Rib",
+  "size": [
+   14.6,
+   540.0,
+   208.0
+  ],
+  "tris": 1196
+ },
+ {
+  "name": "SM_Dwarf_Roof_Flat",
+  "size": [
+   400.4,
+   400.8,
+   50.9
+  ],
+  "tris": 4008
+ },
+ {
+  "name": "SM_Dwarf_Hall_Pillar",
+  "size": [
+   68.3,
+   68.2,
+   300.4
+  ],
+  "tris": 1024
+ },
+ {
+  "name": "SM_Dwarf_Stairs_House",
+  "size": [
+   130.6,
+   400.4,
+   300.6
+  ],
+  "tris": 11100
+ },
+ {
+  "name": "SM_Dwarf_Stairs_Tower",
+  "size": [
+   111.4,
+   401.4,
+   401.2
+  ],
+  "tris": 15316
+ },
+ {
+  "name": "SM_Dwarf_Stairs_Grand",
+  "size": [
+   401.2,
+   400.7,
+   238.8
+  ],
+  "tris": 15288
+ },
+ {
+  "name": "SM_Dwarf_Landing_Stone",
+  "size": [
+   400.7,
+   401.5,
+   31.0
+  ],
+  "tris": 2212
+ },
+ {
+  "name": "SM_Dwarf_Crate",
+  "size": [
+   74.3,
+   74.4,
+   70.5
+  ],
+  "tris": 2380
+ },
+ {
+  "name": "SM_Dwarf_Barrel",
+  "size": [
+   72.0,
+   72.0,
+   100.0
+  ],
+  "tris": 732
+ },
+ {
+  "name": "SM_Dwarf_Rope_Coil",
+  "size": [
+   74.0,
+   74.0,
+   40.7
+  ],
+  "tris": 1200
+ },
+ {
+  "name": "SM_Dwarf_Anchor",
+  "size": [
+   157.9,
+   29.0,
+   203.0
+  ],
+  "tris": 848
+ },
+ {
+  "name": "SM_Dwarf_Lantern",
+  "size": [
+   28.0,
+   28.0,
+   57.2
+  ],
+  "tris": 244
+ },
+ {
+  "name": "SM_Dwarf_Crane",
+  "size": [
+   291.2,
+   60.8,
+   360.6
+  ],
+  "tris": 2844
+ },
+ {
+  "name": "SM_Dwarf_Bench",
+  "size": [
+   180.2,
+   93.2,
+   116.2
+  ],
+  "tris": 2776
+ },
+ {
+  "name": "SM_Dwarf_Forge",
+  "size": [
+   160.5,
+   123.6,
+   360.9
+  ],
+  "tris": 7684
+ },
+ {
+  "name": "SM_Dwarf_Signpost",
+  "size": [
+   86.3,
+   18.0,
+   230.4
+  ],
+  "tris": 712
+ },
+ {
+  "name": "SM_Dwarf_Bracket_Lamp",
+  "size": [
+   8.0,
+   48.0,
+   42.0
+  ],
+  "tris": 88
+ }
+]
