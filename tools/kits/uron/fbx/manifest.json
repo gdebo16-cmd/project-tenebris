@@ -1,0 +1,786 @@
+{
+ "wall_log_solid_400": {
+  "file": "SM_Uron_wall_log_solid_400.fbx",
+  "min": [
+   -200.0,
+   -17.0,
+   0.0
+  ],
+  "max": [
+   200.0,
+   17.0,
+   306.0
+  ],
+  "tris": 1456
+ },
+ "wall_log_door_400": {
+  "file": "SM_Uron_wall_log_door_400.fbx",
+  "min": [
+   -200.0,
+   -22.0,
+   0.0
+  ],
+  "max": [
+   200.0,
+   22.0,
+   306.0
+  ],
+  "tris": 1432
+ },
+ "wall_log_hall_door_400": {
+  "file": "SM_Uron_wall_log_hall_door_400.fbx",
+  "min": [
+   -200.0,
+   -22.0,
+   0.0
+  ],
+  "max": [
+   200.0,
+   22.0,
+   306.0
+  ],
+  "tris": 1012
+ },
+ "wall_log_window_400": {
+  "file": "SM_Uron_wall_log_window_400.fbx",
+  "min": [
+   -200.0,
+   -24.0,
+   0.0
+  ],
+  "max": [
+   200.0,
+   24.0,
+   306.0
+  ],
+  "tris": 1676
+ },
+ "wall_log_slit_400": {
+  "file": "SM_Uron_wall_log_slit_400.fbx",
+  "min": [
+   -200.0,
+   -17.0,
+   0.0
+  ],
+  "max": [
+   200.0,
+   17.0,
+   306.0
+  ],
+  "tris": 1612
+ },
+ "post_corner": {
+  "file": "SM_Uron_post_corner.fbx",
+  "min": [
+   -24.5,
+   -24.3,
+   -30.0
+  ],
+  "max": [
+   24.4,
+   24.4,
+   410.0
+  ],
+  "tris": 392
+ },
+ "post_gable_tall": {
+  "file": "SM_Uron_post_gable_tall.fbx",
+  "min": [
+   -20.6,
+   -20.1,
+   -30.0
+  ],
+  "max": [
+   20.5,
+   20.4,
+   660.0
+  ],
+  "tris": 280
+ },
+ "gable_half_R_400": {
+  "file": "SM_Uron_gable_half_R_400.fbx",
+  "min": [
+   -200.0,
+   -17.0,
+   296.0
+  ],
+  "max": [
+   200.0,
+   17.0,
+   560.0
+  ],
+  "tris": 672
+ },
+ "gable_half_L_400": {
+  "file": "SM_Uron_gable_half_L_400.fbx",
+  "min": [
+   -200.0,
+   -17.0,
+   296.0
+  ],
+  "max": [
+   200.0,
+   17.0,
+   560.0
+  ],
+  "tris": 672
+ },
+ "foundation_stone_400": {
+  "file": "SM_Uron_foundation_stone_400.fbx",
+  "min": [
+   -200.0,
+   -38.0,
+   -58.8
+  ],
+  "max": [
+   200.0,
+   33.5,
+   38.6
+  ],
+  "tris": 1280
+ },
+ "floor_plank_400": {
+  "file": "SM_Uron_floor_plank_400.fbx",
+  "min": [
+   -200.0,
+   -200.0,
+   -33.5
+  ],
+  "max": [
+   200.0,
+   200.0,
+   0.0
+  ],
+  "tris": 1132
+ },
+ "floor_flagstone_400": {
+  "file": "SM_Uron_floor_flagstone_400.fbx",
+  "min": [
+   -200.0,
+   -200.0,
+   -18.0
+  ],
+  "max": [
+   200.0,
+   200.0,
+   0.5
+  ],
+  "tris": 1740
+ },
+ "floor_loft_400": {
+  "file": "SM_Uron_floor_loft_400.fbx",
+  "min": [
+   -200.0,
+   -199.6,
+   259.3
+  ],
+  "max": [
+   200.0,
+   199.6,
+   300.0
+  ],
+  "tris": 1120
+ },
+ "roof_slope_thatch_400": {
+  "file": "SM_Uron_roof_slope_thatch_400.fbx",
+  "min": [
+   -200.0,
+   -278.2,
+   257.8
+  ],
+  "max": [
+   200.0,
+   209.2,
+   602.5
+  ],
+  "tris": 6596
+ },
+ "roof_slope_shingle_400": {
+  "file": "SM_Uron_roof_slope_shingle_400.fbx",
+  "min": [
+   -200.0,
+   -248.9,
+   257.8
+  ],
+  "max": [
+   200.0,
+   203.9,
+   588.9
+  ],
+  "tris": 6312
+ },
+ "roof_ridge_400": {
+  "file": "SM_Uron_roof_ridge_400.fbx",
+  "min": [
+   -200.0,
+   -30.0,
+   563.0
+  ],
+  "max": [
+   200.0,
+   30.0,
+   617.4
+  ],
+  "tris": 348
+ },
+ "roof_finial_horns": {
+  "file": "SM_Uron_roof_finial_horns.fbx",
+  "min": [
+   -99.3,
+   -14.1,
+   -10.0
+  ],
+  "max": [
+   99.4,
+   13.9,
+   190.6
+  ],
+  "tris": 272
+ },
+ "roof_eave_beam_400": {
+  "file": "SM_Uron_roof_eave_beam_400.fbx",
+  "min": [
+   -200.0,
+   -12.2,
+   -12.2
+  ],
+  "max": [
+   200.0,
+   12.1,
+   11.9
+  ],
+  "tris": 96
+ },
+ "door_single_leaf_150": {
+  "file": "SM_Uron_door_single_leaf_150.fbx",
+  "min": [
+   0.0,
+   -4.0,
+   0.0
+  ],
+  "max": [
+   149.6,
+   24.0,
+   245.9
+  ],
+  "tris": 724
+ },
+ "door_hall_leaf_L_130": {
+  "file": "SM_Uron_door_hall_leaf_L_130.fbx",
+  "min": [
+   0.0,
+   -4.0,
+   0.0
+  ],
+  "max": [
+   129.6,
+   24.0,
+   275.9
+  ],
+  "tris": 680
+ },
+ "door_hall_leaf_R_130": {
+  "file": "SM_Uron_door_hall_leaf_R_130.fbx",
+  "min": [
+   -129.6,
+   -4.0,
+   0.0
+  ],
+  "max": [
+   -0.0,
+   24.0,
+   275.4
+  ],
+  "tris": 680
+ },
+ "shutter_leaf_65": {
+  "file": "SM_Uron_shutter_leaf_65.fbx",
+  "min": [
+   0.4,
+   -3.0,
+   0.0
+  ],
+  "max": [
+   64.6,
+   6.5,
+   110.0
+  ],
+  "tris": 308
+ },
+ "stair_timber_400": {
+  "file": "SM_Uron_stair_timber_400.fbx",
+  "min": [
+   -84.7,
+   -208.5,
+   -11.1
+  ],
+  "max": [
+   84.7,
+   208.6,
+   393.5
+  ],
+  "tris": 1152
+ },
+ "ladder_300": {
+  "file": "SM_Uron_ladder_300.fbx",
+  "min": [
+   -34.2,
+   -6.2,
+   0.0
+  ],
+  "max": [
+   34.3,
+   6.3,
+   320.0
+  ],
+  "tris": 400
+ },
+ "palisade_400": {
+  "file": "SM_Uron_palisade_400.fbx",
+  "min": [
+   -200.0,
+   -25.6,
+   -40.1
+  ],
+  "max": [
+   200.0,
+   40.1,
+   438.4
+  ],
+  "tris": 1744
+ },
+ "palisade_corner": {
+  "file": "SM_Uron_palisade_corner.fbx",
+  "min": [
+   -35.5,
+   -34.8,
+   -50.0
+  ],
+  "max": [
+   34.9,
+   34.9,
+   480.0
+  ],
+  "tris": 456
+ },
+ "palisade_walk_400": {
+  "file": "SM_Uron_palisade_walk_400.fbx",
+  "min": [
+   -200.0,
+   36.0,
+   -30.0
+  ],
+  "max": [
+   200.0,
+   166.3,
+   355.5
+  ],
+  "tris": 1140
+ },
+ "gate_arch_400": {
+  "file": "SM_Uron_gate_arch_400.fbx",
+  "min": [
+   -200.0,
+   -47.8,
+   -40.0
+  ],
+  "max": [
+   200.0,
+   36.5,
+   691.9
+  ],
+  "tris": 1300
+ },
+ "gate_leaf_L_132": {
+  "file": "SM_Uron_gate_leaf_L_132.fbx",
+  "min": [
+   0.0,
+   -6.0,
+   0.0
+  ],
+  "max": [
+   132.0,
+   27.1,
+   435.5
+  ],
+  "tris": 724
+ },
+ "gate_leaf_R_132": {
+  "file": "SM_Uron_gate_leaf_R_132.fbx",
+  "min": [
+   -132.0,
+   -6.0,
+   0.0
+  ],
+  "max": [
+   -0.0,
+   27.1,
+   435.9
+  ],
+  "tris": 724
+ },
+ "tower_frame_400": {
+  "file": "SM_Uron_tower_frame_400.fbx",
+  "min": [
+   -200.0,
+   -201.0,
+   -20.0
+  ],
+  "max": [
+   199.7,
+   200.7,
+   414.4
+  ],
+  "tris": 1360
+ },
+ "tower_cabin_400": {
+  "file": "SM_Uron_tower_cabin_400.fbx",
+  "min": [
+   -215.2,
+   -217.2,
+   -20.0
+  ],
+  "max": [
+   216.4,
+   216.3,
+   400.0
+  ],
+  "tris": 7452
+ },
+ "tower_platform_400": {
+  "file": "SM_Uron_tower_platform_400.fbx",
+  "min": [
+   -204.1,
+   -205.0,
+   -40.0
+  ],
+  "max": [
+   203.7,
+   204.3,
+   130.0
+  ],
+  "tris": 2032
+ },
+ "tower_roof_400": {
+  "file": "SM_Uron_tower_roof_400.fbx",
+  "min": [
+   -257.4,
+   -257.3,
+   -4.2
+  ],
+  "max": [
+   257.2,
+   257.2,
+   340.0
+  ],
+  "tris": 10890
+ },
+ "dock_deck_400": {
+  "file": "SM_Uron_dock_deck_400.fbx",
+  "min": [
+   -200.0,
+   -125.0,
+   -52.0
+  ],
+  "max": [
+   200.0,
+   125.0,
+   0.0
+  ],
+  "tris": 984
+ },
+ "dock_pile_pair": {
+  "file": "SM_Uron_dock_pile_pair.fbx",
+  "min": [
+   -20.1,
+   -121.4,
+   -260.0
+  ],
+  "max": [
+   20.3,
+   121.1,
+   70.0
+  ],
+  "tris": 328
+ },
+ "dock_ramp_400": {
+  "file": "SM_Uron_dock_ramp_400.fbx",
+  "min": [
+   -206.2,
+   -125.0,
+   -149.8
+  ],
+  "max": [
+   204.0,
+   125.0,
+   -4.9
+  ],
+  "tris": 896
+ },
+ "dock_mooring_post": {
+  "file": "SM_Uron_dock_mooring_post.fbx",
+  "min": [
+   -33.9,
+   -33.9,
+   -60.0
+  ],
+  "max": [
+   34.0,
+   34.1,
+   135.0
+  ],
+  "tris": 352
+ },
+ "slipway_400": {
+  "file": "SM_Uron_slipway_400.fbx",
+  "min": [
+   -205.3,
+   -170.0,
+   -157.6
+  ],
+  "max": [
+   205.2,
+   170.0,
+   13.8
+  ],
+  "tris": 800
+ },
+ "prop_longship_small": {
+  "file": "SM_Uron_prop_longship_small.fbx",
+  "min": [
+   -407.3,
+   -111.4,
+   18.0
+  ],
+  "max": [
+   407.2,
+   111.4,
+   390.3
+  ],
+  "tris": 3384
+ },
+ "prop_fire_pit": {
+  "file": "SM_Uron_prop_fire_pit.fbx",
+  "min": [
+   -85.4,
+   -77.2,
+   -19.6
+  ],
+  "max": [
+   86.7,
+   80.5,
+   30.8
+  ],
+  "tris": 940
+ },
+ "prop_table_long": {
+  "file": "SM_Uron_prop_table_long.fbx",
+  "min": [
+   -130.0,
+   -42.0,
+   0.0
+  ],
+  "max": [
+   130.0,
+   42.0,
+   92.0
+  ],
+  "tris": 304
+ },
+ "prop_bench_long": {
+  "file": "SM_Uron_prop_bench_long.fbx",
+  "min": [
+   -130.0,
+   -20.0,
+   0.0
+  ],
+  "max": [
+   130.0,
+   20.0,
+   58.0
+  ],
+  "tris": 132
+ },
+ "prop_bed_furs": {
+  "file": "SM_Uron_prop_bed_furs.fbx",
+  "min": [
+   -128.0,
+   -69.1,
+   0.0
+  ],
+  "max": [
+   127.0,
+   68.9,
+   90.0
+  ],
+  "tris": 376
+ },
+ "prop_chest": {
+  "file": "SM_Uron_prop_chest.fbx",
+  "min": [
+   -45.0,
+   -33.6,
+   0.0
+  ],
+  "max": [
+   45.0,
+   32.0,
+   75.0
+  ],
+  "tris": 200
+ },
+ "prop_barrel": {
+  "file": "SM_Uron_prop_barrel.fbx",
+  "min": [
+   -40.0,
+   -39.5,
+   0.0
+  ],
+  "max": [
+   40.0,
+   39.5,
+   85.0
+  ],
+  "tris": 296
+ },
+ "prop_crate": {
+  "file": "SM_Uron_prop_crate.fbx",
+  "min": [
+   -38.0,
+   -38.0,
+   0.0
+  ],
+  "max": [
+   38.0,
+   38.0,
+   68.0
+  ],
+  "tris": 308
+ },
+ "prop_firewood_stack": {
+  "file": "SM_Uron_prop_firewood_stack.fbx",
+  "min": [
+   -125.8,
+   -36.1,
+   -2.1
+  ],
+  "max": [
+   125.3,
+   36.1,
+   124.2
+  ],
+  "tris": 1152
+ },
+ "prop_shield_rack": {
+  "file": "SM_Uron_prop_shield_rack.fbx",
+  "min": [
+   -118.9,
+   -19.6,
+   0.0
+  ],
+  "max": [
+   119.0,
+   9.1,
+   160.0
+  ],
+  "tris": 496
+ },
+ "prop_drying_rack": {
+  "file": "SM_Uron_prop_drying_rack.fbx",
+  "min": [
+   -115.0,
+   -47.9,
+   -1.7
+  ],
+  "max": [
+   115.0,
+   47.9,
+   195.1
+  ],
+  "tris": 384
+ },
+ "prop_rune_stone": {
+  "file": "SM_Uron_prop_rune_stone.fbx",
+  "min": [
+   -40.8,
+   -22.1,
+   -20.0
+  ],
+  "max": [
+   41.8,
+   22.4,
+   234.5
+  ],
+  "tris": 320
+ },
+ "prop_bear_totem": {
+  "file": "SM_Uron_prop_bear_totem.fbx",
+  "min": [
+   -92.9,
+   -67.5,
+   -40.0
+  ],
+  "max": [
+   92.9,
+   31.0,
+   460.2
+  ],
+  "tris": 1212
+ },
+ "prop_well_stone": {
+  "file": "SM_Uron_prop_well_stone.fbx",
+  "min": [
+   -85.7,
+   -85.5,
+   -5.3
+  ],
+  "max": [
+   87.3,
+   82.7,
+   175.0
+  ],
+  "tris": 2120
+ },
+ "fence_rail_400": {
+  "file": "SM_Uron_fence_rail_400.fbx",
+  "min": [
+   -200.0,
+   -10.1,
+   -30.0
+  ],
+  "max": [
+   200.0,
+   19.2,
+   125.0
+  ],
+  "tris": 336
+ },
+ "prop_banner_pole": {
+  "file": "SM_Uron_prop_banner_pole.fbx",
+  "min": [
+   -11.4,
+   -12.0,
+   -30.0
+  ],
+  "max": [
+   70.0,
+   12.0,
+   550.0
+  ],
+  "tris": 480
+ },
+ "prop_brazier": {
+  "file": "SM_Uron_prop_brazier.fbx",
+  "min": [
+   -39.0,
+   -40.0,
+   -0.6
+  ],
+  "max": [
+   39.0,
+   40.0,
+   102.5
+  ],
+  "tris": 232
+ }
+}
