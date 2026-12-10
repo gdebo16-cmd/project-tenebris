@@ -14,4 +14,9 @@ Add `--no-render` to skip the preview sheet.
   `Roof_Hull_Straight` (ridge along X, 540 wide) sits on a 400-deep house; `Roof_Hull_Gable` closes an end; `Roof_Hull_Rib` is the interior ship-frame rib.
   Corner pieces have the post at the origin with arms running +X and +Y to 200.
 
-Not yet done: hull-roof corners and hips, interiors, a longhouse-specific set, and the textures themselves. Not yet imported or walk-tested in Unreal.
+Detail pass (v2): stones are sliced, rounded, lumpy and chipped blocks in uneven courses (same method as the human kit's `block()`),
+plank boards are tilted with butt joints, and roofs are staggered copper tiles. Meshes are heavy (about 1M triangles for the whole set, the gatehouse
+alone 350k), so turn **Nanite on** when importing. New pieces: `Roof_Hull_Hip` (540 square cap) and `Roof_Hull_End` (rounded prow, 270 long, joins a Straight at x=0).
+Names, pivots and dimensions of the v1 pieces are unchanged.
+
+Not yet done: interiors, a longhouse-specific set, and the textures themselves. Not yet imported or walk-tested in Unreal.

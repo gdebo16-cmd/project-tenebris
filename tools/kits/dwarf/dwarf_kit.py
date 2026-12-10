@@ -10,7 +10,7 @@ Material slots (names carry over to Unreal): 0 M_Dwarf_Stone (walls, CPD 0-2), 1
 """
 import bpy, bmesh, math, random, sys, os, json
 from math import sin, cos, pi, sqrt
-from mathutils import Matrix, Euler, Vector
+from mathutils import Matrix, Euler, Vector, noise
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 args = [a for a in argv if not a.startswith('--')]
@@ -29,7 +29,61 @@ class P:
         s.name = name; s.bm = bmesh.new(); s.r = random.Random(name)
 
 
-def bx(p, cx, cy, cz, sx, sy, sz, m, rot=None, bev=1.0):
+DETAIL_RES = 30.0   # cm between slices on the visible faces of a worked stone
+
+
+def worked(p, cx, cy, cz, sx, sy, sz, m, rot, bev, dax):
+    """A hand-worked solid, same approach as the human kit's block(): sliced, rounded
+    edges, lumpy faces and chipped corners. The face normal to `dax` is left coarse (hidden/side)."""
+    r = p.r; size = (sx, sy, sz)
+    stone = m == STONE
+    lump = (0.9 if stone else 0.45); chips = (2.2 if stone else 0.7); wonky = (0.55 if stone else 0.2)
+    t = bmesh.new()
+    bmesh.ops.create_cube(t, size=1.0)
+    bmesh.ops.scale(t, vec=size, verts=t.verts)
+    for v in t.verts: v.co += Vector((r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(-1, 1))) * wonky
+    rad = min(bev, min(size) * 0.45)
+    if dax is None: dax = min(range(3), key=lambda i: size[i])
+    for axis in range(3):
+        h = size[axis] / 2
+        cuts = [-h + rad, h - rad, -h + rad * 0.4, h - rad * 0.4]
+        if axis != dax:
+            n = int(size[axis] / DETAIL_RES)
+            cuts += [-h + size[axis] * i / (n + 1) for i in range(1, n + 1)]
+        nrm = Vector([1 if i == axis else 0 for i in range(3)])
+        for c in sorted(set(round(c, 3) for c in cuts)):
+            bmesh.ops.bisect_plane(t, geom=t.verts[:] + t.edges[:] + t.faces[:], plane_co=nrm * c, plane_no=nrm)
+    half = Vector(size) / 2
+    seed = Vector((r.uniform(0, 99), r.uniform(0, 99), r.uniform(0, 99)))
+    t.normal_update()
+    moves = []
+    for v in t.verts:
+        q = v.co.copy()
+        inner = Vector([max(-half[i] + rad, min(half[i] - rad, q[i])) for i in range(3)])
+        d = q - inner
+        edge = sum(1 for i in range(3) if abs(q[i]) > half[i] - rad * 1.1)
+        if d.length > rad: q = inner + d.normalized() * rad
+        nn = d.normalized() if d.length > 1e-5 else v.normal.copy()
+        wave = noise.noise(q * 0.09 + seed) + 0.45 * noise.noise(q * 0.3 + seed)
+        chip = max(0.0, noise.noise(q * 0.2 + seed * 3) - 0.2) * chips if edge >= 2 else 0.0
+        moves.append((v, q + nn * (wave * lump - chip)))
+    for v, q in moves: v.co = q
+    M = Matrix.Translation((cx, cy, cz))
+    if rot: M = M @ Euler(rot).to_matrix().to_4x4()
+    t.transform(M)
+    bm = p.bm
+    lay = bm.loops.layers.color.get('Col') or bm.loops.layers.color.new('Col')
+    tint = r.uniform(0.72, 1.0) if stone else r.uniform(0.8, 1.0)
+    vm = {v: bm.verts.new(v.co) for v in t.verts}
+    for f in t.faces:
+        nf = bm.faces.new([vm[v] for v in f.verts]); nf.material_index = m
+        for l in nf.loops: l[lay] = (tint, tint, tint, 1.0)
+    t.free()
+
+
+def bx(p, cx, cy, cz, sx, sy, sz, m, rot=None, bev=1.0, dax=None):
+    if m in (STONE, TIMBER) and bev >= 0.8 and max(sx, sy, sz) >= 18 and min(sx, sy, sz) >= 6:
+        return worked(p, cx, cy, cz, sx, sy, sz, m, rot, max(bev, 1.4 if m == TIMBER else 2.2), dax)
     bm = p.bm
     verts = bmesh.ops.create_cube(bm, size=1.0)['verts']
     mat = Matrix.Translation((cx, cy, cz))
@@ -109,12 +163,15 @@ def subtract(lo, hi, cuts):
 def at(axis, u, w): return (u, w) if axis == 'x' else (w, u)
 
 
-def masonry(p, u0, u1, z0, z1, w0, w1, axis='x', holes=None, course=46, m=STONE, rough=2.2, avg=95, keep_ends=True):
+def masonry(p, u0, u1, z0, z1, w0, w1, axis='x', holes=None, course=46, m=STONE, rough=4.5, avg=95, keep_ends=True):
     """Running-bond stone courses along axis. holes(zmid)->[(a,b)] along u. Blocks fit exactly between u0 and u1."""
     r = p.r
-    n = max(1, round((z1 - z0) / course)); ch = (z1 - z0) / n
+    n = max(1, round((z1 - z0) / course))
+    hs = [r.uniform(0.7, 1.35) for _ in range(n)]; tot = sum(hs); zc = z0; zlist = []
+    for h in hs:
+        zlist.append((zc, zc + (z1 - z0) * h / tot)); zc += (z1 - z0) * h / tot
     for i in range(n):
-        za, zb = z0 + i * ch, z0 + (i + 1) * ch
+        za, zb = zlist[i]
         zm = (za + zb) / 2
         cuts = holes(zm) if holes else []
         for s0, s1 in subtract(u0, u1, cuts):
@@ -126,7 +183,11 @@ def masonry(p, u0, u1, z0, z1, w0, w1, axis='x', holes=None, course=46, m=STONE,
                 f = r.uniform(0, rough); bk = r.uniform(0, rough)
                 cx, cy = at(axis, u + w / 2, (w0 + w1) / 2 + (bk - f) / 2)
                 sx, sy = (w, (w1 - w0) + f + bk) if axis == 'x' else ((w1 - w0) + f + bk, w)
-                bx(p, cx, cy, (za + zb) / 2, sx, sy, zb - za, m, bev=3.0)
+                skew = r.uniform(-0.012, 0.012)
+                rot = (0, skew, 0) if axis == 'x' else (skew, 0, 0)
+                bx(p, cx, cy, (za + zb) / 2, sx, sy, zb - za, m, rot=rot, bev=r.uniform(2.6, 4.6), dax=(1 if axis == 'x' else 0))
+                if r.random() < 0.10:   # a chipped or tall-set stone sits proud
+                    pass
                 u += w
         # recessed core so no light leaks through the joints
         for s0, s1 in subtract(u0, u1, cuts):
@@ -168,8 +229,13 @@ def planks(p, u0, u1, z0, z1, w0, w1, rects=(), m=TIMBER, board=24):
         for ra, rb, rc, rd in rects:
             if ra < (a + b) / 2 < rb: zs = subtract_z(zs, rc, rd)
         for za, zb in zs:
-            d = r.uniform(0, 2.0)
-            bb(p, a + 0.4, b - 0.4, w0 - d, w1, za, zb, m, bev=0.8)
+            segs = [(za, zb)]
+            if zb - za > 150 and r.random() < 0.5:   # butt joint
+                cut = r.uniform(za + 70, zb - 70); segs = [(za, cut - 0.6), (cut + 0.6, zb)]
+            for sa, sb in segs:
+                d = r.uniform(0, 2.6)
+                bx(p, (a + b) / 2, (w0 + w1) / 2 - d / 2, (sa + sb) / 2, bw - 0.8, (w1 - w0) + d, sb - sa, m,
+                   rot=(r.uniform(-0.012, 0.012), 0, r.uniform(-0.004, 0.004)), bev=1.8, dax=1)
 
 
 def subtract_z(zs, c, d):
@@ -216,6 +282,38 @@ def hull_curve(hw, rise_scale=1.0, n=14, k=1.15):
     # re-map so edge z=0: subtract value at edge
     e = pts[0][1]
     return [(y, (z - e) * rise_scale) for y, z in pts]
+
+
+def tiles(p, fz, x0, x1, y0, y1, nx, ny, thick=7, m=ROOF):
+    """Roof skin of individual lapped copper tiles over the surface z=fz(x,y)."""
+    r = p.r; bm = p.bm
+    ys = [y0 + (y1 - y0) * j / ny for j in range(ny + 1)]; cw = (x1 - x0) / nx
+    for j in range(ny):
+        off = (j % 2) * cw / 2
+        xs = sorted(set([x0] + [min(x1, max(x0, x0 - off + cw * k)) for k in range(nx + 2)] + [x1]))
+        for i in range(len(xs) - 1):
+            if xs[i + 1] - xs[i] < 1: continue
+            c = [(xs[i], ys[j]), (xs[i + 1], ys[j]), (xs[i + 1], ys[j + 1]), (xs[i], ys[j + 1])]
+            zs = [fz(x, y) for x, y in c]
+            if max(zs) <= 0.01: continue
+            jz = r.uniform(-1.0, 1.6)
+            top = [bm.verts.new((x, y, max(z, 0) + jz)) for (x, y), z in zip(c, zs)]
+            bot = [bm.verts.new((x, y, max(z, 0) + jz - thick)) for (x, y), z in zip(c, zs)]
+            fs = [bm.faces.new(top), bm.faces.new(bot[::-1])]
+            for k in range(4): fs.append(bm.faces.new((top[k], top[(k + 1) % 4], bot[(k + 1) % 4], bot[k])))
+            lay = bm.loops.layers.color.get('Col') or bm.loops.layers.color.new('Col')
+            tint = r.uniform(0.9, 1.0)
+            for f in fs:
+                f.material_index = m
+                for l in f.loops: l[lay] = (tint, tint, tint, 1.0)
+
+
+HULL_HW = 270; HULL_RISE = 190
+
+
+def hull_z(y, hw=HULL_HW, rise=HULL_RISE, k=1.15):
+    R = k * hw; z0 = sqrt(R * R - (R - hw) ** 2)
+    return rise / z0 * sqrt(max(R * R - (abs(y) + R - hw) ** 2, 0))
 
 
 # ---------- piece builders ----------
@@ -369,28 +467,11 @@ def make_towers():
         bx(p, sx * 120, -O - 6, 100, 22, 30, 22, STONE, bev=2)
     PIECES.append((p.name, p.bm))
     # hull-pavilion roof: lapped copper bands on a concave sweep, flared eaves
-    p = P('SM_Dwarf_Tower_HullRoof'); tiers = 22; base = 232; Hh = 330
-    bm = p.bm; rings = []
-    def sq(sz, z): return [bm.verts.new((sz * a, sz * b, z)) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-    for i in range(tiers):
-        f0 = i / tiers
-        sz = 12 + (base - 12) * (1 - f0) ** 1.7
-        z = Hh * (1 - (1 - f0) ** 0.62) * 1.0 + 0
-        rings.append(sq(sz + 5, z)); rings.append(sq(sz + 5, z + 5))
-    rings.append(sq(10, Hh))
-    for i in range(len(rings) - 1):
-        for k in range(4):
-            f = bm.faces.new((rings[i][k], rings[i][(k + 1) % 4], rings[i + 1][(k + 1) % 4], rings[i + 1][k])); f.material_index = ROOF
-    f = bm.faces.new(rings[0][::-1]); f.material_index = ROOF
-    f = bm.faces.new(rings[-1]); f.material_index = ROOF
-    for k in range(4):   # hip ribs
-        ang = pi / 4 + k * pi / 2
-        for j in range(10):
-            f0 = j / 10; f1 = (j + 1) / 10
-            sa = 12 + (base - 12) * (1 - f0) ** 1.7; sb = 12 + (base - 12) * (1 - f1) ** 1.7
-            za = Hh * (1 - (1 - f0) ** 0.62); zb = Hh * (1 - (1 - f1) ** 0.62)
-            ca, cb = (-1 if k in (0, 3) else 1), (-1 if k in (0, 1) else 1)
-            bx(p, ca * (sa + sb) / 2, cb * (sa + sb) / 2, (za + zb) / 2 + 4, 9, 9, ((zb - za) ** 2 + (sa - sb) ** 2) ** .5 * 1.05, BRASS, rot=(0, 0, 0), bev=1.5) if False else None
+    p = P('SM_Dwarf_Tower_HullRoof'); base = 232; Hh = 330
+    def troof(x, y):
+        g = min(1.0, max((max(abs(x), abs(y)) - 12) / (base - 12), 0) ** (1 / 1.7))
+        return Hh * (1 - g ** 0.62)
+    tiles(p, troof, -236, 236, -236, 236, 20, 20, thick=7)
     bb(p, -10, 10, -10, 10, Hh, Hh + 46, BRASS, bev=2); bx(p, 0, 0, Hh + 58, 24, 24, 24, BRASS, bev=5)
     PIECES.append((p.name, p.bm))
     # timber floor for a tower storey (slots inside the 70 thick walls)
@@ -515,15 +596,18 @@ def make_house():
     def roof_pts(n):
         return [(y, z) for y, z in hull_curve(hw, 1, n)]
     pts = roof_pts(18); sc = rise / max(z for y, z in pts); pts = [(y, z * sc) for y, z in pts]
-    def roof_shell(p, x0, x1, taper=0):
-        for i in range(len(pts) - 1):
-            ya, za = pts[i]; yb, zb = pts[i + 1]
-            over = 2.5
-            if abs(ya) < 1e-3 or (ya < 0 < yb): pass
-            prism(p, [(ya, za - 10 + 0), (yb, zb - 10), (yb, zb + over), (ya, za + over - (2 if abs(ya) > abs(yb) else 0))][::1], x0, x1, ROOF)
-    p = P('SM_Dwarf_Roof_Hull_Straight'); roof_shell(p, -200, 200)
+    p = P('SM_Dwarf_Roof_Hull_Straight')
+    tiles(p, lambda x, y: hull_z(y), -200, 200, -hw, hw, 10, 40)
     # ridge cap
     bb(p, -200, 200, -9, 9, rise - 2, rise + 8, BRASS, bev=2)
+    PIECES.append((p.name, p.bm))
+    p = P('SM_Dwarf_Roof_Hull_Hip')   # square hipped cap, ridge point in the middle (corners / small huts)
+    tiles(p, lambda x, y: hull_z(max(abs(x), abs(y))), -hw, hw, -hw, hw, 18, 18)
+    bx(p, 0, 0, HULL_RISE + 6, 22, 22, 22, BRASS, bev=4)
+    PIECES.append((p.name, p.bm))
+    p = P('SM_Dwarf_Roof_Hull_End')   # rounded prow end: x from 0 (joins a Straight) to 270
+    tiles(p, lambda x, y: hull_z(y) * sqrt(max(1 - (x / hw) ** 2, 0)), 0, hw, -hw, hw, 9, 36)
+    bb(p, 0, hw * 0.55, -9, 9, 0, 0.01, BRASS) if False else None
     PIECES.append((p.name, p.bm))
     p = P('SM_Dwarf_Roof_Hull_Gable')  # closes the end: plank gable + short roof overhang
     prism(p, [(y, z - 10 if False else z) for y, z in pts if abs(y) <= 200] + [], -10, 10, TIMBER) if False else None
@@ -669,7 +753,7 @@ def jitter(name, bm):
     for v in bm.verts:
         if not all(f.material_index == STONE for f in v.link_faces): continue
         for a in range(3):
-            if v.co[a] - lo[a] > 4 and hi[a] - v.co[a] > 4: v.co[a] += r.uniform(-1.7, 1.7)
+            if v.co[a] - lo[a] > 4 and hi[a] - v.co[a] > 4: v.co[a] += r.uniform(-2.6, 2.6)
 
 
 def build_scene():
