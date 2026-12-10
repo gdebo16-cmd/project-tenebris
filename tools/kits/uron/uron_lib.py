@@ -1,0 +1,302 @@
+"""Building blocks for the Uron kit (Blender, scripted).
+
+Units: centimetres (same as Unreal). Grid cell = 400. Pivot = ground, centre of the piece.
+Every function adds geometry to a Piece; a Piece becomes one mesh (one movable actor in Unreal).
+"""
+import bmesh, bpy, math, random, zlib
+from mathutils import Vector, Matrix, noise as mnoise
+
+V = Vector
+# Material slots (same order idea as the human kit: walls, roof, timber, ...).
+# In Unreal: Custom Primitive Data 0-2 tints walls, 3-5 roof, 6-8 timber; 1 1 1 = original colour.
+MATS = ["M_Uron_Wall", "M_Uron_Roof", "M_Uron_Timber", "M_Uron_Stone", "M_Uron_Iron"]
+WALL, ROOF, TIMB, STONE, IRON = range(5)
+
+
+class Piece:
+    def __init__(s, name):
+        s.name = name
+        s.bm = bmesh.new()
+        s.uv = s.bm.loops.layers.uv.verify()
+        s.rnd = random.Random(zlib.crc32(name.encode()))
+        s.seed = (zlib.crc32(name.encode()) % 1000) / 7.0
+        s.recalc = True
+        s.warp_amp = 0.8
+
+    # ---------- raw helpers ----------
+    def _face(s, verts, mat, uvs=None, smooth=False):
+        try:
+            f = s.bm.faces.new(verts)
+        except ValueError:
+            return None
+        f.material_index = mat
+        f.smooth = smooth
+        if uvs:
+            for lp, uv in zip(f.loops, uvs):
+                lp[s.uv].uv = uv
+            f.tag = True
+        return f
+
+    # ---------- tube / log ----------
+    def tube(s, pts, radii, mat=WALL, seg=10, noise=0.05, caps=(True, True), uvscale=100.0, rough=0.02, bark=0.025):
+        pts = [V(p) for p in pts]
+        n = len(pts)
+        rr = s.rnd
+        tang = (pts[-1] - pts[0]).normalized()
+        ref = V((0, 0, 1)) if abs(tang.z) < 0.9 else V((1, 0, 0))
+        rings, frames, arc = [], [], [0.0]
+        for i in range(1, n):
+            arc.append(arc[-1] + (pts[i] - pts[i - 1]).length)
+        for i in range(n):
+            a = pts[max(i - 1, 0)]
+            b = pts[min(i + 1, n - 1)]
+            t = (b - a).normalized()
+            u = t.cross(ref)
+            if u.length < 1e-4:
+                u = t.cross(V((0, 1, 0)))
+            u.normalize()
+            v = t.cross(u).normalized()
+            frames.append((t, u, v))
+            wob = 1 + noise * (mnoise.noise(pts[i] * 0.035 + V((s.seed, 0, 0))) * 1.6) if 0 < i < n - 1 else 1.0
+            ring = []
+            for j in range(seg):
+                ang = 2 * math.pi * j / seg
+                r = radii[i] * wob * (1 + rough * rr.uniform(-1, 1) + bark * math.sin(ang * 5 + arc[i] / 38.0 + j * 0.0) + bark * 0.6 * math.sin(ang * 11 - arc[i] / 17.0))
+                ring.append(s.bm.verts.new(pts[i] + (u * math.cos(ang) + v * math.sin(ang)) * r))
+            rings.append(ring)
+        for i in range(n - 1):
+            circ = 2 * math.pi * radii[i] / uvscale
+            for j in range(seg):
+                j1 = (j + 1) % seg
+                u0, u1 = j / seg * circ, (j + 1) / seg * circ
+                s._face([rings[i][j], rings[i][j1], rings[i + 1][j1], rings[i + 1][j]], mat,
+                        [(u0, arc[i] / uvscale), (u1, arc[i] / uvscale), (u1, arc[i + 1] / uvscale), (u0, arc[i + 1] / uvscale)],
+                        smooth=True)
+        for end, cap in ((0, caps[0]), (n - 1, caps[1])):
+            if not cap or radii[end] < 1.0:
+                continue
+            c = s.bm.verts.new(pts[end])
+            dup = [s.bm.verts.new(v.co) for v in rings[end]]
+            for j in range(seg):
+                j1 = (j + 1) % seg
+                a0, a1 = 2 * math.pi * j / seg, 2 * math.pi * j1 / seg
+                R = radii[end] / uvscale
+                s._face([c, dup[j1], dup[j]] if end == 0 else [c, dup[j], dup[j1]], mat,
+                        [(0.5, 0.5), (0.5 + R * math.cos(a1), 0.5 + R * math.sin(a1)), (0.5 + R * math.cos(a0), 0.5 + R * math.sin(a0))]
+                        if end == 0 else
+                        [(0.5, 0.5), (0.5 + R * math.cos(a0), 0.5 + R * math.sin(a0)), (0.5 + R * math.cos(a1), 0.5 + R * math.sin(a1))])
+
+    def log(s, p0, p1, r0, r1=None, mat=WALL, seg=10, noise=0.05, tip=0.0, bend=0.0, spacing=55, caps=(True, True), rough=0.02, bark=0.025, chamfer=True):
+        p0, p1 = V(p0), V(p1)
+        r1 = r0 if r1 is None else r1
+        ax = p1 - p0
+        L = ax.length
+        d = ax / L
+        ref = V((0, 0, 1)) if abs(d.z) < 0.9 else V((1, 0, 0))
+        u = d.cross(ref).normalized()
+        v = d.cross(u).normalized()
+        bd = s.rnd.uniform(0, 6.283)
+        nr = max(2, int(L / spacing) + 1)
+        ts = [k / (nr - 1) * (1 - tip) for k in range(nr)] if tip else [k / (nr - 1) for k in range(nr)]
+        fac = [1.0] * len(ts)
+        if tip:
+            ts += [1 - tip * 0.4, 1.0]
+            fac += [0.62, 0.08]
+        pts, rad = [], []
+        if chamfer and L > 40:
+            # hewn, slightly rounded end: a small ring just inside the end
+            e = min(3.0 / L, 0.2)
+            ts = [0.0, e] + [t for t in ts[1:] if t > e * 1.5]
+            fac = [0.86, 1.0] + fac[len(fac) - len(ts) + 2:] if len(fac) >= len(ts) - 2 else fac
+            if not tip:
+                ts = ts[:-1] + [1 - e, 1.0]
+                fac = fac[:len(ts) - 2] + [1.0, 0.86]
+            fac = (fac + [1.0] * len(ts))[:len(ts)]
+        for t, f in zip(ts, fac):
+            c = p0 + ax * t
+            if bend:
+                c += (u * math.cos(bd) + v * math.sin(bd)) * (math.sin(math.pi * t) * bend)
+            pts.append(c)
+            rad.append((r0 + (r1 - r0) * t) * f)
+        s.tube(pts, rad, mat, seg, noise, caps, rough=rough, bark=bark)
+
+    # ---------- boxes ----------
+    def obox(s, c, size, basis=None, mat=TIMB, bevel=1.0, seg=1, lump=None, wonky=None, chips=None, res=None):
+        """A hand-worked solid (same idea as the human kit's block()): rounded edges, uneven faces,
+        slightly wonky corners and optional chipped edges."""
+        ex, ey, ez = basis if basis else (V((1, 0, 0)), V((0, 1, 0)), V((0, 0, 1)))
+        c = V(c)
+        rr = s.rnd
+        size = [max(float(a), 0.3) for a in size]
+        r = min(bevel * (1.4 if seg > 1 else 1.0), 0.45 * min(size)) if bevel > 0.05 else 0.0
+        if lump is None:
+            lump = min(0.5, 0.012 * min(size) + 0.05) if bevel > 0.05 else 0.0
+        if wonky is None:
+            wonky = min(0.45, 0.004 * max(size)) if bevel > 0.05 else 0.0
+        if chips is None:
+            chips = 0.0
+        bm = bmesh.new()
+        bmesh.ops.create_cube(bm, size=1.0)
+        bmesh.ops.scale(bm, vec=V(size), verts=bm.verts)
+        for v in bm.verts:
+            v.co += V((rr.uniform(-1, 1), rr.uniform(-1, 1), rr.uniform(-1, 1))) * wonky
+        half = V(size) / 2
+        if r > 0.05 or lump > 0.01:
+            rcut = max(r, 0.4)
+            for axis in range(3):
+                h = half[axis]
+                cuts = [-h + rcut, h - rcut, -h + rcut * 0.35, h - rcut * 0.35]
+                step = res if res else max(10.0, size[axis] / 7.0)
+                n = int(size[axis] / step)
+                cuts += [-h + size[axis] * i / (n + 1) for i in range(1, n + 1)]
+                nrm = V([1 if i == axis else 0 for i in range(3)])
+                for cc in sorted(set(round(x, 3) for x in cuts)):
+                    if abs(cc) < h - 0.01:
+                        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=nrm * cc, plane_no=nrm)
+            seed = V((rr.uniform(0, 99), rr.uniform(0, 99), rr.uniform(0, 99)))
+            bm.normal_update()
+            moves = []
+            for v in bm.verts:
+                pnt = v.co.copy()
+                inner = V([max(-half[i] + r, min(half[i] - r, pnt[i])) for i in range(3)])
+                d = pnt - inner
+                edge = sum(1 for i in range(3) if abs(pnt[i]) > half[i] - r * 1.1)
+                if r > 0.05 and d.length > r:
+                    pnt = inner + d.normalized() * r
+                nn = d.normalized() if d.length > 1e-5 else v.normal.copy()
+                f = 0.07
+                wave = mnoise.noise(pnt * f * 4 + seed) + 0.45 * mnoise.noise(pnt * f * 13 + seed)
+                chip = max(0.0, mnoise.noise(pnt * f * 8 + seed * 3) - 0.2) * chips if edge >= 2 else 0.0
+                moves.append((v, pnt + nn * (wave * lump - chip)))
+            for v, q in moves:
+                v.co = q
+        for f in bm.faces:
+            f.material_index = mat
+        m = Matrix.Translation(c) @ Matrix((ex, ey, ez)).transposed().to_4x4()
+        bmesh.ops.transform(bm, matrix=m, verts=bm.verts)
+        # copy into the piece
+        mp = {}
+        for v in bm.verts:
+            mp[v] = s.bm.verts.new(v.co)
+        for f in bm.faces:
+            nf = s._face([mp[v] for v in f.verts], mat, smooth=False)
+        bm.free()
+
+    def box(s, x0, x1, y0, y1, z0, z1, mat=TIMB, bevel=1.0, seg=1, **kw):
+        s.obox(((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), (x1 - x0, y1 - y0, z1 - z0), None, mat, bevel, seg, **kw)
+
+    # ---------- prism from a profile in the y-z plane, extruded along x ----------
+    def prism(s, pts_yz, x0, x1, mat=TIMB):
+        a = [s.bm.verts.new((x0, y, z)) for y, z in pts_yz]
+        b = [s.bm.verts.new((x1, y, z)) for y, z in pts_yz]
+        n = len(a)
+        for i in range(n):
+            j = (i + 1) % n
+            s._face([a[i], a[j], b[j], b[i]], mat)
+        s._face(a, mat)
+        s._face(b[::-1], mat)
+
+    # ---------- rock / boulder ----------
+    def blob(s, c, radii, mat=STONE, sub=2, noise=0.18, flat_bottom=None):
+        c = V(c)
+        ret = bmesh.ops.create_icosphere(s.bm, subdivisions=sub, radius=1.0)
+        vs = ret["verts"]
+        k = s.rnd.uniform(0, 100)
+        for v in vs:
+            d = v.co.copy().normalized()
+            n = 1 + noise * math.sin(d.x * 3.1 + k) * math.cos(d.y * 2.7 + k * 1.3) + noise * 0.5 * math.sin(d.z * 4.3 + k * 0.7)
+            v.co = c + V((d.x * radii[0] * n, d.y * radii[1] * n, d.z * radii[2] * n))
+            if flat_bottom is not None and v.co.z < flat_bottom:
+                v.co.z = flat_bottom
+        for f in {f for v in vs for f in v.link_faces}:
+            f.material_index = mat
+            f.smooth = True
+
+    # ---------- transforms ----------
+    def transform(s, mat3=None, loc=(0, 0, 0)):
+        m = Matrix.Translation(V(loc)) @ (mat3.to_4x4() if mat3 else Matrix.Identity(4))
+        bmesh.ops.transform(s.bm, matrix=m, verts=s.bm.verts)
+
+    def warp(s, amp=0.7, freq=0.018, pin=None):
+        """Low, slow bend so nothing is dead straight. Pinned points (flush edges) stay put."""
+        k = s.rnd.uniform(0, 50)
+        for v in s.bm.verts:
+            c = v.co
+            if pin and pin(c):
+                continue
+            v.co = c + V((math.sin(c.y * freq + k) * math.cos(c.z * freq * 1.3), math.sin(c.z * freq * 0.9 + k * 2) * math.cos(c.x * freq),
+                          math.sin(c.x * freq * 1.1 + k) * math.cos(c.y * freq * 0.8))) * amp
+
+    def mirror_x(s):
+        for v in s.bm.verts:
+            v.co.x = -v.co.x
+
+    def clamp_x(s, lo, hi):
+        for v in s.bm.verts:
+            v.co.x = min(max(v.co.x, lo), hi)
+
+    # ---------- finish ----------
+    def finish(s):
+        bm = s.bm
+        if s.name.endswith('_400') and s.warp_amp:
+            s.warp(s.warp_amp, pin=lambda c: abs(c.x) >= 199.4 or abs(c.y) >= 199.4)
+        elif s.warp_amp:
+            s.warp(s.warp_amp * 0.7)
+        if s.recalc:
+            bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+        for f in bm.faces:
+            if f.tag:
+                continue
+            n = f.normal
+            ax = max(range(3), key=lambda i: abs(n[i]))
+            for lp in f.loops:
+                p = lp.vert.co / 100.0
+                lp[s.uv].uv = (p.y, p.z) if ax == 0 else ((p.x, p.z) if ax == 1 else (p.x, p.y))
+        # vertex colour: R = grime (low and in crevices), G = random wear, B = edge-ness 0 for now
+        col = bm.loops.layers.float_color.new("Col") if hasattr(bm.loops.layers, "float_color") else None
+        if col is not None:
+            for f in bm.faces:
+                for lp in f.loops:
+                    z = lp.vert.co.z
+                    g = max(0.0, min(1.0, 0.65 - z / 260.0)) * 0.7 + 0.3 * (0.5 + 0.5 * mnoise.noise(lp.vert.co * 0.03 + V((s.seed, 3, 1))))
+                    w = 0.5 + 0.5 * mnoise.noise(lp.vert.co * 0.11 + V((1, s.seed, 7)))
+                    lp[col] = (g, w, 0.0, 1.0)
+        me = bpy.data.meshes.new("SM_Uron_" + s.name)
+        bm.to_mesh(me)
+        bm.free()
+        for m in MATS:
+            me.materials.append(bpy.data.materials.get(m) or bpy.data.materials.new(m))
+        return me
+
+
+def shingle_field(s, origin, ex, es, n, length, width_fn, course=26.0, w=17.4, mat=ROOF, seed=1):
+    """Overlapping wooden shingles on a plane. origin = lowest centre point, ex across, es up the slope,
+    n = outward normal. width_fn(s) = total width at distance s up the slope (centred on origin)."""
+    rr = random.Random(seed)
+    row = 0
+    sd = 0.0
+    while sd < length - 4:
+        W = width_fn(sd)
+        if W < 8:
+            break
+        edges = [-W / 2]
+        x = -W / 2 + (w * 0.5 if row % 2 else w)
+        while x < W / 2 - w * 0.3:
+            edges.append(x)
+            x += w
+        edges.append(W / 2)
+        ln = min(course * 1.75, length - sd)
+        for a, b in zip(edges[:-1], edges[1:]):
+            if b - a < 3:
+                continue
+            l2 = ln * rr.uniform(0.92, 1.04)
+            cx = (a + b) / 2
+            lift = rr.uniform(0.0, 0.8) + row * 0.0
+            # tilt: lower edge lifts away from the roof a little (like real shingles)
+            tilt = math.radians(rr.uniform(3, 6))
+            es2 = (es * math.cos(tilt) + n * math.sin(tilt)).normalized()
+            n2 = (n * math.cos(tilt) - es * math.sin(tilt)).normalized()
+            c = origin + ex * cx + es * (sd + l2 / 2) + n * (1.2 + row * 0.04 + lift)
+            s.obox(c, ((b - a) * rr.uniform(0.9, 0.97), l2, 1.5), (ex, es2, n2), mat, bevel=0.0, wonky=0.5)
+        sd += course
+        row += 1
