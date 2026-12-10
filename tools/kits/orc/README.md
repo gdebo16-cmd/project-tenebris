@@ -13,4 +13,5 @@ Pieces: walls (straight, corner, end, hoarded, gatehouse 8x4, gate doors), stair
 towers (base, door base, mid, top, hip roof), houses (small 8x4, long 12x4, great hall 16x8 shells, plus separate gable
 roofs that sit on the wall top at z = 4, hall timber arch, floor slab), clutter (barrel, crate, hide rack, weapon rack,
 fire pit, fence, bench, firewood). Wall tops (merlons) reach about 4.05 m; roofs overhang their footprint.
-Look: battered-free rough ashlar, corbelled arches, heavy timber frames, shingle roofs with gently upswept ridge ends.
+Detail pass (v2, matches the human kit's `block()` helper): bevelled, lumpy, chipped facing stones on a core slab, with a battered footing; hewn timbers with pegs and slight sag; shaped shingle tabs with moss; vertex colour `Col` carries grime near the ground and per-stone variation (multiply it into the material). Noise-mottled preview materials. Meshes are smooth-shaded with a 50 degree sharp angle. Piece names, pivots and grid dimensions are unchanged (footings kick out up to 0.22 m at the base). Heavy (towers about 60k faces, great hall about 230k): intended for Nanite.
+Old look: rough ashlar, corbelled arches, heavy timber frames, shingle roofs with gently upswept ridge ends.

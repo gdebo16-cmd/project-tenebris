@@ -10,37 +10,74 @@ Material slots (map to Unreal material instances, tint with Custom Primitive Dat
 """
 import sys, math, random, os
 import bpy, bmesh
-from mathutils import Vector
+from mathutils import Vector, Matrix, noise
 
 CELL = 4.0
+
+def mk_material(name, dark, light, scale, rough=0.85, bump=0.4, metal=0.0):
+    """Preview material: noise-mottled colour + bump, times the 'Col' vertex colour (grime, moss).
+    Unreal swaps in its own textured instances by slot name."""
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    n, link = m.node_tree.nodes, m.node_tree.links.new
+    bsdf = n["Principled BSDF"]
+    coord = n.new("ShaderNodeNewGeometry")
+    tex = n.new("ShaderNodeTexNoise")
+    tex.inputs["Scale"].default_value = scale
+    tex.inputs["Detail"].default_value = 9
+    tex.inputs["Roughness"].default_value = 0.65
+    link(coord.outputs["Position"], tex.inputs["Vector"])
+    ramp = n.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position = 0.36
+    ramp.color_ramp.elements[0].color = (*dark, 1)
+    ramp.color_ramp.elements[1].position = 0.68
+    ramp.color_ramp.elements[1].color = (*light, 1)
+    link(tex.outputs["Fac"], ramp.inputs["Fac"])
+    vc = n.new("ShaderNodeVertexColor")
+    vc.layer_name = "Col"
+    mix = n.new("ShaderNodeMix")
+    mix.data_type = 'RGBA'
+    mix.blend_type = 'MULTIPLY'
+    mix.inputs[0].default_value = 1.0
+    link(ramp.outputs["Color"], mix.inputs[6])
+    link(vc.outputs["Color"], mix.inputs[7])
+    link(mix.outputs[2], bsdf.inputs["Base Color"])
+    bp = n.new("ShaderNodeBump")
+    bp.inputs["Strength"].default_value = bump
+    bp.inputs["Distance"].default_value = 0.02
+    link(tex.outputs["Fac"], bp.inputs["Height"])
+    link(bp.outputs["Normal"], bsdf.inputs["Normal"])
+    bsdf.inputs["Roughness"].default_value = rough
+    bsdf.inputs["Metallic"].default_value = metal
+    m.diffuse_color = (*light, 1)
+    return m
+
+
+# name, dark, light, noise scale, roughness, bump, metal   (slot names the Unreal import maps by)
 MATS = {
-    'stone':  ('MI_Orc_Stone',  (0.22, 0.20, 0.18, 1), 0.9),
-    'roof':   ('MI_Orc_Roof',   (0.20, 0.11, 0.07, 1), 0.85),
-    'timber': ('MI_Orc_Timber', (0.12, 0.07, 0.04, 1), 0.8),
-    'hide':   ('MI_Orc_Hide',   (0.35, 0.24, 0.15, 1), 0.9),
-    'iron':   ('MI_Orc_Iron',   (0.12, 0.12, 0.13, 1), 0.5),
+    'stone':  ('MI_Orc_Stone',  (0.07, 0.065, 0.06), (0.30, 0.27, 0.23), 3.4, 0.9, 0.9, 0.0),
+    'roof':   ('MI_Orc_Roof',   (0.03, 0.02, 0.014), (0.20, 0.11, 0.06), 4.0, 0.8, 0.6, 0.0),
+    'timber': ('MI_Orc_Timber', (0.03, 0.015, 0.007), (0.15, 0.08, 0.035), 5.0, 0.7, 0.8, 0.0),
+    'hide':   ('MI_Orc_Hide',   (0.13, 0.08, 0.045), (0.36, 0.25, 0.15), 6.0, 0.9, 0.5, 0.0),
+    'iron':   ('MI_Orc_Iron',   (0.015, 0.016, 0.018), (0.07, 0.07, 0.075), 9.0, 0.45, 0.3, 0.85),
 }
 MAT_ORDER = list(MATS)
 
 
 def get_mats():
-    out = []
-    for key in MAT_ORDER:
-        n, col, rough = MATS[key]
-        m = bpy.data.materials.get(n) or bpy.data.materials.new(n)
-        m.use_nodes = True
-        b = m.node_tree.nodes.get('Principled BSDF')
-        b.inputs['Base Color'].default_value = col
-        b.inputs['Roughness'].default_value = rough
-        m.diffuse_color = col
-        out.append(m)
-    return out
+    return [mk_material(MATS[k][0], *MATS[k][1:]) for k in MAT_ORDER]
+
+
+def batter(z):
+    """How far the foot of an orc wall kicks out: a sloped stone footing."""
+    return 0.22 * max(0.0, 1 - z / 1.8) ** 1.6
 
 
 class Piece:
     def __init__(self, name, seed=1):
         self.name = name
-        self.v, self.f, self.m = [], [], []
+        self.v, self.f, self.m, self.s = [], [], [], []
+        self.shade = (1.0, 1.0, 1.0)
         self.r = random.Random(seed + sum(map(ord, name)))
 
     def quad(self, pts, mat):
@@ -48,83 +85,175 @@ class Piece:
         self.v += [tuple(p) for p in pts]
         self.f.append(tuple(range(i, i + len(pts))))
         self.m.append(MAT_ORDER.index(mat))
+        self.s.append(self.shade)
 
     def hexa(self, p, mat):
         """p = 8 points: bottom 0-3 (ccw seen from above), top 4-7."""
         for idx in ((0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)):
             self.quad([p[i] for i in idx], mat)
 
-    def box(self, x0, y0, z0, x1, y1, z1, mat, j=0.0, topin=0.0):
+    def absorb(self, Q, cx=0.0, cy=0.0, rot=0.0, dz=0.0):
+        """Copy another piece in, turned `rot` degrees about z and moved."""
+        ca, sa = math.cos(math.radians(rot)), math.sin(math.radians(rot))
+        b = len(self.v)
+        self.v += [(x * ca - y * sa + cx, x * sa + y * ca + cy, z + dz) for x, y, z in Q.v]
+        self.f += [tuple(i + b for i in f) for f in Q.f]
+        self.m += Q.m
+        self.s += Q.s
+
+    # ---- hand-worked solids (the human kit's block(): bevelled, lumpy, chipped) ----
+    def blk(self, center, size, mat, basis=None, bevel=0.02, lump=0.005, res=0.12, wonky=0.0, chips=0.0, shade=None):
         r = self.r
-        def J():
-            return r.uniform(-j, j) if j else 0.0
-        t = topin
-        p = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0),
-             (x0 + t, y0 + t, z1), (x1 - t, y0 + t, z1), (x1 - t, y1 - t, z1), (x0 + t, y1 - t, z1)]
-        p = [(a + J(), b + J(), c + (J() if c > z0 + 1e-6 else 0)) for a, b, c in p]
-        self.hexa(p, mat)
+        bm = bmesh.new()
+        bmesh.ops.create_cube(bm, size=1.0)
+        bmesh.ops.scale(bm, vec=size, verts=bm.verts)
+        if wonky:
+            for v in bm.verts:
+                v.co += Vector((r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(-1, 1))) * wonky
+        rad = min(bevel, min(size) * 0.45)
+        for axis in range(3):
+            h = size[axis] / 2
+            cuts = [-h + rad, h - rad, -h + rad * 0.35, h - rad * 0.35]
+            n = int(size[axis] / res)
+            cuts += [-h + size[axis] * i / (n + 1) for i in range(1, n + 1)]
+            nrm = Vector([1 if i == axis else 0 for i in range(3)])
+            for c in sorted(set(round(c, 4) for c in cuts)):
+                bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=nrm * c, plane_no=nrm)
+        half = Vector(size) / 2
+        seed = Vector((r.uniform(0, 99), r.uniform(0, 99), r.uniform(0, 99)))
+        bm.normal_update()
+        moves = []
+        for v in bm.verts:
+            p = v.co.copy()
+            inner = Vector([max(-half[i] + rad, min(half[i] - rad, p[i])) for i in range(3)])
+            d = p - inner
+            edge = sum(1 for i in range(3) if abs(p[i]) > half[i] - rad * 1.1)
+            if d.length > rad:
+                p = inner + d.normalized() * rad
+            nn = d.normalized() if d.length > 1e-5 else v.normal.copy()
+            wave = noise.noise(p * 4.0 + seed) + 0.45 * noise.noise(p * 13.0 + seed)
+            chip = max(0.0, noise.noise(p * 8.0 + seed * 3) - 0.2) * chips if edge >= 2 else 0.0
+            moves.append((v, p + nn * (wave * lump - chip)))
+        for v, p in moves:
+            v.co = p
+        M = Matrix.Translation(Vector(center))
+        if basis is not None:
+            ax, ay, az = [Vector(a).normalized() for a in basis]
+            M = M @ Matrix(((ax.x, ay.x, az.x, 0), (ax.y, ay.y, az.y, 0), (ax.z, ay.z, az.z, 0), (0, 0, 0, 1)))
+        bm.transform(M)
+        if shade is not None:
+            self.shade = shade
+        for f in bm.faces:
+            self.quad([lv.co for lv in f.verts], mat)
+        bm.free()
+
+    def box(self, x0, y0, z0, x1, y1, z1, mat, j=0.0, topin=0.0):
+        sz = (x1 - x0, y1 - y0, z1 - z0)
+        if min(sz) < 0.02:
+            self.hexa([(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0), (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)], mat)
+            return
+        rough = mat in ('stone',)
+        self.blk(((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), sz, mat, bevel=0.04 if rough else 0.02,
+                 lump=0.012 if rough else 0.005, res=0.4 if rough else 0.3, wonky=max(j, 0.006) * 0.6, chips=0.06 if rough else 0.03,
+                 shade=self.grime(z0, z1, rough))
+
+    def grime(self, z0, z1, rough=False):
+        r = self.r
+        k = r.uniform(0.82, 1.0)
+        low = 0.55 + 0.45 * min(1.0, ((z0 + z1) / 2) / 1.1)
+        k *= low if rough else 1.0
+        return (k, k, k)
 
     def obox(self, c, ax, ay, az, hx, hy, hz, mat, j=0.0):
-        """Oriented box: centre c, unit axes, half sizes."""
-        r = self.r
-        c, ax, ay, az = Vector(c), Vector(ax), Vector(ay), Vector(az)
-        pts = []
-        for sx, sy, sz in ((-1, -1, -1), (1, -1, -1), (1, 1, -1), (-1, 1, -1),
-                           (-1, -1, 1), (1, -1, 1), (1, 1, 1), (-1, 1, 1)):
-            q = c + ax * (sx * hx) + ay * (sy * hy) + az * (sz * hz)
-            if j:
-                q += Vector((r.uniform(-j, j), r.uniform(-j, j), r.uniform(-j, j)))
-            pts.append(q)
-        self.hexa(pts, mat)
+        self.blk(c, (2 * hx, 2 * hy, 2 * hz), mat, basis=(ax, ay, az), bevel=0.02, lump=0.004, res=0.2, wonky=max(j, 0.004),
+                 chips=0.02, shade=self.grime(c[2], c[2]))
 
-    def beam(self, a, b, w, mat, up=(0, 0, 1), j=0.005):
+    def beam(self, a, b, w, mat, up=(0, 0, 1), j=0.005, sag=0.0):
+        """A hewn timber from a to b. sag > 0 lets it bow down in the middle (built from a few bent segments)."""
         a, b = Vector(a), Vector(b)
-        d = b - a
-        L = d.length
-        ax = d / L
-        up = Vector(up)
-        ay = ax.cross(up)
-        if ay.length < 1e-4:
-            ay = ax.cross(Vector((0, 1, 0)))
-        ay.normalize()
-        az = ay.cross(ax).normalized()
-        self.obox((a + b) / 2, ax, ay, az, L / 2, w / 2, w / 2, mat, j)
+        n = 4 if sag else 1
+        pts = []
+        for i in range(n + 1):
+            t = i / n
+            p = a.lerp(b, t)
+            p.z -= sag * 4 * t * (1 - t) + (self.r.uniform(-1, 1) * 0.004 if sag else 0)
+            pts.append(p)
+        for p, q in zip(pts, pts[1:]):
+            d = q - p
+            L = d.length
+            ax = d / L
+            upv = Vector(up)
+            ay = ax.cross(upv)
+            if ay.length < 1e-4:
+                ay = ax.cross(Vector((0, 1, 0)))
+            ay.normalize()
+            az = ay.cross(ax).normalized()
+            self.blk((p + q) / 2, (L + (0.02 if n > 1 else 0), w * self.r.uniform(0.94, 1.06), w * self.r.uniform(0.94, 1.06)), mat,
+                     basis=(ax, ay, az), bevel=0.022, lump=0.006, res=0.16, wonky=0.006, chips=0.03, shade=self.grime(0, 0))
+
+    def peg(self, x, y, z, axis='y', mat='iron'):
+        s = (0.05, 0.05, 0.05)
+        s = tuple(0.12 if 'xyz'[i] == axis else 0.045 for i in range(3))
+        self.blk((x, y, z), s, mat, bevel=0.015, lump=0.002, res=0.2)
+
+    def shingle(self, c, ax, nrm, d, w, l, mat='roof', moss=0.0):
+        """One roof tab: chamfered lower corners, thin at the head, thicker and curled at the tip."""
+        r = self.r
+        c, ax, nrm, d = Vector(c), Vector(ax), Vector(nrm), Vector(d)
+        hw, hl = w / 2, l / 2
+        cut = r.uniform(0.04, 0.09)
+        outline = [(-hw, hl), (hw, hl), (hw, -hl + cut), (hw - r.uniform(0.02, 0.06), -hl), (-hw + r.uniform(0.02, 0.06), -hl), (-hw, -hl + cut)]
+        curl = r.uniform(0.0, 0.03)
+        top, bot = [], []
+        for u, v in outline:
+            t = 0.5 - v / l                     # 0 at the head, 1 at the tip
+            out = 0.012 + 0.032 * t + curl * t * t + r.uniform(-0.004, 0.004)
+            base = c + ax * u + d * v
+            top.append(base + nrm * out)
+            bot.append(base - nrm * 0.012)
+        sh = r.uniform(0.62, 1.0)
+        self.shade = (sh, sh, sh) if r.random() > moss else (sh * 0.7, sh * 0.9, sh * 0.6)
+        self.quad(top, mat)
+        self.quad(bot[::-1], mat)
+        n = len(top)
+        for k in range(n):
+            k2 = (k + 1) % n
+            self.quad([top[k], bot[k], bot[k2], top[k2]], mat)
 
     def tri_prism(self, pts2, x0, x1, mat):
         """Prism along x of a polygon given as (y,z) list (ccw seen from +x)."""
         n = len(pts2)
+        self.shade = (0.8, 0.8, 0.8)
         for k in range(n):
             a, b = pts2[k], pts2[(k + 1) % n]
             self.quad([(x0, *a), (x0, *b), (x1, *b), (x1, *a)], mat)
         self.quad([(x1, *p) for p in pts2], mat)
         self.quad([(x0, *p) for p in reversed(pts2)], mat)
+        self.shade = (1, 1, 1)
 
     # --- stone -------------------------------------------------------
     def stone_block(self, xa, xb, za, zb, T, mat='stone'):
-        """One full-thickness stone, y in [-T/2, T/2], rough faces on both sides."""
+        """One course-stone: a plain core slab, and a bevelled, lumpy, chipped facing stone on each side
+        (the facing leans out at the foot of a wall: the battered footing)."""
         r = self.r
-        h = T / 2
-        c = h - 0.09
-        self.box(xa, -c, za, xb, c, zb, mat)
+        zc = (za + zb) / 2
+        depth = min(0.34, T / 2 - 0.1)
+        c = T / 2 - depth
+        if xb - xa > 0.04:
+            self.shade = (0.5, 0.5, 0.5)
+            self.hexa([(xa, -c, za), (xb, -c, za), (xb, c, za), (xa, c, za), (xa, -c, zb), (xb, -c, zb), (xb, c, zb), (xa, c, zb)], mat)
+        low = 0.55 + 0.45 * min(1.0, zc / 1.1)
         for s in (1, -1):
-            i = 0.03
-            yb = s * (h - 0.09)
-            yt = s * (h - 0.01 + r.uniform(0, 0.05))
-            def pt(x, z, y):
-                return (x, y, z)
-            base = [(xa, za), (xb, za), (xb, zb), (xa, zb)]
-            top = [(xa + i, za + i), (xb - i, za + i), (xb - i, zb - i), (xa + i, zb - i)]
-            top = [(x + r.uniform(-.012, .012), z + r.uniform(-.012, .012)) for x, z in top]
-            yts = [yt + r.uniform(-.015, .015) for _ in top]
-            for k in range(4):
-                k2 = (k + 1) % 4
-                q = [pt(*base[k], yb), pt(*base[k2], yb), pt(*top[k2], yts[k2]), pt(*top[k], yts[k])]
-                self.quad(q if s > 0 else q[::-1], mat)
-            q = [pt(*top[k], yts[k]) for k in range(4)]
-            self.quad(q if s > 0 else q[::-1], mat)
+            k = r.uniform(0.8, 1.0) * low
+            lean = batter(zc) + r.uniform(-0.015, 0.03)
+            ww, hh = xb - xa - 0.02, zb - za - 0.02
+            if ww < 0.07 or hh < 0.07:
+                continue
+            self.blk(((xa + xb) / 2, s * (T / 2 - depth / 2 + lean / 2), zc), (ww, depth + lean, hh), mat,
+                     bevel=0.04, lump=0.013, res=0.4, wonky=0.01, chips=0.06, shade=(k, k, k * r.uniform(0.95, 1.0)))
 
     def stone_wall(self, x0, x1, z0, z1, T, holes=(), mat='stone', bond=0.0):
-        """Courses of rough stone filling x0..x1 (flush at the ends), z0..z1.
+        """Courses of rough stone filling x0..x1 (flush at the ends), z0..z1, uneven in height and length.
         holes = [(hx0, hx1, hz0, hz1)] left open (courses break on their edges)."""
         r = self.r
         zs = {z0, z1}
@@ -133,20 +262,19 @@ class Piece:
         zs = sorted(z for z in zs if z0 - 1e-6 <= z <= z1 + 1e-6)
         edges = [zs[0]]
         for z in zs[1:]:
-            while z - edges[-1] > 0.46:
-                edges.append(edges[-1] + r.uniform(0.28, 0.42) if z - edges[-1] > 0.75 else (edges[-1] + z) / 2)
+            while z - edges[-1] > 0.52:
+                edges.append(edges[-1] + r.uniform(0.3, 0.5) if z - edges[-1] > 0.85 else (edges[-1] + z) / 2)
             if z - edges[-1] > 1e-6:
                 edges.append(z)
         for ci in range(len(edges) - 1):
             za, zb = edges[ci], edges[ci + 1]
-            zc = (za + zb) / 2
             x = x0
             first = True
             while x < x1 - 1e-6:
-                ln = r.uniform(0.45, 0.95) if not first else r.uniform(0.2, 0.7)
+                ln = r.uniform(0.55, 1.15) if not first else r.uniform(0.3, 0.8)
                 first = False
                 xb = min(x + ln, x1)
-                if x1 - xb < 0.3:
+                if x1 - xb < 0.4:
                     xb = x1
                 xa = x
                 x = xb
@@ -156,29 +284,38 @@ class Piece:
                             xb = min(xb, hx0)
                         else:
                             xa = max(xa, hx1)
-                if xb - xa > 0.12:
+                if xb - xa > 0.15:
                     self.stone_block(xa, xb, za, zb, T, mat)
 
     # --- merlons / frames -------------------------------------------
     def merlons(self, x0, x1, y0, y1, z, h=0.75, w=0.9, gap=0.6, mat='stone'):
+        r = self.r
         n = int((x1 - x0 + gap) // (w + gap))
         span = n * w + (n - 1) * gap
         s = (x1 - x0 - span) / 2 + x0
         for k in range(n):
             a = s + k * (w + gap)
-            self.box(a, y0, z, a + w, y1, z + h, 'stone', j=0.012, topin=0.07)
+            hh = h * r.uniform(0.85, 1.08)
+            d = y1 - y0
+            k1 = r.uniform(0.8, 1.0)
+            self.blk((a + w / 2, (y0 + y1) / 2, z + hh * 0.3), (w * r.uniform(0.94, 1.0), d, hh * 0.6), mat, bevel=0.04, lump=0.012,
+                     res=0.18, wonky=0.012, chips=0.07, shade=(k1, k1, k1))
+            self.blk((a + w / 2, (y0 + y1) / 2 + r.uniform(-0.02, 0.02), z + hh * 0.78), (w * r.uniform(0.78, 0.9), d * 0.92, hh * 0.44), mat,
+                     bevel=0.07, lump=0.014, res=0.18, wonky=0.015, chips=0.08, shade=(k1, k1, k1))
 
     def frame(self, x0, x1, z0, z1, T, mat='timber', t=0.2):
-        """Timber surround for a rectangular opening (posts + lintel)."""
+        """Timber surround for a rectangular opening (posts, lintel, pegs at the joints)."""
         h = T / 2
         for s in (1, -1):
-            yy0, yy1 = (h - 0.02, h + 0.1) if s > 0 else (-h - 0.1, -h + 0.02)
-            self.box(x0 - t, yy0, z0, x0, yy1, z1 + t, mat, j=0.006)
-            self.box(x1, yy0, z0, x1 + t, yy1, z1 + t, mat, j=0.006)
-            self.box(x0 - t, yy0, z1, x1 + t, yy1, z1 + t, mat, j=0.006)
+            yy = h + 0.04 if s > 0 else -h - 0.04
+            self.box(x0 - t, yy - 0.07, z0, x0, yy + 0.07, z1 + t, mat, j=0.006)
+            self.box(x1, yy - 0.07, z0, x1 + t, yy + 0.07, z1 + t, mat, j=0.006)
+            self.box(x0 - t, yy - 0.08, z1, x1 + t, yy + 0.08, z1 + t, mat, j=0.006)
+            for px in (x0 - t / 2, x1 + t / 2):
+                self.peg(px, yy + 0.07 * s, z1 + t / 2, 'y')
 
     # --- build -------------------------------------------------------
-    def build(self, mats, shade_smooth=False):
+    def build(self, mats, shade_smooth=True):
         me = bpy.data.meshes.new(self.name)
         me.from_pydata(self.v, [], self.f)
         me.update()
@@ -191,26 +328,20 @@ class Piece:
         bm = bmesh.new()
         bm.from_mesh(me)
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-        # bevel timber and iron edges
-        tim = {MAT_ORDER.index('timber'), MAT_ORDER.index('iron')}
-        edges = [e for e in bm.edges if e.link_faces and all(f.material_index in tim for f in e.link_faces) and e.calc_length() > 0.08]
-        if edges:
-            try:
-                bmesh.ops.bevel(bm, geom=edges, offset=0.02, segments=1, affect='EDGES')
-            except Exception:
-                pass
-        # world-aligned box UVs, 1 uv unit = 1 metre
         uv = bm.loops.layers.uv.new('UVMap')
-        for f in bm.faces:
+        col = bm.loops.layers.color.new('Col')
+        for f, sh in zip(bm.faces, self.s):
             n = f.normal
             ax = max(range(3), key=lambda i: abs(n[i]))
             for l in f.loops:
                 p = l.vert.co
                 l[uv].uv = ((p.y, p.z) if ax == 0 else (p.x, p.z) if ax == 1 else (p.x, p.y))
+                l[col] = (*sh, 1.0)
         bm.to_mesh(me)
         bm.free()
         for p in me.polygons:
             p.use_smooth = shade_smooth
+        me.set_sharp_from_angle(angle=math.radians(50))
         return ob
 
 
@@ -240,15 +371,10 @@ def wall_corner():
     h = WT / 2
     P.stone_wall(h, 2, 0, WH, WT)                      # +x arm
     P.merlons(h, 2, h - 0.5, h, WH, w=0.8, gap=0.5)
-    # +y arm: build along x then rotate by hand (swap x/y) via temp piece
     Q = Piece('tmp', seed=7)
     Q.stone_wall(h, 2, 0, WH, WT)
     Q.merlons(h, 2, h - 0.5, h, WH, w=0.8, gap=0.5)
-    P.v += [(-y, x, z) for x, y, z in Q.v]
-    P.v = P.v
-    base = len(P.v) - len(Q.v)
-    P.f += [tuple(i + base for i in f) for f in Q.f]
-    P.m += Q.m
+    P.absorb(Q, rot=90)
     # corner pier, taller with a heavy timber cap
     P.stone_wall(-h, h, 0, WH, 2 * h)
     P.box(-h - 0.05, -h - 0.05, WH, h + 0.05, h + 0.05, WH + 0.3, 'timber', j=0.01)
@@ -285,9 +411,20 @@ def wall_hoarded():
                 P.box(a, 0.62, zz, b, 0.7, zz + 0.22, 'timber', j=0.004)
         else:
             P.box(-2, 0.62, zz, 2, 0.7, zz + 0.22, 'timber', j=0.004)
-    for k in range(10):                                      # shingle shed roof
-        t = k / 9
-        P.obox((0, -0.95 + t * 1.9, WH + 1.65 + t * 0.7), (1, 0, 0), (0, 1, 0.0), (0, 0, 1), 2.05, 0.42, 0.03, 'roof', j=0.01)
+    slope = Vector((0, 0.7, 1.9 * 0 + 0.7)).normalized()   # placeholder, overwritten
+    d = Vector((0, 1.9, 0.7)).normalized()
+    nrm = Vector((0, -0.7, 1.9)).normalized()
+    for k in range(9):                                      # shingle shed roof, tab by tab
+        t = 0.2 + k * 0.4
+        x = -2.05 + (0.13 if k % 2 else 0.0)
+        while x < 2.05:
+            x1 = min(x + P.r.uniform(0.27, 0.4), 2.05)
+            c = Vector(((x + x1) / 2, -1.0 + t * 1.9 / 2.02 , WH + 1.62 + t * 0.7 / 2.02)) + nrm * 0.03
+            P.shingle(c, (1, 0, 0), nrm, d, x1 - x + 0.02, 0.5, moss=0.05)
+            x = x1
+    for x in (-1.9, -0.65, 0.65, 1.9):
+        P.beam((x, -0.72, WH + 1.78), (x, 0.0, WH + 2.1), 0.14, 'timber')
+        P.peg(x, -0.8, WH + 1.72, 'y')
     return P
 
 
@@ -312,11 +449,7 @@ def landing(h=2.0):
 
 def add_rot(P, Q, cx, cy, rot, dz=0.0):
     """Copy piece Q into P, turned `rot` degrees about z and moved to (cx, cy)."""
-    ca, sa = math.cos(math.radians(rot)), math.sin(math.radians(rot))
-    P.v += [(x * ca - y * sa + cx, x * sa + y * ca + cy, z + dz) for x, y, z in Q.v]
-    b = len(P.v) - len(Q.v)
-    P.f += [tuple(i + b for i in f) for f in Q.f]
-    P.m += Q.m
+    P.absorb(Q, cx, cy, rot, dz)
 
 
 def tower_square(kind):
@@ -392,7 +525,7 @@ def pyramid(P, half, ht, z0):
                 continue
             x = -w
             while x < w - 0.05:
-                sw = r.uniform(0.26, 0.38)
+                sw = r.uniform(0.26, 0.4)
                 x1 = min(x + sw, w)
                 xm = (x + x1) / 2
                 base = Vector((xm, -half * frac if False else -half + (half * t / S) * 1.0, 0))
@@ -402,7 +535,7 @@ def pyramid(P, half, ht, z0):
                 cen = Vector((xm, y, z)) + nrm * 0.03
                 ax = Vector((1, 0, 0))
                 cw = rotv(cen, ca, sa)
-                P.obox(cw, rotv(ax, ca, sa), rotv(nrm, ca, sa), rotv(d, ca, sa), (x1 - x) / 2 - 0.006, 0.03, 0.26, 'roof', j=0.008)
+                P.shingle(cw, rotv(ax, ca, sa), rotv(nrm, ca, sa), rotv(d, ca, sa), (x1 - x) + 0.02, 0.5, moss=0.05)
                 x = x1
 
 
@@ -443,8 +576,18 @@ def roof_gable(W, D, name, oh=0.6, pitch=42, hall=False):
                 x1 = min(x + sw, hw)
                 if x1 - x > 0.08:
                     cen = Vector(((x + x1) / 2, y, z)) + nrm * 0.03
-                    P.obox(cen, (1, 0, 0), nrm, Vector((0, -side * hd, rise)).normalized(), (x1 - x) / 2 - 0.006, 0.03, 0.27, 'roof', j=0.008)
+                    P.shingle(cen, (1, 0, 0), nrm, Vector((0, -side * hd, rise)).normalized(), (x1 - x) + 0.02, 0.52, moss=0.05)
                 x = x1
+    # rafter tails along both eaves, and curved brackets under them
+    for s_ in (1, -1):
+        x = -hw + 0.3
+        while x < hw - 0.2:
+            P.blk((x, s_ * (hd + 0.1), ez - 0.02), (0.1, 0.5, 0.14), 'timber', bevel=0.02, lump=0.004, res=0.2, wonky=0.006, chips=0.03)
+            x += 0.62
+        x = -hw + 0.9
+        while x < hw - 0.5:
+            P.beam((x, s_ * (D / 2 - 0.02), -0.5), (x, s_ * (hd - 0.05), ez + 0.02), 0.13, 'timber', sag=0.03 * 0)
+            x += 1.8
     # ridge cap
     P.box(-hw - 0.1, -0.12, ez + rise - 0.05, hw + 0.1, 0.12, ez + rise + 0.2, 'timber', j=0.006)
     # eave fascia boards
@@ -484,11 +627,7 @@ def house_shell(W, D, name, door_x=0.0, windows=(), hall=False):
         Q.stone_wall(-length / 2, length / 2, 0, H, T, holes=holes)
         for hx0, hx1, hz0, hz1 in holes:
             pass
-        ca, sa = (1, 0) if rot == 0 else (0, 1)
-        P.v += [(x * ca - y * sa + cx, x * sa + y * ca + cy, z) for x, y, z in Q.v]
-        b = len(P.v) - len(Q.v)
-        P.f += [tuple(i + b for i in f) for f in Q.f]
-        P.m += Q.m
+        P.absorb(Q, cx, cy, rot)
     wall(W, front_holes, 0, -D / 2 + T / 2, 0)
     wall(W, back_holes, 0, D / 2 - T / 2, 0)
     wall(D - 2 * T, [], -W / 2 + T / 2, 0, 90)
@@ -538,7 +677,9 @@ def hall_arch():
         nxt = Vector((x, 0, z))
         P.beam(prev, nxt, 0.36, 'timber', up=(0, 1, 0))
         prev = nxt
-    P.beam((-1.2, 0, 4.6), (1.2, 0, 4.6), 0.2, 'timber')
+    P.beam((-1.2, 0, 4.6), (1.2, 0, 4.6), 0.2, 'timber', sag=0.03)
+    for t in (0.2, 0.5, 0.8):
+        P.peg(-3.8 + 7.6 * t, -0.2, 3.7 + 1.9 * math.sin(math.pi * t) ** 0.85, 'y')
     return P
 
 
@@ -553,9 +694,7 @@ def gatehouse():
         holes.append((-hw, hw, a, b))
     Q = Piece('t', seed=88)
     Q.stone_wall(-4, 4, 0, 4.0, 4.0, holes=holes)
-    P.v += Q.v
-    P.f += Q.f
-    P.m += Q.m
+    P.absorb(Q)
     for s in (-1, 1):                 # heavy timber frame at both faces
         y0, y1 = (2.0 - 0.02, 2.14) if s > 0 else (-2.14, -2.0 + 0.02)
         P.box(-1.9, y0, 0, -1.7, y1, 2.55, 'timber', j=0.006)
@@ -563,7 +702,6 @@ def gatehouse():
         P.box(-1.9, y0, 2.4, 1.9, y1, 2.6, 'timber', j=0.006)
     for k in range(7):                # ceiling beams across the passage
         P.box(-1.6, -2 + 0.3 + k * 0.55 - 0.12, 3.55, 1.6, -2 + 0.3 + k * 0.55 + 0.12, 3.75, 'timber', j=0.006)
-    P.stone_wall(-4, 4, 4.0, 4.0 + 0.001, 4.0)
     P.merlons(-4, 4, 1.5, 2.0, 4.0, h=0.75, w=1.0, gap=0.7)
     P.merlons(-4, 4, -2.0, -1.5, 4.0, h=0.75, w=1.0, gap=0.7)
     return P
