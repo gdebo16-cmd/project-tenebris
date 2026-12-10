@@ -210,16 +210,35 @@ cam.clip_end = 40000
 co = bpy.data.objects.new("cam", cam)
 sc.collection.objects.link(co)
 sc.camera = co
-co.location = (-700, -3300, 1900)
-tgt = V((-200, 100, 300))
-co.rotation_euler = (tgt - co.location).to_track_quat("-Z", "Y").to_euler()
 sc.render.engine = "CYCLES"
 sc.cycles.device = "CPU"
 sc.cycles.samples = 48
 sc.cycles.use_denoising = True
-sc.render.resolution_x = 2400
-sc.render.resolution_y = 1350
-sc.render.filepath = os.path.join(REN_DIR, "uron_preview.png")
 sc.view_settings.view_transform = "Standard"
-bpy.ops.render.render(write_still=True)
+
+
+def shot(path, loc, tgt, lens, w, h):
+    cam.lens = lens
+    co.location = loc
+    co.rotation_euler = (V(tgt) - V(loc)).to_track_quat("-Z", "Y").to_euler()
+    sc.render.resolution_x, sc.render.resolution_y = w, h
+    sc.render.filepath = path
+    bpy.ops.render.render(write_still=True)
+
+
+shot(os.path.join(REN_DIR, "wide.png"), (-700, -3300, 1900), (-200, 100, 300), 24, 2400, 1000)
+shot(os.path.join(REN_DIR, "close_house.png"), (-250, -1150, 330), (60, -400, 230), 30, 1200, 800)
+shot(os.path.join(REN_DIR, "close_gate.png"), (-330, 640, 300), (-30, 1100, 300), 30, 1200, 800)
+try:
+    from PIL import Image
+    a = Image.open(os.path.join(REN_DIR, "wide.png"))
+    b = Image.open(os.path.join(REN_DIR, "close_house.png"))
+    c = Image.open(os.path.join(REN_DIR, "close_gate.png"))
+    sheet = Image.new("RGB", (2400, 1800))
+    sheet.paste(a, (0, 0))
+    sheet.paste(b, (0, 1000))
+    sheet.paste(c, (1200, 1000))
+    sheet.save(os.path.join(REN_DIR, "uron_preview.png"))
+except ImportError:
+    print("no PIL: sheet not combined")
 print("rendered")

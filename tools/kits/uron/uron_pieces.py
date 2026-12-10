@@ -42,7 +42,10 @@ def _wall(name, opening=None, frame=True, bars=0, rows=10):
                 if x1 < 199:
                     segs.append((x1, 200))
         for a, b in segs:
-            s.log((a, 0, zc), (b, 0, zc), R, mat=WALL, seg=10, noise=0.05, spacing=60)
+            s.log((a, 0, zc), (b, 0, zc), R * s.rnd.uniform(0.97, 1.03), mat=WALL, seg=10, noise=0.06, spacing=45, bend=s.rnd.uniform(0.2, 1.4))
+            if s.rnd.random() < 0.3 and b - a > 80:
+                kx = s.rnd.uniform(a + 30, b - 30)
+                s.blob((kx, s.rnd.choice((-1, 1)) * (R - 1.5), zc + s.rnd.uniform(-4, 4)), (3.2, 2.2, 3.2), WALL, sub=1, noise=0.3)
     # daub/core so there is no see-through between round logs
     if opening:
         x0, x1, z0, z1 = opening
@@ -54,7 +57,13 @@ def _wall(name, opening=None, frame=True, bars=0, rows=10):
         if frame:
             s.box(x0 - 14, x0, -20, 20, z0, z1 + 24, TIMB, 1.5)
             s.box(x1, x1 + 14, -20, 20, z0, z1 + 24, TIMB, 1.5)
-            s.box(x0 - 14, x1 + 14, -22, 22, z1, z1 + 24, TIMB, 1.8)
+            s.box(x0 - 14, x1 + 14, -22, 22, z1, z1 + 24, TIMB, 2.2, seg=2, chips=0.2)
+            # carved band: a row of rounded notches along the lintel, both faces
+            nn = int((x1 - x0) / 11)
+            for k in range(nn):
+                xx = x0 + 5 + k * (x1 - x0 - 10) / max(nn - 1, 1)
+                for sy in (-1, 1):
+                    s.blob((xx, sy * 22.5, z1 + 12), (3.2, 1.6, 6), TIMB, sub=1, noise=0.15)
             if z0 > 0:
                 s.box(x0 - 8, x1 + 8, -24, 24, z0 - 10, z0, TIMB, 1.5)
         for k in range(bars):
@@ -96,7 +105,15 @@ def _():
     s = new("post_corner")
     s.log((0, 0, -30), (0, 0, 330), 22, 20, mat=TIMB, seg=12, noise=0.04, spacing=60)
     s.log((0, 0, 330), (0, 0, 372), 18, tip=0.0, mat=TIMB)
-    s.log((0, 0, 372), (0, 0, 410), 17, 5, mat=TIMB, seg=10)
+    s.blob((0, 0, 380), (19, 19, 15), TIMB, sub=2, noise=0.08)
+    s.log((0, 0, 388), (0, 0, 420), 12, 3, mat=TIMB, seg=8)
+    for i in range(10):
+        z = 15 + i * 30
+        for sg in (-1, 1):
+            if i % 2:
+                s.log((0, 0, z), (0, sg * 40, z), 15, 13.5, mat=WALL, seg=10, noise=0.05, spacing=40)
+            else:
+                s.log((0, 0, z), (sg * 40, 0, z), 15, 13.5, mat=WALL, seg=10, noise=0.05, spacing=40)
     for z in (60, 150, 240):
         s.log((0, 0, z), (0, 0, z + 5), 24, mat=IRON, seg=12, noise=0.0)
     return s.finish()
@@ -131,6 +148,16 @@ def _gable(name, flip):
     s._face(a, WALL)
     s._face(b[::-1], WALL)
     s.box(-200, 200, -17, 17, 296, 306, TIMB, 1.2)
+    ang = math.atan2(RISE, 400)
+    ex = V((math.cos(ang), 0, math.sin(ang)))
+    L = math.hypot(400, RISE)
+    c0 = V((0, -20, 300 + RISE / 2 - 12))
+    s.obox((0, 0, 300 + RISE / 2 - 14), (L - 6, 5, 22), (ex, V((0, 1, 0)), V((-math.sin(ang), 0, math.cos(ang)))), TIMB, 1.4, seg=2, chips=0.25)
+    for k in range(14):
+        t = (k + 0.5) / 14
+        x, z = -200 + 400 * t, 300 + RISE * t - 30
+        s.blob((x, -2.5, z), (6.5, 3, 11), TIMB, sub=1, noise=0.12)
+        s.blob((x, 2.5, z), (6.5, 3, 11), TIMB, sub=1, noise=0.12)
     if flip:
         s.mirror_x()
     return s.finish()
@@ -176,7 +203,7 @@ def _():
     for i in range(n):
         y0 = -200 + i * w + 0.35
         y1 = y0 + w - 0.7
-        s.box(-200, 200, y0, y1, -8 + rr.uniform(-0.2, 0.2), 0, WALL if False else TIMB, 0.5)
+        s.box(-200, 200, y0, y1, -8 + rr.uniform(-0.2, 0.2), 0, TIMB, 0.9, res=150, chips=0.15)
     return s.finish()
 
 
@@ -193,7 +220,7 @@ def _():
         if xs[-1] - xs[-2] < 45:
             xs.pop(-2)
         for a, b in zip(xs[:-1], xs[1:]):
-            s.box(a + 1.5, b - 1.5, ys[r] + 1.5, ys[r + 1] - 1.5, -9, rr.uniform(-0.8, 0.6), STONE, 3.0, seg=2)
+            s.box(a + 1.5, b - 1.5, ys[r] + 1.5, ys[r + 1] - 1.5, -9, rr.uniform(-0.8, 0.6), STONE, 3.2, seg=2, res=90, chips=0.4, lump=0.8)
     return s.finish()
 
 
@@ -205,7 +232,7 @@ def _():
         s.log((-200, -150 + k * 150, 274), (200, -150 + k * 150, 274), 14, mat=TIMB, seg=8, spacing=100)
     for i in range(20):
         y0 = -200 + i * 20 + 0.35
-        s.box(-200, 200, y0, y0 + 19.3, 292 + rr.uniform(-0.2, 0.2), 300, TIMB, 0.6)
+        s.box(-200, 200, y0, y0 + 19.3, 292 + rr.uniform(-0.2, 0.2), 300, TIMB, 0.9, res=150, chips=0.15)
     return s.finish()
 
 
@@ -253,6 +280,13 @@ def _():
         a = V((x, y, _surface_z(y))) + nrm * 3
         b = a + V((rr.uniform(-4, 4), -rr.uniform(8, 20), -rr.uniform(8, 20)))
         s.log(a, b, 1.3, 0.3, mat=ROOF, seg=4, noise=0, spacing=100, caps=(False, False))
+    for i in range(90):
+        x = rr.uniform(-196, 196)
+        y = rr.uniform(-200, 150)
+        a = V((x, y, _surface_z(y))) + nrm * 8
+        ln = rr.uniform(30, 80)
+        b = a + d * ln + V((rr.uniform(-5, 5), 0, 0)) + nrm * rr.uniform(0, 3)
+        s.log(a, b, 1.4, 0.4, mat=ROOF, seg=4, noise=0, spacing=100, caps=(False, False), chamfer=False)
     s.clamp_x(-200, 200)
     return s.finish()
 
@@ -285,11 +319,20 @@ def _():
 @piece("roof_finial_horns")
 def _():
     s = new("roof_finial_horns")
+    s.warp_amp = 0.5
     for sg in (-1, 1):
-        s.log((0, 0, 0), (sg * 70, 0, 130), 7, 4.5, mat=TIMB, seg=8, bend=0, spacing=40)
-        s.log((sg * 70, 0, 130), (sg * 98, 0, 190), 4.5, 1.5, mat=TIMB, seg=8, spacing=40)
-        s.blob((sg * 22, 0, 40), (9, 9, 9), IRON, sub=1, noise=0.05)
-    s.log((0, 0, -10), (0, 0, 20), 14, mat=IRON, seg=10, noise=0)
+        a = math.radians(34)
+        d = V((sg * math.sin(a), 0, math.cos(a)))
+        ex = V((math.cos(a), 0, -sg * math.sin(a)))
+        basis = (ex, V((0, 1, 0)), d)
+        s.obox(d * 70, (22, 8, 150), basis, TIMB, 2.2, seg=2, chips=0.3)
+        # carved bear-ear head at the tip
+        s.blob(d * 150 + V((0, 0, 4)), (15, 8, 14), TIMB, sub=2, noise=0.1)
+        s.blob(d * 150 + V((sg * 9, 0, 18)), (6, 5, 7), TIMB, sub=1, noise=0.1)
+        s.blob(d * 150 + V((-sg * 9, 0, 18)), (6, 5, 7), TIMB, sub=1, noise=0.1)
+        s.blob(d * 152 + V((sg * 5, -8.5, 6)), (3, 1.5, 3), IRON, sub=1, noise=0)
+    s.log((0, 0, -10), (0, 0, 30), 14, mat=IRON, seg=10, noise=0)
+    s.log((0, 0, 28), (0, 0, 52), 10, 3, mat=TIMB, seg=8)
     return s.finish()
 
 
@@ -314,6 +357,9 @@ def _leaf(name, w, h, mirror=False):
         s.box(0, w * 0.82, 8, 9.6, z - 5, z + 5, IRON, 0.5)
         s.blob((w * 0.82, 9, z), (6, 3, 6), IRON, sub=1, noise=0.0)
     s.log((w - 14, 14, h * 0.5), (w - 14, 24, h * 0.5), 3, mat=IRON, seg=6, noise=0)
+    for z in (h * 0.18, h * 0.5, h * 0.82):
+        for k in range(int(w / 18)):
+            s.blob((9 + k * 18, 8.6, z), (2.4, 1.4, 2.4), IRON, sub=1, noise=0)
     if mirror:
         s.mirror_x()
     return s.finish()
@@ -388,6 +434,10 @@ def _():
         s.log((-200, 31, z), (200, 31, z), 9, mat=TIMB, seg=8, spacing=100)
     for x in (-160, 0, 160):
         s.log((x, 31, 80), (x + 24, 31, 280), 5, mat=IRON, seg=6, noise=0)
+    for z in (110, 250):
+        for i in range(n):
+            x = -200 + sp * (i + 0.5)
+            s.log((x, 22, z - 5), (x, 22, z + 5), 12.5, mat=WALL, seg=8, noise=0.05, caps=(False, False), chamfer=False)
     s.clamp_x(-200, 200)
     return s.finish()
 
@@ -457,6 +507,9 @@ def _gate_leaf(name, mirror):
         s.box(0, w * 0.9, 16, 18, z - 8, z + 8, IRON, 0.6)
     s.box(0, w, 6, 14, 20, 40, TIMB, 1.0)
     s.blob((w - 24, 22, 220), (14, 6, 14), IRON, sub=1, noise=0)
+    for z in (60, 220, 380):
+        for k in range(7):
+            s.blob((10 + k * 19, 16.5, z), (3.2, 1.8, 3.2), IRON, sub=1, noise=0)
     if mirror:
         s.mirror_x()
     return s.finish()
@@ -522,7 +575,7 @@ def _():
         s.log((-200, -150 + k * 150, -24), (200, -150 + k * 150, -24), 13, mat=TIMB, seg=8, spacing=100)
     for i in range(20):
         y0 = -200 + i * 20 + 0.35
-        s.box(-200, 200, y0, y0 + 19.3, -10 + rr.uniform(-0.2, 0.2), 0, TIMB, 0.6)
+        s.box(-200, 200, y0, y0 + 19.3, -10 + rr.uniform(-0.2, 0.2), 0, TIMB, 0.9, res=150, chips=0.15)
     for sx in (-1, 1):
         for sy in (-1, 1):
             s.log((sx * 186, sy * 186, -40), (sx * 186, sy * 186, 130), 18, mat=TIMB, seg=10, spacing=80)
@@ -575,7 +628,7 @@ def _():
     w = 400 / n
     for i in range(n):
         x0 = -200 + i * w + 0.5
-        s.box(x0, x0 + w - 1.0, -125, 125, -10 + rr.uniform(-0.2, 0.2), 0, TIMB, 0.7)
+        s.box(x0, x0 + w - 1.0, -125, 125, -10 + rr.uniform(-0.2, 0.2), 0, TIMB, 1.0, res=130, chips=0.2)
     return s.finish()
 
 
@@ -670,6 +723,19 @@ def _():
             b = 100 * max(1 - au ** 2.4, 0.0) ** 0.62 + 2.5
             pts.append(V((u * 400, sg * b * 0.97, 105 + 170 * au ** 4.2 + 3)))
         s.tube(pts, [5.5] * len(pts), TIMB, seg=6, noise=0.0, caps=(False, False))
+    # overlapping planks (strakes), ribs inside, and the keel
+    for sg in (-1, 1):
+        for k in range(1, K - 1):
+            pts = []
+            for i in range(N + 1):
+                o = outer[i][k].co if sg < 0 else outer[i][K - 1 - k].co
+                nrm = V((0, o.y / max(abs(o.y), 1.0), -0.25)).normalized() if abs(o.y) > 1 else V((0, 0, -1))
+                pts.append(V(o) + nrm * 2.4)
+            s.tube(pts, [3.6] * len(pts), TIMB, seg=6, noise=0.0, caps=(False, False), bark=0.0)
+    for i in range(2, N - 1, 3):
+        pts = [V(inner[i][k].co) + V((0, 0, 2.5)) for k in range(K)]
+        s.tube(pts, [4.2] * K, TIMB, seg=6, noise=0.0, caps=(False, False), bark=0.0)
+    s.tube([V((i / N * 800 - 400, 0, 18 + 85 * abs(-1 + 2 * i / N) ** 3.2 - 3)) for i in range(N + 1)], [8] * (N + 1), TIMB, seg=8, noise=0.0, caps=(False, False), bark=0.0)
     # benches
     for x in (-210, -90, 30, 150):
         s.box(x, x + 26, -92, 92, 68, 76, TIMB, 1.0)
@@ -770,9 +836,14 @@ def _():
             pts.append((z, bulge))
         for t in range(6):
             (z0, r0), (z1, r1) = pts[t], pts[t + 1]
-            v = [s.bm.verts.new((math.cos(a) * r, math.sin(a) * r, z)) for a, r, z in ((a0, r0, z0), (a1, r0, z0), (a1, r1, z1), (a0, r1, z1))]
+            j = s.rnd.uniform(-0.5, 0.5)
+            v = [s.bm.verts.new((math.cos(a) * (r + j), math.sin(a) * (r + j), z)) for a, r, z in ((a0, r0, z0), (a1, r0, z0), (a1, r1, z1), (a0, r1, z1))]
             s._face(v, TIMB)
-    s.box(-34, 34, -34, 34, 84, 85, TIMB, 0) if False else None
+    for zc, zr in ((0.0, 33.0), (85.0, 33.0)):
+        cen = s.bm.verts.new((0, 0, zc + (2 if zc else 2) * (-1 if zc else 1)))
+        rim = [s.bm.verts.new((math.cos(a) * zr, math.sin(a) * zr, zc)) for a in [2 * math.pi * i / n for i in range(n)]]
+        for i in range(n):
+            s._face([cen, rim[i], rim[(i + 1) % n]] if zc == 0.0 else [cen, rim[(i + 1) % n], rim[i]], TIMB)
     for z, r in ((10, 35), (30, 38), (58, 38), (76, 35)):
         s.log((0, 0, z), (0, 0, z + 4), r + 1.5, mat=IRON, seg=16, noise=0, rough=0, caps=(False, False))
     return s.finish()
