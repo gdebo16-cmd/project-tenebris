@@ -1,0 +1,19 @@
+# Elf building kit (Dawn Elf look)
+
+Modular pieces for TenebrisUE, made with a script so they can be regenerated and tweaked.
+
+Regenerate: `blender -b -P tools/kits/elf/elf_kit.py -- <fbx dir> <render dir>`
+(or `pip install bpy` and `python elf_kit.py <fbx dir> <render dir>`; add `norender` as a third argument to skip the preview).
+
+- `fbx/` one FBX per piece, plus `PIECES.md` with each piece's size.
+- `preview/elf_kit_sheet.png` the contact sheet.
+
+Rules every piece follows:
+- 1 unit = 1 cm. Grid is 400. Walls are 400 wide x 400 high and tower levels stack every 400.
+- Pivot at ground. Walls run along +X from the pivot (x 0..400), centred on Y, inside is +Y. Towers, columns, houses, clutter are centred on the pivot.
+- One separate mesh per piece, so each can be moved on its own in the editor. Shells, floors and roofs are separate pieces.
+- Each FBX also carries UCX_ collision hulls (boxes around the solid parts, open at doors, windows and gates).
+- Quality bar matches the human kit: every stone, beam and roof tile is its own bevelled, lumpy, chipped solid; arches are real wedge stones; roofs are laid with leaf-shaped tiles. Walls are around 40k faces, house shells 280k to 340k, so use Nanite. `PIECES.md` lists faces per piece.
+- Roof tile tips overhang the eave a little, so roofs measure about 20 cm wider than their nominal size.
+- Six material slots, always in this order: M_Elf_Wall, M_Elf_Roof, M_Elf_Timber, M_Elf_Metal, M_Elf_Foliage, M_Elf_Banner. Colours in the FBX are placeholders; use Unreal materials with Custom Primitive Data (walls 0-2, roof 3-5, timber 6-8).
+- Box UVs are projected at 200 cm per tile.

@@ -1,0 +1,34 @@
+| Category | Piece | Size X x Y x Z (cm) | Faces | UCX hulls |
+|---|---|---|---|---|
+| Walls | SM_Elf_Wall_Straight | 400 x 73 x 401 | 41592 | 1 |
+| Walls | SM_Elf_Wall_Window | 400 x 75 x 401 | 39261 | 4 |
+| Walls | SM_Elf_Wall_Door | 400 x 73 x 409 | 36818 | 3 |
+| Walls | SM_Elf_Wall_Gate | 400 x 73 x 401 | 26659 | 3 |
+| Walls | SM_Elf_Wall_Pier | 91 x 91 x 457 | 8160 | 1 |
+| Walls | SM_Elf_Wall_Walk | 400 x 189 x 142 | 8924 | 2 |
+| Walls | SM_Elf_Column | 53 x 53 x 400 | 594 | 1 |
+| Walls | SM_Elf_Colonnade_Arch | 400 x 65 x 401 | 6253 | 3 |
+| Towers | SM_Elf_Tower_Base | 415 x 415 x 401 | 146760 | 8 |
+| Towers | SM_Elf_Tower_Mid | 413 x 415 x 401 | 133308 | 14 |
+| Towers | SM_Elf_Tower_Plain | 413 x 413 x 401 | 138532 | 8 |
+| Towers | SM_Elf_Tower_Top | 579 x 579 x 571 | 53565 | 1 |
+| Stairs | SM_Elf_Stairs_Narrow | 606 x 207 x 449 | 12192 | 1 |
+| Stairs | SM_Elf_Stairs_Wide | 607 x 407 x 449 | 26994 | 1 |
+| Bridges | SM_Elf_Bridge_Arch | 804 x 247 x 304 | 15206 | 1 |
+| Bridges | SM_Elf_Walkway | 401 x 204 x 403 | 12700 | 1 |
+| Houses | SM_Elf_House_Small_Shell | 886 x 886 x 410 | 277421 | 19 |
+| Houses | SM_Elf_House_Hall_Shell | 1286 x 886 x 410 | 343907 | 27 |
+| Houses | SM_Elf_Floor_800x800 | 800 x 800 x 21 | 19884 | 1 |
+| Houses | SM_Elf_Floor_1200x800 | 1200 x 800 x 21 | 25474 | 1 |
+| Houses | SM_Elf_Balcony | 381 x 144 x 141 | 6250 | 1 |
+| Roofs | SM_Elf_Roof_Swept_800x800 | 960 x 960 x 304 | 53848 | 1 |
+| Roofs | SM_Elf_Roof_LeafGable_800x800 | 888 x 959 x 279 | 44017 | 1 |
+| Roofs | SM_Elf_Roof_Terrace_800x800 | 833 x 833 x 200 | 22332 | 1 |
+| Roofs | SM_Elf_Roof_Swept_1200x800 | 1360 x 960 x 305 | 71096 | 1 |
+| Roofs | SM_Elf_Roof_LeafGable_1200x800 | 1288 x 959 x 279 | 61215 | 1 |
+| Roofs | SM_Elf_Roof_Terrace_1200x800 | 1233 x 833 x 200 | 28464 | 1 |
+| Clutter | SM_Elf_Lamp_Post | 77 x 30 x 262 | 374 | 1 |
+| Clutter | SM_Elf_Bench | 164 x 47 x 109 | 2532 | 1 |
+| Clutter | SM_Elf_Planter | 81 x 81 x 161 | 2699 | 1 |
+| Clutter | SM_Elf_Banner_Pole | 100 x 30 x 328 | 276 | 1 |
+| Clutter | SM_Elf_Hanging_Lantern | 32 x 30 x 130 | 274 | 0 |
