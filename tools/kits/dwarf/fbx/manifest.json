@@ -466,5 +466,176 @@
    42.0
   ],
   "tris": 88
+ },
+ {
+  "name": "SM_Dwarf_Harled_Wall_Straight",
+  "size": [
+   401.3,
+   78.9,
+   301.7
+  ],
+  "tris": 7428
+ },
+ {
+  "name": "SM_Dwarf_Harled_Wall_Door",
+  "size": [
+   401.3,
+   77.1,
+   301.5
+  ],
+  "tris": 14372
+ },
+ {
+  "name": "SM_Dwarf_Harled_Wall_Window",
+  "size": [
+   401.8,
+   78.5,
+   302.0
+  ],
+  "tris": 11724
+ },
+ {
+  "name": "SM_Dwarf_Harled_Corner",
+  "size": [
+   245.9,
+   246.1,
+   301.4
+  ],
+  "tris": 6592
+ },
+ {
+  "name": "SM_Dwarf_Gable_CrowStep",
+  "size": [
+   428.7,
+   76.4,
+   474.1
+  ],
+  "tris": 22188
+ },
+ {
+  "name": "SM_Dwarf_Chimney_Stack",
+  "size": [
+   92.4,
+   92.4,
+   203.3
+  ],
+  "tris": 3608
+ },
+ {
+  "name": "SM_Dwarf_Roof_Slate_Straight",
+  "size": [
+   400.4,
+   514.5,
+   264.0
+  ],
+  "tris": 10668
+ },
+ {
+  "name": "SM_Dwarf_Turf_Wall_Straight",
+  "size": [
+   402.1,
+   142.2,
+   318.1
+  ],
+  "tris": 19356
+ },
+ {
+  "name": "SM_Dwarf_Turf_Wall_Door",
+  "size": [
+   402.1,
+   140.7,
+   318.6
+  ],
+  "tris": 21508
+ },
+ {
+  "name": "SM_Dwarf_Turf_Wall_Window",
+  "size": [
+   402.6,
+   141.0,
+   318.4
+  ],
+  "tris": 21164
+ },
+ {
+  "name": "SM_Dwarf_Turf_Corner",
+  "size": [
+   271.5,
+   266.5,
+   314.3
+  ],
+  "tris": 18016
+ },
+ {
+  "name": "SM_Dwarf_Turf_Roof_Straight",
+  "size": [
+   400.4,
+   514.5,
+   217.8
+  ],
+  "tris": 8400
+ },
+ {
+  "name": "SM_Dwarf_Turf_Roof_Gable",
+  "size": [
+   23.0,
+   420.0,
+   150.0
+  ],
+  "tris": 668
+ },
+ {
+  "name": "SM_Dwarf_SeaWall_Straight",
+  "size": [
+   402.6,
+   258.1,
+   268.4
+  ],
+  "tris": 9872
+ },
+ {
+  "name": "SM_Dwarf_Harbour_Steps",
+  "size": [
+   260.9,
+   366.3,
+   241.0
+  ],
+  "tris": 7552
+ },
+ {
+  "name": "SM_Dwarf_Bollard",
+  "size": [
+   64.8,
+   64.5,
+   116.6
+  ],
+  "tris": 712
+ },
+ {
+  "name": "SM_Dwarf_Fish_Rack",
+  "size": [
+   400.4,
+   208.8,
+   248.0
+  ],
+  "tris": 11480
+ },
+ {
+  "name": "SM_Dwarf_Boat_Upturned",
+  "size": [
+   400.0,
+   190.0,
+   105.1
+  ],
+  "tris": 4332
+ },
+ {
+  "name": "SM_Dwarf_Peat_Stack",
+  "size": [
+   128.7,
+   83.1,
+   85.6
+  ],
+  "tris": 18478
  }
 ]

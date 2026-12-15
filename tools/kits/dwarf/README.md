@@ -19,4 +19,11 @@ plank boards are tilted with butt joints, and roofs are staggered copper tiles. 
 alone 350k), so turn **Nanite on** when importing. New pieces: `Roof_Hull_Hip` (540 square cap) and `Roof_Hull_End` (rounded prow, 270 long, joins a Straight at x=0).
 Names, pivots and dimensions of the v1 pieces are unchanged.
 
+Oceanside pass (v3, Icelandic and Scottish): 19 new pieces, none of the older ones changed. Three new material slots at the end (5 `M_Dwarf_Turf`,
+6 `M_Dwarf_Plaster` (use wall CPD 0-2), 7 `M_Dwarf_Slate` (roof CPD 3-5; turf also uses 3-5)).
+- Scottish: `Harled_Wall_Straight/Door/Window`, `Harled_Corner`, `Gable_CrowStep` (428 wide with its coping), `Chimney_Stack`, `Roof_Slate_Straight`.
+- Icelandic: `Turf_Wall_Straight/Door/Window` (110 thick on a boulder footing), `Turf_Corner`, `Turf_Roof_Straight`, `Turf_Roof_Gable`.
+- Shore: `SeaWall_Straight`, `Harbour_Steps`, `Bollard`, `Fish_Rack`, `Boat_Upturned`, `Peat_Stack`.
+The `--only=Name,Name` flag renders just those pieces (`render/dwarf_coast_sheet.jpg`).
+
 Not yet done: interiors, a longhouse-specific set, and the textures themselves. Not yet imported or walk-tested in Unreal.

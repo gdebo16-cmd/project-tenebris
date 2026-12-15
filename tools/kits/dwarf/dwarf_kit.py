@@ -19,8 +19,8 @@ REN_DIR = args[1] if len(args) > 1 else 'out/render'
 NO_RENDER = '--no-render' in argv
 os.makedirs(FBX_DIR, exist_ok=True); os.makedirs(REN_DIR, exist_ok=True)
 
-STONE, TIMBER, ROOF, IRON, BRASS = range(5)
-MATS = ['M_Dwarf_Stone', 'M_Dwarf_Timber', 'M_Dwarf_Roof', 'M_Dwarf_Iron', 'M_Dwarf_Brass']
+STONE, TIMBER, ROOF, IRON, BRASS, TURF, PLASTER, SLATE = range(8)
+MATS = ['M_Dwarf_Stone', 'M_Dwarf_Timber', 'M_Dwarf_Roof', 'M_Dwarf_Iron', 'M_Dwarf_Brass', 'M_Dwarf_Turf', 'M_Dwarf_Plaster', 'M_Dwarf_Slate']
 PIECES = []   # (name, bmesh)
 
 
@@ -37,7 +37,7 @@ def worked(p, cx, cy, cz, sx, sy, sz, m, rot, bev, dax):
     edges, lumpy faces and chipped corners. The face normal to `dax` is left coarse (hidden/side)."""
     r = p.r; size = (sx, sy, sz)
     stone = m == STONE
-    lump = (0.9 if stone else 0.45); chips = (2.2 if stone else 0.7); wonky = (0.55 if stone else 0.2)
+    lump, chips, wonky = {STONE: (0.9, 2.2, 0.55), TIMBER: (0.45, 0.7, 0.2), TURF: (2.0, 3.5, 1.2), PLASTER: (1.3, 1.4, 0.5)}[m]
     t = bmesh.new()
     bmesh.ops.create_cube(t, size=1.0)
     bmesh.ops.scale(t, vec=size, verts=t.verts)
@@ -82,8 +82,8 @@ def worked(p, cx, cy, cz, sx, sy, sz, m, rot, bev, dax):
 
 
 def bx(p, cx, cy, cz, sx, sy, sz, m, rot=None, bev=1.0, dax=None):
-    if m in (STONE, TIMBER) and bev >= 0.8 and max(sx, sy, sz) >= 18 and min(sx, sy, sz) >= 6:
-        return worked(p, cx, cy, cz, sx, sy, sz, m, rot, max(bev, 1.4 if m == TIMBER else 2.2), dax)
+    if m in (STONE, TIMBER, TURF, PLASTER) and bev >= 0.8 and max(sx, sy, sz) >= 18 and min(sx, sy, sz) >= 6:
+        return worked(p, cx, cy, cz, sx, sy, sz, m, rot, max(bev, 1.4 if m == TIMBER else (1.6 if m == PLASTER else 2.2)), dax)
     bm = p.bm
     verts = bmesh.ops.create_cube(bm, size=1.0)['verts']
     mat = Matrix.Translation((cx, cy, cz))
@@ -163,7 +163,7 @@ def subtract(lo, hi, cuts):
 def at(axis, u, w): return (u, w) if axis == 'x' else (w, u)
 
 
-def masonry(p, u0, u1, z0, z1, w0, w1, axis='x', holes=None, course=46, m=STONE, rough=4.5, avg=95, keep_ends=True):
+def masonry(p, u0, u1, z0, z1, w0, w1, axis='x', holes=None, course=46, m=STONE, rough=4.5, avg=95, keep_ends=True, bevr=(2.6, 4.6)):
     """Running-bond stone courses along axis. holes(zmid)->[(a,b)] along u. Blocks fit exactly between u0 and u1."""
     r = p.r
     n = max(1, round((z1 - z0) / course))
@@ -185,7 +185,7 @@ def masonry(p, u0, u1, z0, z1, w0, w1, axis='x', holes=None, course=46, m=STONE,
                 sx, sy = (w, (w1 - w0) + f + bk) if axis == 'x' else ((w1 - w0) + f + bk, w)
                 skew = r.uniform(-0.012, 0.012)
                 rot = (0, skew, 0) if axis == 'x' else (skew, 0, 0)
-                bx(p, cx, cy, (za + zb) / 2, sx, sy, zb - za, m, rot=rot, bev=r.uniform(2.6, 4.6), dax=(1 if axis == 'x' else 0))
+                bx(p, cx, cy, (za + zb) / 2, sx, sy, zb - za, m, rot=rot, bev=r.uniform(*bevr), dax=(1 if axis == 'x' else 0))
                 if r.random() < 0.10:   # a chipped or tall-set stone sits proud
                     pass
                 u += w
@@ -733,6 +733,184 @@ def make_clutter():
     PIECES.append((p.name, p.bm))
 
 
+# ---------- oceanside: Icelandic turf and Scottish harled stone ----------
+def plaster_rects(p, x0, x1, z0, z1, w0, w1, hole=None):
+    """Lime-harled wall face made of slabs around one rectangular opening."""
+    def slab(a, b, c, d):
+        if b - a > 2 and d - c > 2: bb(p, a, b, w0, w1, c, d, PLASTER, bev=1.6)
+    if hole is None: return slab(x0, x1, z0, z1)
+    a, b, c, d = hole
+    slab(x0, a, z0, z1); slab(b, x1, z0, z1); slab(a, b, z0, c); slab(a, b, d, z1)
+
+
+def quoins(p, t, h, z0=40, x=200):
+    for i in range(int((h - z0) // 50)):
+        L = 66 if i % 2 else 48
+        for s in (-1, 1):
+            bx(p, s * (x - L / 2), 0, z0 + 25 + i * 50, L, t + 8, 46, STONE, bev=3.0, dax=1)
+
+
+def surround(p, a, b, c, d, t, door=False):
+    jw = 16
+    for z in range(int(c), int(d), 40):
+        zz = min(40, d - z)
+        bx(p, a - jw / 2, 0, z + zz / 2, jw + (6 if (z // 40) % 2 else 0), t + 6, zz - 1.5, STONE, bev=2.6, dax=1)
+        bx(p, b + jw / 2, 0, z + zz / 2, jw + (0 if (z // 40) % 2 else 6), t + 6, zz - 1.5, STONE, bev=2.6, dax=1)
+    bx(p, (a + b) / 2, 0, d + 11, (b - a) + 2 * jw + 8, t + 8, 22, STONE, bev=3.5, dax=1)
+    if not door: bx(p, (a + b) / 2, -2, c - 7, (b - a) + 2 * jw + 4, t + 10, 14, STONE, bev=3, dax=1)
+
+
+def make_coast():
+    # ---- Scottish harled walls (lime-washed rubble, stone quoins and surrounds) ----
+    T2 = 64
+    def harled(name, hole=None, extra=None):
+        p = P(name)
+        masonry(p, -200, 200, 0, 40, -T2 / 2 - 4, T2 / 2 + 4, course=40, rough=3, bevr=(3, 6))
+        plaster_rects(p, -200, 200, 40, 300, -T2 / 2, T2 / 2, hole)
+        quoins(p, T2, 300)
+        if extra: extra(p)
+        PIECES.append((name, p.bm))
+    harled('SM_Dwarf_Harled_Wall_Straight')
+    def hdoor(p):
+        surround(p, -45, 45, 40, 200, T2, door=True)
+        planks(p, -45, 45, 40, 200, -4, 4, board=20); iron_band(p, -45, 45, 80, -4, 4); iron_band(p, -45, 45, 150, -4, 4)
+    harled('SM_Dwarf_Harled_Wall_Door', (-45, 45, 40, 200), hdoor)
+    def hwin(p):
+        surround(p, -34, 34, 130, 230, T2)
+        for x in (-17, 0, 17): bb(p, x - 1.5, x + 1.5, -1.5, 1.5, 130, 230, IRON, bev=.3)
+        bb(p, -34, 34, -1.5, 1.5, 180, 183, IRON, bev=.3)
+    harled('SM_Dwarf_Harled_Wall_Window', (-34, 34, 130, 230), hwin)
+    p = P('SM_Dwarf_Harled_Corner')
+    masonry(p, -T2 / 2, 200, 0, 40, -T2 / 2 - 4, T2 / 2 + 4, course=40, bevr=(3, 6)); masonry(p, T2 / 2, 200, 0, 40, -T2 / 2 - 4, T2 / 2 + 4, 'y', course=40, bevr=(3, 6))
+    bb(p, -T2 / 2, 200, -T2 / 2, T2 / 2, 40, 300, PLASTER, bev=1.6); bb(p, T2 / 2, T2 / 2 + 0.01, T2 / 2, 200, 40, 300, PLASTER, bev=0) if False else None
+    bb(p, -T2 / 2, T2 / 2, T2 / 2, 200, 40, 300, PLASTER, bev=1.6)
+    for i in range(5):
+        L = 66 if i % 2 else 48
+        bx(p, -T2 / 2 + 8 + (L - 48) / 2 * 0, -T2 / 2 + L / 2 - 6, 65 + i * 50, 48 + 16, L, 46, STONE, bev=3.0, dax=2) if False else None
+        bx(p, 0, 0, 65 + i * 50, T2 + 8 + (18 if i % 2 else 0), T2 + 8 + (0 if i % 2 else 18), 46, STONE, bev=3.2, dax=2)
+    PIECES.append((p.name, p.bm))
+    # crow-stepped gable end with coping stones
+    p = P('SM_Dwarf_Gable_CrowStep'); t = 60; wall = 230; stepH = 38; nst = 6
+    masonry(p, -200, 200, 0, 40, -t / 2 - 4, t / 2 + 4, course=40, bevr=(3, 6))
+    plaster_rects(p, -200, 200, 40, wall, -t / 2, t / 2, (-30, 30, 120, 190))
+    surround(p, -30, 30, 120, 190, t)
+    for x in (-18, 0, 18): bb(p, x - 1.5, x + 1.5, -1.5, 1.5, 120, 190, IRON, bev=.3)
+    quoins(p, t, wall)
+    for k in range(nst):
+        hw_ = 200 - 8 - k * (200 - 22) / nst; z0 = wall + k * stepH
+        plaster_rects(p, -hw_ + 4, hw_ - 4, z0, z0 + stepH, -t / 2 + 4, t / 2 - 4)
+        for sgn in (-1, 1):
+            bx(p, sgn * hw_, 0, z0 + stepH - 4, 44, t + 10, 16, STONE, bev=3.4, dax=1)   # coping stone
+            bx(p, sgn * (hw_ - 20), 0, z0 + stepH / 2, 22, t + 6, stepH - 2, STONE, bev=3, dax=1)
+    hwt = 200 - 8 - (nst - 1) * (200 - 22) / nst
+    bx(p, 0, 0, wall + nst * stepH + 6, 40, t + 10, 18, STONE, bev=3.4, dax=1)
+    bx(p, -200 + 12, 0, wall - 4, 30, t + 12, 26, STONE, bev=3.4, dax=1); bx(p, 200 - 12, 0, wall - 4, 30, t + 12, 26, STONE, bev=3.4, dax=1)  # skewputts
+    PIECES.append((p.name, p.bm))
+    p = P('SM_Dwarf_Chimney_Stack')
+    masonry(p, -38, 38, 0, 150, -38, 38, course=38, avg=40, rough=3, bevr=(2.5, 4)); masonry(p, -38, 38, 0, 150, -38, 38, 'y', course=38, avg=40, rough=3, bevr=(2.5, 4)) if False else None
+    bx(p, 0, 0, 160, 92, 92, 18, STONE, bev=4, dax=2)
+    for x in (-20, 20): lathe(p, x, 0, 169, [(16, 0), (13, 18), (15, 34)], 8, STONE)
+    PIECES.append((p.name, p.bm))
+    # slate roof (pitched gable, ridge along X) with stone ridge and skews
+    p = P('SM_Dwarf_Roof_Slate_Straight'); hw_ = 250; rise = 240
+    tiles(p, lambda x, y: rise * (1 - abs(y) / hw_), -200, 200, -hw_, hw_, 13, 44, thick=5, m=SLATE)
+    for i in range(5): bx(p, -160 + i * 80, 0, rise + 8, 78, 26, 18, STONE, bev=3.2, dax=1)
+    for sgn in (-1, 1): bb(p, -200, 200, sgn * hw_ - 6, sgn * hw_ + 8, -6, 10, TIMBER, bev=1.5)
+    PIECES.append((p.name, p.bm))
+    # ---- Icelandic turf: thick walls of cut sods on a boulder footing, grass on top ----
+    TT = 110
+    def turf_wall(name, rects=(), extra=None):
+        p = P(name)
+        masonry(p, -200, 200, 0, 60, -TT / 2 - 6, TT / 2 + 6, course=60, rough=10, avg=120, bevr=(7, 12))
+        masonry(p, -200, 200, 60, 290, -TT / 2, TT / 2, holes=rect_holes(rects), course=34, avg=75, rough=9, m=TURF, bevr=(5, 9))
+        r = p.r
+        for _ in range(70):   # grass fringe along the top
+            x = r.uniform(-195, 195); y = r.uniform(-TT / 2 + 6, TT / 2 - 6); h = r.uniform(14, 30)
+            bx(p, x, y, 290 + h / 2 - 2, r.uniform(2, 4), r.uniform(2, 4), h, TURF, rot=(r.uniform(-.3, .3), r.uniform(-.3, .3), 0), bev=0.5)
+        if extra: extra(p)
+        PIECES.append((name, p.bm))
+    turf_wall('SM_Dwarf_Turf_Wall_Straight')
+    def tdoor(p):
+        opening_frame(p, -45, 45, 60, 190, -TT / 2, TT / 2, sill=False)
+        planks(p, -45, 45, 60, 190, -TT / 2 + 14, -TT / 2 + 24, board=20)
+        iron_band(p, -45, 45, 90, -TT / 2 + 14, -TT / 2 + 24); iron_band(p, -45, 45, 160, -TT / 2 + 14, -TT / 2 + 24)
+    turf_wall('SM_Dwarf_Turf_Wall_Door', [(-45, 45, 60, 190)], tdoor)
+    def twin(p):
+        opening_frame(p, -28, 28, 150, 215, -TT / 2, TT / 2)
+        for x in (-14, 0, 14): bb(p, x - 1.5, x + 1.5, -TT / 2 + 20, -TT / 2 + 23, 150, 215, IRON, bev=.3)
+    turf_wall('SM_Dwarf_Turf_Wall_Window', [(-28, 28, 150, 215)], twin)
+    p = P('SM_Dwarf_Turf_Corner')
+    masonry(p, -TT / 2, 200, 0, 60, -TT / 2 - 6, TT / 2 + 6, course=60, rough=10, bevr=(7, 12)); masonry(p, TT / 2, 200, 0, 60, -TT / 2 - 6, TT / 2 + 6, 'y', course=60, rough=10, bevr=(7, 12))
+    masonry(p, -TT / 2, 200, 60, 290, -TT / 2, TT / 2, course=34, m=TURF, rough=9, bevr=(5, 9)); masonry(p, TT / 2, 200, 60, 290, -TT / 2, TT / 2, 'y', course=34, m=TURF, rough=9, bevr=(5, 9))
+    r = p.r
+    for _ in range(40):
+        x, y = r.uniform(-50, 195), r.uniform(-50, 195)
+        if x > 55 and y > 55: continue
+        bx(p, x, y, 300, r.uniform(2, 4), r.uniform(2, 4), r.uniform(14, 28), TURF, rot=(r.uniform(-.3, .3), r.uniform(-.3, .3), 0), bev=0.5)
+    PIECES.append((p.name, p.bm))
+    p = P('SM_Dwarf_Turf_Roof_Straight'); hw_ = 250; rise = 170
+    tiles(p, lambda x, y: rise * (1 - abs(y) / hw_) ** 0.95, -200, 200, -hw_, hw_, 7, 22, thick=24, m=TURF)
+    bb(p, -200, 200, -9, 9, rise - 2, rise + 12, TIMBER, bev=2.5)
+    for sgn in (-1, 1): bb(p, -200, 200, sgn * hw_ - 8, sgn * hw_ + 6, -4, 14, TIMBER, bev=2)
+    r = p.r
+    for _ in range(90):
+        y = r.uniform(-hw_ + 10, hw_ - 10); x = r.uniform(-195, 195)
+        bx(p, x, y, rise * (1 - abs(y) / hw_) ** 0.95 + 14, r.uniform(2, 4), r.uniform(2, 4), r.uniform(12, 26), TURF, rot=(r.uniform(-.3, .3), r.uniform(-.3, .3), 0), bev=0.5)
+    PIECES.append((p.name, p.bm))
+    p = P('SM_Dwarf_Turf_Roof_Gable'); hw_ = 250
+    prism(p, [(-hw_ + 40, 0), (hw_ - 40, 0), (0, 150)], -9, 9, TIMBER)
+    for k in range(-190, 200, 24):
+        zt = 150 * (1 - abs(k) / (hw_ - 40)) - 8
+        if zt > 12: bx(p, -12, k, 6 + zt / 2, 4, 21, zt - 6, TIMBER, rot=(0, 0, 0), bev=1.2, dax=0)
+    bb(p, -14, 14, -4, 4, 70, 120, IRON, bev=.5) if False else None
+    PIECES.append((p.name, p.bm))
+    # ---- harbour and shore ----
+    p = P('SM_Dwarf_SeaWall_Straight')
+    for i in range(4):
+        masonry(p, -200, 200, i * 62, (i + 1) * 62, -108 + i * 12, 70, course=62, rough=14, avg=135, bevr=(9, 15))
+    for k in range(4):
+        bx(p, -150 + k * 100 + p.r.uniform(-6, 6), -88, 256, 98, 170, 22, STONE, bev=9, dax=2)   # overhanging coping
+    for x in (-110, 110): torus(p, x, -84, 120, 11, 3.2, IRON, 12, 6)
+    PIECES.append((p.name, p.bm))
+    p = P('SM_Dwarf_Harbour_Steps')
+    for i in range(8):
+        bx(p, 0, -200 + i * 45 + 25, (i + 1) * 15, 260 - (i % 3) * 6, 50, (i + 1) * 30, STONE, bev=5, dax=1)
+    PIECES.append((p.name, p.bm))
+    p = P('SM_Dwarf_Bollard')
+    bx(p, 0, 0, 12, 64, 64, 24, STONE, bev=5, dax=2)
+    lathe(p, 0, 0, 24, [(22, 0), (22, 56), (16, 62), (16, 74), (25, 80), (25, 92)], 10, IRON)
+    torus(p, 0, 0, 52, 22.5, 3, IRON, 12, 5)
+    PIECES.append((p.name, p.bm))
+    p = P('SM_Dwarf_Fish_Rack')   # drying house frame hung with fish
+    for sx in (-1, 1):
+        for sy in (-1, 1): bx(p, sx * 188, sy * 48, 100, 16, 16, 200, TIMBER, bev=2.2, dax=0)
+    for z in (60, 130, 196):
+        for sy in (-1, 1): bx(p, 0, sy * 48, z, 392, 10, 12, TIMBER, bev=1.8, dax=1)
+    for k in range(18):
+        bx(p, -176 + k * 20.6, -48, 100, 8, 5, 190, TIMBER, rot=(0, 0, 0), bev=1.2) if False else None
+        bx(p, -170 + k * 20, 48, 100, 7, 5, 186, TIMBER, bev=1.0)
+    r = p.r
+    for k in range(14):
+        for z in (100, 165):
+            bx(p, -170 + k * 26 + r.uniform(-3, 3), r.uniform(-18, 18), z + r.uniform(-8, 4), 9, 4, 44, TIMBER, rot=(r.uniform(-.25, .25), 0, r.uniform(-.15, .15)), bev=1.0) if False else bx(p, -170 + k * 26 + r.uniform(-3, 3), r.uniform(-18, 18), z + r.uniform(-8, 4), 9, 4, 44, IRON, rot=(r.uniform(-.25, .25), 0, r.uniform(-.15, .15)), bev=1.0)
+    for sy in (-1, 1): bx(p, 0, sy * 52, 214, 400, 120, 6, TIMBER, rot=(sy * 0.55, 0, 0), bev=1.4, dax=2)
+    PIECES.append((p.name, p.bm))
+    p = P('SM_Dwarf_Boat_Upturned'); L = 200
+    tiles(p, lambda x, y: hull_z(y, 95, 90, 1.1) * max(1 - abs(x / L) ** 1.7, 0), -L, L, -95, 95, 12, 12, thick=5, m=TIMBER)
+    bx(p, 0, 0, 94, 396, 8, 10, TIMBER, bev=2.5, dax=1)
+    for sgn in (-1, 1): bx(p, sgn * 184, 0, 58, 12, 8, 70, TIMBER, rot=(0, sgn * 0.3, 0), bev=2.2)
+    for sgn in (-1, 1): bx(p, sgn * 110, 0, 10, 70, 60, 20, STONE, bev=5, dax=2)
+    PIECES.append((p.name, p.bm))
+    p = P('SM_Dwarf_Peat_Stack'); r = p.r
+    for row in range(6):
+        for k in range(8 - row):
+            bx(p, -70 + k * 17.5 + row * 8.5, r.uniform(-4, 4), 7 + row * 14, 16, 70, 12, TURF, rot=(0, r.uniform(-.06, .06), r.uniform(-.04, .04)), bev=1.6, dax=1) if False else None
+        for k in range(7 - row):
+            for dy in (-22, 22):
+                bx(p, -52 + k * 18 + row * 9 + r.uniform(-1.5, 1.5), dy + r.uniform(-2, 2), 7 + row * 14, 17, 34, 13, TURF, bev=1.8)
+    PIECES.append((p.name, p.bm))
+
+
 # ---------- assemble ----------
 def uv_world(me):
     uv = me.uv_layers.new(name='UVMap')
@@ -759,7 +937,7 @@ def jitter(name, bm):
 def build_scene():
     for o in list(bpy.data.objects): bpy.data.objects.remove(o)
     mats = {}
-    cols = {'M_Dwarf_Stone': (0.21, 0.22, 0.235), 'M_Dwarf_Timber': (0.16, 0.10, 0.065), 'M_Dwarf_Roof': (0.10, 0.36, 0.33), 'M_Dwarf_Iron': (0.05, 0.05, 0.06), 'M_Dwarf_Brass': (0.75, 0.52, 0.17)}
+    cols = {'M_Dwarf_Stone': (0.21, 0.22, 0.235), 'M_Dwarf_Timber': (0.16, 0.10, 0.065), 'M_Dwarf_Roof': (0.10, 0.36, 0.33), 'M_Dwarf_Iron': (0.05, 0.05, 0.06), 'M_Dwarf_Brass': (0.75, 0.52, 0.17), 'M_Dwarf_Turf': (0.17, 0.17, 0.075), 'M_Dwarf_Plaster': (0.62, 0.60, 0.54), 'M_Dwarf_Slate': (0.13, 0.15, 0.19)}
     for nme in MATS:
         m = bpy.data.materials.new(nme); m.use_nodes = True
         nt = m.node_tree; b = nt.nodes['Principled BSDF']
@@ -773,7 +951,7 @@ def build_scene():
         nt.links.new(mul.outputs['Result'], b.inputs['Base Color'])
         bump = nt.nodes.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = 0.35
         nt.links.new(no.outputs['Fac'], bump.inputs['Height']); nt.links.new(bump.outputs['Normal'], b.inputs['Normal'])
-        b.inputs['Roughness'].default_value = {'M_Dwarf_Iron': 0.45, 'M_Dwarf_Brass': 0.3}.get(nme, 0.85)
+        b.inputs['Roughness'].default_value = {'M_Dwarf_Iron': 0.45, 'M_Dwarf_Brass': 0.3, 'M_Dwarf_Slate': 0.55}.get(nme, 0.85)
         if nme in ('M_Dwarf_Iron', 'M_Dwarf_Brass'): b.inputs['Metallic'].default_value = 1.0
         m.diffuse_color = (*cols[nme], 1)
         mats[nme] = m
@@ -810,7 +988,7 @@ def export(objs):
 def render(objs, path, res=(4000, 2500)):
     sc = bpy.context.scene
     # arrange in rows, left to right
-    x = y = 0; rowh = 0; maxw = 7200; gap = 260; rows = []
+    x = y = 0; rowh = 0; maxw = 3600 if res[0] < 4000 else 7200; gap = 260; rows = []
     cur = []
     for o in objs:
         d = o.dimensions; w = max(d.x, d.y) + 40; h = max(d.y, d.x)
@@ -852,8 +1030,16 @@ def render(objs, path, res=(4000, 2500)):
 
 
 if __name__ == '__main__':
-    make_walls(); make_towers(); make_gate(); make_house(); make_clutter()
+    make_walls(); make_towers(); make_gate(); make_house(); make_clutter(); make_coast()
     objs = build_scene()
     man = export(objs)
     print('pieces', len(man))
-    if not NO_RENDER: render(objs, os.path.join(REN_DIR, 'dwarf_kit_sheet.png'))
+    only = [x.split('=', 1)[1] for x in argv if x.startswith('--only=')]
+    if only:
+        keys = only[0].split(',')
+        for o in objs: o.hide_render = not any(k in o.name for k in keys)
+        objs = [o for o in objs if not o.hide_render]
+        name, res = 'dwarf_coast_sheet.png', (3600, 2000)
+    else:
+        name, res = 'dwarf_kit_sheet.png', (4000, 2500)
+    if not NO_RENDER: render(objs, os.path.join(REN_DIR, name), res)
