@@ -9,8 +9,8 @@ from mathutils import Vector, Matrix, noise as mnoise
 V = Vector
 # Material slots (same order idea as the human kit: walls, roof, timber, ...).
 # In Unreal: Custom Primitive Data 0-2 tints walls, 3-5 roof, 6-8 timber; 1 1 1 = original colour.
-MATS = ["M_Uron_Wall", "M_Uron_Roof", "M_Uron_Timber", "M_Uron_Stone", "M_Uron_Iron", "M_Uron_Paint"]
-WALL, ROOF, TIMB, STONE, IRON, PAINT = range(6)
+MATS = ["M_Uron_Wall", "M_Uron_Roof", "M_Uron_Timber", "M_Uron_Stone", "M_Uron_Iron", "M_Uron_Paint", "M_Uron_Cloth"]
+WALL, ROOF, TIMB, STONE, IRON, PAINT, CLOTH = range(7)
 # PAINT = the Uron colours: deep red, ochre and jungle teal on carved trim, shield faces and roof bands.
 # Slots 0-4 keep their old indexes so a reimport keeps working; slot 5 is new.
 
@@ -343,7 +343,9 @@ def bear_head(s, c, k=1.0, mat=TIMB, face=(0, -1, 0)):
 
 
 def scale_shingle(s, c, ex, es, n, w, l, shape, mat, t=1.7):
-    if shape == "rd":
+    if shape == "sq":
+        pts = [(-w / 2, l / 2), (w / 2, l / 2), (w / 2, -l / 2), (-w / 2, -l / 2)]
+    elif shape == "rd":
         cy = -l / 2 + w / 2
         pts = [(-w / 2, l / 2), (w / 2, l / 2), (w / 2, cy)] + [(math.cos(-a * math.pi / 6) * w / 2, cy + math.sin(-a * math.pi / 6) * w / 2) for a in range(1, 6)] + [(-w / 2, cy)]
     else:
@@ -358,7 +360,7 @@ def scale_shingle(s, c, ex, es, n, w, l, shape, mat, t=1.7):
     s._face(back[::-1], mat)
 
 
-def scale_field(s, origin, ex, es, n, length, width_fn, course=14.0, w=26.0, mat=ROOF, paint_every=6, seed=1):
+def scale_field(s, origin, ex, es, n, length, width_fn, course=14.0, w=26.0, mat=ROOF, paint_every=6, seed=1, style="scale"):
     """Fish-scale and pointed-scale shingles in bands, with a painted row now and then: the Uron roof."""
     rr = random.Random(seed)
     row, sd = 0, 0.0
@@ -366,7 +368,10 @@ def scale_field(s, origin, ex, es, n, length, width_fn, course=14.0, w=26.0, mat
         W = width_fn(sd)
         if W < 10:
             break
-        shape = "pt" if (row // 5) % 2 else "rd"
+        if style == "plank":
+            shape = "pt" if row < 3 else ("rd" if row % 14 in (11, 12) else "sq")
+        else:
+            shape = "pt" if (row // 5) % 2 else "rd"
         painted = paint_every and row % paint_every == paint_every - 1
         x = -W / 2 - (w * 0.5 if row % 2 else 0)
         while x < W / 2 - 2:
@@ -375,11 +380,51 @@ def scale_field(s, origin, ex, es, n, length, width_fn, course=14.0, w=26.0, mat
             if b - a < 6:
                 continue
             ww = b - a
-            ln = min(w * 1.15 + course, length - sd + w * 0.4)
+            ln = min(w * 1.15 + course, length - sd + w * 0.4) if style != "plank" else min(course * 2.3, length - sd + 6)
             tilt = math.radians(rr.uniform(2.5, 6))
             es2 = (es * math.cos(tilt) + n * math.sin(tilt)).normalized()
             n2 = (n * math.cos(tilt) - es * math.sin(tilt)).normalized()
             cc = V(origin) + ex * ((a + b) / 2) + es * (sd + ln / 2) + n * (1.0 + row * 0.05 + rr.uniform(0, 0.6))
-            scale_shingle(s, cc, ex, es2, n2, ww * 0.97, ln, shape if ww > w * 0.8 else "rd", PAINT if painted else mat)
+            scale_shingle(s, cc, ex, es2, n2, ww * 0.97, ln, shape if ww > w * 0.8 else ("sq" if style == "plank" else "rd"), PAINT if painted else mat)
         sd += course
         row += 1
+
+
+def xz_prism(s, pts, y0, y1, mat):
+    """Polygon in the x-z plane, extruded along y."""
+    a = [s.bm.verts.new((x, y0, z)) for x, z in pts]
+    b = [s.bm.verts.new((x, y1, z)) for x, z in pts]
+    n = len(a)
+    for i in range(n):
+        j = (i + 1) % n
+        s._face([a[i], a[j], b[j], b[i]], mat)
+    s._face(a, mat)
+    s._face(b[::-1], mat)
+
+
+def scroll(s, cx, cz, y, R, sx=1, r=2.4, turns=1.35, mat=TIMB, tail=0.0, flip=1.0, plane="x"):
+    """A carved C-scroll (spiral) in the wall plane, facing -y (flip=1) or +y (flip=-1).
+    sx mirrors it left/right; tail adds a straight lead-in."""
+    pts, rad = [], []
+    n = 28
+    for i in range(n + 1):
+        t = i / n
+        a = math.pi * 0.5 + sx * t * turns * 2 * math.pi
+        rr = R * (1 - 0.82 * t)
+        x = cx + sx * (-1) * 0 + math.cos(a) * rr * 1.0
+        z = cz + math.sin(a) * rr
+        pts.append(V((x, y, z)) if plane == "x" else V((y, x, z)))
+        rad.append(r * (1.0 - 0.45 * t) if r else 2.0)
+    if tail:
+        a0 = math.pi * 0.5
+        base = V((cx + math.cos(a0) * R, y, cz + math.sin(a0) * R)) if plane == "x" else V((y, cx + math.cos(a0) * R, cz + math.sin(a0) * R))
+        pts = [base + V((sx * -tail, 0, 0)) if plane == "x" else base + V((0, sx * -tail, 0))] + pts
+        rad = [rad[0]] + rad
+    s.tube(pts, rad, mat, seg=6, noise=0.0, bark=0.0, rough=0.0)
+
+
+def scroll_pair(s, cx, cz, y, R=14, r=2.4, flip=1.0, mat=TIMB, plane="x"):
+    """Two mirrored scrolls joined at the centre: the lyre-like carving seen on Norse gables."""
+    scroll(s, cx - R * 0.95, cz, y, R, 1, r, mat=mat, flip=flip, plane=plane)
+    scroll(s, cx + R * 0.95, cz, y, R, -1, r, mat=mat, flip=flip, plane=plane)
+    s.blob((cx, y, cz - R * 0.2), (r * 1.4, r * 1.6, r * 1.4), mat, sub=1, noise=0.05) if plane == "x" else None

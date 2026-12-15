@@ -9,7 +9,7 @@ from mathutils import Vector as V, Matrix
 from uron_lib import *
 
 PIECES = {}
-RISE = 340.0          # roof rise over a 400 run: steep, about 40 degrees (Uron roofs are tall)
+RISE = 460.0          # roof rise over a 400 run: very steep, about 49 degrees (tall Norse gables)
 SLOPE = RISE / 400.0
 TH = math.atan(SLOPE)
 ROOF_BASE = 300.0     # underside of roof at the wall line
@@ -26,47 +26,119 @@ def new(name):
     return Piece(name)
 
 
-# ======================= WALLS (Uron stave walls) =======================
-# From the ground up: a carved sill beam, upright staves, a mid rail, and a deep carved frieze with
-# woven knotwork, painted roundels and a toothed top plate. Corner posts are bear pillars.
+# ======================= WALLS (stone ground floor, carved timber above) =======================
+PLINTH = 100.0
+
+
+def _stone_course(s, z0, z1, xa, xb, y=17.0):
+    """One course of hand-cut rubble stone between xa and xb (front and back faces share the blocks)."""
+    rr = s.rnd
+    x = xa
+    while x < xb - 1:
+        w = rr.uniform(36, 70)
+        if xb - (x + w) < 28:
+            w = xb - x
+        s.box(x + 0.8, x + w - 0.8, -y + rr.uniform(-1, 1), y + rr.uniform(-1, 1), z0 + 0.8, z1 - 0.8 + rr.uniform(-1.5, 1.5), STONE, 3.4, seg=2, chips=0.5, res=110, lump=0.9)
+        x += w
+
+
+def _stone_base(s, xo=None, top=PLINTH):
+    n = int(top / 25)
+    ch = top / n
+    for c in range(n):
+        z0, z1 = c * ch, (c + 1) * ch
+        if xo and xo[2] < z1 - 1 and xo[3] > z0 + 1:
+            if xo[0] > -199:
+                _stone_course(s, z0, z1, -200, xo[0])
+            if xo[1] < 199:
+                _stone_course(s, z0, z1, xo[1], 200)
+        else:
+            _stone_course(s, z0, z1, -200, 200)
+
+
 def _brace(s, x, z, sx, size=34):
-    """Knee brace: a triangle of carved timber in the corner between a post and the lintel."""
     for sy in (-1, 1):
         pts = [(x, z), (x + sx * size, z), (x, z - size)]
-        a = [s.bm.verts.new((px, sy * 16, pz)) for px, pz in pts]
-        b = [s.bm.verts.new((px, sy * 16 + sy * 5, pz)) for px, pz in pts]
-        for i in range(3):
-            j = (i + 1) % 3
-            s._face([a[i], a[j], b[j], b[i]], TIMB)
-        s._face(a, TIMB)
-        s._face(b[::-1], TIMB)
+        xz_prism(s, pts, sy * 14, sy * 20, TIMB)
 
 
-def _wall(name, opening=None, frame=True, bars=0):
+def _wall(name, opening=None, frame=True, bars=0, stone=False):
     s = new(name)
     rr = s.rnd
-    ZS, ZT = 30.0, 244.0                     # staves run from the sill to the frieze
     xo = opening
-    # sill beam
-    s.box(-200, 200, -17, 17, 0, 32, TIMB, 3.2, seg=2, chips=0.35, res=100)
-    # staves
-    n = 18
-    sw = 400.0 / n
-    for i in range(n):
-        xa, xb = -200 + i * sw + 0.6, -200 + (i + 1) * sw - 0.6
-        zt = ZT
-        zb = ZS
+    if stone:
+        n = 12
+        ch = 300 / n
+        for c in range(n):
+            z0, z1 = c * ch, (c + 1) * ch
+            if xo and xo[2] < z1 - 1 and xo[3] > z0 + 1:
+                if xo[0] > -199:
+                    _stone_course(s, z0, z1, -200, xo[0])
+                if xo[1] < 199:
+                    _stone_course(s, z0, z1, xo[1], 200)
+            else:
+                _stone_course(s, z0, z1, -200, 200)
         if xo:
             x0, x1, z0, z1 = xo
-            if xb > x0 and xa < x1:
-                if z0 > 0:
-                    # under a window: stave stops at the sill; above it, a short one under the frieze
-                    s.box(xa, xb, -9 + rr.uniform(-1, 1), 9, zb, z0 - 6, WALL, 1.6, seg=2, chips=0.3)
-                zb = z1 + 24
-                if zb >= zt - 10:
+            s.box(x0 - 16, x1 + 16, -20, 20, z1, z1 + 26, TIMB, 3.0, seg=2, chips=0.3)
+            s.box(x0, x1, -9, 9, z1 + 26, 300, STONE, 0)
+        s.box(-200, 200, -17, 17, 296, 306, TIMB, 2.4, seg=2, chips=0.3, res=110)
+        for k in range(20):
+            for sy in (-1, 1):
+                s.blob((-190 + k * 20, sy * 17.5, 300.5), (4.2, 1.6, 3.5), TIMB, sub=1, noise=0.1)
+    else:
+        # ground floor: cut stone to the plinth line
+        _stone_base(s, xo)
+        s.box(-200, 200, -9, 9, 0, 110, STONE, 0)
+        if xo and xo[2] < 100:
+            s.box(xo[0], xo[1], -10, 10, 0, 0.1, STONE, 0)
+        # timber frame above: sill, posts, top rail
+        ZB, ZT = PLINTH + 14, 244.0
+        s.box(-200, 200, -19, 19, PLINTH, ZB, TIMB, 2.6, seg=2, chips=0.35, res=110)
+        for i in range(5):
+            xp = -200 + i * 100 if i else -200
+            if i in (0, 4):
+                continue
+            if xo and xo[0] - 8 < -200 + i * 100 < xo[1] + 8 and xo[2] <= PLINTH + 20:
+                continue
+            s.box(-200 + i * 100 - 7, -200 + i * 100 + 7, -16, 16, ZB, ZT, TIMB, 2.4, seg=2, chips=0.3, res=100)
+        s.box(-200, 200, -18, 18, ZT, ZT + 14, TIMB, 2.6, seg=2, chips=0.35, res=110)
+        # panels: honey-coloured upright staves, a diagonal brace in every other panel
+        for i in range(4):
+            xa, xb = -200 + i * 100 + 8, -200 + (i + 1) * 100 - 8
+            hole = xo and xb > xo[0] and xa < xo[1]
+            if hole:
+                x0, x1, z0, z1 = xo
+                if z0 > PLINTH:
+                    s.box(max(xa, x0), min(xb, x1), -8, 8, ZB, z0 - 6, WALL, 1.4, seg=2, chips=0.3)
+                zbase = max(ZB, z1 + 24)
+                if zbase >= ZT - 12:
                     continue
-        s.box(xa, xb, -9 + rr.uniform(-1.2, 1.2), 9 + rr.uniform(-1, 1), zb, zt - rr.uniform(0, 3), WALL, 2.0, seg=2, chips=0.5, res=90)
-    # core behind the staves, so nothing can be seen through the gaps
+            else:
+                zbase = ZB
+            nst = int((xb - xa) / 17)
+            sw_ = (xb - xa) / nst
+            for k in range(nst):
+                s.box(xa + k * sw_ + 0.5, xa + (k + 1) * sw_ - 0.5, -8 + rr.uniform(-1, 1), 8, zbase, ZT, WALL, 1.6, seg=2, chips=0.4, res=90)
+            if not hole and i % 2 == 0:
+                ang = math.atan2(ZT - ZB, 100.0 - 16)
+                ex = V((math.cos(ang), 0, math.sin(ang)))
+                ez = V((-math.sin(ang), 0, math.cos(ang)))
+                ln = math.hypot(100.0 - 16, ZT - ZB)
+                for sy in (-1, 1):
+                    s.obox(((xa + xb) / 2, sy * 12, (ZB + ZT) / 2), (ln, 6, 12), (ex, V((0, 1, 0)), ez), TIMB, 1.8, seg=2, chips=0.3)
+        # frieze above the frame: carved scrollwork
+        s.box(-200, 200, -15, 15, ZT + 14, 296, TIMB, 2.6, seg=2, chips=0.3, res=110)
+        s.box(-200, 200, -17, 17, 296, 306, TIMB, 2.4, seg=2, chips=0.3, res=110)
+        for sy in (-1, 1):
+            for k in range(6):
+                cx = -166 + k * 66.5
+                if xo and xo[0] - 20 < cx < xo[1] + 20 and xo[3] > 230:
+                    continue
+                scroll_pair(s, cx, 270, sy * 16.5, R=11, r=2.2, flip=sy, mat=TIMB)
+            for k in range(30):
+                s.blob((-195 + k * 13.5, sy * 17.5, 300.5), (3.6, 1.6, 3.5), TIMB, sub=1, noise=0.1)
+    # core
     if xo:
         x0, x1, z0, z1 = xo
         s.box(-200, x0, -6, 6, 20, 250, WALL, 0)
@@ -76,40 +148,16 @@ def _wall(name, opening=None, frame=True, bars=0):
             s.box(x0, x1, -6, 6, 20, z0, WALL, 0)
     else:
         s.box(-200, 200, -6, 6, 20, 250, WALL, 0)
-    # mid rail (broken by the opening)
-    segs = [(-200, 200)]
-    if xo and xo[2] < 160 < xo[3]:
-        segs = [(-200, xo[0] - 14), (xo[1] + 14, 200)]
-    for a_, b_ in segs:
-        s.box(a_, b_, -13, 13, 126, 142, TIMB, 2.0, seg=2, chips=0.3, res=110)
-        for k in range(int((b_ - a_) / 40)):
-            xx = a_ + 20 + k * 40
-            s.blob((xx, -13.5, 134), (2.8, 1.4, 2.8), IRON, sub=1, noise=0)
-    # frieze: deep carved band with interlace and painted roundels
-    s.box(-200, 200, -15, 15, 244, 296, TIMB, 3.0, seg=2, chips=0.3, res=110)
-    s.box(-200, 200, -17, 17, 296, 306, TIMB, 2.4, seg=2, chips=0.3, res=110)
-    for sy in (-1, 1):
-        knot_band(s, -192, 192, sy * 15, 270, "x", amp=8.5, lam=32, side=sy, mat=TIMB, phase=0.7)
-        for xx in range(-160, 161, 80):
-            if xo and xo[0] - 10 < xx < xo[1] + 10 and sy:
-                continue
-            s.log((xx, sy * 17.5, 270), (xx, sy * 19.5, 270), 12, mat=PAINT, seg=12, noise=0.0, rough=0.0, bark=0.0, chamfer=False)
-            s.blob((xx, sy * 20.5, 270), (4.5, 1.5, 4.5), IRON, sub=1, noise=0)
-        for k in range(30):
-            s.blob((-195 + k * 13.5, sy * 17.5, 300.5), (3.6, 1.6, 3.5), TIMB, sub=1, noise=0.1)    # carved teeth
     # opening frame
     if xo:
         x0, x1, z0, z1 = xo
         if frame:
             for sx_, xe in ((-1, x0), (1, x1)):
                 px = xe - 8 if sx_ < 0 else xe + 8
-                s.box(px - 9, px + 9, -19, 19, z0, z1 + 22, TIMB, 2.8, seg=2, chips=0.35, res=100)
-                for sy in (-1, 1):
-                    for zz in range(int(z0) + 30, int(z1) + 10, 54):
-                        s.blob((px, sy * 19.5, zz), (5.5, 1.5, 9), PAINT, sub=1, noise=0.05)
-            s.box(x0 - 18, x1 + 18, -21, 21, z1, z1 + 24, TIMB, 3.0, seg=2, chips=0.35, res=110)
+                s.box(px - 9, px + 9, -21, 21, z0, z1 + 22, TIMB, 2.8, seg=2, chips=0.35, res=100)
+            s.box(x0 - 18, x1 + 18, -22, 22, z1, z1 + 24, TIMB, 3.0, seg=2, chips=0.35, res=110)
             for sy in (-1, 1):
-                knot_band(s, x0 - 8, x1 + 8, sy * 21, z1 + 12, "x", amp=5.0, lam=22, r=1.9, side=sy, mat=TIMB, phase=1.3)
+                scroll_pair(s, (x0 + x1) / 2, z1 + 12, sy * 22.5, R=min(14, (x1 - x0) / 4), r=2.0, flip=sy)
             if z0 <= 0:
                 _brace(s, x0 - 6, z1 + 4, -1, 30)
                 _brace(s, x1 + 6, z1 + 4, 1, 30)
@@ -139,44 +187,57 @@ def _():
 
 @piece("wall_log_window_400")
 def _():
-    return _wall("wall_log_window_400", (-65, 65, 120, 214), bars=2)
+    return _wall("wall_log_window_400", (-60, 60, 130, 226), bars=2)
 
 
 @piece("wall_log_slit_400")
 def _():
-    return _wall("wall_log_slit_400", (-8, 8, 110, 230), frame=False)
+    return _wall("wall_log_slit_400", (-8, 8, 120, 230), frame=False)
+
+
+@piece("wall_stone_solid_400")
+def _():
+    return _wall("wall_stone_solid_400", stone=True)
+
+
+@piece("wall_stone_door_400")
+def _():
+    return _wall("wall_stone_door_400", (-75, 75, 0, 250), stone=True)
 
 
 @piece("post_corner")
 def _():
-    """A bear pillar: flared foot, painted bands, claw marks, a carved bear head on top."""
+    """Corner post: stone foot, hewn carved timber, scroll collar and a turned cap."""
     s = new("post_corner")
     s.warp_amp = 0.5
-    s.blob((0, 0, 0), (34, 34, 26), TIMB, sub=2, noise=0.1)
-    s.log((0, 0, -30), (0, 0, 318), 23, 19, mat=TIMB, seg=14, noise=0.04, spacing=50)
-    for z, r in ((70, 24.5), (240, 21)):
-        s.log((0, 0, z), (0, 0, z + 14), r, mat=PAINT, seg=14, noise=0, rough=0, bark=0, chamfer=False)
-        s.log((0, 0, z + 14), (0, 0, z + 19), r + 1.5, mat=IRON, seg=14, noise=0, rough=0, bark=0, chamfer=False)
-    for k in range(3):
-        x = -9 + k * 9
-        s.log((x, -19.5, 120), (x + 2, -20.5, 195), 2.3, 1.0, mat=TIMB, seg=5, noise=0, caps=(True, False), bark=0, chamfer=False)
-    s.log((0, 0, 316), (0, 0, 326), 24, mat=IRON, seg=14, noise=0, rough=0, bark=0, chamfer=False)
-    bear_head(s, (0, 0, 352), 0.82, TIMB, face=(0, -1, 0))
+    s.box(-31, 31, -31, 31, -20, 70, STONE, 5.0, seg=2, chips=0.6, lump=1.0, res=45)
+    s.box(-19, 19, -19, 19, 70, 330, TIMB, 3.5, seg=2, chips=0.45, res=90)
+    for z in (96, 300):
+        s.box(-23, 23, -23, 23, z, z + 12, TIMB, 2.6, seg=2, chips=0.3)
+    for ax in range(2):
+        for sg in (-1, 1):
+            if ax == 0:
+                scroll_pair(s, 0, 200, sg * 20, R=8, r=1.8, flip=sg)
+            else:
+                scroll_pair(s, 0, 200, sg * 20, R=8, r=1.8, flip=sg, plane="y")
+    s.blob((0, 0, 346), (21, 21, 21), TIMB, sub=2, noise=0.04)
+    s.log((0, 0, 360), (0, 0, 420), 8, 2, mat=TIMB, seg=8)
     return s.finish()
 
 
 @piece("post_gable_tall")
 def _():
     s = new("post_gable_tall")
-    s.log((0, 0, -30), (0, 0, 640), 20, 16, mat=TIMB, seg=12, spacing=60)
-    for z in (120, 300, 480):
-        s.log((0, 0, z), (0, 0, z + 12), 21, mat=PAINT, seg=12, noise=0, rough=0, bark=0, chamfer=False)
-    bear_head(s, (0, 0, 676), 0.7, TIMB, face=(0, -1, 0))
+    s.box(-15, 15, -15, 15, -30, 600, TIMB, 3.0, seg=2, chips=0.4, res=120)
+    for z in (140, 320, 500):
+        s.box(-19, 19, -19, 19, z, z + 10, TIMB, 2.4, seg=2)
+    s.blob((0, 0, 618), (18, 18, 18), TIMB, sub=2, noise=0.04)
+    s.log((0, 0, 630), (0, 0, 690), 7, 2, mat=TIMB, seg=8)
     return s.finish()
 
 
 def _gable(name, flip):
-    """Stave gable: upright staves under the roof line, a carved barge board with interlace and teeth."""
+    """Gable: upright staves under the roof line, an arched window, scrollwork, and a curled barge board."""
     s = new(name)
     rr = s.rnd
     ang = math.atan2(RISE, 400)
@@ -188,43 +249,38 @@ def _gable(name, flip):
         top = 300 + RISE * ((xa + 200) / 400.0) - 12
         if top < 312:
             continue
-        s.box(xa, xb, -9, 9, 306, top, WALL, 1.8, seg=2, chips=0.4, res=100)
-    s.box(-200, 200, -6, 6, 300, 305, WALL, 0)
+        s.box(xa, xb, -8, 8, 306, top, WALL, 1.8, seg=2, chips=0.4, res=100)
     pts = [(-200, 300), (200, 300), (200, 300 + RISE - 14)]
-    a = [s.bm.verts.new((x, -6, z)) for x, z in pts]
-    b = [s.bm.verts.new((x, 6, z)) for x, z in pts]
-    for i in range(3):
-        j = (i + 1) % 3
-        s._face([a[i], a[j], b[j], b[i]], WALL)
-    s._face(a, WALL)
-    s._face(b[::-1], WALL)
+    xz_prism(s, pts, -6, 6, WALL)
+    # arched window with a carved frame
+    wx, wz, ww, wh = 90, 420, 64, 150
+    arch = [(wx - ww / 2, wz)] + [(wx + math.cos(math.pi - a * math.pi / 8) * ww / 2, wz + wh - ww / 2 + math.sin(a * math.pi / 8) * ww / 2) for a in range(0, 9)] + [(wx + ww / 2, wz)]
+    arch = [(wx - ww / 2, wz), (wx + ww / 2, wz)] + [(wx + math.cos(a * math.pi / 8) * ww / 2, wz + wh - ww / 2 + math.sin(a * math.pi / 8) * ww / 2) for a in range(0, 9)]
+    xz_prism(s, arch, -9.5, 9.5, IRON)
+    for sy in (-1, 1):
+        pts_f = [V((wx + math.cos(a * math.pi / 14) * (ww / 2 + 7), sy * 11, wz + wh - ww / 2 + math.sin(a * math.pi / 14) * (ww / 2 + 7))) for a in range(0, 15)]
+        s.tube(pts_f, [4.2] * 15, TIMB, seg=6, noise=0.0, bark=0.0, rough=0.0)
+        s.tube([V((wx - ww / 2 - 7, sy * 11, wz - 6)), V((wx - ww / 2 - 7, sy * 11, wz + wh - ww / 2))], [4.2, 4.2], TIMB, seg=6, noise=0.0, bark=0.0, rough=0.0)
+        s.tube([V((wx + ww / 2 + 7, sy * 11, wz - 6)), V((wx + ww / 2 + 7, sy * 11, wz + wh - ww / 2))], [4.2, 4.2], TIMB, seg=6, noise=0.0, bark=0.0, rough=0.0)
+        s.box(wx - ww / 2 - 12, wx + ww / 2 + 12, sy * 11 - 3, sy * 11 + 3, wz - 12, wz - 4, TIMB, 1.8, seg=2)
+        s.box(wx - 3, wx + 3, sy * 10 - 1, sy * 10 + 1, wz, wz + wh - 8, TIMB, 1)
+        scroll_pair(s, wx, wz - 38, sy * 10, R=11, r=2.0, flip=sy)
+        scroll_pair(s, 0, 330, sy * 10, R=11, r=2.0, flip=sy)
     ex = V((math.cos(ang), 0, math.sin(ang)))
     ez = V((-math.sin(ang), 0, math.cos(ang)))
     L = math.hypot(400, RISE)
     mid = V((0, 0, 300 + RISE / 2))
-    s.obox(mid - ez * 12, (L - 4, 36, 30), (ex, V((0, 1, 0)), ez), TIMB, 3.0, seg=2, chips=0.35, res=120)
+    s.obox(mid - ez * 12, (L + 36, 38, 28), (ex, V((0, 1, 0)), ez), TIMB, 3.0, seg=2, chips=0.35, res=120)
     for sy in (-1, 1):
-        pts = []
-        N = int(L / 3)
-        for i in range(N + 1):
-            t = i / N
-            u = -L / 2 + 6 + (L - 12) * t
-            ang2 = 2 * math.pi * (u + L / 2) / 34.0
-            for k in (0, 1):
-                pass
-            pts.append((u, ang2))
-        for k in range(2):
-            line = []
-            for u, ang2 in pts:
-                ph = ang2 + k * math.pi
-                pos = mid - ez * 12 + ex * u + ez * (7.5 * math.sin(ph)) + V((0, sy * (18.5 + 2.0 * math.cos(ph)), 0))
-                line.append(pos)
-            s.tube(line, [2.2] * len(line), TIMB, seg=6, noise=0.0, bark=0.0, rough=0.0)
-        for kk in range(11):
-            t = (kk + 0.5) / 11
+        for kk in range(15):
+            t = (kk + 0.5) / 15
             u = -L / 2 + L * t
-            pos = mid - ez * 31 + ex * u + V((0, sy * 6, 0))
-            s.blob(pos, (7, 3, 12), TIMB, sub=1, noise=0.1)
+            pos = mid - ez * 29 + ex * u + V((0, sy * 7, 0))
+            s.blob(pos, (6.5, 3, 11), TIMB, sub=1, noise=0.1)
+    # curled foot of the barge board
+    foot = V((-200, 0, 300)) + V((-14, 0, 6))
+    for sy in (-1, 1):
+        scroll(s, foot.x - 12, foot.z - 2, sy * 12, 17, 1, 4.0, turns=1.25, mat=TIMB)
     if flip:
         s.mirror_x()
     return s.finish()
@@ -367,54 +423,52 @@ def _():
     nrm = V((0, -math.sin(TH), math.cos(TH)))
     origin = V((0, -245, _surface_z(-245)))
     length = 445 / math.cos(TH)
-    scale_field(s, origin, ex, es, nrm, length, lambda sd: 400, course=14, w=26, seed=5)
+    scale_field(s, origin, ex, es, nrm, length, lambda sd: 400, course=16, w=19, seed=5, paint_every=0, style="plank")
     return s.finish()
 
 
 @piece("roof_ridge_400")
 def _():
-    """Ridge beam with a crest of carved teeth (bear-tooth comb) and painted collars."""
+    """Ridge: a heavy carved ridge board with a scalloped upper edge and iron ties."""
     s = new("roof_ridge_400")
     zr = _surface_z(200)
-    s.log((-200, 0, zr + 12), (200, 0, zr + 12), 21, mat=TIMB, seg=10, noise=0.04, spacing=50)
-    for k in range(16):
-        x = -187 + k * 25
-        h = 38 + (10 if k % 2 else 0)
-        s.log((x, 0, zr + 24), (x, 0, zr + 24 + h), 8.5, 1.5, mat=PAINT if k % 4 == 1 else TIMB, seg=6, noise=0.06, caps=(False, False), chamfer=False)
-        s.blob((x, 0, zr + 22), (11, 11, 6), TIMB, sub=1, noise=0.1)
-    for x in (-100, 100):
-        s.log((x, 0, zr + 12), (x + 12, 0, zr + 12), 23, mat=PAINT, seg=10, noise=0, rough=0, bark=0, chamfer=False)
-    for dx in (-195, 195):
-        s.obox((dx, 0, zr - 6), (10, 60, 30), None, TIMB, 2.0, seg=2)
+    s.box(-200, 200, -22, 22, zr - 2, zr + 26, TIMB, 3.4, seg=2, chips=0.4, res=100)
+    for sy in (-1, 1):
+        for k in range(16):
+            s.blob((-187.5 + k * 25, sy * 14, zr + 27), (10.5, 5.5, 5.0), TIMB, sub=1, noise=0.08)
+    for x in (-120, 0, 120):
+        s.box(x - 5, x + 5, -24, 24, zr - 4, zr + 30, IRON, 1.2)
     s.clamp_x(-200, 200)
     return s.finish()
 
 
 @piece("roof_finial_horns")
 def _():
-    """Crossed carved boards ending in curled claws, a painted roundel where they cross."""
+    """Crossed carved gable horns with curled, scrolled ends, like the dragon-neck gable tips of Norse halls."""
     s = new("roof_finial_horns")
     s.warp_amp = 0.4
     for sg in (-1, 1):
-        a = math.radians(32)
+        a = math.radians(26)
         d = V((sg * math.sin(a), 0, math.cos(a)))
         ex = V((math.cos(a), 0, -sg * math.sin(a)))
-        s.obox(d * 78, (26, 9, 170), (ex, V((0, 1, 0)), d), TIMB, 2.6, seg=2, chips=0.35)
-        # curled claw at the tip
-        tip = d * 163
-        pts = []
-        for i in range(26):
-            t = i / 25
-            ang = math.pi * 1.0 + t * 4.2
-            rad = 22 * (1 - t * 0.78)
-            pts.append(tip + V((sg * (math.cos(ang) * rad + 22 - 0), 0, math.sin(ang) * rad + 6)))
-        s.tube(pts, [5.5 - 3.8 * i / 25 for i in range(26)], TIMB, seg=6, noise=0.0, bark=0.0, rough=0.0)
-        for kk in range(4):
-            s.blob(d * (40 + kk * 32) + ex * 0, (5.5, 5.5, 3), PAINT, sub=1, noise=0.05)
-    s.log((0, -5, 70), (0, 6, 70), 24, mat=PAINT, seg=16, noise=0, rough=0, bark=0, chamfer=False)
-    s.log((0, 6, 70), (0, 10, 70), 10, mat=IRON, seg=10, noise=0, rough=0, bark=0, chamfer=False)
-    s.log((0, 0, -10), (0, 0, 30), 15, mat=IRON, seg=10, noise=0)
-    s.log((0, 0, 28), (0, 0, 56), 11, 3, mat=TIMB, seg=8)
+        for sy in (-1, 1):
+            pass
+        s.obox(d * 70, (38, 10, 150), (ex, V((0, 1, 0)), d), TIMB, 3.2, seg=2, chips=0.35)
+        tip = d * 140
+        # the neck curls outward then rolls into a scroll
+        pts, rad = [], []
+        for i in range(34):
+            t = i / 33
+            ang = -0.25 + t * 4.6
+            rr_ = 24 * (1 - t * 0.75)
+            pts.append(tip + V((sg * (math.sin(ang) * rr_ + 6), 0, (1 - math.cos(ang)) * rr_ * 0.9)))
+            rad.append(8.0 - 5.2 * t)
+        s.tube(pts, rad, TIMB, seg=6, noise=0.0, bark=0.0, rough=0.0)
+        s.blob(pts[-1] + V((0, 0, 0)), (5, 5, 5), IRON, sub=1, noise=0)
+    s.log((0, -6, 80), (0, 8, 80), 20, mat=TIMB, seg=14, noise=0, rough=0, bark=0, chamfer=False)
+    s.log((0, 8, 80), (0, 12, 80), 8, mat=IRON, seg=10, noise=0, rough=0, bark=0, chamfer=False)
+    s.log((0, 0, -10), (0, 0, 30), 16, mat=IRON, seg=10, noise=0)
+    s.blob((0, 0, 40), (14, 14, 14), TIMB, sub=2, noise=0.04)
     return s.finish()
 
 
@@ -506,24 +560,22 @@ def _():
 # ======================= PALISADE / GATE =======================
 @piece("palisade_400")
 def _():
-    """Palisade of split trunks: every third one carries a carved bear face, the rest are cut to claw points."""
+    """Palisade of tight split trunks cut to long points; every third one stands taller with a carved ball cap."""
     s = new("palisade_400")
     rr = s.rnd
     n = 9
     sp = 400 / n
     for i in range(n):
         x = -200 + sp * (i + 0.5)
-        h = rr.uniform(370, 440)
+        tall = i % 3 == 1
+        h = rr.uniform(440, 470) if tall else rr.uniform(370, 420)
         o = V((rr.uniform(-1, 1) * 1.5, rr.uniform(-5, 5), 0))
-        top = i % 3 == 1
-        if top:
-            s.log((x + o.x, o.y, -40), (x + o.x, o.y, h), sp * 0.5 + 0.2, sp * 0.46, mat=TIMB, seg=10, noise=0.05, spacing=80, rough=0.03)
-            bear_head(s, (x + o.x, o.y - 2, h + 22), 0.34, TIMB, face=(0, -1, 0))
+        if tall:
+            s.log((x + o.x, o.y, -40), (x + o.x, o.y, h), sp * 0.5 + 0.2, sp * 0.44, mat=TIMB, seg=10, noise=0.05, spacing=80, rough=0.03)
+            s.blob((x + o.x, o.y, h + 6), (sp * 0.5, sp * 0.5, 15), TIMB, sub=2, noise=0.05)
+            s.log((x + o.x, o.y, h + 16), (x + o.x, o.y, h + 52), 5, 1.2, mat=TIMB, seg=6, noise=0)
         else:
-            s.log((x + o.x, o.y, -40), (x + o.x * 1.5, o.y + rr.uniform(-1, 1) * 2, h), sp * 0.5 + 0.2, sp * 0.45, mat=TIMB, seg=10, tip=0.2, noise=0.05, spacing=80, rough=0.03)
-        # painted collar below the top on every log, alternating red and ochre rows of the same band
-        zc = h - 52 if not top else h - 30
-        s.log((x, o.y, zc), (x, o.y, zc + 12), sp * 0.5 + 1.2, mat=PAINT, seg=10, noise=0, rough=0, bark=0, chamfer=False)
+            s.log((x + o.x, o.y, -40), (x + o.x * 1.5, o.y + rr.uniform(-1, 1) * 2, h), sp * 0.5 + 0.2, sp * 0.45, mat=TIMB, seg=10, tip=0.25, noise=0.05, spacing=80, rough=0.03)
     for z in (110, 250):
         s.log((-200, 31, z), (200, 31, z), 9, mat=TIMB, seg=8, spacing=100)
     for x in (-160, 0, 160):
@@ -544,7 +596,8 @@ def _():
         s.log((0, 0, z), (0, 0, z + 6), 33, mat=IRON, seg=12, noise=0)
     s.log((0, 0, 120), (0, 0, 126), 35, mat=IRON, seg=12, noise=0)
     s.log((0, 0, 478), (0, 0, 488), 31, mat=IRON, seg=12, noise=0)
-    bear_head(s, (0, 0, 528), 0.95, TIMB, face=(0, -1, 0))
+    s.blob((0, 0, 510), (36, 36, 30), TIMB, sub=2, noise=0.04)
+    s.log((0, 0, 530), (0, 0, 600), 9, 2, mat=TIMB, seg=8)
     return s.finish()
 
 
@@ -572,22 +625,30 @@ def _():
 def _():
     s = new("gate_arch_400")
     for sx in (-1, 1):
-        s.log((sx * 166, 0, -40), (sx * 166, 0, 560), 34, 30, mat=TIMB, seg=12, spacing=70, noise=0.04)
+        s.box(sx * 166 - 34, sx * 166 + 34, -34, 34, -40, 560, TIMB, 4.0, seg=2, chips=0.5, res=90)
         for z in (80, 220, 360):
-            s.log((sx * 166, 0, z), (sx * 166, 0, z + 14), 36, mat=PAINT if z != 220 else IRON, seg=12, noise=0, rough=0, bark=0, chamfer=False)
-        s.log((sx * 166, 0, 556), (sx * 166, 0, 568), 34, mat=IRON, seg=12, noise=0, rough=0, bark=0, chamfer=False)
-        bear_head(s, (sx * 166, 0, 618), 1.05, TIMB, face=(0, -1, 0))
-        for k in range(3):
-            s.log((sx * 166 - 10 + k * 10, -33, 300), (sx * 166 - 8 + k * 10, -34, 400), 2.4, 1.0, mat=TIMB, seg=5, noise=0, caps=(True, False), bark=0, chamfer=False)
-    s.box(-200, 200, -22, 22, 440, 500, TIMB, 3.5, seg=2, chips=0.35, res=120)
-    s.box(-200, 200, -24, 24, 500, 520, TIMB, 3.0, seg=2, chips=0.3, res=120)
+            s.box(sx * 166 - 39, sx * 166 + 39, -39, 39, z, z + 14, IRON if z == 220 else TIMB, 3.0, seg=2)
+        for sy in (-1, 1):
+            scroll_pair(s, sx * 166, 300, sy * 35, R=14, r=2.6, flip=sy)
+            scroll_pair(s, sx * 166, 450, sy * 35, R=14, r=2.6, flip=sy)
+        # curled dragon-neck tip at the top of each post
+        pts, rad = [], []
+        base = V((sx * 166, 0, 560))
+        for i in range(34):
+            t = i / 33
+            ang = -0.25 + t * 4.6
+            rr_ = 38 * (1 - t * 0.7)
+            pts.append(base + V((sx * (math.sin(ang) * rr_ * 0.8), 0, 30 + (1 - math.cos(ang)) * rr_ * 1.3)))
+            rad.append(11 - 7 * t)
+        s.tube(pts, rad, TIMB, seg=7, noise=0.0, bark=0.0, rough=0.0)
+        s.blob(base + V((0, 0, 8)), (36, 36, 14), TIMB, sub=2, noise=0.04)
+    s.box(-200, 200, -26, 26, 440, 500, TIMB, 3.5, seg=2, chips=0.35, res=120)
+    s.box(-200, 200, -28, 28, 500, 520, TIMB, 3.0, seg=2, chips=0.3, res=120)
     for sy in (-1, 1):
-        knot_band(s, -150, 150, sy * 22, 470, "x", amp=11, lam=44, r=3.0, side=sy, mat=TIMB, phase=0.5)
+        for k in range(5):
+            scroll_pair(s, -128 + k * 64, 470, sy * 27, R=11, r=2.4, flip=sy)
         for k in range(24):
-            s.blob((-190 + k * 16.5, sy * 24.5, 520.5), (4.2, 1.8, 4.2), TIMB, sub=1, noise=0.1)
-    # trophy: a painted bear skull-shield over the gap
-    s.log((0, -24, 478), (0, -28, 478), 26, mat=PAINT, seg=16, noise=0, rough=0, bark=0, chamfer=False)
-    bear_head(s, (0, -40, 480), 0.42, TIMB, face=(0, -1, 0))
+            s.blob((-190 + k * 16.5, sy * 28.5, 520.5), (4.2, 1.8, 4.2), TIMB, sub=1, noise=0.1)
     s.clamp_x(-200, 200)
     return s.finish()
 
@@ -731,7 +792,7 @@ def _():
             nm = rot @ V((0, -math.sin(angs), math.cos(angs)))
             origin = rot @ V((0, -ya, za))
             wa, wb = ya, yb
-            scale_field(s, origin, ex, es, nm, Ls - 2, lambda sd, wa=wa, wb=wb, Ls=Ls: 2 * (wa + (wb - wa) * sd / Ls) - 4, course=14, w=26, seed=seed + k)
+            scale_field(s, origin, ex, es, nm, Ls - 2, lambda sd, wa=wa, wb=wb, Ls=Ls: 2 * (wa + (wb - wa) * sd / Ls) - 4, course=16, w=19, seed=seed + k, paint_every=0, style="plank")
         # hip beam with a curled claw at its foot
         c = rot @ V((-a0, -a0, z0))
         s.log(c + V((0, 0, 4)), rot @ V((-a1, -a1, z1 + 3)), 9, 7, mat=TIMB, seg=8, spacing=80)
@@ -869,6 +930,20 @@ def _():
         pts = [V(inner[i][k].co) + V((0, 0, 2.5)) for k in range(K)]
         s.tube(pts, [4.2] * K, TIMB, seg=6, noise=0.0, caps=(False, False), bark=0.0)
     s.tube([V((i / N * 800 - 400, 0, 18 + 85 * abs(-1 + 2 * i / N) ** 3.2 - 3)) for i in range(N + 1)], [8] * (N + 1), TIMB, seg=8, noise=0.0, caps=(False, False), bark=0.0)
+    # mast with a striped square sail (red and cream), like the ships in the reference
+    s.log((0, 0, 20), (0, 0, 520), 10, 7, mat=TIMB, seg=10, spacing=80)
+    s.log((-150, 0, 470), (150, 0, 470), 6, mat=TIMB, seg=8, spacing=80)
+    sw_, sh_, sz = 260.0, 280.0, 478.0
+    ns = 10
+    for i in range(ns):
+        xa, xb = -sw_ / 2 + sw_ * i / ns, -sw_ / 2 + sw_ * (i + 1) / ns
+        qs = []
+        for xx in (xa, xb):
+            bulge = 26 * (1 - (xx / (sw_ / 2)) ** 2)
+            qs.append([s.bm.verts.new((xx, -bulge * math.sin(math.pi * u), sz - sh_ * u)) for u in (0, 0.25, 0.5, 0.75, 1)])
+        for u in range(4):
+            s._face([qs[0][u], qs[1][u], qs[1][u + 1], qs[0][u + 1]], PAINT if i % 2 == 0 else CLOTH, smooth=True)
+            s._face([qs[0][u], qs[0][u + 1], qs[1][u + 1], qs[1][u]], PAINT if i % 2 == 0 else CLOTH, smooth=True)
     # benches
     for x in (-210, -90, 30, 150):
         s.box(x, x + 26, -92, 92, 68, 76, TIMB, 1.0)
@@ -1109,4 +1184,56 @@ def _():
             s.log((sx * 18, sy * 18, 0), (sx * 7, sy * 7, 82), 3.5, mat=IRON, seg=6, spacing=60, noise=0)
     s.log((0, 0, 82), (0, 0, 98), 34, 40, mat=IRON, seg=14, noise=0, rough=0)
     s.blob((0, 0, 97), (30, 30, 6), STONE, sub=2, noise=0.2)
+    return s.finish()
+
+
+@piece("prop_chimney_stone")
+def _():
+    """Tall stacked-stone chimney with a corbelled cap."""
+    s = new("prop_chimney_stone")
+    rr = s.rnd
+    z = 0.0
+    while z < 400:
+        h = rr.uniform(15, 24)
+        taper = 1 - z / 1400
+        w = 74 * taper
+        x = -w / 2
+        row = []
+        while x < w / 2 - 3:
+            bw = rr.uniform(20, 34)
+            if w / 2 - (x + bw) < 12:
+                bw = w / 2 - x
+            for sy in (-1, 1):
+                s.box(x + 0.6, x + bw - 0.6, sy * (w / 2 - 8) - 8, sy * (w / 2 - 8) + 8, z + 0.6, z + h - 0.6, STONE, 2.4, seg=2, chips=0.5, res=90, lump=0.8)
+            x += bw
+        for sx_ in (-1, 1):
+            s.box(sx_ * (w / 2 - 8) - 8, sx_ * (w / 2 - 8) + 8, -w / 2 + 14, w / 2 - 14, z + 0.6, z + h - 0.6, STONE, 2.4, seg=2, chips=0.5, res=90, lump=0.8)
+        z += h
+    s.box(-46, 46, -46, 46, 400, 420, STONE, 4.0, seg=2, chips=0.5, res=60, lump=1.0)
+    s.box(-38, 38, -38, 38, 420, 440, STONE, 4.0, seg=2, chips=0.5, res=60)
+    s.box(-22, 22, -22, 22, 440, 452, IRON, 2.0)
+    return s.finish()
+
+
+@piece("prop_awning_striped")
+def _():
+    """Market awning: striped cloth on a timber frame."""
+    s = new("prop_awning_striped")
+    for sx in (-1, 1):
+        s.log((sx * 150, 60, -20), (sx * 150, 60, 200), 7, mat=TIMB, seg=8, spacing=80)
+        s.log((sx * 150, -60, -20), (sx * 150, -60, 150), 7, mat=TIMB, seg=8, spacing=80)
+    s.log((-160, 60, 198), (160, 60, 198), 6, mat=TIMB, seg=8, spacing=100)
+    s.log((-160, -60, 148), (160, -60, 148), 6, mat=TIMB, seg=8, spacing=100)
+    ns = 12
+    sw_ = 320.0 / ns
+    for i in range(ns):
+        xa, xb = -160 + i * sw_, -160 + (i + 1) * sw_
+        m = PAINT if i % 2 == 0 else CLOTH
+        rows = []
+        for xx in (xa, xb):
+            rows.append([s.bm.verts.new((xx, 62 - 124 * u, 200 - 52 * u - 10 * math.sin(math.pi * u))) for u in (0, 0.33, 0.66, 1)])
+        for u in range(3):
+            s._face([rows[0][u], rows[1][u], rows[1][u + 1], rows[0][u + 1]], m, smooth=True)
+            s._face([rows[0][u], rows[0][u + 1], rows[1][u + 1], rows[1][u]], m, smooth=True)
+        s.blob(((xa + xb) / 2, -64, 148 - 6), (sw_ * 0.45, 2.5, 9), m, sub=1, noise=0.05)
     return s.finish()

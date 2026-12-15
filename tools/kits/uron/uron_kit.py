@@ -54,11 +54,12 @@ def make_mat(name, col_a, col_b, rough, scale, bump):
     return m
 
 
-make_mat("M_Uron_Wall", (0.12, 0.075, 0.045, 1), (0.30, 0.19, 0.11, 1), 0.85, 0.06, 0.5)
-make_mat("M_Uron_Roof", (0.07, 0.06, 0.05, 1), (0.24, 0.18, 0.11, 1), 0.9, 0.12, 0.6)
-make_mat("M_Uron_Timber", (0.09, 0.055, 0.035, 1), (0.22, 0.14, 0.085, 1), 0.8, 0.05, 0.5)
+make_mat("M_Uron_Wall", (0.30, 0.18, 0.07, 1), (0.62, 0.42, 0.18, 1), 0.85, 0.06, 0.5)
+make_mat("M_Uron_Cloth", (0.55, 0.50, 0.40, 1), (0.85, 0.80, 0.68, 1), 0.95, 0.05, 0.1)
+make_mat("M_Uron_Roof", (0.17, 0.05, 0.03, 1), (0.42, 0.14, 0.07, 1), 0.85, 0.12, 0.6)
+make_mat("M_Uron_Timber", (0.14, 0.07, 0.035, 1), (0.34, 0.20, 0.09, 1), 0.8, 0.05, 0.5)
 make_mat("M_Uron_Stone", (0.17, 0.17, 0.165, 1), (0.40, 0.39, 0.36, 1), 0.9, 0.04, 0.8)
-make_mat("M_Uron_Paint", (0.30, 0.04, 0.03, 1), (0.62, 0.12, 0.05, 1), 0.6, 0.15, 0.2)
+make_mat("M_Uron_Paint", (0.35, 0.04, 0.03, 1), (0.60, 0.07, 0.05, 1), 0.6, 0.15, 0.2)
 make_mat("M_Uron_Iron", (0.02, 0.02, 0.022, 1), (0.10, 0.1, 0.11, 1), 0.5, 0.2, 0.2)
 
 # ---------- build every piece ----------
@@ -131,6 +132,8 @@ place("roof_finial_horns", -600, 0, ZR + 20)
 place("roof_finial_horns", 600, 0, ZR + 20)
 place("door_single_leaf_150", 0 - 75, -400 - 12)
 place("prop_banner_pole", -700, -520)
+place("prop_chimney_stone", 360, 480)
+place("prop_awning_striped", 760, -560)
 place("prop_firewood_stack", 480, -520)
 place("prop_barrel", 230, -520)
 place("prop_barrel", 290, -540)
@@ -143,7 +146,7 @@ place("prop_shield_rack", -300, -520)
 
 # second, smaller shingle-roofed hall (one cell wide, two deep)
 bx, by = 1500, 100
-place("wall_log_window_400", bx, by - 400)
+place("wall_stone_door_400", bx, by - 400)
 place("wall_log_solid_400", bx, by + 400, rz=180)
 place("floor_plank_400", bx, by - 200)
 place("floor_plank_400", bx, by + 200)
@@ -151,8 +154,8 @@ for y in (by - 200, by + 200):
     for ex in (bx - 200, bx + 200):
         place("wall_log_door_400" if (ex > bx and y > by) else "wall_log_solid_400", ex, y, rz=90)
         place("gable_half_R_400" if y < by else "gable_half_L_400", ex, y, rz=90)
-place("roof_slope_thatch_400", bx, by - 200)
-place("roof_slope_thatch_400", bx, by + 200, rz=180)
+place("roof_slope_shingle_400", bx, by - 200)
+place("roof_slope_shingle_400", bx, by + 200, rz=180)
 place("roof_ridge_400", bx, by)
 for x in (bx - 200, bx + 200):
     for y in (by - 400, by + 400):
