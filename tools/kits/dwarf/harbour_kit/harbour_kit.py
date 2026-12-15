@@ -430,6 +430,122 @@ def p_lantern():
     for a in (-1, 1):
         for b in (-1, 1): box('iron', (a * .08, -.43 + b * .08, -.37), (.015, .015, .24), bev=0)
 
+# ---------------- harbour docks ----------------
+DECK_W = 3.0        # dock width (y), sections are MOD long along x; pivot at the left end, centre line, deck top
+PILE_D = 3.2        # how far piles reach below the deck
+
+def lathe(m, prof, seg=16, M=None, tint=None, wob=0.0):
+    """Surface of revolution about local z from [(r, z), ...] (bottom to top), capped."""
+    bm = bag(m); lay = bm.loops.layers.color['Col']; M = M or Matrix()
+    tint = tint or (R.uniform(.8, 1.1),) * 3; sd = Vector((R.uniform(0, 50), R.uniform(0, 50), 0))
+    rings = []
+    for r, z in prof:
+        ring = []
+        for k in range(seg):
+            a = 2 * pi * k / seg; rr = r * (1 + wob * noise.noise(Vector((cos(a) * 2, sin(a) * 2, z * 1.5)) + sd))
+            ring.append(bm.verts.new(M @ Vector((rr * cos(a), rr * sin(a), z))))
+        rings.append(ring)
+    fs = []
+    for r0, r1 in zip(rings, rings[1:]):
+        for k in range(seg): fs.append(bm.faces.new((r0[k], r0[(k + 1) % seg], r1[(k + 1) % seg], r1[k])))
+    fs.append(bm.faces.new(rings[-1])); fs.append(bm.faces.new(rings[0][::-1]))
+    for f in fs:
+        for l in f.loops: l[lay] = (*tint, 1.0)
+
+def torus(m, c, R0, r, M=None, seg=20, sseg=8, tint=(1, 1, 1)):
+    bm = bag(m); lay = bm.loops.layers.color['Col']; M = (M or Matrix()); vs = []
+    for i in range(seg):
+        a = 2 * pi * i / seg; row = []
+        for j in range(sseg):
+            b = 2 * pi * j / sseg
+            p = Vector(((R0 + r * cos(b)) * cos(a), (R0 + r * cos(b)) * sin(a), r * sin(b)))
+            row.append(bm.verts.new(M @ (Vector(c) + p)))
+        vs.append(row)
+    for i in range(seg):
+        for j in range(sseg):
+            f = bm.faces.new((vs[i][j], vs[(i + 1) % seg][j], vs[(i + 1) % seg][(j + 1) % sseg], vs[i][(j + 1) % sseg]))
+            for l in f.loops: l[lay] = (*tint, 1.0)
+
+def pile(x, y, top=-.12, r=.17, bottom=-PILE_D):
+    """Round log pile, slightly crooked, with a chopped top and weed-dark base."""
+    prof = [(r * 1.02, bottom), (r, bottom + .5), (r * .98, top - .3), (r * .96, top - .02), (r * .85, top)]
+    lathe('wood_deck', prof, seg=14, M=Matrix.Translation((x, y, 0)) @ Euler((R.uniform(-.03, .03), R.uniform(-.03, .03), R.uniform(0, 3))).to_matrix().to_4x4(),
+          tint=(R.uniform(.6, .85),) * 3, wob=.06)
+
+def deck(x0, x1):
+    """Planks running across the dock (along y), with gaps, nail heads, under-structure and piles at x0."""
+    x = x0
+    while x < x1 - .02:
+        w = min(R.uniform(.2, .27), x1 - x)
+        if x1 - (x + w) < .1: w = x1 - x
+        tn = R.uniform(.65, 1.1)
+        box('wood_deck', (x + w / 2, R.uniform(-.03, .03), -.035 + R.uniform(-.008, .006)), (w - .014, DECK_W + R.uniform(-.06, .02), .07),
+            M=None, bev=.008, seg=2, tint=(tn, tn * .98, tn * .95), warp=.006, cuts=6)
+        for yy in (-1.3, 0, 1.3):
+            for dx in (-.05, .05): box('iron', (x + w / 2 + dx, yy, .002), (.022, .022, .01), bev=.004)
+        x += w
+    for yy in (-1.3, 0, 1.3):                       # stringers along the dock
+        beam((x0, yy, -.17), (x1, yy, -.17), .16, .2, m='wood_deck', pin=True)
+    beam((x0, -DECK_W / 2 - .05, -.36), (x0, DECK_W / 2 + .05, -.36), .22, .24, m='wood_deck', warp=.004)  # cap beam on the piles
+    for yy in (-1.4, 1.4): pile(x0, yy, top=-.48)
+    for s in (-1, 1):                               # fender logs along both edges
+        beam((x0, s * (DECK_W / 2 + .07), -.12), (x1, s * (DECK_W / 2 + .07), -.12), .14, .16, m='wood_deck', bev=.04, warp=.01, pin=True)
+    # cross bracing between the piles
+    beam((x0 + .05, -1.4, -.6), (x0 + .05, 1.4, -2.1), .1, .14, m='wood_deck', warp=.004)
+
+def p_dock(): deck(0, MOD)
+
+def p_dock_end():
+    """Dock section with the end closed: piles and cap at both ends, a curb log across the end and two
+    mooring posts with rope."""
+    deck(0, MOD)
+    beam((MOD, -DECK_W / 2 - .05, -.36), (MOD, DECK_W / 2 + .05, -.36), .22, .24, m='wood_deck', warp=.004)
+    for yy in (-1.4, 1.4): pile(MOD, yy, top=-.48)
+    beam((MOD + .06, -DECK_W / 2 - .1, -.12), (MOD + .06, DECK_W / 2 + .1, -.12), .14, .16, m='wood_deck', bev=.04, warp=.01)
+    for yy in (-1.2, 1.2): bollard(MOD - .25, yy)
+
+def bollard(x, y, h=.85):
+    pile(x, y, top=h, r=.15, bottom=-1.0)
+    for k in range(3):   # rope wraps
+        torus('rope', (0, 0, 0), .16, .028, M=Matrix.Translation((x, y, h - .25 - k * .07)) @ Euler((R.uniform(-.1, .1), R.uniform(-.1, .1), 0)).to_matrix().to_4x4())
+
+def p_mooring(): bollard(0, 0)
+
+def p_dock_steps():
+    """Steps from the deck edge down toward the water, 1.2 m wide, leaving the -y side at deck height 0."""
+    n = 6; rise, run = .22, .3
+    for k in range(n):
+        z = -rise * (k + 1); y = -DECK_W / 2 - .1 - run * k - run / 2
+        tn = R.uniform(.7, 1.05)
+        box('wood_deck', (0, y, z + .03), (1.2, run - .02, .06), bev=.008, seg=2, tint=(tn,) * 3, warp=.004, cuts=4)
+    for s in (-1, 1):
+        beam((s * .64, -DECK_W / 2 - .05, -.02), (s * .64, -DECK_W / 2 - .1 - run * n - .1, -rise * n - .2), .08, .26, m='wood_deck', warp=.004)
+        pile(s * .7, -DECK_W / 2 - .1 - run * n, top=-rise * n - .1, r=.13)
+
+def p_crate():
+    s = .7
+    for k in range(4):   # slats on each side
+        for ax in range(2):
+            for sg in (-1, 1):
+                c = [0, 0, (k + .5) * s / 4]; c[ax] = sg * s / 2
+                sz = [s, s, s / 4 - .012]; sz[ax] = .03
+                box('wood_deck', tuple(c), tuple(sz), bev=.006, tint=(R.uniform(.8, 1.15),) * 3)
+    box('wood_deck', (0, 0, s - .015), (s - .02, s - .02, .03), bev=.006, cuts=3)
+    for ax in range(2):
+        for sg in (-1, 1):
+            for e in (-1, 1):
+                c = [0, 0, s / 2]; c[ax] = sg * (s / 2 + .015); c[1 - ax] = e * (s / 2 - .04)
+                sz = [.07, .07, s]; sz[ax] = .03
+                box('wood_dark', tuple(c), tuple(sz), bev=.008)
+
+def p_barrel():
+    h = 1.0; prof = [(.3 + .07 * sin(pi * k / 10), h * k / 10) for k in range(11)]
+    lathe('wood_door', prof, seg=24, wob=.01)
+    for z in (.12, .3, .7, .88):
+        r = .3 + .07 * sin(pi * z / h) + .006
+        torus('iron', (0, 0, z), r, .012, seg=28, sseg=6)
+    lathe('wood_door', [(.3, h - .02), (.3, h - .01)], seg=24)
+
 PIECES = [
     ('HB_Wall_Ground_2m', lambda: p_ground('plain')),
     ('HB_Wall_Ground_Window_2m', lambda: p_ground('window')),
@@ -452,6 +568,12 @@ PIECES = [
     ('HB_Roof_End_Snow_1m', lambda: snow_part(-END, 0)),
     ('HB_Chimney', p_chimney),
     ('HB_Lantern', p_lantern),
+    ('HB_Dock_2m', p_dock),
+    ('HB_Dock_End_2m', p_dock_end),
+    ('HB_Dock_Steps', p_dock_steps),
+    ('HB_Mooring_Post', p_mooring),
+    ('HB_Crate', p_crate),
+    ('HB_Barrel', p_barrel),
 ]
 
 # ---------------- materials ----------------
@@ -462,6 +584,8 @@ MATS = {
     'wood_door': mat('M_Wood_Door', (.12, .07, .04), .65, grain=(6, 6, .25), bump=.3, scale=4),
     'shingle': mat('M_Shingle', (.055, .062, .075), .62, bump=.35, scale=9),
     'snow': ms_mat('M_Snow_Megascans', 'uekmbi2dy', 2.0, sss=.1),
+    'wood_deck': mat('M_Wood_Deck', (.16, .145, .125), .78, grain=(1.5, 6, 1.5), bump=.4, scale=4),
+    'rope': mat('M_Rope', (.42, .34, .22), .85, bump=.5, scale=40),
     'iron': mat('M_Iron', (.04, .04, .045), .5, metal=.8, bump=.2),
     'glow': mat('M_Glow', (.9, .55, .25), .4, emit=(1.0, .55, .22)),
 }
@@ -534,6 +658,12 @@ put('HB_Roof_End_1m', 0, -HY, TOP); put('HB_Roof_End_Snow_1m', 0, -HY, TOP)
 put('HB_Roof_End_1m', 0, HY, TOP, rot=180); put('HB_Roof_End_Snow_1m', 0, HY, TOP, rot=180)
 put('HB_Chimney', 1.2, 1.9, RH + TOP - 3.4)
 put('HB_Lantern', .95, -HY - .02, 2.75)
+# a dock running out from the shore in front of the house, to the left of the path
+for i in range(4): put('HB_Dock_2m' if i < 3 else 'HB_Dock_End_2m', -4.2, -9.0 - 2 * i, 0, rot=-90)
+put('HB_Dock_Steps', -4.2 + 0, -13.0, 0, rot=-90)
+put('HB_Mooring_Post', -2.4, -11.0, 0)
+put('HB_Crate', -4.8, -10.2, 0, rot=12); put('HB_Crate', -4.7, -10.25, .7, rot=-20)
+put('HB_Barrel', -3.5, -9.8, 0); put('HB_Barrel', -3.6, -12.3, 0, rot=40)
 
 # ground (render only, not part of the kit)
 bpy.ops.mesh.primitive_grid_add(x_subdivisions=160, y_subdivisions=160, size=40, location=(0, -6, 0))
@@ -541,11 +671,31 @@ g = bpy.context.object
 for v in g.data.vertices:
     q = Vector((v.co.x * .35, v.co.y * .35, 0))
     path = math.exp(-((v.co.x) ** 2) / 1.2) * (1 if v.co.y + 6 < -3.5 else 0)
-    v.co.z = noise.noise(q) * .12 + noise.noise(q * 4) * .03 - path * .06
+    wy = v.co.y - 6   # world y (the grid sits at y = -6)
+    edge = -8.3 + noise.noise(Vector((v.co.x * .18, 3.3, 0))) * 1.6
+    shore = min(1.0, max(0.0, (edge - wy) / 1.6)) ** 1.4   # land until y = -8, then a bank down into the water
+    v.co.z = noise.noise(q) * .12 + noise.noise(q * 4) * .03 - path * .06 * (1 - shore) - shore * 2.6
 ca = g.data.color_attributes.new('Col', 'BYTE_COLOR', 'CORNER')
 for d in ca.data: d.color = (1, 1, 1, 1)
 g.data.materials.append(MATS['snow'])
 for p in g.data.polygons: p.use_smooth = True
+BAGS.clear(); seed('shore')   # boulders along the bank (render only)
+for k in range(70):
+    x = R.uniform(-19, 19)
+    if abs(x + 4.2) < 1.9: continue
+    e = -8.3 + noise.noise(Vector((x * .18, 3.3, 0))) * 1.6
+    sz = R.uniform(.5, 1.4)
+    stone((x, e - R.uniform(.3, 1.4), -R.uniform(.5, 1.1)), (sz * R.uniform(.9, 1.5), sz, sz * R.uniform(.6, .9)), rot=(R.uniform(-.3, .3), R.uniform(-.3, .3), R.uniform(0, 3)), lump=.04, round_=.12, res=.2)
+me_ = bpy.data.meshes.new('rocks'); bm_ = BAGS['stone']; bm_.to_mesh(me_); bm_.free(); BAGS.clear()
+ro = bpy.data.objects.new('rocks', me_); sc.collection.objects.link(ro); me_.materials.append(MATS['stone'])
+for p_ in me_.polygons: p_.use_smooth = True
+bpy.ops.mesh.primitive_plane_add(size=60, location=(0, -25, -1.2)); wat = bpy.context.object
+wm = bpy.data.materials.new('Water'); wm.use_nodes = True; wb = wm.node_tree.nodes['Principled BSDF']
+wb.inputs['Base Color'].default_value = (.01, .025, .03, 1); wb.inputs['Roughness'].default_value = .06
+wn = wm.node_tree.nodes.new('ShaderNodeTexNoise'); wn.inputs['Scale'].default_value = 3
+bp_ = wm.node_tree.nodes.new('ShaderNodeBump'); bp_.inputs['Strength'].default_value = .08
+wm.node_tree.links.new(wn.outputs['Fac'], bp_.inputs['Height']); wm.node_tree.links.new(bp_.outputs['Normal'], wb.inputs['Normal'])
+wat.data.materials.append(wm)
 
 w = bpy.data.worlds.new('w'); w.use_nodes = True; bg = w.node_tree.nodes['Background']
 bg.inputs['Color'].default_value = (.42, .5, .62, 1); bg.inputs['Strength'].default_value = .55; sc.world = w
@@ -556,10 +706,10 @@ for p, e in (((.0, -HY - 1.2, 1.6), 60), ((.95, -HY - .9, 2.3), 25)):
     lo = bpy.data.objects.new('warm', l); sc.collection.objects.link(lo); lo.location = p
 cam = bpy.data.cameras.new('c'); cam.lens = 26; co = bpy.data.objects.new('c', cam); sc.collection.objects.link(co); sc.camera = co
 CAM = os.environ.get('CAM', 'front')
-co.location = (-9.0, -16.5, 2.2) if CAM == 'front' else (12.0, 14.0, 4.0)
-d = Vector((0.3, 0, 6.2)) - co.location; co.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+co.location = {'front': (-9.0, -16.5, 2.2), 'back': (12.0, 14.0, 4.0), 'dock': (-13.5, -21.0, 3.2)}[CAM]
+d = (Vector((-1.5, -6, 3.2)) if CAM == 'dock' else Vector((0.3, 0, 6.2))) - co.location; co.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
 sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True
-sc.render.resolution_x, sc.render.resolution_y = (1600, 1200) if CAM == 'front' else (900, 675)
+sc.render.resolution_x, sc.render.resolution_y = (1600, 1200) if CAM in ('front', 'dock') else (900, 675)
 sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'
 sc.render.filepath = OUTDIR + '/harbour_kit_house%s.png' % ('' if CAM == 'front' else '_' + CAM)
 bpy.ops.render.render(write_still=True)

@@ -284,5 +284,83 @@
    "M_Iron",
    "M_Glow"
   ]
+ },
+ {
+  "name": "HB_Dock_2m",
+  "tris": 8260,
+  "size_cm": [
+   226,
+   329,
+   321
+  ],
+  "slots": [
+   "M_Wood_Deck",
+   "M_Iron"
+  ]
+ },
+ {
+  "name": "HB_Dock_End_2m",
+  "tris": 12096,
+  "size_cm": [
+   243,
+   330,
+   406
+  ],
+  "slots": [
+   "M_Wood_Deck",
+   "M_Iron",
+   "M_Rope"
+  ]
+ },
+ {
+  "name": "HB_Dock_Steps",
+  "tris": 3120,
+  "size_cm": [
+   165,
+   209,
+   328
+  ],
+  "slots": [
+   "M_Wood_Deck"
+  ]
+ },
+ {
+  "name": "HB_Mooring_Post",
+  "tris": 1096,
+  "size_cm": [
+   38,
+   38,
+   186
+  ],
+  "slots": [
+   "M_Wood_Deck",
+   "M_Rope"
+  ]
+ },
+ {
+  "name": "HB_Crate",
+  "tris": 1196,
+  "size_cm": [
+   76,
+   76,
+   70
+  ],
+  "slots": [
+   "M_Wood_Deck",
+   "M_Wood_Dark"
+  ]
+ },
+ {
+  "name": "HB_Barrel",
+  "tris": 1960,
+  "size_cm": [
+   75,
+   75,
+   100
+  ],
+  "slots": [
+   "M_Wood_Door",
+   "M_Iron"
+  ]
  }
 ]
