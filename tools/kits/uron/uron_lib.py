@@ -24,6 +24,8 @@ class Piece:
         s.seed = (zlib.crc32(name.encode()) % 1000) / 7.0
         s.recalc = True
         s.warp_amp = 0.8
+        s.sculpt = False
+        s.keep = []   # faces whose facing is set by hand (relief sheets)
 
     # ---------- raw helpers ----------
     def _face(s, verts, mat, uvs=None, smooth=False):
@@ -72,7 +74,7 @@ class Piece:
                 j1 = (j + 1) % seg
                 u0, u1 = j / seg * circ, (j + 1) / seg * circ
                 s._face([rings[i][j], rings[i][j1], rings[i + 1][j1], rings[i + 1][j]], mat,
-                        [(u0, arc[i] / uvscale), (u1, arc[i] / uvscale), (u1, arc[i + 1] / uvscale), (u0, arc[i + 1] / uvscale)],
+                        [(arc[i] / uvscale, u0), (arc[i] / uvscale, u1), (arc[i + 1] / uvscale, u1), (arc[i + 1] / uvscale, u0)],
                         smooth=True)
         for end, cap in ((0, caps[0]), (n - 1, caps[1])):
             if not cap or radii[end] < 1.0:
@@ -123,7 +125,7 @@ class Piece:
         s.tube(pts, rad, mat, seg, noise, caps, rough=rough, bark=bark)
 
     # ---------- boxes ----------
-    def obox(s, c, size, basis=None, mat=TIMB, bevel=1.0, seg=1, lump=None, wonky=None, chips=None, res=None):
+    def obox(s, c, size, basis=None, mat=TIMB, bevel=1.0, seg=1, lump=None, wonky=None, chips=None, res=None, plain=False):
         """A hand-worked solid (same idea as the human kit's block()): rounded edges, uneven faces,
         slightly wonky corners and optional chipped edges."""
         ex, ey, ez = basis if basis else (V((1, 0, 0)), V((0, 1, 0)), V((0, 0, 1)))
@@ -143,12 +145,17 @@ class Piece:
         for v in bm.verts:
             v.co += V((rr.uniform(-1, 1), rr.uniform(-1, 1), rr.uniform(-1, 1))) * wonky
         half = V(size) / 2
+        longi = max(range(3), key=lambda i: size[i])
+        if plain:
+            lump = 0.1
+        if s.sculpt and res is None and not plain:
+            res = 3.5 if mat in (WALL, TIMB, STONE) else None
         if r > 0.05 or lump > 0.01:
             rcut = max(r, 0.4)
             for axis in range(3):
                 h = half[axis]
                 cuts = [-h + rcut, h - rcut, -h + rcut * 0.35, h - rcut * 0.35]
-                step = res if res else max(10.0, size[axis] / 7.0)
+                step = (min(res, 3.5) if s.sculpt and not plain and mat in (WALL, TIMB, STONE) else res) if res else max(10.0, size[axis] / 7.0)
                 n = int(size[axis] / step)
                 cuts += [-h + size[axis] * i / (n + 1) for i in range(1, n + 1)]
                 nrm = V([1 if i == axis else 0 for i in range(3)])
@@ -169,11 +176,32 @@ class Piece:
                 f = 0.07
                 wave = mnoise.noise(pnt * f * 4 + seed) + 0.45 * mnoise.noise(pnt * f * 13 + seed)
                 chip = max(0.0, mnoise.noise(pnt * f * 8 + seed * 3) - 0.2) * chips if edge >= 2 else 0.0
-                moves.append((v, pnt + nn * (wave * lump - chip)))
+                extra = 0.0
+                if plain:
+                    extra = 0.0
+                elif s.sculpt and mat in (WALL, TIMB, ROOF):
+                    # sculpted grain: streaks and the odd split along the length of the timber
+                    pa = pnt.copy()
+                    pa[longi] *= 0.1
+                    g = mnoise.noise(pa * 1.6 + seed) * 0.12 + mnoise.noise(pa * 4.0 + seed * 2) * 0.05
+                    ck = abs(mnoise.noise(pa * 0.3 + seed * 5))
+                    crack = max(0.0, 0.035 - ck) / 0.035 * 0.7
+                    extra = g - crack
+                elif s.sculpt and mat == STONE:
+                    extra = -max(0.0, mnoise.noise(pnt * 0.09 + seed) - 0.25) * 1.6 + mnoise.noise(pnt * 0.6 + seed) * 0.25
+                moves.append((v, pnt + nn * (wave * lump - chip + extra)))
             for v, q in moves:
                 v.co = q
+        uvl = bm.loops.layers.uv.verify()
+        ou, ov = rr.uniform(0, 5), rr.uniform(0, 5)
         for f in bm.faces:
             f.material_index = mat
+            nax = max(range(3), key=lambda i: abs(f.normal[i]))
+            others = [i for i in range(3) if i != nax]
+            if longi in others:
+                others = [longi] + [i for i in others if i != longi]
+            for lp in f.loops:
+                lp[uvl].uv = (lp.vert.co[others[0]] / 100 + ou, lp.vert.co[others[1]] / 100 + ov)
         m = Matrix.Translation(c) @ Matrix((ex, ey, ez)).transposed().to_4x4()
         bmesh.ops.transform(bm, matrix=m, verts=bm.verts)
         # copy into the piece
@@ -181,7 +209,7 @@ class Piece:
         for v in bm.verts:
             mp[v] = s.bm.verts.new(v.co)
         for f in bm.faces:
-            nf = s._face([mp[v] for v in f.verts], mat, smooth=False)
+            nf = s._face([mp[v] for v in f.verts], mat, [tuple(lp[uvl].uv) for lp in f.loops], smooth=False)
         bm.free()
 
     def box(s, x0, x1, y0, y1, z0, z1, mat=TIMB, bevel=1.0, seg=1, **kw):
@@ -245,7 +273,8 @@ class Piece:
         elif s.warp_amp:
             s.warp(s.warp_amp * 0.7)
         if s.recalc:
-            bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+            keep = set(s.keep)
+            bmesh.ops.recalc_face_normals(bm, faces=[f for f in bm.faces if f not in keep])
         for f in bm.faces:
             if f.tag:
                 continue
@@ -353,11 +382,13 @@ def scale_shingle(s, c, ex, es, n, w, l, shape, mat, t=1.7):
     front = [s.bm.verts.new(V(c) + ex * x + es * y + n * (t / 2)) for x, y in pts]
     back = [s.bm.verts.new(V(c) + ex * x + es * y - n * (t / 2)) for x, y in pts]
     m = len(pts)
+    ou, ov = s.rnd.uniform(0, 9), s.rnd.uniform(0, 9)
+    uv = [(y / 100 + ou, x / 100 + ov) for x, y in pts]
     for i in range(m):
         j = (i + 1) % m
-        s._face([front[i], front[j], back[j], back[i]], mat)
-    s._face(front, mat)
-    s._face(back[::-1], mat)
+        s._face([front[i], front[j], back[j], back[i]], mat, [uv[i], uv[j], uv[j], uv[i]])
+    s._face(front, mat, uv)
+    s._face(back[::-1], mat, uv[::-1])
 
 
 def scale_field(s, origin, ex, es, n, length, width_fn, course=14.0, w=26.0, mat=ROOF, paint_every=6, seed=1, style="scale"):

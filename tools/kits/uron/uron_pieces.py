@@ -7,6 +7,8 @@ Tower, floor, palisade pieces: centred in their cell.
 import math
 from mathutils import Vector as V, Matrix
 from uron_lib import *
+import uron_sculpt as SC
+SCULPT = True
 
 PIECES = {}
 RISE = 460.0          # roof rise over a 400 run: very steep, about 49 degrees (tall Norse gables)
@@ -23,7 +25,9 @@ def piece(name):
 
 
 def new(name):
-    return Piece(name)
+    s = Piece(name)
+    s.sculpt = SCULPT
+    return s
 
 
 # ======================= WALLS (stone ground floor, carved timber above) =======================
@@ -128,14 +132,17 @@ def _wall(name, opening=None, frame=True, bars=0, stone=False):
                 for sy in (-1, 1):
                     s.obox(((xa + xb) / 2, sy * 12, (ZB + ZT) / 2), (ln, 6, 12), (ex, V((0, 1, 0)), ez), TIMB, 1.8, seg=2, chips=0.3)
         # frieze above the frame: carved scrollwork
-        s.box(-200, 200, -15, 15, ZT + 14, 296, TIMB, 2.6, seg=2, chips=0.3, res=110)
+        s.box(-200, 200, -15, 15, ZT + 14, 296, TIMB, 2.6, seg=2, chips=0.3, res=110, plain=True)
         s.box(-200, 200, -17, 17, 296, 306, TIMB, 2.4, seg=2, chips=0.3, res=110)
+        zf0, zf1 = ZT + 16, 294
+        spans = [(-196, 196)]
+        if xo and xo[3] + 24 > zf0:
+            spans = [(a_, b_) for a_, b_ in ((-196, xo[0] - 20), (xo[1] + 20, 196)) if b_ - a_ > 30]
+        for a_, b_ in spans:
+            hm = SC.scroll_panel(b_ - a_, zf1 - zf0, seed=int(a_ + 500))
+            SC.relief(s, hm, (a_, -15, zf0), (1, 0, 0), (0, 0, 1), (0, -1, 0), b_ - a_, zf1 - zf0, TIMB)
+            SC.relief(s, hm, (b_, 15, zf0), (-1, 0, 0), (0, 0, 1), (0, 1, 0), b_ - a_, zf1 - zf0, TIMB)
         for sy in (-1, 1):
-            for k in range(6):
-                cx = -166 + k * 66.5
-                if xo and xo[0] - 20 < cx < xo[1] + 20 and xo[3] > 230:
-                    continue
-                scroll_pair(s, cx, 270, sy * 16.5, R=11, r=2.2, flip=sy, mat=TIMB)
             for k in range(30):
                 s.blob((-195 + k * 13.5, sy * 17.5, 300.5), (3.6, 1.6, 3.5), TIMB, sub=1, noise=0.1)
     # core
@@ -154,10 +161,17 @@ def _wall(name, opening=None, frame=True, bars=0, stone=False):
         if frame:
             for sx_, xe in ((-1, x0), (1, x1)):
                 px = xe - 8 if sx_ < 0 else xe + 8
-                s.box(px - 9, px + 9, -21, 21, z0, z1 + 22, TIMB, 2.8, seg=2, chips=0.35, res=100)
-            s.box(x0 - 18, x1 + 18, -22, 22, z1, z1 + 24, TIMB, 3.0, seg=2, chips=0.35, res=110)
-            for sy in (-1, 1):
-                scroll_pair(s, (x0 + x1) / 2, z1 + 12, sy * 22.5, R=min(14, (x1 - x0) / 4), r=2.0, flip=sy)
+                s.box(px - 9, px + 9, -21, 21, z0, z1 + 22, TIMB, 2.8, seg=2, chips=0.35, res=100, plain=True)
+            s.box(x0 - 18, x1 + 18, -22, 22, z1, z1 + 24, TIMB, 3.0, seg=2, chips=0.35, res=110, plain=True)
+            lw = x1 - x0 + 32
+            hm = SC.plait(lw, 20, 3, seed=7)
+            SC.relief(s, hm, (x0 - 16, -22, z1 + 2), (1, 0, 0), (0, 0, 1), (0, -1, 0), lw, 20, TIMB)
+            SC.relief(s, hm, (x1 + 16, 22, z1 + 2), (-1, 0, 0), (0, 0, 1), (0, 1, 0), lw, 20, TIMB)
+            jh = z1 + 20 - z0 - 4
+            hmj = SC.plait(jh, 15, 2, seed=9)
+            for xe, px in ((x0, x0 - 8), (x1, x1 + 8)):
+                SC.relief(s, hmj, (px + 7.5, -21, z0 + 2), (0, 0, 1), (-1, 0, 0), (0, -1, 0), jh, 15, TIMB)
+                SC.relief(s, hmj, (px - 7.5, 21, z0 + 2), (0, 0, 1), (1, 0, 0), (0, 1, 0), jh, 15, TIMB)
             if z0 <= 0:
                 _brace(s, x0 - 6, z1 + 4, -1, 30)
                 _brace(s, x1 + 6, z1 + 4, 1, 30)
@@ -211,15 +225,15 @@ def _():
     s = new("post_corner")
     s.warp_amp = 0.5
     s.box(-31, 31, -31, 31, -20, 70, STONE, 5.0, seg=2, chips=0.6, lump=1.0, res=45)
-    s.box(-19, 19, -19, 19, 70, 330, TIMB, 3.5, seg=2, chips=0.45, res=90)
+    s.box(-19, 19, -19, 19, 70, 330, TIMB, 3.5, seg=2, chips=0.45, res=90, plain=True)
     for z in (96, 300):
         s.box(-23, 23, -23, 23, z, z + 12, TIMB, 2.6, seg=2, chips=0.3)
-    for ax in range(2):
-        for sg in (-1, 1):
-            if ax == 0:
-                scroll_pair(s, 0, 200, sg * 20, R=8, r=1.8, flip=sg)
-            else:
-                scroll_pair(s, 0, 200, sg * 20, R=8, r=1.8, flip=sg, plane="y")
+    hm = SC.plait(180, 34, 2, seed=11)
+    for k in range(4):
+        a = k * math.pi / 2
+        n = V((math.sin(a), -math.cos(a), 0))
+        side = V((math.cos(a), math.sin(a), 0))
+        SC.relief(s, hm, n * 19 - side * 17 + V((0, 0, 112)), (0, 0, 1), side, n, 180, 34, TIMB)
     s.blob((0, 0, 346), (21, 21, 21), TIMB, sub=2, noise=0.04)
     s.log((0, 0, 360), (0, 0, 420), 8, 2, mat=TIMB, seg=8)
     return s.finish()
@@ -265,18 +279,25 @@ def _gable(name, flip):
         s.box(wx - ww / 2 - 12, wx + ww / 2 + 12, sy * 11 - 3, sy * 11 + 3, wz - 12, wz - 4, TIMB, 1.8, seg=2)
         s.box(wx - 3, wx + 3, sy * 10 - 1, sy * 10 + 1, wz, wz + wh - 8, TIMB, 1)
         scroll_pair(s, wx, wz - 38, sy * 10, R=11, r=2.0, flip=sy)
-        scroll_pair(s, 0, 330, sy * 10, R=11, r=2.0, flip=sy)
     ex = V((math.cos(ang), 0, math.sin(ang)))
     ez = V((-math.sin(ang), 0, math.cos(ang)))
     L = math.hypot(400, RISE)
     mid = V((0, 0, 300 + RISE / 2))
-    s.obox(mid - ez * 12, (L + 36, 38, 28), (ex, V((0, 1, 0)), ez), TIMB, 3.0, seg=2, chips=0.35, res=120)
+    s.obox(mid - ez * 12, (L + 36, 38, 28), (ex, V((0, 1, 0)), ez), TIMB, 3.0, seg=2, chips=0.35, res=120, plain=True)
+    hmb = SC.plait(L + 30, 24, 3, seed=13)
+    SC.relief(s, hmb, mid - ez * 24 - ex * ((L + 30) / 2) + V((0, -19, 0)), ex, ez, (0, -1, 0), L + 30, 24, TIMB)
+    SC.relief(s, hmb, mid - ez * 24 + ex * ((L + 30) / 2) + V((0, 19, 0)), -ex, ez, (0, 1, 0), L + 30, 24, TIMB)
     for sy in (-1, 1):
         for kk in range(15):
             t = (kk + 0.5) / 15
             u = -L / 2 + L * t
             pos = mid - ez * 29 + ex * u + V((0, sy * 7, 0))
             s.blob(pos, (6.5, 3, 11), TIMB, sub=1, noise=0.1)
+    # carved scroll board across the gable foot
+    s.box(-60, 190, -11, 11, 312, 380, TIMB, 2.4, seg=2, chips=0.3, plain=True)
+    hmg = SC.scroll_panel(246, 64, seed=17)
+    SC.relief(s, hmg, (-58, -11, 314), (1, 0, 0), (0, 0, 1), (0, -1, 0), 246, 64, TIMB)
+    SC.relief(s, hmg, (188, 11, 314), (-1, 0, 0), (0, 0, 1), (0, 1, 0), 246, 64, TIMB)
     # curled foot of the barge board
     foot = V((-200, 0, 300)) + V((-14, 0, 6))
     for sy in (-1, 1):
