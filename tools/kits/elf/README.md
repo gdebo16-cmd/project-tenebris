@@ -27,3 +27,6 @@ Trees made more prevalent: much thicker bark roots (two counter-spirals) wrappin
 
 ## v5 (2026-12-15)
 Grown-from-tree look (Gabe reference): `grown_wall()` covers towers and houses with flowing bark strands that part around each opening; nested grown rib arches frame pointed windows (marble tracery, window boxes with leaves and blooms); planked doors; twisted rope band under roofs; slate roofs with moss. Towers keep a marble core showing between strands; houses are pale living wood. Close-up camera: ELF_FOCUS=<name> ELF_FZ ELF_FSCALE.
+
+## v6 (2026-12-15)
+Arches, tree pillars, elegance: `braid()` twists strands into living pillars and arches. New: Tree_Pillar (400), Tree_Pillar_Tall (800), Tree_Pillar_Vault (top fans into 4 ribs that meet neighbours placed 400 apart), Grown_Arch_400 / Grown_Arch_800 (sit on two pillars; pivot on the spring line, feet at +-span/2), Grown_Gate (800 wide, ~1200 tall), Tower_Spire. Doors get pillar-and-arch portals; roofs are steeper and taller, roof ribs are wood.

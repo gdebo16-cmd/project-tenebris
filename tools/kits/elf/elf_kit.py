@@ -670,7 +670,7 @@ def voussoirs(pc, outline, depth, ring=17.0, res=30.0):
 
 
 # ---------------------------------------------------------------- grown walls: living wood that parts around pointed windows
-def grown_wall(pc, loop, H, T, openings, core_mat=TIM, strand_gap=19.0, periodic=True, top_rope=False, planters=True):
+def grown_wall(pc, loop, H, T, openings, core_mat=TIM, strand_gap=19.0, periodic=True, top_rope=False, planters=True, portal=True):
     """A wall grown from a tree: a core (wood or marble) covered by flowing bark strands that part around each
     opening, which is framed by nested grown ribs with tracery. periodic=True: strands meet the next level at z=H."""
     rng = pc.rng
@@ -775,6 +775,11 @@ def grown_wall(pc, loop, H, T, openings, core_mat=TIM, strand_gap=19.0, periodic
                 x = x1
             for bz in (40, 140):
                 box(pc, (-half + 4, -6, bz), (half - 4, -4, bz + 7), METAL)
+            if portal:  # an entrance portal: two slim tree pillars and a tall grown arch in front of the door
+                px, py = half + 40, -(T / 2 + 52)
+                for x in (-px, px):
+                    tree_pillar(pc, x, py, spring + 40, R=9.0, strands=4)
+                grown_arch(pc, -px, px, spring + 40, rise_k=1.25, y=py, R=7.0, inner=False)
         pc.pop()
 
 
@@ -1161,7 +1166,7 @@ def dome_ribs(pc, P, count, a, b):
             s = min(0.985, j / 12)
             p = P(th, s) + Vector((0, 0, 2.2))
             if prev is not None:
-                seg_block(pc, WALL, prev, p, 9, 8, bevel=2.2, lump=0.4, res=40, chips=0.8)
+                seg_block(pc, TIM, prev, p, 9, 8, bevel=2.2, lump=0.4, res=40, chips=0.8)
             prev = p
 
 
@@ -1182,9 +1187,9 @@ def make_dome_roof(name, a, b, kind, z0=G):
     over = 62
     A, B = a + over, b + over
     if kind == "swept":
-        P = dome_surface(A, B, z0, 190, 24, 0.85, 0.12)
+        P = dome_surface(A, B, z0, 420, 30, 1.05, 0.04)
     else:  # lotus: a taller, more pointed petal dome
-        P = dome_surface(A, B, z0, 300, 24, 0.72, 0.0)
+        P = dome_surface(A, B, z0, 620, 30, 1.25, 0.0)
     dome_solid(pc, P, 12)
     dome_tiles(pc, P, A, B)
     dome_ribs(pc, P, 8 if A < 520 else 10, A, B)
@@ -1297,6 +1302,153 @@ def make_tower(name, kind):
                 rad.append(20 * (1 - t) ** 0.8 + 4.0)
             tube(pc, pts, rad, seg=8)
     hull_ring(pc, loop, H, openings, T)
+    return pc.finish("Towers")
+
+
+
+# ---------------------------------------------------------------- braids: twisted living-wood pillars and arches
+def braid(pc, pts, R, n=4, turns=1.5, sr=7.0, rfn=None, mat=TIM, core=True, phase=0.0, seg=8):
+    """n strands twisted round a centre line (dense list of points). rfn(u) scales the twist radius along it."""
+    P = [Vector(p) for p in pts]
+    m = len(P)
+    cum = [0.0]
+    for i in range(1, m):
+        cum.append(cum[-1] + (P[i] - P[i - 1]).length)
+    Lt = max(cum[-1], 1e-6)
+    t0 = (P[1] - P[0]).normalized()
+    ref = Vector((1, 0, 0)) if abs(t0.x) < 0.9 else Vector((0, 1, 0))
+    nrm = (ref - t0 * ref.dot(t0)).normalized()
+    frames = []
+    for i in range(m):
+        t = (P[min(i + 1, m - 1)] - P[max(i - 1, 0)]).normalized()
+        nrm = (nrm - t * nrm.dot(t)).normalized()
+        frames.append((nrm.copy(), t.cross(nrm)))
+    for k in range(n):
+        sp, rr = [], []
+        for i in range(m):
+            u = cum[i] / Lt
+            a = phase + TAU * k / n + TAU * turns * u
+            sc = rfn(u) if rfn else 1.0
+            nn, bb = frames[i]
+            sp.append(P[i] + (nn * math.cos(a) + bb * math.sin(a)) * R * sc)
+            rr.append(sr * (0.75 + 0.25 * sc) * (1 + 0.12 * math.sin(u * 23 + k)))
+        tube(pc, sp, rr, seg=seg, mat=mat, wobble=0.12)
+    if core:
+        tube(pc, P, [R * 0.8 * (rfn(cum[i] / Lt) if rfn else 1.0) for i in range(m)], seg=10, mat=mat, wobble=0.05)
+
+
+def line_pts(a, b, n=30):
+    a, b = Vector(a), Vector(b)
+    return [a.lerp(b, i / n) for i in range(n + 1)]
+
+
+def arch_pts(x0, x1, z, rise_k=1.0, y=0.0, n=16):
+    """Pointed arch centre line from (x0, z) to (x1, z), in the plane y."""
+    half = (x1 - x0) / 2
+    return [Vector((x, y, zz)) for x, zz in pointed_arch((x0 + x1) / 2, z, half, rise_k, n)]
+
+
+def tree_pillar(pc, x, y, H, R=14.0, roots=True, strands=5, turns=1.3):
+    def rf(u):
+        return 1.0 + 1.1 * max(0.0, 1 - u / 0.12) ** 2 + 0.35 * max(0.0, (u - 0.9) / 0.1) ** 2
+    braid(pc, line_pts((x, y, 0), (x, y, H), 40), R, n=strands, turns=turns, sr=R * 0.48, rfn=rf, phase=pc.rng.uniform(0, TAU))
+    if roots:
+        for k in range(5):
+            a = TAU * (k + pc.rng.uniform(-0.2, 0.2)) / 5
+            pts, rad = [], []
+            for i in range(10):
+                t = i / 9
+                r = R * 1.6 + R * 4.5 * t
+                pts.append((x + r * math.cos(a + 0.2 * t), y + r * math.sin(a + 0.2 * t), R * 3.2 * (1 - t) ** 1.6 + 2))
+                rad.append(R * 0.6 * (1 - t) ** 0.8 + 2.0)
+            tube(pc, pts, rad, seg=7)
+
+
+def grown_arch(pc, x0, x1, z, rise_k=1.05, y=0.0, R=9.0, inner=True, curl=True, leaves=True):
+    """A pointed arch of twisted strands springing at height z, with an inner tracery arch, an eye and a curling finial."""
+    rng = pc.rng
+    pts = arch_pts(x0, x1, z, rise_k, y, n=18)
+    braid(pc, pts, R, n=3, turns=4.0, sr=R * 0.6, phase=rng.uniform(0, TAU))
+    apex = max(pts, key=lambda p: p.z)
+    half = (x1 - x0) / 2
+    if inner and half > 120:  # two inner sub-arches and an eye, like stone tracery but grown
+        cx = (x0 + x1) / 2
+        ins = 0.16 * half
+        for a0, a1 in ((x0 + ins, cx), (cx, x1 - ins)):
+            tube(pc, arch_pts(a0, a1, z + 0.12 * half, rise_k, y, n=10), [R * 0.4] * 21, seg=7, wobble=0.1)
+        sub_top = z + 0.12 * half + rise_k * (cx - x0 - ins) * math.sqrt(3) / 2 * 1.0
+        ez = (sub_top + apex.z) / 2
+        er = max(10.0, (apex.z - sub_top) / 2 - R * 1.6)
+        tube(pc, [(cx + er * math.cos(TAU * i / 20), y, ez + er * math.sin(TAU * i / 20)) for i in range(21)], [R * 0.4] * 21, seg=7, wobble=0.1)
+        tube(pc, [(cx, y, z + 0.12 * half), (cx, y, z - 0.1 * half)], [R * 0.45, R * 0.2], seg=7)  # hanging drop
+    if curl:  # strands run on past the apex and curl back like a finial
+        for side in (-1, 1):
+            c = [apex, apex + Vector((side * 6, 0, 30)), apex + Vector((side * 24, 0, 62)), apex + Vector((side * 44, 0, 58)),
+                 apex + Vector((side * 48, 0, 40)), apex + Vector((side * 38, 0, 32))]
+            tube(pc, c, [R * 0.7, R * 0.6, R * 0.5, R * 0.4, R * 0.3, R * 0.2], seg=7, wobble=0.1)
+    if leaves:
+        for u in (0.18, 0.35, 0.65, 0.82):
+            p = pts[int(u * (len(pts) - 1))]
+            leaf_cluster(pc, p + Vector((0, -R, -R)), Vector((0, -0.3, -1)), count=8, size=16, spread=1.0)
+
+
+def make_tree_pillar(name, H, vault=False):
+    pc = Piece(name)
+    tree_pillar(pc, 0, 0, H, R=16.0 if H <= G else 20.0)
+    if vault:  # the top fans out into four ribs that meet the neighbouring pillars' ribs half-way (pillars every 400)
+        for k in range(4):
+            ang = TAU * k / 4
+            d = Vector((math.cos(ang), math.sin(ang), 0))
+            c = [Vector((0, 0, H - 60)) + d * 10]
+            for i in range(1, 15):
+                t = i / 14
+                # quarter of a pointed arch: up and out to the midpoint, 180 above the pillar top
+                phi = t * math.pi / 3  # equilateral pointed arch: centre 400 away, so ribs from neighbours meet in a point
+                c.append(Vector((0, 0, H - 60)) + d * (400 - 400 * math.cos(phi)) + Vector((0, 0, 0.75 * 400 * math.sin(phi))))
+            braid(pc, c, 6.0, n=2, turns=2.0, sr=5.0, core=True, phase=k)
+            leaf_cluster(pc, c[7] + Vector((0, 0, -8)), Vector((d.x * 0.4, d.y * 0.4, -1)), count=8, size=16)
+    pc.hull_box(-18, 18, -18, 18, 0, H)
+    return pc.finish("Arches")
+
+
+def make_grown_arch(name, span, rise_k):
+    """Sits on top of two tree pillars (pivot on the spring line, feet at x = +-span/2)."""
+    pc = Piece(name)
+    grown_arch(pc, -span / 2, span / 2, 0, rise_k=rise_k, R=10.0 if span <= G else 13.0)
+    return pc.finish("Arches")
+
+
+def make_grown_gate(name="SM_Elf_Grown_Gate"):
+    """A tall gateway: two great twisted trunks rising into a pointed arch with tracery, 800 wide."""
+    pc = Piece(name)
+    H = 600.0
+    for x in (-320, 320):
+        tree_pillar(pc, x, 0, H, R=30.0, strands=7, turns=1.1)
+        pc.hull_box(x - 34, x + 34, -34, 34, 0, H)
+    grown_arch(pc, -320, 320, H, rise_k=1.15, R=18.0)
+    for x in (-320, 320):  # small side spires on the trunks
+        braid(pc, line_pts((x, 0, H), (x, 0, H + 160), 16), 10.0, n=3, turns=1.5, sr=6.0, rfn=lambda u: 1 - 0.8 * u)
+        leaf_cluster(pc, (x, 0, H + 150), (0, 0, 1), count=10, size=20)
+    return pc.finish("Arches")
+
+
+def make_tower_spire(name="SM_Elf_Tower_Spire"):
+    """A tall slender slate needle on a tower drum, with grown ribs spiralling up to a gold finial."""
+    pc = Piece(name)
+    A = 200 + 46
+    P = dome_surface(A, A, 0, 760, 30, 1.25, 0.0)
+    dome_solid(pc, P, 12, K=72, M=30)
+    dome_tiles(pc, P, A, A)
+    for k in range(4):
+        c = []
+        for i in range(30):
+            sv = 0.02 + 0.95 * i / 29
+            c.append(P(TAU * k / 4 + 1.6 * sv, sv) + Vector((0, 0, 6)))
+        tube(pc, c, [8 - 6 * i / 29 for i in range(30)], seg=7)
+        for sv_i in (8, 16, 23):
+            leaf_cluster(pc, c[sv_i], Vector((math.cos(TAU * k / 4), math.sin(TAU * k / 4), 0.8)), count=6, size=14)
+    finial(pc, P(0, 0.995).z - 6, 12, 150)
+    pc.hull_box(-200, 200, -200, 200, 0, 30)
     return pc.finish("Towers")
 
 
@@ -1706,6 +1858,13 @@ def build_all(only=None):
         ("SM_Elf_Tower_Mid", lambda: make_tower("SM_Elf_Tower_Mid", "mid")),
         ("SM_Elf_Tower_Plain", lambda: make_tower("SM_Elf_Tower_Plain", "plain")),
         ("SM_Elf_Tower_Top", make_tower_top),
+        ("SM_Elf_Tower_Spire", make_tower_spire),
+        ("SM_Elf_Tree_Pillar", lambda: make_tree_pillar("SM_Elf_Tree_Pillar", G)),
+        ("SM_Elf_Tree_Pillar_Tall", lambda: make_tree_pillar("SM_Elf_Tree_Pillar_Tall", 2 * G)),
+        ("SM_Elf_Tree_Pillar_Vault", lambda: make_tree_pillar("SM_Elf_Tree_Pillar_Vault", G, vault=True)),
+        ("SM_Elf_Grown_Arch_400", lambda: make_grown_arch("SM_Elf_Grown_Arch_400", G, 1.1)),
+        ("SM_Elf_Grown_Arch_800", lambda: make_grown_arch("SM_Elf_Grown_Arch_800", 2 * G, 1.0)),
+        ("SM_Elf_Grown_Gate", make_grown_gate),
         ("SM_Elf_Trunk_Base", lambda: make_trunk("SM_Elf_Trunk_Base", "base")),
         ("SM_Elf_Trunk_Mid", lambda: make_trunk("SM_Elf_Trunk_Mid", "mid")),
         ("SM_Elf_Trunk_Crown", lambda: make_trunk("SM_Elf_Trunk_Crown", "crown")),
@@ -1869,7 +2028,8 @@ def main():
     layout = [
         [N("Lamp_Post"), N("Bench"), N("Planter"), N("Banner_Pole"), N("Hanging_Lantern"), N("Balcony")],
         [N("Wall_Straight"), N("Wall_Window"), N("Wall_Door"), N("Wall_Gate"), N("Wall_Pier"), N("Wall_Walk"), N("Column"), N("Colonnade_Arch")],
-        [[N("Tower_Base"), N("Tower_Mid"), N("Tower_Top")], [N("Trunk_Base"), N("Trunk_Mid"), N("Trunk_Crown")], N("Tower_Plain"), N("Stairs_Spiral"), N("Stairs_Narrow"), N("Bridge_Arch"), N("Walkway")],
+        [[N("Tree_Pillar"), N("Grown_Arch_400")], N("Tree_Pillar_Tall"), N("Tree_Pillar_Vault"), N("Tree_Pillar_Vault"), N("Grown_Arch_800"), N("Grown_Gate")],
+        [[N("Tower_Base"), N("Tower_Mid"), N("Tower_Spire")], [N("Tower_Base"), N("Tower_Mid"), N("Tower_Top")], [N("Trunk_Base"), N("Trunk_Mid"), N("Trunk_Crown")], N("Tower_Plain"), N("Stairs_Spiral"), N("Stairs_Narrow"), N("Bridge_Arch"), N("Walkway")],
         [[N("House_Small_Shell"), N("Roof_Swept_800x800")], [N("House_Small_Shell"), N("Roof_LeafGable_800x800")], [N("House_Small_Shell"), N("Roof_Canopy_800x800")],
          [N("House_Hall_Shell"), N("Roof_LeafGable_1200x800")]],
     ]
