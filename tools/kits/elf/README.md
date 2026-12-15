@@ -39,3 +39,6 @@ Closer to the reference photo: Gable_Wall_400 (gable end, apex 920, tall gothic 
 
 ## v9 (2026-12-15)
 Gable_Wall_Door_400 (entrance, sunburst door head, knot window above), Gable_Wall_800 + Roof_Gable_800 (great hall, apex 1300), Wall_Grown_Knot, Stairs_Grown_200 (Stairs_Narrow footprint), Floor_Grown_400, Arbor_400, and grown clutter: Lamp_Grown (glass seed-pod), Bench_Grown, Planter_Grown, Banner_Grown.
+
+## v10 (2026-12-15)
+Wall styles: Wall_Grown_Woven (wattle), Wall_Grown_Lattice (open trellis), Wall_Grown_Marble (ashlar in wood frames), Wall_Grown_Arcade (walk-through), Wall_Grown_Roots. Shading: every mesh carries a vertex colour "Shade" (exported to FBX): R = crevice light (multiply), G = worn convex edges (lighten), B = moss/grime mask (blend moss). Preview materials use it plus AO; M_Elf_Glass glows.

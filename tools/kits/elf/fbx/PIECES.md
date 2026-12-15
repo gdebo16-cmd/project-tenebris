@@ -27,6 +27,11 @@
 | Walls | SM_Elf_Gable_Wall_800 | 854 x 93 x 1386 | 70058 | 3 |
 | Roofs | SM_Elf_Roof_Gable_800 | 445 x 887 x 1018 | 218360 | 2 |
 | Walls | SM_Elf_Wall_Grown_Knot | 400 x 93 x 402 | 21652 | 1 |
+| Walls | SM_Elf_Wall_Grown_Woven | 461 x 97 x 415 | 15834 | 1 |
+| Walls | SM_Elf_Wall_Grown_Lattice | 421 x 67 x 405 | 11516 | 1 |
+| Walls | SM_Elf_Wall_Grown_Marble | 408 x 115 x 407 | 43490 | 1 |
+| Walls | SM_Elf_Wall_Grown_Arcade | 416 x 67 x 419 | 16096 | 5 |
+| Walls | SM_Elf_Wall_Grown_Roots | 442 x 141 x 416 | 13846 | 1 |
 | Stairs | SM_Elf_Stairs_Grown_200 | 622 x 219 x 552 | 16536 | 1 |
 | Houses | SM_Elf_Floor_Grown_400 | 404 x 400 x 38 | 8238 | 1 |
 | Arches | SM_Elf_Arbor_400 | 432 x 313 x 536 | 21816 | 6 |

@@ -49,7 +49,7 @@ def reset_scene():
     return sc
 
 
-def material(name, stops, scale, rough=0.85, bump=0.6, metal=0.0, stretch=(1, 1, 1), detail=9):
+def material(name, stops, scale, rough=0.85, bump=0.6, metal=0.0, stretch=(1, 1, 1), detail=9, moss=0.0, glow=0.0, grain=0.0, wear=0.3):
     """Procedural stand-in. stops = [(position, (r, g, b)), ...] for the colour ramp."""
     m = bpy.data.materials.new(name)
     m.use_nodes = True
@@ -71,12 +71,86 @@ def material(name, stops, scale, rough=0.85, bump=0.6, metal=0.0, stretch=(1, 1,
     for el, (pos, col) in zip(els, stops):
         el.position = pos
         el.color = (*col, 1)
-    link(tex.outputs["Fac"], ramp.inputs["Fac"])
-    link(ramp.outputs["Color"], bsdf.inputs["Base Color"])
+    fac_src = tex.outputs["Fac"]
+    if grain:  # long fibrous grain mixed into the noise (bark, wood)
+        wave = n.new("ShaderNodeTexWave")
+        wave.wave_type = "BANDS"
+        wave.bands_direction = "Z"
+        wave.inputs["Scale"].default_value = grain
+        wave.inputs["Distortion"].default_value = 14.0
+        wave.inputs["Detail"].default_value = 6.0
+        link(mapping.outputs["Vector"], wave.inputs["Vector"])
+        mixf = n.new("ShaderNodeMix")
+        mixf.data_type = "FLOAT"
+        mixf.inputs["Factor"].default_value = 0.22
+        link(tex.outputs["Fac"], mixf.inputs[2])
+        link(wave.outputs["Fac"], mixf.inputs[3])
+        fac_src = mixf.outputs[0]
+    link(fac_src, ramp.inputs["Fac"])
+    # baked per-vertex shading: R = crevice light (dark in hollows), G = worn edges, B = moss / grime mask
+    attr = n.new("ShaderNodeAttribute")
+    attr.attribute_name = "Shade"
+    sep = n.new("ShaderNodeSeparateColor")
+    link(attr.outputs["Color"], sep.inputs["Color"])
+    ao = n.new("ShaderNodeAmbientOcclusion")
+    ao.inputs["Distance"].default_value = 45.0  # scene units are cm
+    occ = n.new("ShaderNodeMath")
+    occ.operation = "MULTIPLY"
+    link(sep.outputs["Red"], occ.inputs[0])
+    ao2 = n.new("ShaderNodeMath")
+    ao2.operation = "POWER"
+    ao2.inputs[1].default_value = 2.2
+    link(ao.outputs["AO"], ao2.inputs[0])
+    link(ao2.outputs[0], occ.inputs[1])
+    lift = n.new("ShaderNodeMapRange")
+    lift.inputs["To Min"].default_value = 0.1
+    link(occ.outputs[0], lift.inputs["Value"])
+    shaded = n.new("ShaderNodeMix")
+    shaded.data_type = "RGBA"
+    shaded.blend_type = "MULTIPLY"
+    shaded.inputs["Factor"].default_value = 1.0
+    link(ramp.outputs["Color"], shaded.inputs[6])
+    link(lift.outputs["Result"], shaded.inputs[7])
+    col = shaded.outputs[2]
+    wearmix = n.new("ShaderNodeMix")  # worn edges a little paler
+    wearmix.data_type = "RGBA"
+    wearmix.blend_type = "SCREEN"
+    wf = n.new("ShaderNodeMath")
+    wf.operation = "MULTIPLY"
+    wf.inputs[1].default_value = wear
+    link(sep.outputs["Green"], wf.inputs[0])
+    link(wf.outputs[0], wearmix.inputs["Factor"])
+    link(col, wearmix.inputs[6])
+    wearmix.inputs[7].default_value = (0.35, 0.33, 0.30, 1)
+    col = wearmix.outputs[2]
+    if moss:  # moss and grime gather where the mask says, broken up by noise
+        mn = n.new("ShaderNodeTexNoise")
+        mn.inputs["Scale"].default_value = 3.0
+        mn.inputs["Detail"].default_value = 8.0
+        link(mapping.outputs["Vector"], mn.inputs["Vector"])
+        mm = n.new("ShaderNodeMath")
+        mm.operation = "MULTIPLY"
+        link(sep.outputs["Blue"], mm.inputs[0])
+        link(mn.outputs["Fac"], mm.inputs[1])
+        mr = n.new("ShaderNodeMapRange")
+        mr.inputs["From Min"].default_value = 0.12
+        mr.inputs["From Max"].default_value = 0.3
+        mr.inputs["To Max"].default_value = moss
+        link(mm.outputs[0], mr.inputs["Value"])
+        mossmix = n.new("ShaderNodeMix")
+        mossmix.data_type = "RGBA"
+        link(mr.outputs["Result"], mossmix.inputs["Factor"])
+        link(col, mossmix.inputs[6])
+        mossmix.inputs[7].default_value = (0.10, 0.17, 0.04, 1)
+        col = mossmix.outputs[2]
+    link(col, bsdf.inputs["Base Color"])
+    if glow:
+        link(ramp.outputs["Color"], bsdf.inputs["Emission Color"])
+        bsdf.inputs["Emission Strength"].default_value = glow
     b = n.new("ShaderNodeBump")
     b.inputs["Strength"].default_value = bump
     b.inputs["Distance"].default_value = 0.02
-    link(tex.outputs["Fac"], b.inputs["Height"])
+    link(fac_src, b.inputs["Height"])
     link(b.outputs["Normal"], bsdf.inputs["Normal"])
     bsdf.inputs["Roughness"].default_value = rough
     bsdf.inputs["Metallic"].default_value = metal
@@ -85,13 +159,14 @@ def material(name, stops, scale, rough=0.85, bump=0.6, metal=0.0, stretch=(1, 1,
 
 def make_materials():
     # polished white marble with grey-green veins
-    material("M_Elf_Wall", [(0.30, (0.50, 0.55, 0.52)), (0.43, (0.60, 0.64, 0.60)), (0.50, (0.90, 0.89, 0.85)), (0.72, (0.97, 0.96, 0.93))],
-             2.6, 0.28, 0.25, stretch=(1, 1, 0.45), detail=12)
-    material("M_Elf_Roof", [(0.36, (0.035, 0.04, 0.045)), (0.68, (0.17, 0.18, 0.19))], 4.0, 0.6, 0.6)
-    material("M_Elf_Timber", [(0.25, (0.16, 0.12, 0.09)), (0.75, (0.62, 0.55, 0.46))], 5.0, 0.75, 1.2, stretch=(1.2, 1.2, 0.3))
+    material("M_Elf_Wall", [(0.30, (0.42, 0.47, 0.44)), (0.43, (0.62, 0.64, 0.60)), (0.50, (0.86, 0.84, 0.79)), (0.72, (0.95, 0.93, 0.88))],
+             2.6, 0.3, 0.3, stretch=(1, 1, 0.45), detail=12, moss=0.55)
+    material("M_Elf_Roof", [(0.30, (0.03, 0.035, 0.045)), (0.55, (0.11, 0.12, 0.14)), (0.75, (0.22, 0.22, 0.24))], 4.0, 0.6, 0.7, moss=0.8, wear=0.12)
+    material("M_Elf_Timber", [(0.25, (0.07, 0.05, 0.035)), (0.45, (0.25, 0.19, 0.14)), (0.65, (0.48, 0.41, 0.33)), (0.85, (0.66, 0.60, 0.51))],
+             9.0, 0.78, 1.6, stretch=(2.5, 2.5, 0.22), moss=0.7, detail=14)
     material("M_Elf_Metal", [(0.36, (0.20, 0.13, 0.03)), (0.68, (0.78, 0.58, 0.18))], 9.0, 0.3, 0.3, metal=0.9)
-    material("M_Elf_Foliage", [(0.36, (0.05, 0.20, 0.04)), (0.68, (0.38, 0.66, 0.14))], 6.0, 0.6, 0.4)
-    material("M_Elf_Glass", [(0.30, (0.55, 0.22, 0.05)), (0.70, (0.95, 0.62, 0.25))], 3.0, 0.08, 0.1)
+    material("M_Elf_Foliage", [(0.36, (0.05, 0.20, 0.04)), (0.68, (0.38, 0.66, 0.14))], 6.0, 0.6, 0.4, wear=0.0)
+    material("M_Elf_Glass", [(0.30, (0.55, 0.22, 0.05)), (0.70, (0.95, 0.62, 0.25))], 3.0, 0.08, 0.1, glow=2.5, wear=0.0)
     material("M_Elf_Banner", [(0.36, (0.45, 0.10, 0.18)), (0.68, (0.85, 0.55, 0.70))], 8.0, 0.9, 0.3)
 
 
@@ -147,6 +222,7 @@ class Piece:
             for loop in f.loops:
                 loop[uv].uv = (loop.vert.co[a] / 100.0, loop.vert.co[b] / 100.0)
             f.smooth = True
+        bake_shade(bm)
         me = bpy.data.meshes.new(self.name)
         bm.to_mesh(me)
         bm.free()
@@ -2223,6 +2299,212 @@ def make_banner_grown(name="SM_Elf_Banner_Grown"):
     return pc.finish("Clutter")
 
 
+
+def bake_shade(bm):
+    """Per-vertex shading baked into colour attribute "Shade" (exported to FBX as vertex colour):
+    R = crevice light (low in hollows and near the ground), G = worn convex edges, B = moss/grime mask
+    (up-facing, low, and hollow). An Unreal material can multiply by R, lighten by G and blend moss by B."""
+    bm.verts.ensure_lookup_table()
+    bm.normal_update()
+    n = len(bm.verts)
+    curv = [0.0] * n
+    for v in bm.verts:
+        if not v.link_edges:
+            continue
+        acc = 0.0
+        for e in v.link_edges:
+            d = e.other_vert(v).co - v.co
+            ln = d.length
+            if ln > 1e-6:
+                acc += v.normal.dot(d) / ln
+        curv[v.index] = acc / len(v.link_edges)  # >0 concave, <0 convex
+    for _ in range(2):
+        nxt = curv[:]
+        for v in bm.verts:
+            if v.link_edges:
+                nxt[v.index] = 0.5 * curv[v.index] + 0.5 * sum(curv[e.other_vert(v).index] for e in v.link_edges) / len(v.link_edges)
+        curv = nxt
+    zmin = min((v.co.z for v in bm.verts), default=0.0)
+    lay = bm.loops.layers.color.new("Shade")
+    vals = []
+    for v in bm.verts:
+        c = curv[v.index]
+        h = v.co.z - zmin
+        ground = max(0.0, 1 - h / 60.0)
+        r = max(0.0, min(1.0, 1.0 - 2.2 * max(0.0, c) - 0.35 * ground))
+        g = max(0.0, min(1.0, 2.5 * max(0.0, -c - 0.05)))
+        up = max(0.0, v.normal.z)
+        b = max(0.0, min(1.0, 0.55 * up ** 2 + 1.6 * max(0.0, c) + 0.5 * ground))
+        vals.append((r, g, b, 1.0))
+    for f in bm.faces:
+        for lp in f.loops:
+            lp[lay] = vals[lp.vert.index]
+
+
+# ---------------------------------------------------------------- v10: wall styles
+def wall_core(pc, W, H, T, mat=TIM):
+    box(pc, (-W / 2, -T / 2 + 6, 0), (W / 2, T / 2 - 6, H - 2), mat)
+
+
+def top_rope(pc, W, H, R=12.0):
+    braid(pc, line_pts((-W / 2, 0, H - 8), (W / 2, 0, H - 8), 30), R, n=2, turns=5, sr=R * 0.9, core=False)
+
+
+def make_wall_woven(name="SM_Elf_Wall_Grown_Woven"):
+    """Wattle: living upright stakes with thick withies woven over and under them. 400 x 400 x 40."""
+    pc = Piece(name)
+    rng = pc.rng
+    W, H = float(G), float(G)
+    wall_core(pc, W, H, 14)
+    posts = [-W / 2 + 12 + (W - 24) * i / 6 for i in range(7)]
+    for x in posts:
+        braid(pc, line_pts((x, 0, 0), (x, 0, H), 20), 7.0, n=3, turns=1.0, sr=6.0, phase=x)
+    z = 10.0
+    row = 0
+    while z < H - 22:
+        rad = rng.uniform(5.5, 7.5)
+        pts = []
+        for i in range(len(posts) * 6 + 1):
+            u = i / 6
+            x = -W / 2 + 12 + (W - 24) * u / (len(posts) - 1)
+            y = (12 + rad) * math.cos(math.pi * u + math.pi * row)
+            pts.append((x, y, z + 2 * math.sin(i * 0.7 + row)))
+        tube(pc, pts, [rad] * len(pts), seg=8, wobble=0.15)
+        z += rad * 2 + 1.0
+        row += 1
+    top_rope(pc, W, H)
+    for _ in range(6):
+        leaf_cluster(pc, (rng.uniform(-W / 2, W / 2), rng.choice((-24, 24)), rng.uniform(40, 360)), (0, rng.choice((-1, 1)), 0.4), count=5, size=14)
+    pc.hull_box(-W / 2, W / 2, -20, 20, 0, H)
+    return pc.finish("Walls")
+
+
+def make_wall_lattice(name="SM_Elf_Wall_Grown_Lattice"):
+    """An open diamond trellis of crossing branches in a twisted frame, flowering. See-through."""
+    pc = Piece(name)
+    rng = pc.rng
+    W, H = float(G), float(G)
+    for x in (-W / 2 + 12, W / 2 - 12):
+        tree_pillar(pc, x, 0, H, R=10.0, strands=4, roots=False)
+    for z in (14, H - 14):
+        braid(pc, line_pts((-W / 2, 0, z), (W / 2, 0, z), 30), 7.0, n=3, turns=6, sr=6.0, phase=z)
+    gap = 56.0
+    x0, x1, z0, z1 = -W / 2 + 22, W / 2 - 22, 22, H - 22
+    for sgn in (1, -1):
+        c = -(x1 - x0)
+        while c < (z1 - z0):
+            pts = []
+            for i in range(25):
+                t = i / 24
+                x = x0 + (x1 - x0) * t
+                z = z0 + c + (x - x0 if sgn > 0 else x1 - x)
+                if z0 <= z <= z1:
+                    pts.append((x, sgn * 3.0, z + 3 * math.sin(i)))
+            if len(pts) > 2:
+                tube(pc, pts, [3.4] * len(pts), seg=7, wobble=0.15)
+            c += gap
+    for _ in range(16):
+        p = (rng.uniform(x0, x1), rng.choice((-6, 6)), rng.uniform(z0, z1))
+        leaf_cluster(pc, p, (0, p[1] / 6, 0.5), count=6, size=14)
+        if rng.random() < 0.6:
+            block(pc, BAN, (p[0], p[1] * 1.6, p[2] + 6), (6, 6, 6), bevel=2.5, lump=0.5, res=4)
+    pc.hull_box(-W / 2, W / 2, -10, 10, 0, H)
+    return pc.finish("Walls")
+
+
+def make_wall_marble_inlay(name="SM_Elf_Wall_Grown_Marble"):
+    """Marble ashlar panels held in a frame of living wood: ribs rise from the ground and meet in pointed arches."""
+    pc = Piece(name)
+    rng = pc.rng
+    W, H, T = float(G), float(G), 40.0
+    box(pc, (-W / 2, -T / 2 + 8, 0), (W / 2, T / 2 - 8, H - 2), WALL)
+    for side in (-1, 1):  # ashlar on both faces
+        z = 0.0
+        row = 0
+        while z < H - 10:
+            hgt = rng.uniform(38, 50)
+            x = -W / 2 + (0 if row % 2 else rng.uniform(20, 40))
+            if x > -W / 2:
+                block(pc, WALL, ((-W / 2 + x) / 2, side * (T / 2 - 6), z + hgt / 2), (x + W / 2 - 1.5, 6, hgt - 1.5), bevel=2.0, lump=0.5, res=14, chips=1.0)
+            while x < W / 2 - 1:
+                x1 = min(W / 2, x + rng.uniform(55, 85))
+                block(pc, WALL, ((x + x1) / 2, side * (T / 2 - 6), z + min(hgt, H - 2 - z) / 2), (x1 - x - 1.5, 6, min(hgt, H - 2 - z) - 1.5),
+                      bevel=2.0, lump=0.5, res=14, chips=1.0)
+                x = x1
+            z += hgt
+            row += 1
+        out = side * (T / 2 + 6)
+        for xs in ((-W / 2 + 10, 0), (0, W / 2 - 10)):  # two pointed wood frames per face
+            ol = [(-W / 2 + 10 if xs[0] < 0 else 10, 0)]
+            ol = opening_outline((xs[0] + xs[1]) / 2, (xs[1] - xs[0]) / 2 - 8, 230, 0, 1.0)
+            braid(pc, [Vector((x, out, z)) for x, z in densify(ol, 12)], 6.0, n=3, turns=6, sr=4.8, phase=xs[0] * side)
+        tube(pc, [(x, out, H - 14 + 4 * math.sin(x * 0.05)) for x in range(-200, 201, 20)], [7.0] * 21, seg=8)
+        for x in (-W / 2 + 10, 0, W / 2 - 10):
+            leaf_cluster(pc, (x, out * 1.2, 300), (0, side, 0.6), count=6, size=14)
+    pc.hull_box(-W / 2, W / 2, -T / 2, T / 2, 0, H)
+    return pc.finish("Walls")
+
+
+def make_wall_arcade(name="SM_Elf_Wall_Grown_Arcade"):
+    """An open arcade: three pointed arches on twisted colonnettes with a grown spandrel wall above. Walk-through."""
+    pc = Piece(name)
+    rng = pc.rng
+    W, H, T = float(G), float(G), 40.0
+    xs = [-W / 2 + 14 + (W - 28) * i / 3 for i in range(4)]
+    spring = 230.0
+    for x in xs:
+        tree_pillar(pc, x, 0, spring, R=9.0, strands=4, roots=False)
+        lathe(pc, [(0.1, spring - 2), (18, spring - 2), (22, spring + 10), (0.1, spring + 10)], 16, WALL, cx=x)
+    half = (xs[1] - xs[0]) / 2
+    for a, b in zip(xs, xs[1:]):
+        cx = (a + b) / 2
+        x = a
+        while x < b - 0.5:  # spandrel core above each arch
+            x1 = min(b, x + 8)
+            at = arch_top((x + x1) / 2 - cx, half, spring, 1.25) or spring
+            box(pc, (x, -T / 2 + 6, at), (x1, T / 2 - 6, H - 2), TIM)
+            x = x1
+        for side in (-1, 1):
+            braid(pc, [p + Vector((0, side * (T / 2 + 4), 0)) for p in arch_pts(a, b, spring, 1.25, 0, 14)], 5.0, n=3, turns=5, sr=4.0, phase=cx)
+    for side in (-1, 1):  # flowing strands on the spandrels
+        for k in range(14):
+            x = -W / 2 + W * (k + 0.5) / 14
+            lo = max((arch_top(x - (a + b) / 2, half, spring, 1.25) or spring) for a, b in zip(xs, xs[1:]) if a <= x <= b) if any(a <= x <= b for a, b in zip(xs, xs[1:])) else spring
+            pts = [(x + 6 * math.sin(z * 0.04 + k), side * (T / 2 - 1), z) for z in [lo + 8 + (H - 20 - lo) * i / 8 for i in range(9)]]
+            if pts[-1][2] - pts[0][2] > 20:
+                tube(pc, pts, [6.5] * 9, seg=8)
+    top_rope(pc, W, H)
+    for x in xs:
+        pc.hull_box(x - 10, x + 10, -10, 10, 0, spring)
+    pc.hull_box(-W / 2, W / 2, -T / 2, T / 2, spring + 60, H)
+    return pc.finish("Walls")
+
+
+def make_wall_roots(name="SM_Elf_Wall_Grown_Roots"):
+    """A massive wall of gnarled, knotted roots twisting over each other. 400 x 400, about 60 thick."""
+    pc = Piece(name)
+    rng = pc.rng
+    W, H, T = float(G), float(G), 40.0
+    wall_core(pc, W, H, T)
+    for side in (-1, 1):
+        for k in range(28):
+            x0 = -W / 2 + W * (k + rng.uniform(0.1, 0.9)) / 28
+            drift = rng.uniform(-120, 120)
+            r0 = rng.uniform(14, 26)
+            pts, rad = [], []
+            for i in range(22):
+                t = i / 21
+                x = x0 + drift * t + 22 * math.sin(t * 6 + k)
+                x = min(max(x, -W / 2 + r0 * 0.6), W / 2 - r0 * 0.6)
+                pts.append((x, side * (T / 2 + r0 * 0.4 + 3 * math.sin(t * 9 + k)), H * t * 0.98 + 2))
+                rad.append(r0 * (1.25 - 0.6 * t) * (1 + 0.18 * math.sin(t * 13 + k)))
+            tube(pc, pts, rad, seg=10, wobble=0.22)
+        for _ in range(4):
+            leaf_cluster(pc, (rng.uniform(-W / 2, W / 2), side * (T / 2 + 20), rng.uniform(60, 380)), (0, side, 0.5), count=6, size=15)
+    pc.hull_box(-W / 2, W / 2, -T / 2 - 20, T / 2 + 20, 0, H)
+    return pc.finish("Walls")
+
+
 def make_tower_top(name="SM_Elf_Tower_Top"):
     pc = Piece(name)
     rng = pc.rng
@@ -2644,6 +2926,11 @@ def build_all(only=None):
         ("SM_Elf_Gable_Wall_800", make_gable_800),
         ("SM_Elf_Roof_Gable_800", make_gable_roof_800),
         ("SM_Elf_Wall_Grown_Knot", make_knot_wall),
+        ("SM_Elf_Wall_Grown_Woven", make_wall_woven),
+        ("SM_Elf_Wall_Grown_Lattice", make_wall_lattice),
+        ("SM_Elf_Wall_Grown_Marble", make_wall_marble_inlay),
+        ("SM_Elf_Wall_Grown_Arcade", make_wall_arcade),
+        ("SM_Elf_Wall_Grown_Roots", make_wall_roots),
         ("SM_Elf_Stairs_Grown_200", make_stairs_grown),
         ("SM_Elf_Floor_Grown_400", make_floor_grown),
         ("SM_Elf_Arbor_400", make_arbor),
@@ -2716,7 +3003,7 @@ def export_all(fbx_dir):
             o.select_set(True)
         bpy.context.view_layer.objects.active = ob
         bpy.ops.export_scene.fbx(
-            filepath=os.path.join(fbx_dir, name + ".fbx"), use_selection=True,
+            filepath=os.path.join(fbx_dir, name + ".fbx"), use_selection=True, colors_type="SRGB",
             axis_forward="-Y", axis_up="Z", global_scale=1.0, apply_unit_scale=True,
             apply_scale_options="FBX_SCALE_ALL", mesh_smooth_type="FACE", add_leaf_bones=False,
             object_types={"MESH"}, bake_space_transform=False)
@@ -2786,6 +3073,10 @@ def render_layout(path, layout, res=(2600, 2000), tilt=58, samples=32):
     gx0, gx1, gy0, gy1 = -4000, sc_w + 4000, -6000, total_y + 4000
     vs = [gb.verts.new(p) for p in ((gx0, gy0, -1), (gx1, gy0, -1), (gx1, gy1, -1), (gx0, gy1, -1))]
     gb.faces.new(vs)
+    gl = gb.loops.layers.color.new("Shade")
+    for f in gb.faces:
+        for lp in f.loops:
+            lp[gl] = (1.0, 0.0, 0.0, 1.0)
     gb.to_mesh(gm)
     gob = bpy.data.objects.new("ground", gm)
     gm.materials.append(material("Grass", [(0.36, (0.04, 0.09, 0.03)), (0.68, (0.16, 0.26, 0.08))], 1.4, 0.95, 0.3))
@@ -2829,6 +3120,7 @@ def main():
         [N("Wall_Straight"), N("Wall_Window"), N("Wall_Door"), N("Wall_Gate"), N("Wall_Pier"), N("Wall_Walk"), N("Column"), N("Colonnade_Arch")],
         [[N("Tree_Pillar"), N("Grown_Arch_400")], N("Tree_Pillar_Tall"), N("Tree_Pillar_Vault"), N("Tree_Pillar_Vault"), N("Grown_Arch_800"), N("Grown_Gate")],
         [N("Gable_Wall_Door_400"), N("Gable_Wall_800"), [N("Wall_Grown_Knot"), N("Roof_Gable_800")]],
+        [N("Wall_Grown_Woven"), N("Wall_Grown_Lattice"), N("Wall_Grown_Marble"), N("Wall_Grown_Arcade"), N("Wall_Grown_Roots"), N("Wall_Grown_BigWindow")],
         [N("Gable_Wall_400"), [N("Wall_Grown_BigWindow"), N("Roof_Gable_400")], N("Dormer"), N("Knot_Window"), [N("Wall_Grown_Straight"), N("Ivy_Drape")],
          [N("Trunk_Base"), N("Trunk_Platform"), N("House_Small_Shell"), N("Roof_LeafGable_800x800")]],
         [N("Wall_Grown_Straight"), N("Wall_Grown_Window"), N("Wall_Grown_Door"), [N("Wall_Grown_Window"), N("Balcony_Grown_400")], [N("Wall_Grown_Straight"), N("Balcony_Grown_Round")], [N("Tower_Plain"), N("Balcony_Grown_Tower")],
