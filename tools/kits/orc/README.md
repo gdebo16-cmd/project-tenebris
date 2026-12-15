@@ -36,3 +36,6 @@ Added `SM_OrcT_Wall_Straight` (4 m: rock base, timber hoarding tier with lattice
 
 ### Tribal v8
 Added stairs (`SM_OrcT_Stair_3m2`, `_1m6`), market stall and table, lantern post, banner pole, totem post, well, 4 m fence and bridge pylon. Preview: `tribal/tribal_props_sheet.png`. Colour/texture comes from the Unreal materials; previews use stand-in colours.
+
+### Tribal v9
+Rope bridges: `SM_OrcT_Rope_Bridge_8m`, `_12m_Pier`, `_16m` (2.2 m wide, deck top z=0.1, long axis x; snap end to end). Preview: `tribal/tribal_bridges_sheet.png`.

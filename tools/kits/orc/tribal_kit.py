@@ -453,6 +453,44 @@ def bridge_pylon():
     return P
 
 
+def tribal_bridge(L, name, pier=False, hangers=True):
+    """Rope-and-plank tribal bridge, L m long along x, 2.2 m wide, deck top z=0.1. Carved end posts with tusks, lattice hand rails, sagging ropes."""
+    P = Piece(name)
+    Wd = 2.2
+    x = -L / 2 + 0.2
+    while x < L / 2 - 0.15:
+        wd = P.r.uniform(0.3, 0.38)
+        P.blk((x + wd / 2, 0, 0.0), (wd - 0.04, Wd, 0.1), 'timber', bevel=0.02, lump=0.006, res=0.6, wonky=0.01, chips=0.03,
+              shade=(P.r.uniform(0.7, 0.95),) * 3)
+        x += wd
+    for sy in (-1, 1):
+        y = sy * (Wd / 2 + 0.02)
+        P.blk((0, y, -0.22), (L, 0.2, 0.22), 'timber', bevel=0.03, lump=0.006, res=0.6, wonky=0.008)      # edge beam
+        P.beam((-L / 2, y, -0.45), (L / 2, y, -0.45), 0.16, 'hide', sag=0.25 * L / 8)                     # deck rope
+        for a in range(int(L // 4)):
+            lattice_rail(P, -L / 2 + 0.3 + a * (L - 0.6) / (L // 4), -L / 2 + 0.3 + (a + 1) * (L - 0.6) / (L // 4), y, 0.1, h=1.1)
+        P.beam((-L / 2, y, 1.4), (L / 2, y, 1.4), 0.12, 'hide', sag=0.1 * L / 8)                          # high hand rope
+        n = int(L / 2)
+        for k in range(n + 1):
+            px = -L / 2 + 0.25 + k * (L - 0.5) / n
+            P.blk((px, y, 0.6), (0.14, 0.14, 1.2), 'timber', bevel=0.02, res=0.6, wonky=0.006)
+            P.beam((px, y, 1.2), (px, y, 0.1), 0.04, 'hide')
+    # cross-beams under deck every 2 m
+    for k in range(int(L / 2) + 1):
+        px = -L / 2 + 0.25 + k * (L - 0.5) / int(L / 2)
+        P.blk((px, 0, -0.2), (0.22, Wd + 0.3, 0.18), 'timber', bevel=0.03, res=0.5, wonky=0.008)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            carved_post(P, sx * (L / 2 - 0.05), sy * (Wd / 2 + 0.2), -0.4, 2.3)
+            tusk(P, (sx * (L / 2 - 0.05), sy * (Wd / 2 + 0.2), 2.25), (0, sy * 0.15, 1), (sx * 0.3, sy, 0.3), 0.9, 0.15)
+        P.blk((sx * (L / 2 - 0.05), 0, 2.0), (0.2, Wd + 0.6, 0.2), 'timber', bevel=0.03, res=0.5, wonky=0.008)  # gate beam
+    if pier:  # mid pier: an A-frame under the deck
+        for sy in (-1, 1):
+            P.beam((0.0, sy * 1.5, -3.0), (0.0, sy * 0.9, -0.2), 0.25, 'timber')
+        P.blk((0, 0, -1.5), (0.3, 3.0, 0.2), 'timber', bevel=0.03, res=0.5, wonky=0.008)
+    return P
+
+
 def build_all(mats):
     return [
         ('houses', tribal_house('SM_OrcT_House_Small', 7, 8, tiers=(2.8, 2.6), windows=(0.0,))),
@@ -464,6 +502,8 @@ def build_all(mats):
         ('stairs', tribal_stair(3.2, 'SM_OrcT_Stair_3m2')), ('stairs', tribal_stair(1.6, 'SM_OrcT_Stair_1m6')),
         ('props', market_stall()), ('props', market_table()), ('props', lantern_post()), ('props', banner_pole()), ('props', totem_post()),
         ('props', well()), ('props', tribal_fence()), ('defence', bridge_pylon()),
+        ('bridges', tribal_bridge(8, 'SM_OrcT_Rope_Bridge_8m')), ('bridges', tribal_bridge(16, 'SM_OrcT_Rope_Bridge_16m')),
+        ('bridges', tribal_bridge(12, 'SM_OrcT_Rope_Bridge_12m_Pier', pier=True)),
         ('defence', tribal_wall()), ('defence', tribal_wall_corner()), ('defence', tribal_gate()), ('defence', bridge_tower()),
     ]
 
@@ -543,7 +583,7 @@ def main(fbxdir, rdir):
         dx += 12
     set_a = [n for n, (g, o) in objs.items() if g in ('houses', 'towers', 'modules') or n in ('SM_OrcT_Wall_Straight', 'SM_OrcT_Wall_Corner', 'SM_OrcT_Gatehouse', 'SM_OrcT_Bridge_Tower')]
     for n, (g, o) in objs.items():
-        o.hide_render = n not in set_a and g in ('stairs', 'props', 'defence') and n not in ('SM_OrcT_Wall_Straight','SM_OrcT_Wall_Corner','SM_OrcT_Gatehouse','SM_OrcT_Bridge_Tower')
+        o.hide_render = n not in set_a and g in ('stairs', 'props', 'defence', 'bridges') and n not in ('SM_OrcT_Wall_Straight','SM_OrcT_Wall_Corner','SM_OrcT_Gatehouse','SM_OrcT_Bridge_Tower')
     sheet(objs, rdir)
     # second sheet: stairs, props and the pylon, laid out in a row
     for n, (g, o) in objs.items():
@@ -554,6 +594,15 @@ def main(fbxdir, rdir):
         o = objs[n][1]
         o.location = (x, -60, 0)
         x += 7 if 'Stair_3m2' in n else 5
+    for n, (g, o) in objs.items():
+        o.hide_render = g != 'bridges'
+    by = -100
+    for n in ('SM_OrcT_Rope_Bridge_8m', 'SM_OrcT_Rope_Bridge_12m_Pier', 'SM_OrcT_Rope_Bridge_16m'):
+        objs[n][1].location = (0, by, 0)
+        by -= 6
+    sheet(objs, rdir, name='tribal_bridges_sheet.png', cam=((22, -112, 14), (0, -106, 1)))
+    for n, (g, o) in objs.items():
+        o.hide_render = g not in ('stairs', 'props') and n != 'SM_OrcT_Bridge_Pylon'
     sheet(objs, rdir, name='tribal_props_sheet.png', cam=((x / 2 - 3, -104, 18), (x / 2 - 3, -60, 3)))
     for n, (g, o) in objs.items():
         print('%-30s %7d faces' % (n, len(o.data.polygons)))
