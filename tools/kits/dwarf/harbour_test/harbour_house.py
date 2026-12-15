@@ -376,13 +376,38 @@ def mat(name, base, rough=.8, metal=0., grain=None, bump=.3, scale=6., emit=None
     if emit:
         b.inputs['Emission Color'].default_value = (*emit, 1); b.inputs['Emission Strength'].default_value = 2.2
     return m
+MS = '/mnt/user-data/uploads/TenebrisUE 5.9/SourceArt/DwarfKit/megascans/'
+def ms_mat(name, code, tile, tintmul=True, sss=0.):
+    """Megascans surface, box-projected in object space (meters), DirectX normal flipped to OpenGL."""
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; N = nt.nodes; L = nt.links
+    b = N['Principled BSDF']
+    tc = N.new('ShaderNodeTexCoord'); mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1 / tile,) * 3
+    L.new(tc.outputs['Object'], mp.inputs['Vector'])
+    def img(suffix, colour):
+        t = N.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(MS + 'T_%s_4K_%s.png' % (code, suffix), check_existing=True)
+        if not colour: t.image.colorspace_settings.name = 'Non-Color'
+        t.projection = 'BOX'; t.projection_blend = .25; L.new(mp.outputs['Vector'], t.inputs['Vector']); return t
+    B = img('B', True); O = img('ORM', False); Nn = img('N', False)
+    if tintmul:
+        vc = N.new('ShaderNodeVertexColor'); vc.layer_name = 'Col'
+        mul = N.new('ShaderNodeMix'); mul.data_type = 'RGBA'; mul.blend_type = 'MULTIPLY'; mul.inputs['Factor'].default_value = 1
+        L.new(B.outputs['Color'], mul.inputs['A']); L.new(vc.outputs['Color'], mul.inputs['B']); L.new(mul.outputs['Result'], b.inputs['Base Color'])
+    else: L.new(B.outputs['Color'], b.inputs['Base Color'])
+    sp = N.new('ShaderNodeSeparateColor'); L.new(O.outputs['Color'], sp.inputs['Color'])
+    L.new(sp.outputs['Green'], b.inputs['Roughness']); L.new(sp.outputs['Blue'], b.inputs['Metallic'])
+    sn = N.new('ShaderNodeSeparateColor'); L.new(Nn.outputs['Color'], sn.inputs['Color'])
+    inv = N.new('ShaderNodeMath'); inv.operation = 'SUBTRACT'; inv.inputs[0].default_value = 1; L.new(sn.outputs['Green'], inv.inputs[1])
+    cn = N.new('ShaderNodeCombineColor'); L.new(sn.outputs['Red'], cn.inputs['Red']); L.new(inv.outputs[0], cn.inputs['Green']); L.new(sn.outputs['Blue'], cn.inputs['Blue'])
+    nm = N.new('ShaderNodeNormalMap'); L.new(cn.outputs['Color'], nm.inputs['Color']); L.new(nm.outputs['Normal'], b.inputs['Normal'])
+    if sss: b.inputs['Subsurface Weight'].default_value = sss; b.inputs['Subsurface Radius'].default_value = (.3, .35, .45)
+    return m
 MATS = {
-    'stone': mat('M_Stone', (.24, .235, .23), .85, bump=.45, scale=5),
+    'stone': ms_mat('M_Stone_Megascans', 'te0kfe0g', .9),
     'wood_v': mat('M_Wood_Dark_V', (.075, .055, .042), .72, grain=(6, 6, .25), bump=.35, scale=4),
     'wood_dark': mat('M_Wood_Dark', (.07, .052, .04), .7, grain=(1.2, 1.2, 1.2), bump=.3, scale=5),
     'wood_door': mat('M_Wood_Door', (.12, .07, .04), .65, grain=(6, 6, .25), bump=.3, scale=4),
     'shingle': mat('M_Shingle', (.055, .062, .075), .62, bump=.35, scale=9),
-    'snow': mat('M_Snow', (.62, .66, .72), .45, bump=.12, scale=3, sss=.15),
+    'snow': ms_mat('M_Snow_Megascans', 'uekmbi2dy', 2.0, sss=.1),
     'iron': mat('M_Iron', (.04, .04, .045), .5, metal=.8, bump=.2),
     'glow': mat('M_Glow', (.9, .55, .25), .4, emit=(1.0, .55, .22)),
 }
