@@ -18,3 +18,6 @@ Old look: rough ashlar, corbelled arches, heavy timber frames, shingle roofs wit
 
 ## v3 (taller and more individual)
 Houses are now two storeys: stone ground floor plus a timber-framed upper storey (plank infill, posts, rails, braces), jettied on the front. Wall heights: small and long houses 6 m, great hall 8 m, curtain wall and gatehouse 6 m, each tower segment 6 m (stack towers every 6 m, not 4). Roofs are steeper (50 deg) with flicked eaves and bigger overhangs. Orc signatures: log ends through the stone, carved horn-crest door posts, shingled door hoods, corbel ring under tower parapets, swept crest beam over the gate and a swept finial on the tower roof. Floor-to-roof positions: roofs sit at z = 6 (houses), 8 (hall), 6 (tower top).
+
+## v4 (traditional orc vibe + boulder masonry)
+Masonry is now cyclopean: big irregular boulders in wandering courses with chinking stones wedged in the joints (cooler grey stone). Orc dressing mixed into it: curved bone tusks on door posts, ridge ends, gate crest and tower roofs; sharpened log stakes leaning out below wall and tower parapets; iron-spiked gate doors; hide door hoods, bands and trophy strips; bone spikes at eaves. New material slot `MI_Orc_Bone` (slot 5, after the existing five). Fixed: a buttress that blocked the great hall door.

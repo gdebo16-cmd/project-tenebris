@@ -55,12 +55,13 @@ def mk_material(name, dark, light, scale, rough=0.85, bump=0.4, metal=0.0):
 
 # name, dark, light, noise scale, roughness, bump, metal   (slot names the Unreal import maps by)
 MATS = {
-    'stone':  ('MI_Orc_Stone',  (0.07, 0.065, 0.06), (0.30, 0.27, 0.23), 3.4, 0.9, 0.9, 0.0),
+    'stone':  ('MI_Orc_Stone',  (0.05, 0.055, 0.05), (0.26, 0.27, 0.24), 2.6, 0.92, 1.1, 0.0),
     'roof':   ('MI_Orc_Roof',   (0.03, 0.02, 0.014), (0.20, 0.11, 0.06), 4.0, 0.8, 0.6, 0.0),
     'timber': ('MI_Orc_Timber', (0.03, 0.015, 0.007), (0.15, 0.08, 0.035), 5.0, 0.7, 0.8, 0.0),
     'hide':   ('MI_Orc_Hide',   (0.13, 0.08, 0.045), (0.36, 0.25, 0.15), 6.0, 0.9, 0.5, 0.0),
     'iron':   ('MI_Orc_Iron',   (0.015, 0.016, 0.018), (0.07, 0.07, 0.075), 9.0, 0.45, 0.3, 0.85),
 }
+MATS['bone'] = ('MI_Orc_Bone', (0.30, 0.26, 0.19), (0.78, 0.72, 0.60), 6.0, 0.7, 0.3, 0.0)
 MAT_ORDER = list(MATS)
 
 
@@ -232,38 +233,40 @@ class Piece:
         self.shade = (1, 1, 1)
 
     # --- stone -------------------------------------------------------
-    def stone_block(self, xa, xb, za, zb, T, mat='stone'):
-        """One course-stone: a plain core slab, and a bevelled, lumpy, chipped facing stone on each side
-        (the facing leans out at the foot of a wall: the battered footing)."""
+    def stone_block(self, xa, xb, za, zb, T, mat='stone', edge=False):
+        """One boulder of the wall: a plain core slab, and a big bevelled, lumpy, chipped facing stone on each side.
+        The facing leans out at the foot (battered footing). `edge` keeps a stone square where the piece must butt flush."""
         r = self.r
         zc = (za + zb) / 2
-        depth = min(0.34, T / 2 - 0.1)
+        depth = min(0.42, T / 2 - 0.1)
         c = T / 2 - depth
         if xb - xa > 0.04:
             self.shade = (0.5, 0.5, 0.5)
             self.hexa([(xa, -c, za), (xb, -c, za), (xb, c, za), (xa, c, za), (xa, -c, zb), (xb, -c, zb), (xb, c, zb), (xa, c, zb)], mat)
-        low = 0.55 + 0.45 * min(1.0, zc / 1.1)
-        for s in (1, -1):
-            k = r.uniform(0.8, 1.0) * low
-            lean = batter(zc) + r.uniform(-0.015, 0.03)
-            ww, hh = xb - xa - 0.02, zb - za - 0.02
-            if ww < 0.07 or hh < 0.07:
+        low = 0.55 + 0.45 * min(1.0, zc / 1.3)
+        for s_ in (1, -1):
+            k = r.uniform(0.75, 1.0) * low
+            lean = batter(zc) + r.uniform(-0.03, 0.07)
+            ww, hh = xb - xa - 0.03, zb - za - 0.03
+            if ww < 0.1 or hh < 0.1:
                 continue
-            self.blk(((xa + xb) / 2, s * (T / 2 - depth / 2 + lean / 2), zc), (ww, depth + lean, hh), mat,
-                     bevel=0.04, lump=0.013, res=0.4, wonky=0.01, chips=0.06, shade=(k, k, k * r.uniform(0.95, 1.0)))
+            self.blk(((xa + xb) / 2, s_ * (T / 2 - depth / 2 + lean / 2), zc), (ww, depth + lean, hh), mat,
+                     bevel=0.1, lump=0.03, res=0.5, wonky=0.012 if edge else 0.065, chips=0.12, shade=(k, k, k * r.uniform(0.95, 1.0)))
 
     def stone_wall(self, x0, x1, z0, z1, T, holes=(), mat='stone', bond=0.0):
-        """Courses of rough stone filling x0..x1 (flush at the ends), z0..z1, uneven in height and length.
+        """Cyclopean masonry: big irregular boulders in wandering courses, small chinking stones in the gaps.
         holes = [(hx0, hx1, hz0, hz1)] left open (courses break on their edges)."""
         r = self.r
         zs = {z0, z1}
+        hz = set()
         for hx0, hx1, hz0, hz1 in holes:
             zs |= {hz0, hz1}
+            hz |= {hz0, hz1}
         zs = sorted(z for z in zs if z0 - 1e-6 <= z <= z1 + 1e-6)
         edges = [zs[0]]
         for z in zs[1:]:
-            while z - edges[-1] > 0.52:
-                edges.append(edges[-1] + r.uniform(0.3, 0.5) if z - edges[-1] > 0.85 else (edges[-1] + z) / 2)
+            while z - edges[-1] > 1.1:
+                edges.append(edges[-1] + r.uniform(0.6, 1.0) if z - edges[-1] > 1.6 else (edges[-1] + z) / 2)
             if z - edges[-1] > 1e-6:
                 edges.append(z)
         for ci in range(len(edges) - 1):
@@ -271,10 +274,10 @@ class Piece:
             x = x0
             first = True
             while x < x1 - 1e-6:
-                ln = r.uniform(0.55, 1.15) if not first else r.uniform(0.3, 0.8)
+                ln = r.uniform(0.9, 1.9) if not first else r.uniform(0.5, 1.2)
                 first = False
                 xb = min(x + ln, x1)
-                if x1 - xb < 0.4:
+                if x1 - xb < 0.6:
                     xb = x1
                 xa = x
                 x = xb
@@ -284,8 +287,15 @@ class Piece:
                             xb = min(xb, hx0)
                         else:
                             xa = max(xa, hx1)
-                if xb - xa > 0.15:
-                    self.stone_block(xa, xb, za, zb, T, mat)
+                # boulders wander: overlap the course above/below a little unless that edge is a hole edge
+                ba = za - (r.uniform(0.0, 0.12) if za > z0 + 1e-6 and not any(abs(za - h) < 1e-6 for h in hz) else 0)
+                bb = zb + (r.uniform(0.0, 0.12) if zb < z1 - 1e-6 and not any(abs(zb - h) < 1e-6 for h in hz) else 0)
+                if xb - xa > 0.25:
+                    self.stone_block(xa, xb, ba, bb, T, mat, edge=(abs(xa - x0) < 1e-6 or abs(xb - x1) < 1e-6))
+                    # a small chinking stone wedged in the joint above, now and then
+                    if r.random() < 0.45 and xb - xa > 0.7 and bb < z1 - 0.3 and not any(abs(zb - h) < 1e-6 for h in hz):
+                        cx = r.uniform(xa + 0.2, xb - 0.2)
+                        self.stone_block(cx - 0.17, cx + 0.17, bb - 0.12, bb + 0.16, T, mat, edge=False)
 
     # --- merlons / frames -------------------------------------------
     def merlons(self, x0, x1, y0, y1, z, h=0.75, w=0.9, gap=0.6, mat='stone'):
@@ -369,31 +379,81 @@ def log_ends(P, x0, x1, y_face, z, step=1.5, out=0.3, both=True):
         x += step
 
 
+def sweep(P, pts, w0, w1, mat='bone', up=(0, 0, 1)):
+    """A tapering curved solid through the points (a tusk, a crest, a stake)."""
+    n = len(pts) - 1
+    for i in range(n):
+        p, q = Vector(pts[i]), Vector(pts[i + 1])
+        d = q - p
+        L = d.length
+        ax = d / L
+        ay = ax.cross(Vector(up))
+        if ay.length < 1e-4:
+            ay = ax.cross(Vector((0, 1, 0)))
+        ay.normalize()
+        az = ay.cross(ax).normalized()
+        w = w0 + (w1 - w0) * (i + 0.5) / n
+        P.blk((p + q) / 2, (L + 0.03, w, w * 0.9), mat, basis=(ax, ay, az), bevel=min(0.03, w * 0.3), lump=0.004, res=0.5, wonky=0.003, chips=0.01,
+              shade=(P.r.uniform(0.85, 1.0),) * 3)
+
+
+def tusk(P, base, d0, d1, L, w0, mat='bone', n=7):
+    """A curved tusk: leaves `base` along d0 and bends towards d1."""
+    base, d0, d1 = Vector(base), Vector(d0).normalized(), Vector(d1).normalized()
+    pts = [base + d0 * L * (i / n) + d1 * L * 0.62 * (i / n) ** 2 for i in range(n + 1)]
+    sweep(P, pts, w0, 0.03, mat)
+
+
+def spike(P, base, tip, w=0.14, mat='timber'):
+    """A sharpened stake / spike: four-sided taper from `base` to a point at `tip`."""
+    base, tip = Vector(base), Vector(tip)
+    ax = (tip - base).normalized()
+    p1 = ax.cross(Vector((0, 0, 1)))
+    if p1.length < 1e-4:
+        p1 = ax.cross(Vector((0, 1, 0)))
+    p1.normalize()
+    p2 = ax.cross(p1).normalized()
+    bot = [base + p1 * (sx * w / 2) + p2 * (sy * w / 2) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    top = [tip + p1 * (sx * 0.012) + p2 * (sy * 0.012) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    P.shade = (P.r.uniform(0.8, 1.0),) * 3
+    P.hexa(bot + top, mat)
+
+
+def stakes(P, x0, x1, y, z, out=1.2, rise=0.8, step=0.8):
+    """A row of sharpened logs leaning out from a wall face (y is the face, out is the direction +1/-1)."""
+    x = x0 + step / 2
+    while x < x1:
+        j = P.r.uniform(-0.1, 0.1)
+        spike(P, (x + j, y - out * 0.1, z), (x + j + P.r.uniform(-0.08, 0.08), y + out * out_len(out, 1.2), z + rise * P.r.uniform(0.8, 1.2)), 0.2)
+        x += step
+
+
+def out_len(o, l):
+    return l
+
+
 def horn_post(P, x, y, h, lean=1.0, face='y'):
-    """A carved door post with a gently swept crest (not a spike): hewn shaft, iron ring, curved cap."""
+    """A carved door post: hewn shaft, iron ring, a hide-lashed band, and a bone tusk curving off the top."""
     P.blk((x, y, h / 2), (0.34, 0.34, h), 'timber', bevel=0.04, lump=0.008, res=0.4, wonky=0.012, chips=0.04)
     P.blk((x, y, h * 0.55), (0.42, 0.42, 0.09), 'iron', bevel=0.02, res=0.4)
-    prev = Vector((x, y, h))
-    for k in range(1, 6):
-        t = k / 5
-        nxt = Vector((x + lean * 0.55 * t * t, y, h + 0.7 * t - 0.12 * t * t))
-        P.beam(prev, nxt, 0.3 * (1 - 0.6 * t) + 0.06, 'timber')
-        prev = nxt
+    P.blk((x, y, h * 0.78), (0.4, 0.4, 0.28), 'hide', bevel=0.03, lump=0.01, res=0.4, wonky=0.01)
+    tusk(P, (x, y, h - 0.05), (lean * 0.15, 0, 1), (lean, 0, 0.25), 1.5, 0.22)
 
 
 def awning(P, x, y, w, z, depth=1.0):
-    """A small shingled hood over a door on two brackets."""
+    """A hide hood over a door, stretched on two sloped poles, with a ragged fringe."""
     d = Vector((0, 1.0, 0.45)).normalized()
     nrm = Vector((0, -0.45, 1.0)).normalized()
-    for k in range(4):
-        xx = x - w / 2
-        while xx < x + w / 2:
-            x1 = min(xx + P.r.uniform(0.27, 0.4), x + w / 2)
-            c = Vector(((xx + x1) / 2, y - depth + 0.2 + k * 0.28, z + 0.1 + k * 0.28 * 0.45)) + nrm * 0.03
-            P.shingle(c, (1, 0, 0), nrm, d, x1 - xx + 0.02, 0.5)
-            xx = x1
+    P.blk((x, y - depth / 2 + 0.1, z + 0.1 + depth * 0.2), (w, 0.07, depth * 1.1), 'hide', basis=((1, 0, 0), nrm, d), bevel=0.02, lump=0.012,
+          res=0.4, wonky=0.015)
+    xx = x - w / 2 + 0.1
+    while xx < x + w / 2 - 0.1:
+        P.blk((xx, y - depth - 0.1, z - 0.1), (0.16, 0.05, P.r.uniform(0.22, 0.45)), 'hide', bevel=0.015, res=0.4, wonky=0.01)
+        xx += 0.26
     for sx in (-1, 1):
         P.beam((x + sx * (w / 2 - 0.1), y + 0.1, z - 0.9), (x + sx * (w / 2 - 0.1), y - depth + 0.1, z - 0.05), 0.14, 'timber', sag=0.0)
+    for sx in (-1, 1):
+        spike(P, (x + sx * (w / 2 - 0.1), y - depth + 0.1, z - 0.05), (x + sx * (w / 2 - 0.1), y - depth - 0.3, z + 0.35), 0.12, 'bone')
 
 
 def wall_straight(name='SM_Orc_Wall_Straight'):
@@ -402,7 +462,14 @@ def wall_straight(name='SM_Orc_Wall_Straight'):
     P.merlons(-2, 2, WT / 2 - 0.5, WT / 2, WH)
     P.box(-2, -WT / 2 + 0.02, WH - 0.001, 2, WT / 2 - 0.55, WH + 0.04, 'timber', j=0.004)  # plank walk edge
     log_ends(P, -2, 2, WT / 2, WH - 0.9, step=2.0)
-    log_ends(P, -2, 2, WT / 2, 1.9, step=2.0, out=0.0)
+    # sharpened stakes leaning out below the parapet, hide trophy strips hanging between them
+    x = -1.6
+    while x < 2.0:
+        j = P.r.uniform(-0.06, 0.06)
+        spike(P, (x + j, WT / 2 - 0.1, WH - 0.9), (x + j, WT / 2 + 1.3, WH - 0.1), 0.2)
+        x += 0.8
+    for xs in (-1.2, 1.2):
+        P.blk((xs, WT / 2 + 0.05, WH - 1.9), (0.5, 0.05, 1.3), 'hide', bevel=0.02, lump=0.012, res=0.4, wonky=0.02)
     return P
 
 
@@ -420,6 +487,7 @@ def wall_corner():
     P.stone_wall(-h, h, 0, WH, 2 * h)
     P.box(-h - 0.05, -h - 0.05, WH, h + 0.05, h + 0.05, WH + 0.3, 'timber', j=0.01)
     P.box(-h + 0.1, -h + 0.1, WH + 0.3, h - 0.1, h - 0.1, WH + 0.55, 'roof', topin=0.2)
+    spike(P, (0, 0, WH + 0.5), (0, 0, WH + 1.9), 0.26, 'bone')
     return P
 
 
@@ -535,6 +603,13 @@ def tower_square(kind):
                 Q.blk((x, 2.0 + 0.3, H - 0.12), (0.7, 0.62, 0.24), 'stone', bevel=0.04, lump=0.012, res=0.4, wonky=0.012, chips=0.07)
                 x += 0.9
             add_rot(P, Q, 0, 0, rot)
+        for rot in (0, 90, 180, 270):
+            Q = Piece('t', seed=rot + 41)
+            x = -1.5
+            while x < 1.6:
+                spike(Q, (x + 0.45, 2.1, H - 0.5), (x + 0.45, 3.3, H + 0.3), 0.2)
+                x += 0.9
+            add_rot(P, Q, 0, 0, rot)
         Q = Piece('t', seed=6)
         Q.merlons(-2, 2, 1.5, 2.0, 0, h=0.9, w=0.8, gap=0.55)
         add_rot(P, Q, 0, 0, 0, H); add_rot(P, Q, 0, 0, 180, H)
@@ -557,13 +632,11 @@ def tower_roof():
     P.box(-2.1, -1.9, 0, -1.9, 1.9, 0.3, 'timber', j=0.005)
     P.box(1.9, -1.9, 0, 2.1, 1.9, 0.3, 'timber', j=0.005)
     P.beam((0, 0, ht - 0.1), (0, 0, ht + 1.0), 0.2, 'timber')
-    for sgn in (-1, 1):   # a swept crest of two curved timbers
-        prev = Vector((0, 0, ht + 0.9))
-        for k in range(1, 6):
-            t = k / 5
-            nxt = Vector((sgn * 0.7 * t * t, 0, ht + 0.9 + 0.9 * t))
-            P.beam(prev, nxt, 0.2 * (1 - 0.6 * t) + 0.05, 'timber')
-            prev = nxt
+    for sgn in (-1, 1):   # two tusks off the apex, four more at the eave corners
+        tusk(P, (0, 0, ht + 0.8), (sgn * 0.35, 0, 1), (sgn, 0, 0.3), 1.6, 0.2)
+    for cx in (-1, 1):
+        for cy in (-1, 1):
+            tusk(P, (cx * 2.55, cy * 2.55, 0.15), (cx, cy, 0.5), (0, 0, 1), 1.3, 0.2)
     P.blk((0, 0, ht + 0.45), (0.38, 0.38, 0.09), 'iron', bevel=0.02, res=0.4)
     return P
 
@@ -659,16 +732,13 @@ def roof_gable(W, D, name, oh=0.9, pitch=50, hall=False):
     P.box(-hw - 0.1, -0.14, ez + rise - 0.05, hw + 0.1, 0.14, ez + rise + 0.24, 'timber', j=0.006)
     for s in (1, -1):    # eave fascia
         P.box(-hw, s * hd - 0.05 if s > 0 else -hd - 0.05, ez - 0.14, hw, s * hd + 0.05 if s > 0 else -hd + 0.05, ez + 0.12, 'timber', j=0.004)
-    # swept ridge ends, a little longer and bolder than before; a carved cross-beam under the gable
+    # tusks sweeping off both ridge ends; a carved cross-beam under each gable
     for s in (1, -1):
-        prev = Vector((s * (hw + 0.1), 0, ez + rise + 0.07))
-        for k in range(1, 7):
-            t = k / 6
-            nxt = Vector((s * (hw + 0.1 + 0.75 * t), 0, ez + rise + 0.07 + 1.0 * t * t))
-            P.beam(prev, nxt, 0.26 * (1 - 0.55 * t) + 0.06, 'timber')
-            prev = nxt
+        tusk(P, (s * (hw + 0.1), 0, ez + rise + 0.1), (s, 0, 0.3), (0, 0, 1), 1.9, 0.26)
         P.beam((s * (hw - 0.05), -D / 2 + 0.3, ez + rise * 0.28), (s * (hw - 0.05), D / 2 - 0.3, ez + rise * 0.28), 0.2, 'timber', sag=0.04)
         P.beam((s * (hw - 0.05), 0, ez + rise * 0.28), (s * (hw - 0.05), 0, ez + rise * 0.9), 0.17, 'timber')
+        for sy in (-1, 1):   # bone spikes at the eave corners
+            spike(P, (s * (hw + 0.05), sy * hd, ez + 0.05), (s * (hw + 0.35), sy * (hd + 0.45), ez + 0.9), 0.2, 'bone')
     if hall:
         z0 = ez + rise
         for dx in (-0.3, 0.3):
@@ -757,6 +827,8 @@ def house_shell(W, D, name, door_x=0.0, windows=(), hall=False, H=6.0):
         for k in range(1, int(W // 4)):
             x = -W / 2 + k * 4
             for s in (-1, 1):
+                if s < 0 and abs(x - door_x) < dw / 2 + 1.4:
+                    continue          # never block the door
                 y0, y1 = (-D / 2 - 0.55, -D / 2 + 0.05) if s < 0 else (D / 2 - 0.05, D / 2 + 0.55)
                 P.box(x - 0.4, y0, 0, x + 0.4, y1, zs - 0.4, 'stone', j=0.02, topin=0.12)
                 P.box(x - 0.3, y0 + 0.1 * (1 if s < 0 else 0), zs - 0.4, x + 0.3, y1 - 0.1 * (1 if s > 0 else 0), zs + 0.1, 'stone', j=0.02)
@@ -809,12 +881,9 @@ def gatehouse():
     # a carved crest beam over the arch, swept up at both ends, with log ends under it
     P.beam((-2.3, -2.25, 5.0), (2.3, -2.25, 5.0), 0.34, 'timber', sag=0.05)
     for s_ in (-1, 1):
-        prev = Vector((s_ * 2.3, -2.25, 5.0))
-        for k in range(1, 6):
-            t = k / 5
-            nxt = Vector((s_ * (2.3 + 0.7 * t), -2.25, 5.0 + 0.9 * t * t))
-            P.beam(prev, nxt, 0.3 * (1 - 0.55 * t) + 0.06, 'timber')
-            prev = nxt
+        tusk(P, (s_ * 2.3, -2.25, 5.0), (s_, 0, 0.4), (0, 0, 1), 2.1, 0.3)
+    for k in range(-3, 4):   # iron-tipped spikes along the crest beam
+        spike(P, (k * 0.55, -2.3, 5.15), (k * 0.55, -2.4, 5.75), 0.13, 'iron')
     horn_post(P, -2.9, -2.4, 3.2, lean=-1)
     horn_post(P, 2.9, -2.4, 3.2, lean=1)
     Q = Piece('t', seed=5)
@@ -836,6 +905,9 @@ def gate_doors():
         for z in (0.6, 1.6, 2.6):
             P.box(x0, -0.2, z, x0 + 1.6, 0.2, z + 0.16, 'iron', j=0.004)
         P.box(x0 + (1.2 if s > 0 else 0.25), -0.24, 1.1, x0 + (1.3 if s > 0 else 0.35), 0.24, 1.2, 'iron')
+        for ix in range(4):
+            for iz in range(6):
+                spike(P, (x0 + 0.2 + ix * 0.4, -0.15, 0.45 + iz * 0.48), (x0 + 0.2 + ix * 0.4, -0.5, 0.45 + iz * 0.48), 0.1, 'iron')
     return P
 
 
