@@ -19,6 +19,16 @@
 | Arches | SM_Elf_Grown_Arch_400 | 431 x 53 x 467 | 2497 | 0 |
 | Arches | SM_Elf_Grown_Arch_800 | 840 x 62 x 800 | 2497 | 0 |
 | Arches | SM_Elf_Grown_Gate | 987 x 350 x 1321 | 10443 | 2 |
+| Balconies | SM_Elf_Balcony_Grown_400 | 409 x 175 x 328 | 13092 | 2 |
+| Balconies | SM_Elf_Balcony_Grown_Round | 374 x 198 x 324 | 17558 | 1 |
+| Balconies | SM_Elf_Balcony_Grown_Tower | 531 x 228 x 325 | 14042 | 4 |
+| Balconies | SM_Elf_Railing_Grown_400 | 413 x 20 x 143 | 3460 | 1 |
+| Bridges | SM_Elf_Walkway_Grown_400 | 414 x 182 x 175 | 13662 | 1 |
+| Bridges | SM_Elf_Bridge_Grown_800 | 928 x 212 x 360 | 24730 | 8 |
+| Stairs | SM_Elf_Stairs_Grown_Spiral | 320 x 320 x 556 | 4432 | 16 |
+| Walls | SM_Elf_Wall_Grown_Straight | 400 x 79 x 413 | 14562 | 16 |
+| Walls | SM_Elf_Wall_Grown_Window | 400 x 98 x 412 | 22338 | 20 |
+| Walls | SM_Elf_Wall_Grown_Door | 400 x 78 x 430 | 15696 | 16 |
 | Trees | SM_Elf_Trunk_Base | 790 x 782 x 406 | 4838 | 1 |
 | Trees | SM_Elf_Trunk_Mid | 756 x 777 x 471 | 4642 | 1 |
 | Trees | SM_Elf_Trunk_Crown | 604 x 631 x 439 | 13309 | 1 |

@@ -30,3 +30,6 @@ Grown-from-tree look (Gabe reference): `grown_wall()` covers towers and houses w
 
 ## v6 (2026-12-15)
 Arches, tree pillars, elegance: `braid()` twists strands into living pillars and arches. New: Tree_Pillar (400), Tree_Pillar_Tall (800), Tree_Pillar_Vault (top fans into 4 ribs that meet neighbours placed 400 apart), Grown_Arch_400 / Grown_Arch_800 (sit on two pillars; pivot on the spring line, feet at +-span/2), Grown_Gate (800 wide, ~1200 tall), Tower_Spire. Doors get pillar-and-arch portals; roofs are steeper and taller, roof ribs are wood.
+
+## v7 (2026-12-15)
+Balconies and more grown pieces: Balcony_Grown_400 (pivot on the wall face at deck top, deck toward -y, root brackets below), Balcony_Grown_Round (half-round bay), Balcony_Grown_Tower (wraps a quarter of a tower drum, pivot = tower centre at deck height), Railing_Grown_400, Walkway_Grown_400, Bridge_Grown_800, Stairs_Grown_Spiral (stacks every 400), Wall_Grown_Straight/Window/Door (400x400x40, strands both faces).
