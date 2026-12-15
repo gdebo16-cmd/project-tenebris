@@ -1,0 +1,288 @@
+[
+ {
+  "name": "HB_Wall_Ground_2m",
+  "tris": 13092,
+  "size_cm": [
+   203,
+   47,
+   331
+  ],
+  "slots": [
+   "M_Stone_Megascans",
+   "M_Wood_Dark_V",
+   "M_Wood_Dark"
+  ]
+ },
+ {
+  "name": "HB_Wall_Ground_Window_2m",
+  "tris": 14372,
+  "size_cm": [
+   203,
+   49,
+   331
+  ],
+  "slots": [
+   "M_Stone_Megascans",
+   "M_Wood_Dark_V",
+   "M_Wood_Dark",
+   "M_Glow",
+   "M_Snow_Megascans",
+   "M_Iron"
+  ]
+ },
+ {
+  "name": "HB_Wall_Ground_Door_2m",
+  "tris": 30370,
+  "size_cm": [
+   203,
+   130,
+   332
+  ],
+  "slots": [
+   "M_Stone_Megascans",
+   "M_Wood_Dark_V",
+   "M_Wood_Dark",
+   "M_Wood_Door",
+   "M_Iron",
+   "M_Snow_Megascans"
+  ]
+ },
+ {
+  "name": "HB_Wall_Upper_2m",
+  "tris": 4264,
+  "size_cm": [
+   203,
+   33,
+   242
+  ],
+  "slots": [
+   "M_Wood_Dark_V",
+   "M_Wood_Dark"
+  ]
+ },
+ {
+  "name": "HB_Wall_Upper_Window_2m",
+  "tris": 6772,
+  "size_cm": [
+   203,
+   43,
+   242
+  ],
+  "slots": [
+   "M_Wood_Dark_V",
+   "M_Wood_Dark",
+   "M_Glow",
+   "M_Snow_Megascans",
+   "M_Iron"
+  ]
+ },
+ {
+  "name": "HB_Wall_Upper_Jetty_2m",
+  "tris": 5248,
+  "size_cm": [
+   203,
+   77,
+   338
+  ],
+  "slots": [
+   "M_Wood_Dark_V",
+   "M_Wood_Dark"
+  ]
+ },
+ {
+  "name": "HB_Wall_Upper_Jetty_Window_2m",
+  "tris": 7756,
+  "size_cm": [
+   203,
+   79,
+   338
+  ],
+  "slots": [
+   "M_Wood_Dark_V",
+   "M_Wood_Dark",
+   "M_Glow",
+   "M_Snow_Megascans",
+   "M_Iron"
+  ]
+ },
+ {
+  "name": "HB_Corner_Ground",
+  "tris": 2374,
+  "size_cm": [
+   63,
+   64,
+   330
+  ],
+  "slots": [
+   "M_Stone_Megascans",
+   "M_Wood_Dark"
+  ]
+ },
+ {
+  "name": "HB_Corner_Upper",
+  "tris": 236,
+  "size_cm": [
+   24,
+   25,
+   240
+  ],
+  "slots": [
+   "M_Wood_Dark"
+  ]
+ },
+ {
+  "name": "HB_Corner_Upper_Jetty_L",
+  "tris": 572,
+  "size_cm": [
+   24,
+   60,
+   240
+  ],
+  "slots": [
+   "M_Wood_Dark",
+   "M_Wood_Dark_V"
+  ]
+ },
+ {
+  "name": "HB_Corner_Upper_Jetty_R",
+  "tris": 800,
+  "size_cm": [
+   24,
+   61,
+   338
+  ],
+  "slots": [
+   "M_Wood_Dark",
+   "M_Wood_Dark_V"
+  ]
+ },
+ {
+  "name": "HB_Gable_Front_6m",
+  "tris": 14792,
+  "size_cm": [
+   620,
+   43,
+   506
+  ],
+  "slots": [
+   "M_Wood_Dark_V",
+   "M_Wood_Dark",
+   "M_Glow",
+   "M_Snow_Megascans",
+   "M_Iron"
+  ]
+ },
+ {
+  "name": "HB_Gable_Back_6m",
+  "tris": 12284,
+  "size_cm": [
+   620,
+   32,
+   506
+  ],
+  "slots": [
+   "M_Wood_Dark_V",
+   "M_Wood_Dark"
+  ]
+ },
+ {
+  "name": "HB_Roof_2m",
+  "tris": 82996,
+  "size_cm": [
+   746,
+   200,
+   658
+  ],
+  "slots": [
+   "M_Wood_Dark",
+   "M_Shingle"
+  ]
+ },
+ {
+  "name": "HB_Roof_End_1m",
+  "tris": 47800,
+  "size_cm": [
+   746,
+   121,
+   747
+  ],
+  "slots": [
+   "M_Wood_Dark",
+   "M_Shingle"
+  ]
+ },
+ {
+  "name": "HB_Roof_Snow_2m_A",
+  "tris": 4602,
+  "size_cm": [
+   765,
+   200,
+   605
+  ],
+  "slots": [
+   "M_Snow_Megascans"
+  ]
+ },
+ {
+  "name": "HB_Roof_Snow_2m_B",
+  "tris": 4568,
+  "size_cm": [
+   764,
+   200,
+   606
+  ],
+  "slots": [
+   "M_Snow_Megascans"
+  ]
+ },
+ {
+  "name": "HB_Roof_Snow_2m_C",
+  "tris": 4674,
+  "size_cm": [
+   765,
+   200,
+   605
+  ],
+  "slots": [
+   "M_Snow_Megascans"
+  ]
+ },
+ {
+  "name": "HB_Roof_End_Snow_1m",
+  "tris": 2250,
+  "size_cm": [
+   765,
+   100,
+   604
+  ],
+  "slots": [
+   "M_Snow_Megascans"
+  ]
+ },
+ {
+  "name": "HB_Chimney",
+  "tris": 36998,
+  "size_cm": [
+   98,
+   98,
+   370
+  ],
+  "slots": [
+   "M_Stone_Megascans",
+   "M_Snow_Megascans"
+  ]
+ },
+ {
+  "name": "HB_Lantern",
+  "tris": 256,
+  "size_cm": [
+   20,
+   53,
+   53
+  ],
+  "slots": [
+   "M_Iron",
+   "M_Glow"
+  ]
+ }
+]
