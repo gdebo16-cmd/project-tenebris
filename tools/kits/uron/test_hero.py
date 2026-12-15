@@ -7,16 +7,13 @@ OUT = sys.argv[-1]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 import uron_pieces as P, uron_sculpt as SC
 sc = bpy.context.scene
-SC.wood_material("M_Uron_Wall", (0.30, 0.17, 0.07, 1), (0.62, 0.40, 0.17, 1))
-SC.wood_material("M_Uron_Timber", (0.10, 0.05, 0.025, 1), (0.30, 0.17, 0.08, 1))
-SC.wood_material("M_Uron_Roof", (0.16, 0.05, 0.03, 1), (0.40, 0.15, 0.07, 1), rough=0.8)
-SC.stone_material("M_Uron_Stone", (0.20, 0.20, 0.21, 1), (0.48, 0.47, 0.45, 1))
-for nm, col in (("M_Uron_Iron", (0.03, 0.03, 0.035, 1)), ("M_Uron_Paint", (0.45, 0.06, 0.04, 1)), ("M_Uron_Cloth", (0.8, 0.75, 0.62, 1))):
-    m = bpy.data.materials.get(nm) or bpy.data.materials.new(nm); m.use_nodes = True
-    m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = col
+import uron_shade
+uron_shade.preview_materials()
 need = ["wall_log_window_400", "wall_log_door_400", "gable_half_R_400", "gable_half_L_400", "post_corner",
         "roof_slope_shingle_400", "roof_ridge_400", "roof_finial_horns", "wall_log_solid_400"]
 meshes = {n: P.PIECES[n]() for n in need}
+for i, me in enumerate(meshes.values()):
+    uron_shade.shade(me, seed=i * 0.37)
 for n, me in meshes.items():
     print(n, len(me.polygons))
 def place(n, x, y, z=0, rz=0):

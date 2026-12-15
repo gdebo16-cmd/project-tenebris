@@ -55,19 +55,15 @@ def make_mat(name, col_a, col_b, rough, scale, bump):
 
 
 import uron_sculpt as SC
-SC.wood_material("M_Uron_Wall", (0.30, 0.17, 0.07, 1), (0.62, 0.40, 0.17, 1))
-SC.wood_material("M_Uron_Timber", (0.10, 0.05, 0.025, 1), (0.30, 0.17, 0.08, 1))
-SC.wood_material("M_Uron_Roof", (0.16, 0.05, 0.03, 1), (0.40, 0.15, 0.07, 1), rough=0.8)
-SC.stone_material("M_Uron_Stone", (0.20, 0.20, 0.21, 1), (0.48, 0.47, 0.45, 1))
-make_mat("M_Uron_Iron", (0.02, 0.02, 0.022, 1), (0.10, 0.1, 0.11, 1), 0.5, 0.2, 0.2)
-make_mat("M_Uron_Paint", (0.35, 0.04, 0.03, 1), (0.60, 0.07, 0.05, 1), 0.6, 0.15, 0.2)
-make_mat("M_Uron_Cloth", (0.55, 0.50, 0.40, 1), (0.85, 0.80, 0.68, 1), 0.95, 0.05, 0.1)
+import uron_shade
+uron_shade.preview_materials()
 
 # ---------- build every piece ----------
 meshes, manifest = {}, {}
 for name, fn in uron_pieces.PIECES.items():
     me = fn()
     me.name = "SM_Uron_" + name
+    uron_shade.shade(me, seed=len(meshes) * 0.37)
     meshes[name] = me
     xs = [v.co for v in me.vertices]
     mn = [min(c[i] for c in xs) for i in range(3)]
