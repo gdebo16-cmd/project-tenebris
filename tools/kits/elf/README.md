@@ -17,3 +17,7 @@ Rules every piece follows:
 - Roof tile tips overhang the eave a little, so roofs measure about 20 cm wider than their nominal size.
 - Six material slots, always in this order: M_Elf_Wall, M_Elf_Roof, M_Elf_Timber, M_Elf_Metal, M_Elf_Foliage, M_Elf_Banner. Colours in the FBX are placeholders; use Unreal materials with Custom Primitive Data (walls 0-2, roof 3-5, timber 6-8).
 - Box UVs are projected at 200 cm per tile.
+
+
+## v3 (2026-12-15)
+Redesigned after feedback: tall cylindrical marble drums (towers R=200, pods R=400, halls oval 600x400) woven with bark roots and vines, living-tree trunk pieces (Trunk_Base/Mid/Crown, stack every 400), spiral stairs, leaf-tile domes. 36 pieces, same 400 grid, ground pivots, UCX hulls, six material slots (Wall, Roof, Timber, Metal, Foliage, Banner). Meshes are dense (up to ~200k tris): import with Nanite on. Pieces renamed or new vs v2: see fbx/PIECES.md.

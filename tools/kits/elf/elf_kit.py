@@ -1,21 +1,28 @@
 """
-Elf building kit v2 (Dawn Elf look): hand-worked limestone, silvered hewn timber, leaf-scale roof tiles.
-Same quality approach as the human kit (tools/kits/human_reference): every visible stone, beam and tile is a
-bevelled, lumpy, chipped solid; arches are real voussoirs; roofs are laid tile by tile.
+Elf building kit v3: tall polished marble drums and pods woven into living trees.
+
+Elf architecture here is round, not square: marble towers are cylinders that stack every 400 units, houses are
+round pods and an oval hall under leaf-tiled petal domes, columns are twisted and fluted, and living tree trunks
+(bark, buttress roots, branch crowns) stand beside them. Roots spiral up the marble, vines cross the walls, and
+leaf clusters grow along them. Same build quality as the human kit (tools/kits/human_reference): every stone is a
+bevelled, lumpy solid, arches are wedge stones, roofs are laid tile by tile.
 
 Run (needs Blender, or `pip install bpy`):
     blender -b -P elf_kit.py -- <fbx dir> <render dir> [norender]
     python elf_kit.py <fbx dir> <render dir> [norender]
+Quick tests: ELF_ONLY=Tower_Mid,Trunk_Base builds just those; ELF_ZOOM, ELF_CY, ELF_TILT, ELF_RES, ELF_SAMPLES,
+ELF_OUT change the preview camera.
 
 Units: 1 Blender unit = 1 Unreal unit (cm). Grid is 400. Every piece:
-  * pivot at ground (z = 0), one separate mesh per piece, flush at 0 / 400 so neighbours snap with no gap
+  * pivot at ground (z = 0), one separate mesh per piece
   * walls run along +X from the pivot (x 0..400), centred on Y; the "inside" of a wall is +Y
-  * towers, columns, houses and clutter are centred on the pivot in X and Y
-  * each FBX carries UCX_ collision hulls (Unreal reads them as simple collision)
-Material slots, always in this order: M_Elf_Wall, M_Elf_Roof, M_Elf_Timber, M_Elf_Metal, M_Elf_Foliage, M_Elf_Banner.
-The preview materials here are procedural stand-ins; Unreal swaps in its own by slot name.
+  * drums, trunks, columns, pods, towers and clutter are centred on the pivot in X and Y and stack every 400 in Z
+  * each FBX carries UCX_ collision hulls
+Material slots, always in this order: M_Elf_Wall (marble), M_Elf_Roof (leaf tiles), M_Elf_Timber (bark and wood),
+M_Elf_Metal (gold), M_Elf_Foliage (leaves), M_Elf_Banner. The preview materials are procedural stand-ins.
 UVs are box-projected, 1 UV unit = 1 metre.
 """
+import bisect
 import math
 import os
 import random
@@ -27,6 +34,7 @@ from mathutils import Matrix, Vector, noise
 from mathutils.geometry import tessellate_polygon
 
 G = 400.0
+TAU = 2 * math.pi
 MATS = ["M_Elf_Wall", "M_Elf_Roof", "M_Elf_Timber", "M_Elf_Metal", "M_Elf_Foliage", "M_Elf_Banner"]
 WALL, ROOF, TIM, METAL, FOLI, BAN = range(6)
 PIECES = []  # (category, name, object, hulls)
@@ -41,25 +49,28 @@ def reset_scene():
     return sc
 
 
-def material(name, dark, light, scale, rough=0.85, bump=0.6, metal=0.0):
+def material(name, stops, scale, rough=0.85, bump=0.6, metal=0.0, stretch=(1, 1, 1), detail=9):
+    """Procedural stand-in. stops = [(position, (r, g, b)), ...] for the colour ramp."""
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     n, link = m.node_tree.nodes, m.node_tree.links.new
     bsdf = n["Principled BSDF"]
     coord = n.new("ShaderNodeNewGeometry")
     mapping = n.new("ShaderNodeMapping")
-    mapping.inputs["Scale"].default_value = (0.01, 0.01, 0.01)  # cm -> m
+    mapping.inputs["Scale"].default_value = (0.01 * stretch[0], 0.01 * stretch[1], 0.01 * stretch[2])  # cm -> m
     link(coord.outputs["Position"], mapping.inputs["Vector"])
     tex = n.new("ShaderNodeTexNoise")
     tex.inputs["Scale"].default_value = scale
-    tex.inputs["Detail"].default_value = 9
+    tex.inputs["Detail"].default_value = detail
     tex.inputs["Roughness"].default_value = 0.65
     link(mapping.outputs["Vector"], tex.inputs["Vector"])
     ramp = n.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position = 0.36
-    ramp.color_ramp.elements[0].color = (*dark, 1)
-    ramp.color_ramp.elements[1].position = 0.68
-    ramp.color_ramp.elements[1].color = (*light, 1)
+    els = ramp.color_ramp.elements
+    while len(els) < len(stops):
+        els.new(0.5)
+    for el, (pos, col) in zip(els, stops):
+        el.position = pos
+        el.color = (*col, 1)
     link(tex.outputs["Fac"], ramp.inputs["Fac"])
     link(ramp.outputs["Color"], bsdf.inputs["Base Color"])
     b = n.new("ShaderNodeBump")
@@ -73,17 +84,14 @@ def material(name, dark, light, scale, rough=0.85, bump=0.6, metal=0.0):
 
 
 def make_materials():
-    spec = {
-        "M_Elf_Wall": ((0.30, 0.27, 0.21), (0.80, 0.75, 0.63), 3.4, 0.9, 0.9, 0.0),
-        "M_Elf_Roof": ((0.03, 0.10, 0.09), (0.14, 0.34, 0.29), 4.0, 0.55, 0.6, 0.0),
-        "M_Elf_Timber": ((0.10, 0.08, 0.06), (0.44, 0.38, 0.30), 5.0, 0.7, 0.8, 0.0),
-        "M_Elf_Metal": ((0.15, 0.10, 0.03), (0.60, 0.44, 0.14), 9.0, 0.4, 0.3, 0.85),
-        "M_Elf_Foliage": ((0.05, 0.16, 0.05), (0.22, 0.46, 0.16), 6.0, 0.8, 0.4, 0.0),
-        "M_Elf_Banner": ((0.30, 0.04, 0.05), (0.62, 0.12, 0.14), 8.0, 0.9, 0.3, 0.0),
-    }
-    for n in MATS:
-        d, l, s, r, b, mt = spec[n]
-        material(n, d, l, s, r, b, mt)
+    # polished white marble with grey-green veins
+    material("M_Elf_Wall", [(0.30, (0.50, 0.55, 0.52)), (0.43, (0.60, 0.64, 0.60)), (0.50, (0.90, 0.89, 0.85)), (0.72, (0.97, 0.96, 0.93))],
+             2.6, 0.28, 0.25, stretch=(1, 1, 0.45), detail=12)
+    material("M_Elf_Roof", [(0.36, (0.04, 0.17, 0.12)), (0.68, (0.20, 0.50, 0.33))], 4.0, 0.45, 0.6)
+    material("M_Elf_Timber", [(0.30, (0.05, 0.04, 0.03)), (0.70, (0.34, 0.28, 0.21))], 5.0, 0.8, 1.2, stretch=(1.2, 1.2, 0.35))
+    material("M_Elf_Metal", [(0.36, (0.20, 0.13, 0.03)), (0.68, (0.78, 0.58, 0.18))], 9.0, 0.3, 0.3, metal=0.9)
+    material("M_Elf_Foliage", [(0.36, (0.05, 0.20, 0.04)), (0.68, (0.38, 0.66, 0.14))], 6.0, 0.6, 0.4)
+    material("M_Elf_Banner", [(0.36, (0.30, 0.04, 0.05)), (0.68, (0.62, 0.12, 0.14))], 8.0, 0.9, 0.3)
 
 
 # ---------------------------------------------------------------- one piece = one bmesh
@@ -123,6 +131,9 @@ class Piece:
 
     def hull_box(self, x0, x1, y0, y1, z0, z1):
         self.hulls.append([tuple(self.M @ Vector((x, y, z))) for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)])
+
+    def hull_pts(self, pts):
+        self.hulls.append([tuple(self.M @ Vector(p)) for p in pts])
 
     def finish(self, category):
         bm = self.bm
@@ -241,16 +252,16 @@ def seg_block(pc, mat, p0, p1, w, h, **kw):
     block(pc, mat, (p0 + p1) / 2, (d.length, w, h), rotm=q.to_matrix().to_4x4(), **kw)
 
 
-def lathe(pc, profile, seg, mat, cx=0.0, cy=0.0, z0=0.0, flute=None):
-    """Turned solid. flute=(count, depth fraction) cuts shallow grooves."""
+def lathe(pc, profile, seg, mat, cx=0.0, cy=0.0, z0=0.0, flute=None, twist=0.0):
+    """Turned solid. flute=(count, depth fraction) cuts shallow grooves; twist (rad per cm) spirals them."""
     ring = []
     for r, z in profile:
         row = []
         for k in range(seg):
-            a = 2 * math.pi * k / seg
+            a = TAU * k / seg
             rr = r
             if flute and r > 2:
-                rr = r * (1 - flute[1] * (0.5 + 0.5 * math.cos(flute[0] * a)))
+                rr = r * (1 - flute[1] * (0.5 + 0.5 * math.cos(flute[0] * (a - twist * z))))
             row.append(pc.v((cx + rr * math.cos(a), cy + rr * math.sin(a), z0 + z)))
         ring.append(row)
     bm = pc.bm
@@ -285,6 +296,14 @@ def opening_outline(cx, half, spring, base, rise_k=1.0):
     return [(cx - half, base)] + [(cx - half, spring)] + arch[1:-1] + [(cx + half, spring), (cx + half, base)]
 
 
+def arch_top(u, half, spring, rise_k):
+    """Height of the pointed arch at horizontal offset u from its centre (None outside)."""
+    u = abs(u)
+    if u >= half:
+        return None
+    return spring + rise_k * math.sqrt(max(0.0, (2 * half) ** 2 - (u + half) ** 2))
+
+
 def inside(poly, p):
     x, z = p
     c = False
@@ -310,76 +329,11 @@ def dist_poly(poly, p):
     return best
 
 
-# ---------------------------------------------------------------- masonry
-def course_heights(rng, z0, z1, avg=42.0):
+def course_heights(rng, z0, z1, avg=46.0):
     rows = max(1, round((z1 - z0) / avg))
-    hs = [rng.uniform(0.85, 1.15) for _ in range(rows)]
+    hs = [rng.uniform(0.88, 1.12) for _ in range(rows)]
     s = sum(hs)
     return [h / s * (z1 - z0) for h in hs]
-
-
-def stone_relief(pc, x0, x1, z0, z1, y_face, direction, holes=(), res=9.0, depth=14.0, proud=5.0, margin=6.0, fine=True):
-    """Courses of individually modelled ashlar laid on a face. fine=False makes cheap flat stones (hidden faces)."""
-    rng = pc.rng
-    z = z0
-    for r, h in enumerate(course_heights(rng, z0, z1)):
-        za, zb = z, z + h
-        z = zb
-        x = x0
-        first = r % 2 == 1
-        while x < x1 - 0.5:
-            width = rng.uniform(38, 66) * (0.55 if first else 1.0)
-            first = False
-            xe = min(x + width, x1)
-            if x1 - xe < 26:
-                xe = x1
-            a = x + (1.0 if x > x0 else 0.8)
-            b = xe - (1.0 if xe < x1 else 0.8)
-            bz0, bz1 = za + 0.9, zb - 0.9
-            cs = [(a, bz0), (b, bz0), (a, bz1), (b, bz1), ((a + b) / 2, (bz0 + bz1) / 2)]
-            ok = True
-            for hh in holes:
-                if any(inside(hh, c) or dist_poly(hh, c) < margin for c in cs):
-                    ok = False
-                    break
-            if ok:
-                cy = y_face + direction * (proud - depth / 2 + rng.uniform(-0.8, 0.5))
-                if fine:
-                    block(pc, WALL, ((a + b) / 2, cy, (bz0 + bz1) / 2), (b - a, depth, bz1 - bz0), bevel=3.0, lump=1.1,
-                          res=res, wonky=0.8, chips=4.0, rot=(rng.uniform(-0.012, 0.012), 0, 0))
-                else:
-                    block(pc, WALL, ((a + b) / 2, cy, (bz0 + bz1) / 2), (b - a, depth, bz1 - bz0), bevel=2.0, lump=0.6, res=60)
-            x = xe
-
-
-def voussoirs(pc, outline, depth, ring=17.0, res=30.0):
-    """Wedge stones laid round an opening outline (left foot .. arch .. right foot), through the wall."""
-    cx = sum(p[0] for p in outline) / len(outline)
-    cz = sum(p[1] for p in outline) / len(outline)
-    rng = pc.rng
-    i = 0
-    for a, b in zip(outline, outline[1:]):
-        L = math.hypot(b[0] - a[0], b[1] - a[1])
-        if L < 1.0:
-            continue
-        n = max(1, round(L / 34.0))
-        dx, dz = (b[0] - a[0]) / L, (b[1] - a[1]) / L
-        nx, nz = -dz, dx
-        mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-        if (mid[0] + nx - cx) ** 2 + (mid[1] + nz - cz) ** 2 < (mid[0] - cx) ** 2 + (mid[1] - cz) ** 2:
-            nx, nz = -nx, -nz
-        ang = math.atan2(dz, dx)
-        for k in range(n):
-            t = (k + 0.5) / n
-            px, pz = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
-            rw = ring + (6.0 if i % 2 else 0.0) + rng.uniform(-1.5, 1.5)
-            block(pc, WALL, (px + nx * rw / 2, 0, pz + nz * rw / 2), (L / n - 1.2, depth, rw),
-                  bevel=2.6, lump=0.9, res=res, rot=(0, -ang, 0), wonky=0.6, chips=3.5)
-            i += 1
-
-
-def hewn_beam(pc, x0, x1, y, z, w, h, mat=TIM, res=14.0):
-    block(pc, mat, ((x0 + x1) / 2, y, z), (x1 - x0, w, h), bevel=1.8, lump=0.6, res=res, wonky=0.5, chips=3.0)
 
 
 def leaf_poly(w, h):
@@ -392,86 +346,495 @@ def leaf_poly(w, h):
     return pts + left
 
 
+def frame_matrix(px, py, nx, ny):
+    """Local wall frame at a point on a loop: x along the wall, y inward, z up (outside is -y)."""
+    tx, ty = -ny, nx
+    return Matrix(((tx, -nx, 0, px), (ty, -ny, 0, py), (0, 0, 1, 0), (0, 0, 0, 1)))
+
+
+# ---------------------------------------------------------------- organic: tubes, leaves, bark
+def tube(pc, pts, radii, seg=8, mat=TIM, wobble=0.13, cap=True):
+    """A bark root or branch swept along a path, with uneven radius."""
+    P = [Vector(p) for p in pts]
+    n = len(P)
+    t0 = (P[1] - P[0]).normalized()
+    ref = Vector((0, 0, 1)) if abs(t0.z) < 0.9 else Vector((1, 0, 0))
+    nrm = (ref - t0 * ref.dot(t0)).normalized()
+    rings = []
+    for i in range(n):
+        t = ((P[min(i + 1, n - 1)] - P[max(i - 1, 0)])).normalized()
+        nrm = (nrm - t * nrm.dot(t)).normalized()
+        b = t.cross(nrm)
+        row = []
+        for k in range(seg):
+            a = TAU * k / seg
+            d = nrm * math.cos(a) + b * math.sin(a)
+            w = 1 + wobble * noise.noise(P[i] * 0.045 + d * 1.3)
+            row.append(pc.v(P[i] + d * radii[i] * w))
+        rings.append(row)
+    bm = pc.bm
+    for i in range(n - 1):
+        for k in range(seg):
+            k2 = (k + 1) % seg
+            try:
+                f = bm.faces.new((rings[i][k], rings[i][k2], rings[i + 1][k2], rings[i + 1][k]))
+                f.material_index = mat
+            except ValueError:
+                pass
+    if cap:
+        for end, pt in ((0, P[0]), (-1, P[-1])):
+            c = pc.v(pt)
+            for k in range(seg):
+                k2 = (k + 1) % seg
+                try:
+                    f = bm.faces.new((c, rings[end][k2], rings[end][k]) if end == 0 else (c, rings[end][k], rings[end][k2]))
+                    f.material_index = mat
+                except ValueError:
+                    pass
+    pc.fix_since_mark()
+
+
+def leaf(pc, base, d, side, length, width=0.42, thick=0.7):
+    """One thin pointed leaf, curved and slightly drooping. d = direction, side = a perpendicular."""
+    d = Vector(d).normalized()
+    s = (Vector(side) - d * Vector(side).dot(d)).normalized()
+    u = d.cross(s)
+    w = length * width
+    b = Vector(base)
+    outline = [b,
+               b + d * length * 0.36 + s * w * 0.5 + u * length * 0.07,
+               b + d * length * 0.78 + s * w * 0.34 + u * length * 0.05,
+               b + d * length + u * length * 0.01 - u * length * 0.10,
+               b + d * length * 0.78 - s * w * 0.34 + u * length * 0.05,
+               b + d * length * 0.36 - s * w * 0.5 + u * length * 0.07]
+    top = [pc.v(p + u * thick / 2) for p in outline]
+    bot = [pc.v(p - u * thick / 2) for p in outline]
+    bm = pc.bm
+
+    def F(vs):
+        try:
+            f = bm.faces.new(vs)
+            f.material_index = FOLI
+        except ValueError:
+            pass
+
+    F((top[0], top[1], top[5]))
+    F((top[1], top[2], top[4], top[5]))
+    F((top[2], top[3], top[4]))
+    F((bot[5], bot[1], bot[0]))
+    F((bot[5], bot[4], bot[2], bot[1]))
+    F((bot[4], bot[3], bot[2]))
+    for i in range(6):
+        j = (i + 1) % 6
+        F((top[i], bot[i], bot[j], top[j]))
+    pc.fix_since_mark()
+
+
+def leaf_cluster(pc, pos, direction, count=14, size=20.0, spread=0.85):
+    rng = pc.rng
+    d0 = Vector(direction).normalized()
+    ref = Vector((0, 0, 1)) if abs(d0.z) < 0.9 else Vector((1, 0, 0))
+    a1 = d0.cross(ref).normalized()
+    a2 = d0.cross(a1).normalized()
+    for _ in range(count):
+        ang = rng.uniform(0, TAU)
+        tilt = rng.uniform(0.0, spread)
+        d = d0 * math.cos(tilt) + (a1 * math.cos(ang) + a2 * math.sin(ang)) * math.sin(tilt)
+        side = a1 * math.cos(ang + 1.5) + a2 * math.sin(ang + 1.5)
+        leaf(pc, Vector(pos) + d0 * rng.uniform(-3, 3), d, side, size * rng.uniform(0.75, 1.3))
+
+
+def bark_trunk(pc, z0, z1, r_fn, seg=44, rows=24, twist=2.0, ridge=0.07):
+    """A fluted, knotted bark trunk centred on the pivot. Periodic in z (period 400) so pieces stack seamlessly."""
+    rings = []
+    for j in range(rows + 1):
+        z = z0 + (z1 - z0) * j / rows
+        zp = TAU * z / G
+        row = []
+        for k in range(seg):
+            a = TAU * k / seg
+            r = r_fn(z) * (1 + ridge * math.sin(7 * a + twist * math.sin(zp) * 1.2) + 0.035 * math.sin(13 * a - 2 * zp)
+                           + 0.05 * noise.noise(Vector((2 * math.cos(a) + math.cos(zp) * 1.3, 2 * math.sin(a) + math.sin(zp) * 1.3, 0.0))))
+            row.append(pc.v((r * math.cos(a), r * math.sin(a), z)))
+        rings.append(row)
+    bm = pc.bm
+    for j in range(rows):
+        for k in range(seg):
+            k2 = (k + 1) % seg
+            try:
+                f = bm.faces.new((rings[j][k], rings[j][k2], rings[j + 1][k2], rings[j + 1][k]))
+                f.material_index = TIM
+            except ValueError:
+                pass
+    for end in (0, -1):
+        try:
+            f = bm.faces.new(rings[end] if end else list(reversed(rings[end])))
+            f.material_index = TIM
+        except ValueError:
+            pass
+    pc.fix_since_mark()
+
+
+# ---------------------------------------------------------------- a closed wall plan (circle or oval) and its masonry
+class Loop:
+    """Closed plan curve (ellipse with semi-axes a, b), counter-clockwise from +X, measured by arc length."""
+
+    def __init__(self, a, b, n=1440):
+        self.a, self.b, self.n = a, b, n
+        pts = [(a * math.cos(TAU * i / n), b * math.sin(TAU * i / n)) for i in range(n + 1)]
+        self.cum = [0.0]
+        for i in range(n):
+            self.cum.append(self.cum[-1] + math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]))
+        self.L = self.cum[-1]
+
+    def t_at(self, s):
+        s %= self.L
+        i = min(bisect.bisect_right(self.cum, s) - 1, self.n - 1)
+        f = (s - self.cum[i]) / max(1e-9, self.cum[i + 1] - self.cum[i])
+        return TAU * (i + f) / self.n
+
+    def s_of(self, deg):
+        t = math.radians(deg) % TAU
+        i = int(t / TAU * self.n)
+        return self.cum[min(i, self.n)] + 0.0
+
+    def pn(self, s):
+        t = self.t_at(s)
+        p = (self.a * math.cos(t), self.b * math.sin(t))
+        nx, ny = self.b * math.cos(t), self.a * math.sin(t)
+        m = math.hypot(nx, ny)
+        return p, (nx / m, ny / m)
+
+    def dist(self, s0, s1):
+        d = abs(s0 - s1) % self.L
+        return min(d, self.L - d)
+
+
+def wedge(pc, loop, s0, s1, za, zb, r_in, r_out, mat):
+    (p0, n0), (p1, n1) = loop.pn(s0), loop.pn(s1)
+    vs = []
+    for (p, n) in ((p0, n0), (p1, n1)):
+        for off in (r_in, r_out):
+            for z in (za, zb):
+                vs.append(pc.v((p[0] + n[0] * off, p[1] + n[1] * off, z)))
+    # order: (s0,in,za) (s0,in,zb) (s0,out,za) (s0,out,zb) (s1,in,za) ...
+    idx = ((0, 1, 3, 2), (4, 6, 7, 5), (0, 2, 6, 4), (1, 5, 7, 3), (0, 4, 5, 1), (2, 3, 7, 6))
+    for q in idx:
+        try:
+            f = pc.bm.faces.new([vs[i] for i in q])
+            f.material_index = mat
+        except ValueError:
+            pass
+    pc.fix_since_mark()
+
+
+def make_open(loop, openings):
+    """openings: list of dicts(s, half, spring, rk, sill). Returns f(s, margin) -> (lo, hi) of the opening at s or None."""
+    def f(s, margin=0.0):
+        for o in openings:
+            d = loop.dist(s, o["s"])
+            h = o["half"] + margin
+            if d < h:
+                top = arch_top(min(d, o["half"] - 0.01), o["half"], o["spring"], o["rk"])
+                if d >= o["half"]:
+                    top = o["spring"]
+                return (o["sill"] - margin, top + margin)
+        return None
+    return f
+
+
+def curved_wall(pc, loop, H, T, openings, res=13.0, frieze=True):
+    """Marble drum / pod wall: hollow core with openings, laid ashlar, footing, leaf frieze, cornice, wedge-stone arches."""
+    rng = pc.rng
+    opn = make_open(loop, openings)
+    N = int(loop.L / 11.0)
+    for i in range(N):
+        s0, s1 = loop.L * i / N, loop.L * (i + 1) / N
+        o = opn((s0 + s1) / 2)
+        spans = [(0, H - 1)] if not o else [(0, o[0]), (o[1], H - 1)]
+        for za, zb in spans:
+            if zb - za > 1:
+                wedge(pc, loop, s0, s1, za, zb, -T / 2, T / 2, WALL)
+    z_hi = H - 74 if frieze else H - 24
+
+    def courses(face_out, fine, depth, proud, zlo, zhi, margin):
+        z = zlo
+        for r, h in enumerate(course_heights(rng, zlo, zhi)):
+            za, zb = z, z + h
+            z = zb
+            n = max(6, round(loop.L / rng.uniform(62, 80)))
+            ws = [rng.uniform(0.82, 1.2) for _ in range(n)]
+            tot = sum(ws)
+            ws = [w / tot * loop.L for w in ws]
+            s = (r % 2) * 0.5 * ws[0]
+            for w in ws:
+                sm = s + w / 2
+                s += w
+                o = None
+                for sx in (sm - w / 2, sm, sm + w / 2):
+                    oo = opn(sx, margin)
+                    if oo and zb > oo[0] - 2 and za < oo[1] + 2:
+                        o = oo
+                        break
+                if o:
+                    continue
+                p, nn = loop.pn(sm)
+                sgn = 1 if face_out else -1
+                rad = sgn * (T / 2 + proud - depth / 2 + rng.uniform(-0.6, 0.4))
+                cx, cy = p[0] + nn[0] * rad, p[1] + nn[1] * rad
+                Rm = Matrix(((-nn[1], nn[0], 0, 0), (nn[0], nn[1], 0, 0), (0, 0, 1, 0), (0, 0, 0, 1))).transposed()
+                Rm = Matrix.Rotation(math.atan2(nn[1], nn[0]) + math.pi / 2, 4, "Z")
+                if fine:
+                    block(pc, WALL, (cx, cy, (za + zb) / 2), (w - 1.8, depth, h - 1.8), bevel=2.6, lump=0.6, res=res, rotm=Rm, wonky=0.5, chips=1.4)
+                else:
+                    block(pc, WALL, (cx, cy, (za + zb) / 2), (w - 1.8, depth, h - 1.8), bevel=2.0, lump=0.4, res=70, rotm=Rm)
+
+    courses(True, True, 14.0, 5.0, 24, z_hi, 7.0)
+    courses(False, False, 10.0, 3.5, 24, H - 24, 4.0)
+    # footing
+    n = max(6, round(loop.L / 70))
+    for k in range(n):
+        sm = loop.L * (k + 0.5) / n
+        p, nn = loop.pn(sm)
+        w = loop.L / n
+        Rm = Matrix.Rotation(math.atan2(nn[1], nn[0]) + math.pi / 2, 4, "Z")
+        block(pc, WALL, (p[0], p[1], 12), (w - 1.6, T + 9, 24), bevel=3.4, lump=0.7, res=res + 4, rotm=Rm, wonky=0.4, chips=1.5)
+    # cornice: two moulded marble bands
+    for zc, dd, hh in ((H - 14, T + 16, 14), (H - 28, T + 8, 13)):
+        n = max(8, round(loop.L / 80))
+        for k in range(n):
+            sm = loop.L * (k + 0.5) / n
+            p, nn = loop.pn(sm)
+            Rm = Matrix.Rotation(math.atan2(nn[1], nn[0]) + math.pi / 2, 4, "Z")
+            block(pc, WALL, (p[0], p[1], zc), (loop.L / n - 1.4, dd, hh - 1.2), bevel=2.6, lump=0.5, res=res + 6, rotm=Rm, wonky=0.3, chips=1.0)
+    # leaf frieze carved on the outside
+    if frieze:
+        n = max(12, round(loop.L / 21))
+        for k in range(n):
+            sm = loop.L * (k + 0.5) / n
+            if opn(sm, 8) and opn(sm, 8)[1] > H - 80:
+                continue
+            p, nn = loop.pn(sm)
+            pc.push(frame_matrix(p[0], p[1], nn[0], nn[1]))
+            poly_extrude(pc, [(x, H - 72 + z) for x, z in leaf_poly(15, 38)], -T / 2 - 3.5, -T / 2 + 0.5, WALL)
+            pc.pop()
+    # wedge-stone arches and openings' details
+    for o in openings:
+        p, nn = loop.pn(o["s"])
+        pc.push(frame_matrix(p[0], p[1], nn[0], nn[1]))
+        outline = opening_outline(0, o["half"], o["spring"], o["sill"], o["rk"])
+        voussoirs(pc, outline[1:] if o["sill"] > 0 else outline, T + 9, ring=15, res=24)
+        if o["sill"] > 0:
+            block(pc, WALL, (0, 0, o["sill"] - 6), (2 * o["half"] + 30, T + 14, 14), bevel=3.0, lump=0.5, res=14, wonky=0.4, chips=1.2)
+            top = arch_top(0, o["half"], o["spring"], o["rk"])
+            block(pc, METAL, (0, 0, (o["sill"] + top - 20) / 2), (3.5, 5, top - 20 - o["sill"]), bevel=1.0, lump=0.1, res=60)
+            poly_extrude(pc, [(x, top - 62 + z) for x, z in leaf_poly(20, 44)], -2, 2, METAL)
+        else:
+            half = o["half"]
+            leaf_pts = [(-half, 0)] + opening_outline(0, half, o["spring"], 0, o["rk"])[1:-1] + [(half, 0)]
+            poly_extrude(pc, leaf_pts, -3.5, 3.5, TIM)
+            for kx in range(-4, 5):
+                block(pc, TIM, (kx * half / 4.6, -4.8, 100), (2.2, 2.0, 160), bevel=0.6, lump=0.2, res=60)
+            for zz in (45, 105, 165):
+                block(pc, METAL, (0, -5.4, zz), (2 * half - 4, 2.2, 8), bevel=1.0, lump=0.2, res=40)
+        pc.pop()
+
+
+def voussoirs(pc, outline, depth, ring=17.0, res=30.0):
+    """Wedge stones laid round an opening outline (left foot .. arch .. right foot), through the wall."""
+    cx = sum(p[0] for p in outline) / len(outline)
+    cz = sum(p[1] for p in outline) / len(outline)
+    rng = pc.rng
+    i = 0
+    for a, b in zip(outline, outline[1:]):
+        L = math.hypot(b[0] - a[0], b[1] - a[1])
+        if L < 1.0:
+            continue
+        n = max(1, round(L / 32.0))
+        dx, dz = (b[0] - a[0]) / L, (b[1] - a[1]) / L
+        nx, nz = -dz, dx
+        mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+        if (mid[0] + nx - cx) ** 2 + (mid[1] + nz - cz) ** 2 < (mid[0] - cx) ** 2 + (mid[1] - cz) ** 2:
+            nx, nz = -nx, -nz
+        ang = math.atan2(dz, dx)
+        for k in range(n):
+            t = (k + 0.5) / n
+            px, pz = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
+            rw = ring + (5.0 if i % 2 else 0.0) + rng.uniform(-1.2, 1.2)
+            block(pc, WALL, (px + nx * rw / 2, 0, pz + nz * rw / 2), (L / n - 1.2, depth, rw),
+                  bevel=2.4, lump=0.5, res=res, rot=(0, -ang, 0), wonky=0.4, chips=1.3)
+            i += 1
+
+
+def hull_ring(pc, loop, H, openings, T, skip=None):
+    """Collision for a round wall: one hull per sector, left open where there is a doorway."""
+    n = 16
+    for i in range(n):
+        s0, s1 = loop.L * i / n, loop.L * (i + 1) / n
+        sm = (s0 + s1) / 2
+        blocked = False
+        for o in openings:
+            if o["sill"] <= 0 and loop.dist(sm, o["s"]) < o["half"] + (s1 - s0) / 2:
+                blocked = True
+        if blocked:
+            continue
+        pts = []
+        for s in (s0, s1):
+            p, nn = loop.pn(s)
+            for off in (-T / 2, T / 2):
+                for z in (0, H):
+                    pts.append((p[0] + nn[0] * off, p[1] + nn[1] * off, z))
+        pc.hull_pts(pts)
+
+
+def drum_roots(pc, R, H, count=3, phase=0.4, thick=12.0, leaves=True):
+    """Bark roots spiralling up the outside of a drum. Each end meets the next level's start."""
+    rng = pc.rng
+    for k in range(count):
+        pts, rad = [], []
+        n = 22
+        for i in range(n + 1):
+            t = i / n
+            a = phase + k * TAU / count + (TAU / count) * t
+            r = R + 5 + 4 * math.sin(t * 9 + k) + thick * 0.25 * math.sin(math.pi * t)
+            pts.append((r * math.cos(a), r * math.sin(a), H * t))
+            rad.append(thick * 0.55 + thick * 0.28 * math.sin(math.pi * t) + 1.2 * math.sin(t * 17 + k))
+        rad[0] = rad[-1] = thick * 0.55
+        tube(pc, pts, rad, seg=9)
+        if leaves:
+            for tt in (0.22, 0.55, 0.82):
+                i = int(tt * n)
+                p = Vector(pts[i])
+                out = Vector((p.x, p.y, 0)).normalized()
+                tw = Vector((-out.y, out.x, 0.2))
+                tip = p + out * rng.uniform(24, 40) + Vector((0, 0, rng.uniform(-6, 14)))
+                tube(pc, [p, p + out * 14 + tw * 5, tip], [thick * 0.22, thick * 0.17, thick * 0.1], seg=6)
+                leaf_cluster(pc, tip, out * 0.8 + Vector((0, 0, 0.55)), count=9, size=18)
+
+
+# ---------------------------------------------------------------- stone relief for flat walls (straight pieces)
+def stone_relief(pc, x0, x1, z0, z1, y_face, direction, holes=(), res=11.0, depth=14.0, proud=5.0, margin=6.0, fine=True):
+    rng = pc.rng
+    z = z0
+    for r, h in enumerate(course_heights(rng, z0, z1)):
+        za, zb = z, z + h
+        z = zb
+        x = x0
+        first = r % 2 == 1
+        while x < x1 - 0.5:
+            width = rng.uniform(46, 84) * (0.55 if first else 1.0)
+            first = False
+            xe = min(x + width, x1)
+            if x1 - xe < 30:
+                xe = x1
+            a = x + (1.0 if x > x0 else 0.8)
+            b = xe - (1.0 if xe < x1 else 0.8)
+            bz0, bz1 = za + 0.9, zb - 0.9
+            cs = [(a, bz0), (b, bz0), (a, bz1), (b, bz1), ((a + b) / 2, (bz0 + bz1) / 2)]
+            ok = True
+            for hh in holes:
+                if any(inside(hh, c) or dist_poly(hh, c) < margin for c in cs):
+                    ok = False
+                    break
+            if ok:
+                cy = y_face + direction * (proud - depth / 2 + rng.uniform(-0.6, 0.4))
+                if fine:
+                    block(pc, WALL, ((a + b) / 2, cy, (bz0 + bz1) / 2), (b - a, depth, bz1 - bz0), bevel=2.6, lump=0.6,
+                          res=res, wonky=0.5, chips=1.4)
+                else:
+                    block(pc, WALL, ((a + b) / 2, cy, (bz0 + bz1) / 2), (b - a, depth, bz1 - bz0), bevel=2.0, lump=0.4, res=70)
+            x = xe
+
+
 def corbel(pc, x, y0, y1, z, drop=26.0, w=14.0):
     pts = [(x - w / 2, z), (x + w / 2, z), (x + w * 0.3, z - drop * 0.6), (x, z - drop), (x - w * 0.3, z - drop * 0.6)]
-    poly_extrude(pc, pts, y0, y1, TIM)
+    poly_extrude(pc, pts, y0, y1, WALL)
 
 
-# ---------------------------------------------------------------- wall bodies
-def wall_body(pc, W, H, T, kind="plain", outer=True, inner=True, res_out=9.0):
-    """One wall of length W (x 0..W), height H, thickness T centred on y=0. kind: plain|window|door|gate."""
+# ---------------------------------------------------------------- straight wall pieces (marble, lancets, vines)
+def wall_body(pc, W, H, T, kind="plain", res_out=11.0):
     hole = None
-    sill = 150
+    sill = 110
+    rng = pc.rng
     if kind == "window":
-        hole = opening_outline(W / 2, 46, 230, sill, 1.15)
+        hole = opening_outline(W / 2, 30, 190, sill, 1.8)
         box(pc, (0, -T / 2, 0), (W, T / 2, sill), WALL)
         poly_extrude(pc, [(0, sill)] + hole + [(W, sill), (W, H - 1), (0, H - 1)], -T / 2, T / 2, WALL)
     elif kind in ("door", "gate"):
-        half, spring = (62, 215) if kind == "door" else (112, 165)
-        hole = opening_outline(W / 2, half, spring, 0, 1.2 if kind == "door" else 1.05)
+        half, spring, rk = (55, 175, 1.5) if kind == "door" else (100, 170, 1.2)
+        hole = opening_outline(W / 2, half, spring, 0, rk)
         poly_extrude(pc, [(0, 0)] + hole + [(W, 0), (W, H - 1), (0, H - 1)], -T / 2, T / 2, WALL)
     else:
         box(pc, (0, -T / 2, 0), (W, T / 2, H - 1), WALL)
     holes = [hole] if hole else []
-    z_lo, z_hi = 24, H - 24
-    if outer:
-        stone_relief(pc, 0, W, z_lo, z_hi, -T / 2, -1, holes, res=res_out)
-    if inner:
-        stone_relief(pc, 0, W, z_lo, z_hi, T / 2, 1, holes, fine=False)
-    rng = pc.rng
-    # flared footing course
+    z_hi = H - 74
+    stone_relief(pc, 0, W, 24, z_hi, -T / 2, -1, holes, res=res_out)
+    stone_relief(pc, 0, W, 24, H - 24, T / 2, 1, holes, fine=False)
     x = 0.0
     while x < W - 0.5:
-        w = rng.uniform(38, 70)
-        xe = min(W, x + w)
-        if W - xe < 26:
+        xe = min(W, x + rng.uniform(46, 80))
+        if W - xe < 30:
             xe = W
         a = x + (1.0 if x > 0 else 0.6)
         b = xe - (1.0 if xe < W else 0.6)
-        block(pc, WALL, ((a + b) / 2, 0, 12), (b - a, T + 8, 24), bevel=3.2, lump=1.0, res=res_out + 3, wonky=0.6, chips=4.0)
+        block(pc, WALL, ((a + b) / 2, 0, 12), (b - a, T + 9, 24), bevel=3.4, lump=0.7, res=res_out + 4, wonky=0.4, chips=1.5)
         x = xe
-    # stepped timber cornice with carved corbels
-    hewn_beam(pc, 0.6, W - 0.6, 0, H - 16.5, T + 8, 11)
-    hewn_beam(pc, 0.6, W - 0.6, 0, H - 6.0, T + 12, 12)
-    for cxp in range(25, int(W), 50):
-        corbel(pc, cxp, -T / 2 - 4, -T / 2 - 0.5, H - 22)
-        corbel(pc, cxp, T / 2 + 0.5, T / 2 + 4, H - 22)
+    for zc, dd, hh in ((H - 14, T + 16, 14), (H - 28, T + 8, 13)):
+        hx = 0.0
+        while hx < W - 0.5:
+            xe = min(W, hx + rng.uniform(80, 130))
+            if W - xe < 50:
+                xe = W
+            block(pc, WALL, ((hx + xe) / 2, 0, zc), (xe - hx - 1.2, dd, hh - 1.2), bevel=2.6, lump=0.5, res=res_out + 6, wonky=0.3, chips=1.0)
+            hx = xe
+    k = 11.0
+    while k < W:  # carved leaf frieze
+        if not (hole and (inside(hole, (k, H - 56)) or dist_poly(hole, (k, H - 56)) < 22)):
+            poly_extrude(pc, [(k + x_, H - 72 + z) for x_, z in leaf_poly(15, 38)], -T / 2 - 3.5, -T / 2 + 0.5, WALL)
+        k += 21.0
     if hole:
-        voussoirs(pc, hole, T + 8)
+        voussoirs(pc, hole, T + 9, ring=15, res=24)
     if kind == "window":
-        block(pc, WALL, (W / 2, 0, sill - 6), (128, T + 14, 14), bevel=3.0, lump=0.8, res=12, wonky=0.5, chips=3.5)
-        block(pc, TIM, (W / 2, 0, (sill + 232) / 2), (5, 9, 232 - sill), bevel=1.4, lump=0.3, res=14)
-        poly_extrude(pc, [(W / 2 + x, 232 + z) for x, z in leaf_poly(34, 74)], -2.5, 2.5, TIM)
-        block(pc, TIM, (W / 2, 0, sill + 38), (92, 8, 5), bevel=1.2, lump=0.3, res=20)
+        block(pc, WALL, (W / 2, 0, sill - 6), (96, T + 14, 14), bevel=3.0, lump=0.5, res=14, wonky=0.4, chips=1.2)
+        top = arch_top(0, 30, 190, 1.8)
+        block(pc, METAL, (W / 2, 0, (sill + top - 20) / 2), (3.5, 5, top - 20 - sill), bevel=1.0, lump=0.1, res=60)
+        poly_extrude(pc, [(W / 2 + x_, top - 62 + z) for x_, z in leaf_poly(20, 44)], -2, 2, METAL)
         pc.hull_box(0, W, -T / 2, T / 2, 0, sill)
-        pc.hull_box(0, W / 2 - 46, -T / 2, T / 2, sill, H)
-        pc.hull_box(W / 2 + 46, W, -T / 2, T / 2, sill, H)
-        pc.hull_box(W / 2 - 46, W / 2 + 46, -T / 2, T / 2, 322, H)
+        pc.hull_box(0, W / 2 - 30, -T / 2, T / 2, sill, H)
+        pc.hull_box(W / 2 + 30, W, -T / 2, T / 2, sill, H)
+        pc.hull_box(W / 2 - 30, W / 2 + 30, -T / 2, T / 2, 300, H)
     elif kind == "door":
-        half = 62
-        leaf = [(W / 2 - half, 0)] + hole[1:-1] + [(W / 2 + half, 0)]
-        poly_extrude(pc, leaf, -3.5, 3.5, TIM)
-        for k in range(1, 6):
-            xx = W / 2 - half + k * (2 * half) / 6
-            block(pc, TIM, (xx, -4.5, 100), (2.2, 2.0, 190), bevel=0.6, lump=0.2, res=60)
+        half = 55
+        leaf_pts = [(W / 2 - half, 0)] + hole[1:-1] + [(W / 2 + half, 0)]
+        poly_extrude(pc, leaf_pts, -3.5, 3.5, TIM)
+        for kx in range(-4, 5):
+            block(pc, TIM, (W / 2 + kx * half / 4.6, -4.8, 100), (2.2, 2.0, 160), bevel=0.6, lump=0.2, res=60)
         for zz in (45, 105, 165):
-            block(pc, METAL, (W / 2, -5.2, zz), (2 * half - 4, 2.2, 8), bevel=1.0, lump=0.2, res=30)
-            for k in range(6):
-                block(pc, METAL, (W / 2 - half + 12 + k * 20.4, -6.8, zz), (4.2, 2.6, 4.2), bevel=1.4, lump=0, res=60)
-        lathe(pc, [(0.1, -9), (6.5, -9), (6.5, -6), (0.1, -6)], 14, METAL, cx=W / 2 + 36, z0=0)
+            block(pc, METAL, (W / 2, -5.4, zz), (2 * half - 4, 2.2, 8), bevel=1.0, lump=0.2, res=40)
         pc.hull_box(0, W / 2 - half, -T / 2, T / 2, 0, H)
         pc.hull_box(W / 2 + half, W, -T / 2, T / 2, 0, H)
         pc.hull_box(W / 2 - half, W / 2 + half, -T / 2, T / 2, 330, H)
     elif kind == "gate":
-        for xx in range(-95, 100, 38):
-            block(pc, METAL, (W / 2 + xx, 0, 105), (5, 5, 210), bevel=1.2, lump=0.2, res=40)
+        for xx in range(-90, 100, 36):
+            block(pc, METAL, (W / 2 + xx, 0, 100), (5, 5, 200), bevel=1.2, lump=0.2, res=40)
         for zz in (40, 110, 180):
-            block(pc, METAL, (W / 2, 0, zz), (206, 5, 6), bevel=1.2, lump=0.2, res=40)
-        pc.hull_box(0, W / 2 - 112, -T / 2, T / 2, 0, H)
-        pc.hull_box(W / 2 + 112, W, -T / 2, T / 2, 0, H)
-        pc.hull_box(W / 2 - 112, W / 2 + 112, -T / 2, T / 2, 330, H)
+            block(pc, METAL, (W / 2, 0, zz), (196, 5, 6), bevel=1.2, lump=0.2, res=40)
+        pc.hull_box(0, W / 2 - 100, -T / 2, T / 2, 0, H)
+        pc.hull_box(W / 2 + 100, W, -T / 2, T / 2, 0, H)
+        pc.hull_box(W / 2 - 100, W / 2 + 100, -T / 2, T / 2, 340, H)
     else:
         pc.hull_box(0, W, -T / 2, T / 2, 0, H)
+    if kind in ("plain", "window"):  # a vine woven across the wall, ends meet the next piece at the same height
+        pts, rad = [], []
+        for i in range(21):
+            t = i / 20
+            pts.append((W * t, -T / 2 - 8 + 3 * math.sin(t * 14), 105 + 44 * math.sin(TAU * t * 1.0) * math.sin(math.pi * t) ** 0.6 * 0.9))
+            rad.append(5.2 + 1.6 * math.sin(math.pi * t) + 0.6 * math.sin(t * 23))
+        rad[0] = rad[-1] = 5.2
+        tube(pc, pts, rad, seg=7)
+        for tt in (0.25, 0.5, 0.75):
+            p = Vector(pts[int(tt * 20)])
+            leaf_cluster(pc, p, Vector((rng.uniform(-0.3, 0.3), -1, rng.uniform(0.1, 0.8))), count=8, size=16)
 
 
 def make_wall(name, kind, W=G, H=G, T=60):
@@ -481,35 +844,31 @@ def make_wall(name, kind, W=G, H=G, T=60):
 
 
 def make_corner_pier(name="SM_Elf_Wall_Pier"):
+    """A slender round marble pier ringed with moulding and topped with a leaf bud."""
     pc = Piece(name)
-    rng = pc.rng
-    box(pc, (-38, -38, 24), (38, 38, G - 40), WALL)
-    block(pc, WALL, (0, 0, 12), (90, 90, 24), bevel=3.5, lump=1.0, res=12, wonky=0.6, chips=4.0)
-    z = 24.0
-    for r, h in enumerate(course_heights(rng, 24, G - 40, 44)):
-        za, zb = z, z + h
-        z = zb
-        long_, short_ = (60, 44) if r % 2 else (44, 60)
-        block(pc, WALL, (0, 0, (za + zb) / 2), (long_ + 24, short_ + 24, h - 1.8), bevel=3.2, lump=1.1, res=11, wonky=0.8, chips=4.0,
-              rot=(0, 0, rng.uniform(-0.01, 0.01)))
-        block(pc, WALL, (0, 0, (za + zb) / 2), (short_ + 24, long_ + 24, h - 1.8), bevel=3.2, lump=0.9, res=40, wonky=0.4, chips=0)
-    hewn_beam(pc, -45, 45, 0, G - 30, 90, 20)
-    lathe(pc, [(0.1, 0), (26, 0), (22, 4), (14, 22), (19, 38), (11, 58), (4, 72), (0.1, 77)], 12, WALL, z0=G - 20)
-    pc.hull_box(-45, 45, -45, 45, 0, G)
+    prof = [(0.1, 0), (38, 0), (38, 14), (30, 22), (26, 34), (22, 60), (21, 200), (22, 330), (26, 346), (31, 356), (33, 366), (27, 372), (25, 380), (0.1, 380)]
+    lathe(pc, prof, 28, WALL, flute=(10, 0.08), twist=0.006)
+    lathe(pc, [(0.1, 372), (27, 372), (20, 384), (12, 404), (16, 420), (9, 440), (3, 456), (0.1, 468)], 16, WALL)
+    for k in range(10):
+        a = TAU * k / 10
+        pc.push(Matrix.Rotation(a, 4, "Z") @ Matrix.Translation((22, 0, 0)) @ Matrix.Rotation(math.radians(90), 4, "Z"))
+        poly_extrude(pc, [(x, 322 + z) for x, z in leaf_poly(13, 52)], -2.5, 2.5, WALL)
+        pc.pop()
+    pc.hull_box(-38, 38, -38, 38, 0, G)
     return pc.finish("Walls")
 
 
 # ---------------------------------------------------------------- columns
 def column_profile(H):
-    return [(0.1, 0), (27, 0), (27, 10), (22, 16), (20, 24), (17.5, 40), (16.5, H * 0.5), (15, H - 58), (17.5, H - 46), (19, H - 34), (23, H - 26), (24, H - 14), (28, H - 10), (28, H), (0.1, H)]
+    return [(0.1, 0), (28, 0), (28, 10), (23, 16), (21, 24), (18, 40), (17, H * 0.5), (15.5, H - 60), (18, H - 48), (20, H - 36), (24, H - 28), (26, H - 16), (30, H - 11), (30, H), (0.1, H)]
 
 
 def column(pc, cx, cy, H):
-    lathe(pc, column_profile(H), 24, WALL, cx=cx, cy=cy, flute=(8, 0.07))
-    for k in range(8):  # carved leaf petals under the capital
-        a = 2 * math.pi * k / 8
-        pc.push(Matrix.Translation((cx, cy, 0)) @ Matrix.Rotation(a, 4, "Z") @ Matrix.Translation((18.5, 0, 0)) @ Matrix.Rotation(math.radians(90), 4, "Z"))
-        poly_extrude(pc, [(x, H - 58 + z) for x, z in leaf_poly(13, 46)], -2.5, 2.5, WALL)
+    lathe(pc, column_profile(H), 28, WALL, cx=cx, cy=cy, flute=(9, 0.08), twist=0.0045)
+    for k in range(9):  # carved leaf petals under the capital
+        a = TAU * k / 9
+        pc.push(Matrix.Translation((cx, cy, 0)) @ Matrix.Rotation(a, 4, "Z") @ Matrix.Translation((19.5, 0, 0)) @ Matrix.Rotation(math.radians(90), 4, "Z"))
+        poly_extrude(pc, [(x, H - 62 + z) for x, z in leaf_poly(14, 50)], -2.5, 2.5, WALL)
         pc.pop()
 
 
@@ -521,16 +880,29 @@ def make_column(name="SM_Elf_Column"):
 
 
 def make_colonnade(name="SM_Elf_Colonnade_Arch"):
-    """Two slender columns and a pointed arch between them: 400 wide, along X (x 0..400)."""
     pc = Piece(name)
-    for cx in (28, G - 28):
+    for cx in (30, G - 30):
         column(pc, cx, 0, 250)
-    arch = opening_outline(G / 2, 150, 150, 250, 0.7)
+    arch = opening_outline(G / 2, 150, 150, 250, 0.75)
     poly_extrude(pc, [(0, 250)] + arch[1:-1] + [(G, 250), (G, G - 1), (0, G - 1)], -22, 22, WALL)
     voussoirs(pc, arch[1:-1], 56, ring=16, res=26)
-    hewn_beam(pc, 0.6, G - 0.6, 0, G - 10, 64, 20)
-    pc.hull_box(0, 56, -28, 28, 0, 250)
-    pc.hull_box(G - 56, G, -28, 28, 0, 250)
+    k = 14.0
+    while k < G:
+        poly_extrude(pc, [(k + x_, 338 + z) for x_, z in leaf_poly(14, 40)], -26, -21, WALL)
+        k += 24.0
+    for zc, dd, hh in ((G - 14, 62, 14), (G - 28, 56, 13)):
+        block(pc, WALL, (G / 2, 0, zc), (G - 1.2, dd, hh - 1.2), bevel=2.6, lump=0.5, res=40, wonky=0.3, chips=1.0)
+    pts, rad = [], []
+    for i in range(19):
+        t = i / 18
+        pts.append((G * t, -30, 262 + 22 * math.sin(TAU * t * 1.5) * math.sin(math.pi * t) ** 0.5))
+        rad.append(5.0 + 1.2 * math.sin(math.pi * t))
+    rad[0] = rad[-1] = 5.0
+    tube(pc, pts, rad, seg=7)
+    leaf_cluster(pc, pts[7], Vector((0, -1, 0.5)), count=8, size=15)
+    leaf_cluster(pc, pts[13], Vector((0, -1, 0.5)), count=8, size=15)
+    pc.hull_box(0, 60, -30, 30, 0, 250)
+    pc.hull_box(G - 60, G, -30, 30, 0, 250)
     pc.hull_box(0, G, -22, 22, 250, G)
     return pc.finish("Walls")
 
@@ -541,8 +913,8 @@ def leaf_merlon_polys(W, n=4, h=70):
     pitch = W / n
     for i in range(n):
         c = (i + 0.5) * pitch
-        w = pitch * 0.36
-        out.append([(c - w, 0), (c + w, 0), (c + w * 0.9, h * 0.55), (c, h), (c - w * 0.9, h * 0.55)])
+        w = pitch * 0.34
+        out.append([(c - w, 0), (c + w, 0), (c + w * 0.95, h * 0.5), (c + w * 0.4, h * 0.8), (c, h), (c - w * 0.4, h * 0.8), (c - w * 0.95, h * 0.5)])
     return out
 
 
@@ -558,64 +930,86 @@ def make_rampart_walk(name="SM_Elf_Wall_Walk"):
             xe = min(G, x + rng.uniform(70, 130))
             if G - xe < 40:
                 xe = G
-            block(pc, WALL, ((x + xe) / 2, (y + yy) / 2, 12), (xe - x - 1.4, yy - y - 1.4, 16), bevel=2.2, lump=0.7, res=24, wonky=0.5, chips=3.0)
+            block(pc, WALL, ((x + xe) / 2, (y + yy) / 2, 12), (xe - x - 1.4, yy - y - 1.4, 16), bevel=2.2, lump=0.4, res=26, wonky=0.3, chips=1.0)
             x = xe
         y = yy
     for x in (30, 130, 230, 330):
-        poly_extrude(pc, [(x - 8, 0), (x + 8, 0), (x + 6, -26), (x, -34), (x - 6, -26)], 90, 150, TIM)
-    hewn_beam(pc, 0.6, G - 0.6, -20, 31, 20, 14)
-    for pts in leaf_merlon_polys(G, 4, 70):
-        poly_extrude(pc, [(x, z + 38) for x, z in pts], -30, -10, WALL)
+        poly_extrude(pc, [(x - 8, 0), (x + 8, 0), (x + 6, -26), (x, -34), (x - 6, -26)], 90, 150, WALL)
+    for pts in leaf_merlon_polys(G, 4, 80):
+        poly_extrude(pc, [(x_, z + 34) for x_, z in pts], -30, -10, WALL)
+    block(pc, WALL, (G / 2, -20, 31), (G - 1.2, 20, 14), bevel=2.6, lump=0.4, res=40, chips=1.0)
     stone_relief(pc, 0, G, 22, 54, -30, -1, (), res=14, proud=4.0)
     box(pc, (0, 140, 22), (G, 150, 62), WALL)
     stone_relief(pc, 0, G, 22, 62, 150, 1, (), fine=False, proud=4.0)
     pc.hull_box(0, G, -30, 150, 0, 22)
-    pc.hull_box(0, G, -30, -10, 22, 108)
+    pc.hull_box(0, G, -30, -10, 22, 114)
     return pc.finish("Walls")
 
 
-# ---------------------------------------------------------------- roofs
-def top_surface(w2, d2, z0, H, flick, kind):
-    """Height function of a swept (concave, upturned-eave) roof over half-extents w2 x d2."""
-    def f(x, y):
-        if kind == "hip":
-            t = min(1 - abs(x) / w2, 1 - abs(y) / d2)
-            ed = min(w2 - abs(x), d2 - abs(y))
-        else:
-            t = 1 - abs(y) / d2
-            ed = d2 - abs(y)
-        t = max(0.0, min(1.0, t))
-        return z0 + H * (t ** 1.55) + flick * max(0.0, 1 - ed / 60.0) ** 2
-    return f
+# ---------------------------------------------------------------- domes (leaf-tiled petal roofs)
+def dome_surface(a, b, z0, H, flick, power, bulge):
+    def P(th, s):
+        rho = (1 - s) ** power * (1 + bulge * math.sin(math.pi * s))
+        z = z0 + H * s ** 1.12 + flick * max(0.0, 1 - s / 0.11) ** 2
+        return Vector((a * rho * math.cos(th), b * rho * math.sin(th), z))
+    return P
 
 
-def heightfield_solid(pc, hx, hy, top_fn, thick, mat, step=14.0):
-    nx = max(2, int(2 * hx / step))
-    ny = max(2, int(2 * hy / step))
-    xs = [-hx + 2 * hx * i / nx for i in range(nx + 1)]
-    ys = [-hy + 2 * hy * j / ny for j in range(ny + 1)]
-    T = [[pc.v((x, y, top_fn(x, y))) for y in ys] for x in xs]
-    B = [[pc.v((x, y, top_fn(x, y) - thick)) for y in ys] for x in xs]
+def dome_solid(pc, P, thick, K=96, M=34):
+    top = [[pc.v(P(TAU * i / K, (j / M))) for j in range(M + 1)] for i in range(K)]
+    bot = [[pc.v(P(TAU * i / K, (j / M)) - Vector((0, 0, thick))) for j in range(M + 1)] for i in range(K)]
     bm = pc.bm
 
     def F(vs):
         try:
             f = bm.faces.new(vs)
-            f.material_index = mat
+            f.material_index = ROOF
         except ValueError:
             pass
 
-    for i in range(nx):
-        for j in range(ny):
-            F((T[i][j], T[i + 1][j], T[i + 1][j + 1], T[i][j + 1]))
-            F((B[i][j + 1], B[i + 1][j + 1], B[i + 1][j], B[i][j]))
-    for i in range(nx):
-        F((T[i][0], B[i][0], B[i + 1][0], T[i + 1][0]))
-        F((T[i + 1][ny], B[i + 1][ny], B[i][ny], T[i][ny]))
-    for j in range(ny):
-        F((T[0][j + 1], B[0][j + 1], B[0][j], T[0][j]))
-        F((T[nx][j], B[nx][j], B[nx][j + 1], T[nx][j + 1]))
+    for i in range(K):
+        i2 = (i + 1) % K
+        for j in range(M):
+            F((top[i][j], top[i2][j], top[i2][j + 1], top[i][j + 1]))
+            F((bot[i][j + 1], bot[i2][j + 1], bot[i2][j], bot[i][j]))
+        F((top[i][0], bot[i][0], bot[i2][0], top[i2][0]))
     pc.fix_since_mark()
+
+
+def dome_tiles(pc, P, a, b, row=20.0, cols=27.0):
+    rng = pc.rng
+    N = 240
+    prof = [P(0.0, j / N) for j in range(N + 1)]
+    cum = [0.0]
+    for j in range(N):
+        cum.append(cum[-1] + math.hypot(prof[j + 1].x - prof[j].x, prof[j + 1].z - prof[j].z))
+    u = 8.0
+    r = 0
+    while u < cum[-1] - 14:
+        s = bisect.bisect_left(cum, u) / N
+        s = min(s, 0.995)
+        rho = P(0.0, s).x / a if a else 0
+        A, B = a * rho, b * rho
+        C = math.pi * (3 * (A + B) - math.sqrt((3 * A + B) * (A + 3 * B)))
+        count = int(C / (cols + 1.0))
+        if count < 5:
+            break
+        width = C / count - 1.0
+        for k in range(count):
+            th = TAU * (k + 0.5 * (r % 2)) / count
+            e = 0.01
+            pt = P(th, s)
+            tth = (P(th + e, s) - P(th - e, s)).normalized()
+            ts = P(th, min(s + 0.004, 1.0)) - P(th, max(s - 0.004, 0.0))
+            bxv = tth
+            byv = (ts - bxv * ts.dot(bxv)).normalized()
+            bzv = bxv.cross(byv)
+            al = -0.10 + rng.uniform(-0.02, 0.02)
+            by2 = byv * math.cos(al) + bzv * math.sin(al)
+            bz2 = bzv * math.cos(al) - byv * math.sin(al)
+            leaf_tile(pc, pt + bzv * 1.6, bxv, by2, bz2, width=min(cols * 1.05, width))
+        u += row
+        r += 1
 
 
 def leaf_tile(pc, pos, bx, by, bz, length=40.0, width=29.0, thick=2.4):
@@ -647,231 +1041,226 @@ def leaf_tile(pc, pos, bx, by, bz, length=40.0, width=29.0, thick=2.4):
     pc.fix_since_mark()
 
 
-def tile_roof(pc, f, hx, hy, kind, row=20.0, lift=1.6, cols=27.0):
-    rng = pc.rng
-    planes = [("y", -1), ("y", 1)] + ([("x", -1), ("x", 1)] if kind == "hip" else [])
-    for axis, sgn in planes:
-        extent = hy if axis == "y" else hx
-        other = hx if axis == "y" else hy
-        ed = 8.0
-        r = 0
-        while ed < extent - 10:
-            lim = other * (1 - ed / extent) if kind == "hip" else other
-            if lim < 12:
-                break
-            u = -lim + 10 + (cols / 2 if r % 2 else 0)
-            while u < lim - 8:
-                cw = cols + rng.uniform(-2, 2)
-                if axis == "y":
-                    x, y = u, sgn * (extent - ed)
-                    bxv = Vector((1, 0, 0)) * (-sgn)
-                else:
-                    x, y = sgn * (extent - ed), u
-                    bxv = Vector((0, 1, 0)) * (sgn)
-                z = f(x, y)
-                e = 1.0
-                fx = (f(x + e, y) - f(x - e, y)) / (2 * e)
-                fy = (f(x, y + e) - f(x, y - e)) / (2 * e)
-                nrm = Vector((-fx, -fy, 1)).normalized()
-                bxv = (bxv - nrm * bxv.dot(nrm)).normalized()
-                byv = nrm.cross(bxv)
-                a = -0.10 + rng.uniform(-0.02, 0.02)
-                by2 = byv * math.cos(a) + nrm * math.sin(a)
-                bz2 = nrm * math.cos(a) - byv * math.sin(a)
-                leaf_tile(pc, Vector((x, y, z)) + nrm * lift, bxv, by2, bz2, width=cw)
-                u += cw + 1.0
-            ed += row
-            r += 1
+def dome_ribs(pc, P, count, a, b):
+    for k in range(count):
+        th = TAU * (k + 0.5) / count
+        prev = None
+        for j in range(0, 13):
+            s = min(0.985, j / 12)
+            p = P(th, s) + Vector((0, 0, 2.2))
+            if prev is not None:
+                seg_block(pc, WALL, prev, p, 9, 8, bevel=2.2, lump=0.4, res=40, chips=0.8)
+            prev = p
 
 
-def hip_ribs(pc, f, hx, hy, kind):
-    if kind != "hip":
-        return
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            prev = None
-            for i in range(0, 9):
-                t = i / 8
-                x, y = sx * hx * (1 - t), sy * hy * (1 - t)
-                p = Vector((x, y, f(x, y) + 1.5))
-                if prev is not None:
-                    seg_block(pc, TIM, prev, p, 9, 8, bevel=1.5, lump=0.3, res=40)
-                prev = p
+def dome_tails(pc, P, count):
+    for k in range(count):
+        th = TAU * (k + 0.5) / count
+        p0 = P(th, 0.02)
+        rot = Matrix.Rotation(th, 4, "Z")
+        block(pc, TIM, (p0.x, p0.y, p0.z - 17), (40, 8, 9), bevel=1.6, lump=0.3, res=20, rotm=rot)
 
 
-def rafter_tails(pc, f, hx, hy, kind):
-    sides = [("y", -1), ("y", 1)] + ([("x", -1), ("x", 1)] if kind == "hip" else [])
-    for axis, sgn in sides:
-        ext, other = (hy, hx) if axis == "y" else (hx, hy)
-        u = -other + 40
-        while u < other - 30:
-            if axis == "y":
-                x, y = u, sgn * (ext - 20)
-                rot = (0, 0, 0)
-            else:
-                x, y = sgn * (ext - 20), u
-                rot = (0, 0, math.pi / 2)
-            if kind == "hip" and abs(u) > other * (1 - 20 / ext) - 10:
-                u += 44
-                continue
-            block(pc, TIM, (x, y, f(x, y) - 20), (9, 40, 10), bevel=1.6, lump=0.3, res=20, rot=rot)
-            u += 44
+def finial(pc, z, r=14, tall=100):
+    lathe(pc, [(0.1, z - 4), (r, z - 4), (r * 0.6, z + tall * 0.24), (r * 0.3, z + tall * 0.64), (0.1, z + tall)], 12, METAL)
 
 
-def finial(pc, z):
-    lathe(pc, [(0.1, z - 4), (14, z - 4), (8, z + 24), (4, z + 64), (0.1, z + 100)], 10, METAL)
-
-
-def make_roof_swept(name, w, d, z0=G, H=190, over=70, thick=12):
+def make_dome_roof(name, a, b, kind, z0=G):
     pc = Piece(name)
-    hx, hy = w / 2 + over, d / 2 + over
-    f = top_surface(hx, hy, z0, H, 22, "hip")
-    heightfield_solid(pc, hx, hy, f, thick, ROOF)
-    tile_roof(pc, f, hx, hy, "hip")
-    hip_ribs(pc, f, hx, hy, "hip")
-    rafter_tails(pc, f, hx, hy, "hip")
-    finial(pc, z0 + H)
-    pc.hull_box(-hx, hx, -hy, hy, z0, z0 + 30)
+    over = 62
+    A, B = a + over, b + over
+    if kind == "swept":
+        P = dome_surface(A, B, z0, 190, 24, 0.85, 0.12)
+    else:  # lotus: a taller, more pointed petal dome
+        P = dome_surface(A, B, z0, 300, 24, 0.72, 0.0)
+    dome_solid(pc, P, 12)
+    dome_tiles(pc, P, A, B)
+    dome_ribs(pc, P, 8 if A < 520 else 10, A, B)
+    dome_tails(pc, P, 44 if A < 520 else 58)
+    top = P(0, 0.995).z
+    finial(pc, top - 6, 15, 110)
+    pc.hull_box(-A, A, -B, B, z0, z0 + 30)
     return pc.finish("Roofs")
 
 
-def make_roof_gable(name, w, d, z0=G, H=210, over_y=70, over_x=36, thick=12):
-    """Ridge runs along X. Carved bargeboards on the end plates."""
-    pc = Piece(name)
-    hx, hy = w / 2 + over_x, d / 2 + over_y
-    f = top_surface(hx, hy, z0, H, 24, "gable")
-    heightfield_solid(pc, hx, hy, f, thick, ROOF)
-    tile_roof(pc, f, hx, hy, "gable", row=20.0)
-    rafter_tails(pc, f, hx, hy, "gable")
-    for sx in (-1, 1):
-        pts = []
-        steps = 24
-        for i in range(steps + 1):
-            y = -d / 2 + d * i / steps
-            pts.append((y, f(0, y) - thick - 1))
-        pc.push(Matrix.Rotation(math.radians(90), 4, "Z"))
-        poly_extrude(pc, [(pts[0][0], z0)] + pts + [(pts[-1][0], z0)], sx * w / 2 - 8, sx * w / 2 + 8, WALL)
-        pc.pop()
-        for sy in (-1, 1):
-            prev = None
-            for i in range(0, 9):
-                y = sy * (hy - 14) * (1 - i / 8)
-                p = Vector((sx * (hx - 6), y, f(0, y) - 3))
-                if prev is not None:
-                    seg_block(pc, TIM, prev, p, 8, 14, bevel=1.5, lump=0.3, res=40)
-                prev = p
-    prev = None
-    for i in range(0, 9):
-        p = Vector((-hx + 2 * hx * i / 8, 0, f(0, 0) + 3))
-        if prev is not None:
-            seg_block(pc, TIM, prev, p, 11, 10, bevel=2.0, lump=0.4, res=60)
-        prev = p
-    for sx in (-1, 1):
-        lathe(pc, [(0.1, 0), (8, 0), (4, 22), (0.1, 56)], 8, METAL, cx=sx * hx, z0=f(0, 0))
-    pc.hull_box(-hx, hx, -hy, hy, z0, z0 + 30)
-    return pc.finish("Roofs")
-
-
-def make_roof_terrace(name, w, d, z0=G):
+def make_terrace_roof(name, a, b, z0=G):
+    """An open marble terrace: leaf-edged parapet and a living trellis of branches with leaves."""
     pc = Piece(name)
     rng = pc.rng
-    box(pc, (-w / 2 - 14, -d / 2 - 14, z0), (w / 2 + 14, d / 2 + 14, z0 + 20), WALL)
-    for side in range(4):
-        L = w if side % 2 == 0 else d
-        pc.push(Matrix.Rotation(math.radians(90 * side), 4, "Z") @ Matrix.Translation((-L / 2, -(d / 2 if side % 2 == 0 else w / 2) - 14, z0 + 20)))
-        x = 0.0
-        while x < L - 0.5:
-            xe = min(L, x + rng.uniform(50, 80))
-            if L - xe < 35:
-                xe = L
-            block(pc, WALL, ((x + xe) / 2, 9, 16), (xe - x - 1.5, 22, 32), bevel=3.0, lump=0.8, res=14, wonky=0.5, chips=3.0)
-            x = xe
-        for pts in leaf_merlon_polys(L, max(4, int(L // 100)), 60):
-            poly_extrude(pc, [(x_, z + 32) for x_, z in pts], 2, 16, WALL)
+    loop = Loop(a + 12, b + 12)
+    N = int(loop.L / 11.0)
+    for i in range(N):
+        wedge(pc, loop, loop.L * i / N, loop.L * (i + 1) / N, z0, z0 + 20, -14, 14, WALL)
+    n = max(10, round(loop.L / 62))
+    for k in range(n):
+        sm = loop.L * (k + 0.5) / n
+        p, nn = loop.pn(sm)
+        Rm = Matrix.Rotation(math.atan2(nn[1], nn[0]) + math.pi / 2, 4, "Z")
+        w = loop.L / n
+        block(pc, WALL, (p[0], p[1], z0 + 36), (w - 1.6, 22, 32), bevel=3.0, lump=0.5, res=14, rotm=Rm, wonky=0.4, chips=1.2)
+        pc.push(frame_matrix(p[0], p[1], nn[0], nn[1]))
+        poly_extrude(pc, [(x_, z0 + 52 + z) for x_, z in leaf_poly(w * 0.6, 48)], -7, 7, WALL)
         pc.pop()
-    for ix in (-1, 1):
-        for iy in (-1, 1):
-            block(pc, TIM, (ix * (w / 2 - 40), iy * (d / 2 - 40), z0 + 106), (14, 14, 168), bevel=2.2, lump=0.5, res=26, chips=2.5)
-    for k in range(9):
-        y = -d / 2 + 40 + k * (d - 80) / 8
-        hewn_beam(pc, -w / 2 + 30, w / 2 - 30, y, z0 + 194, 8, 12, res=40)
-    for ix in (-1, 1):
-        block(pc, TIM, (ix * (w / 2 - 40), 0, z0 + 183), (14, d - 60, 14), bevel=2.0, lump=0.4, res=40)
-    pc.hull_box(-w / 2 - 14, w / 2 + 14, -d / 2 - 14, d / 2 + 14, z0, z0 + 22)
+    rim = 0.86
+    for k in range(9):  # branches arch over the terrace from the rim to a crown
+        th = TAU * (k + rng.uniform(-0.2, 0.2)) / 9
+        pts, rad = [], []
+        for i in range(15):
+            t = i / 14
+            rr = rim * (1 - t) ** 0.9
+            pts.append(((a - 10) * rr * math.cos(th + 0.6 * t), (b - 10) * rr * math.sin(th + 0.6 * t), z0 + 30 + 190 * math.sin(math.pi * t * 0.5) ** 1.1))
+            rad.append(7.0 * (1 - 0.6 * t) + 1.0)
+        tube(pc, pts, rad, seg=7)
+        for tt in (4, 7, 10, 13):
+            p = Vector(pts[tt])
+            leaf_cluster(pc, p, Vector((math.cos(th), math.sin(th), 0.5)), count=9, size=17)
+    pc.hull_box(-a - 20, a + 20, -b - 20, b + 20, z0, z0 + 22)
     return pc.finish("Roofs")
 
 
-# ---------------------------------------------------------------- towers
+# ---------------------------------------------------------------- towers (marble drums, 400 across, stacking every 400)
+def tower_openings(kind, loop):
+    L = loop.L
+    lancet = dict(half=28, spring=195, rk=1.9, sill=120)
+    if kind == "base":
+        return [dict(s=loop.s_of(-90), half=56, spring=175, rk=1.5, sill=0)] + [dict(lancet, s=loop.s_of(d)) for d in (-25, 40, 140, 215)]
+    if kind == "mid":
+        return [dict(lancet, s=loop.s_of(d)) for d in (-95, -22, 52, 128, 200)]
+    return []
+
+
 def make_tower(name, kind):
     pc = Piece(name)
-    S = 400
-    faces = [(0, (-S / 2, -S / 2 + 22), S), (180, (S / 2, S / 2 - 22), S),
-             (90, (S / 2 - 22, -S / 2 + 44), S - 88), (270, (-S / 2 + 22, S / 2 - 44), S - 88)]
-    for ang, (px, py), span in faces:
-        pc.push(Matrix.Translation((px, py, 0)) @ Matrix.Rotation(math.radians(ang), 4, "Z"))
-        k = "window" if (kind == "mid" and span == S) else "plain"
-        wall_body(pc, span, G, 44, k, res_out=10.0)
-        pc.pop()
-    for ix in (-1, 1):
-        for iy in (-1, 1):
-            lathe(pc, [(0.1, 0), (19, 0), (19, 7), (16, 13), (16.5, G - 14), (19, G - 8), (19, G - 1), (0.1, G - 1)], 14, WALL, cx=ix * 187, cy=iy * 187, flute=(6, 0.05))
+    R, T, H = 200.0, 36.0, G
+    loop = Loop(R, R, 720)
+    openings = tower_openings(kind, loop)
+    curved_wall(pc, loop, H, T, openings, res=14.0)
+    drum_roots(pc, R + T / 2 - 4, H, count=3, phase=0.5, thick=12.0, leaves=(kind != "base"))
     if kind in ("base", "mid"):
-        box(pc, (-170, -170, G - 22), (170, 170, G - 10), TIM)
-    if kind == "base":
+        rr = (R - T / 2) - 4
+        lathe(pc, [(0.1, H - 24), (rr, H - 24), (rr, H - 12), (0.1, H - 12)], 40, WALL)
+    if kind == "base":  # buttress roots spreading over the ground
         rng = pc.rng
-        for side in range(4):
-            pc.push(Matrix.Rotation(math.radians(90 * side), 4, "Z") @ Matrix.Translation((-206, -206, 0)))
-            x = 0.0
-            while x < 412 - 0.5:
-                xe = min(412, x + rng.uniform(50, 82))
-                if 412 - xe < 40:
-                    xe = 412
-                block(pc, WALL, ((x + xe) / 2, 14, 14), (xe - x - 1.5, 30, 28), bevel=3.5, lump=1.0, res=14, wonky=0.6, chips=4.0)
-                x = xe
-            pc.pop()
-    pc.hull_box(-200, 200, -200, -156, 0, G)
-    pc.hull_box(-200, 200, 156, 200, 0, G)
-    pc.hull_box(-200, -156, -156, 156, 0, G)
-    pc.hull_box(156, 200, -156, 156, 0, G)
+        for k in range(7):
+            a = TAU * (k + rng.uniform(-0.25, 0.25)) / 7
+            pts, rad = [], []
+            for i in range(14):
+                t = i / 13
+                r = R + 4 + 90 * t ** 0.9
+                aa = a + 0.18 * math.sin(t * 5 + k)
+                pts.append((r * math.cos(aa), r * math.sin(aa), 78 * (1 - t) ** 1.9 + 5))
+                rad.append(20 * (1 - t) ** 0.8 + 4.0)
+            tube(pc, pts, rad, seg=8)
+    hull_ring(pc, loop, H, openings, T)
     return pc.finish("Towers")
 
 
 def make_tower_top(name="SM_Elf_Tower_Top"):
     pc = Piece(name)
-    S = 400
     rng = pc.rng
-    box(pc, (-S / 2, -S / 2, 0), (S / 2, S / 2, 24), WALL)
-    for sx in range(-2, 2):
-        for sy in (-1, 1):
-            block(pc, WALL, (sx * 100 + 50, sy * 190, 12), (98, 40, 24), bevel=3.0, lump=0.8, res=22, wonky=0.5, chips=3.0)
-            block(pc, WALL, (sy * 190, sx * 100 + 50, 12), (40, 98, 24), bevel=3.0, lump=0.8, res=22, wonky=0.5, chips=3.0)
-    for ix in (-1, 1):
-        for iy in (-1, 1):
-            z = 24.0
-            for h in course_heights(rng, 24, 270, 45):
-                block(pc, WALL, (ix * 176, iy * 176, z + h / 2), (42, 42, h - 1.6), bevel=3.0, lump=1.0, res=18, wonky=0.6, chips=3.5,
-                      rot=(0, 0, rng.uniform(-0.03, 0.03)))
-                z += h
-    for side in range(4):
-        pc.push(Matrix.Rotation(math.radians(90 * side), 4, "Z") @ Matrix.Translation((-S / 2 + 20, -S / 2 + 24, 0)))
-        arch = opening_outline(180, 130, 190, 24, 0.7)
-        poly_extrude(pc, [(0, 24)] + arch + [(360, 24), (360, 270), (0, 270)], -2, 20, WALL)
-        voussoirs(pc, arch[1:-1], 30, ring=14, res=26)
+    R, T = 200.0, 36.0
+    loop = Loop(R, R, 720)
+    N = int(loop.L / 11.0)
+    for i in range(N):  # balcony floor ring
+        wedge(pc, loop, loop.L * i / N, loop.L * (i + 1) / N, 0, 24, -R + 1, 8, WALL)
+    # colonnade: slender fluted columns carrying pointed arches
+    cols = 8
+    for k in range(cols):
+        a = TAU * (k + 0.5) / cols
+        cx, cy = (R - 24) * math.cos(a), (R - 24) * math.sin(a)
+        lathe(pc, [(0.1, 24), (16, 24), (16, 34), (12, 44), (11, 210), (14, 226), (18, 238), (18, 250), (0.1, 250)], 20, WALL, cx=cx, cy=cy, flute=(7, 0.08))
+        for kk in range(7):
+            aa = TAU * kk / 7
+            pc.push(Matrix.Translation((cx, cy, 0)) @ Matrix.Rotation(aa, 4, "Z") @ Matrix.Translation((11.5, 0, 0)) @ Matrix.Rotation(math.radians(90), 4, "Z"))
+            poly_extrude(pc, [(x, 196 + z) for x, z in leaf_poly(9, 36)], -1.6, 1.6, WALL)
+            pc.pop()
+    chord = 2 * (R - 24) * math.sin(math.pi / cols)
+    half = chord / 2 - 14
+    for k in range(cols):  # an arch between each pair of columns, built in a local frame
+        a = TAU * (k + 1.0) / cols
+        mx, my = (R - 24) * math.cos(a), (R - 24) * math.sin(a)
+        nx, ny = math.cos(a), math.sin(a)
+        pc.push(frame_matrix(mx, my, nx, ny))
+        arch = opening_outline(0, half, 214, 214, 0.9)
+        voussoirs(pc, arch[1:-1], 26, ring=13, res=24)
         pc.pop()
-    hewn_beam(pc, -S / 2, S / 2, -S / 2 + 12, 265, 24, 30)
-    hewn_beam(pc, -S / 2, S / 2, S / 2 - 12, 265, 24, 30)
-    block(pc, TIM, (-S / 2 + 12, 0, 265), (24, S - 48, 30), bevel=1.8, lump=0.6, res=24, chips=3)
-    block(pc, TIM, (S / 2 - 12, 0, 265), (24, S - 48, 30), bevel=1.8, lump=0.6, res=24, chips=3)
-    z0, H, over = 280.0, 190.0, 60.0
-    hx = hy = 220 + over
-    f = top_surface(hx, hy, z0, H, 26, "hip")
-    heightfield_solid(pc, hx, hy, f, 12, ROOF)
-    tile_roof(pc, f, hx, hy, "hip")
-    hip_ribs(pc, f, hx, hy, "hip")
-    rafter_tails(pc, f, hx, hy, "hip")
-    finial(pc, z0 + H)
+    # ring beam with a carved leaf frieze, then the dome
+    for k in range(40):
+        sm = loop.L * (k + 0.5) / 40
+        p, nn = loop.pn(sm)
+        Rm = Matrix.Rotation(math.atan2(nn[1], nn[0]) + math.pi / 2, 4, "Z")
+        block(pc, WALL, (p[0] * (R - 24) / R, p[1] * (R - 24) / R, 262), (loop.L / 40 - 1.2, 36, 26), bevel=3.0, lump=0.4, res=22, rotm=Rm, wonky=0.3, chips=0.8)
+    z0 = 276.0
+    P = dome_surface(R + 52, R + 52, z0, 190, 22, 0.85, 0.12)
+    dome_solid(pc, P, 12, K=72, M=28)
+    dome_tiles(pc, P, R + 52, R + 52)
+    dome_ribs(pc, P, 8, R + 52, R + 52)
+    dome_tails(pc, P, 30)
+    finial(pc, P(0, 0.995).z - 6, 12, 100)
     pc.hull_box(-200, 200, -200, 200, 0, 24)
     return pc.finish("Towers")
+
+
+# ---------------------------------------------------------------- living trees
+def make_trunk(name, kind):
+    pc = Piece(name)
+    rng = pc.rng
+    R0 = 170.0
+    if kind == "base":
+        def r_fn(z):
+            return R0 + 95 * max(0.0, 1 - z / 150) ** 2.2
+        bark_trunk(pc, 0, G, r_fn, rows=28)
+        for k in range(8):  # buttress roots
+            a = TAU * (k + rng.uniform(-0.2, 0.2)) / 8
+            pts, rad = [], []
+            for i in range(16):
+                t = i / 15
+                r = R0 + 40 + 190 * t ** 0.85
+                aa = a + 0.22 * math.sin(t * 4.5 + k)
+                pts.append((r * math.cos(aa), r * math.sin(aa), 150 * (1 - t) ** 1.7 + 3))
+                rad.append(40 * (1 - t) ** 0.8 + 6.0)
+            tube(pc, pts, rad, seg=9)
+        for k in range(5):  # side shoots with leaves
+            a = rng.uniform(0, TAU)
+            z = rng.uniform(190, 330)
+            p = Vector(((R0 - 4) * math.cos(a), (R0 - 4) * math.sin(a), z))
+            out = Vector((math.cos(a), math.sin(a), 0.0))
+            tip = p + out * 52 + Vector((0, 0, 24))
+            tube(pc, [p, p + out * 24 + Vector((0, 0, 6)), tip], [10, 7, 4], seg=7)
+            leaf_cluster(pc, tip, out + Vector((0, 0, 0.6)), count=11, size=20)
+    elif kind == "mid":
+        bark_trunk(pc, 0, G, lambda z: R0, rows=24)
+        for k in range(6):
+            a = rng.uniform(0, TAU)
+            z = rng.uniform(40, 360)
+            p = Vector(((R0 - 4) * math.cos(a), (R0 - 4) * math.sin(a), z))
+            out = Vector((math.cos(a), math.sin(a), 0.0))
+            tip = p + out * 58 + Vector((0, 0, 26))
+            tube(pc, [p, p + out * 26 + Vector((0, 0, 7)), tip], [11, 8, 4], seg=7)
+            leaf_cluster(pc, tip, out + Vector((0, 0, 0.6)), count=11, size=20)
+    else:  # crown: the trunk narrows and spreads into branches under a canopy of leaves
+        def r_fn(z):
+            return R0 - 70 * max(0.0, (z - 180) / 220) ** 1.3 if z > 180 else R0
+        bark_trunk(pc, 0, G, r_fn, rows=22)
+        for k in range(5):
+            a = TAU * (k + rng.uniform(-0.2, 0.2)) / 5
+            out = Vector((math.cos(a), math.sin(a), 0.0))
+            pts, rad = [], []
+            for i in range(14):
+                t = i / 13
+                r = 60 + 230 * t
+                pts.append((r * math.cos(a + 0.3 * t), r * math.sin(a + 0.3 * t), 230 + 130 * math.sin(t * 1.2) + 30 * t))
+                rad.append(46 * (1 - t) ** 0.9 + 5.0)
+            tube(pc, pts, rad, seg=9)
+            for tt in (6, 9, 12, 13):
+                p = Vector(pts[tt])
+                leaf_cluster(pc, p + Vector((0, 0, 6)), out * 0.4 + Vector((0, 0, 1)), count=16, size=26, spread=1.2)
+        for k in range(16):
+            a = rng.uniform(0, TAU)
+            r = rng.uniform(0, 140)
+            leaf_cluster(pc, Vector((r * math.cos(a), r * math.sin(a), rng.uniform(340, 398))), Vector((math.cos(a), math.sin(a), 1.2)), count=16, size=28, spread=1.3)
+    pc.hull_box(-R0, R0, -R0, R0, 0, G)
+    return pc.finish("Trees")
 
 
 # ---------------------------------------------------------------- stairs, bridges, walkways
@@ -887,18 +1276,51 @@ def make_stairs(name, width):
             if width / 2 - 24 - ye < 30:
                 ye = width / 2 - 24
             block(pc, WALL, (i * run + run / 2 + 1.5, (y + ye) / 2, (i + 1) * rise - 4), (run + 3, ye - y - 1.0, 9),
-                  bevel=2.6, lump=0.7, res=18, wonky=0.4, chips=3.0)
+                  bevel=3.0, lump=0.4, res=20, wonky=0.3, chips=1.0)
             y = ye
     for sy in (-1, 1):
         prof = [(0, 0), (steps * run, 0), (steps * run, steps * rise + 40), (0, 40)]
         y0, y1 = (sy * (width / 2 - 24), sy * width / 2) if sy > 0 else (sy * width / 2, sy * (width / 2 - 24))
         poly_extrude(pc, prof, y0, y1, WALL)
-        for k in range(12):
-            t0, t1 = k / 12, (k + 1) / 12
-            p0 = Vector((t0 * steps * run, (y0 + y1) / 2, 40 + t0 * steps * rise + 4))
-            p1 = Vector((t1 * steps * run, (y0 + y1) / 2, 40 + t1 * steps * rise + 4))
-            seg_block(pc, WALL, p0, p1, 30, 14, bevel=3.0, lump=0.8, res=26, wonky=0.4, chips=3.0)
+        pts, rad = [], []
+        for i in range(21):  # a living root forms the handrail
+            t = i / 20
+            pts.append((t * steps * run, (y0 + y1) / 2, 40 + t * steps * rise + 10 + 6 * math.sin(t * 17)))
+            rad.append(8.5 + 1.5 * math.sin(t * 11))
+        tube(pc, pts, rad, seg=8)
+        leaf_cluster(pc, pts[8], Vector((0, sy, 0.8)), count=9, size=15)
+        leaf_cluster(pc, pts[16], Vector((0, sy, 0.8)), count=9, size=15)
     pc.hull_box(0, steps * run, -width / 2, width / 2, 0, 100)
+    return pc.finish("Stairs")
+
+
+def make_spiral_stairs(name="SM_Elf_Stairs_Spiral"):
+    pc = Piece(name)
+    rng = pc.rng
+    n = 16
+    lathe(pc, [(0.1, 0), (34, 0), (30, 12), (27, 40), (27, G - 40), (30, G - 12), (34, G), (0.1, G)], 20, WALL, flute=(8, 0.06))
+    for i in range(n):
+        a0 = TAU * i / n
+        a1 = TAU * (i + 1) / n + 0.03
+        am = (a0 + a1) / 2
+        z = G / n * (i + 1)
+        r0, r1 = 24, 158
+        Rm = Matrix.Rotation(am, 4, "Z")
+        block(pc, WALL, ((r0 + r1) / 2 * math.cos(am), (r0 + r1) / 2 * math.sin(am), z - 10), (r1 - r0, (r1 + r0) / 2 * (a1 - a0) + 2, 20), bevel=3.0, lump=0.4, res=26,
+              rotm=Rm @ Matrix.Rotation(0, 4, "Z"), wonky=0.3, chips=1.0)
+    # a root rail winds up the outside
+    pts, rad = [], []
+    for i in range(41):
+        t = i / 40
+        a = TAU * t
+        pts.append((166 * math.cos(a), 166 * math.sin(a), G * t + 62 + 4 * math.sin(t * 20)))
+        rad.append(7.0 + 1.2 * math.sin(t * 13))
+    tube(pc, pts, rad, seg=8)
+    for i in range(0, 40, 5):
+        p = Vector(pts[i])
+        leaf_cluster(pc, p, Vector((p.x, p.y, 0.0)) + Vector((0, 0, 40)), count=7, size=14)
+    pc.hull_box(-30, 30, -30, 30, 0, G)
+    pc.hull_pts([(166 * math.cos(TAU * i / 8), 166 * math.sin(TAU * i / 8), z) for i in range(8) for z in (0, 12)])
     return pc.finish("Stairs")
 
 
@@ -920,7 +1342,7 @@ def make_bridge_arch(name="SM_Elf_Bridge_Arch", length=800, width=240):
     poly_extrude(pc, prof, -width / 2 + 20, width / 2 - 20, WALL)
     for sy in (-1, 1):
         yc = sy * (width / 2 - 10)
-        strip = [(x, top(x)) for x in xs] + [(x, top(x) + 56) for x in reversed(xs)]
+        strip = [(x, top(x)) for x in xs] + [(x, top(x) + 40) for x in reversed(xs)]
         y0, y1 = (sy * (width / 2 - 20), sy * width / 2) if sy > 0 else (sy * width / 2, sy * (width / 2 - 20))
         poly_extrude(pc, strip, y0, y1, WALL)
         for i in range(0, n, 2):
@@ -928,10 +1350,19 @@ def make_bridge_arch(name="SM_Elf_Bridge_Arch", length=800, width=240):
             L = math.hypot(b[0] - a[0], b[1] - a[1])
             ang = math.atan2(b[1] - a[1], b[0] - a[0])
             mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-            block(pc, WALL, (mid[0] + math.sin(ang) * 8, yc, mid[1] - math.cos(ang) * 8), (L - 1.4, 22, 20), bevel=3.0, lump=0.9,
-                  res=20, rot=(0, -ang, 0), wonky=0.5, chips=3.5)
-            c0, c1 = Vector((xs[i], yc, top(xs[i]) + 60)), Vector((xs[i + 2], yc, top(xs[i + 2]) + 60))
-            seg_block(pc, WALL, c0, c1, 26, 12, bevel=2.8, lump=0.8, res=24, wonky=0.4, chips=3.0)
+            block(pc, WALL, (mid[0] + math.sin(ang) * 8, yc, mid[1] - math.cos(ang) * 8), (L - 1.4, 22, 20), bevel=3.0, lump=0.5,
+                  res=22, rot=(0, -ang, 0), wonky=0.3, chips=1.0)
+        # a living vine forms the parapet rail, rising between marble posts
+        pts, rad = [], []
+        for i in range(0, n + 1):
+            x = xs[i]
+            pts.append((x, yc, top(x) + 58 + 8 * math.sin(i * 0.9)))
+            rad.append(7.0 + 1.5 * math.sin(i * 0.7))
+        tube(pc, pts, rad, seg=8)
+        for i in range(0, n + 1, 4):
+            block(pc, WALL, (xs[i] if 0 < i < n else (6 if i == 0 else length - 6), yc, top(xs[i]) + 26), (13, 13, 52), bevel=3.0, lump=0.3, res=30)
+        for i in (6, 14, 22, 28):
+            leaf_cluster(pc, pts[i], Vector((0, sy, 0.8)), count=9, size=15)
     pc.hull_box(0, length, -width / 2, width / 2, 0, 100)
     return pc.finish("Bridges")
 
@@ -940,91 +1371,113 @@ def make_walkway(name="SM_Elf_Walkway"):
     pc = Piece(name)
     z = 300
     for k in range(20):
-        block(pc, TIM, (k * 20 + 10, 0, z + 10), (19, 200, 20), bevel=1.4, lump=0.5, res=30, chips=2.0, wonky=0.3)
+        block(pc, TIM, (k * 20 + 10, 0, z + 10), (19, 200, 20), bevel=1.6, lump=0.6, res=30, chips=1.5, wonky=0.3)
     for sy in (-1, 1):
-        hewn_beam(pc, 0.6, G - 0.6, sy * 92, z - 12, 10, 24, res=30)
-        hewn_beam(pc, 0.6, G - 0.6, sy * 96, z + 20 + 76, 11, 12, res=30)
-        for x in range(0, int(G) + 1, 50):
-            xc = min(max(x, 5), G - 5)
-            block(pc, TIM, (xc, sy * 96, z + 20 + 38), (9, 7, 76), bevel=1.4, lump=0.4, res=30)
+        pts, rad = [], []
+        for i in range(21):
+            t = i / 20
+            pts.append((G * t, sy * 96, z + 20 + 74 + 7 * math.sin(t * TAU * 1.5)))
+            rad.append(7.5 + 1.0 * math.sin(t * 17))
+        rad[0] = rad[-1] = 7.5
+        tube(pc, pts, rad, seg=8)
+        pts2 = [(G * i / 20, sy * 94, z - 8 + 5 * math.sin(i * 0.8)) for i in range(21)]
+        tube(pc, pts2, [10.0] * 21, seg=8)
+        for x in (0, 100, 200, 300, 400):
+            xc = min(max(x, 7), G - 7)
+            tube(pc, [(xc, sy * 96, z + 18), (xc + 4, sy * 96, z + 52), (xc, sy * 96, z + 20 + 72)], [6.0, 5.0, 5.5], seg=7)
+        leaf_cluster(pc, pts[6], Vector((0, sy, 0.9)), count=9, size=15)
+        leaf_cluster(pc, pts[14], Vector((0, sy, 0.9)), count=9, size=15)
     for x in (0, G):
         for sy in (-1, 1):
-            xc = 8 if x == 0 else G - 8
-            block(pc, TIM, (xc, sy * 80, z / 2), (16, 20, z), bevel=2.0, lump=0.6, res=40, chips=2.5)
-    for sy in (-1, 1):
-        seg_block(pc, TIM, Vector((10, sy * 80, z - 66)), Vector((G / 2 - 6, sy * 80, z - 12)), 9, 14, bevel=1.6, lump=0.4, res=30)
-        seg_block(pc, TIM, Vector((G - 10, sy * 80, z - 66)), Vector((G / 2 + 6, sy * 80, z - 12)), 9, 14, bevel=1.6, lump=0.4, res=30)
+            xc = 9 if x == 0 else G - 9
+            tube(pc, [(xc, sy * 82, 0), (xc + (6 if x == 0 else -6), sy * 82, z / 2), (xc, sy * 82, z)], [15, 11, 10], seg=9)
     pc.hull_box(0, G, -100, 100, z, z + 20)
     return pc.finish("Bridges")
 
 
-# ---------------------------------------------------------------- houses (open shells; floors and roofs are separate pieces)
-def make_shell(name, W, D, layout, H=G):
+# ---------------------------------------------------------------- houses: round pods and an oval hall
+def make_shell(name, a, b, openings_spec):
     pc = Piece(name)
-    T = 50
-
-    def run(kinds, start, ang):
-        for i, k in enumerate(kinds):
-            pc.push(Matrix.Translation((start[0], start[1], 0)) @ Matrix.Rotation(math.radians(ang), 4, "Z") @ Matrix.Translation((i * G, 0, 0)))
-            wall_body(pc, G, H, T, k, res_out=14.0)
-            pc.pop()
-
-    run(layout[0], (-W / 2, -D / 2 + T / 2), 0)
-    run(layout[1], (W / 2 - T / 2, -D / 2), 90)
-    run(layout[2], (W / 2, D / 2 - T / 2), 180)
-    run(layout[3], (-W / 2 + T / 2, D / 2), 270)
+    loop = Loop(a, b, 1080)
+    T, H = 40.0, G
+    lancet = dict(half=28, spring=195, rk=1.9, sill=120)
+    openings = []
+    for deg, kind in openings_spec:
+        if kind == "door":
+            openings.append(dict(s=loop.s_of(deg), half=56, spring=175, rk=1.5, sill=0))
+        else:
+            openings.append(dict(lancet, s=loop.s_of(deg)))
+    curved_wall(pc, loop, H, T, openings, res=15.0)
+    drum_roots(pc, 0, 0, count=0)
     rng = pc.rng
-    for ix in (-1, 1):
-        for iy in (-1, 1):
-            pc.push(Matrix.Translation((ix * W / 2, iy * D / 2, 0)))
-            z = 0.0
-            for h in course_heights(rng, 0, H - 2.5, 44):
-                block(pc, WALL, (0, 0, z + h / 2), (84, 84, h - 1.6), bevel=3.2, lump=1.0, res=20, wonky=0.8, chips=4.0, rot=(0, 0, rng.uniform(-0.02, 0.02)))
-                z += h
-            pc.pop()
+    for k in range(5):  # roots rise out of the ground and climb the pod, leafy at the ends
+        sm = loop.L * (k + rng.uniform(0.0, 0.8)) / 5
+        p, nn = loop.pn(sm)
+        pts, rad = [], []
+        for i in range(18):
+            t = i / 17
+            off = T / 2 + 5 + 26 * (1 - t) ** 2
+            side = 40 * math.sin(t * 3 + k)
+            tx, ty = -nn[1], nn[0]
+            pts.append((p[0] + nn[0] * off + tx * side, p[1] + nn[1] * off + ty * side, 5 + 250 * t))
+            rad.append(15 * (1 - t) + 4.0)
+        tube(pc, pts, rad, seg=8)
+        q = Vector(pts[-1])
+        leaf_cluster(pc, q, Vector((nn[0], nn[1], 0.6)), count=11, size=20)
+    hull_ring(pc, loop, H, openings, T)
     return pc.finish("Houses")
 
 
-def make_floor(name, w, d):
+def make_floor(name, a, b):
     pc = Piece(name)
     rng = pc.rng
-    box(pc, (-w / 2, -d / 2, -6), (w / 2, d / 2, 14), WALL)
-    y = -d / 2
-    while y < d / 2 - 0.5:
-        pw = min(rng.uniform(26, 38), d / 2 - y)
-        if d / 2 - y - pw < 14:
-            pw = d / 2 - y
-        split = rng.uniform(-w * 0.25, w * 0.25)
-        for a, b in ((-w / 2, split), (split, w / 2)):
-            block(pc, TIM, ((a + b) / 2, y + pw / 2, 11), (b - a - 0.8, pw - 0.8, 8), bevel=1.2, lump=0.4, res=34, chips=2.0, wonky=0.3)
-        y += pw
-    pc.hull_box(-w / 2, w / 2, -d / 2, d / 2, -6, 18)
+    for i in range(int(2 * b // 34) + 1):
+        y0 = -b + i * 34.0
+        yc = y0 + 17
+        if abs(yc) >= b - 2:
+            continue
+        half = a * math.sqrt(max(0.0, 1 - (min(abs(yc) + 17, b - 1) / b) ** 2))
+        if half < 20:
+            continue
+        sp = rng.uniform(-half * 0.4, half * 0.4)
+        for x0, x1 in ((-half, sp), (sp, half)):
+            if x1 - x0 > 10:
+                block(pc, TIM, ((x0 + x1) / 2, yc, 4), (x1 - x0 - 0.8, 33, 16), bevel=1.4, lump=0.4, res=34, chips=1.2, wonky=0.2)
+    pc.hull_box(-a, a, -b, b, -8, 14)
     return pc.finish("Houses")
 
 
 def make_balcony(name="SM_Elf_Balcony"):
+    """A curved marble balcony that wraps a drum of radius 200 (centre on the pivot)."""
     pc = Piece(name)
-    for k in range(10):
-        block(pc, TIM, (-190 + k * 38 + 19, 70, 29), (37, 142, 18), bevel=1.4, lump=0.5, res=30, chips=2.0)
-    for x in (-170, 0, 170):
-        seg_block(pc, TIM, Vector((x, 4, 18)), Vector((x, 80, -8)), 12, 14, bevel=1.6, lump=0.4, res=30)
-        block(pc, TIM, (x, 4, 10), (14, 8, 28), bevel=1.6, lump=0.4, res=30)
-    hewn_beam(pc, -190, 190, 137, 38 + 82, 10, 12, res=30)
-    hewn_beam(pc, -190, 190, 137, 41, 10, 7, res=30)
-    for x in range(-190, 191, 38):
-        xc = min(max(x, -186), 186)
-        block(pc, TIM, (xc, 137, 38 + 39), (7, 6, 70), bevel=1.2, lump=0.3, res=40)
-    pc.hull_box(-190, 190, 0, 142, 20, 38)
+    R0, R1 = 196.0, 262.0
+    a0, a1 = math.radians(-150), math.radians(-30)
+    n = 14
+    for i in range(n):
+        s0 = a0 + (a1 - a0) * i / n
+        s1 = a0 + (a1 - a0) * (i + 1) / n
+        sm = (s0 + s1) / 2
+        rm = (R0 + R1) / 2
+        block(pc, WALL, (rm * math.cos(sm), rm * math.sin(sm), 22), (R1 - R0, rm * (s1 - s0) + 1.4, 20), bevel=3.0, lump=0.4, res=24,
+              rotm=Matrix.Rotation(sm, 4, "Z"), wonky=0.3, chips=1.0)
+    for i in range(0, n + 1, 2):
+        sm = a0 + (a1 - a0) * i / n
+        tube(pc, [(R1 * math.cos(sm), R1 * math.sin(sm), 30), (R1 * math.cos(sm), R1 * math.sin(sm), 78), ((R1 - 2) * math.cos(sm), (R1 - 2) * math.sin(sm), 98)], [8, 6, 5.5], seg=7)
+    pts = [((R1 - 2) * math.cos(a0 + (a1 - a0) * i / 28), (R1 - 2) * math.sin(a0 + (a1 - a0) * i / 28), 100 + 5 * math.sin(i * 0.6)) for i in range(29)]
+    tube(pc, pts, [6.5] * 29, seg=8)
+    leaf_cluster(pc, pts[9], Vector((math.cos(-1.5), math.sin(-1.5), 0.7)), count=9, size=15)
+    leaf_cluster(pc, pts[20], Vector((math.cos(-1.5), math.sin(-1.5), 0.7)), count=9, size=15)
+    pc.hull_pts([(R * math.cos(a), R * math.sin(a), z) for R in (R0, R1) for a in (a0, a1) for z in (12, 32)])
     return pc.finish("Houses")
 
 
 # ---------------------------------------------------------------- clutter
 def make_lamp_post(name="SM_Elf_Lamp_Post"):
     pc = Piece(name)
-    lathe(pc, [(0.1, 0), (15, 0), (13, 10), (9, 24), (6, 40), (4.8, 200), (6.5, 226), (0.1, 230)], 14, TIM, flute=(5, 0.06))
-    block(pc, METAL, (23, 0, 226), (48, 5, 6), bevel=1.6, lump=0.2, res=30)
-    lathe(pc, [(0.1, 196), (10, 200), (16, 214), (16, 228), (9, 246), (0.1, 262)], 10, METAL, cx=46)
-    lathe(pc, [(0.1, 203), (9, 206), (14, 216), (14, 226), (7, 240), (0.1, 252)], 10, FOLI, cx=46)
+    lathe(pc, [(0.1, 0), (16, 0), (14, 10), (9, 24), (6.5, 40), (5, 200), (7, 226), (0.1, 230)], 16, WALL, flute=(6, 0.07), twist=0.01)
+    tube(pc, [(0, 0, 214), (14, 0, 232), (34, 0, 236), (46, 0, 226)], [4.5, 3.8, 3.4, 3.0], seg=6, mat=METAL)
+    lathe(pc, [(0.1, 196), (10, 200), (16, 214), (16, 228), (9, 246), (0.1, 262)], 12, METAL, cx=46)
+    lathe(pc, [(0.1, 203), (9, 206), (14, 216), (14, 226), (7, 240), (0.1, 252)], 12, FOLI, cx=46)
     pc.hull_box(-15, 15, -15, 15, 0, 230)
     return pc.finish("Clutter")
 
@@ -1032,13 +1485,12 @@ def make_lamp_post(name="SM_Elf_Lamp_Post"):
 def make_bench(name="SM_Elf_Bench"):
     pc = Piece(name)
     for k in range(3):
-        block(pc, TIM, (0, -14 + k * 14, 45), (160, 12.5, 7), bevel=1.4, lump=0.5, res=26, chips=2.0)
+        block(pc, WALL, (0, -14 + k * 14, 45), (160, 12.5, 7), bevel=2.0, lump=0.3, res=26, chips=0.8)
     for ix in (-62, 62):
-        block(pc, WALL, (ix, 0, 20), (18, 40, 40), bevel=3.0, lump=0.8, res=14, chips=3.5, wonky=0.4)
-    for k in range(3):
-        block(pc, TIM, (0, 22.5, 60 + k * 18), (160, 5, 14), bevel=1.2, lump=0.4, res=26)
+        lathe(pc, [(0.1, 0), (20, 0), (18, 10), (11, 24), (14, 40), (0.1, 42)], 14, WALL, cx=ix)
     for s in (-1, 1):
-        block(pc, TIM, (s * 78, 22, 70), (8, 8, 76), bevel=1.6, lump=0.4, res=26)
+        tube(pc, [(s * 78, 22, 40), (s * 80, 24, 80), (s * 70, 26, 104)], [5.0, 4.5, 3.6], seg=7)
+    tube(pc, [(-78, 24, 96), (-30, 28, 108), (30, 28, 108), (78, 24, 96)], [3.8] * 4, seg=7)
     pc.hull_box(-80, 80, -22, 26, 0, 100)
     return pc.finish("Clutter")
 
@@ -1046,29 +1498,26 @@ def make_bench(name="SM_Elf_Bench"):
 def make_planter(name="SM_Elf_Planter"):
     pc = Piece(name)
     rng = pc.rng
-    for k in range(12):
-        a = 2 * math.pi * (k + 0.5) / 12
-        block(pc, WALL, (33 * math.cos(a), 33 * math.sin(a), 29), (14, 17.5, 56), bevel=3.0, lump=0.9, res=18, rot=(0, 0, a), wonky=0.4, chips=3.0)
-    lathe(pc, [(0.1, 0), (30, 0), (30, 6), (0.1, 6)], 14, WALL)
-    lathe(pc, [(34, 54), (36, 62), (22, 90), (4, 120), (0.1, 128)], 12, FOLI)
+    lathe(pc, [(0.1, 0), (32, 0), (38, 8), (42, 30), (44, 52), (38, 58), (36, 52), (0.1, 50)], 28, WALL, flute=(10, 0.05))
+    lathe(pc, [(34, 52), (36, 58), (22, 88), (4, 118), (0.1, 126)], 12, FOLI)
     for k in range(5):
         a = k * 72 + rng.uniform(-15, 15)
         lathe(pc, [(0.1, 58), (11, 70), (8, 100), (0.1, 140 + rng.uniform(-20, 25))], 5, FOLI, cx=18 * math.cos(math.radians(a)), cy=18 * math.sin(math.radians(a)))
-    pc.hull_box(-42, 42, -42, 42, 0, 60)
+    pc.hull_box(-44, 44, -44, 44, 0, 60)
     return pc.finish("Clutter")
 
 
 def make_banner_pole(name="SM_Elf_Banner_Pole"):
     pc = Piece(name)
-    lathe(pc, [(0.1, 0), (16, 0), (10, 12), (5, 40), (4, 310), (0.1, 316)], 10, TIM)
-    hewn_beam(pc, -4, 84, 0, 300, 7, 8, res=30)
-    lathe(pc, [(0.1, 300), (6, 304), (0.1, 328)], 8, METAL)
+    tube(pc, [(0, 0, 0), (5, 0, 90), (-4, 0, 200), (0, 0, 312)], [12, 7, 5, 4], seg=8)
+    tube(pc, [(0, 0, 296), (20, 0, 304), (50, 0, 300), (84, 0, 296)], [4, 3.6, 3.4, 3.0], seg=7)
+    lathe(pc, [(0.1, 304), (6, 308), (0.1, 332)], 8, METAL)
     cols = 16
     prev = None
     for i in range(cols + 1):
         t = i / cols
         wd = 30 * (1 - (t ** 3) * 0.95)
-        z = 294 - 190 * t
+        z = 292 - 190 * t
         y = 5 * math.sin(t * 6)
         row = [pc.v((8 + 36 - wd, y, z)), pc.v((8 + 36 + wd, y, z))]
         if prev:
@@ -1081,15 +1530,16 @@ def make_banner_pole(name="SM_Elf_Banner_Pole"):
                 pass
         prev = row
     pc.mark = None
-    pc.hull_box(-8, 8, -8, 8, 0, 316)
+    leaf_cluster(pc, (4, 0, 120), Vector((1, 0, 0.5)), count=8, size=14)
+    pc.hull_box(-10, 10, -10, 10, 0, 316)
     return pc.finish("Clutter")
 
 
 def make_hanging_lantern(name="SM_Elf_Hanging_Lantern"):
     pc = Piece(name)
-    block(pc, METAL, (0, 0, 35), (5, 5, 70), bevel=1.2, lump=0.2, res=40)
-    lathe(pc, [(0.1, -60), (10, -56), (16, -40), (16, -20), (9, -2), (0.1, 6)], 10, METAL)
-    lathe(pc, [(0.1, -52), (8, -48), (13, -38), (13, -22), (6, -8), (0.1, -2)], 10, FOLI)
+    tube(pc, [(0, 0, 70), (0, 0, 36), (0, 0, 6)], [2.6, 2.4, 2.2], seg=6, mat=METAL)
+    lathe(pc, [(0.1, -60), (10, -56), (16, -40), (16, -20), (9, -2), (0.1, 6)], 12, METAL)
+    lathe(pc, [(0.1, -52), (8, -48), (13, -38), (13, -22), (6, -8), (0.1, -2)], 12, FOLI)
     return pc.finish("Clutter")
 
 
@@ -1108,22 +1558,26 @@ def build_all(only=None):
         ("SM_Elf_Tower_Mid", lambda: make_tower("SM_Elf_Tower_Mid", "mid")),
         ("SM_Elf_Tower_Plain", lambda: make_tower("SM_Elf_Tower_Plain", "plain")),
         ("SM_Elf_Tower_Top", make_tower_top),
+        ("SM_Elf_Trunk_Base", lambda: make_trunk("SM_Elf_Trunk_Base", "base")),
+        ("SM_Elf_Trunk_Mid", lambda: make_trunk("SM_Elf_Trunk_Mid", "mid")),
+        ("SM_Elf_Trunk_Crown", lambda: make_trunk("SM_Elf_Trunk_Crown", "crown")),
         ("SM_Elf_Stairs_Narrow", lambda: make_stairs("SM_Elf_Stairs_Narrow", 200)),
         ("SM_Elf_Stairs_Wide", lambda: make_stairs("SM_Elf_Stairs_Wide", 400)),
+        ("SM_Elf_Stairs_Spiral", make_spiral_stairs),
         ("SM_Elf_Bridge_Arch", make_bridge_arch),
         ("SM_Elf_Walkway", make_walkway),
-        ("SM_Elf_House_Small_Shell", lambda: make_shell("SM_Elf_House_Small_Shell", 800, 800,
-                                                         (["door", "window"], ["window", "plain"], ["plain", "window"], ["plain", "plain"]))),
-        ("SM_Elf_House_Hall_Shell", lambda: make_shell("SM_Elf_House_Hall_Shell", 1200, 800,
-                                                        (["window", "door", "window"], ["window", "plain"], ["plain", "window", "plain"], ["plain", "window"]))),
-        ("SM_Elf_Floor_800x800", lambda: make_floor("SM_Elf_Floor_800x800", 800, 800)),
-        ("SM_Elf_Floor_1200x800", lambda: make_floor("SM_Elf_Floor_1200x800", 1200, 800)),
+        ("SM_Elf_House_Small_Shell", lambda: make_shell("SM_Elf_House_Small_Shell", 400, 400,
+                                                         [(-90, "door"), (-148, "w"), (-38, "w"), (18, "w"), (74, "w"), (128, "w"), (186, "w"), (236, "w")])),
+        ("SM_Elf_House_Hall_Shell", lambda: make_shell("SM_Elf_House_Hall_Shell", 600, 400,
+                                                        [(-90, "door"), (-132, "w"), (-52, "w"), (-14, "w"), (24, "w"), (62, "w"), (104, "w"), (142, "w"), (182, "w"), (222, "w")])),
+        ("SM_Elf_Floor_800x800", lambda: make_floor("SM_Elf_Floor_800x800", 400, 400)),
+        ("SM_Elf_Floor_1200x800", lambda: make_floor("SM_Elf_Floor_1200x800", 600, 400)),
         ("SM_Elf_Balcony", make_balcony),
     ]
-    for label, w, d in (("800x800", 800, 800), ("1200x800", 1200, 800)):
-        jobs.append((f"SM_Elf_Roof_Swept_{label}", lambda l=label, w=w, d=d: make_roof_swept(f"SM_Elf_Roof_Swept_{l}", w, d)))
-        jobs.append((f"SM_Elf_Roof_LeafGable_{label}", lambda l=label, w=w, d=d: make_roof_gable(f"SM_Elf_Roof_LeafGable_{l}", w, d)))
-        jobs.append((f"SM_Elf_Roof_Terrace_{label}", lambda l=label, w=w, d=d: make_roof_terrace(f"SM_Elf_Roof_Terrace_{l}", w, d)))
+    for label, a, b in (("800x800", 400, 400), ("1200x800", 600, 400)):
+        jobs.append((f"SM_Elf_Roof_Swept_{label}", lambda l=label, a=a, b=b: make_dome_roof(f"SM_Elf_Roof_Swept_{l}", a, b, "swept")))
+        jobs.append((f"SM_Elf_Roof_LeafGable_{label}", lambda l=label, a=a, b=b: make_dome_roof(f"SM_Elf_Roof_LeafGable_{l}", a, b, "lotus")))
+        jobs.append((f"SM_Elf_Roof_Terrace_{label}", lambda l=label, a=a, b=b: make_terrace_roof(f"SM_Elf_Roof_Terrace_{l}", a, b)))
     jobs += [("SM_Elf_Lamp_Post", make_lamp_post), ("SM_Elf_Bench", make_bench), ("SM_Elf_Planter", make_planter),
              ("SM_Elf_Banner_Pole", make_banner_pole), ("SM_Elf_Hanging_Lantern", make_hanging_lantern)]
     for name, fn in jobs:
@@ -1171,7 +1625,7 @@ def export_all(fbx_dir):
 
 
 def render_layout(path, layout, res=(2600, 2000), tilt=58, samples=32):
-    """layout: list of rows; each row: list of entries (name | [name, name_on_top]). Rows go back along +Y."""
+    """layout: list of rows; each row: list of entries (name | [name, name stacked above, ...]). Rows go back along +Y."""
     sc = bpy.context.scene
     by = {n: ob for _, n, ob, _h in PIECES}
     for ob in by.values():
@@ -1191,10 +1645,10 @@ def render_layout(path, layout, res=(2600, 2000), tilt=58, samples=32):
                 src = by[nm]
                 cp = src.copy()
                 sc.collection.objects.link(cp)
-                z = G if k else 0.0
+                z = G * k
                 if src.name.startswith(("SM_Elf_Wall_Straight", "SM_Elf_Wall_Window", "SM_Elf_Wall_Door", "SM_Elf_Wall_Gate", "SM_Elf_Wall_Walk", "SM_Elf_Colonnade", "SM_Elf_Walkway")):
                     cp.location = (x - 200, rowy, 0)
-                elif src.name.startswith(("SM_Elf_Stairs", "SM_Elf_Bridge")):
+                elif src.name.startswith(("SM_Elf_Stairs_Narrow", "SM_Elf_Stairs_Wide", "SM_Elf_Bridge")):
                     cp.location = (x - src.dimensions.x / 2, rowy, 0)
                 else:
                     cp.location = (x, rowy, z)
@@ -1227,13 +1681,13 @@ def render_layout(path, layout, res=(2600, 2000), tilt=58, samples=32):
     gb.faces.new(vs)
     gb.to_mesh(gm)
     gob = bpy.data.objects.new("ground", gm)
-    gm.materials.append(material("Grass", (0.04, 0.09, 0.03), (0.16, 0.26, 0.08), 1.4, 0.95, 0.3))
+    gm.materials.append(material("Grass", [(0.36, (0.04, 0.09, 0.03)), (0.68, (0.16, 0.26, 0.08))], 1.4, 0.95, 0.3))
     sc.collection.objects.link(gob)
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
     cam.data.type = "ORTHO"
-    cam.data.ortho_scale = float(os.environ.get('ELF_ZOOM', '1')) * 0.76 * max(sc_w + 300, (total_y * math.sin(math.radians(tilt)) + 1100) * res[0] / res[1])
+    cam.data.ortho_scale = float(os.environ.get("ELF_ZOOM", "1")) * 0.76 * max(sc_w + 300, (total_y * math.sin(math.radians(tilt)) + 1100) * res[0] / res[1])
     dist = 20000
-    cx, cy = sc_w / 2, float(os.environ.get('ELF_CY', total_y / 2 + 250))
+    cx, cy = sc_w / 2, float(os.environ.get("ELF_CY", total_y / 2 + 250))
     cam.location = (cx, cy - dist * math.sin(math.radians(tilt)), dist * math.cos(math.radians(tilt)))
     cam.rotation_euler = (math.radians(tilt), 0, 0)
     cam.data.clip_end = 100000
@@ -1251,7 +1705,7 @@ def main():
     os.makedirs(render_dir, exist_ok=True)
     reset_scene()
     make_materials()
-    only = os.environ.get("ELF_ONLY")  # e.g. ELF_ONLY=Wall_Door,Tower_Top builds just those (for quick tests)
+    only = os.environ.get("ELF_ONLY")
     build_all(only.split(",") if only else None)
     export_all(fbx_dir)
     if len(args) > 2 and args[2] == "norender":
@@ -1260,11 +1714,13 @@ def main():
     layout = [
         [N("Lamp_Post"), N("Bench"), N("Planter"), N("Banner_Pole"), N("Hanging_Lantern"), N("Balcony")],
         [N("Wall_Straight"), N("Wall_Window"), N("Wall_Door"), N("Wall_Gate"), N("Wall_Pier"), N("Wall_Walk"), N("Column"), N("Colonnade_Arch")],
-        [[N("Tower_Base"), N("Tower_Mid")], N("Tower_Plain"), N("Tower_Top"), N("Stairs_Narrow"), N("Stairs_Wide"), N("Bridge_Arch"), N("Walkway")],
+        [[N("Tower_Base"), N("Tower_Mid"), N("Tower_Top")], [N("Trunk_Base"), N("Trunk_Mid"), N("Trunk_Crown")], N("Tower_Plain"), N("Stairs_Spiral"), N("Stairs_Narrow"), N("Bridge_Arch"), N("Walkway")],
         [[N("House_Small_Shell"), N("Roof_Swept_800x800")], [N("House_Small_Shell"), N("Roof_LeafGable_800x800")], [N("House_Small_Shell"), N("Roof_Terrace_800x800")],
          [N("House_Hall_Shell"), N("Roof_LeafGable_1200x800")]],
     ]
-    render_layout(os.path.join(render_dir, os.environ.get('ELF_OUT', 'elf_kit_sheet.png')), layout, res=tuple(int(v) for v in os.environ.get('ELF_RES', '2600x2000').split('x')), tilt=float(os.environ.get('ELF_TILT', 58)), samples=int(os.environ.get('ELF_SAMPLES', 32)))
+    render_layout(os.path.join(render_dir, os.environ.get("ELF_OUT", "elf_kit_sheet.png")), layout,
+                  res=tuple(int(v) for v in os.environ.get("ELF_RES", "2600x2000").split("x")),
+                  tilt=float(os.environ.get("ELF_TILT", 58)), samples=int(os.environ.get("ELF_SAMPLES", 32)))
 
 
 if __name__ == "__main__":
