@@ -42,3 +42,8 @@ Gable_Wall_Door_400 (entrance, sunburst door head, knot window above), Gable_Wal
 
 ## v10 (2026-12-15)
 Wall styles: Wall_Grown_Woven (wattle), Wall_Grown_Lattice (open trellis), Wall_Grown_Marble (ashlar in wood frames), Wall_Grown_Arcade (walk-through), Wall_Grown_Roots. Shading: every mesh carries a vertex colour "Shade" (exported to FBX): R = crevice light (multiply), G = worn convex edges (lighten), B = moss/grime mask (blend moss). Preview materials use it plus AO; M_Elf_Glass glows.
+
+## v11 (2026-12-15)
+- Tree trunks rebuilt: Trunk_Base/Mid/Crown and Trunk_Platform are now twisted bundles of strands (strand_trunk) with flared bases.
+- ground_roots(): roots leave the trunk, bend down, run along the ground with side roots and sink into the soil (no more cut stump ends).
+- Roots slimmer where they leave the trunk; trunk strands start below the soil so no cut ends show. Tower_Base roots sink below ground; house-pod roots taper out along the floor.

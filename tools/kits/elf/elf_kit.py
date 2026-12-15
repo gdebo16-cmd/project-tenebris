@@ -1382,7 +1382,7 @@ def make_tower(name, kind):
                 t = i / 13
                 r = R + 4 + 90 * t ** 0.9
                 aa = a + 0.18 * math.sin(t * 5 + k)
-                pts.append((r * math.cos(aa), r * math.sin(aa), 78 * (1 - t) ** 1.9 + 5))
+                pts.append((r * math.cos(aa), r * math.sin(aa), 78 * (1 - t) ** 1.9 - 8 * t))
                 rad.append(20 * (1 - t) ** 0.8 + 4.0)
             tube(pc, pts, rad, seg=8)
     hull_ring(pc, loop, H, openings, T)
@@ -2043,26 +2043,25 @@ def make_dormer(name="SM_Elf_Dormer"):
 
 
 def make_trunk_platform(name="SM_Elf_Trunk_Platform"):
-    """A tree trunk (400) that flares out into a round floor (R=420) at its top, held by braided branches. Sits on Trunk pieces; a house shell sits on it."""
+    """A trunk (400) of twisted fused strands that flares out into a round floor (R=420) at its top, held by braided
+    branches. Sits on Trunk_Base/Trunk_Mid (strands line up); a house shell sits on its floor at +400."""
     pc = Piece(name)
     rng = pc.rng
     R0, Rf = 170.0, 420.0
-
-    def r_fn(z):
-        return R0 + 120 * max(0.0, (z - 250) / 150) ** 2
-    bark_trunk(pc, 0, G - 14, r_fn, rows=26)
-    for k in range(10):  # branches sweep out to the floor edge
-        a = TAU * (k + rng.uniform(-0.2, 0.2)) / 10
+    strand_trunk(pc, 0, G - 14, lambda u: 1.0 + 0.75 * max(0.0, (u - 0.55) / 0.45) ** 2)
+    for k in range(12):  # strands peel off the trunk and sweep out under the floor
+        a = TAU * (k + rng.uniform(-0.2, 0.2)) / 12
         c = []
-        for i in range(14):
-            t = i / 13
-            r = R0 * 0.9 + (Rf - 20 - R0 * 0.9) * t ** 1.3
-            c.append(Vector((r * math.cos(a + 0.15 * t), r * math.sin(a + 0.15 * t), 150 + (G - 30 - 150) * math.sin(t * math.pi / 2))))
-        braid(pc, c, 9.0, n=3, turns=2.0, sr=8.0, phase=a)
-        leaf_cluster(pc, c[9] + Vector((0, 0, -10)), Vector((math.cos(a), math.sin(a), -0.6)), count=8, size=18)
+        for i in range(16):
+            t = i / 15
+            r = R0 * 0.95 + (Rf - 24 - R0 * 0.95) * t ** 1.2
+            c.append(Vector((r * math.cos(a + 0.2 * t), r * math.sin(a + 0.2 * t), 170 + (G - 30 - 170) * math.sin(t * math.pi / 2))))
+        braid(pc, c, 10.0 * (1.2 - 0.4 * (k % 2)), n=3, turns=1.6, sr=9.0, phase=a)
+        if k % 2 == 0:
+            leaf_cluster(pc, c[10] + Vector((0, 0, -12)), Vector((math.cos(a), math.sin(a), -0.6)), count=8, size=18)
     loop = Loop(Rf, Rf, 720)
     n = 120
-    for i in range(n):  # radial planks / living wood floor
+    for i in range(n):
         wedge(pc, loop, loop.L * i / n + 0.5, loop.L * (i + 1) / n - 0.5, G - 14, G, -Rf + 2, 0, TIM)
     ring = [((Rf + 2) * math.cos(TAU * i / 60), (Rf + 2) * math.sin(TAU * i / 60), G - 8) for i in range(61)]
     braid(pc, ring, 7.0, n=3, turns=20, sr=6.0)
@@ -2071,7 +2070,6 @@ def make_trunk_platform(name="SM_Elf_Trunk_Platform"):
         a0, a1 = TAU * i / 8, TAU * (i + 1) / 8
         pc.hull_pts([(r * math.cos(a), r * math.sin(a), z) for r in (1, Rf) for a in (a0, a1) for z in (G - 14, G)])
     return pc.finish("Trees")
-
 
 def make_knot_window(name="SM_Elf_Knot_Window"):
     """A round knot window grown into the wood: swirling rings of strands, tracery and glass. Stick it on any grown wall; faces -y."""
@@ -2552,68 +2550,98 @@ def make_tower_top(name="SM_Elf_Tower_Top"):
 
 
 # ---------------------------------------------------------------- living trees
+def strand_trunk(pc, z0, z1, rfn=None, R0=170.0):
+    """A living trunk of 16 twisted, fused strands over a core, with a layer of fine bark fibres. The twist advances
+    exactly 3 strands per 400, and phases are fixed, so trunk pieces stack with every strand continuing."""
+    n = 16
+    sink = 45.0 if z0 <= 0.0 else 0.0  # on the ground the strands start below the soil, so no cut ends show at the foot
+    H0 = z1 - z0
+    z0 -= sink
+    H = z1 - z0
+    k = H / G
+    f = None
+    if rfn:
+        f = lambda u: rfn(max(0.0, (u * H - sink) / H0))
+    p1 = -TAU * (3.0 / n) * sink / G      # keep the twist phase at z=0 (pieces stack with strands continuing)
+    p2 = 0.21 - TAU * (2.0 / 11) * sink / G
+    braid(pc, line_pts((0, 0, z0), (0, 0, z1), 46), R0 * 0.8, n=n, turns=3.0 / n * k, sr=R0 * 0.24, rfn=f, phase=p1, seg=10)
+    braid(pc, line_pts((0, 0, z0), (0, 0, z1), 46), R0 * 0.97, n=11, turns=2.0 / 11 * k, sr=R0 * 0.07, rfn=f, phase=p2, core=False, seg=7)
+
+
+def ground_roots(pc, R, count=9, h0=120.0, reach=(190, 320)):
+    """Roots that leave the trunk, bend down and run out along the ground, branching and sinking into the soil."""
+    rng = pc.rng
+    for k in range(count):
+        a = TAU * (k + rng.uniform(-0.25, 0.25)) / count
+        L = rng.uniform(*reach)
+        h = h0 * rng.uniform(0.7, 1.15)
+        r0 = R * rng.uniform(0.17, 0.23)
+        pts, rad = [], []
+        for i in range(18):
+            t = i / 17
+            rr = r0 * (1 - t) ** 1.25 + 3.0
+            ang = a + 0.22 * math.sin(t * 3.2 + k)
+            r = R * 0.6 + L * t ** 0.9
+            z = h * (1 - t) ** 2.3 - rr * 0.45 * t ** 0.5
+            pts.append((r * math.cos(ang), r * math.sin(ang), z))
+            rad.append(rr)
+        tube(pc, pts, rad, seg=10, wobble=0.2)
+        for i, sgn in ((7, 1), (11, -1), (14, 1)):  # side roots
+            p = Vector(pts[i])
+            d = Vector((p.x, p.y, 0)).normalized()
+            side = Vector((-d.y, d.x, 0)) * sgn
+            ln = L * rng.uniform(0.25, 0.45)
+            sub = []
+            for j in range(9):
+                t = j / 8
+                q = p + (d * 0.6 + side * 0.8).normalized() * ln * t + side * 10 * math.sin(t * 3)
+                sub.append((q.x, q.y, p.z * (1 - t) ** 2 - rad[i] * 0.3 * t))
+            tube(pc, sub, [rad[i] * 0.55 * (1 - t) + 2.0 for t in [j / 8 for j in range(9)]], seg=8, wobble=0.18)
+
+
 def make_trunk(name, kind):
     pc = Piece(name)
     rng = pc.rng
     R0 = 170.0
     if kind == "base":
-        def r_fn(z):
-            return R0 + 95 * max(0.0, 1 - z / 150) ** 2.2
-        bark_trunk(pc, 0, G, r_fn, rows=28)
-        for k in range(8):  # buttress roots
-            a = TAU * (k + rng.uniform(-0.2, 0.2)) / 8
-            pts, rad = [], []
+        strand_trunk(pc, 0, G, lambda u: 1.0 + 0.6 * max(0.0, 1 - u / 0.32) ** 2)
+        ground_roots(pc, R0 * 1.25, count=10)
+        for _ in range(3):  # a few shoots
+            a, z = rng.uniform(0, TAU), rng.uniform(220, 340)
+            p = Vector(((R0 - 4) * math.cos(a), (R0 - 4) * math.sin(a), z))
+            out = Vector((math.cos(a), math.sin(a), 0.0))
+            tip = p + out * 110 + Vector((0, 0, 50))
+            braid(pc, [p, p + out * 50 + Vector((0, 0, 14)), tip], 5.0, n=2, turns=1, sr=5.0)
+            leaf_cluster(pc, tip, out + Vector((0, 0, 0.6)), count=16, size=30, spread=1.2)
+    elif kind == "mid":
+        strand_trunk(pc, 0, G)
+        for k in range(4):  # limbs grow out of the strands
+            a = TAU * (k + rng.uniform(-0.2, 0.2)) / 4
+            z = 80 + 260 * ((k * 3) % 4) / 3
+            out = Vector((math.cos(a), math.sin(a), 0.0))
+            p = Vector(((R0 - 10) * math.cos(a), (R0 - 10) * math.sin(a), z))
+            c = [p + out * (180 * t) + Vector((0, 0, 90 * t ** 1.4)) for t in [i / 10 for i in range(11)]]
+            braid(pc, c, 12.0, n=3, turns=1.2, sr=10.0, rfn=lambda u: 1.0 - 0.7 * u, phase=a)
+            leaf_cluster(pc, c[-1], out + Vector((0, 0, 0.6)), count=24, size=36, spread=1.2)
+            leaf_cluster(pc, c[7], out + Vector((0, 0, 0.9)), count=12, size=28, spread=1.2)
+    else:  # crown: the strands part into great branches under a canopy
+        strand_trunk(pc, 0, 220, lambda u: 1.0 + 0.15 * u)
+        for k in range(8):
+            a = TAU * (k + rng.uniform(-0.15, 0.15)) / 8
+            c = []
             for i in range(16):
                 t = i / 15
-                r = R0 + 40 + 190 * t ** 0.85
-                aa = a + 0.22 * math.sin(t * 4.5 + k)
-                pts.append((r * math.cos(aa), r * math.sin(aa), 150 * (1 - t) ** 1.7 + 3))
-                rad.append(40 * (1 - t) ** 0.8 + 6.0)
-            tube(pc, pts, rad, seg=9)
-        for k in range(5):  # side shoots with leaves
-            a = rng.uniform(0, TAU)
-            z = rng.uniform(190, 330)
-            p = Vector(((R0 - 4) * math.cos(a), (R0 - 4) * math.sin(a), z))
-            out = Vector((math.cos(a), math.sin(a), 0.0))
-            tip = p + out * 150 + Vector((0, 0, 60))
-            tube(pc, [p, p + out * 70 + Vector((0, 0, 20)), tip], [26, 17, 6], seg=8)
-            leaf_cluster(pc, tip, out + Vector((0, 0, 0.6)), count=22, size=34, spread=1.2)
-    elif kind == "mid":
-        bark_trunk(pc, 0, G, lambda z: R0, rows=24)
-        for k in range(7):
-            a = TAU * (k + rng.uniform(-0.2, 0.2)) / 7
-            z = 60 + 280 * ((k * 3) % 7) / 6
-            p = Vector(((R0 - 4) * math.cos(a), (R0 - 4) * math.sin(a), z))
-            out = Vector((math.cos(a), math.sin(a), 0.0))
-            tip = p + out * 160 + Vector((0, 0, 70))
-            tube(pc, [p, p + out * 75 + Vector((0, 0, 24)), tip], [28, 18, 6], seg=8)
-            leaf_cluster(pc, tip, out + Vector((0, 0, 0.6)), count=24, size=36, spread=1.2)
-    else:  # crown: the trunk narrows and spreads into branches under a canopy of leaves
-        def r_fn(z):
-            return R0 - 70 * max(0.0, (z - 180) / 220) ** 1.3 if z > 180 else R0
-        bark_trunk(pc, 0, G, r_fn, rows=22)
-        for k in range(5):
-            a = TAU * (k + rng.uniform(-0.2, 0.2)) / 5
-            out = Vector((math.cos(a), math.sin(a), 0.0))
-            pts, rad = [], []
-            for i in range(14):
-                t = i / 13
-                r = 60 + 230 * t
-                pts.append((r * math.cos(a + 0.3 * t), r * math.sin(a + 0.3 * t), 230 + 130 * math.sin(t * 1.2) + 30 * t))
-                rad.append(46 * (1 - t) ** 0.9 + 5.0)
-            tube(pc, pts, rad, seg=9)
-            for tt in (6, 9, 12, 13):
-                p = Vector(pts[tt])
-                leaf_cluster(pc, p + Vector((0, 0, 6)), out * 0.4 + Vector((0, 0, 1)), count=16, size=26, spread=1.2)
-        for k in range(16):
-            a = rng.uniform(0, TAU)
-            r = rng.uniform(0, 140)
-            leaf_cluster(pc, Vector((r * math.cos(a), r * math.sin(a), rng.uniform(340, 398))), Vector((math.cos(a), math.sin(a), 1.2)), count=16, size=28, spread=1.3)
-    pc.hull_box(-R0, R0, -R0, R0, 0, G)
+                r = R0 * 0.75 + 260 * t ** 1.1
+                c.append(Vector((r * math.cos(a + 0.25 * t), r * math.sin(a + 0.25 * t), 200 + 170 * math.sin(t * 1.3) + 20 * t)))
+            braid(pc, c, 16.0, n=3, turns=1.6, sr=14.0, rfn=lambda u: 1.0 - 0.75 * u, phase=a)
+            for tt in (8, 11, 14, 15):
+                leaf_cluster(pc, c[tt] + Vector((0, 0, 6)), Vector((math.cos(a) * 0.4, math.sin(a) * 0.4, 1)), count=18, size=30, spread=1.3)
+        for _ in range(18):
+            a, r = rng.uniform(0, TAU), rng.uniform(0, 160)
+            leaf_cluster(pc, Vector((r * math.cos(a), r * math.sin(a), rng.uniform(330, 400))), Vector((math.cos(a), math.sin(a), 1.2)), count=16, size=30, spread=1.3)
+    pc.hull_box(-R0, R0, -R0, R0, 0, G if kind != "crown" else 240)
     return pc.finish("Trees")
 
-
-# ---------------------------------------------------------------- stairs, bridges, walkways
 def make_stairs(name, width):
     pc = Piece(name)
     rng = pc.rng
@@ -2763,6 +2791,10 @@ def make_shell(name, a, b, openings_spec):
         sm = loop.L * (k + rng.uniform(0.0, 0.7)) / 6
         p, nn = loop.pn(sm)
         pts, rad = [], []
+        for i in range(5):  # foot: the root runs out along the floor and tapers to a tip instead of ending in a cut
+            t = i / 5
+            pts.append((p[0] + nn[0] * (T / 2 + 50 + 90 * (1 - t)), p[1] + nn[1] * (T / 2 + 50 + 90 * (1 - t)), 2 + 3 * t))
+            rad.append(3 + 33 * t ** 1.5)
         for i in range(20):
             t = i / 19
             off = T / 2 + 10 + 40 * (1 - t) ** 2
