@@ -33,3 +33,6 @@ Arches, tree pillars, elegance: `braid()` twists strands into living pillars and
 
 ## v7 (2026-12-15)
 Balconies and more grown pieces: Balcony_Grown_400 (pivot on the wall face at deck top, deck toward -y, root brackets below), Balcony_Grown_Round (half-round bay), Balcony_Grown_Tower (wraps a quarter of a tower drum, pivot = tower centre at deck height), Railing_Grown_400, Walkway_Grown_400, Bridge_Grown_800, Stairs_Grown_Spiral (stacks every 400), Wall_Grown_Straight/Window/Door (400x400x40, strands both faces).
+
+## v8 (2026-12-15)
+Closer to the reference photo: Gable_Wall_400 (gable end, apex 920, tall gothic window with lattice, rose and glass), Wall_Grown_BigWindow, Roof_Gable_400 (steep slate wing, tiles every 400, pivot = wall top), Dormer, Trunk_Platform (trunk flaring into a round floor at 800 so a house shell stacks on Trunk_Base + Platform), Knot_Window (stick-on round window), Ivy_Drape. New 7th material slot M_Elf_Glass (warm windows). Every grown-wall opening now has a strand bundle rising from the ground as pillars round the arch.
