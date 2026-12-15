@@ -1202,12 +1202,11 @@ def _():
 @piece("prop_banner_pole")
 def _():
     s = new("prop_banner_pole")
-    s.log((0, 0, -30), (0, 0, 520), 11, 8, mat=TIMB, seg=8, spacing=80)
+    s.log((0, 0, 0), (0, 0, 520), 11, 8, mat=TIMB, seg=8, spacing=80)
     s.log((0, 0, 470), (70, 0, 470), 5, mat=TIMB, seg=6, spacing=80)
     s.blob((0, 0, 530), (12, 12, 20), IRON, sub=2, noise=0)
-    # cloth
-    for i in range(6):
-        s.obox((i * 10 + 6, 0, 395 - i * 0.0), (10, 2.5, 140), None, ROOF, 0.3)
+    # cloth: one hanging panel (separate boxes touched face to face, which Unreal's importer dropped)
+    s.obox((36, 0, 395), (60, 2.5, 140), None, CLOTH, 0.3)
     return s.finish()
 
 
