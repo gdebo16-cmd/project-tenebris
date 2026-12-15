@@ -21,3 +21,6 @@ Rules every piece follows:
 
 ## v3 (2026-12-15)
 Redesigned after feedback: tall cylindrical marble drums (towers R=200, pods R=400, halls oval 600x400) woven with bark roots and vines, living-tree trunk pieces (Trunk_Base/Mid/Crown, stack every 400), spiral stairs, leaf-tile domes. 36 pieces, same 400 grid, ground pivots, UCX hulls, six material slots (Wall, Roof, Timber, Metal, Foliage, Banner). Meshes are dense (up to ~200k tris): import with Nanite on. Pieces renamed or new vs v2: see fbx/PIECES.md.
+
+## v4 (2026-12-15)
+Trees made more prevalent: much thicker bark roots (two counter-spirals) wrapping towers and pods, big limbs with leaf crowns on trunks, and new Roof_Canopy_800x800 / 1200x800 living roofs (branches and leaves over the house). 38 pieces.

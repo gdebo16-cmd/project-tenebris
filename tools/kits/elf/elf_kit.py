@@ -436,6 +436,8 @@ def leaf_cluster(pc, pos, direction, count=14, size=20.0, spread=0.85):
     ref = Vector((0, 0, 1)) if abs(d0.z) < 0.9 else Vector((1, 0, 0))
     a1 = d0.cross(ref).normalized()
     a2 = d0.cross(a1).normalized()
+    count = int(count * 1.7)
+    size = size * 1.5
     for _ in range(count):
         ang = rng.uniform(0, TAU)
         tilt = rng.uniform(0.0, spread)
@@ -687,7 +689,7 @@ def hull_ring(pc, loop, H, openings, T, skip=None):
         pc.hull_pts(pts)
 
 
-def drum_roots(pc, R, H, count=3, phase=0.4, thick=12.0, leaves=True):
+def drum_roots(pc, R, H, count=3, phase=0.4, thick=12.0, leaves=True, rev=1):
     """Bark roots spiralling up the outside of a drum. Each end meets the next level's start."""
     rng = pc.rng
     for k in range(count):
@@ -695,8 +697,8 @@ def drum_roots(pc, R, H, count=3, phase=0.4, thick=12.0, leaves=True):
         n = 22
         for i in range(n + 1):
             t = i / n
-            a = phase + k * TAU / count + (TAU / count) * t
-            r = R + 5 + 4 * math.sin(t * 9 + k) + thick * 0.25 * math.sin(math.pi * t)
+            a = phase + rev * (k * TAU / count + (TAU / count) * t)
+            r = R + 5 + thick * 0.3 + 4 * math.sin(t * 9 + k) + thick * 0.25 * math.sin(math.pi * t)
             pts.append((r * math.cos(a), r * math.sin(a), H * t))
             rad.append(thick * 0.55 + thick * 0.28 * math.sin(math.pi * t) + 1.2 * math.sin(t * 17 + k))
         rad[0] = rad[-1] = thick * 0.55
@@ -707,9 +709,9 @@ def drum_roots(pc, R, H, count=3, phase=0.4, thick=12.0, leaves=True):
                 p = Vector(pts[i])
                 out = Vector((p.x, p.y, 0)).normalized()
                 tw = Vector((-out.y, out.x, 0.2))
-                tip = p + out * rng.uniform(24, 40) + Vector((0, 0, rng.uniform(-6, 14)))
-                tube(pc, [p, p + out * 14 + tw * 5, tip], [thick * 0.22, thick * 0.17, thick * 0.1], seg=6)
-                leaf_cluster(pc, tip, out * 0.8 + Vector((0, 0, 0.55)), count=9, size=18)
+                tip = p + out * rng.uniform(40, 70) + Vector((0, 0, rng.uniform(-6, 24)))
+                tube(pc, [p, p + out * 24 + tw * 8, tip], [thick * 0.3, thick * 0.22, thick * 0.1], seg=6)
+                leaf_cluster(pc, tip, out * 0.8 + Vector((0, 0, 0.55)), count=16, size=24)
 
 
 # ---------------------------------------------------------------- stone relief for flat walls (straight pieces)
@@ -1083,6 +1085,34 @@ def make_dome_roof(name, a, b, kind, z0=G):
     return pc.finish("Roofs")
 
 
+def make_canopy(name, a, b, z0=G):
+    """A living roof: branches arch from the middle over the house, thick with leaves."""
+    pc = Piece(name)
+    rng = pc.rng
+    A, B = a + 60, b + 60
+    N = 16
+    for k in range(N):
+        ang = TAU * (k + rng.uniform(-0.15, 0.15)) / N
+        ca, sa = math.cos(ang), math.sin(ang)
+        pts, rad = [], []
+        for i in range(16):
+            t = i / 15
+            pts.append(((24 + (A - 24) * t) * ca, (24 + (B - 24) * t) * sa, z0 + 12 + 220 * (1 - t ** 2.2) ** 0.8 * (1 - 0.1 * math.sin(k))))
+            rad.append(30 * (1 - t) ** 0.7 + 6.0)
+        tube(pc, pts, rad, seg=8)
+        for i in range(3, 15, 2):
+            q = Vector(pts[i])
+            out = Vector((ca, sa, 0.35))
+            leaf_cluster(pc, q + Vector((0, 0, 8)), out, count=15, size=30, spread=1.3)
+    for _ in range(26):  # dense leaf mass between the branches
+        ang, t = rng.uniform(0, TAU), rng.uniform(0.0, 0.95)
+        q = Vector((A * t * math.cos(ang), B * t * math.sin(ang), z0 + 22 + 215 * (1 - t ** 2.2) ** 0.8))
+        leaf_cluster(pc, q, Vector((math.cos(ang) * 0.4, math.sin(ang) * 0.4, 1)), count=16, size=34, spread=1.4)
+    lathe(pc, [(0.1, z0 + 180), (34, z0 + 180), (30, z0 + 200), (0.1, z0 + 250)], 14, TIM)
+    pc.hull_box(-A, A, -B, B, z0, z0 + 30)
+    return pc.finish("Roofs")
+
+
 def make_terrace_roof(name, a, b, z0=G):
     """An open marble terrace: leaf-edged parapet and a living trellis of branches with leaves."""
     pc = Piece(name)
@@ -1135,7 +1165,8 @@ def make_tower(name, kind):
     loop = Loop(R, R, 720)
     openings = tower_openings(kind, loop)
     curved_wall(pc, loop, H, T, openings, res=14.0)
-    drum_roots(pc, R + T / 2 - 4, H, count=3, phase=0.5, thick=12.0, leaves=(kind != "base"))
+    drum_roots(pc, R + T / 2 - 4, H, count=4, phase=0.5, thick=24.0, leaves=(kind != "base"))
+    drum_roots(pc, R + T / 2 - 4, H, count=3, phase=1.1, thick=13.0, leaves=False, rev=-1)
     if kind in ("base", "mid"):
         rr = (R - T / 2) - 4
         lathe(pc, [(0.1, H - 24), (rr, H - 24), (rr, H - 12), (0.1, H - 12)], 40, WALL)
@@ -1225,19 +1256,19 @@ def make_trunk(name, kind):
             z = rng.uniform(190, 330)
             p = Vector(((R0 - 4) * math.cos(a), (R0 - 4) * math.sin(a), z))
             out = Vector((math.cos(a), math.sin(a), 0.0))
-            tip = p + out * 52 + Vector((0, 0, 24))
-            tube(pc, [p, p + out * 24 + Vector((0, 0, 6)), tip], [10, 7, 4], seg=7)
-            leaf_cluster(pc, tip, out + Vector((0, 0, 0.6)), count=11, size=20)
+            tip = p + out * 150 + Vector((0, 0, 60))
+            tube(pc, [p, p + out * 70 + Vector((0, 0, 20)), tip], [26, 17, 6], seg=8)
+            leaf_cluster(pc, tip, out + Vector((0, 0, 0.6)), count=22, size=34, spread=1.2)
     elif kind == "mid":
         bark_trunk(pc, 0, G, lambda z: R0, rows=24)
-        for k in range(6):
-            a = rng.uniform(0, TAU)
-            z = rng.uniform(40, 360)
+        for k in range(7):
+            a = TAU * (k + rng.uniform(-0.2, 0.2)) / 7
+            z = 60 + 280 * ((k * 3) % 7) / 6
             p = Vector(((R0 - 4) * math.cos(a), (R0 - 4) * math.sin(a), z))
             out = Vector((math.cos(a), math.sin(a), 0.0))
-            tip = p + out * 58 + Vector((0, 0, 26))
-            tube(pc, [p, p + out * 26 + Vector((0, 0, 7)), tip], [11, 8, 4], seg=7)
-            leaf_cluster(pc, tip, out + Vector((0, 0, 0.6)), count=11, size=20)
+            tip = p + out * 160 + Vector((0, 0, 70))
+            tube(pc, [p, p + out * 75 + Vector((0, 0, 24)), tip], [28, 18, 6], seg=8)
+            leaf_cluster(pc, tip, out + Vector((0, 0, 0.6)), count=24, size=36, spread=1.2)
     else:  # crown: the trunk narrows and spreads into branches under a canopy of leaves
         def r_fn(z):
             return R0 - 70 * max(0.0, (z - 180) / 220) ** 1.3 if z > 180 else R0
@@ -1410,20 +1441,24 @@ def make_shell(name, a, b, openings_spec):
     curved_wall(pc, loop, H, T, openings, res=15.0)
     drum_roots(pc, 0, 0, count=0)
     rng = pc.rng
-    for k in range(5):  # roots rise out of the ground and climb the pod, leafy at the ends
-        sm = loop.L * (k + rng.uniform(0.0, 0.8)) / 5
+    for k in range(11):  # big roots rise out of the ground and climb the pod, branching into leaves at the top
+        sm = loop.L * (k + rng.uniform(0.0, 0.7)) / 11
         p, nn = loop.pn(sm)
         pts, rad = [], []
-        for i in range(18):
-            t = i / 17
-            off = T / 2 + 5 + 26 * (1 - t) ** 2
-            side = 40 * math.sin(t * 3 + k)
+        for i in range(20):
+            t = i / 19
+            off = T / 2 + 10 + 40 * (1 - t) ** 2
+            side = 50 * math.sin(t * 3 + k)
             tx, ty = -nn[1], nn[0]
-            pts.append((p[0] + nn[0] * off + tx * side, p[1] + nn[1] * off + ty * side, 5 + 250 * t))
-            rad.append(15 * (1 - t) + 4.0)
-        tube(pc, pts, rad, seg=8)
-        q = Vector(pts[-1])
-        leaf_cluster(pc, q, Vector((nn[0], nn[1], 0.6)), count=11, size=20)
+            pts.append((p[0] + nn[0] * off + tx * side, p[1] + nn[1] * off + ty * side, 5 + 330 * t))
+            rad.append(34 * (1 - t) ** 0.8 + 6.0)
+        tube(pc, pts, rad, seg=9)
+        for tt in (0.45, 0.7, 0.95):
+            q = Vector(pts[int(tt * 19)])
+            out = Vector((nn[0], nn[1], 0.0))
+            tip = q + out * rng.uniform(50, 90) + Vector((0, 0, rng.uniform(10, 40)))
+            tube(pc, [q, q + out * 30, tip], [10, 7, 3], seg=6)
+            leaf_cluster(pc, tip, out * 0.7 + Vector((0, 0, 0.7)), count=18, size=26)
     hull_ring(pc, loop, H, openings, T)
     return pc.finish("Houses")
 
@@ -1577,6 +1612,7 @@ def build_all(only=None):
     for label, a, b in (("800x800", 400, 400), ("1200x800", 600, 400)):
         jobs.append((f"SM_Elf_Roof_Swept_{label}", lambda l=label, a=a, b=b: make_dome_roof(f"SM_Elf_Roof_Swept_{l}", a, b, "swept")))
         jobs.append((f"SM_Elf_Roof_LeafGable_{label}", lambda l=label, a=a, b=b: make_dome_roof(f"SM_Elf_Roof_LeafGable_{l}", a, b, "lotus")))
+        jobs.append((f"SM_Elf_Roof_Canopy_{label}", lambda l=label, a=a, b=b: make_canopy(f"SM_Elf_Roof_Canopy_{l}", a, b)))
         jobs.append((f"SM_Elf_Roof_Terrace_{label}", lambda l=label, a=a, b=b: make_terrace_roof(f"SM_Elf_Roof_Terrace_{l}", a, b)))
     jobs += [("SM_Elf_Lamp_Post", make_lamp_post), ("SM_Elf_Bench", make_bench), ("SM_Elf_Planter", make_planter),
              ("SM_Elf_Banner_Pole", make_banner_pole), ("SM_Elf_Hanging_Lantern", make_hanging_lantern)]
@@ -1715,7 +1751,7 @@ def main():
         [N("Lamp_Post"), N("Bench"), N("Planter"), N("Banner_Pole"), N("Hanging_Lantern"), N("Balcony")],
         [N("Wall_Straight"), N("Wall_Window"), N("Wall_Door"), N("Wall_Gate"), N("Wall_Pier"), N("Wall_Walk"), N("Column"), N("Colonnade_Arch")],
         [[N("Tower_Base"), N("Tower_Mid"), N("Tower_Top")], [N("Trunk_Base"), N("Trunk_Mid"), N("Trunk_Crown")], N("Tower_Plain"), N("Stairs_Spiral"), N("Stairs_Narrow"), N("Bridge_Arch"), N("Walkway")],
-        [[N("House_Small_Shell"), N("Roof_Swept_800x800")], [N("House_Small_Shell"), N("Roof_LeafGable_800x800")], [N("House_Small_Shell"), N("Roof_Terrace_800x800")],
+        [[N("House_Small_Shell"), N("Roof_Swept_800x800")], [N("House_Small_Shell"), N("Roof_LeafGable_800x800")], [N("House_Small_Shell"), N("Roof_Canopy_800x800")],
          [N("House_Hall_Shell"), N("Roof_LeafGable_1200x800")]],
     ]
     render_layout(os.path.join(render_dir, os.environ.get("ELF_OUT", "elf_kit_sheet.png")), layout,
