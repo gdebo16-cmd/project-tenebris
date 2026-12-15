@@ -234,8 +234,16 @@ def _():
         n = V((math.sin(a), -math.cos(a), 0))
         side = V((math.cos(a), math.sin(a), 0))
         SC.relief(s, hm, n * 19 - side * 17 + V((0, 0, 112)), (0, 0, 1), side, n, 180, 34, TIMB)
-    s.blob((0, 0, 346), (21, 21, 21), TIMB, sub=2, noise=0.04)
-    s.log((0, 0, 360), (0, 0, 420), 8, 2, mat=TIMB, seg=8)
+    # carved capital: plaited band on four faces, then a sculpted bud finial
+    s.box(-24, 24, -24, 24, 312, 340, TIMB, 2.6, seg=2, chips=0.3, plain=True)
+    hmc = SC.plait(46, 26, 2, seed=41)
+    for k in range(4):
+        a = k * math.pi / 2
+        n = V((math.sin(a), -math.cos(a), 0))
+        side = V((math.cos(a), math.sin(a), 0))
+        SC.relief(s, hmc, n * 24 - side * 23 + V((0, 0, 313)), side, (0, 0, 1), n, 46, 26, TIMB)
+    E = SC._chain([V((0, 0, 340)), V((0, 0, 356)), V((0, 0, 372)), V((0, 0, 392)), V((0, 0, 410))], [17, 20, 15, 8, 3])
+    SC.meta_add(s, E, TIMB, carve=0.6, seed=43)
     return s.finish()
 
 
@@ -245,8 +253,7 @@ def _():
     s.box(-15, 15, -15, 15, -30, 600, TIMB, 3.0, seg=2, chips=0.4, res=120)
     for z in (140, 320, 500):
         s.box(-19, 19, -19, 19, z, z + 10, TIMB, 2.4, seg=2)
-    s.blob((0, 0, 618), (18, 18, 18), TIMB, sub=2, noise=0.04)
-    s.log((0, 0, 630), (0, 0, 690), 7, 2, mat=TIMB, seg=8)
+    _dragon(s, (0, 0, 606), -90, 0.62)
     return s.finish()
 
 
@@ -390,6 +397,11 @@ def _slope_base(s):
     y_e, y_r = -245.0, 200.0
     pts = [(y_e, _surface_z(y_e) - 24), (y_e, _surface_z(y_e)), (y_r, _surface_z(y_r)), (y_r, _surface_z(y_r) - 24)]
     s.prism(pts, -200, 200, TIMB)
+    # carved fascia board along the eave
+    ze = _surface_z(y_e)
+    s.box(-200, 200, y_e - 6, y_e, ze - 50, ze + 2, TIMB, 2.0, seg=2, plain=True)
+    hm = SC.plait(398, 46, 3, seed=51)
+    SC.relief(s, hm, (-199, y_e - 6, ze - 48), (1, 0, 0), (0, 0, 1), (0, -1, 0), 398, 46, TIMB)
     # rafters under the slab
     d = V((0, math.cos(TH), math.sin(TH)))
     for x in (-150, -50, 50, 150):
@@ -453,7 +465,10 @@ def _():
     """Ridge: a heavy carved ridge board with a scalloped upper edge and iron ties."""
     s = new("roof_ridge_400")
     zr = _surface_z(200)
-    s.box(-200, 200, -22, 22, zr - 2, zr + 26, TIMB, 3.4, seg=2, chips=0.4, res=100)
+    s.box(-200, 200, -22, 22, zr - 2, zr + 26, TIMB, 3.4, seg=2, chips=0.4, res=100, plain=True)
+    hm = SC.plait(398, 24, 2, seed=53)
+    SC.relief(s, hm, (-199, -22, zr + 1), (1, 0, 0), (0, 0, 1), (0, -1, 0), 398, 24, TIMB)
+    SC.relief(s, hm, (199, 22, zr + 1), (-1, 0, 0), (0, 0, 1), (0, 1, 0), 398, 24, TIMB)
     for sy in (-1, 1):
         for k in range(16):
             s.blob((-187.5 + k * 25, sy * 14, zr + 27), (10.5, 5.5, 5.0), TIMB, sub=1, noise=0.08)
@@ -463,33 +478,33 @@ def _():
     return s.finish()
 
 
+def _dragon(s, foot, facing_deg, k=1.0, mat=TIMB):
+    """Sculpted dragon head on its neck; facing_deg turns it about z (0 = looking along +x)."""
+    m = Matrix.Translation(V(foot)) @ Matrix.Rotation(math.radians(facing_deg), 4, "Z")
+    SC.meta_add(s, SC.dragon_head_elems(k), mat, m, res=1.6 * max(k, 0.7), carve=0.7 * k, seed=int(facing_deg) + 7)
+    hc = V((84, 0, 116)) * k
+    for sy in (-1, 1):
+        eye = m @ (hc + V((17, sy * 12.5, 7)) * k)
+        s.blob(eye, (3.2 * k, 3.2 * k, 3.2 * k), IRON, sub=2, noise=0)
+
+
 @piece("roof_finial_horns")
 def _():
-    """Crossed carved gable horns with curled, scrolled ends, like the dragon-neck gable tips of Norse halls."""
+    """Crossed carved gable boards rising into two sculpted dragon heads that look out over the gable."""
     s = new("roof_finial_horns")
-    s.warp_amp = 0.4
+    s.warp_amp = 0.0
     for sg in (-1, 1):
-        a = math.radians(26)
+        a = math.radians(24)
         d = V((sg * math.sin(a), 0, math.cos(a)))
         ex = V((math.cos(a), 0, -sg * math.sin(a)))
-        for sy in (-1, 1):
-            pass
-        s.obox(d * 70, (38, 10, 150), (ex, V((0, 1, 0)), d), TIMB, 3.2, seg=2, chips=0.35)
-        tip = d * 140
-        # the neck curls outward then rolls into a scroll
-        pts, rad = [], []
-        for i in range(34):
-            t = i / 33
-            ang = -0.25 + t * 4.6
-            rr_ = 24 * (1 - t * 0.75)
-            pts.append(tip + V((sg * (math.sin(ang) * rr_ + 6), 0, (1 - math.cos(ang)) * rr_ * 0.9)))
-            rad.append(8.0 - 5.2 * t)
-        s.tube(pts, rad, TIMB, seg=6, noise=0.0, bark=0.0, rough=0.0)
-        s.blob(pts[-1] + V((0, 0, 0)), (5, 5, 5), IRON, sub=1, noise=0)
-    s.log((0, -6, 80), (0, 8, 80), 20, mat=TIMB, seg=14, noise=0, rough=0, bark=0, chamfer=False)
-    s.log((0, 8, 80), (0, 12, 80), 8, mat=IRON, seg=10, noise=0, rough=0, bark=0, chamfer=False)
-    s.log((0, 0, -10), (0, 0, 30), 16, mat=IRON, seg=10, noise=0)
-    s.blob((0, 0, 40), (14, 14, 14), TIMB, sub=2, noise=0.04)
+        s.obox(d * 62, (34, 12, 130), (ex, V((0, 1, 0)), d), TIMB, 3.0, seg=2, chips=0.3, plain=True)
+        hm = SC.plait(122, 28, 2, seed=21 + sg)
+        for fy in (-1, 1):
+            o = d * 3 - ex * 14 * fy * 0 + V((0, fy * 6, 0))
+            SC.relief(s, hm, d * 2 + ex * (-14 if fy < 0 else 14) + V((0, fy * 6, 0)), d, ex * (1 if fy < 0 else -1), (0, fy, 0), 122, 28, TIMB)
+        _dragon(s, d * 122, 0 if sg > 0 else 180, 0.72)
+    s.log((0, -8, 70), (0, 8, 70), 16, mat=IRON, seg=14, noise=0, rough=0, bark=0, chamfer=False)
+    s.log((0, 0, -10), (0, 0, 26), 16, mat=IRON, seg=10, noise=0)
     return s.finish()
 
 
@@ -517,9 +532,11 @@ def _leaf(name, w, h, mirror=False):
     for z in (h * 0.18, h * 0.5, h * 0.82):
         for k in range(int(w / 18)):
             s.blob((9 + k * 18, 8.6, z), (2.4, 1.4, 2.4), IRON, sub=1, noise=0)
-    s.box(0, 7, 4, 7.4, 6, h - 6, PAINT, 1.0)
-    s.log((w * 0.5, 4, h * 0.66), (w * 0.5, 7.6, h * 0.66), min(w * 0.3, 34), mat=PAINT, seg=16, noise=0, rough=0, bark=0, chamfer=False)
-    s.blob((w * 0.5, 8, h * 0.66), (8, 3, 8), IRON, sub=1, noise=0)
+    pw = w - 24
+    s.box(10, w - 10, 4, 6.5, h * 0.58, h * 0.92, TIMB, 1.5, plain=True)
+    hm = SC.scroll_panel(pw, h * 0.32, seed=61)
+    SC.relief(s, hm, (12, 6.5, h * 0.59), (1, 0, 0), (0, 0, 1), (0, 1, 0), pw, h * 0.32, TIMB)
+
     if mirror:
         s.mirror_x()
     return s.finish()
@@ -646,28 +663,26 @@ def _():
 def _():
     s = new("gate_arch_400")
     for sx in (-1, 1):
-        s.box(sx * 166 - 34, sx * 166 + 34, -34, 34, -40, 560, TIMB, 4.0, seg=2, chips=0.5, res=90)
+        s.box(sx * 166 - 34, sx * 166 + 34, -34, 34, -40, 560, TIMB, 4.0, seg=2, chips=0.5, res=90, plain=True)
         for z in (80, 220, 360):
             s.box(sx * 166 - 39, sx * 166 + 39, -39, 39, z, z + 14, IRON if z == 220 else TIMB, 3.0, seg=2)
+        hmp = SC.plait(120, 56, 2, seed=33)
+        hms = SC.scroll_panel(120, 56, seed=35)
         for sy in (-1, 1):
-            scroll_pair(s, sx * 166, 300, sy * 35, R=14, r=2.6, flip=sy)
-            scroll_pair(s, sx * 166, 450, sy * 35, R=14, r=2.6, flip=sy)
-        # curled dragon-neck tip at the top of each post
-        pts, rad = [], []
+            for zz, hh in ((250, hmp), (100, hms)):
+                if sy < 0:
+                    SC.relief(s, hh, (sx * 166 + 28, -34, zz), (0, 0, 1), (-1, 0, 0), (0, -1, 0), 120, 56, TIMB)
+                else:
+                    SC.relief(s, hh, (sx * 166 - 28, 34, zz), (0, 0, 1), (1, 0, 0), (0, 1, 0), 120, 56, TIMB)
         base = V((sx * 166, 0, 560))
-        for i in range(34):
-            t = i / 33
-            ang = -0.25 + t * 4.6
-            rr_ = 38 * (1 - t * 0.7)
-            pts.append(base + V((sx * (math.sin(ang) * rr_ * 0.8), 0, 30 + (1 - math.cos(ang)) * rr_ * 1.3)))
-            rad.append(11 - 7 * t)
-        s.tube(pts, rad, TIMB, seg=7, noise=0.0, bark=0.0, rough=0.0)
+        _dragon(s, base + V((0, 0, 14)), 0 if sx > 0 else 180, 1.05)
         s.blob(base + V((0, 0, 8)), (36, 36, 14), TIMB, sub=2, noise=0.04)
-    s.box(-200, 200, -26, 26, 440, 500, TIMB, 3.5, seg=2, chips=0.35, res=120)
+    s.box(-200, 200, -26, 26, 440, 500, TIMB, 3.5, seg=2, chips=0.35, res=120, plain=True)
     s.box(-200, 200, -28, 28, 500, 520, TIMB, 3.0, seg=2, chips=0.3, res=120)
+    hm = SC.plait(396, 54, 3, seed=31)
+    SC.relief(s, hm, (-198, -26, 443), (1, 0, 0), (0, 0, 1), (0, -1, 0), 396, 54, TIMB)
+    SC.relief(s, hm, (198, 26, 443), (-1, 0, 0), (0, 0, 1), (0, 1, 0), 396, 54, TIMB)
     for sy in (-1, 1):
-        for k in range(5):
-            scroll_pair(s, -128 + k * 64, 470, sy * 27, R=11, r=2.4, flip=sy)
         for k in range(24):
             s.blob((-190 + k * 16.5, sy * 28.5, 520.5), (4.2, 1.8, 4.2), TIMB, sub=1, noise=0.1)
     s.clamp_x(-200, 200)
@@ -682,15 +697,14 @@ def _gate_leaf(name, mirror):
     rr = s.rnd
     for i in range(n):
         s.box(i * bw + 0.5, (i + 1) * bw - 0.5, -6, 6, 0, h - rr.uniform(0, 4), TIMB, 1.0)
+    hm = SC.plait(w - 4, 22, 2, seed=71)
     for z in (60, 220, 380):
-        s.box(1, w - 1, 6, 16, z - 12, z + 12, TIMB, 1.2)
-    for z in (62, 222, 382):
-        s.box(0, w * 0.9, 16, 18, z - 8, z + 8, IRON, 0.6)
+        s.box(1, w - 1, 6, 16, z - 12, z + 12, TIMB, 1.2, plain=True)
+        SC.relief(s, hm, (2, 16, z - 11), (1, 0, 0), (0, 0, 1), (0, 1, 0), w - 4, 22, TIMB)
+
     s.box(0, w, 6, 14, 20, 40, TIMB, 1.0)
     s.blob((w - 24, 22, 220), (14, 6, 14), IRON, sub=1, noise=0)
-    for z in (60, 220, 380):
-        for k in range(7):
-            s.blob((10 + k * 19, 16.5, z), (3.2, 1.8, 3.2), IRON, sub=1, noise=0)
+
     if mirror:
         s.mirror_x()
     return s.finish()

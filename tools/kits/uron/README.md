@@ -7,6 +7,7 @@ Rebuild: `python uron_kit.py <fbx_dir> <render_dir>` (needs `pip install bpy`) o
 - Units are centimetres, grid cell 400. Pivot is ground, centre of the piece.
 - Walls: centre line on the cell edge, 400 long, 300 tall; stack a second storey at z=300. Roof slopes cover one cell, eave at the wall line (rotate 180 for the back side). Towers stack every 400.
 - Material slots (names only, textures are made in Unreal): 0 M_Uron_Wall, 1 M_Uron_Roof, 2 M_Uron_Timber, 3 M_Uron_Stone, 4 M_Uron_Iron, 5 M_Uron_Paint and 6 M_Uron_Cloth (new: painted trim, and striped sail and awning cloth). Same tint idea as the human kit: Custom Primitive Data 0-2 walls, 3-5 roof, 6-8 timber, 1 1 1 = original.
+- v5 (sculpted relief, 151 MB) FBX are not in git: they are in the project files at `uron/fbx_v5/`. `fbx/` here still holds v4.
 - `fbx/manifest.json` lists each piece's bounds and triangle count. `render/uron_preview.png` is a sample village built only from the kit.
 - Placement in the preview is in the bottom half of `uron_kit.py`.
 

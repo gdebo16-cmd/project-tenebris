@@ -54,13 +54,14 @@ def make_mat(name, col_a, col_b, rough, scale, bump):
     return m
 
 
-make_mat("M_Uron_Wall", (0.30, 0.18, 0.07, 1), (0.62, 0.42, 0.18, 1), 0.85, 0.06, 0.5)
-make_mat("M_Uron_Cloth", (0.55, 0.50, 0.40, 1), (0.85, 0.80, 0.68, 1), 0.95, 0.05, 0.1)
-make_mat("M_Uron_Roof", (0.17, 0.05, 0.03, 1), (0.42, 0.14, 0.07, 1), 0.85, 0.12, 0.6)
-make_mat("M_Uron_Timber", (0.14, 0.07, 0.035, 1), (0.34, 0.20, 0.09, 1), 0.8, 0.05, 0.5)
-make_mat("M_Uron_Stone", (0.17, 0.17, 0.165, 1), (0.40, 0.39, 0.36, 1), 0.9, 0.04, 0.8)
-make_mat("M_Uron_Paint", (0.35, 0.04, 0.03, 1), (0.60, 0.07, 0.05, 1), 0.6, 0.15, 0.2)
+import uron_sculpt as SC
+SC.wood_material("M_Uron_Wall", (0.30, 0.17, 0.07, 1), (0.62, 0.40, 0.17, 1))
+SC.wood_material("M_Uron_Timber", (0.10, 0.05, 0.025, 1), (0.30, 0.17, 0.08, 1))
+SC.wood_material("M_Uron_Roof", (0.16, 0.05, 0.03, 1), (0.40, 0.15, 0.07, 1), rough=0.8)
+SC.stone_material("M_Uron_Stone", (0.20, 0.20, 0.21, 1), (0.48, 0.47, 0.45, 1))
 make_mat("M_Uron_Iron", (0.02, 0.02, 0.022, 1), (0.10, 0.1, 0.11, 1), 0.5, 0.2, 0.2)
+make_mat("M_Uron_Paint", (0.35, 0.04, 0.03, 1), (0.60, 0.07, 0.05, 1), 0.6, 0.15, 0.2)
+make_mat("M_Uron_Cloth", (0.55, 0.50, 0.40, 1), (0.85, 0.80, 0.68, 1), 0.95, 0.05, 0.1)
 
 # ---------- build every piece ----------
 meshes, manifest = {}, {}
@@ -201,7 +202,7 @@ bgn.inputs["Strength"].default_value = 0.9
 # ground
 bpy.ops.mesh.primitive_plane_add(size=8000, location=(0, 0, -2))
 gr = bpy.context.active_object
-gm = make_mat("preview_ground", (0.09, 0.14, 0.05, 1), (0.2, 0.26, 0.1, 1), 1.0, 0.02, 0.4)
+gm = SC.stone_material("preview_ground", (0.08, 0.1, 0.04, 1), (0.2, 0.22, 0.1, 1))
 gr.data.materials.append(gm)
 sun = bpy.data.lights.new("sun", "SUN")
 sun.energy = 4.0
@@ -219,7 +220,7 @@ sc.render.engine = "CYCLES"
 sc.cycles.device = "CPU"
 sc.cycles.samples = 48
 sc.cycles.use_denoising = True
-sc.view_settings.view_transform = "Standard"
+sc.view_settings.view_transform = "AgX"
 
 
 def shot(path, loc, tgt, lens, w, h):
@@ -231,19 +232,17 @@ def shot(path, loc, tgt, lens, w, h):
     bpy.ops.render.render(write_still=True)
 
 
-shot(os.path.join(REN_DIR, "wide.png"), (-700, -3300, 1900), (-200, 100, 300), 24, 2400, 1000)
-shot(os.path.join(REN_DIR, "close_house.png"), (-650, -1050, 360), (-300, -400, 330), 30, 1200, 800)
-shot(os.path.join(REN_DIR, "close_gate.png"), (-40, 760, 280), (0, 1100, 340), 24, 1200, 800)
-try:
-    from PIL import Image
-    a = Image.open(os.path.join(REN_DIR, "wide.png"))
-    b = Image.open(os.path.join(REN_DIR, "close_house.png"))
-    c = Image.open(os.path.join(REN_DIR, "close_gate.png"))
-    sheet = Image.new("RGB", (2400, 1800))
-    sheet.paste(a, (0, 0))
-    sheet.paste(b, (0, 1000))
-    sheet.paste(c, (1200, 1000))
-    sheet.save(os.path.join(REN_DIR, "uron_preview.png"))
-except ImportError:
-    print("no PIL: sheet not combined")
+cam.clip_start = 1
+ZR = uron_pieces._surface_z(200)
+SH = [("wide", (-700, -3300, 1900), (-200, 100, 300), 24),
+      ("close_house", (-430, -1000, 330), (-150, -400, 280), 32),
+      ("close_gable", (900, -700, ZR - 60), (1300, 100, ZR - 140), 30),
+      ("close_gate", (-40, 760, 330), (0, 1100, 450), 24)]
+for nm, loc, tgt, lens in SH:
+    shot(os.path.join(REN_DIR, nm + ".png"), loc, tgt, lens, 1200, 800)
+from PIL import Image
+sheet = Image.new("RGB", (2400, 1600))
+for i, (nm, *_r) in enumerate(SH):
+    sheet.paste(Image.open(os.path.join(REN_DIR, nm + ".png")), ((i % 2) * 1200, (i // 2) * 800))
+sheet.save(os.path.join(REN_DIR, "uron_preview.png"))
 print("rendered")

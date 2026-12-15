@@ -72,24 +72,30 @@ class HMap:
         return float(s.H[i, j])
 
 
-def plait(w_cm, h_cm, strands=3, lam=None, width=None, seed=1, depth=1.8):
-    """Celtic/Norse plait band: strands weave over and under along the length."""
+def plait(w_cm, h_cm, strands=2, lam=None, width=None, seed=1, depth=1.9):
+    """True knotwork band: strands bounce between the borders and cross on a regular lattice,
+    going over at one crossing and under at the next (the level follows the strand's direction)."""
     hm = HMap(w_cm, h_cm, seed)
-    m = 2.6
-    amp = (h_cm / 2 - m) - (width or h_cm / (strands * 2.2))
-    width = width or h_cm / (strands * 2.2)
-    lam = lam or h_cm * 1.5
-    n = int(w_cm / 1.0)
-    for k in range(strands):
-        ph = 2 * math.pi * k / strands
+    m = 2.4
+    N = max(2, strands)
+    width = width or h_cm / (N * 3.3 + 1.0)
+    Hb = h_cm - 2 * m - 2 * width * 0.9          # travel between the borders
+    P = (lam or Hb * 2.2)                          # one up-and-down
+    s_cross = P / (2 * N)
+    n = int(w_cm / 0.8)
+    for i in range(N):
         pts, lev = [], []
-        for i in range(n + 1):
-            x = w_cm * i / n
-            a = 2 * math.pi * x / lam + ph
-            pts.append((x, h_cm / 2 + amp * math.sin(a)))
-            lev.append(0.9 * math.cos(a * 1.0 + 0.0) * (1 if k % 2 == 0 else 1))
-        hm.stroke(pts, width, depth, lev)
-    return hm.chisel().border()
+        for k in range(n + 1):
+            x = w_cm * k / n
+            t = (x + i * P / N) / P
+            raw = math.asin(0.985 * math.sin(2 * math.pi * t)) / math.asin(0.985)
+            y = h_cm / 2 + raw * Hb / 2
+            dirv = math.cos(2 * math.pi * t)            # +1 rising, -1 falling, 0 at the turns
+            dirv = max(-1.0, min(1.0, dirv * 3.0))
+            lev.append(0.8 * dirv * math.cos(math.pi * (x - P / 4) / s_cross))
+            pts.append((x, y))
+        hm.stroke(pts, width, depth, lev, groove=0.4)
+    return hm.chisel().border(1.4, 1.5)
 
 
 def _spiral(cx, cy, r0, turns, sgn, start, n=60, shrink=0.85):
@@ -235,3 +241,94 @@ def stone_material(name, dark, light):
     bsdf.inputs["Roughness"].default_value = 0.88
     L(bsdf.outputs["BSDF"], out.inputs["Surface"])
     return m
+
+
+# ------------------------------------------------------------------ sculpted forms (metaballs -> mesh)
+def _chain(pts, radii, step=0.45):
+    """Balls along a path, close enough to melt into one smooth limb."""
+    out = []
+    for i in range(len(pts) - 1):
+        a, b = V(pts[i]), V(pts[i + 1])
+        ra, rb = radii[i], radii[i + 1]
+        L = (b - a).length
+        n = max(1, int(L / (min(ra, rb) * step)))
+        for k in range(n):
+            t = k / n
+            out.append(("BALL", a + (b - a) * t, ra + (rb - ra) * t, None, False))
+    out.append(("BALL", V(pts[-1]), radii[-1], None, False))
+    return out
+
+
+def meta_add(piece, elems, mat, matrix=None, res=1.6, thresh=0.12, carve=0.0, seed=1):
+    """Melt metaball elements into one smooth sculpted surface and add it to the piece.
+    elems: (kind 'BALL'|'ELLIPSOID', centre, radius, (sx, sy, sz) or None, negative)."""
+    import bmesh
+    from mathutils import Matrix, noise as mnoise
+    mb = bpy.data.metaballs.new("mb")
+    mb.resolution = res
+    mb.render_resolution = res
+    mb.threshold = thresh
+    for kind, co, r, sc, neg in elems:
+        e = mb.elements.new(type=kind)
+        e.co = V(co)
+        e.use_negative = neg
+        if sc is not None:
+            r = max(sc)
+            e.size_x, e.size_y, e.size_z = sc[0] / r, sc[1] / r, sc[2] / r
+        e.radius = r
+    ob = bpy.data.objects.new("mbo", mb)
+    bpy.context.scene.collection.objects.link(ob)
+    dg = bpy.context.evaluated_depsgraph_get()
+    dg.update()
+    ev = ob.evaluated_get(dg)
+    me = ev.to_mesh()
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    ev.to_mesh_clear()
+    bpy.data.objects.remove(ob)
+    bpy.data.metaballs.remove(mb)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.05)
+    bm.normal_update()
+    if carve:
+        sd = V((seed * 3.1, seed * 1.7, seed * 0.3))
+        for v in bm.verts:
+            p = v.co
+            # carved feel: knife facets plus fine tool marks
+            k = mnoise.noise(p * 0.18 + sd) * 0.6 + mnoise.noise(p * 0.7 + sd) * 0.25
+            v.co = p + v.normal * k * carve
+    if matrix is not None:
+        bmesh.ops.transform(bm, matrix=matrix, verts=bm.verts)
+    mp = {v: piece.bm.verts.new(v.co) for v in bm.verts}
+    for f in bm.faces:
+        uvs = [((lp.vert.co.x + lp.vert.co.z) / 100.0, (lp.vert.co.y + lp.vert.co.z * 0.3) / 100.0) for lp in f.loops]
+        nf = piece._face([mp[v] for v in f.verts], mat, uvs, smooth=True)
+    bm.free()
+
+
+def dragon_head_elems(k=1.0, neck=True):
+    """A carved Norse dragon head on an S-curved neck, facing +x. Origin = foot of the neck."""
+    E = []
+    if neck:
+        pts = [(0, 0, 0), (4, 0, 30), (16, 0, 60), (34, 0, 84), (54, 0, 98), (70, 0, 108)]
+        E += _chain([V(p) * k for p in pts], [14 * k, 13 * k, 12 * k, 11 * k, 10.5 * k, 11 * k])
+    hc = V((84, 0, 116)) * k
+    E.append(("ELLIPSOID", hc, 1.0, (28 * k, 18 * k, 19 * k), False))                       # skull
+    E.append(("BALL", hc + V((4, 0, -16)) * k, 13 * k, None, False))                       # jaw hinge
+    E.append(("ELLIPSOID", hc + V((30, 0, -3)) * k, 1.0, (30 * k, 13 * k, 11.5 * k), False))   # upper snout
+    E += _chain([hc + V((50, 0, -2)) * k, hc + V((60, 0, 4)) * k, hc + V((58, 0, 12)) * k, hc + V((52, 0, 11)) * k],
+                [7 * k, 6 * k, 4.5 * k, 3.5 * k])                                               # curled nose
+    E.append(("ELLIPSOID", hc + V((26, 0, -19)) * k, 1.0, (27 * k, 10 * k, 7 * k), False))   # lower jaw
+    E.append(("ELLIPSOID", hc + V((36, 0, -11)) * k, 1.0, (20 * k, 9 * k, 3.2 * k), True))    # open mouth (cut)
+    E += _chain([hc + V((44, 0, -24)) * k, hc + V((52, 0, -28)) * k, hc + V((58, 0, -24)) * k], [4 * k, 3.5 * k, 2.5 * k])  # jaw curl
+    for sy in (-1, 1):
+        E.append(("BALL", hc + V((8, sy * 11, 12)) * k, 7.5 * k, None, False))                 # brow
+        E.append(("BALL", hc + V((15, sy * 12.5, 7)) * k, 4.2 * k, None, True))                 # eye socket
+        E += _chain([hc + V((-6, sy * 10, 14)) * k, hc + V((-22, sy * 13, 24)) * k, hc + V((-34, sy * 13, 20)) * k,
+                     hc + V((-36, sy * 11, 10)) * k], [7 * k, 5.5 * k, 4 * k, 2.6 * k])        # swept-back horn
+    # mane / crest curling down the neck
+    E += _chain([hc + V((-14, 0, 14)) * k, hc + V((-30, 0, 10)) * k, hc + V((-44, 0, -6)) * k, hc + V((-40, 0, -20)) * k,
+                 hc + V((-30, 0, -18)) * k], [7 * k, 6 * k, 5 * k, 4 * k, 3 * k])
+    # tongue
+    E += _chain([hc + V((30, 0, -14)) * k, hc + V((50, 0, -14)) * k, hc + V((62, 0, -8)) * k, hc + V((60, 0, 0)) * k],
+                [2.6 * k, 2.4 * k, 2.0 * k, 1.4 * k])
+    return E
