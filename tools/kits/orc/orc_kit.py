@@ -728,24 +728,38 @@ def roof_gable(W, D, name, oh=0.9, pitch=60, hall=False, thatch=True):
             P.beam((x, s_ * (D / 2 - 0.02), -0.6), (x, s_ * (hd - 0.05), ez + 0.02), 0.15, 'timber', sag=0.0)
             P.beam((x, s_ * (D / 2 - 0.02), -1.4), (x, s_ * (D / 2 + 0.55), -0.4), 0.12, 'timber')
             x += 1.8
-    # gable ends: diamond lattice vent and a painted chevron barge-board following the roof edge
+    # gable ends: a framed double-layer diamond lattice, a painted barge-board with a scalloped fringe,
+    # a pendant finial under the apex
     for s_ in (1, -1):
         xg = s_ * (hw - 0.05)
         zt = ez + rise
-        for sgn in (1, -1):
-            for c in [i * 0.55 for i in range(-9, 10)]:
-                pts = []
-                z = ez + 0.1
-                while z < zt - 0.2:
-                    y = sgn * (z - ez) + c
-                    if abs(y) < (hd * 0.62) * (1 - (z - ez) / rise) - 0.1:
-                        pts.append((xg, y, z))
-                    z += 0.1
-                if len(pts) > 3:
-                    P.beam(pts[0], pts[-1], 0.07, 'timber')
+        for layer, (off, wd) in enumerate(((0.0, 0.07), (0.05, 0.05))):
+            for sgn in (1, -1):
+                for c in [i * 0.42 for i in range(-14, 15)]:
+                    pts = []
+                    z = ez + 0.25
+                    while z < zt - 0.35:
+                        y = sgn * (z - ez) + c
+                        if abs(y) < (hd * 0.6) * (1 - (z - ez) / rise) - 0.12:
+                            pts.append((xg + s_ * (0.04 + off), y, z))
+                        z += 0.06
+                    if len(pts) > 3:
+                        P.beam(pts[0], pts[-1], wd, 'timber')
+        # lattice frame: a horizontal sill and mid rail, and a centre post
+        P.beam((xg + s_ * 0.06, -hd * 0.6, ez + 0.2), (xg + s_ * 0.06, hd * 0.6, ez + 0.2), 0.16, 'timber')
+        P.beam((xg + s_ * 0.06, 0, ez + 0.2), (xg + s_ * 0.06, 0, zt - 0.3), 0.14, 'timber')
         for sy in (1, -1):
             for (y0, z0), (y1, z1) in zip(prof, prof[1:]):
-                P.beam((xg + s_ * 0.12, sy * y0, z0 + 0.02), (xg + s_ * 0.12, sy * y1, z1 + 0.02), 0.2, 'hide')
+                P.beam((xg + s_ * 0.12, sy * y0, z0 + 0.02), (xg + s_ * 0.12, sy * y1, z1 + 0.02), 0.22, 'hide')
+                P.beam((xg + s_ * 0.2, sy * y0, z0 + 0.12), (xg + s_ * 0.2, sy * y1, z1 + 0.12), 0.16, 'timber')
+                n_t = max(2, int(math.hypot(y0 - y1, z1 - z0) / 0.45))
+                for k in range(n_t):                      # scalloped fringe hanging off the barge-board
+                    t = (k + 0.5) / n_t
+                    yy = y0 + (y1 - y0) * t
+                    zz = z0 + (z1 - z0) * t
+                    spike(P, (xg + s_ * 0.2, sy * yy, zz - 0.1), (xg + s_ * 0.2, sy * yy, zz - 0.42), 0.16, 'timber')
+        P.blk((xg + s_ * 0.22, 0, zt - 0.55), (0.12, 0.12, 0.7), 'timber', bevel=0.03, res=0.5)
+        P.blk((xg + s_ * 0.22, 0, zt - 0.95), (0.3, 0.3, 0.3), 'hide', bevel=0.1, lump=0.01, res=0.5)
     # ridge cap
     P.box(-hw - 0.1, -0.14, ez + rise - 0.05, hw + 0.1, 0.14, ez + rise + 0.24, 'timber', j=0.006)
     for s in (1, -1):    # eave fascia

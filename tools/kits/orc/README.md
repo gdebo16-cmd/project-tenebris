@@ -24,3 +24,6 @@ Masonry is now cyclopean: big irregular boulders in wandering courses with chink
 
 ## v5 (tribal cliff-village timber, from Gabe's ArtStation reference)
 Houses: 3 m rock base, two timber-framed tiers above it (8 m tall, hall 10 m), a deep front gallery on posts with pointed timber arches and a criss-cross lattice rail, steep A-frame roofs (56-60 deg) in thatch-like strands, lattice vents and a red-paintable chevron barge board (material slot `hide`) on the gable ends. New pieces: `SM_Orc_Rope_Bridge_8m`, `SM_Orc_Gallery_Walkway_4`, `SM_Orc_Arcade_Bay_4`. Roofs sit at z = 8 (houses) and 10 (hall).
+
+## Hero house test (hero_house.py)
+A single close-up house built against the cliff-village reference: lap siding, carved posts with stepped capitals, red tooth friezes, framed double-layer lattice gables with scalloped barge boards, deck with arcade and lattice rail, second roof over the deck. `python hero_house.py <out dir>` renders `hero.png`. Not yet exported to FBX and not yet in the kit; the kit FBX in `fbx/` were not regenerated after the gable-lattice upgrade in `roof_gable`.
