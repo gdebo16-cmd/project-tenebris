@@ -362,5 +362,228 @@
    "M_Wood_Door",
    "M_Iron"
   ]
+ },
+ {
+  "name": "HB_Quay_Wall_2m",
+  "tris": 25380,
+  "size_cm": [
+   201,
+   81,
+   340
+  ],
+  "slots": [
+   "M_Stone_Megascans"
+  ]
+ },
+ {
+  "name": "HB_Quay_Corner",
+  "tris": 15054,
+  "size_cm": [
+   101,
+   101,
+   340
+  ],
+  "slots": [
+   "M_Stone_Megascans"
+  ]
+ },
+ {
+  "name": "HB_Quay_Stairs_4m",
+  "tris": 38784,
+  "size_cm": [
+   404,
+   147,
+   340
+  ],
+  "slots": [
+   "M_Stone_Megascans"
+  ]
+ },
+ {
+  "name": "HB_Quay_Bollard",
+  "tris": 1336,
+  "size_cm": [
+   56,
+   56,
+   81
+  ],
+  "slots": [
+   "M_Stone_Megascans",
+   "M_Iron"
+  ]
+ },
+ {
+  "name": "HB_Quay_Ring",
+  "tris": 364,
+  "size_cm": [
+   26,
+   8,
+   30
+  ],
+  "slots": [
+   "M_Iron"
+  ]
+ },
+ {
+  "name": "HB_Street_Cobble_2m",
+  "tris": 48044,
+  "size_cm": [
+   200,
+   200,
+   17
+  ],
+  "slots": [
+   "M_Stone_Megascans"
+  ]
+ },
+ {
+  "name": "HB_Street_Flags_2m",
+  "tris": 4372,
+  "size_cm": [
+   200,
+   200,
+   16
+  ],
+  "slots": [
+   "M_Stone_Megascans"
+  ]
+ },
+ {
+  "name": "HB_Street_Curb_2m",
+  "tris": 5552,
+  "size_cm": [
+   199,
+   66,
+   31
+  ],
+  "slots": [
+   "M_Stone_Megascans"
+  ]
+ },
+ {
+  "name": "HB_Bridge_Stone_Arch_7m",
+  "tris": 362154,
+  "size_cm": [
+   722,
+   349,
+   453
+  ],
+  "slots": [
+   "M_Stone_Megascans"
+  ]
+ },
+ {
+  "name": "HB_Bridge_Timber_6m",
+  "tris": 17496,
+  "size_cm": [
+   647,
+   208,
+   450
+  ],
+  "slots": [
+   "M_Wood_Deck"
+  ]
+ },
+ {
+  "name": "HB_Wall_Ground_Stone_2m",
+  "tris": 30310,
+  "size_cm": [
+   201,
+   58,
+   331
+  ],
+  "slots": [
+   "M_Stone_Megascans",
+   "M_Wood_Dark"
+  ]
+ },
+ {
+  "name": "HB_Wall_Ground_Stone_Window_2m",
+  "tris": 27746,
+  "size_cm": [
+   201,
+   60,
+   332
+  ],
+  "slots": [
+   "M_Stone_Megascans",
+   "M_Wood_Dark",
+   "M_Glow",
+   "M_Snow_Megascans",
+   "M_Iron",
+   "M_Wood_Dark_V"
+  ]
+ },
+ {
+  "name": "HB_Wall_Ground_Stone_Door_2m",
+  "tris": 38110,
+  "size_cm": [
+   201,
+   141,
+   331
+  ],
+  "slots": [
+   "M_Stone_Megascans",
+   "M_Wood_Dark",
+   "M_Wood_Door",
+   "M_Iron",
+   "M_Snow_Megascans"
+  ]
+ },
+ {
+  "name": "HB_Balcony_2m",
+  "tris": 4592,
+  "size_cm": [
+   204,
+   136,
+   210
+  ],
+  "slots": [
+   "M_Wood_Dark",
+   "M_Wood_Deck"
+  ]
+ },
+ {
+  "name": "HB_Door_Canopy",
+  "tris": 6472,
+  "size_cm": [
+   160,
+   106,
+   95
+  ],
+  "slots": [
+   "M_Wood_Dark",
+   "M_Shingle"
+  ]
+ },
+ {
+  "name": "HB_Stair_Outside",
+  "tris": 9468,
+  "size_cm": [
+   535,
+   112,
+   432
+  ],
+  "slots": [
+   "M_Wood_Deck",
+   "M_Wood_Dark"
+  ]
+ },
+ {
+  "name": "HB_Dormer",
+  "tris": 33620,
+  "size_cm": [
+   193,
+   271,
+   265
+  ],
+  "slots": [
+   "M_Wood_Dark_V",
+   "M_Glow",
+   "M_Wood_Dark",
+   "M_Snow_Megascans",
+   "M_Iron",
+   "M_Shingle"
+  ]
  }
 ]

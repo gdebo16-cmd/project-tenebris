@@ -13,6 +13,8 @@ args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 OUTDIR = args[0] if args and not args[0].startswith('--') else '/tmp/hkit/out'
 SAMPLES = int(args[1]) if len(args) > 1 and args[1].isdigit() else 64
 NO_RENDER = '--no-render' in args
+CAM = os.environ.get('CAM', 'front')   # front / back / dock / street
+STREET = CAM == 'street'
 R = random.Random(7)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
@@ -239,15 +241,21 @@ def arch_z(x):  # top of the door opening, x measured from the door centre
     return SPR + sqrt(max(DW ** 2 - (abs(x) + DW / 2) ** 2, 0))
 
 # ---------------- pieces ----------------
-def p_ground(kind):
+def p_ground(kind, stone_wall=False):
     """Ground storey wall, 2 m: plinth, boards, sill, floor beam band. kind: plain / window / door."""
     cx = MOD / 2; holes = []
     if kind == 'window': holes = [hole(cx - .43, cx + .43, 1.3, 2.25)]
     if kind == 'door': holes = [(cx - DW / 2, cx + DW / 2, flat(PL), lambda u: arch_z(u - cx))]
     plinth(0, MOD, holes=[(cx - DW / 2 - .02, cx + DW / 2 + .02)] if kind == 'door' else ())
-    board_run(0, MOD, PL, flat(F1 - .11), holes=holes)
-    lining(0, MOD, PL, flat(F1 - .11), holes=holes)
-    beam((0, -.01, PL + .07), (MOD, -.01, PL + .07), .2, .14, pin=True)              # sill
+    if stone_wall:   # solid coursed stone storey, 45 cm thick, with a dressed lintel over a window
+        sh = [(h[0] - .04, h[1] + .04, (lambda f: (lambda u: f(u) - .02))(h[2]), (lambda f: (lambda u: f(u) + (.2 if kind == 'window' else .02)))(h[3])) for h in holes]
+        masonry(0, MOD, PL, F1 - .11, .2, .45, holes=sh, ch=(.24, .34), ln=(.35, .7))
+        if kind == 'window':
+            stone((cx, .2, 2.25 + .12), (1.15, .47, .22), lump=.006, round_=.03)
+    else:
+        board_run(0, MOD, PL, flat(F1 - .11), holes=holes)
+        lining(0, MOD, PL, flat(F1 - .11), holes=holes)
+        beam((0, -.01, PL + .07), (MOD, -.01, PL + .07), .2, .14, pin=True)          # sill
     beam((0, .05, F1), (MOD, .05, F1), .3, .22, pin=True)                            # floor beam band
     if kind == 'window': window(cx, 1.3, 2.25, .38)
     if kind == 'door':
@@ -546,6 +554,280 @@ def p_barrel():
         torus('iron', (0, 0, z), r, .012, seg=28, sseg=6)
     lathe('wood_door', [(.3, h - .02), (.3, h - .01)], seg=24)
 
+# ---------------- stone: masonry runs, quays, streets, bridges ----------------
+def masonry(u0, u1, z0, z1, yc, depth, holes=(), ch=(.26, .38), ln=(.4, .85), m='stone', tide=None, lump=.014, rot_ax='x', res=.15):
+    """Coursed rubble wall along x (or along y with rot_ax='y'): courses of worked stones of varying height,
+    stones clipped around holes [(a, b, lo(u), hi(u))]. tide: z below which stones get darker and greener."""
+    z = z0
+    while z < z1 - .03:
+        h = min(R.uniform(*ch), z1 - z)
+        if z1 - (z + h) < .12: h = z1 - z
+        # which u are free for this course
+        step = .02; free = []
+        u = u0
+        while u < u1 - 1e-6:
+            um = u + step / 2; blocked = False
+            for ha, hb, lo, hi in holes:
+                if ha <= um <= hb and lo(um) < z + h - .01 and hi(um) > z + .01: blocked = True; break
+            if free and not blocked and abs(free[-1][1] - u) < 1e-6: free[-1][1] = u + step
+            elif not blocked: free.append([u, u + step])
+            u += step
+        for a, b in free:
+            b = min(b, u1); x = a
+            while x < b - .03:
+                L = min(R.uniform(*ln), b - x)
+                if b - (x + L) < .18: L = b - x
+                c = (x + L / 2, yc + R.uniform(-.012, .012), z + h / 2)
+                s = (L - .014, depth, h - .014)
+                if rot_ax == 'y': c = (yc + R.uniform(-.012, .012), x + L / 2, z + h / 2); s = (depth, L - .014, h - .014)
+                bm = bag(m); nf = len(bm.faces)
+                stone(c, s, m=m, lump=lump, rot=(0, 0, R.uniform(-.015, .015)), res=res)
+                if tide is not None and z + h / 2 < tide:
+                    bm.faces.ensure_lookup_table(); lay = bm.loops.layers.color['Col']
+                    k = min(1.0, (tide - z - h / 2) / 1.2)
+                    for f in bm.faces[nf:]:
+                        for l in f.loops:
+                            r_, g_, b_, _ = l[lay]; l[lay] = (r_ * (1 - .45 * k), g_ * (1 - .3 * k), b_ * (1 - .5 * k), 1)
+                x += L
+        z += h
+
+NEG = lambda u: -99.0
+def p_quay_wall():
+    """2 m quay wall: water-side face at y = 0 (water toward -y), street level z = 0 at the top."""
+    masonry(0, MOD, -3.4, -.22, .35, .7, tide=-.9, ch=(.3, .45), ln=(.5, 1.0))
+    x = 0
+    while x < MOD - .02:   # coping: big dressed slabs, slightly proud
+        L = min(R.uniform(.7, 1.05), MOD - x)
+        if MOD - (x + L) < .3: L = MOD - x
+        stone((x + L / 2, .32, -.11), (L - .02, .8, .21), lump=.008, round_=.04)
+        x += L
+
+def p_quay_corner():
+    """Outside corner of the quay: big alternating quoins. Pivot on the corner; faces -y and -x."""
+    z = -3.4
+    k = 0
+    while z < -.22:
+        h = min(R.uniform(.32, .45), -.22 - z)
+        a, b = (1.0, .7) if k % 2 == 0 else (.7, 1.0)
+        stone((a / 2, b / 2, z + h / 2), (a - .02, b - .02, h - .014), lump=.014)
+        z += h; k += 1
+    stone((.45, .45, -.11), (.92, .92, .21), lump=.008, round_=.05)
+
+def p_quay_stairs():
+    """Stone stairs down the quay face into the water: 4 m long, 1.3 m wide, in front of the wall (-y)."""
+    n = 11; run = 4.0 / n; rise = 2.6 / n; W_ = 1.3
+    for k in range(n):
+        z = -rise * (k + 1)
+        stone((run * k + run / 2, -W_ / 2, z + rise / 2 - .02), (run + .03, W_, rise + .04), lump=.008, round_=.03)
+    stair_top = lambda u: -rise * (int(u / run) + 1)
+    masonry(0, 4.0, -3.4, 0, -W_ - .02, .25, holes=[(0, 4.0, lambda u: stair_top(u) + .0, lambda u: 9)], tide=-.9, ch=(.28, .4))
+
+def p_bollard():
+    """Iron mooring bollard on a stone block."""
+    stone((0, 0, .12), (.55, .55, .24), lump=.01, round_=.04)
+    lathe('iron', [(.13, .22), (.12, .5), (.1, .62), (.17, .68), (.18, .74), (.12, .8)], seg=20)
+
+def p_ring():
+    """Mooring ring on a wall face (pivot on the face, ring hangs toward -y)."""
+    box('iron', (0, -.02, 0), (.12, .05, .1), bev=.015)
+    torus('iron', (0, 0, 0), .11, .018, M=Matrix.Translation((0, -.06, -.12)) @ Euler((pi / 2, 0, 0)).to_matrix().to_4x4())
+
+def p_street_cobble():
+    """2 x 2 m of rounded cobbles in staggered rows, top at z = 0 (pivot at the -x -y corner)."""
+    box('stone', (1, 1, -.1), (2, 2, .1), bev=.005, tint=(.35, .35, .35))
+    y = 0
+    while y < MOD - .02:
+        h = min(R.uniform(.13, .17), MOD - y)
+        if MOD - (y + h) < .1: h = MOD - y
+        x = R.uniform(-.08, 0)
+        while x < MOD - .02:
+            L = R.uniform(.15, .22); a = max(x, 0); b = min(x + L, MOD)
+            if b - a > .05:
+                stone(((a + b) / 2, y + h / 2, -.045 + R.uniform(-.006, .008)), (b - a - .018, h - .018, .1), lump=.006, round_=.035, chips=.008, res=.3)
+            x += L
+        y += h
+
+def p_street_flags():
+    """2 x 2 m of big irregular flagstones."""
+    box('stone', (1, 1, -.1), (2, 2, .1), bev=.005, tint=(.35, .35, .35))
+    y = 0
+    while y < MOD - .02:
+        h = min(R.uniform(.45, .7), MOD - y)
+        if MOD - (y + h) < .3: h = MOD - y
+        x = 0
+        while x < MOD - .02:
+            L = min(R.uniform(.5, .9), MOD - x)
+            if MOD - (x + L) < .3: L = MOD - x
+            stone((x + L / 2, y + h / 2, -.05 + R.uniform(-.008, .006)), (L - .02, h - .02, .1), lump=.007, round_=.03, chips=.012, res=.25)
+            x += L
+        y += h
+
+def p_street_curb():
+    """2 m curb along the street edge with a stone gutter (street on +y, curb face at y = 0)."""
+    x = 0
+    while x < MOD - .02:
+        L = min(R.uniform(.6, 1.0), MOD - x)
+        if MOD - (x + L) < .3: L = MOD - x
+        stone((x + L / 2, .15, -.06), (L - .015, .3, .3), lump=.007, round_=.03)
+        stone((x + L / 2, -.18, -.16), (L - .015, .34, .1), lump=.006, round_=.03)
+        x += L
+
+# ---- bridges ----
+SPAN, PIER, BW = 6.0, .6, 3.4     # clear span, half pier each end, bridge width
+BL = SPAN + 2 * PIER              # piece length 7.2; spans chain end to end into full piers
+A_RISE, A_SPR, A_RING = 2.0, -2.8, .45
+A_R = ((SPAN / 2) ** 2 + A_RISE ** 2) / (2 * A_RISE); A_CZ = A_SPR + A_RISE - A_R
+def intrados(u):   # arch soffit height at u (piece coords)
+    dx = u - BL / 2
+    return A_CZ + sqrt(max(A_R ** 2 - dx * dx, 0)) if abs(dx) < SPAN / 2 else -99
+
+def p_bridge_arch():
+    """Stone arch bridge span: voussoir barrel vault, rubble spandrels with tide line, parapets with
+    coping, cobbled deck. Pivot at the left end on the centre line, deck top z = 0."""
+    # voussoirs run the full width so the underside reads as a vault
+    th0 = math.asin((SPAN / 2) / A_R); n = 19
+    for k in range(n):
+        a0 = -th0 + 2 * th0 * k / n; a1 = -th0 + 2 * th0 * (k + 1) / n; am = (a0 + a1) / 2
+        rr = A_R + A_RING / 2
+        c = (BL / 2 + rr * sin(am), 0, A_CZ + rr * cos(am))
+        stone(c, (A_R * (a1 - a0) * .97, BW - .02, A_RING + R.uniform(-.03, .06)), rot=(0, am, 0), lump=.01, res=.3)
+    ext = lambda u: intrados(u) + A_RING + .02 if intrados(u) > -50 else -99
+    for s in (-1, 1):
+        masonry(0, BL, -3.6, -.02, s * (BW / 2 - .2), .4, holes=[(PIER - .02, BL - PIER + .02, lambda u: -99, ext)], tide=-.9)
+        # parapet wall + coping
+        masonry(0, BL, 0, .78, s * (BW / 2 - .18), .34, ch=(.2, .3), ln=(.35, .7))
+        x = 0
+        while x < BL - .02:
+            L = min(R.uniform(.6, 1.0), BL - x)
+            if BL - (x + L) < .3: L = BL - x
+            stone((x + L / 2, s * (BW / 2 - .18), .85), (L - .015, .44, .14), lump=.006, round_=.035)
+            x += L
+    # pier ends between spans: solid cutwater-free piers under the springing
+    for x0 in (0, BL - PIER):
+        masonry(x0, x0 + PIER, -3.6, A_SPR, 0, BW - .9, rot_ax='x', ch=(.35, .45), ln=(.3, .6))
+    # deck cobbles between the parapets (reuse the cobble tile, clipped to the deck width)
+    y = -BW / 2 + .36
+    while y < BW / 2 - .36 - .02:
+        h = min(R.uniform(.13, .17), BW / 2 - .36 - y)
+        x = R.uniform(-.08, 0)
+        while x < BL - .02:
+            L = R.uniform(.15, .22); a = max(x, 0); b = min(x + L, BL)
+            if b - a > .05:
+                stone(((a + b) / 2, y + h / 2, -.045), (b - a - .018, h - .018, .1), lump=.006, round_=.035, chips=.008, res=.3)
+            x += L
+        y += h
+    box('stone', (BL / 2, 0, -.14), (BL, BW - .7, .12), bev=.005, tint=(.35, .35, .35))
+
+def p_bridge_timber():
+    """6 m timber footbridge on log piles: two log stringers, planks across, posts and handrails, braces."""
+    L_ = 6.0; Wb = 2.0
+    for s in (-1, 1):
+        beam((0, s * .75, -.28), (L_, s * .75, -.28), .3, .3, m='wood_deck', bev=.06, warp=.015)
+        for x in (0, L_):
+            pile(x, s * .8, top=-.42, bottom=-3.4)
+        for k in range(5):   # posts and rails
+            x = .15 + k * (L_ - .3) / 4
+            beam((x, s * (Wb / 2 - .05), -.05), (x, s * (Wb / 2 - .05), 1.0), .12, .12, m='wood_deck', warp=.006)
+        beam((0, s * (Wb / 2 - .05), 1.02), (L_, s * (Wb / 2 - .05), 1.02), .12, .14, m='wood_deck', bev=.03, warp=.01)
+        beam((0, s * (Wb / 2 - .05), .5), (L_, s * (Wb / 2 - .05), .5), .07, .09, m='wood_deck', warp=.01)
+        for k in range(4):   # knee braces under the stringers
+            x = .15 + k * (L_ - .3) / 4 + (L_ - .3) / 8
+        beam((.1, s * .75, -1.4), (1.2, s * .75, -.4), .12, .12, m='wood_deck', warp=.004)
+        beam((L_ - .1, s * .75, -1.4), (L_ - 1.2, s * .75, -.4), .12, .12, m='wood_deck', warp=.004)
+    x = 0
+    while x < L_ - .02:
+        w = min(R.uniform(.2, .27), L_ - x)
+        if L_ - (x + w) < .1: w = L_ - x
+        tn = R.uniform(.65, 1.1)
+        box('wood_deck', (x + w / 2, R.uniform(-.04, .04), -.04), (w - .016, Wb + R.uniform(-.1, .04), .07), bev=.008, seg=2, tint=(tn,) * 3, warp=.006, cuts=5)
+        x += w
+
+# ---------------- more building pieces ----------------
+def slope(top, down, along, L, a0, a1, deck_m='wood_dark'):
+    """One roof slope: deck and lapped shingles from `top` down `L` metres, between a0 and a1 along `along`."""
+    top, down, along = Vector(top), Vector(down).normalized(), Vector(along).normalized()
+    nrm = along.cross(down).normalized()
+    if nrm.z < 0: nrm = -nrm
+    M = frame(top + down * (L / 2) + along * ((a0 + a1) / 2) - nrm * .06, along, down)
+    box(deck_m, None, (a1 - a0, L, .08), M, bev=.008)
+    for j in range(int(L / .15)):
+        dist = L - j * .15 - .02; a = a0 + (R.uniform(0, .1) if j % 2 else 0)
+        while a < a1 - .02:
+            w = min(R.uniform(.14, .24), a1 - a)
+            if a1 - (a + w) < .05: w = a1 - a
+            ln = .36; base = top + down * dist + along * (a + w / 2)
+            Mx = frame(base - down * (ln / 2) + nrm * (.008 + .01 * (j % 2)), along, down)
+            Mx = Mx @ Euler((R.uniform(-.03, .03), R.uniform(-.02, .02), R.uniform(-.04, .04))).to_matrix().to_4x4()
+            tn = R.uniform(.72, 1.15)
+            box('shingle', None, (w - .01, ln, .025), Mx, bev=.007, seg=2, tint=(tn, tn, tn * R.uniform(.96, 1.06)))
+            a += w
+
+def p_balcony():
+    """Timber balcony for an upper wall, 2 m: cantilevered joists, plank floor, turned-look balusters,
+    brackets below. Pivot like an upper wall (left end, wall line, floor line z = 0)."""
+    Dp = 1.1
+    for x in (.1, .7, 1.3, 1.9):
+        beam((x, .25, .12), (x, -Dp, .12), .14, .18, warp=.004)
+        pts = [(x, -.02, -.8), (x, -.35, -.45), (x, -.7, -.1)]
+        for a, b in zip(pts, pts[1:]): beam(a, b, .12, .12, warp=.003)
+    x = 0
+    for k in range(int(Dp / .2)):
+        y = -.02 - k * .2 - .1; tn = R.uniform(.7, 1.1)
+        box('wood_deck', (MOD / 2, y, .24), (MOD, .19, .05), bev=.006, tint=(tn,) * 3, warp=.004, cuts=5)
+    for xx in (.04, MOD - .04):
+        beam((xx, -Dp + .05, .2), (xx, -Dp + .05, 1.25), .12, .12)
+        beam((xx, -.05, 1.15), (xx, -Dp + .05, 1.15), .1, .12)
+    beam((0, -Dp + .05, 1.2), (MOD, -Dp + .05, 1.2), .12, .14, bev=.03, pin=True)
+    beam((0, -Dp + .05, .32), (MOD, -Dp + .05, .32), .08, .1, pin=True)
+    for k in range(17):
+        x = .12 + k * (MOD - .24) / 16
+        lathe('wood_dark', [(.03, .36), (.045, .5), (.03, .62), (.035, .8), (.05, .95), (.03, 1.12)], seg=8, M=Matrix.Translation((x, -Dp + .05, 0)))
+
+def p_door_canopy():
+    """Small shingled lean-to roof over a door, on two carved brackets. Pivot on the wall line at the
+    canopy's left end, z = 0 at ground; it sits 2.65 - 3.05 m up, 1.6 m wide, 0.9 m deep."""
+    w0, w1, z_top, dep, pt = .2, 1.8, 3.05, .95, radians(25)
+    L = dep / cos(pt)
+    slope((0, -.05, z_top), (0, -cos(pt), -sin(pt)), (1, 0, 0), L, w0, w1)
+    for x in (w0 + .08, w1 - .08):
+        pts = [(x, .02, z_top - .85), (x, -.25, z_top - .6), (x, -.55, z_top - .35), (x, -dep + .08, z_top - L * sin(pt) - .02)]
+        for a, b in zip(pts, pts[1:]): beam(a, b, .1, .12, warp=.003)
+        beam((x, .02, z_top - .05), (x, -dep + .05, z_top - dep * tan(pt) - .05), .1, .14)
+    beam((w0, -dep + .03, z_top - dep * tan(pt) - .06), (w1, -dep + .03, z_top - dep * tan(pt) - .06), .16, .06)
+
+def p_ext_stair():
+    """Timber stair up the outside of a wall to the first floor (z 0 to 3.2 over 4.8 m along +x), with a
+    small landing at the top, posts and a handrail. It stands in front of the wall face (y from -1.1 to 0)."""
+    n = 16; run = 4.2 / n; rise = F1 / (n + 1)
+    for k in range(n):
+        z = rise * (k + 1); tn = R.uniform(.7, 1.1)
+        box('wood_deck', (run * k + run / 2, -.55, z - .03), (run + .02, 1.0, .06), bev=.008, seg=2, tint=(tn,) * 3, warp=.004, cuts=4)
+    box('wood_deck', (4.2 + .45, -.55, F1 - .03), (.9, 1.0, .06), bev=.008, cuts=4)
+    for yy in (-1.02, -.08):
+        beam((-.05, yy, .0), (4.25, yy, F1 - .08), .08, .28, warp=.005)
+    for x in (1.4, 2.8, 4.25, 5.05):
+        z = min(F1, rise * (x / run + 1))
+        beam((x, -1.02, 0), (x, -1.02, z + .95), .14, .14, warp=.006)
+    pile(5.05, -.1, top=F1 - .1, r=.12, bottom=0); pile(4.25, -.1, top=F1 - .1, r=.12, bottom=0)
+    beam((0, -1.02, .95), (4.25, -1.02, F1 + .95), .1, .12, bev=.03)
+    beam((4.25, -1.02, F1 + .95), (5.1, -1.02, F1 + .95), .1, .12, bev=.03)
+
+def p_dormer():
+    """Gabled dormer window to set into a roof slope. Front faces -y, the dormer roof runs back 2.4 m
+    along +y so its back end sinks into the main roof. Pivot at the bottom centre of the front wall."""
+    hw, wh, pt = .75, 1.35, radians(50); rh = (hw + .15) * tan(pt); back = 2.4
+    board_run(-hw, hw, 0, lambda u: wh + (hw - abs(u)) * tan(pt) - .1, holes=[hole(-.33, .33, .35, 1.15)], batten_end=False)
+    window(0, .35, 1.15, .3)
+    for s in (-1, 1):   # cheeks
+        for k in range(int(back / .2)):
+            y = .1 + k * .2; tn = R.uniform(.7, 1.1)
+            box('wood_v', (s * hw, y, wh / 2), (.035, .19, wh), bev=.005, tint=(tn,) * 3, cuts=3)
+        beam((s * hw, -.02, -.05), (s * hw, -.02, wh), .14, .14)
+        Lr = (hw + .2) / cos(pt)
+        slope((0, -.15, wh + rh), (s * cos(pt), 0, -sin(pt)), (0, 1, 0), Lr, -.15, back)
+        beam(Vector((s * .02, -.2, wh + rh + .05)), Vector((s * (hw + .2), -.2, wh + rh - Lr * sin(pt) + .05)), .22, .06)
+    beam((0, -.15, wh + rh + .12), (0, back, wh + rh + .12), .14, .12, warp=.003)
+
 PIECES = [
     ('HB_Wall_Ground_2m', lambda: p_ground('plain')),
     ('HB_Wall_Ground_Window_2m', lambda: p_ground('window')),
@@ -574,6 +856,23 @@ PIECES = [
     ('HB_Mooring_Post', p_mooring),
     ('HB_Crate', p_crate),
     ('HB_Barrel', p_barrel),
+    ('HB_Quay_Wall_2m', p_quay_wall),
+    ('HB_Quay_Corner', p_quay_corner),
+    ('HB_Quay_Stairs_4m', p_quay_stairs),
+    ('HB_Quay_Bollard', p_bollard),
+    ('HB_Quay_Ring', p_ring),
+    ('HB_Street_Cobble_2m', p_street_cobble),
+    ('HB_Street_Flags_2m', p_street_flags),
+    ('HB_Street_Curb_2m', p_street_curb),
+    ('HB_Bridge_Stone_Arch_7m', p_bridge_arch),
+    ('HB_Bridge_Timber_6m', p_bridge_timber),
+    ('HB_Wall_Ground_Stone_2m', lambda: p_ground('plain', True)),
+    ('HB_Wall_Ground_Stone_Window_2m', lambda: p_ground('window', True)),
+    ('HB_Wall_Ground_Stone_Door_2m', lambda: p_ground('door', True)),
+    ('HB_Balcony_2m', p_balcony),
+    ('HB_Door_Canopy', p_door_canopy),
+    ('HB_Stair_Outside', p_ext_stair),
+    ('HB_Dormer', p_dormer),
 ]
 
 # ---------------- materials ----------------
@@ -658,12 +957,58 @@ put('HB_Roof_End_1m', 0, -HY, TOP); put('HB_Roof_End_Snow_1m', 0, -HY, TOP)
 put('HB_Roof_End_1m', 0, HY, TOP, rot=180); put('HB_Roof_End_Snow_1m', 0, HY, TOP, rot=180)
 put('HB_Chimney', 1.2, 1.9, RH + TOP - 3.4)
 put('HB_Lantern', .95, -HY - .02, 2.75)
-# a dock running out from the shore in front of the house, to the left of the path
-for i in range(4): put('HB_Dock_2m' if i < 3 else 'HB_Dock_End_2m', -4.2, -9.0 - 2 * i, 0, rot=-90)
-put('HB_Dock_Steps', -4.2 + 0, -13.0, 0, rot=-90)
-put('HB_Mooring_Post', -2.4, -11.0, 0)
-put('HB_Crate', -4.8, -10.2, 0, rot=12); put('HB_Crate', -4.7, -10.25, .7, rot=-20)
-put('HB_Barrel', -3.5, -9.8, 0); put('HB_Barrel', -3.6, -12.3, 0, rot=40)
+if not STREET:
+    # a dock running out from the shore in front of the house, to the left of the path
+    for i in range(4): put('HB_Dock_2m' if i < 3 else 'HB_Dock_End_2m', -4.2, -9.0 - 2 * i, 0, rot=-90)
+    put('HB_Dock_Steps', -4.2 + 0, -13.0, 0, rot=-90)
+    put('HB_Mooring_Post', -2.4, -11.0, 0)
+    put('HB_Crate', -4.8, -10.2, 0, rot=12); put('HB_Crate', -4.7, -10.25, .7, rot=-20)
+    put('HB_Barrel', -3.5, -9.8, 0); put('HB_Barrel', -3.6, -12.3, 0, rot=40)
+else:
+    # quay street: quay along y = -10 (water to -y), canal x 8..14 running inland, stone bridge over it
+    QY, C0, C1 = -10.0, 8.0, 14.0
+    for x in list(range(-20, 8, 2)) + list(range(14, 20, 2)):
+        if -10 <= x < -6: continue
+        put('HB_Quay_Wall_2m', x, QY)
+    put('HB_Quay_Wall_2m', -10, QY); put('HB_Quay_Wall_2m', -8, QY)
+    put('HB_Quay_Stairs_4m', -10, QY)
+    put('HB_Quay_Corner', C0, QY, rot=90); put('HB_Quay_Corner', C1, QY)
+    for y in range(-10, 14, 2):
+        put('HB_Quay_Wall_2m', C0, y, rot=90); put('HB_Quay_Wall_2m', C1, y + 2, rot=-90)
+    for x in range(-20, 8, 2):
+        for y in (-10, -8, -6):
+            put('HB_Street_Flags_2m' if (x // 2 + y // 2) % 5 == 0 else 'HB_Street_Cobble_2m', x, y)
+    for x in range(14, 20, 2):
+        for y in (-10, -8, -6): put('HB_Street_Cobble_2m', x, y)
+    for x in range(-20, 8, 2): put('HB_Street_Curb_2m', x, -4, rot=180)
+    put('HB_Bridge_Stone_Arch_7m', C0 - PIER, -7.0)
+    put('HB_Bridge_Timber_6m', C0, 6.0)
+    for x in (-15, -3.5, 4.5): put('HB_Quay_Bollard', x, QY + .3)
+    for x in (-13, -1, 6): put('HB_Quay_Ring', x, QY - .02, -.9)
+    put('HB_Barrel', -2.2, -8.6); put('HB_Barrel', -1.5, -8.9, rot=50); put('HB_Crate', -2.9, -8.2, rot=8)
+    # second house: stone ground storey, no jetty, balcony, door canopy, outside stair, dormer
+    X2 = -12.0
+    fg = ['HB_Wall_Ground_Stone_Window_2m', 'HB_Wall_Ground_Stone_Door_2m', 'HB_Wall_Ground_Stone_Window_2m']
+    fu = ['HB_Wall_Upper_Window_2m', 'HB_Wall_Upper_2m', 'HB_Wall_Upper_Window_2m']
+    sg = ['HB_Wall_Ground_Stone_2m', 'HB_Wall_Ground_Stone_Window_2m', 'HB_Wall_Ground_Stone_2m', 'HB_Wall_Ground_Stone_2m']
+    for i in range(3):
+        put(fg[i], X2 - HX + 2 * i, -HY); put(fu[i], X2 - HX + 2 * i, -HY, F1)
+        put('HB_Wall_Ground_Stone_2m', X2 + HX - 2 * i, HY, rot=180); put('HB_Wall_Upper_2m', X2 + HX - 2 * i, HY, F1, rot=180)
+    for i in range(4):
+        put(sg[i], X2 + HX, -HY + 2 * i, rot=90); put(side_u[i], X2 + HX, -HY + 2 * i, F1, rot=90)
+        put(sg[3 - i], X2 - HX, HY - 2 * i, rot=-90); put(side_u[3 - i], X2 - HX, HY - 2 * i, F1, rot=-90)
+    for (x, y) in ((-HX, -HY), (HX, -HY), (-HX, HY), (HX, HY)):
+        put('HB_Corner_Ground', X2 + x, y, rot=0 if y < 0 else 180); put('HB_Corner_Upper', X2 + x, y, F1)
+    put('HB_Gable_Front_6m', X2, -HY, TOP); put('HB_Gable_Back_6m', X2, HY, TOP, rot=180)
+    for i in range(4):
+        put('HB_Roof_2m', X2, -HY + 2 * i, TOP); put('HB_Roof_Snow_2m_' + 'BCAB'[i], X2, -HY + 2 * i, TOP)
+    put('HB_Roof_End_1m', X2, -HY, TOP); put('HB_Roof_End_Snow_1m', X2, -HY, TOP)
+    put('HB_Roof_End_1m', X2, HY, TOP, rot=180); put('HB_Roof_End_Snow_1m', X2, HY, TOP, rot=180)
+    put('HB_Balcony_2m', X2 - 1, -HY, F1)
+    put('HB_Door_Canopy', X2 - 1, -HY)
+    put('HB_Stair_Outside', X2 - HX, 3.2, rot=-90)
+    put('HB_Dormer', X2 - 2.1, 1.0, TOP + (HALF - 2.1) * tan(PITCH) - .05, rot=-90)
+    put('HB_Chimney', X2 + 1.2, 2.2, RH + TOP - 3.4)
 
 # ground (render only, not part of the kit)
 bpy.ops.mesh.primitive_grid_add(x_subdivisions=160, y_subdivisions=160, size=40, location=(0, -6, 0))
@@ -675,21 +1020,24 @@ for v in g.data.vertices:
     edge = -8.3 + noise.noise(Vector((v.co.x * .18, 3.3, 0))) * 1.6
     shore = min(1.0, max(0.0, (edge - wy) / 1.6)) ** 1.4   # land until y = -8, then a bank down into the water
     v.co.z = noise.noise(q) * .12 + noise.noise(q * 4) * .03 - path * .06 * (1 - shore) - shore * 2.6
+    if STREET:
+        wx = v.co.x
+        v.co.z = -3.6 if (wy < -9.5 or (7.5 < wx < 14.5)) else (-.16 if wy < -4.2 else -.02 + noise.noise(q) * .03)
 ca = g.data.color_attributes.new('Col', 'BYTE_COLOR', 'CORNER')
 for d in ca.data: d.color = (1, 1, 1, 1)
 g.data.materials.append(MATS['snow'])
 for p in g.data.polygons: p.use_smooth = True
 BAGS.clear(); seed('shore')   # boulders along the bank (render only)
-for k in range(70):
+for k in range(0 if STREET else 70):
     x = R.uniform(-19, 19)
     if abs(x + 4.2) < 1.9: continue
     e = -8.3 + noise.noise(Vector((x * .18, 3.3, 0))) * 1.6
     sz = R.uniform(.5, 1.4)
     stone((x, e - R.uniform(.3, 1.4), -R.uniform(.5, 1.1)), (sz * R.uniform(.9, 1.5), sz, sz * R.uniform(.6, .9)), rot=(R.uniform(-.3, .3), R.uniform(-.3, .3), R.uniform(0, 3)), lump=.04, round_=.12, res=.2)
-me_ = bpy.data.meshes.new('rocks'); bm_ = BAGS['stone']; bm_.to_mesh(me_); bm_.free(); BAGS.clear()
+me_ = bpy.data.meshes.new('rocks'); bm_ = BAGS.get('stone') or bmesh.new(); bm_.to_mesh(me_); bm_.free(); BAGS.clear()
 ro = bpy.data.objects.new('rocks', me_); sc.collection.objects.link(ro); me_.materials.append(MATS['stone'])
 for p_ in me_.polygons: p_.use_smooth = True
-bpy.ops.mesh.primitive_plane_add(size=60, location=(0, -25, -1.2)); wat = bpy.context.object
+bpy.ops.mesh.primitive_plane_add(size=80, location=(0, -25, -2.2 if STREET else -1.2)); wat = bpy.context.object
 wm = bpy.data.materials.new('Water'); wm.use_nodes = True; wb = wm.node_tree.nodes['Principled BSDF']
 wb.inputs['Base Color'].default_value = (.01, .025, .03, 1); wb.inputs['Roughness'].default_value = .06
 wn = wm.node_tree.nodes.new('ShaderNodeTexNoise'); wn.inputs['Scale'].default_value = 3
@@ -704,12 +1052,11 @@ so = bpy.data.objects.new('sun', sun); sc.collection.objects.link(so); so.rotati
 for p, e in (((.0, -HY - 1.2, 1.6), 60), ((.95, -HY - .9, 2.3), 25)):
     l = bpy.data.lights.new('warm', 'POINT'); l.energy = e; l.color = (1, .6, .3); l.shadow_soft_size = .3
     lo = bpy.data.objects.new('warm', l); sc.collection.objects.link(lo); lo.location = p
-cam = bpy.data.cameras.new('c'); cam.lens = 26; co = bpy.data.objects.new('c', cam); sc.collection.objects.link(co); sc.camera = co
-CAM = os.environ.get('CAM', 'front')
-co.location = {'front': (-9.0, -16.5, 2.2), 'back': (12.0, 14.0, 4.0), 'dock': (-13.5, -21.0, 3.2)}[CAM]
-d = (Vector((-1.5, -6, 3.2)) if CAM == 'dock' else Vector((0.3, 0, 6.2))) - co.location; co.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+cam = bpy.data.cameras.new('c'); cam.lens = 24 if STREET else 26; co = bpy.data.objects.new('c', cam); sc.collection.objects.link(co); sc.camera = co
+co.location = {'front': (-9.0, -16.5, 2.2), 'back': (12.0, 14.0, 4.0), 'dock': (-13.5, -21.0, 3.2), 'street': (-11.0, -31.0, 8.0)}[CAM]
+d = {'dock': Vector((-1.5, -6, 3.2)), 'street': Vector((0.5, -5, 2.4))}.get(CAM, Vector((0.3, 0, 6.2))) - co.location; co.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
 sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True
-sc.render.resolution_x, sc.render.resolution_y = (1600, 1200) if CAM in ('front', 'dock') else (900, 675)
+sc.render.resolution_x, sc.render.resolution_y = (1600, 1200) if CAM in ('front', 'dock') else ((2000, 1200) if STREET else (900, 675))
 sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'
 sc.render.filepath = OUTDIR + '/harbour_kit_house%s.png' % ('' if CAM == 'front' else '_' + CAM)
 bpy.ops.render.render(write_still=True)
