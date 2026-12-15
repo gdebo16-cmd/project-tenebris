@@ -27,3 +27,6 @@ Houses: 3 m rock base, two timber-framed tiers above it (8 m tall, hall 10 m), a
 
 ## Hero house test (hero_house.py)
 A single close-up house built against the cliff-village reference: lap siding, carved posts with stepped capitals, red tooth friezes, framed double-layer lattice gables with scalloped barge boards, deck with arcade and lattice rail, second roof over the deck. `python hero_house.py <out dir>` renders `hero.png`. Not yet exported to FBX and not yet in the kit; the kit FBX in `fbx/` were not regenerated after the gable-lattice upgrade in `roof_gable`.
+
+## v6 tribal timber kit (tribal_kit.py, FBX in tribal/fbx)
+Built from the hero house style, new names (`SM_OrcT_*`) so the earlier orc pieces stay as they are: `House_Small` (7x8, two timber tiers on a rock base), `House_Tall` (three tiers, two decks), `Longhouse` (7x16), `Watch_Tower` (5x5 rock base, two timber tiers, balcony ring, slatted drum, two stacked hip roofs with tusks), modular `Wall_Lap_Blank/Door/Window` (4 m bays, 3 m tall), `Post_Carved_3m`, `Roof_Gable_8x7`. Reuses `gallery_front` (deck + arcade + lattice rail), the rope bridge, walkway and arcade bay from v5. Heavy meshes (130k to 430k faces per house): intended for Nanite. Run `python tribal_kit.py <fbx dir> <render dir>`.
