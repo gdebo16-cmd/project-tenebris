@@ -55,9 +55,10 @@ def make_mat(name, col_a, col_b, rough, scale, bump):
 
 
 make_mat("M_Uron_Wall", (0.12, 0.075, 0.045, 1), (0.30, 0.19, 0.11, 1), 0.85, 0.06, 0.5)
-make_mat("M_Uron_Roof", (0.20, 0.16, 0.075, 1), (0.45, 0.36, 0.17, 1), 0.95, 0.09, 0.5)
+make_mat("M_Uron_Roof", (0.07, 0.06, 0.05, 1), (0.24, 0.18, 0.11, 1), 0.9, 0.12, 0.6)
 make_mat("M_Uron_Timber", (0.09, 0.055, 0.035, 1), (0.22, 0.14, 0.085, 1), 0.8, 0.05, 0.5)
 make_mat("M_Uron_Stone", (0.17, 0.17, 0.165, 1), (0.40, 0.39, 0.36, 1), 0.9, 0.04, 0.8)
+make_mat("M_Uron_Paint", (0.30, 0.04, 0.03, 1), (0.62, 0.12, 0.05, 1), 0.6, 0.15, 0.2)
 make_mat("M_Uron_Iron", (0.02, 0.02, 0.022, 1), (0.10, 0.1, 0.11, 1), 0.5, 0.2, 0.2)
 
 # ---------- build every piece ----------
@@ -122,11 +123,12 @@ for y in (-200, 200):
 for x, y in ((-600, -400), (600, -400), (-600, 400), (600, 400)):
     place("post_corner", x, y)
 for x in (-400, 0, 400):
-    place("roof_slope_thatch_400", x, -200)
-    place("roof_slope_thatch_400", x, 200, rz=180)
+    place("roof_slope_shingle_400", x, -200)
+    place("roof_slope_shingle_400", x, 200, rz=180)
     place("roof_ridge_400", x, 0)
-place("roof_finial_horns", -600, 0, 560 + 14 + 20)
-place("roof_finial_horns", 600, 0, 560 + 14 + 20)
+ZR = uron_pieces._surface_z(200)
+place("roof_finial_horns", -600, 0, ZR + 20)
+place("roof_finial_horns", 600, 0, ZR + 20)
 place("door_single_leaf_150", 0 - 75, -400 - 12)
 place("prop_banner_pole", -700, -520)
 place("prop_firewood_stack", 480, -520)
@@ -149,14 +151,14 @@ for y in (by - 200, by + 200):
     for ex in (bx - 200, bx + 200):
         place("wall_log_door_400" if (ex > bx and y > by) else "wall_log_solid_400", ex, y, rz=90)
         place("gable_half_R_400" if y < by else "gable_half_L_400", ex, y, rz=90)
-place("roof_slope_shingle_400", bx, by - 200)
-place("roof_slope_shingle_400", bx, by + 200, rz=180)
+place("roof_slope_thatch_400", bx, by - 200)
+place("roof_slope_thatch_400", bx, by + 200, rz=180)
 place("roof_ridge_400", bx, by)
 for x in (bx - 200, bx + 200):
     for y in (by - 400, by + 400):
         place("post_corner", x, y)
-place("roof_finial_horns", bx - 200, by, 584 + 14)
-place("roof_finial_horns", bx + 200, by, 584 + 14)
+place("roof_finial_horns", bx - 200, by, ZR + 20)
+place("roof_finial_horns", bx + 200, by, ZR + 20)
 
 # palisade and gate (north side, y = 1000)
 py = 1100
@@ -176,7 +178,7 @@ place("tower_frame_400", -800, py - 500)
 place("tower_frame_400", -800, py - 500, 400)
 place("tower_cabin_400", -800, py - 500, 800)
 place("tower_platform_400", -800, py - 500, 1200)
-place("tower_roof_400", -800, py - 500, 1200 + 130)
+place("tower_roof_400", -800, py - 500, 1200 + 5)
 
 # dock and boat (west side, shore at x = -1500)
 for i in range(4):
@@ -227,8 +229,8 @@ def shot(path, loc, tgt, lens, w, h):
 
 
 shot(os.path.join(REN_DIR, "wide.png"), (-700, -3300, 1900), (-200, 100, 300), 24, 2400, 1000)
-shot(os.path.join(REN_DIR, "close_house.png"), (-250, -1150, 330), (60, -400, 230), 30, 1200, 800)
-shot(os.path.join(REN_DIR, "close_gate.png"), (-330, 640, 300), (-30, 1100, 300), 30, 1200, 800)
+shot(os.path.join(REN_DIR, "close_house.png"), (-650, -1050, 360), (-300, -400, 330), 30, 1200, 800)
+shot(os.path.join(REN_DIR, "close_gate.png"), (-40, 760, 280), (0, 1100, 340), 24, 1200, 800)
 try:
     from PIL import Image
     a = Image.open(os.path.join(REN_DIR, "wide.png"))

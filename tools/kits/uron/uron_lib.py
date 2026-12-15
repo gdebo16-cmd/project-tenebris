@@ -9,8 +9,10 @@ from mathutils import Vector, Matrix, noise as mnoise
 V = Vector
 # Material slots (same order idea as the human kit: walls, roof, timber, ...).
 # In Unreal: Custom Primitive Data 0-2 tints walls, 3-5 roof, 6-8 timber; 1 1 1 = original colour.
-MATS = ["M_Uron_Wall", "M_Uron_Roof", "M_Uron_Timber", "M_Uron_Stone", "M_Uron_Iron"]
-WALL, ROOF, TIMB, STONE, IRON = range(5)
+MATS = ["M_Uron_Wall", "M_Uron_Roof", "M_Uron_Timber", "M_Uron_Stone", "M_Uron_Iron", "M_Uron_Paint"]
+WALL, ROOF, TIMB, STONE, IRON, PAINT = range(6)
+# PAINT = the Uron colours: deep red, ochre and jungle teal on carved trim, shield faces and roof bands.
+# Slots 0-4 keep their old indexes so a reimport keeps working; slot 5 is new.
 
 
 class Piece:
@@ -298,5 +300,86 @@ def shingle_field(s, origin, ex, es, n, length, width_fn, course=26.0, w=17.4, m
             n2 = (n * math.cos(tilt) - es * math.sin(tilt)).normalized()
             c = origin + ex * cx + es * (sd + l2 / 2) + n * (1.2 + row * 0.04 + lift)
             s.obox(c, ((b - a) * rr.uniform(0.9, 0.97), l2, 1.5), (ex, es2, n2), mat, bevel=0.0, wonky=0.5)
+        sd += course
+        row += 1
+
+
+# ---------------------------------------------------------------------------------
+# Uron signature motifs
+# ---------------------------------------------------------------------------------
+def knot_band(s, a, b, fixed, z, axis="x", amp=7.0, lam=30.0, r=2.3, side=-1, mat=TIMB, phase=0.0):
+    """Two woven strands (over, under) along a wall: Uron interlace carving.
+    axis 'x': runs along x at y=fixed; side says which way is out (-1 = towards -y)."""
+    n = max(int((b - a) / 3), 4)
+    for k in range(2):
+        pts = []
+        for i in range(n + 1):
+            t = a + (b - a) * i / n
+            ang = 2 * math.pi * (t - a) / lam + phase + k * math.pi
+            zz = z + amp * math.sin(ang)
+            dd = fixed + side * (2.2 + 2.2 * math.cos(ang))
+            pts.append(V((t, dd, zz)) if axis == "x" else V((dd, t, zz)))
+        s.tube(pts, [r] * len(pts), mat, seg=6, noise=0.0, caps=(True, True), bark=0.0, rough=0.0)
+
+
+def bear_head(s, c, k=1.0, mat=TIMB, face=(0, -1, 0)):
+    """A stylised carved bear head facing `face` (a horizontal direction). Size ~60 cm at k=1."""
+    f = V(face).normalized()
+    side = V((-f.y, f.x, 0))
+    up = V((0, 0, 1))
+    c = V(c)
+
+    def at(df, ds, du):
+        return c + f * (df * k) + side * (ds * k) + up * (du * k)
+    s.blob(at(0, 0, 0), (28 * k, 26 * k, 25 * k), mat, sub=3, noise=0.05)
+    s.blob(at(26, 0, -9), (15 * k, 13 * k, 11 * k), mat, sub=2, noise=0.05)
+    s.blob(at(40, 0, -4), (4.5 * k, 5.5 * k, 4 * k), IRON, sub=1, noise=0.0)
+    for sg in (-1, 1):
+        s.blob(at(-4, sg * 21, 23), (9 * k, 9 * k, 9 * k), mat, sub=2, noise=0.06)
+        s.blob(at(-3, sg * 21, 23), (4.5 * k, 5 * k, 5 * k), PAINT, sub=1, noise=0.0)
+        s.blob(at(18, sg * 12, 9), (3.4 * k, 3.4 * k, 3.4 * k), IRON, sub=1, noise=0.0)
+        s.blob(at(16, sg * 13, 14), (9 * k, 5 * k, 3 * k), mat, sub=1, noise=0.1)
+    s.blob(at(34, 0, -17), (11 * k, 9 * k, 3 * k), PAINT, sub=1, noise=0.05)   # painted mouth line
+
+
+def scale_shingle(s, c, ex, es, n, w, l, shape, mat, t=1.7):
+    if shape == "rd":
+        cy = -l / 2 + w / 2
+        pts = [(-w / 2, l / 2), (w / 2, l / 2), (w / 2, cy)] + [(math.cos(-a * math.pi / 6) * w / 2, cy + math.sin(-a * math.pi / 6) * w / 2) for a in range(1, 6)] + [(-w / 2, cy)]
+    else:
+        pts = [(-w / 2, l / 2), (w / 2, l / 2), (w / 2, -l / 2 + w * 0.65), (0, -l / 2), (-w / 2, -l / 2 + w * 0.65)]
+    front = [s.bm.verts.new(V(c) + ex * x + es * y + n * (t / 2)) for x, y in pts]
+    back = [s.bm.verts.new(V(c) + ex * x + es * y - n * (t / 2)) for x, y in pts]
+    m = len(pts)
+    for i in range(m):
+        j = (i + 1) % m
+        s._face([front[i], front[j], back[j], back[i]], mat)
+    s._face(front, mat)
+    s._face(back[::-1], mat)
+
+
+def scale_field(s, origin, ex, es, n, length, width_fn, course=14.0, w=26.0, mat=ROOF, paint_every=6, seed=1):
+    """Fish-scale and pointed-scale shingles in bands, with a painted row now and then: the Uron roof."""
+    rr = random.Random(seed)
+    row, sd = 0, 0.0
+    while sd < length - 3:
+        W = width_fn(sd)
+        if W < 10:
+            break
+        shape = "pt" if (row // 5) % 2 else "rd"
+        painted = paint_every and row % paint_every == paint_every - 1
+        x = -W / 2 - (w * 0.5 if row % 2 else 0)
+        while x < W / 2 - 2:
+            a, b = max(x, -W / 2), min(x + w, W / 2)
+            x += w
+            if b - a < 6:
+                continue
+            ww = b - a
+            ln = min(w * 1.15 + course, length - sd + w * 0.4)
+            tilt = math.radians(rr.uniform(2.5, 6))
+            es2 = (es * math.cos(tilt) + n * math.sin(tilt)).normalized()
+            n2 = (n * math.cos(tilt) - es * math.sin(tilt)).normalized()
+            cc = V(origin) + ex * ((a + b) / 2) + es * (sd + ln / 2) + n * (1.0 + row * 0.05 + rr.uniform(0, 0.6))
+            scale_shingle(s, cc, ex, es2, n2, ww * 0.97, ln, shape if ww > w * 0.8 else "rd", PAINT if painted else mat)
         sd += course
         row += 1
