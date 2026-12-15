@@ -24,3 +24,6 @@ Redesigned after feedback: tall cylindrical marble drums (towers R=200, pods R=4
 
 ## v4 (2026-12-15)
 Trees made more prevalent: much thicker bark roots (two counter-spirals) wrapping towers and pods, big limbs with leaf crowns on trunks, and new Roof_Canopy_800x800 / 1200x800 living roofs (branches and leaves over the house). 38 pieces.
+
+## v5 (2026-12-15)
+Grown-from-tree look (Gabe reference): `grown_wall()` covers towers and houses with flowing bark strands that part around each opening; nested grown rib arches frame pointed windows (marble tracery, window boxes with leaves and blooms); planked doors; twisted rope band under roofs; slate roofs with moss. Towers keep a marble core showing between strands; houses are pale living wood. Close-up camera: ELF_FOCUS=<name> ELF_FZ ELF_FSCALE.

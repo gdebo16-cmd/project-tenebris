@@ -87,11 +87,11 @@ def make_materials():
     # polished white marble with grey-green veins
     material("M_Elf_Wall", [(0.30, (0.50, 0.55, 0.52)), (0.43, (0.60, 0.64, 0.60)), (0.50, (0.90, 0.89, 0.85)), (0.72, (0.97, 0.96, 0.93))],
              2.6, 0.28, 0.25, stretch=(1, 1, 0.45), detail=12)
-    material("M_Elf_Roof", [(0.36, (0.04, 0.17, 0.12)), (0.68, (0.20, 0.50, 0.33))], 4.0, 0.45, 0.6)
-    material("M_Elf_Timber", [(0.30, (0.05, 0.04, 0.03)), (0.70, (0.34, 0.28, 0.21))], 5.0, 0.8, 1.2, stretch=(1.2, 1.2, 0.35))
+    material("M_Elf_Roof", [(0.36, (0.035, 0.04, 0.045)), (0.68, (0.17, 0.18, 0.19))], 4.0, 0.6, 0.6)
+    material("M_Elf_Timber", [(0.25, (0.16, 0.12, 0.09)), (0.75, (0.62, 0.55, 0.46))], 5.0, 0.75, 1.2, stretch=(1.2, 1.2, 0.3))
     material("M_Elf_Metal", [(0.36, (0.20, 0.13, 0.03)), (0.68, (0.78, 0.58, 0.18))], 9.0, 0.3, 0.3, metal=0.9)
     material("M_Elf_Foliage", [(0.36, (0.05, 0.20, 0.04)), (0.68, (0.38, 0.66, 0.14))], 6.0, 0.6, 0.4)
-    material("M_Elf_Banner", [(0.36, (0.30, 0.04, 0.05)), (0.68, (0.62, 0.12, 0.14))], 8.0, 0.9, 0.3)
+    material("M_Elf_Banner", [(0.36, (0.45, 0.10, 0.18)), (0.68, (0.85, 0.55, 0.70))], 8.0, 0.9, 0.3)
 
 
 # ---------------------------------------------------------------- one piece = one bmesh
@@ -668,6 +668,116 @@ def voussoirs(pc, outline, depth, ring=17.0, res=30.0):
             i += 1
 
 
+
+# ---------------------------------------------------------------- grown walls: living wood that parts around pointed windows
+def grown_wall(pc, loop, H, T, openings, core_mat=TIM, strand_gap=19.0, periodic=True, top_rope=False, planters=True):
+    """A wall grown from a tree: a core (wood or marble) covered by flowing bark strands that part around each
+    opening, which is framed by nested grown ribs with tracery. periodic=True: strands meet the next level at z=H."""
+    rng = pc.rng
+    opn = make_open(loop, openings)
+    N = int(loop.L / 12.0)
+    for i in range(N):  # core
+        s0, s1 = loop.L * i / N, loop.L * (i + 1) / N
+        o = opn((s0 + s1) / 2)
+        spans = [(0, H - 1)] if not o else [(0, o[0]), (o[1], H - 1)]
+        for za, zb in spans:
+            if zb - za > 1:
+                wedge(pc, loop, s0, s1, za, zb, -T / 2, T / 2 - 5, core_mat)
+    L = loop.L
+
+    def signed(s, c):
+        d = (s - c) % L
+        return d - L if d > L / 2 else d
+
+    def clamp(s, z, rad):
+        for o in openings:
+            d = signed(s, o["s"])
+            clear = rad + 24
+            if abs(d) < o["half"] + clear:
+                top = arch_top(min(abs(d), o["half"] - 0.01), o["half"], o["spring"], o["rk"])
+                if o["sill"] - clear < z < top + clear:
+                    side = 1 if d >= 0 else -1
+                    return o["s"] + side * (o["half"] + clear + abs(d) / o["half"] * 10)
+        return s
+
+    ns = int(L / strand_gap)
+    rows = 36
+    for k in range(ns):
+        s_base = L * (k + rng.uniform(-0.3, 0.3)) / ns
+        amp, ph = rng.uniform(8, 34), rng.uniform(0, TAU)
+        cyc = rng.choice((1, 1, 2)) if periodic else rng.uniform(0.4, 1.3)
+        rad0 = rng.uniform(5.5, 10.5)
+        zs = [H * j / rows for j in range(rows + 1)]
+        ss = [s_base + amp * math.sin(TAU * cyc * z / H + ph) - amp * math.sin(ph) for z in zs]
+        for _ in range(3):
+            ss = [clamp(sv, z, rad0) for sv, z in zip(ss, zs)]
+            ss = [ss[0]] + [(ss[j - 1] + 2 * ss[j] + ss[j + 1]) / 4 for j in range(1, rows)] + [ss[-1]]
+        ss = [clamp(sv, z, rad0 * 0.4) for sv, z in zip(ss, zs)]
+        pts, rad = [], []
+        for j, (sv, z) in enumerate(zip(ss, zs)):
+            p, nn = loop.pn(sv)
+            r = rad0 * (1 + 0.25 * math.sin(z * 0.03 + k))
+            off = T / 2 - 4 + r * 0.75 + 2.5 * noise.noise(Vector((k * 0.7, z * 0.02, 0.0)))
+            pts.append((p[0] + nn[0] * off, p[1] + nn[1] * off, z))
+            rad.append(r)
+        tube(pc, pts, rad, seg=9, wobble=0.18)
+    if top_rope:  # two twisted strands binding the top, the roof sits on them
+        for ph in (0.0, math.pi):
+            pts, rad = [], []
+            n = int(L / 20)
+            for i in range(n + 1):
+                p, nn = loop.pn(L * i / n)
+                off = T / 2 + 4 + 5 * math.sin(i * 0.9 + ph)
+                pts.append((p[0] + nn[0] * off, p[1] + nn[1] * off, H - 16 + 7 * math.cos(i * 0.9 + ph)))
+                rad.append(10.0)
+            tube(pc, pts, rad, seg=8, wobble=0.12)
+    for o in openings:  # grown rib frames, tracery, doors, window boxes
+        p, nn = loop.pn(o["s"])
+        pc.push(frame_matrix(p[0], p[1], nn[0], nn[1]))
+        half, spring, rk, sill = o["half"], o["spring"], o["rk"], o["sill"]
+        for gi, (grow, y, rr) in enumerate(((3, -(T / 2 + 4), 6.5), (12, -(T / 2 + 9), 5.0), (21, -(T / 2 + 5), 4.0))):
+            base = max(0.0, sill - grow * 0.7)
+            ol = opening_outline(0, half + grow, spring, base, rk)
+            pts = [(x, y, z) for x, z in ol]
+            if sill > 0:
+                pts.append(pts[0])
+            tube(pc, pts, [rr + rng.uniform(-0.8, 0.8) for _ in pts], seg=7, wobble=0.1)
+            if gi == 2:  # the outer rib runs on above the apex and curls
+                apex = max(ol, key=lambda q: q[1])
+                side = rng.choice((-1, 1))
+                cur = [(0, y, apex[1]), (side * 6, y - 2, apex[1] + 26), (side * 20, y - 4, apex[1] + 46),
+                       (side * 30, y - 3, apex[1] + 34)]
+                tube(pc, cur, [4.5, 3.8, 3.0, 2.0], seg=6, wobble=0.1)
+        top0 = arch_top(0, half, spring, rk)
+        if sill > 0:  # tracery: mullion, two sub-arches and an eye, in pale marble
+            tube(pc, [(0, 0, sill), (0, 0, spring)], [2.6, 2.6], seg=6, mat=WALL, wobble=0.0)
+            for cx in (-half / 2, half / 2):
+                tube(pc, [(x, 0, z) for x, z in pointed_arch(cx, spring, half / 2, rk)], [2.2] * 21, seg=6, mat=WALL, wobble=0.0)
+            sub_top = arch_top(0, half / 2, spring, rk)
+            ez = (sub_top + top0) / 2 + 2
+            er = max(3.0, (top0 - sub_top) / 2 - 4)
+            tube(pc, [(er * math.cos(TAU * i / 16), 0, ez + er * math.sin(TAU * i / 16)) for i in range(17)], [1.8] * 17, seg=6, mat=WALL, wobble=0.0)
+            tube(pc, [(-half, 0, sill + (spring - sill) * 0.45), (half, 0, sill + (spring - sill) * 0.45)], [2.0, 2.0], seg=6, mat=WALL, wobble=0.0)
+            if planters:  # window box with leaves and a few blooms
+                box(pc, (-half - 8, -(T / 2 + 30), sill - 16), (half + 8, -(T / 2 + 2), sill - 2), TIM)
+                for kx in (-half * 0.6, 0, half * 0.6):
+                    leaf_cluster(pc, (kx, -(T / 2 + 16), sill), (0, -0.4, 1), count=7, size=12, spread=1.3)
+                    for _ in range(3):
+                        bx, bz = kx + rng.uniform(-10, 10), sill + rng.uniform(8, 20)
+                        block(pc, BAN, (bx, -(T / 2 + 18) + rng.uniform(-6, 6), bz), (5, 5, 5), bevel=2.0, lump=0.5, res=4)
+        else:  # planked door filling the arch
+            x = -half
+            while x < half - 1:
+                x1 = min(half, x + 13.5)
+                xc = (x + x1) / 2
+                t = arch_top(xc, half, spring, rk) or spring
+                box(pc, (x + 0.6, -4, 0), (x1 - 0.6, 4, t - 2), TIM)
+                x = x1
+            for bz in (40, 140):
+                box(pc, (-half + 4, -6, bz), (half - 4, -4, bz + 7), METAL)
+        pc.pop()
+
+
 def hull_ring(pc, loop, H, openings, T, skip=None):
     """Collision for a round wall: one hull per sector, left open where there is a doorway."""
     n = 16
@@ -1079,6 +1189,11 @@ def make_dome_roof(name, a, b, kind, z0=G):
     dome_tiles(pc, P, A, B)
     dome_ribs(pc, P, 8 if A < 520 else 10, A, B)
     dome_tails(pc, P, 44 if A < 520 else 58)
+    rng = pc.rng
+    for _ in range(40 if A < 520 else 60):  # moss and small plants creeping over the slates
+        th, sv = rng.uniform(0, TAU), rng.uniform(0.05, 0.75)
+        q = P(th, sv)
+        leaf_cluster(pc, q + Vector((0, 0, 3)), Vector((math.cos(th) * 0.5, math.sin(th) * 0.5, 1)), count=6, size=11, spread=1.4)
     top = P(0, 0.995).z
     finial(pc, top - 6, 15, 110)
     pc.hull_box(-A, A, -B, B, z0, z0 + 30)
@@ -1164,9 +1279,8 @@ def make_tower(name, kind):
     R, T, H = 200.0, 36.0, G
     loop = Loop(R, R, 720)
     openings = tower_openings(kind, loop)
-    curved_wall(pc, loop, H, T, openings, res=14.0)
-    drum_roots(pc, R + T / 2 - 4, H, count=4, phase=0.5, thick=24.0, leaves=(kind != "base"))
-    drum_roots(pc, R + T / 2 - 4, H, count=3, phase=1.1, thick=13.0, leaves=False, rev=-1)
+    grown_wall(pc, loop, H, T, openings, core_mat=WALL, periodic=True, planters=(kind != "base"))
+    drum_roots(pc, R + T / 2 + 4, H, count=2, phase=0.5, thick=20.0, leaves=(kind != "base"))
     if kind in ("base", "mid"):
         rr = (R - T / 2) - 4
         lathe(pc, [(0.1, H - 24), (rr, H - 24), (rr, H - 12), (0.1, H - 12)], 40, WALL)
@@ -1438,11 +1552,10 @@ def make_shell(name, a, b, openings_spec):
             openings.append(dict(s=loop.s_of(deg), half=56, spring=175, rk=1.5, sill=0))
         else:
             openings.append(dict(lancet, s=loop.s_of(deg)))
-    curved_wall(pc, loop, H, T, openings, res=15.0)
-    drum_roots(pc, 0, 0, count=0)
+    grown_wall(pc, loop, H, T, openings, core_mat=TIM, periodic=False, top_rope=True)
     rng = pc.rng
-    for k in range(11):  # big roots rise out of the ground and climb the pod, branching into leaves at the top
-        sm = loop.L * (k + rng.uniform(0.0, 0.7)) / 11
+    for k in range(6):  # big roots rise out of the ground and climb the pod, branching into leaves at the top
+        sm = loop.L * (k + rng.uniform(0.0, 0.7)) / 6
         p, nn = loop.pn(sm)
         pts, rad = [], []
         for i in range(20):
@@ -1450,8 +1563,8 @@ def make_shell(name, a, b, openings_spec):
             off = T / 2 + 10 + 40 * (1 - t) ** 2
             side = 50 * math.sin(t * 3 + k)
             tx, ty = -nn[1], nn[0]
-            pts.append((p[0] + nn[0] * off + tx * side, p[1] + nn[1] * off + ty * side, 5 + 330 * t))
-            rad.append(34 * (1 - t) ** 0.8 + 6.0)
+            pts.append((p[0] + nn[0] * off + tx * side, p[1] + nn[1] * off + ty * side, 5 + 200 * t))
+            rad.append(30 * (1 - t) ** 0.8 + 6.0)
         tube(pc, pts, rad, seg=9)
         for tt in (0.45, 0.7, 0.95):
             q = Vector(pts[int(tt * 19)])
@@ -1726,6 +1839,12 @@ def render_layout(path, layout, res=(2600, 2000), tilt=58, samples=32):
     cx, cy = sc_w / 2, float(os.environ.get("ELF_CY", total_y / 2 + 250))
     cam.location = (cx, cy - dist * math.sin(math.radians(tilt)), dist * math.cos(math.radians(tilt)))
     cam.rotation_euler = (math.radians(tilt), 0, 0)
+    focus = os.environ.get("ELF_FOCUS")  # close-up: aim at the first object whose name contains this
+    if focus:
+        ob = next(o for o in sc.objects if focus in o.name and o.type == "MESH")
+        t = ob.location + Vector((0, 0, float(os.environ.get("ELF_FZ", 200))))
+        cam.location = (t.x, t.y - dist * math.sin(math.radians(tilt)), t.z + dist * math.cos(math.radians(tilt)))
+        cam.data.ortho_scale = float(os.environ.get("ELF_FSCALE", 900))
     cam.data.clip_end = 100000
     sc.collection.objects.link(cam)
     sc.camera = cam
