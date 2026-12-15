@@ -59,10 +59,11 @@ def tribal_house(name, W, D, tiers=(2.8, 2.6), windows=(0.0,), deck_tiers=1, lon
         if i < deck_tiers:
             gallery_front(P, w_, d_, 0.0, dw, z1, depth=1.5)
             frieze(P, -w_ / 2 + 0.2, w_ / 2 - 0.2, -d_ / 2 - 1.6, z1 - 0.1)
-            for sx in (-1, 1):
-                P.beam((sx * 1.7, -d_ / 2 - 1.2, z1 + 0.1), (sx * 1.7, -d_ / 2 - 1.2, z1 + 2.6), 0.22, 'timber')
-            R2 = roof_gable(3.4, 2.2, 'r2', oh=0.5, pitch=58)
-            P.absorb(R2, 0, -d_ / 2 - 0.7, 90, z1 + 2.7)
+            if i == deck_tiers - 1:
+                for sx in (-1, 1):
+                    P.beam((sx * 1.7, -d_ / 2 - 1.2, z1 + 0.1), (sx * 1.7, -d_ / 2 - 1.2, z1 + 2.6), 0.22, 'timber')
+                R2 = roof_gable(3.4, 2.2, 'r2', oh=0.5, pitch=58)
+                P.absorb(R2, 0, -d_ / 2 - 0.7, 90, z1 + 2.7)
     for sx in (-1, 1):
         for k in range(max(3, int(D // 1.6))):
             y = -D / 2 + 0.9 + k * 1.6
@@ -184,6 +185,119 @@ def roof_front_gable():
     return P
 
 
+
+def tribal_wall():
+    """4 m wall bay: rock base, timber hoarding tier with lattice slits and a thatch lean-to roof. Outer face +y like the orc walls."""
+    P = Piece('SM_OrcT_Wall_Straight')
+    T = 1.6
+    P.stone_wall(-2, 2, 0, 3.2, T)
+    z0, z1 = 3.2, 5.2
+    P.box(-1.95, -0.2, z0, 1.95, 0.7, z1, 'timber')
+    laps(P, 3.7, z0, z1, 180, 0, 0.75)            # siding on the outer (+y) face
+    for x in (-1.85, 0.0, 1.85):
+        carved_post(P, x, 0.75, z0, z1)
+        P.blk((x, -0.75, (z0 + z1) / 2), (0.28, 0.28, z1 - z0), 'timber', bevel=0.05, res=0.5, wonky=0.008)
+    P.blk((0, 0.95, z0 + 1.0), (1.3, 0.2, 0.7), 'timber', bevel=0.04, res=0.6, wonky=0.006)            # lattice slit
+    for k in range(-3, 4):
+        P.beam((k * 0.16, 1.07, z0 + 0.7), (k * 0.16 + 0.26, 1.07, z0 + 1.3), 0.035, 'timber')
+        P.beam((k * 0.16 + 0.26, 1.07, z0 + 0.7), (k * 0.16, 1.07, z0 + 1.3), 0.035, 'timber')
+    lattice_rail(P, -1.9, 1.9, -0.75, z0 + 0.0, h=1.0)                       # open inner side
+    frieze(P, -2, 2, 0.98, z1 - 0.15, 1)
+    d = Vector((0, -1.0, 0.45)).normalized()
+    nrm = Vector((0, 0.45, 1.0)).normalized()
+    for k in range(7):
+        t = k / 6
+        x = -2.1 + (0.1 if k % 2 else 0.0)
+        while x < 2.1:
+            x1 = min(x + P.r.uniform(0.1, 0.17), 2.1)
+            c = Vector(((x + x1) / 2, 1.3 - t * 2.1, z1 + 0.15 + t * 0.95)) + nrm * 0.03
+            P.shingle(c, (1, 0, 0), nrm, d, x1 - x + 0.03, 0.9, moss=0.06, thick=3.0)
+            x = x1
+    return P
+
+
+def tribal_wall_corner():
+    P = Piece('SM_OrcT_Wall_Corner')
+    T = 1.6
+    P.stone_wall(-0.8, 0.8, 0, 3.2, 1.6)
+    for rot in (0, 90):
+        Q = Piece('t', seed=rot + 2)
+        Q.stone_wall(0.8, 2.0, 0, 3.2, T)
+        P.absorb(Q, rot=rot)
+    carved_post(P, 0, 0, 3.2, 6.4)
+    tusk(P, (0, 0, 6.35), (0.2, 0.2, 1), (1, 1, 0.3), 1.4, 0.24)
+    return P
+
+
+def tribal_gate():
+    """Gatehouse 8 wide x 4 deep: rock base with a corbelled passage, timber tier with a front gallery, A-frame roof."""
+    P = Piece('SM_OrcT_Gatehouse')
+    steps = [(0, 3.0, 1.8), (3.0, 3.6, 1.7), (3.6, 4.1, 1.4), (4.1, 4.5, 1.0)]
+    holes = [(-hw, hw, a, b) for a, b, hw in steps]
+    Q = Piece('t', seed=88)
+    Q.stone_wall(-4, 4, 0, 4.6, 4.0, holes=holes)
+    P.absorb(Q)
+    z0, z1 = 4.6, 7.6
+    P.box(-3.7, -1.6, z0, 3.7, 1.6, z1, 'timber')
+    for (L, cx, cy, rot) in ((7.6, 0, 1.8, 0), (7.6, 0, -1.8, 0)):
+        laps(P, L, z0, z1, rot, cx, cy)
+    for (x, y) in ((-3.8, -1.8), (3.8, -1.8), (-3.8, 1.8), (3.8, 1.8)):
+        carved_post(P, x, y, z0, z1)
+    frieze(P, -3.8, 3.8, -2.0, z1 - 0.2)
+    # a front gallery deck on top of the stone, posts to the ground (skipping the gateway)
+    gallery_front(P, 8.0, 4.0, 0.0, 3.8, z0, depth=1.4)
+    # window with lattice above the gateway
+    for k in range(-3, 4):
+        P.beam((k * 0.2, -2.1, z0 + 0.9), (k * 0.2 + 0.32, -2.1, z0 + 2.3), 0.045, 'timber')
+        P.beam((k * 0.2 + 0.32, -2.1, z0 + 0.9), (k * 0.2, -2.1, z0 + 2.3), 0.045, 'timber')
+    R = roof_gable(4.0, 8.0, 'r', oh=0.8, pitch=55)
+    P.absorb(R, 0, 0, 90, z1)
+    # spiked crest beam over the passage like the stone gate
+    for s_ in (-1, 1):
+        tusk(P, (s_ * 3.6, -2.4, 4.7), (s_, 0, 0.4), (0, 0, 1), 1.8, 0.28)
+    return P
+
+
+def bridge_tower():
+    """Anchor tower for the rope bridge: 4x4 rock base, two timber tiers, a landing deck out of the +x side at z = 4.5."""
+    P = Piece('SM_OrcT_Bridge_Tower')
+    S = 4.0
+    T = 1.0
+    for (L, cx, cy, rot, holes) in ((S, 0, S / 2 - T / 2, 0, []), (S, 0, -S / 2 + T / 2, 0, [(-0.55, 0.55, 0, 2.3)]),
+                                    (S - 2 * T, -S / 2 + T / 2, 0, 90, []), (S - 2 * T, S / 2 - T / 2, 0, 90, [])):
+        Q = Piece('t', seed=int(cx * 5 + cy * 3) + 22)
+        Q.stone_wall(-L / 2, L / 2, 0, 2.6, T, holes=holes)
+        P.absorb(Q, cx, cy, rot)
+    for i, (z0, z1, ins) in enumerate(((2.6, 5.2, 0.0), (5.2, 7.4, 0.3))):
+        w_ = S - 2 * ins
+        P.box(-w_ / 2 + 0.25, -w_ / 2 + 0.25, z0, w_ / 2 - 0.25, w_ / 2 - 0.25, z1, 'timber')
+        for (L, cx, cy, rot) in ((w_ - 0.4, 0, w_ / 2 - 0.2, 0), (w_ - 0.4, 0, -w_ / 2 + 0.2, 0), (w_ - 0.8, -w_ / 2 + 0.2, 0, 90), (w_ - 0.8, w_ / 2 - 0.2, 0, 90)):
+            laps(P, L, z0, z1, rot, cx, cy)
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                carved_post(P, sx * (w_ / 2 - 0.2), sy * (w_ / 2 - 0.2), z0, z1)
+        frieze(P, -w_ / 2, w_ / 2, -w_ / 2, z1 - 0.2)
+    # landing deck and lattice rail on the +x side, tusk-topped bridge posts
+    x = S / 2
+    while x < S / 2 + 1.5:
+        P.blk((x + 0.15, 0, 4.56), (0.3, 2.0, 0.14), 'timber', bevel=0.02, res=0.5, wonky=0.006)
+        x += 0.31
+    for sy in (-1, 1):
+        P.blk((S / 2 + 0.7, sy * 1.0, 4.25), (1.6, 0.2, 0.26), 'timber', bevel=0.03, res=0.5)
+        Q = Piece('t', seed=sy + 70)
+        lattice_rail(Q, 0.0, 1.5, 0.0, 0.0, h=1.0)
+        P.absorb(Q, S / 2, sy * 1.0, 0, 4.63)
+        P.beam((S / 2 + 1.3, sy * 1.0, 0.0), (S / 2 + 1.3, sy * 1.0, 4.4), 0.24, 'timber')
+        tusk(P, (S / 2 + 1.3, sy * 1.0, 5.6), (0, sy * 0.15, 1), (0, sy, 0.2), 0.9, 0.16)
+        P.blk((S / 2 + 1.3, sy * 1.0, 5.15), (0.26, 0.26, 1.5), 'timber', bevel=0.03, res=0.5)
+    R = Piece('r', seed=31)
+    pyramid(R, 2.6, 2.6, 0.02)
+    P.absorb(R, 0, 0, 0, 7.3)
+    for sgn in (-1, 1):
+        tusk(P, (0, 0, 9.8), (sgn * 0.35, 0, 1), (sgn, 0, 0.3), 1.5, 0.2)
+    return P
+
+
 def build_all(mats):
     return [
         ('houses', tribal_house('SM_OrcT_House_Small', 7, 8, tiers=(2.8, 2.6), windows=(0.0,))),
@@ -192,6 +306,7 @@ def build_all(mats):
         ('towers', watch_tower()),
         ('modules', wall_lap('blank')), ('modules', wall_lap('door')), ('modules', wall_lap('window')),
         ('modules', post_piece()), ('modules', roof_front_gable()),
+        ('defence', tribal_wall()), ('defence', tribal_wall_corner()), ('defence', tribal_gate()), ('defence', bridge_tower()),
     ]
 
 
@@ -220,9 +335,9 @@ def sheet(objs, outdir, w=2400, h=1500):
     g.data.materials.append(gm)
     cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam'))
     bpy.context.collection.objects.link(cam)
-    cam.data.lens = 36
-    cam.location = (20, -52, 20)
-    tgt = Vector((20, 0, 6))
+    cam.data.lens = 34
+    cam.location = (30, -84, 32)
+    tgt = Vector((30, -6, 5))
     cam.rotation_euler = (tgt - cam.location).to_track_quat('-Z', 'Y').to_euler()
     scn.camera = cam
     bpy.ops.render.render(write_still=True)
@@ -251,7 +366,11 @@ def main(fbxdir, rdir):
     for n in ('SM_OrcT_Wall_Lap_Blank', 'SM_OrcT_Wall_Lap_Door', 'SM_OrcT_Wall_Lap_Window', 'SM_OrcT_Post_Carved_3m'):
         objs[n][1].location = (mx - 2, -16, 0)
         mx += 6
-    objs['SM_OrcT_Roof_Gable_8x7'][1].location = (46, -17, 0)
+    objs['SM_OrcT_Roof_Gable_8x7'][1].location = (-10, -17, 0)
+    dx = 12
+    for n in ('SM_OrcT_Wall_Straight', 'SM_OrcT_Wall_Corner', 'SM_OrcT_Gatehouse', 'SM_OrcT_Bridge_Tower'):
+        objs[n][1].location = (dx + 14, -17, 0)
+        dx += 12
     sheet(objs, rdir)
     for n, (g, o) in objs.items():
         print('%-30s %7d faces' % (n, len(o.data.polygons)))

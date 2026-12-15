@@ -705,17 +705,17 @@ def roof_gable(W, D, name, oh=0.9, pitch=60, hall=False, thatch=True):
             S = dvec.length
             d = dvec.normalized()
             nrm = Vector((0, side * (z1 - z0), (y0 - y1))).normalized()
-            rows = max(1, int(S / (0.5 if thatch else 0.4)))
+            rows = max(1, int(S / (0.4 if thatch else 0.4)))
             for k in range(rows):
                 t = (k + 0.5) * S / rows
                 y = side * y0 + (-side * (y0 - y1)) * (t / S)
                 z = z0 + (z1 - z0) * (t / S)
                 x = -hw + (0.0 if k % 2 else 0.1)
                 while x < hw - 0.05:
-                    x1 = min(x + (r.uniform(0.12, 0.2) if thatch else r.uniform(0.27, 0.4)), hw)
+                    x1 = min(x + (r.uniform(0.09, 0.16) if thatch else r.uniform(0.27, 0.4)), hw)
                     if x1 - x > 0.08:
                         cen = Vector(((x + x1) / 2, y, z)) + nrm * 0.03
-                        P.shingle(cen, (1, 0, 0), nrm, d, (x1 - x) + 0.03, 1.0 if thatch else 0.56, moss=0.08, thick=2.2 if thatch else 1.0)
+                        P.shingle(cen, (1, 0, 0), nrm, d, (x1 - x) + 0.03, 0.95 if thatch else 0.56, moss=0.08, thick=3.0 if thatch else 1.0)
                     x = x1
     # rafter tails along both eaves, and curved brackets under them
     for s_ in (1, -1):
@@ -760,8 +760,10 @@ def roof_gable(W, D, name, oh=0.9, pitch=60, hall=False, thatch=True):
                     spike(P, (xg + s_ * 0.2, sy * yy, zz - 0.1), (xg + s_ * 0.2, sy * yy, zz - 0.42), 0.16, 'timber')
         P.blk((xg + s_ * 0.22, 0, zt - 0.55), (0.12, 0.12, 0.7), 'timber', bevel=0.03, res=0.5)
         P.blk((xg + s_ * 0.22, 0, zt - 0.95), (0.3, 0.3, 0.3), 'hide', bevel=0.1, lump=0.01, res=0.5)
-    # ridge cap
-    P.box(-hw - 0.1, -0.14, ez + rise - 0.05, hw + 0.1, 0.14, ez + rise + 0.24, 'timber', j=0.006)
+    # ridge cap: a thick thatch roll with timber crossing-blocks
+    P.blk((0, 0, ez + rise + 0.08), (2 * hw + 0.2, 0.55, 0.36), 'roof', bevel=0.16, lump=0.03, res=0.6, wonky=0.02, chips=0.02, shade=(0.8, 0.8, 0.8))
+    for k in range(int(2 * hw // 1.1)):
+        P.blk((-hw + 0.5 + k * 1.1, 0, ez + rise + 0.3), (0.12, 0.62, 0.14), 'timber', bevel=0.03, res=0.5)
     for s in (1, -1):    # eave fascia
         P.box(-hw, s * hd - 0.05 if s > 0 else -hd - 0.05, ez - 0.14, hw, s * hd + 0.05 if s > 0 else -hd + 0.05, ez + 0.12, 'timber', j=0.004)
     # tusks sweeping off both ridge ends; a carved cross-beam under each gable

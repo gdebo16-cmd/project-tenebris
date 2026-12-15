@@ -30,3 +30,6 @@ A single close-up house built against the cliff-village reference: lap siding, c
 
 ## v6 tribal timber kit (tribal_kit.py, FBX in tribal/fbx)
 Built from the hero house style, new names (`SM_OrcT_*`) so the earlier orc pieces stay as they are: `House_Small` (7x8, two timber tiers on a rock base), `House_Tall` (three tiers, two decks), `Longhouse` (7x16), `Watch_Tower` (5x5 rock base, two timber tiers, balcony ring, slatted drum, two stacked hip roofs with tusks), modular `Wall_Lap_Blank/Door/Window` (4 m bays, 3 m tall), `Post_Carved_3m`, `Roof_Gable_8x7`. Reuses `gallery_front` (deck + arcade + lattice rail), the rope bridge, walkway and arcade bay from v5. Heavy meshes (130k to 430k faces per house): intended for Nanite. Run `python tribal_kit.py <fbx dir> <render dir>`.
+
+## v7 (tribal defence set, thatch fix)
+Added `SM_OrcT_Wall_Straight` (4 m: rock base, timber hoarding tier with lattice slit, thatch lean-to), `SM_OrcT_Wall_Corner`, `SM_OrcT_Gatehouse` (8x4: corbelled rock passage, timber tier with front gallery, A-frame roof, tusks), `SM_OrcT_Bridge_Tower` (4x4, landing deck at z = 4.5 for the rope bridge). Roofs use finer thatch strands and a thatch ridge roll; the Tall house has a porch roof on its upper deck only.
