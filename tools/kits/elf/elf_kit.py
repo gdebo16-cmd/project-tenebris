@@ -1785,7 +1785,7 @@ def big_tracery(pc, half, sill, spring, rk, y=0.0, lights=3):
         x = x1
 
 
-def grown_facade(pc, W, top_fn, win, T=40.0, rake=False):
+def grown_facade(pc, W, top_fn, win, T=40.0, rake=False, style="big"):
     """A straight grown wall whose top follows top_fn(x) (flat or gabled), with one big gothic window."""
     rng = pc.rng
     half, sill, spring, rk = win["half"], win["sill"], win["spring"], win["rk"]
@@ -1837,8 +1837,34 @@ def grown_facade(pc, W, top_fn, win, T=40.0, rake=False):
     for sd in (-1, 1):
         cur = [(0, -(T / 2 + 10), apex[1]), (sd * 8, -(T / 2 + 12), apex[1] + 34), (sd * 30, -(T / 2 + 12), apex[1] + 58), (sd * 50, -(T / 2 + 10), apex[1] + 44)]
         tube(pc, cur, [7, 5.5, 4, 2.5], seg=7)
-    big_tracery(pc, half, sill, spring, rk)
-    box(pc, (-half - 6, -(T / 2 + 8), sill - 12), (half + 6, T / 2 + 8, sill), WALL)  # sill
+    if style == "big":
+        big_tracery(pc, half, sill, spring, rk)
+        box(pc, (-half - 6, -(T / 2 + 8), sill - 12), (half + 6, T / 2 + 8, sill), WALL)  # sill
+    elif style == "door":  # planked double door, gold bands, and a fan of tracery in the head
+        x = -half
+        while x < half - 1:
+            x1 = min(half, x + 14)
+            t = arch_top((x + x1) / 2, half, spring, rk) or spring
+            box(pc, (x + 0.6, -4, 0), (x1 - 0.6, 4, min(t - 2, spring)), TIM)
+            x = x1
+        for bz in (50, 160):
+            box(pc, (-half + 4, -6, bz), (half - 4, -4, bz + 7), METAL)
+        box(pc, (-half, -3, spring - 4), (half, 3, spring + 4), WALL)
+        top0 = arch_top(0, half, spring, rk)
+        for k in range(7):  # sunburst spokes in the door head, glass behind
+            a = math.pi * (k + 0.5) / 7
+            tube(pc, [(0, 0, spring), (half * 0.95 * math.cos(a), 0, spring + (top0 - spring) * 0.92 * math.sin(a))], [2.0, 1.6], seg=6, mat=WALL, wobble=0)
+        x = -half
+        while x < half - 0.5:
+            x1 = min(half, x + 8)
+            t = arch_top((x + x1) / 2, half, spring, rk) or spring
+            if t > spring + 4:
+                box(pc, (x, 1.5, spring + 4), (x1, 2.5, t), GLASS)
+            x = x1
+    elif style == "knot":
+        cz = (sill + arch_top(0, half, spring, rk)) / 2
+        for sd in (-1, 1):
+            knot_window(pc, 0, cz, half, sd * (T / 2), mirror=(sd > 0))
     if rake:  # thick braided bands along both rakes, crossing into a curl at the apex
         xs = [(-W / 2 - 24) + (W + 48) * i / 40 for i in range(41)]
         for sd in (-1, 1):
@@ -1872,11 +1898,11 @@ def make_big_window_wall(name="SM_Elf_Wall_Grown_BigWindow"):
     return pc.finish("Walls")
 
 
-def make_gable_roof(name="SM_Elf_Roof_Gable_400"):
+def make_gable_roof(name="SM_Elf_Roof_Gable_400", half=200.0, rise=520.0):
     """A steep slate wing roof, 400 along x (tiles every 400), walls at y = +-200. Pivot = wall top centre (z=0)."""
     pc = Piece(name)
     rng = pc.rng
-    rise, half, over = 520.0, 200.0, 34.0
+    over = 34.0
     ang = math.atan2(rise, half)
     for side in (-1, 1):
         d = Vector((0, side * math.cos(ang), -math.sin(ang)))  # down the slope
@@ -2008,6 +2034,192 @@ def make_ivy(name="SM_Elf_Ivy_Drape"):
         tube(pc, pts, [2.2 - 1.6 * i / 16 for i in range(17)], seg=5, wobble=0.1)
         for i in range(1, 17, 2):
             leaf_cluster(pc, pts[i], (rng.uniform(-0.3, 0.3), -1, -0.4), count=4, size=13, spread=1.1)
+    return pc.finish("Clutter")
+
+
+
+def knot_window(pc, cx, cz, R, y=0.0, mirror=False):
+    """Round window in a knot of swirling strands, with marble spokes and glass, centred (cx, cz), facing -y (or +y if mirror)."""
+    rng = pc.rng
+    f = 1 if mirror else -1
+    zs = 1.18
+    for k in range(5):
+        rr = R + 10 + k * 9
+        ph = rng.uniform(0, TAU)
+        sweep = TAU * rng.uniform(0.9, 1.4)
+        pts = [(cx + (rr + 6 * math.sin(4 * t)) * math.cos(ph + t), y + f * (6 + k * 2), cz + (rr + 6 * math.sin(4 * t)) * math.sin(ph + t) * zs)
+               for t in [sweep * i / 40 for i in range(41)]]
+        tube(pc, pts, [5.5 - k * 0.5] * 41, seg=8, wobble=0.12)
+    tube(pc, [(cx + R * math.cos(TAU * i / 30), y + f * 4, cz + R * zs * math.sin(TAU * i / 30)) for i in range(31)], [5] * 31, seg=8, mat=WALL, wobble=0)
+    for k in range(6):
+        a = TAU * k / 6
+        tube(pc, [(cx + 16 * math.cos(a), y + f * 2, cz + 19 * math.sin(a)), (cx + R * math.cos(a), y + f * 2, cz + R * zs * math.sin(a))], [2.2, 2.2], seg=6, mat=WALL, wobble=0)
+    tube(pc, [(cx + 16 * math.cos(TAU * i / 16), y + f * 2, cz + 19 * math.sin(TAU * i / 16)) for i in range(17)], [2.4] * 17, seg=6, mat=WALL, wobble=0)
+    for i in range(16):
+        z0, z1 = cz - R * zs + 2 * R * zs * i / 16, cz - R * zs + 2 * R * zs * (i + 1) / 16
+        zc = (z0 + z1) / 2
+        hw = R * math.sqrt(max(0.0, 1 - ((zc - cz) / (R * zs)) ** 2))
+        if hw > 2:
+            box(pc, (cx - hw, -0.5, z0), (cx + hw, 0.5, z1), GLASS)
+
+
+# ---------------------------------------------------------------- v9: more grown pieces
+def make_gable_door(name="SM_Elf_Gable_Wall_Door_400"):
+    """Entrance gable: 400 wide, apex 920, tall pointed double door with a sunburst head. Pivot bottom centre."""
+    pc = Piece(name)
+    W = float(G)
+    top = lambda x: G + 520 * (1 - abs(x) / (W / 2))
+    grown_facade(pc, W, top, dict(half=78, sill=0, spring=250, rk=1.25), rake=True, style="door")
+    knot_window(pc, 0, 640, 44, -22)
+    pc.hull_box(-W / 2, -80, -20, 20, 0, G)
+    pc.hull_box(80, W / 2, -20, 20, 0, G)
+    pc.hull_pts([(x, y, z) for x, z in ((-W / 2, G), (W / 2, G), (0, G + 520)) for y in (-20, 20)])
+    return pc.finish("Walls")
+
+
+def make_gable_800(name="SM_Elf_Gable_Wall_800"):
+    """A great-hall gable: 800 wide, eaves at 400, apex 1300, a huge five-light gothic window."""
+    pc = Piece(name)
+    W = 2.0 * G
+    top = lambda x: G + 900 * (1 - abs(x) / (W / 2))
+    grown_facade(pc, W, top, dict(half=190, sill=90, spring=520, rk=1.2), rake=True, style="big")
+    pc.hull_box(-W / 2, -192, -20, 20, 0, G)
+    pc.hull_box(192, W / 2, -20, 20, 0, G)
+    pc.hull_pts([(x, y, z) for x, z in ((-W / 2, G), (W / 2, G), (0, G + 900)) for y in (-20, 20)])
+    return pc.finish("Walls")
+
+
+def make_knot_wall(name="SM_Elf_Wall_Grown_Knot"):
+    pc = Piece(name)
+    grown_facade(pc, float(G), lambda x: G, dict(half=62, sill=110, spring=190, rk=0.6), style="knot")
+    pc.hull_box(-G / 2, G / 2, -20, 20, 0, G)
+    return pc.finish("Walls")
+
+
+def make_gable_roof_800(name="SM_Elf_Roof_Gable_800"):
+    """Great-hall wing roof: walls at y = +-400, ridge at 900, tiles every 400 along x. Pivot = wall top centre."""
+    return make_gable_roof(name, half=400.0, rise=900.0)
+
+
+def make_stairs_grown(name="SM_Elf_Stairs_Grown_200"):
+    """Root-shelf steps (same footprint as Stairs_Narrow: 200 wide, 600 run, 400 rise, starts at x=0) with grown railings."""
+    pc = Piece(name)
+    rng = pc.rng
+    steps, rise, run, wdt = 20, 20.0, 30.0, 200.0
+    for i in range(steps):
+        x0 = i * run
+        block(pc, TIM, (x0 + run / 2 + 2, 0, (i + 1) * rise - 5), (run + 5, wdt - 20, 10), bevel=2.5, lump=0.5, res=20, wonky=0.6, chips=0.4)
+    for sy in (-1, 1):  # two great roots carry the steps
+        c = [Vector((t * steps * run, sy * (wdt / 2 - 14), t * steps * rise - 18 - 30 * math.sin(math.pi * t))) for t in [i / 30 for i in range(31)]]
+        braid(pc, c, 12.0, n=3, turns=5, sr=10.0, phase=sy)
+        yy = sy * (wdt / 2 - 6)
+        posts = [i * run for i in range(0, steps + 1, 4)]
+        for x in posts:
+            zb = x / run * rise
+            braid(pc, line_pts((x, yy, zb), (x, yy, zb + 100), 10), 3.2, n=3, turns=1.0, sr=2.6, phase=x)
+            leaf_cluster(pc, (x, yy, zb + 102), (0, 0, 1), count=3, size=10)
+        braid(pc, [Vector((x, yy, x / run * rise + 96)) for x in range(0, steps * int(run) + 1, 30)], 3.0, n=2, turns=8, sr=3.0)
+        for a0, a1 in zip(posts, posts[1:]):
+            m = (a0 + a1) / 2
+            tube(pc, [(m - 40, yy, (m - 40) / run * rise + 40), (m, yy, m / run * rise + 75), (m + 40, yy, (m + 40) / run * rise + 40)], [2.0, 2.0, 2.0], seg=6)
+    pc.hull_pts([(x, y, z) for x in (0, steps * run) for y in (-wdt / 2, wdt / 2) for z in (0, (x / run) * rise)])
+    return pc.finish("Stairs")
+
+
+def make_floor_grown(name="SM_Elf_Floor_Grown_400"):
+    """A 400 x 400 plank floor on braided joists; tiles every 400. Pivot = centre of the top."""
+    pc = Piece(name)
+    plank_deck(pc, -G / 2, G / 2, lambda x: -G / 2, lambda x: G / 2)
+    for y in (-150, 0, 150):
+        braid(pc, line_pts((-G / 2, y, -22), (G / 2, y, -22), 24), 7.0, n=2, turns=2.5, sr=7.0, phase=y)
+    pc.hull_box(-G / 2, G / 2, -G / 2, G / 2, -10, 0)
+    return pc.finish("Houses")
+
+
+def make_arbor(name="SM_Elf_Arbor_400"):
+    """A walk-through arbor 400 long: three pointed arches of twisted wood joined by vines and leaves. Pivot ground centre."""
+    pc = Piece(name)
+    rng = pc.rng
+    for x in (-180, 0, 180):
+        for y in (-130, 130):
+            tree_pillar(pc, x, y, 250, R=7.0, strands=3, roots=False)
+        pts = [Vector((x, yy, zz)) for yy, zz in pointed_arch(0, 250, 130, 1.1, 12)]
+        braid(pc, pts, 6.0, n=3, turns=3, sr=4.5)
+    for y in (-130, -60, 0, 60, 130):  # vines along the top
+        zz = 250 + (1.1 * math.sqrt(max(0.0, 260 ** 2 - (abs(y) + 130) ** 2)))
+        tube(pc, [(x, y, zz + 6 + 8 * math.sin(x * 0.03)) for x in range(-200, 201, 25)], [3.0] * 17, seg=6)
+        for x in range(-190, 191, 38):
+            leaf_cluster(pc, (x + rng.uniform(-8, 8), y, zz + 8), (0, 0, 1), count=6, size=15, spread=1.4)
+            if rng.random() < 0.3:
+                block(pc, BAN, (x, y, zz + 2), (6, 6, 6), bevel=2.5, lump=0.5, res=4)
+    for x in (-180, 0, 180):
+        for y in (-130, 130):
+            pc.hull_box(x - 9, x + 9, y - 9, y + 9, 0, 250)
+    return pc.finish("Arches")
+
+
+def make_lamp_grown(name="SM_Elf_Lamp_Grown"):
+    """A curled sapling post holding a glass seed-pod lantern. Pivot ground."""
+    pc = Piece(name)
+    tree_pillar(pc, 0, 0, 260, R=6.0, strands=3)
+    c = [Vector((0, 0, 255)), Vector((8, 0, 300)), Vector((40, 0, 330)), Vector((72, 0, 318)), Vector((80, 0, 292))]
+    braid(pc, c, 4.0, n=2, turns=2, sr=3.5)
+    pod = [(0.1, 0), (9, 4), (14, 16), (13, 30), (8, 40), (0.1, 44)]
+    lathe(pc, [(r, 250 - z) for r, z in pod], 16, GLASS, cx=80)
+    for k in range(6):  # wooden ribs cage the pod
+        a = TAU * k / 6
+        tube(pc, [(80 + r * 1.08 * math.cos(a), r * 1.08 * math.sin(a), 250 - z) for r, z in pod], [1.2] * 6, seg=5, wobble=0)
+    tube(pc, [(80, 0, 292), (80, 0, 250)], [1.5, 1.5], seg=5)
+    leaf_cluster(pc, (40, 0, 330), (0, 0, 1), count=6, size=14)
+    pc.hull_box(-8, 8, -8, 8, 0, 260)
+    return pc.finish("Clutter")
+
+
+def make_bench_grown(name="SM_Elf_Bench_Grown"):
+    """A bench grown from two root loops with a plank seat and a curling back. Pivot ground centre, faces -y."""
+    pc = Piece(name)
+    for x in (-80, 80):
+        tube(pc, [(x, 30, 0), (x, 26, 30), (x, 0, 44), (x, -26, 30), (x, -30, 0)], [7, 6, 6, 6, 7], seg=8)
+        tube(pc, [(x, 22, 44), (x, 30, 80), (x, 36, 110), (x + (12 if x < 0 else -12), 30, 122)], [5, 4.5, 4, 3], seg=7)
+    plank_deck(pc, -100, 100, lambda x: -24, lambda x: 24, z=50, w=16, thick=6)
+    braid(pc, line_pts((-100, 30, 100), (100, 30, 100), 20), 4.0, n=2, turns=4, sr=4.0)
+    for x in range(-90, 91, 30):
+        tube(pc, arch_between((x - 15, 30), (x + 15, 30), 50, 1.0, 5), [1.8] * 11, seg=5)
+    pc.hull_box(-100, 100, -30, 30, 0, 50)
+    return pc.finish("Clutter")
+
+
+def make_planter_grown(name="SM_Elf_Planter_Grown"):
+    """A woven root basket full of leaves and blossoms. Pivot ground centre."""
+    pc = Piece(name)
+    rng = pc.rng
+    for k in range(10):  # woven ring rows
+        z = 6 + k * 6
+        r = 42 + k * 1.6
+        ph = rng.uniform(0, TAU)
+        tube(pc, [((r + 2.5 * math.sin(8 * TAU * i / 48 + k)) * math.cos(TAU * i / 48 + ph), (r + 2.5 * math.sin(8 * TAU * i / 48 + k)) * math.sin(TAU * i / 48 + ph), z)
+                  for i in range(49)], [3.2] * 49, seg=6, wobble=0.08)
+    lathe(pc, [(0.1, 2), (40, 2), (42, 58), (0.1, 58)], 24, TIM)
+    for k in range(9):
+        a, r = rng.uniform(0, TAU), rng.uniform(0, 34)
+        leaf_cluster(pc, (r * math.cos(a), r * math.sin(a), 60), (math.cos(a) * 0.5, math.sin(a) * 0.5, 1), count=9, size=20, spread=1.3)
+        for _ in range(3):
+            block(pc, BAN, (r * math.cos(a) + rng.uniform(-12, 12), r * math.sin(a) + rng.uniform(-12, 12), 70 + rng.uniform(0, 20)), (6, 6, 6), bevel=2.5, lump=0.5, res=4)
+    pc.hull_box(-50, 50, -50, 50, 0, 60)
+    return pc.finish("Clutter")
+
+
+def make_banner_grown(name="SM_Elf_Banner_Grown"):
+    """A tall twisted sapling pole with a curling crossbar and a long pointed banner. Pivot ground."""
+    pc = Piece(name)
+    tree_pillar(pc, 0, 0, 420, R=6.0, strands=3)
+    braid(pc, [Vector((x, 0, 400 + 10 * math.sin(x * 0.04))) for x in range(-10, 121, 10)], 3.0, n=2, turns=3, sr=3.0)
+    for i in range(16):  # the banner as thin strips with a gentle wave and a pointed tail
+        z0, z1 = 395 - i * 17, 395 - (i + 1) * 17
+        w = 90 if i < 11 else 90 * (16 - i) / 5
+        x0 = 18 + (90 - w) / 2
+        box(pc, (x0, -1.2 + 3 * math.sin(i * 0.6), z1), (x0 + w, 1.2 + 3 * math.sin(i * 0.6), z0), BAN)
+    pc.hull_box(-8, 8, -8, 8, 0, 420)
     return pc.finish("Clutter")
 
 
@@ -2428,6 +2640,17 @@ def build_all(only=None):
         ("SM_Elf_Wall_Grown_BigWindow", make_big_window_wall),
         ("SM_Elf_Roof_Gable_400", make_gable_roof),
         ("SM_Elf_Dormer", make_dormer),
+        ("SM_Elf_Gable_Wall_Door_400", make_gable_door),
+        ("SM_Elf_Gable_Wall_800", make_gable_800),
+        ("SM_Elf_Roof_Gable_800", make_gable_roof_800),
+        ("SM_Elf_Wall_Grown_Knot", make_knot_wall),
+        ("SM_Elf_Stairs_Grown_200", make_stairs_grown),
+        ("SM_Elf_Floor_Grown_400", make_floor_grown),
+        ("SM_Elf_Arbor_400", make_arbor),
+        ("SM_Elf_Lamp_Grown", make_lamp_grown),
+        ("SM_Elf_Bench_Grown", make_bench_grown),
+        ("SM_Elf_Planter_Grown", make_planter_grown),
+        ("SM_Elf_Banner_Grown", make_banner_grown),
         ("SM_Elf_Trunk_Platform", make_trunk_platform),
         ("SM_Elf_Knot_Window", make_knot_window),
         ("SM_Elf_Ivy_Drape", make_ivy),
@@ -2602,9 +2825,10 @@ def main():
         return
     N = lambda s: "SM_Elf_" + s
     layout = [
-        [N("Lamp_Post"), N("Bench"), N("Planter"), N("Banner_Pole"), N("Hanging_Lantern"), N("Balcony")],
+        [N("Lamp_Grown"), N("Bench_Grown"), N("Planter_Grown"), N("Banner_Grown"), N("Lamp_Post"), N("Bench"), N("Planter"), N("Banner_Pole"), N("Hanging_Lantern"), N("Balcony"), N("Floor_Grown_400"), N("Arbor_400"), N("Stairs_Grown_200")],
         [N("Wall_Straight"), N("Wall_Window"), N("Wall_Door"), N("Wall_Gate"), N("Wall_Pier"), N("Wall_Walk"), N("Column"), N("Colonnade_Arch")],
         [[N("Tree_Pillar"), N("Grown_Arch_400")], N("Tree_Pillar_Tall"), N("Tree_Pillar_Vault"), N("Tree_Pillar_Vault"), N("Grown_Arch_800"), N("Grown_Gate")],
+        [N("Gable_Wall_Door_400"), N("Gable_Wall_800"), [N("Wall_Grown_Knot"), N("Roof_Gable_800")]],
         [N("Gable_Wall_400"), [N("Wall_Grown_BigWindow"), N("Roof_Gable_400")], N("Dormer"), N("Knot_Window"), [N("Wall_Grown_Straight"), N("Ivy_Drape")],
          [N("Trunk_Base"), N("Trunk_Platform"), N("House_Small_Shell"), N("Roof_LeafGable_800x800")]],
         [N("Wall_Grown_Straight"), N("Wall_Grown_Window"), N("Wall_Grown_Door"), [N("Wall_Grown_Window"), N("Balcony_Grown_400")], [N("Wall_Grown_Straight"), N("Balcony_Grown_Round")], [N("Tower_Plain"), N("Balcony_Grown_Tower")],

@@ -23,6 +23,17 @@
 | Walls | SM_Elf_Wall_Grown_BigWindow | 400 x 93 x 471 | 19306 | 2 |
 | Roofs | SM_Elf_Roof_Gable_400 | 445 x 481 x 652 | 136460 | 2 |
 | Roofs | SM_Elf_Dormer | 233 x 190 x 463 | 27649 | 1 |
+| Walls | SM_Elf_Gable_Wall_Door_400 | 455 x 93 x 1008 | 30544 | 3 |
+| Walls | SM_Elf_Gable_Wall_800 | 854 x 93 x 1386 | 70058 | 3 |
+| Roofs | SM_Elf_Roof_Gable_800 | 445 x 887 x 1018 | 218360 | 2 |
+| Walls | SM_Elf_Wall_Grown_Knot | 400 x 93 x 402 | 21652 | 1 |
+| Stairs | SM_Elf_Stairs_Grown_200 | 622 x 219 x 552 | 16536 | 1 |
+| Houses | SM_Elf_Floor_Grown_400 | 404 x 400 x 38 | 8238 | 1 |
+| Arches | SM_Elf_Arbor_400 | 432 x 313 x 536 | 21816 | 6 |
+| Clutter | SM_Elf_Lamp_Grown | 131 x 72 x 357 | 2396 | 1 |
+| Clutter | SM_Elf_Bench_Grown | 213 x 77 x 125 | 3108 | 1 |
+| Clutter | SM_Elf_Planter_Grown | 127 x 125 x 96 | 10526 | 1 |
+| Clutter | SM_Elf_Banner_Grown | 156 x 73 x 422 | 2299 | 1 |
 | Trees | SM_Elf_Trunk_Platform | 869 x 868 x 405 | 10634 | 9 |
 | Walls | SM_Elf_Knot_Window | 226 x 19 x 282 | 2248 | 0 |
 | Clutter | SM_Elf_Ivy_Drape | 315 x 35 x 299 | 5994 | 0 |

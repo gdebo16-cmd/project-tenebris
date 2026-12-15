@@ -36,3 +36,6 @@ Balconies and more grown pieces: Balcony_Grown_400 (pivot on the wall face at de
 
 ## v8 (2026-12-15)
 Closer to the reference photo: Gable_Wall_400 (gable end, apex 920, tall gothic window with lattice, rose and glass), Wall_Grown_BigWindow, Roof_Gable_400 (steep slate wing, tiles every 400, pivot = wall top), Dormer, Trunk_Platform (trunk flaring into a round floor at 800 so a house shell stacks on Trunk_Base + Platform), Knot_Window (stick-on round window), Ivy_Drape. New 7th material slot M_Elf_Glass (warm windows). Every grown-wall opening now has a strand bundle rising from the ground as pillars round the arch.
+
+## v9 (2026-12-15)
+Gable_Wall_Door_400 (entrance, sunburst door head, knot window above), Gable_Wall_800 + Roof_Gable_800 (great hall, apex 1300), Wall_Grown_Knot, Stairs_Grown_200 (Stairs_Narrow footprint), Floor_Grown_400, Arbor_400, and grown clutter: Lamp_Grown (glass seed-pod), Bench_Grown, Planter_Grown, Banner_Grown.
