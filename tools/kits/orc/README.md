@@ -21,3 +21,6 @@ Houses are now two storeys: stone ground floor plus a timber-framed upper storey
 
 ## v4 (traditional orc vibe + boulder masonry)
 Masonry is now cyclopean: big irregular boulders in wandering courses with chinking stones wedged in the joints (cooler grey stone). Orc dressing mixed into it: curved bone tusks on door posts, ridge ends, gate crest and tower roofs; sharpened log stakes leaning out below wall and tower parapets; iron-spiked gate doors; hide door hoods, bands and trophy strips; bone spikes at eaves. New material slot `MI_Orc_Bone` (slot 5, after the existing five). Fixed: a buttress that blocked the great hall door.
+
+## v5 (tribal cliff-village timber, from Gabe's ArtStation reference)
+Houses: 3 m rock base, two timber-framed tiers above it (8 m tall, hall 10 m), a deep front gallery on posts with pointed timber arches and a criss-cross lattice rail, steep A-frame roofs (56-60 deg) in thatch-like strands, lattice vents and a red-paintable chevron barge board (material slot `hide`) on the gable ends. New pieces: `SM_Orc_Rope_Bridge_8m`, `SM_Orc_Gallery_Walkway_4`, `SM_Orc_Arcade_Bay_4`. Roofs sit at z = 8 (houses) and 10 (hall).

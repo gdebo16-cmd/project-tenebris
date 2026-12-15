@@ -197,7 +197,7 @@ class Piece:
         s = tuple(0.12 if 'xyz'[i] == axis else 0.045 for i in range(3))
         self.blk((x, y, z), s, mat, bevel=0.015, lump=0.002, res=0.2)
 
-    def shingle(self, c, ax, nrm, d, w, l, mat='roof', moss=0.0):
+    def shingle(self, c, ax, nrm, d, w, l, mat='roof', moss=0.0, thick=1.0):
         """One roof tab: chamfered lower corners, thin at the head, thicker and curled at the tip."""
         r = self.r
         c, ax, nrm, d = Vector(c), Vector(ax), Vector(nrm), Vector(d)
@@ -208,7 +208,7 @@ class Piece:
         top, bot = [], []
         for u, v in outline:
             t = 0.5 - v / l                     # 0 at the head, 1 at the tip
-            out = 0.012 + 0.032 * t + curl * t * t + r.uniform(-0.004, 0.004)
+            out = (0.012 + 0.032 * t + curl * t * t + r.uniform(-0.004, 0.004)) * thick
             base = c + ax * u + d * v
             top.append(base + nrm * out)
             bot.append(base - nrm * 0.012)
@@ -687,7 +687,7 @@ def rotv(v, ca, sa):
     return Vector((v[0] * ca - v[1] * sa, v[0] * sa + v[1] * ca, v[2]))
 
 
-def roof_gable(W, D, name, oh=0.9, pitch=50, hall=False):
+def roof_gable(W, D, name, oh=0.9, pitch=60, hall=False, thatch=True):
     """Steep roof on a W x D footprint (ridge along x), eaves flicked up at the foot. Pivot: centre, at the wall top."""
     P = Piece(name)
     r = P.r
@@ -705,17 +705,17 @@ def roof_gable(W, D, name, oh=0.9, pitch=50, hall=False):
             S = dvec.length
             d = dvec.normalized()
             nrm = Vector((0, side * (z1 - z0), (y0 - y1))).normalized()
-            rows = max(1, int(S / 0.4))
+            rows = max(1, int(S / (0.5 if thatch else 0.4)))
             for k in range(rows):
                 t = (k + 0.5) * S / rows
                 y = side * y0 + (-side * (y0 - y1)) * (t / S)
                 z = z0 + (z1 - z0) * (t / S)
-                x = -hw + (0.0 if k % 2 else 0.17)
+                x = -hw + (0.0 if k % 2 else 0.1)
                 while x < hw - 0.05:
-                    x1 = min(x + r.uniform(0.27, 0.4), hw)
+                    x1 = min(x + (r.uniform(0.12, 0.2) if thatch else r.uniform(0.27, 0.4)), hw)
                     if x1 - x > 0.08:
                         cen = Vector(((x + x1) / 2, y, z)) + nrm * 0.03
-                        P.shingle(cen, (1, 0, 0), nrm, d, (x1 - x) + 0.02, 0.56, moss=0.05)
+                        P.shingle(cen, (1, 0, 0), nrm, d, (x1 - x) + 0.03, 1.0 if thatch else 0.56, moss=0.08, thick=2.2 if thatch else 1.0)
                     x = x1
     # rafter tails along both eaves, and curved brackets under them
     for s_ in (1, -1):
@@ -728,6 +728,24 @@ def roof_gable(W, D, name, oh=0.9, pitch=50, hall=False):
             P.beam((x, s_ * (D / 2 - 0.02), -0.6), (x, s_ * (hd - 0.05), ez + 0.02), 0.15, 'timber', sag=0.0)
             P.beam((x, s_ * (D / 2 - 0.02), -1.4), (x, s_ * (D / 2 + 0.55), -0.4), 0.12, 'timber')
             x += 1.8
+    # gable ends: diamond lattice vent and a painted chevron barge-board following the roof edge
+    for s_ in (1, -1):
+        xg = s_ * (hw - 0.05)
+        zt = ez + rise
+        for sgn in (1, -1):
+            for c in [i * 0.55 for i in range(-9, 10)]:
+                pts = []
+                z = ez + 0.1
+                while z < zt - 0.2:
+                    y = sgn * (z - ez) + c
+                    if abs(y) < (hd * 0.62) * (1 - (z - ez) / rise) - 0.1:
+                        pts.append((xg, y, z))
+                    z += 0.1
+                if len(pts) > 3:
+                    P.beam(pts[0], pts[-1], 0.07, 'timber')
+        for sy in (1, -1):
+            for (y0, z0), (y1, z1) in zip(prof, prof[1:]):
+                P.beam((xg + s_ * 0.12, sy * y0, z0 + 0.02), (xg + s_ * 0.12, sy * y1, z1 + 0.02), 0.2, 'hide')
     # ridge cap
     P.box(-hw - 0.1, -0.14, ez + rise - 0.05, hw + 0.1, 0.14, ez + rise + 0.24, 'timber', j=0.006)
     for s in (1, -1):    # eave fascia
@@ -750,19 +768,70 @@ def roof_gable(W, D, name, oh=0.9, pitch=50, hall=False):
     return P
 
 
-def house_shell(W, D, name, door_x=0.0, windows=(), hall=False, H=6.0):
+def lattice_rail(P, x0, x1, y, z, h=1.0, jet=0.0):
+    """A railing with a top rail, posts and criss-cross lattice (like the cliff-village balconies)."""
+    P.blk(((x0 + x1) / 2, y, z + h), (x1 - x0, 0.14, 0.12), 'timber', bevel=0.02, lump=0.004, res=0.5, wonky=0.006)
+    P.blk(((x0 + x1) / 2, y, z + 0.1), (x1 - x0, 0.1, 0.1), 'timber', bevel=0.02, res=0.5)
+    n = max(2, int((x1 - x0) / 0.8))
+    st = (x1 - x0) / n
+    for k in range(n + 1):
+        P.blk((x0 + k * st, y, z + h / 2), (0.12, 0.12, h), 'timber', bevel=0.02, res=0.5, wonky=0.004)
+    for k in range(n):
+        xa, xb = x0 + k * st, x0 + (k + 1) * st
+        P.beam((xa, y, z + 0.1), (xb, y, z + h), 0.05, 'timber')
+        P.beam((xa, y, z + h), (xb, y, z + 0.1), 0.05, 'timber')
+
+
+def gallery_front(P, W, D, door_x, dw, zs, depth=1.1):
+    """A deck jutting out of the front of the upper storey, on timber posts with pointed arches under it, with a lattice rail."""
+    yf = -D / 2
+    x = -W / 2 + 0.1
+    while x < W / 2 - 0.1:
+        wd = min(P.r.uniform(0.28, 0.34), W / 2 - x)
+        P.blk((x + wd / 2, yf - depth / 2 - 0.15, zs + 0.06), (wd - 0.01, depth + 0.3, 0.14), 'timber', bevel=0.02, lump=0.004, res=0.5, wonky=0.006,
+              shade=(P.r.uniform(0.75, 0.95),) * 3)
+        x += wd
+    P.blk((0, yf - depth - 0.12, zs - 0.08), (W + 0.2, 0.26, 0.26), 'timber', bevel=0.03, lump=0.006, res=0.5, wonky=0.008)
+    nb = max(2, round(W / 2.0))
+    stp = W / nb
+    py = yf - depth - 0.12
+    for k in range(nb + 1):
+        px = -W / 2 + k * stp
+        px = min(max(px, -W / 2 + 0.15), W / 2 - 0.15)
+        if abs(px - door_x) < dw / 2 + 0.7:
+            continue
+        P.blk((px, py, (zs - 0.1) / 2), (0.3, 0.3, zs - 0.1), 'timber', bevel=0.03, lump=0.006, res=0.5, wonky=0.008, chips=0.03)
+    for k in range(nb):          # pointed timber arches between the posts
+        xa, xb = -W / 2 + k * stp + 0.15, -W / 2 + (k + 1) * stp - 0.15
+        if xa < door_x + dw / 2 + 0.7 and xb > door_x - dw / 2 - 0.7:
+            continue
+        # simple pointed arch: sweep up from each post to the middle
+        mid = (xa + xb) / 2
+        left = [(xa + (mid - xa) * (i / 6), py, zs - 0.55 + 0.7 * (i / 6) ** 1.7) for i in range(7)]
+        right = [(xb - (xb - mid) * (i / 6), py, zs - 0.55 + 0.7 * (i / 6) ** 1.7) for i in range(7)]
+        sweep(P, left, 0.16, 0.12, 'timber')
+        sweep(P, right, 0.16, 0.12, 'timber')
+    lattice_rail(P, -W / 2 + 0.1, W / 2 - 0.1, py, zs + 0.13, h=1.0)
+    for sx in (-1, 1):           # side rails
+        Q = Piece('t', seed=sx + 9)
+        lattice_rail(Q, 0.0, depth + 0.2, 0.0, 0.0, h=1.0)
+        # side rail runs along y: rotate and place
+        P.absorb(Q, sx * (W / 2 - 0.1), py, 90, zs + 0.13)
+
+
+def house_shell(W, D, name, door_x=0.0, windows=(), hall=False, H=8.0):
     """Hollow shell, pivot centre, z=0. Stone storey with a heavy timber-framed upper storey (jettied on the front),
     door on the front (y = -D/2) with carved posts and a hood. H is the wall height (roof pivots there)."""
     P = Piece(name)
     T = HT
     dw = 1.1 if not hall else 1.8
-    dh = 2.9 if not hall else 3.8
-    zs = 3.8 if not hall else 4.6           # top of the stone storey
+    dh = 2.6 if not hall else 3.4
+    zs = 3.0 if not hall else 3.8           # top of the rock base
     front_holes = [(door_x - dw / 2, door_x + dw / 2, 0, dh * 0.8),
                    (door_x - dw / 2 + 0.15, door_x + dw / 2 - 0.15, dh * 0.8, dh)]
     for wx in windows:
-        front_holes.append((wx - 0.35, wx + 0.35, 1.7, 2.7))
-    back_holes = [(wx - 0.35, wx + 0.35, 1.7, 2.7) for wx in windows]
+        front_holes.append((wx - 0.35, wx + 0.35, 1.3, 2.3))
+    back_holes = [(wx - 0.35, wx + 0.35, 1.3, 2.3) for wx in windows]
 
     def wall(length, holes, cx, cy, rot):
         Q = Piece('t', seed=int(cx * 3 + cy * 5 + length) + 9)
@@ -773,11 +842,12 @@ def house_shell(W, D, name, door_x=0.0, windows=(), hall=False, H=6.0):
     wall(D - 2 * T, [], -W / 2 + T / 2, 0, 90)
     wall(D - 2 * T, [], W / 2 - T / 2, 0, 90)
     # timber-framed upper storey: plank infill, posts every ~2 m, rails, and diagonal braces
-    def upper(length, cx, cy, rot, jet):
+    def upper(length, cx, cy, rot, jet, z0=None, z1=None):
         Q = Piece('u', seed=int(cx * 7 + cy * 3 + length) + 4)
         n = max(2, round(length / 2.0))
         step = length / n
-        z0, z1 = zs, H
+        z0 = zs if z0 is None else z0
+        z1 = H if z1 is None else z1
         x = -length / 2
         while x < length / 2 - 0.02:
             wd = min(Q.r.uniform(0.18, 0.28), length / 2 - x)
@@ -798,10 +868,13 @@ def house_shell(W, D, name, door_x=0.0, windows=(), hall=False, H=6.0):
             Q.peg(xa, jet * 1.0 + 0.27, z0 + 0.25, 'y')
         # a small shuttered window in the middle bay (not on the end walls)
         P.absorb(Q, cx, cy, rot)
-    upper(W, 0, -D / 2 + T / 2, 0, -0.25)
-    upper(W, 0, D / 2 - T / 2, 0, 0.0)
-    upper(D - 2 * T, -W / 2 + T / 2, 0, 90, 0.0)
-    upper(D - 2 * T, W / 2 - T / 2, 0, 90, 0.0)
+    zm = (zs + H) / 2
+    for z0_, z1_ in ((zs, zm), (zm, H)):
+        upper(W, 0, -D / 2 + T / 2, 0, -0.3, z0_, z1_)
+        upper(W, 0, D / 2 - T / 2, 0, 0.0, z0_, z1_)
+        upper(D - 2 * T, -W / 2 + T / 2, 0, 90, 0.0, z0_, z1_)
+        upper(D - 2 * T, W / 2 - T / 2, 0, 90, 0.0, z0_, z1_)
+    gallery_front(P, W, D, door_x, dw, zs, depth=1.1)
     # a jetty beam course where the timber storey starts on the front, with joist ends
     P.blk((0, -D / 2 - 0.12, zs - 0.12), (W + 0.1, 0.36, 0.26), 'timber', bevel=0.04, lump=0.008, res=0.5, wonky=0.01, chips=0.04)
     x = -W / 2 + 0.2
@@ -815,7 +888,6 @@ def house_shell(W, D, name, door_x=0.0, windows=(), hall=False, H=6.0):
     P.absorb(Q, 0, yf + T / 2)
     horn_post(P, door_x - dw / 2 - 0.65, yf - 0.35, dh + 0.9, lean=-1)
     horn_post(P, door_x + dw / 2 + 0.65, yf - 0.35, dh + 0.9, lean=1)
-    awning(P, door_x, yf - 0.2, dw + 1.3, dh + 0.55, depth=0.9)
     for wx in windows:
         for yy in (yf, D / 2 - T):
             P.box(wx - 0.5, yy - 0.06, 1.6, wx + 0.5, yy + T + 0.06, 1.7, 'stone', j=0.01)    # sill
@@ -832,6 +904,66 @@ def house_shell(W, D, name, door_x=0.0, windows=(), hall=False, H=6.0):
                 y0, y1 = (-D / 2 - 0.55, -D / 2 + 0.05) if s < 0 else (D / 2 - 0.05, D / 2 + 0.55)
                 P.box(x - 0.4, y0, 0, x + 0.4, y1, zs - 0.4, 'stone', j=0.02, topin=0.12)
                 P.box(x - 0.3, y0 + 0.1 * (1 if s < 0 else 0), zs - 0.4, x + 0.3, y1 - 0.1 * (1 if s > 0 else 0), zs + 0.1, 'stone', j=0.02)
+    return P
+
+
+def rope_bridge():
+    """An 8 m rope-and-plank bridge: deck top at z = 0.1, ropes slung between big end posts, V-truss rails like the cliff villages."""
+    P = Piece('SM_Orc_Rope_Bridge_8m')
+    L, Wd = 8.0, 2.0
+    x = -L / 2 + 0.2
+    while x < L / 2 - 0.15:
+        wd = P.r.uniform(0.3, 0.38)
+        P.blk((x + wd / 2, 0, 0.0), (wd - 0.04, Wd, 0.1), 'timber', bevel=0.02, lump=0.006, res=0.6, wonky=0.01, chips=0.03,
+              shade=(P.r.uniform(0.7, 0.95),) * 3)
+        x += wd
+    for sy in (-1, 1):
+        y = sy * (Wd / 2 - 0.05)
+        P.beam((-L / 2, y, -0.12), (L / 2, y, -0.12), 0.1, 'hide', sag=0.18)              # deck rope
+        P.beam((-L / 2, y, 1.15), (L / 2, y, 1.15), 0.07, 'hide', sag=0.12)               # hand rope
+        n = 8
+        for k in range(n + 1):
+            px = -L / 2 + 0.25 + k * (L - 0.5) / n
+            P.blk((px, y, 0.55), (0.1, 0.1, 1.1), 'timber', bevel=0.02, res=0.6, wonky=0.006)
+            if k < n:
+                nx = px + (L - 0.5) / n
+                a_, b_ = ((px, y, 0.05), (nx, y, 1.12)) if k % 2 == 0 else ((px, y, 1.12), (nx, y, 0.05))
+                P.beam(a_, b_, 0.06, 'timber')
+    for sx in (-1, 1):                                            # heavy end posts with a tusk each
+        for sy in (-1, 1):
+            P.blk((sx * (L / 2 - 0.05), sy * (Wd / 2 + 0.05), 0.9), (0.38, 0.38, 1.9), 'timber', bevel=0.04, lump=0.008, res=0.5, wonky=0.012, chips=0.04)
+            tusk(P, (sx * (L / 2 - 0.05), sy * (Wd / 2 + 0.05), 1.85), (0, sy * 0.15, 1), (0, sy, 0.2), 0.9, 0.16)
+    return P
+
+
+def gallery_walkway():
+    """A 4 m timber walkway bay (deck top at z = 0.14) with lattice rails and curved brackets; snaps end to end."""
+    P = Piece('SM_Orc_Gallery_Walkway_4')
+    x = -2.0
+    while x < 1.98:
+        wd = min(P.r.uniform(0.28, 0.34), 2.0 - x)
+        P.blk((x + wd / 2, 0, 0.0), (wd - 0.01, 2.0, 0.14), 'timber', bevel=0.02, lump=0.004, res=0.5, wonky=0.006, shade=(P.r.uniform(0.75, 0.95),) * 3)
+        x += wd
+    for sy in (-1, 1):
+        P.blk((0, sy * 0.95, -0.2), (4.0, 0.22, 0.26), 'timber', bevel=0.03, lump=0.006, res=0.5, wonky=0.008)
+        lattice_rail(P, -2.0, 2.0, sy * 0.95, 0.07, h=1.0)
+    for sx in (-1.9, 0.0, 1.9):
+        for sy in (-1, 1):
+            P.beam((sx, sy * 0.95, -1.1), (sx, sy * 0.95, -0.1), 0.24, 'timber')
+    return P
+
+
+def arcade_bay():
+    """One 4 m arcade bay: two posts, a pointed timber arch between them and a deck beam on top (stack/repeat along x)."""
+    P = Piece('SM_Orc_Arcade_Bay_4')
+    for sx in (-1, 1):
+        P.blk((sx * 1.88, 0, 1.75), (0.3, 0.3, 3.5), 'timber', bevel=0.03, lump=0.006, res=0.5, wonky=0.008, chips=0.03)
+        P.blk((sx * 1.88, 0, 0.12), (0.5, 0.5, 0.24), 'stone', bevel=0.05, lump=0.01, res=0.5, wonky=0.015, chips=0.06)
+    left = [(-1.88 + 1.88 * (i / 8), 0, 2.4 + 1.0 * (i / 8) ** 1.7) for i in range(9)]
+    right = [(1.88 - 1.88 * (i / 8), 0, 2.4 + 1.0 * (i / 8) ** 1.7) for i in range(9)]
+    sweep(P, left, 0.2, 0.14, 'timber')
+    sweep(P, right, 0.2, 0.14, 'timber')
+    P.blk((0, 0, 3.6), (4.0, 0.34, 0.3), 'timber', bevel=0.03, lump=0.006, res=0.5, wonky=0.01, chips=0.03)
     return P
 
 
@@ -1032,8 +1164,8 @@ def sheet(objs, outdir, w=2400, h=1500):
     cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam'))
     bpy.context.collection.objects.link(cam)
     cam.data.type = 'ORTHO'
-    cam.data.ortho_scale = 78
-    cam.location = (31, -62, 66)
+    cam.data.ortho_scale = 92
+    cam.location = (31, -70, 80)
     cam.rotation_euler = (math.radians(55), 0, 0)
     scn.view_settings.view_transform = 'Standard'
     scn.camera = cam
@@ -1051,13 +1183,14 @@ def main(fbxdir, rdir):
         ('stairs', stairs_straight()), ('stairs', landing()),
         ('towers', tower_square('base')), ('towers', tower_square('door')), ('towers', tower_square('mid')),
         ('towers', tower_square('top')), ('towers', tower_roof()),
-        ('houses', house_shell(8, 4, 'SM_Orc_House_Small_8x4', 0.0, (-2.5, 2.5), H=6.0)),
-        ('houses', house_shell(12, 4, 'SM_Orc_House_Long_12x4', -2.0, (-5, 1.5, 4.5), H=6.0)),
-        ('houses', house_shell(16, 8, 'SM_Orc_Hall_Great_16x8', 0.0, (-6, -3, 3, 6), hall=True, H=8.0)),
+        ('houses', house_shell(8, 4, 'SM_Orc_House_Small_8x4', 0.0, (-2.5, 2.5), H=8.0)),
+        ('houses', house_shell(12, 4, 'SM_Orc_House_Long_12x4', -2.0, (-5, 1.5, 4.5), H=8.0)),
+        ('houses', house_shell(16, 8, 'SM_Orc_Hall_Great_16x8', 0.0, (-6, -3, 3, 6), hall=True, H=10.0)),
         ('houses', roof_gable(8, 4, 'SM_Orc_Roof_Gable_8x4')),
         ('houses', roof_gable(12, 4, 'SM_Orc_Roof_Gable_12x4')),
-        ('houses', roof_gable(16, 8, 'SM_Orc_Roof_Gable_Hall_16x8', oh=1.0, pitch=46, hall=True)),
+        ('houses', roof_gable(16, 8, 'SM_Orc_Roof_Gable_Hall_16x8', oh=1.1, pitch=56, hall=True)),
         ('houses', hall_arch()), ('houses', floor_slab()),
+        ('bridges', rope_bridge()), ('bridges', gallery_walkway()), ('bridges', arcade_bay()),
         ('clutter', barrel()), ('clutter', crate()), ('clutter', hide_rack()), ('clutter', weapon_rack()),
         ('clutter', fire_pit()), ('clutter', fence()), ('clutter', bench()), ('clutter', firewood()),
     ]
@@ -1075,7 +1208,7 @@ def main(fbxdir, rdir):
                                  axis_forward='-Y', axis_up='Z', mesh_smooth_type='FACE',
                                  add_leaf_bones=False, bake_space_transform=False)
     # lay out the preview sheet (not exported): roofs sit on their shells
-    rows = {'walls': 0, 'stairs': 7, 'towers': 16, 'houses': 36, 'clutter': 56}
+    rows = {'walls': 0, 'stairs': 7, 'towers': 16, 'houses': 38, 'bridges': 60, 'clutter': 70}
     nxt = {k: 0.0 for k in rows}
     shell_of = {'SM_Orc_Roof_Gable_8x4': 'SM_Orc_House_Small_8x4', 'SM_Orc_Roof_Gable_12x4': 'SM_Orc_House_Long_12x4',
                 'SM_Orc_Roof_Gable_Hall_16x8': 'SM_Orc_Hall_Great_16x8', 'SM_Orc_Tower_Roof_Hip': 'SM_Orc_Tower_Top'}
@@ -1087,7 +1220,7 @@ def main(fbxdir, rdir):
         ob.location = (nxt[grp] + w / 2, rows[grp], 0)
         nxt[grp] += w + 3
     for rn, sn in shell_of.items():
-        objs[rn][1].location = objs[sn][1].location + Vector((0, 0, {'SM_Orc_Hall_Great_16x8': 8.0, 'SM_Orc_Tower_Top': TH}.get(sn, 6.0)))
+        objs[rn][1].location = objs[sn][1].location + Vector((0, 0, {'SM_Orc_Hall_Great_16x8': 10.0, 'SM_Orc_Tower_Top': TH}.get(sn, 8.0)))
     sheet(objs, rdir)
     stats = {n: (len(o.data.polygons)) for n, (g, o) in objs.items()}
     for n, c in stats.items():
