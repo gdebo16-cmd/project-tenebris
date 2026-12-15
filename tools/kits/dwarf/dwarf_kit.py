@@ -911,6 +911,183 @@ def make_coast():
     PIECES.append((p.name, p.bm))
 
 
+# ---------- Nordic harbour: dark timber houses, steep shingle roofs, docks, longship ----------
+def disc_y(p, x, y, z, R, th, m, n=16):
+    bm = p.bm
+    a = [bm.verts.new((x + R * cos(2 * pi * k / n), y - th / 2, z + R * sin(2 * pi * k / n))) for k in range(n)]
+    b = [bm.verts.new((x + R * cos(2 * pi * k / n), y + th / 2, z + R * sin(2 * pi * k / n))) for k in range(n)]
+    fs = [bm.faces.new(a[::-1]), bm.faces.new(b)]
+    for k in range(n): fs.append(bm.faces.new((a[k], a[(k + 1) % n], b[(k + 1) % n], b[k])))
+    for f in fs: f.material_index = m
+
+
+def arc_chain(p, pts, w, d, m, bev=2.5):
+    """Beam following a polyline in the XZ plane (x, z)."""
+    for (x0, z0), (x1, z1) in zip(pts, pts[1:]):
+        ang = math.atan2(z1 - z0, x1 - x0); L = math.hypot(x1 - x0, z1 - z0)
+        bx(p, (x0 + x1) / 2, 0, (z0 + z1) / 2, L * 1.04, d, w, m, rot=(0, -ang, 0), bev=bev)
+
+
+def dragon_head(p, x0, z0, sgn=1, S=1.0):
+    """Carved prow beast: curling neck, wedge head, open jaw, horns. Faces +x*sgn."""
+    neck = [(0, 0), (6, 40), (14, 85), (36, 120), (70, 135), (98, 125)]
+    arc_chain(p, [(x0 + sgn * a * S, z0 + b * S) for a, b in neck], 20 * S, 16 * S, TIMBER, bev=3)
+    hx, hz = x0 + sgn * 112 * S, z0 + 122 * S
+    bx(p, hx + sgn * 14 * S, 0, hz - 2 * S, 70 * S, 22 * S, 26 * S, TIMBER, rot=(0, sgn * -0.12, 0), bev=4)            # skull and snout
+    bx(p, hx + sgn * 20 * S, 0, hz - 26 * S, 54 * S, 18 * S, 12 * S, TIMBER, rot=(0, sgn * 0.22, 0), bev=3, dax=1)     # lower jaw
+    for sy in (-1, 1):
+        bx(p, hx - sgn * 6 * S, sy * 14 * S, hz + 22 * S, 8 * S, 6 * S, 40 * S, BRASS, rot=(sy * 0.3, sgn * -0.5, 0), bev=1.5)   # horns
+        bx(p, hx + sgn * 6 * S, sy * 12 * S, hz + 6 * S, 7 * S, 5 * S, 7 * S, BRASS, bev=1.4)      # eyes
+
+
+def make_harbour():
+    HT2 = 72
+    def hwall(name, rects=(), extra=None):
+        p = P(name)
+        masonry(p, -200, 200, 0, 50, -HT2 / 2 - 4, HT2 / 2 + 4, course=50, rough=4, avg=100, bevr=(4, 8))
+        planks(p, -190, 190, 50, 296, -HT2 / 2, HT2 / 2 - 14, rects, board=26)
+        for x in (-200 + 14, 200 - 14): bx(p, x, -6, 175, 28, HT2 - 4, 250, TIMBER, bev=3.5, dax=1)
+        bx(p, 0, -HT2 / 2 - 2, 292, 400, 18, 22, TIMBER, bev=3, dax=1); bx(p, 0, -HT2 / 2 - 2, 54, 400, 16, 14, TIMBER, bev=3, dax=1)
+        bx(p, 0, -HT2 / 2 - 3, 176, 400, 14, 14, TIMBER, bev=3, dax=1)
+        for sgn in (-1, 1): arc_chain(p, [(sgn * 178, 230), (sgn * 120, 292)], 11, 10, TIMBER, 2) if False else None
+        for z in (96, 240): iron_band(p, -190, 190, z, -HT2 / 2 - 1, -HT2 / 2 + 1, h=5)
+        if extra: extra(p)
+        PIECES.append((name, p.bm))
+    hwall('SM_Dwarf_Harbour_House_Straight')
+    def door(p):   # pointed arch opening
+        for sgn in (-1, 1):
+            bx(p, sgn * 58, -HT2 / 2 - 1, 140, 18, 20, 180, TIMBER, bev=3.5, dax=1)
+            arc_chain(p, [(sgn * 50, 214), (sgn * 28, 246), (0, 266)], 16, 20, TIMBER, 3)
+        prism(p, [(-50 + 0, 0), (50, 0), (50, 160), (0, 214), (-50, 160)], -HT2 / 2 + 10, -HT2 / 2 + 24, TIMBER) if False else None
+        door_pts = [(-44, 52), (44, 52), (44, 180), (0, 236), (-44, 180)]
+        bm = p.bm
+        def poly(y):
+            vs = [bm.verts.new((x, y, z)) for x, z in door_pts]; return vs
+        a = poly(-HT2 / 2 + 8); b = poly(-HT2 / 2 + 22)
+        fs = [bm.faces.new(a), bm.faces.new(b[::-1])]
+        for k in range(5): fs.append(bm.faces.new((a[k], b[k], b[(k + 1) % 5], a[(k + 1) % 5])))
+        for f in fs: f.material_index = TIMBER
+        for k in range(-40, 44, 20): bx(p, k, -HT2 / 2 + 5, 118, 6, 5, 124, TIMBER, bev=1.2)
+        for z in (90, 150): iron_band(p, -44, 44, z, -HT2 / 2 + 2, -HT2 / 2 + 6, h=7)
+    hwall('SM_Dwarf_Harbour_House_Door', [(-50, 50, 50, 296)], door)
+    def win(p):
+        opening_frame(p, -32, 32, 150, 230, -HT2 / 2, HT2 / 2 - 14)
+        for sgn in (-1, 1): bx(p, sgn * 46, -HT2 / 2 - 3, 190, 26, 6, 84, TIMBER, rot=(0, 0, 0), bev=1.6)
+        for k in range(-24, 28, 16): bb(p, k - 1, k + 1, -HT2 / 2 + 8, -HT2 / 2 + 11, 150, 230, IRON, bev=.3)
+    hwall('SM_Dwarf_Harbour_House_Window', [(-32, 32, 150, 230)], win)
+    p = P('SM_Dwarf_Harbour_House_Corner')
+    masonry(p, -HT2 / 2, 200, 0, 50, -HT2 / 2 - 4, HT2 / 2 + 4, course=50, bevr=(4, 8)); masonry(p, HT2 / 2, 200, 0, 50, -HT2 / 2 - 4, HT2 / 2 + 4, 'y', course=50, bevr=(4, 8))
+    planks(p, -HT2 / 2, 200, 50, 296, -HT2 / 2, HT2 / 2 - 14, board=26)
+    bx(p, 0, 0, 175, HT2 + 10, HT2 + 10, 252, TIMBER, bev=4, dax=2)
+    bb(p, -HT2 / 2, HT2 / 2, HT2 / 2, 200, 50, 296, TIMBER, bev=2) if False else None
+    PIECES.append((p.name, p.bm))
+    # steep gable end with carved bargeboards and a beast on the ridge
+    p = P('SM_Dwarf_Harbour_Gable'); rise = 300; HT3 = 64
+    masonry(p, -200, 200, 0, 50, -HT3 / 2 - 4, HT3 / 2 + 4, course=50, rough=4, bevr=(4, 8))
+    planks(p, -190, 190, 50, 296, -HT3 / 2, HT3 / 2 - 14, board=26)
+    for x in (-186, 186): bx(p, x, -6, 175, 28, HT3 - 4, 250, TIMBER, bev=3.5, dax=1)
+    bm = p.bm
+    pts = [(-200, 296), (200, 296), (0, 296 + rise)]
+    ga = [bm.verts.new((x, -HT3 / 2 + 14, z)) for x, z in pts]; gb = [bm.verts.new((x, HT3 / 2 - 14, z)) for x, z in pts]
+    fs = [bm.faces.new(ga), bm.faces.new(gb[::-1])]
+    for k in range(3): fs.append(bm.faces.new((ga[k], gb[k], gb[(k + 1) % 3], ga[(k + 1) % 3])))
+    for f in fs: f.material_index = TIMBER
+    for xk in range(-180, 190, 26):
+        h = (rise * (1 - abs(xk) / 200)) - 14
+        if h > 10: bx(p, xk, -HT3 / 2 + 8, 296 + h / 2, 22, 5, h, TIMBER, rot=(0, 0, 0), bev=1.4, dax=1)
+    ang = math.atan2(rise, 200)
+    for sgn in (-1, 1):
+        L = math.hypot(200, rise) + 30
+        bx(p, sgn * 100, -HT3 / 2 - 4, 296 + rise / 2 + 6, L, 14, 26, TIMBER, rot=(0, sgn * ang, 0), bev=3.5, dax=1)   # carved barge board
+        for k in range(8):
+            t = (k + 0.5) / 8; bx(p, sgn * (200 - 190 * t), -HT3 / 2 - 8, 296 + rise * t - 20, 9, 8, 22, TIMBER, rot=(0, sgn * ang, 0), bev=1.5)  # drip points
+    opening_frame(p, -26, 26, 400, 470, -HT3 / 2 - 2, HT3 / 2 - 14)
+    bx(p, 0, 0, 296 + rise + 8, 26, 24, 24, TIMBER, bev=4)
+    PIECES.append((p.name, p.bm))
+    p = P('SM_Dwarf_Ridge_Finial'); dragon_head(p, 0, 0, 1, 0.8); PIECES.append((p.name, p.bm))
+    # steep shingle roof (dark wood shingles with a ridge board)
+    p = P('SM_Dwarf_Roof_Shingle_Steep'); hw_ = 235; rise = 300
+    tiles(p, lambda x, y: rise * (1 - abs(y) / hw_), -200, 200, -hw_, hw_, 16, 50, thick=6, m=SLATE)
+    bx(p, 0, 0, rise + 6, 404, 20, 20, TIMBER, bev=3.5, dax=1)
+    for sgn in (-1, 1): bx(p, 0, sgn * (hw_ + 6), 2, 404, 14, 18, TIMBER, bev=2.5, dax=2)
+    ang = math.atan2(rise, hw_)
+    for xs_ in (-203, 203):
+        for sgn in (-1, 1):
+            bx(p, xs_, sgn * hw_ / 2, rise / 2 + 6, 12, math.hypot(hw_, rise) + 26, 24, TIMBER, rot=(-sgn * ang, 0, 0), bev=3, dax=0)
+    PIECES.append((p.name, p.bm))
+    # ---- timber docks ----
+    p = P('SM_Dwarf_Dock_Straight'); r = p.r
+    for sx in (-1, 1):
+        for sy in (-1, 1): bx(p, sx * 170 + r.uniform(-4, 4), sy * 84, 50, 26, 26, 110, TIMBER, rot=(r.uniform(-.03, .03), r.uniform(-.03, .03), 0), bev=3.5, dax=2)
+    for y in (-84, 84): bx(p, 0, y, 78, 400, 18, 20, TIMBER, bev=2.5, dax=1)
+    for i in range(14): bx(p, -186 + i * 28.6, r.uniform(-2, 2), 92, 26.5, 200, 12, TIMBER, rot=(0, r.uniform(-.015, .015), 0), bev=1.8, dax=2)
+    PIECES.append((p.name, p.bm))
+    p = P('SM_Dwarf_Dock_Post')
+    lathe(p, 0, 0, 0, [(17, 0), (16, 40), (18, 60), (18, 130), (13, 140), (13, 150), (20, 158), (20, 170)], 10, TIMBER)
+    for z in (96, 108, 120): torus(p, 0, 0, z, 18.5, 3.6, TIMBER, 12, 5)
+    PIECES.append((p.name, p.bm))
+    # ---- market stall with canvas awning ----
+    p = P('SM_Dwarf_Market_Stall')
+    for sx in (-1, 1):
+        bx(p, sx * 90, -45, 100, 12, 12, 200, TIMBER, bev=2.2, dax=0); bx(p, sx * 90, 45, 80, 12, 12, 160, TIMBER, bev=2.2, dax=0)
+    bx(p, 0, 0, 160, 210, 120, 6, PLASTER, rot=(0.17, 0, 0), bev=1.2) if False else None
+    bx(p, 0, 0, 175, 214, 124, 5, PLASTER, rot=(-0.22, 0, 0), bev=1.0)
+    for k in range(-90, 100, 30): bx(p, k, 4, 172, 3, 126, 3, TIMBER, rot=(-0.22, 0, 0), bev=0.5)
+    bx(p, 0, -30, 52, 190, 40, 8, TIMBER, bev=2.2, dax=2)
+    for sx in (-1, 1): bx(p, sx * 84, -30, 26, 10, 36, 52, TIMBER, bev=2, dax=1)
+    PIECES.append((p.name, p.bm))
+    # ---- longship, 1200 long, dragon at the bow ----
+    p = P('SM_Dwarf_Longship'); bm = p.bm; N = 26; K = 12; Lh = 600
+    lay = bm.loops.layers.color.new('Col') if not bm.loops.layers.color.get('Col') else bm.loops.layers.color.get('Col')
+    def station(x):
+        u = abs(x) / Lh
+        hw_ = 92 * (max(1 - u ** 2.4, 0.0)) ** 0.7 + 3
+        top = 74 + 120 * u ** 2.6
+        return hw_, top
+    outer = []; inner = []
+    for i in range(N + 1):
+        x = -Lh + 2 * Lh * i / N
+        hw_, top = station(x)
+        ro = []; ri = []
+        for j in range(2 * K + 1):
+            a = -pi / 2 + pi * j / (2 * K)
+            lip = 2.5 if j % 2 else 0.0
+            ro.append(bm.verts.new((x, (hw_ + lip) * sin(a), top * (1 - cos(a)) - lip * 0.4)))
+            ri.append(bm.verts.new((x, (hw_ - 7) * sin(a), 6 + (top - 6) * (1 - cos(a)) * 1.0)))
+        outer.append(ro); inner.append(ri)
+    fs = []
+    for i in range(N):
+        for j in range(2 * K):
+            fs.append(bm.faces.new((outer[i][j], outer[i + 1][j], outer[i + 1][j + 1], outer[i][j + 1])))
+            fs.append(bm.faces.new((inner[i][j + 1], inner[i + 1][j + 1], inner[i + 1][j], inner[i][j])))
+        for j in (0, 2 * K):   # gunwale rim joining outer and inner
+            if j == 0: fs.append(bm.faces.new((outer[i][0], inner[i][0], inner[i + 1][0], outer[i + 1][0])))
+            else: fs.append(bm.faces.new((outer[i][j], outer[i + 1][j], inner[i + 1][j], inner[i][j])))
+    for ring_o, ring_i in ((outer[0], inner[0]), (outer[N], inner[N])):
+        pass
+    for f in fs:
+        f.material_index = TIMBER
+        for l in f.loops: l[lay] = (0.8 + 0.2 * ((f.index // 2) % 3) / 2,) * 3 + (1.0,)
+    # deck cross-beams, keel strip, gunwale rail, thwarts
+    for i in range(1, 11):
+        x = -440 + i * 80; hw_, top = station(x)
+        bx(p, x, 0, 54, 14, 2 * hw_ - 14, 12, TIMBER, bev=2.5, dax=0)
+    bx(p, 0, 0, -2, 1190, 12, 10, TIMBER, bev=2.5, dax=1)
+    for sgn in (-1, 1):
+        for i in range(N):
+            x0 = -Lh + 2 * Lh * i / N; x1 = -Lh + 2 * Lh * (i + 1) / N; h0, t0 = station(x0); h1, t1 = station(x1)
+            bx(p, (x0 + x1) / 2, sgn * (h0 + h1) / 2, (t0 + t1) / 2 + 3, math.hypot(x1 - x0, t1 - t0) * 1.06, 10, 9, TIMBER, rot=(0, -math.atan2(t1 - t0, x1 - x0), 0), bev=2.2, dax=1) if False else None
+    # mast, yard, shields
+    lathe(p, -40, 0, 50, [(11, 0), (9, 200), (7, 440)], 10, TIMBER)
+    bx(p, -40, 0, 420, 8, 300, 8, TIMBER, bev=2, dax=0)
+    for i, x in enumerate(range(-320, 330, 70)):
+        hw_, top = station(x)
+        for sgn in (-1, 1): disc_y(p, x, sgn * (hw_ + 6), top * 0.92 + 12, 28, 6, BRASS if i % 2 else ROOF)
+    dragon_head(p, 604, 118, 1, 1.15)
+    arc_chain(p, [(-604, 118), (-640, 160), (-660, 215), (-646, 262), (-620, 280)], 14, 14, TIMBER, 3)   # stern curl
+    PIECES.append((p.name, p.bm))
+
+
 # ---------- assemble ----------
 def uv_world(me):
     uv = me.uv_layers.new(name='UVMap')
@@ -1030,7 +1207,7 @@ def render(objs, path, res=(4000, 2500)):
 
 
 if __name__ == '__main__':
-    make_walls(); make_towers(); make_gate(); make_house(); make_clutter(); make_coast()
+    make_walls(); make_towers(); make_gate(); make_house(); make_clutter(); make_coast(); make_harbour()
     objs = build_scene()
     man = export(objs)
     print('pieces', len(man))

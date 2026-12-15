@@ -26,4 +26,8 @@ Oceanside pass (v3, Icelandic and Scottish): 19 new pieces, none of the older on
 - Shore: `SeaWall_Straight`, `Harbour_Steps`, `Bollard`, `Fish_Rack`, `Boat_Upturned`, `Peat_Stack`.
 The `--only=Name,Name` flag renders just those pieces (`render/dwarf_coast_sheet.jpg`).
 
+Harbour pass (v4, from Gabe's Nordic harbour reference): `Harbour_House_Straight/Door/Window/Corner` (dark plank walls on a stone footing, pointed-arch door),
+`Harbour_Gable` (steep, carved bargeboards), `Ridge_Finial` (dragon head), `Roof_Shingle_Steep`, `Dock_Straight`, `Dock_Post`, `Market_Stall`, and `Longship`
+(1200 long, keel at Z=0, dragon bow, shields and mast). The shingle roof and house pieces use the slate and timber slots.
+
 Not yet done: interiors, a longhouse-specific set, and the textures themselves. Not yet imported or walk-tested in Unreal.

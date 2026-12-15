@@ -637,5 +637,104 @@
    85.6
   ],
   "tris": 18478
+ },
+ {
+  "name": "SM_Dwarf_Harbour_House_Straight",
+  "size": [
+   400.9,
+   90.4,
+   303.8
+  ],
+  "tris": 17680
+ },
+ {
+  "name": "SM_Dwarf_Harbour_House_Door",
+  "size": [
+   400.6,
+   89.8,
+   304.4
+  ],
+  "tris": 17808
+ },
+ {
+  "name": "SM_Dwarf_Harbour_House_Window",
+  "size": [
+   401.0,
+   89.2,
+   304.1
+  ],
+  "tris": 20636
+ },
+ {
+  "name": "SM_Dwarf_Harbour_House_Corner",
+  "size": [
+   243.7,
+   242.6,
+   301.7
+  ],
+  "tris": 8440
+ },
+ {
+  "name": "SM_Dwarf_Harbour_Gable",
+  "size": [
+   435.7,
+   83.2,
+   621.3
+  ],
+  "tris": 22564
+ },
+ {
+  "name": "SM_Dwarf_Ridge_Finial",
+  "size": [
+   136.9,
+   35.6,
+   131.3
+  ],
+  "tris": 2516
+ },
+ {
+  "name": "SM_Dwarf_Roof_Shingle_Steep",
+  "size": [
+   418.6,
+   502.8,
+   333.3
+  ],
+  "tris": 15640
+ },
+ {
+  "name": "SM_Dwarf_Dock_Straight",
+  "size": [
+   400.2,
+   202.6,
+   110.9
+  ],
+  "tris": 10400
+ },
+ {
+  "name": "SM_Dwarf_Dock_Post",
+  "size": [
+   44.2,
+   44.2,
+   170.0
+  ],
+  "tris": 516
+ },
+ {
+  "name": "SM_Dwarf_Market_Stall",
+  "size": [
+   214.0,
+   126.5,
+   200.4
+  ],
+  "tris": 3716
+ },
+ {
+  "name": "SM_Dwarf_Longship",
+  "size": [
+   1456.2,
+   300.3,
+   497.3
+  ],
+  "tris": 15372
  }
 ]
