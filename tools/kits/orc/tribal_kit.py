@@ -298,6 +298,161 @@ def bridge_tower():
     return P
 
 
+
+def tribal_stair(rise, name):
+    """Timber stair, run along +x (bottom at x = -run/2, top at +run/2), 1.6 m wide, with stringers, lattice rails and carved posts."""
+    P = Piece(name)
+    n = int(round(rise / 0.2667))
+    rs = rise / n
+    run = n * 0.46
+    for k in range(n):
+        x0 = -run / 2 + k * 0.46
+        P.blk((x0 + 0.23, 0, (k + 1) * rs - 0.06), (0.5, 1.45, 0.12), 'timber', bevel=0.02, lump=0.004, res=0.5, wonky=0.006, shade=(P.r.uniform(0.75, 0.95),) * 3)
+        P.blk((x0 + 0.02, 0, (k + 0.5) * rs - 0.06), (0.05, 1.4, rs), 'timber', bevel=0.01, res=0.6)
+    for sy in (-1, 1):
+        a = (-run / 2, sy * 0.78, 0.0)
+        b = (run / 2, sy * 0.78, rise)
+        P.beam((a[0], a[1], a[2] - 0.1), (b[0], b[1], b[2] - 0.1), 0.28, 'timber')
+        for k in range(0, n + 1, 3):
+            x = -run / 2 + k * 0.46
+            z = k * rs
+            P.blk((x, sy * 0.78, z + 0.55), (0.14, 0.14, 1.1), 'timber', bevel=0.02, res=0.6, wonky=0.004)
+        P.beam((-run / 2, sy * 0.78, 1.05), (run / 2, sy * 0.78, rise + 1.05), 0.1, 'timber')
+        P.beam((-run / 2, sy * 0.78, 0.55), (run / 2, sy * 0.78, rise + 0.55), 0.05, 'timber')
+        carved_post(P, -run / 2, sy * 0.78, 0, 1.6)
+        tusk(P, (-run / 2, sy * 0.78, 1.55), (0, sy * 0.1, 1), (-0.5, sy, 0.2), 0.7, 0.12)
+    return P
+
+
+def market_stall():
+    P = Piece('SM_OrcT_Market_Stall')
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            carved_post(P, sx * 1.4, sy * 0.9, 0, 2.6 if sy > 0 else 2.2)
+    # counter with a plank front and a shelf behind
+    P.blk((0, -0.9, 0.5), (2.6, 0.4, 1.0), 'timber', bevel=0.03, res=0.6, wonky=0.01)
+    P.blk((0, -0.9, 1.06), (2.8, 0.6, 0.1), 'timber', bevel=0.03, res=0.6, wonky=0.006)
+    P.blk((0, 0.8, 1.0), (2.6, 0.3, 0.08), 'timber', bevel=0.02, res=0.6)
+    P.blk((0, 0.8, 1.7), (2.6, 0.3, 0.08), 'timber', bevel=0.02, res=0.6)
+    # hide canopy sloping down to the front, scalloped fringe, tusks on the front posts
+    d = Vector((0, -1.0, -0.22)).normalized()
+    nrm = Vector((0, 0.22, 1.0)).normalized()
+    P.blk((0, 0.0, 2.55), (3.2, 2.7, 0.06), 'hide', basis=((1, 0, 0), nrm, d), bevel=0.02, lump=0.02, res=0.5, wonky=0.02)
+    x = -1.5
+    while x < 1.55:
+        P.blk((x, -1.38, 2.18), (0.22, 0.05, P.r.uniform(0.25, 0.45)), 'hide', bevel=0.015, res=0.5, wonky=0.01)
+        x += 0.3
+    P.beam((-1.6, -1.35, 2.2), (1.6, -1.35, 2.2), 0.1, 'timber', sag=0.04)
+    for sx in (-1, 1):
+        tusk(P, (sx * 1.4, -0.9, 2.15), (sx * 0.1, 0, 1), (sx, 0, 0.3), 0.9, 0.14)
+    for k in range(5):                      # goods on the counter: sacks, a crate, hanging strips
+        P.blk((-1.0 + k * 0.5, -0.9, 1.25), (0.32, 0.3, 0.3), 'hide', bevel=0.1, lump=0.02, res=0.5, wonky=0.03)
+    return P
+
+
+def market_table():
+    P = Piece('SM_OrcT_Market_Table')
+    P.blk((0, 0, 0.82), (2.0, 0.9, 0.1), 'timber', bevel=0.03, res=0.6, wonky=0.008)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            P.blk((sx * 0.85, sy * 0.35, 0.4), (0.12, 0.12, 0.8), 'timber', bevel=0.02, res=0.6, wonky=0.006)
+    P.blk((0, 0, 0.3), (1.7, 0.1, 0.1), 'timber', bevel=0.02, res=0.6)
+    for k in range(4):
+        P.blk((-0.6 + k * 0.4, 0.1 * (k % 2), 0.98), (0.26, 0.26, 0.26), 'hide' if k % 2 else 'bone', bevel=0.08, lump=0.02, res=0.5, wonky=0.02)
+    return P
+
+
+def lantern_post():
+    P = Piece('SM_OrcT_Lantern_Post')
+    P.blk((0, 0, 1.6), (0.26, 0.26, 3.2), 'timber', bevel=0.05, lump=0.008, res=0.5, wonky=0.01, chips=0.03)
+    P.blk((0, 0, 0.15), (0.5, 0.5, 0.3), 'stone', bevel=0.05, lump=0.01, res=0.5, wonky=0.015, chips=0.05)
+    sweep(P, [(0, 0, 3.0), (0.2, 0, 3.35), (0.65, 0, 3.55), (1.1, 0, 3.4)], 0.14, 0.08, 'timber')
+    tusk(P, (0, 0, 3.15), (-0.3, 0, 1), (-1, 0, 0.3), 0.8, 0.12)
+    P.blk((1.1, 0, 2.9), (0.3, 0.3, 0.45), 'iron', bevel=0.03, res=0.5)
+    P.blk((1.1, 0, 2.9), (0.2, 0.2, 0.3), 'bone', bevel=0.03, res=0.5)
+    P.blk((1.1, 0, 3.2), (0.4, 0.4, 0.08), 'iron', bevel=0.02, res=0.5)
+    spike(P, (1.1, 0, 3.24), (1.1, 0, 3.5), 0.2, 'iron')
+    return P
+
+
+def banner_pole():
+    P = Piece('SM_OrcT_Banner_Pole')
+    P.blk((0, 0, 2.5), (0.2, 0.2, 5.0), 'timber', bevel=0.04, lump=0.008, res=0.5, wonky=0.01)
+    P.blk((0, 0, 0.12), (0.7, 0.7, 0.24), 'stone', bevel=0.05, lump=0.01, res=0.5, wonky=0.015, chips=0.05)
+    P.beam((-0.9, 0, 4.7), (0.9, 0, 4.7), 0.11, 'timber', sag=0.03)
+    P.blk((0, 0.04, 3.7), (1.5, 0.03, 1.9), 'hide', bevel=0.01, lump=0.025, res=0.4, wonky=0.03)
+    x = -0.7
+    while x < 0.72:
+        spike(P, (x, 0.04, 2.8), (x, 0.04, 2.35 - P.r.uniform(0, 0.2)), 0.2, 'hide')
+        x += 0.28
+    tusk(P, (0, 0, 5.0), (0.1, 0, 1), (1, 0, 0.3), 0.8, 0.14)
+    return P
+
+
+def totem_post():
+    P = Piece('SM_OrcT_Totem_Post')
+    for k, (w, h) in enumerate(((0.8, 0.9), (0.7, 0.8), (0.62, 0.8), (0.55, 0.7))):
+        z = 0.1 + sum(hh for _, hh in ((0.8, 0.9), (0.7, 0.8), (0.62, 0.8), (0.55, 0.7))[:k]) + h / 2
+        P.blk((0, 0, z), (w, w, h - 0.04), 'timber', bevel=0.07, lump=0.012, res=0.5, wonky=0.015, chips=0.05)
+        P.blk((0, 0, z + h / 2 - 0.05), (w + 0.12, w + 0.12, 0.08), 'hide', bevel=0.02, res=0.5)
+        for sx in (-1, 1):   # a pair of small tusk-brows on each block
+            tusk(P, (sx * w / 2, -w / 2 - 0.02, z + 0.1), (sx * 0.4, -0.5, 0.3), (sx, 0, 0.8), 0.4 + 0.05 * k, 0.07)
+    P.blk((0, 0, 0.12), (1.0, 1.0, 0.24), 'stone', bevel=0.06, lump=0.012, res=0.5, wonky=0.02, chips=0.06)
+    for sx in (-1, 1):
+        tusk(P, (sx * 0.15, 0, 3.4), (sx * 0.3, 0, 1), (sx, 0, 0.3), 1.2, 0.18)
+    return P
+
+
+def well():
+    P = Piece('SM_OrcT_Well')
+    n = 12
+    for k in range(n):
+        a = 2 * math.pi * k / n
+        P.blk((1.0 * math.cos(a), 1.0 * math.sin(a), 0.5), (0.7, 0.45, 1.0), 'stone', basis=((-math.sin(a), math.cos(a), 0), (math.cos(a), math.sin(a), 0), (0, 0, 1)),
+              bevel=0.08, lump=0.02, res=0.5, wonky=0.04, chips=0.08)
+    for sx in (-1, 1):
+        carved_post(P, sx * 1.05, 0, 1.0, 3.3)
+    P.beam((-1.2, 0, 3.0), (1.2, 0, 3.0), 0.16, 'timber', sag=0.02)
+    P.blk((0.0, 0, 3.0), (0.28, 0.28, 0.28), 'iron', bevel=0.06, res=0.5)
+    R = roof_gable(2.6, 3.0, 'r', oh=0.4, pitch=55)
+    P.absorb(R, 0, 0, 0, 3.3)
+    return P
+
+
+def tribal_fence():
+    """4 m fence bay: carved posts, a lattice rail, and sharpened tips, like the balcony rails at ground level."""
+    P = Piece('SM_OrcT_Fence_4')
+    for x in (-1.95, 1.95):
+        P.blk((x, 0, 0.8), (0.2, 0.2, 1.6), 'timber', bevel=0.04, lump=0.006, res=0.5, wonky=0.01, chips=0.03)
+        spike(P, (x, 0, 1.55), (x, 0, 1.95), 0.2, 'timber')
+    lattice_rail(P, -1.95, 1.95, 0.0, 0.1, h=1.2)
+    return P
+
+
+def bridge_pylon():
+    """A tall open timber pylon (4x2) with crossbeams and tusk tops, to carry rope-bridge ends over a drop. Bridge deck height z = 5."""
+    P = Piece('SM_OrcT_Bridge_Pylon')
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            carved_post(P, sx * 1.7, sy * 0.8, 0, 6.2)
+            tusk(P, (sx * 1.7, sy * 0.8, 6.1), (0, sy * 0.15, 1), (sx * 0.4, sy, 0.3), 1.0, 0.16)
+        P.beam((sx * 1.7, -0.8, 0.4), (sx * 1.7, 0.8, 3.4), 0.18, 'timber')
+        P.beam((sx * 1.7, 0.8, 0.4), (sx * 1.7, -0.8, 3.4), 0.18, 'timber')
+    for z in (3.0, 5.0):
+        P.beam((-1.7, -0.8, z), (1.7, -0.8, z), 0.24, 'timber')
+        P.beam((-1.7, 0.8, z), (1.7, 0.8, z), 0.24, 'timber')
+        for sx in (-1, 1):
+            P.beam((sx * 1.7, -0.8, z), (sx * 1.7, 0.8, z), 0.24, 'timber')
+    x = -1.8
+    while x < 1.8:
+        P.blk((x + 0.15, 0, 5.1), (0.3, 1.9, 0.12), 'timber', bevel=0.02, res=0.5, wonky=0.006)
+        x += 0.31
+    lattice_rail(P, -1.7, 1.7, -0.8, 5.17, h=1.0)
+    lattice_rail(P, -1.7, 1.7, 0.8, 5.17, h=1.0)
+    frieze(P, -1.7, 1.7, -0.95, 4.9)
+    return P
+
+
 def build_all(mats):
     return [
         ('houses', tribal_house('SM_OrcT_House_Small', 7, 8, tiers=(2.8, 2.6), windows=(0.0,))),
@@ -306,18 +461,31 @@ def build_all(mats):
         ('towers', watch_tower()),
         ('modules', wall_lap('blank')), ('modules', wall_lap('door')), ('modules', wall_lap('window')),
         ('modules', post_piece()), ('modules', roof_front_gable()),
+        ('stairs', tribal_stair(3.2, 'SM_OrcT_Stair_3m2')), ('stairs', tribal_stair(1.6, 'SM_OrcT_Stair_1m6')),
+        ('props', market_stall()), ('props', market_table()), ('props', lantern_post()), ('props', banner_pole()), ('props', totem_post()),
+        ('props', well()), ('props', tribal_fence()), ('defence', bridge_pylon()),
         ('defence', tribal_wall()), ('defence', tribal_wall_corner()), ('defence', tribal_gate()), ('defence', bridge_tower()),
     ]
 
 
-def sheet(objs, outdir, w=2400, h=1500):
+def sheet(objs, outdir, w=2400, h=1500, name='tribal_kit_sheet.png', cam=None):
     scn = bpy.context.scene
     scn.render.engine = 'CYCLES'
     scn.cycles.samples = 24
     scn.cycles.device = 'CPU'
     scn.view_settings.view_transform = 'Standard'
     scn.render.resolution_x, scn.render.resolution_y = w, h
-    scn.render.filepath = os.path.join(outdir, 'tribal_kit_sheet.png')
+    scn.render.filepath = os.path.join(outdir, name)
+    if 'sun' in bpy.data.objects:
+        cam_loc, cam_tgt = cam if cam else ((30, -84, 32), (30, -6, 5))
+        co = bpy.data.objects['cam']
+        co.location = cam_loc
+        co.rotation_euler = (Vector(cam_tgt) - co.location).to_track_quat('-Z', 'Y').to_euler()
+        for o in bpy.data.objects:
+            if o.name.startswith('Plane'):
+                o.location = (cam_tgt[0], cam_tgt[1], -0.02)
+        bpy.ops.render.render(write_still=True)
+        return
     world = bpy.data.worlds.new('w')
     scn.world = world
     world.use_nodes = True
@@ -333,11 +501,13 @@ def sheet(objs, outdir, w=2400, h=1500):
     gm.use_nodes = True
     gm.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.12, 0.17, 0.08, 1)
     g.data.materials.append(gm)
-    cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam'))
-    bpy.context.collection.objects.link(cam)
+    cam_o = bpy.data.objects.new('cam', bpy.data.cameras.new('cam'))
+    bpy.context.collection.objects.link(cam_o)
+    cam_loc, cam_tgt = cam if cam else ((30, -84, 32), (30, -6, 5))
+    cam = cam_o
     cam.data.lens = 34
-    cam.location = (30, -84, 32)
-    tgt = Vector((30, -6, 5))
+    cam.location = cam_loc
+    tgt = Vector(cam_tgt)
     cam.rotation_euler = (tgt - cam.location).to_track_quat('-Z', 'Y').to_euler()
     scn.camera = cam
     bpy.ops.render.render(write_still=True)
@@ -371,7 +541,20 @@ def main(fbxdir, rdir):
     for n in ('SM_OrcT_Wall_Straight', 'SM_OrcT_Wall_Corner', 'SM_OrcT_Gatehouse', 'SM_OrcT_Bridge_Tower'):
         objs[n][1].location = (dx + 14, -17, 0)
         dx += 12
+    set_a = [n for n, (g, o) in objs.items() if g in ('houses', 'towers', 'modules') or n in ('SM_OrcT_Wall_Straight', 'SM_OrcT_Wall_Corner', 'SM_OrcT_Gatehouse', 'SM_OrcT_Bridge_Tower')]
+    for n, (g, o) in objs.items():
+        o.hide_render = n not in set_a and g in ('stairs', 'props', 'defence') and n not in ('SM_OrcT_Wall_Straight','SM_OrcT_Wall_Corner','SM_OrcT_Gatehouse','SM_OrcT_Bridge_Tower')
     sheet(objs, rdir)
+    # second sheet: stairs, props and the pylon, laid out in a row
+    for n, (g, o) in objs.items():
+        o.hide_render = n in set_a or not (g in ('stairs', 'props') or n == 'SM_OrcT_Bridge_Pylon')
+    x = 4
+    for n in ('SM_OrcT_Stair_3m2', 'SM_OrcT_Stair_1m6', 'SM_OrcT_Market_Stall', 'SM_OrcT_Market_Table', 'SM_OrcT_Lantern_Post', 'SM_OrcT_Banner_Pole',
+              'SM_OrcT_Totem_Post', 'SM_OrcT_Well', 'SM_OrcT_Fence_4', 'SM_OrcT_Bridge_Pylon'):
+        o = objs[n][1]
+        o.location = (x, -60, 0)
+        x += 7 if 'Stair_3m2' in n else 5
+    sheet(objs, rdir, name='tribal_props_sheet.png', cam=((x / 2 - 3, -104, 18), (x / 2 - 3, -60, 3)))
     for n, (g, o) in objs.items():
         print('%-30s %7d faces' % (n, len(o.data.polygons)))
 

@@ -33,3 +33,6 @@ Built from the hero house style, new names (`SM_OrcT_*`) so the earlier orc piec
 
 ## v7 (tribal defence set, thatch fix)
 Added `SM_OrcT_Wall_Straight` (4 m: rock base, timber hoarding tier with lattice slit, thatch lean-to), `SM_OrcT_Wall_Corner`, `SM_OrcT_Gatehouse` (8x4: corbelled rock passage, timber tier with front gallery, A-frame roof, tusks), `SM_OrcT_Bridge_Tower` (4x4, landing deck at z = 4.5 for the rope bridge). Roofs use finer thatch strands and a thatch ridge roll; the Tall house has a porch roof on its upper deck only.
+
+### Tribal v8
+Added stairs (`SM_OrcT_Stair_3m2`, `_1m6`), market stall and table, lantern post, banner pole, totem post, well, 4 m fence and bridge pylon. Preview: `tribal/tribal_props_sheet.png`. Colour/texture comes from the Unreal materials; previews use stand-in colours.
