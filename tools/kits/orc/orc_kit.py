@@ -349,7 +349,8 @@ class Piece:
 # Pieces
 # =====================================================================
 WT = 1.6        # fortification wall thickness
-WH = 3.3        # wall body height; merlons bring it to 4.05
+WH = 5.2        # wall body height; merlons bring it to about 6 m
+TH = 6.0        # one stacking step for towers (and the wall's total height)
 HT = 0.9        # house wall thickness
 
 
@@ -357,11 +358,51 @@ def merl_top(P, x0, x1, T, outer=1):
     P.merlons(x0, x1, outer * (T / 2 - 0.5) if outer > 0 else -T / 2, T / 2 if outer > 0 else -(T / 2 - 0.5), WH)
 
 
+
+def log_ends(P, x0, x1, y_face, z, step=1.5, out=0.3, both=True):
+    """Round log ends poking through a stone wall: tie beams made visible (orc trademark)."""
+    x = x0 + step / 2
+    while x < x1:
+        for s in ((1, -1) if both else (1,)):
+            P.blk((x + P.r.uniform(-0.05, 0.05), s * (y_face + out / 2 - 0.05), z + P.r.uniform(-0.04, 0.04)), (0.26, out + 0.1, 0.26), 'timber',
+                  bevel=0.05, lump=0.006, res=0.3, wonky=0.012, chips=0.04)
+        x += step
+
+
+def horn_post(P, x, y, h, lean=1.0, face='y'):
+    """A carved door post with a gently swept crest (not a spike): hewn shaft, iron ring, curved cap."""
+    P.blk((x, y, h / 2), (0.34, 0.34, h), 'timber', bevel=0.04, lump=0.008, res=0.4, wonky=0.012, chips=0.04)
+    P.blk((x, y, h * 0.55), (0.42, 0.42, 0.09), 'iron', bevel=0.02, res=0.4)
+    prev = Vector((x, y, h))
+    for k in range(1, 6):
+        t = k / 5
+        nxt = Vector((x + lean * 0.55 * t * t, y, h + 0.7 * t - 0.12 * t * t))
+        P.beam(prev, nxt, 0.3 * (1 - 0.6 * t) + 0.06, 'timber')
+        prev = nxt
+
+
+def awning(P, x, y, w, z, depth=1.0):
+    """A small shingled hood over a door on two brackets."""
+    d = Vector((0, 1.0, 0.45)).normalized()
+    nrm = Vector((0, -0.45, 1.0)).normalized()
+    for k in range(4):
+        xx = x - w / 2
+        while xx < x + w / 2:
+            x1 = min(xx + P.r.uniform(0.27, 0.4), x + w / 2)
+            c = Vector(((xx + x1) / 2, y - depth + 0.2 + k * 0.28, z + 0.1 + k * 0.28 * 0.45)) + nrm * 0.03
+            P.shingle(c, (1, 0, 0), nrm, d, x1 - xx + 0.02, 0.5)
+            xx = x1
+    for sx in (-1, 1):
+        P.beam((x + sx * (w / 2 - 0.1), y + 0.1, z - 0.9), (x + sx * (w / 2 - 0.1), y - depth + 0.1, z - 0.05), 0.14, 'timber', sag=0.0)
+
+
 def wall_straight(name='SM_Orc_Wall_Straight'):
     P = Piece(name)
     P.stone_wall(-2, 2, 0, WH, WT)
     P.merlons(-2, 2, WT / 2 - 0.5, WT / 2, WH)
     P.box(-2, -WT / 2 + 0.02, WH - 0.001, 2, WT / 2 - 0.55, WH + 0.04, 'timber', j=0.004)  # plank walk edge
+    log_ends(P, -2, 2, WT / 2, WH - 0.9, step=2.0)
+    log_ends(P, -2, 2, WT / 2, 1.9, step=2.0, out=0.0)
     return P
 
 
@@ -455,27 +496,50 @@ def add_rot(P, Q, cx, cy, rot, dz=0.0):
 def tower_square(kind):
     names = {'base': 'SM_Orc_Tower_Base', 'door': 'SM_Orc_Tower_Base_Door', 'mid': 'SM_Orc_Tower_Mid', 'top': 'SM_Orc_Tower_Top'}
     P = Piece(names[kind])
-    H = 4.0
-    door = [(-0.9, 0.9, 0, 2.4), (-0.75, 0.75, 2.4, 2.9), (-0.55, 0.55, 2.9, 3.25)]   # corbelled arch
-    slit = [(-0.12, 0.12, 1.2, 2.7)]
+    H = TH
+    door = [(-1.0, 1.0, 0, 2.9), (-0.85, 0.85, 2.9, 3.5), (-0.65, 0.65, 3.5, 3.95)]   # corbelled arch
+    slit = [(-0.13, 0.13, 1.8, 4.2)]
     front = door if kind == 'door' else slit if kind == 'mid' else []
-    side = slit if kind in ('mid', 'top') else []
     # four 1 m thick walls forming a ring: front/back span the full width, sides fit between
     Q = Piece('t', seed=1); Q.stone_wall(-2, 2, 0, H, 1.0, holes=front); add_rot(P, Q, 0, -1.5, 0)
     Q = Piece('t', seed=2); Q.stone_wall(-2, 2, 0, H, 1.0, holes=[]);    add_rot(P, Q, 0, 1.5, 0)
     Q = Piece('t', seed=3); Q.stone_wall(-1, 1, 0, H, 1.0, holes=[]);    add_rot(P, Q, -1.5, 0, 90)
     Q = Piece('t', seed=4); Q.stone_wall(-1, 1, 0, H, 1.0, holes=[]);    add_rot(P, Q, 1.5, 0, 90)
     if kind == 'door':
-        Q = Piece('t', seed=5); Q.frame(-0.9, 0.9, 0, 2.4, 1.0); add_rot(P, Q, 0, -1.5, 0)
+        Q = Piece('t', seed=5); Q.frame(-1.0, 1.0, 0, 2.9, 1.0); add_rot(P, Q, 0, -1.5, 0)
+        horn_post(P, -1.55, -2.15, 3.6, lean=-1)
+        horn_post(P, 1.55, -2.15, 3.6, lean=1)
     for k in range(4):   # tie beams under the floor above
         P.box(-1.0, -1.0 + k * 0.55 - 0.1, H - 0.4, 1.0, -1.0 + k * 0.55 + 0.1, H - 0.2, 'timber', j=0.006)
+    # log ends through the stone on every face, one band per tower
+    for rot in (0, 90, 180, 270):
+        Q = Piece('t', seed=rot + 11)
+        log_ends(Q, -1.6, 1.6, 2.0, 3.2 if kind != 'mid' else 1.1, step=1.6, out=0.28, both=False)
+        add_rot(P, Q, 0, 0, rot)
+    if kind == 'mid':    # a shuttered upper window on each wall, in carved timber
+        for rot in (0, 90, 180, 270):
+            Q = Piece('t', seed=rot + 21)
+            Q.box(-0.5, 2.0, 4.6, 0.5, 2.12, 4.7, 'timber')
+            Q.box(-0.5, 2.0, 5.5, 0.5, 2.12, 5.6, 'timber')
+            Q.box(-0.5, 2.0, 4.6, -0.4, 2.12, 5.6, 'timber')
+            Q.box(0.4, 2.0, 4.6, 0.5, 2.12, 5.6, 'timber')
+            add_rot(P, Q, 0, 0, rot)
     if kind == 'top':
         P.box(-1.0, -1.0, H - 0.2, 1.0, 1.0, H, 'timber')
+        # a corbel ring under the parapet: stone brackets stepping out
+        for rot in (0, 90, 180, 270):
+            Q = Piece('t', seed=rot + 31)
+            x = -1.7
+            while x < 1.8:
+                Q.blk((x, 2.0 + 0.22, H - 0.55), (0.55, 0.5, 0.7), 'stone', bevel=0.05, lump=0.012, res=0.4, wonky=0.012, chips=0.07)
+                Q.blk((x, 2.0 + 0.3, H - 0.12), (0.7, 0.62, 0.24), 'stone', bevel=0.04, lump=0.012, res=0.4, wonky=0.012, chips=0.07)
+                x += 0.9
+            add_rot(P, Q, 0, 0, rot)
         Q = Piece('t', seed=6)
-        Q.merlons(-2, 2, 1.5, 2.0, 0, h=0.8, w=0.8, gap=0.55)
+        Q.merlons(-2, 2, 1.5, 2.0, 0, h=0.9, w=0.8, gap=0.55)
         add_rot(P, Q, 0, 0, 0, H); add_rot(P, Q, 0, 0, 180, H)
         Q = Piece('t', seed=7)
-        Q.merlons(-1.5, 1.5, 1.5, 2.0, 0, h=0.8, w=0.8, gap=0.55)
+        Q.merlons(-1.5, 1.5, 1.5, 2.0, 0, h=0.9, w=0.8, gap=0.55)
         add_rot(P, Q, 0, 0, 90, H); add_rot(P, Q, 0, 0, 270, H)
     return P
 
@@ -484,7 +548,7 @@ def tower_roof():
     P = Piece('SM_Orc_Tower_Roof_Hip')
     oh = 0.7
     half = 2 + oh
-    ht = 3.6
+    ht = 5.4
     # shingle rows on four planes
     pyramid(P, half, ht, 0.02)
     # timber wall plate under the eaves
@@ -492,8 +556,15 @@ def tower_roof():
     P.box(-2.1, 1.9, 0, 2.1, 2.1, 0.3, 'timber', j=0.005)
     P.box(-2.1, -1.9, 0, -1.9, 1.9, 0.3, 'timber', j=0.005)
     P.box(1.9, -1.9, 0, 2.1, 1.9, 0.3, 'timber', j=0.005)
-    P.beam((0, 0, ht - 0.1), (0, 0, ht + 1.4), 0.18, 'timber')
-    P.box(-0.35, -0.35, ht + 1.0, 0.35, 0.35, ht + 1.12, 'iron')
+    P.beam((0, 0, ht - 0.1), (0, 0, ht + 1.0), 0.2, 'timber')
+    for sgn in (-1, 1):   # a swept crest of two curved timbers
+        prev = Vector((0, 0, ht + 0.9))
+        for k in range(1, 6):
+            t = k / 5
+            nxt = Vector((sgn * 0.7 * t * t, 0, ht + 0.9 + 0.9 * t))
+            P.beam(prev, nxt, 0.2 * (1 - 0.6 * t) + 0.05, 'timber')
+            prev = nxt
+    P.blk((0, 0, ht + 0.45), (0.38, 0.38, 0.09), 'iron', bevel=0.02, res=0.4)
     return P
 
 
@@ -543,41 +614,36 @@ def rotv(v, ca, sa):
     return Vector((v[0] * ca - v[1] * sa, v[0] * sa + v[1] * ca, v[2]))
 
 
-def roof_gable(W, D, name, oh=0.6, pitch=42, hall=False):
-    """Roof on a W x D footprint (ridge along x). Pivot: centre, at the wall top."""
+def roof_gable(W, D, name, oh=0.9, pitch=50, hall=False):
+    """Steep roof on a W x D footprint (ridge along x), eaves flicked up at the foot. Pivot: centre, at the wall top."""
     P = Piece(name)
     r = P.r
     hd = D / 2 + oh
-    hw = W / 2 + 0.4
-    rise = (D / 2 + oh) * math.tan(math.radians(pitch))
-    ht = rise - oh * math.tan(math.radians(pitch)) * 0
-    ez = -0.3
-    # solid roof volume
-    poly = [(-hd, ez), (0, ez + rise), (hd, ez), (hd - 0.15, 0.0), (-hd + 0.15, 0.0)]
-    poly = [(-hd, ez), (-hd + 0.0, ez), (-(D / 2), 0.0), (D / 2, 0.0), (hd, ez), (0, ez + rise)]
-    P.tri_prism(poly[::-1] if False else [(-hd, ez), (0, ez + rise), (hd, ez), (D / 2, 0.0), (-D / 2, 0.0)], -hw, hw, 'timber')
-    # shingles on both slopes
-    S = math.hypot(hd, rise)
-    d = Vector((0, hd, rise)).normalized()
+    hw = W / 2 + 0.5
+    rise = hd * math.tan(math.radians(pitch))
+    ez = -0.4
+    # profile (y, z) from the eave to the ridge; the lower 30% is flatter (the flick)
+    prof = [(hd, ez), (hd * 0.68, ez + rise * 0.20), (0.0, ez + rise)]
+    poly = [(-hd, ez), (-hd * 0.68, ez + rise * 0.20), (0, ez + rise), (hd * 0.68, ez + rise * 0.20), (hd, ez), (D / 2, 0.0), (-D / 2, 0.0)]
+    P.tri_prism(poly, -hw, hw, 'timber')
     for side in (1, -1):
-        dd = Vector((0, side * d.y, d.z))
-        nn = Vector((0, -side * -d.z * -1, 0))
-        nrm = Vector((0, side * rise, hd)).normalized()
-        rows = int(S / 0.4)
-        for k in range(rows):
-            t = k * 0.4 + 0.2
-            y = side * (hd - t * hd / S)
-            z = ez + t * rise / S
-            x = -hw
-            off = 0.0 if k % 2 else 0.17
-            x += off
-            while x < hw - 0.05:
-                sw = r.uniform(0.27, 0.4)
-                x1 = min(x + sw, hw)
-                if x1 - x > 0.08:
-                    cen = Vector(((x + x1) / 2, y, z)) + nrm * 0.03
-                    P.shingle(cen, (1, 0, 0), nrm, Vector((0, -side * hd, rise)).normalized(), (x1 - x) + 0.02, 0.52, moss=0.05)
-                x = x1
+        for (y0, z0), (y1, z1) in zip(prof, prof[1:]):
+            dvec = Vector((0, -side * (y0 - y1), z1 - z0))
+            S = dvec.length
+            d = dvec.normalized()
+            nrm = Vector((0, side * (z1 - z0), (y0 - y1))).normalized()
+            rows = max(1, int(S / 0.4))
+            for k in range(rows):
+                t = (k + 0.5) * S / rows
+                y = side * y0 + (-side * (y0 - y1)) * (t / S)
+                z = z0 + (z1 - z0) * (t / S)
+                x = -hw + (0.0 if k % 2 else 0.17)
+                while x < hw - 0.05:
+                    x1 = min(x + r.uniform(0.27, 0.4), hw)
+                    if x1 - x > 0.08:
+                        cen = Vector(((x + x1) / 2, y, z)) + nrm * 0.03
+                        P.shingle(cen, (1, 0, 0), nrm, d, (x1 - x) + 0.02, 0.56, moss=0.05)
+                    x = x1
     # rafter tails along both eaves, and curved brackets under them
     for s_ in (1, -1):
         x = -hw + 0.3
@@ -586,70 +652,114 @@ def roof_gable(W, D, name, oh=0.6, pitch=42, hall=False):
             x += 0.62
         x = -hw + 0.9
         while x < hw - 0.5:
-            P.beam((x, s_ * (D / 2 - 0.02), -0.5), (x, s_ * (hd - 0.05), ez + 0.02), 0.13, 'timber', sag=0.03 * 0)
+            P.beam((x, s_ * (D / 2 - 0.02), -0.6), (x, s_ * (hd - 0.05), ez + 0.02), 0.15, 'timber', sag=0.0)
+            P.beam((x, s_ * (D / 2 - 0.02), -1.4), (x, s_ * (D / 2 + 0.55), -0.4), 0.12, 'timber')
             x += 1.8
     # ridge cap
-    P.box(-hw - 0.1, -0.12, ez + rise - 0.05, hw + 0.1, 0.12, ez + rise + 0.2, 'timber', j=0.006)
-    # eave fascia boards
-    for s in (1, -1):
+    P.box(-hw - 0.1, -0.14, ez + rise - 0.05, hw + 0.1, 0.14, ez + rise + 0.24, 'timber', j=0.006)
+    for s in (1, -1):    # eave fascia
         P.box(-hw, s * hd - 0.05 if s > 0 else -hd - 0.05, ez - 0.14, hw, s * hd + 0.05 if s > 0 else -hd + 0.05, ez + 0.12, 'timber', j=0.004)
-    # upswept ridge ends (bargeboard 'horns'), gentle curve
+    # swept ridge ends, a little longer and bolder than before; a carved cross-beam under the gable
     for s in (1, -1):
         prev = Vector((s * (hw + 0.1), 0, ez + rise + 0.07))
-        for k in range(1, 6):
-            t = k / 5
-            nxt = Vector((s * (hw + 0.1 + 0.55 * t), 0, ez + rise + 0.07 + 0.75 * t * t))
-            P.beam(prev, nxt, 0.22 * (1 - 0.55 * t) + 0.06, 'timber')
+        for k in range(1, 7):
+            t = k / 6
+            nxt = Vector((s * (hw + 0.1 + 0.75 * t), 0, ez + rise + 0.07 + 1.0 * t * t))
+            P.beam(prev, nxt, 0.26 * (1 - 0.55 * t) + 0.06, 'timber')
             prev = nxt
-    # smoke louver on halls
+        P.beam((s * (hw - 0.05), -D / 2 + 0.3, ez + rise * 0.28), (s * (hw - 0.05), D / 2 - 0.3, ez + rise * 0.28), 0.2, 'timber', sag=0.04)
+        P.beam((s * (hw - 0.05), 0, ez + rise * 0.28), (s * (hw - 0.05), 0, ez + rise * 0.9), 0.17, 'timber')
     if hall:
         z0 = ez + rise
         for dx in (-0.3, 0.3):
-            P.box(dx - 0.06, -0.45, z0, dx + 0.06, 0.45, z0 + 0.5, 'timber', j=0.004)
-        P.box(-0.55, -0.55, z0 + 0.5, 0.55, 0.55, z0 + 0.65, 'roof', topin=0.15)
+            P.box(dx - 0.06, -0.45, z0, dx + 0.06, 0.45, z0 + 0.6, 'timber', j=0.004)
+        P.box(-0.65, -0.65, z0 + 0.6, 0.65, 0.65, z0 + 0.78, 'roof', topin=0.15)
+        for sx in (-1, 1):
+            horn = Vector((sx * 0.65, 0, z0 + 0.78))
+            P.beam(horn, horn + Vector((sx * 0.4, 0, 0.5)), 0.12, 'timber')
     return P
 
 
-def house_shell(W, D, name, door_x=0.0, windows=(), hall=False):
-    """Hollow stone shell, 4 m tall, pivot centre, z=0. Door on the front (y = -D/2)."""
+def house_shell(W, D, name, door_x=0.0, windows=(), hall=False, H=6.0):
+    """Hollow shell, pivot centre, z=0. Stone storey with a heavy timber-framed upper storey (jettied on the front),
+    door on the front (y = -D/2) with carved posts and a hood. H is the wall height (roof pivots there)."""
     P = Piece(name)
-    H = 4.0
     T = HT
-    dw = 1.0 if not hall else 1.6
-    dh = 2.5 if not hall else 3.3
+    dw = 1.1 if not hall else 1.8
+    dh = 2.9 if not hall else 3.8
+    zs = 3.8 if not hall else 4.6           # top of the stone storey
     front_holes = [(door_x - dw / 2, door_x + dw / 2, 0, dh * 0.8),
                    (door_x - dw / 2 + 0.15, door_x + dw / 2 - 0.15, dh * 0.8, dh)]
     for wx in windows:
-        front_holes.append((wx - 0.35, wx + 0.35, 1.5, 2.5))
-    back_holes = [(wx - 0.35, wx + 0.35, 1.5, 2.5) for wx in windows]
+        front_holes.append((wx - 0.35, wx + 0.35, 1.7, 2.7))
+    back_holes = [(wx - 0.35, wx + 0.35, 1.7, 2.7) for wx in windows]
+
     def wall(length, holes, cx, cy, rot):
         Q = Piece('t', seed=int(cx * 3 + cy * 5 + length) + 9)
-        Q.stone_wall(-length / 2, length / 2, 0, H, T, holes=holes)
-        for hx0, hx1, hz0, hz1 in holes:
-            pass
+        Q.stone_wall(-length / 2, length / 2, 0, zs, T, holes=holes)
         P.absorb(Q, cx, cy, rot)
     wall(W, front_holes, 0, -D / 2 + T / 2, 0)
     wall(W, back_holes, 0, D / 2 - T / 2, 0)
     wall(D - 2 * T, [], -W / 2 + T / 2, 0, 90)
     wall(D - 2 * T, [], W / 2 - T / 2, 0, 90)
-    # door frame and lintel beam in front; window shutters/sills
+    # timber-framed upper storey: plank infill, posts every ~2 m, rails, and diagonal braces
+    def upper(length, cx, cy, rot, jet):
+        Q = Piece('u', seed=int(cx * 7 + cy * 3 + length) + 4)
+        n = max(2, round(length / 2.0))
+        step = length / n
+        z0, z1 = zs, H
+        x = -length / 2
+        while x < length / 2 - 0.02:
+            wd = min(Q.r.uniform(0.18, 0.28), length / 2 - x)
+            Q.blk((x + wd / 2, jet * 1.0, (z0 + z1) / 2), (wd - 0.012, 0.16, z1 - z0 - 0.02 - Q.r.uniform(0, 0.03)), 'timber', bevel=0.02, lump=0.006,
+                  res=0.5, wonky=0.004, chips=0.02, shade=(0.8, 0.8, 0.8))
+            x += wd
+        for k in range(n + 1):
+            px = -length / 2 + k * step
+            px = min(max(px, -length / 2 + 0.12), length / 2 - 0.12)
+            Q.blk((px, jet * 1.0 + 0.06, (z0 + z1) / 2), (0.24, 0.3, z1 - z0), 'timber', bevel=0.03, lump=0.006, res=0.5, wonky=0.008, chips=0.03)
+        for zz in (z0 + 0.12, z1 - 0.12):
+            Q.blk((0, jet * 1.0 + 0.06, zz), (length, 0.3, 0.24), 'timber', bevel=0.03, lump=0.006, res=0.5, wonky=0.008, chips=0.03)
+        for k in range(n):
+            xa, xb = -length / 2 + k * step + 0.2, -length / 2 + (k + 1) * step - 0.2
+            if k % 2:
+                xa, xb = xb, xa
+            Q.beam((xa, jet * 1.0 + 0.1, z0 + 0.25), (xb, jet * 1.0 + 0.1, z1 - 0.25), 0.15, 'timber')
+            Q.peg(xa, jet * 1.0 + 0.27, z0 + 0.25, 'y')
+        # a small shuttered window in the middle bay (not on the end walls)
+        P.absorb(Q, cx, cy, rot)
+    upper(W, 0, -D / 2 + T / 2, 0, -0.25)
+    upper(W, 0, D / 2 - T / 2, 0, 0.0)
+    upper(D - 2 * T, -W / 2 + T / 2, 0, 90, 0.0)
+    upper(D - 2 * T, W / 2 - T / 2, 0, 90, 0.0)
+    # a jetty beam course where the timber storey starts on the front, with joist ends
+    P.blk((0, -D / 2 - 0.12, zs - 0.12), (W + 0.1, 0.36, 0.26), 'timber', bevel=0.04, lump=0.008, res=0.5, wonky=0.01, chips=0.04)
+    x = -W / 2 + 0.2
+    while x < W / 2:
+        P.blk((x, -D / 2 - 0.34, zs - 0.12), (0.14, 0.2, 0.18), 'timber', bevel=0.03, lump=0.004, res=0.5, wonky=0.006)
+        x += 0.5
+    # door frame, carved posts and hood
     yf = -D / 2
-    P.box(door_x - dw / 2 - 0.2, yf - 0.1, 0, door_x - dw / 2, yf + T + 0.02, dh + 0.2, 'timber', j=0.006)
-    P.box(door_x + dw / 2, yf - 0.1, 0, door_x + dw / 2 + 0.2, yf + T + 0.02, dh + 0.2, 'timber', j=0.006)
-    P.box(door_x - dw / 2 - 0.2, yf - 0.12, dh, door_x + dw / 2 + 0.2, yf + T + 0.02, dh + 0.2, 'timber', j=0.006)
+    Q = Piece('t', seed=3)
+    Q.frame(door_x - dw / 2, door_x + dw / 2, 0, dh, T)
+    P.absorb(Q, 0, yf + T / 2)
+    horn_post(P, door_x - dw / 2 - 0.65, yf - 0.35, dh + 0.9, lean=-1)
+    horn_post(P, door_x + dw / 2 + 0.65, yf - 0.35, dh + 0.9, lean=1)
+    awning(P, door_x, yf - 0.2, dw + 1.3, dh + 0.55, depth=0.9)
     for wx in windows:
         for yy in (yf, D / 2 - T):
-            P.box(wx - 0.5, yy - 0.06, 1.4, wx + 0.5, yy + T + 0.06, 1.5, 'stone', j=0.01)    # sill
-            P.box(wx - 0.45, yy - 0.08, 2.5, wx + 0.45, yy + T + 0.08, 2.75, 'timber', j=0.006)
+            P.box(wx - 0.5, yy - 0.06, 1.6, wx + 0.5, yy + T + 0.06, 1.7, 'stone', j=0.01)    # sill
+            P.box(wx - 0.45, yy - 0.08, 2.7, wx + 0.45, yy + T + 0.08, 2.95, 'timber', j=0.006)
     # top plate (the roof rests on it)
-    P.box(-W / 2 - 0.05, -D / 2 - 0.05, H, W / 2 + 0.05, -D / 2 + 0.2, H + 0.18, 'timber', j=0.005)
-    P.box(-W / 2 - 0.05, D / 2 - 0.2, H, W / 2 + 0.05, D / 2 + 0.05, H + 0.18, 'timber', j=0.005)
-    if hall:  # buttress piers on the long walls
+    P.box(-W / 2 - 0.05, -D / 2 - 0.05, H, W / 2 + 0.05, -D / 2 + 0.25, H + 0.2, 'timber', j=0.005)
+    P.box(-W / 2 - 0.05, D / 2 - 0.25, H, W / 2 + 0.05, D / 2 + 0.05, H + 0.2, 'timber', j=0.005)
+    if hall:  # buttress piers on the long walls, stepped
         for k in range(1, int(W // 4)):
             x = -W / 2 + k * 4
             for s in (-1, 1):
-                y0, y1 = (-D / 2 - 0.5, -D / 2 + 0.05) if s < 0 else (D / 2 - 0.05, D / 2 + 0.5)
-                P.box(x - 0.35, y0, 0, x + 0.35, y1, H - 0.4, 'stone', j=0.02, topin=0.12)
+                y0, y1 = (-D / 2 - 0.55, -D / 2 + 0.05) if s < 0 else (D / 2 - 0.05, D / 2 + 0.55)
+                P.box(x - 0.4, y0, 0, x + 0.4, y1, zs - 0.4, 'stone', j=0.02, topin=0.12)
+                P.box(x - 0.3, y0 + 0.1 * (1 if s < 0 else 0), zs - 0.4, x + 0.3, y1 - 0.1 * (1 if s > 0 else 0), zs + 0.1, 'stone', j=0.02)
     return P
 
 
@@ -666,44 +776,52 @@ def floor_slab():
 def hall_arch():
     """A timber bent for the great hall: two posts and a curved cruck-like arch across 8 m."""
     P = Piece('SM_Orc_Hall_Arch_8m')
-    for s in (-1, 1):
-        P.box(s * 3.8 - 0.25, -0.25, 0, s * 3.8 + 0.25, 0.25, 3.8, 'timber', j=0.01)
-        P.box(s * 3.8 - 0.4, -0.4, 0, s * 3.8 + 0.4, 0.4, 0.5, 'stone', j=0.01, topin=0.06)
-    prev = Vector((-3.8, 0, 3.7))
+    for s_ in (-1, 1):
+        P.box(s_ * 3.8 - 0.28, -0.28, 0, s_ * 3.8 + 0.28, 0.28, 5.8, 'timber', j=0.01)
+        P.box(s_ * 3.8 - 0.45, -0.45, 0, s_ * 3.8 + 0.45, 0.45, 0.55, 'stone', j=0.01, topin=0.06)
+    prev = Vector((-3.8, 0, 5.7))
     for k in range(1, 13):
         t = k / 12
-        x = -3.8 + 7.6 * t
-        z = 3.7 + 1.9 * math.sin(math.pi * t) ** 0.85
-        nxt = Vector((x, 0, z))
-        P.beam(prev, nxt, 0.36, 'timber', up=(0, 1, 0))
+        nxt = Vector((-3.8 + 7.6 * t, 0, 5.7 + 2.6 * math.sin(math.pi * t) ** 0.85))
+        P.beam(prev, nxt, 0.4, 'timber', up=(0, 1, 0))
         prev = nxt
-    P.beam((-1.2, 0, 4.6), (1.2, 0, 4.6), 0.2, 'timber', sag=0.03)
+    P.beam((-1.4, 0, 7.2), (1.4, 0, 7.2), 0.22, 'timber', sag=0.04)
     for t in (0.2, 0.5, 0.8):
-        P.peg(-3.8 + 7.6 * t, -0.2, 3.7 + 1.9 * math.sin(math.pi * t) ** 0.85, 'y')
+        P.peg(-3.8 + 7.6 * t, -0.22, 5.7 + 2.6 * math.sin(math.pi * t) ** 0.85, 'y')
     return P
 
 
 def gatehouse():
-    """Gatehouse 8 wide x 4 deep x 4 tall with a corbelled-arch passage; set a wall-top on it."""
+    """Gatehouse 8 wide x 4 deep x 6 tall with a corbelled-arch passage; carved beam and posts on the front."""
     P = Piece('SM_Orc_Gatehouse')
-    holes = []
-    z = 0.0
-    wd = 1.7
-    steps = [(0, 2.4, 1.7), (2.4, 2.9, 1.6), (2.9, 3.3, 1.35), (3.3, 3.65, 0.95)]
-    for a, b, hw in steps:
-        holes.append((-hw, hw, a, b))
+    steps = [(0, 3.0, 1.8), (3.0, 3.6, 1.7), (3.6, 4.1, 1.4), (4.1, 4.5, 1.0)]
+    holes = [(-hw, hw, a, b) for a, b, hw in steps]
     Q = Piece('t', seed=88)
-    Q.stone_wall(-4, 4, 0, 4.0, 4.0, holes=holes)
+    Q.stone_wall(-4, 4, 0, TH, 4.0, holes=holes)
     P.absorb(Q)
-    for s in (-1, 1):                 # heavy timber frame at both faces
-        y0, y1 = (2.0 - 0.02, 2.14) if s > 0 else (-2.14, -2.0 + 0.02)
-        P.box(-1.9, y0, 0, -1.7, y1, 2.55, 'timber', j=0.006)
-        P.box(1.7, y0, 0, 1.9, y1, 2.55, 'timber', j=0.006)
-        P.box(-1.9, y0, 2.4, 1.9, y1, 2.6, 'timber', j=0.006)
+    for s_ in (-1, 1):                # heavy timber frame at both faces
+        y0, y1 = (2.0 - 0.02, 2.16) if s_ > 0 else (-2.16, -2.0 + 0.02)
+        P.box(-2.0, y0, 0, -1.8, y1, 3.15, 'timber', j=0.006)
+        P.box(1.8, y0, 0, 2.0, y1, 3.15, 'timber', j=0.006)
+        P.box(-2.0, y0, 3.0, 2.0, y1, 3.2, 'timber', j=0.006)
     for k in range(7):                # ceiling beams across the passage
-        P.box(-1.6, -2 + 0.3 + k * 0.55 - 0.12, 3.55, 1.6, -2 + 0.3 + k * 0.55 + 0.12, 3.75, 'timber', j=0.006)
-    P.merlons(-4, 4, 1.5, 2.0, 4.0, h=0.75, w=1.0, gap=0.7)
-    P.merlons(-4, 4, -2.0, -1.5, 4.0, h=0.75, w=1.0, gap=0.7)
+        P.box(-1.7, -2 + 0.3 + k * 0.55 - 0.12, 4.45, 1.7, -2 + 0.3 + k * 0.55 + 0.12, 4.65, 'timber', j=0.006)
+    # a carved crest beam over the arch, swept up at both ends, with log ends under it
+    P.beam((-2.3, -2.25, 5.0), (2.3, -2.25, 5.0), 0.34, 'timber', sag=0.05)
+    for s_ in (-1, 1):
+        prev = Vector((s_ * 2.3, -2.25, 5.0))
+        for k in range(1, 6):
+            t = k / 5
+            nxt = Vector((s_ * (2.3 + 0.7 * t), -2.25, 5.0 + 0.9 * t * t))
+            P.beam(prev, nxt, 0.3 * (1 - 0.55 * t) + 0.06, 'timber')
+            prev = nxt
+    horn_post(P, -2.9, -2.4, 3.2, lean=-1)
+    horn_post(P, 2.9, -2.4, 3.2, lean=1)
+    Q = Piece('t', seed=5)
+    log_ends(Q, -3.5, 3.5, 2.0, 5.2, step=1.75, out=0.3, both=False)
+    P.absorb(Q)
+    P.merlons(-4, 4, 1.5, 2.0, TH, h=0.8, w=1.0, gap=0.7)
+    P.merlons(-4, 4, -2.0, -1.5, TH, h=0.8, w=1.0, gap=0.7)
     return P
 
 
@@ -714,8 +832,8 @@ def gate_doors():
         x0 = 0.02 if s > 0 else -1.62
         for k in range(8):
             xa = x0 + k * 0.2
-            P.box(xa, -0.15, 0, xa + 0.19, 0.15, 2.35 + (0.0 if k % 2 else 0.04), 'timber', j=0.006)
-        for z in (0.5, 1.2, 1.9):
+            P.box(xa, -0.15, 0, xa + 0.19, 0.15, 3.2 + (0.0 if k % 2 else 0.05), 'timber', j=0.006)
+        for z in (0.6, 1.6, 2.6):
             P.box(x0, -0.2, z, x0 + 1.6, 0.2, z + 0.16, 'iron', j=0.004)
         P.box(x0 + (1.2 if s > 0 else 0.25), -0.24, 1.1, x0 + (1.3 if s > 0 else 0.35), 0.24, 1.2, 'iron')
     return P
@@ -842,8 +960,8 @@ def sheet(objs, outdir, w=2400, h=1500):
     cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam'))
     bpy.context.collection.objects.link(cam)
     cam.data.type = 'ORTHO'
-    cam.data.ortho_scale = 66
-    cam.location = (31, -58, 60)
+    cam.data.ortho_scale = 78
+    cam.location = (31, -62, 66)
     cam.rotation_euler = (math.radians(55), 0, 0)
     scn.view_settings.view_transform = 'Standard'
     scn.camera = cam
@@ -861,12 +979,12 @@ def main(fbxdir, rdir):
         ('stairs', stairs_straight()), ('stairs', landing()),
         ('towers', tower_square('base')), ('towers', tower_square('door')), ('towers', tower_square('mid')),
         ('towers', tower_square('top')), ('towers', tower_roof()),
-        ('houses', house_shell(8, 4, 'SM_Orc_House_Small_8x4', 0.0, (-2.5, 2.5))),
-        ('houses', house_shell(12, 4, 'SM_Orc_House_Long_12x4', -2.0, (-5, 1.5, 4.5))),
-        ('houses', house_shell(16, 8, 'SM_Orc_Hall_Great_16x8', 0.0, (-6, -3, 3, 6), hall=True)),
+        ('houses', house_shell(8, 4, 'SM_Orc_House_Small_8x4', 0.0, (-2.5, 2.5), H=6.0)),
+        ('houses', house_shell(12, 4, 'SM_Orc_House_Long_12x4', -2.0, (-5, 1.5, 4.5), H=6.0)),
+        ('houses', house_shell(16, 8, 'SM_Orc_Hall_Great_16x8', 0.0, (-6, -3, 3, 6), hall=True, H=8.0)),
         ('houses', roof_gable(8, 4, 'SM_Orc_Roof_Gable_8x4')),
         ('houses', roof_gable(12, 4, 'SM_Orc_Roof_Gable_12x4')),
-        ('houses', roof_gable(16, 8, 'SM_Orc_Roof_Gable_Hall_16x8', oh=0.8, pitch=38, hall=True)),
+        ('houses', roof_gable(16, 8, 'SM_Orc_Roof_Gable_Hall_16x8', oh=1.0, pitch=46, hall=True)),
         ('houses', hall_arch()), ('houses', floor_slab()),
         ('clutter', barrel()), ('clutter', crate()), ('clutter', hide_rack()), ('clutter', weapon_rack()),
         ('clutter', fire_pit()), ('clutter', fence()), ('clutter', bench()), ('clutter', firewood()),
@@ -885,7 +1003,7 @@ def main(fbxdir, rdir):
                                  axis_forward='-Y', axis_up='Z', mesh_smooth_type='FACE',
                                  add_leaf_bones=False, bake_space_transform=False)
     # lay out the preview sheet (not exported): roofs sit on their shells
-    rows = {'walls': 0, 'stairs': 7, 'towers': 16, 'houses': 30, 'clutter': 44}
+    rows = {'walls': 0, 'stairs': 7, 'towers': 16, 'houses': 36, 'clutter': 56}
     nxt = {k: 0.0 for k in rows}
     shell_of = {'SM_Orc_Roof_Gable_8x4': 'SM_Orc_House_Small_8x4', 'SM_Orc_Roof_Gable_12x4': 'SM_Orc_House_Long_12x4',
                 'SM_Orc_Roof_Gable_Hall_16x8': 'SM_Orc_Hall_Great_16x8', 'SM_Orc_Tower_Roof_Hip': 'SM_Orc_Tower_Top'}
@@ -897,7 +1015,7 @@ def main(fbxdir, rdir):
         ob.location = (nxt[grp] + w / 2, rows[grp], 0)
         nxt[grp] += w + 3
     for rn, sn in shell_of.items():
-        objs[rn][1].location = objs[sn][1].location + Vector((0, 0, 4.0))
+        objs[rn][1].location = objs[sn][1].location + Vector((0, 0, {'SM_Orc_Hall_Great_16x8': 8.0, 'SM_Orc_Tower_Top': TH}.get(sn, 6.0)))
     sheet(objs, rdir)
     stats = {n: (len(o.data.polygons)) for n, (g, o) in objs.items()}
     for n, c in stats.items():
