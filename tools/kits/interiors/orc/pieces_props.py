@@ -198,7 +198,7 @@ def throne():
     skull(P, (0, -0.3, 2.3), 1.0, scale=1.5, face=(0, 1, 0))
     hide_sheet(P, (0, -0.2, 1.5), 0.7, 1.0, mat='fur', basis=((1, 0, 0), (0, 1, 0), (0, 0, 1)), amp=0.03, edge=0.1)
     ell(P, (0, 0.05, 0.62), (0.4, 0.34, 0.07), 'fur', amp=0.1)
-    fur_patch(P, 0, 0.05, 0.66, 0.38, 0.32, h=0.08, density=380)
+    fur_surface(P, 0, 0.05, 0.64, 0.4, 0.34, h=0.07, rings=12, segs=44)
     return P
 
 
@@ -219,14 +219,13 @@ def bed_platform():
         spike(P, (x, y, 0.5), (x + P.r.uniform(-0.15, 0.15), y + P.r.uniform(-0.15, 0.15), 0.52 + P.r.uniform(0, 0.02)), 0.015, 'straw')
     # fur pile (two pelts) and a wool blanket folded over the foot
     ell(P, (0.15, 0, 0.55), (0.8, 0.46, 0.05), 'fur', amp=0.15, n=(18, 8))
-    fur_patch(P, 0.15, 0, 0.58, 0.78, 0.44, h=0.11, density=1500, droop=0.05)
-    fur_fringe(P, 0.15, 0, 0.58, 0.8, 0.46, n=70)
+    fur_surface(P, 0.15, 0, 0.57, 0.8, 0.46, h=0.11, rings=22, segs=80, droop=0.06)
     hide_sheet(P, (0.62, 0, 0.7), 0.7, 1.0, mat='fabric', basis=((1, 0, 0), (0, 0, 1), (0, 1, 0)), amp=0.05, thick=0.025, nx=10, ny=10)
     P.blk((0.62, 0, 0.62), (0.7, 1.0, 0.03), 'fabric', bevel=0.01, lump=0.02, res=0.3, wonky=0.02)
     # rolled fur bolster at the head
     lathe(P, (-0.75, -0.3, 0.7), [(0, 0), (0.0, 0)], 'fur', seg=3) if False else None
     ell(P, (-0.78, 0, 0.66), (0.2, 0.42, 0.13), 'fur', amp=0.12, n=(14, 8))
-    fur_patch(P, -0.78, 0, 0.74, 0.18, 0.4, h=0.07, density=260)
+    fur_surface(P, -0.78, 0, 0.74, 0.19, 0.4, h=0.05, rings=8, segs=30)
     for sy in (-1, 1):
         tusk(P, (1.03, sy * 0.55, 0.78), (0, 0, 1), (0.6, 0, 0.2), 0.35, 0.06)
     return P
@@ -237,7 +236,7 @@ def bunk():
         P.blk((0, 0, z), (2.0, 0.95, 0.1), 'timber', bevel=0.035, lump=0.006, res=0.5, wonky=0.008, chips=0.02)
         ell(P, (0.0, 0, z + 0.1), (0.9, 0.4, 0.07), 'straw', amp=0.15, n=(14, 7))
         ell(P, (0.05, 0, z + 0.17), (0.82, 0.38, 0.04), 'fur', amp=0.12, n=(14, 7))
-        fur_patch(P, 0.05, 0, z + 0.19, 0.8, 0.36, h=0.1, density=700, droop=0.03)
+        fur_surface(P, 0.05, 0, z + 0.18, 0.82, 0.38, h=0.09, rings=16, segs=60, droop=0.04)
         ell(P, (-0.75, 0, z + 0.22), (0.17, 0.32, 0.09), 'fur', amp=0.1, n=(12, 7))
         hide_sheet(P, (0.5, 0, z + 0.27), 0.7, 0.8, mat='fabric', basis=((1, 0, 0), (0, 0, 1), (0, 1, 0)), amp=0.04, thick=0.02, nx=8, ny=8)
         for sy in (-1, 1):
@@ -298,17 +297,17 @@ def rug():
     P = Piece('SM_OrcI_Rug_Fur_Bear_2x3')
     # underside skin (lumpy, slightly thick) and the pelt on top
     ell(P, (0, 0, 0.012), (1.0, 1.45, 0.02), 'fur', amp=0.08, n=(24, 8))
-    fur_patch(P, 0, -0.1, 0.02, 0.95, 1.3, h=0.12, density=4200, droop=0.0)
-    fur_fringe(P, 0, -0.1, 0.02, 0.97, 1.32, n=140)
+    fur_surface(P, 0, -0.1, 0.02, 0.97, 1.32, h=0.1, rings=44, segs=150)
+    fur_patch(P, 0, -0.1, 0.02, 0.9, 1.25, h=0.07, density=700)
     for sx, sy in ((-1, 1), (1, 1), (-1, -1), (1, -1)):            # paws splayed out of the pelt
         ang = math.atan2(sy * 1.0, sx * 0.6)
         ell(P, (sx * 0.9, sy * 1.0 - 0.1, 0.03), (0.22, 0.28, 0.035), 'fur', amp=0.1, n=(12, 6))
-        fur_patch(P, sx * 0.9, sy * 1.0 - 0.1, 0.05, 0.2, 0.26, h=0.07, density=220)
+        fur_surface(P, sx * 0.9, sy * 1.0 - 0.1, 0.05, 0.22, 0.28, h=0.05, rings=10, segs=36)
         for k in (-1, 0, 1):                                         # claws
             spike(P, (sx * 0.9 + k * 0.07, sy * 1.0 - 0.1 + sy * 0.25, 0.04), (sx * 0.9 + k * 0.08, sy * 1.0 - 0.1 + sy * 0.4, 0.035), 0.045, 'bone')
     # head at the +y end: skull, ears, tusk-like canines, fur ruff
     ell(P, (0, 1.38, 0.1), (0.28, 0.3, 0.1), 'fur', amp=0.08)
-    fur_patch(P, 0, 1.38, 0.18, 0.27, 0.28, h=0.07, density=360)
+    fur_surface(P, 0, 1.38, 0.17, 0.28, 0.3, h=0.06, rings=12, segs=40)
     ell(P, (0, 1.64, 0.07), (0.13, 0.2, 0.065), 'fur', amp=0.08)
     ell(P, (0, 1.82, 0.075), (0.05, 0.04, 0.04), 'iron', n=(8, 6))
     for sx in (-1, 1):
@@ -451,4 +450,56 @@ def herbs_hanging():
             spike(P, (x + 0.02 * math.cos(a), 0.1 + 0.02 * math.sin(a), 2.08), (x + rr * math.cos(a) * 2.4, 0.1 + rr * math.sin(a) * 2.4, 1.72 + P.r.uniform(-0.1, 0.05)), 0.04, 'foliage')
     for k in range(7):
         ell(P, (0.0 + (0.04 if k % 2 else -0.04), 0.12, 2.0 - k * 0.1), (0.055, 0.055, 0.06), 'straw', amp=0.15, n=(8, 6)) if False else None
+    return P
+
+
+def table_barrel():
+    """Round tavern table on a stave barrel: 1.15 m plank top, iron hoops, a few tankards and a candle stub."""
+    P = Piece('SM_OrcI_Table_Barrel_Round')
+    prof = [(0.0, 0.0), (0.36, 0.0), (0.42, 0.18), (0.46, 0.5), (0.43, 0.8), (0.4, 0.92), (0.0, 0.92)]
+    lathe(P, (0, 0, 0), prof, 'timber', seg=20, wob=0.012)
+    for k in range(20):                                       # stave lines
+        a = 2 * math.pi * k / 20
+        P.blk((0.455 * math.cos(a), 0.455 * math.sin(a), 0.5), (0.012, 0.04, 0.8), 'wall', basis=((-math.sin(a), math.cos(a), 0), (math.cos(a), math.sin(a), 0), (0, 0, 1)), bevel=0.004, res=0.9)
+    for z, rr in ((0.12, 0.38), (0.4, 0.45), (0.72, 0.45), (0.86, 0.41)):
+        ring_beam(P, (0, 0), rr + 0.015, z, 0.045, 'iron', n=16, hh=0.06)
+    n = 12
+    for k in range(n):
+        a0 = 2 * math.pi * k / n
+        c, s_ = math.cos(a0), math.sin(a0)
+        P.blk((0.3 * c, 0.3 * s_, 0.97), (0.62, 0.2, 0.07), 'timber', basis=((-s_, c, 0), (c, s_, 0), (0, 0, 1)), bevel=0.012, lump=0.003, res=0.5, wonky=0.004)
+    ring_beam(P, (0, 0), 0.6, 0.97, 0.05, 'timber', n=20, hh=0.08)
+    for ang, rr in ((0.4, 0.35), (2.5, 0.3), (4.2, 0.38)):
+        x, y = rr * math.cos(ang), rr * math.sin(ang)
+        lathe(P, (x, y, 1.005), [(0, 0), (0.06, 0), (0.065, 0.06), (0.07, 0.12), (0.062, 0.12), (0.0, 0.01)], 'wall', seg=10, wob=0.02)
+        ring_beam(P, (x, y), 0.067, 1.03, 0.012, 'iron', n=8, hh=0.015)
+    lathe(P, (0.0, 0.0, 1.005), [(0, 0), (0.035, 0), (0.035, 0.1), (0.0, 0.11)], 'bone', seg=8, wob=0.04)
+    ell(P, (0.0, 0.0, 1.12), (0.012, 0.012, 0.02), 'glow', n=(6, 5))
+    return P
+
+
+def stool_high():
+    P = Piece('SM_OrcI_Stool_High')
+    lathe(P, (0, 0, 0.7), [(0, 0), (0.2, 0), (0.22, 0.05), (0.2, 0.08), (0, 0.08)], 'timber', seg=14, wob=0.04)
+    for k in range(3):
+        a = k * 2 * math.pi / 3 + 0.3
+        P.beam((0.14 * math.cos(a), 0.14 * math.sin(a), 0.72), (0.26 * math.cos(a), 0.26 * math.sin(a), 0.0), 0.06, 'timber')
+    ring_beam(P, (0, 0), 0.2, 0.32, 0.03, 'timber', n=10, hh=0.04)
+    return P
+
+
+def table_setting():
+    """Clutter for a table top: wooden bowls with food, a jug, horn cups, a loaf, bones and a candle in a skull. About 0.8 x 0.5 m."""
+    P = Piece('SM_OrcI_Table_Setting_Clutter')
+    for x, y, r_ in ((-0.25, -0.1, 0.12), (0.2, 0.1, 0.1)):
+        lathe(P, (x, y, 0), [(0, 0), (r_ * 0.6, 0), (r_, r_ * 0.45), (r_ * 0.9, r_ * 0.5), (r_ * 0.55, r_ * 0.1), (0, r_ * 0.1)], 'timber', seg=14, wob=0.03)
+        for k in range(7):
+            ell(P, (x + P.r.uniform(-r_, r_) * 0.5, y + P.r.uniform(-r_, r_) * 0.5, r_ * 0.4), (0.03, 0.03, 0.03), 'straw' if k % 2 else 'fur', amp=0.3, n=(6, 5))
+    lathe(P, (0.0, 0.2, 0.0), [(0, 0), (0.07, 0), (0.09, 0.1), (0.07, 0.2), (0.04, 0.26), (0.05, 0.3), (0.0, 0.3)], 'pottery', seg=12, wob=0.03)
+    for a in (0.3, 2.4):
+        tusk(P, (0.34 * math.cos(a), 0.2 + 0.1 * math.sin(a), 0.0), (0, 0, 1), (0.3, 0, 0.8), 0.18, 0.045)
+    ell(P, (-0.3, 0.2, 0.07), (0.12, 0.08, 0.07), 'straw', amp=0.2)
+    skull(P, (0.32, -0.15, 0.08), 1.0, scale=0.45, face=(-1, 0.2, 0.2), tusks=False)
+    ell(P, (0.32, -0.15, 0.2), (0.012, 0.012, 0.025), 'glow', n=(6, 5))
+    P.beam((-0.1, -0.2, 0.012), (0.1, -0.16, 0.02), 0.03, 'bone')
     return P

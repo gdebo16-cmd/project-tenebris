@@ -51,20 +51,63 @@ Piece.quad = _aliased_quad
 _orig_hexa = Piece.hexa
 
 
+def strand(P, base, tip, bend, w, mat='fur'):
+    """One curved fur strand: two tapering segments bending towards `bend` (a vector) so it droops like real hair."""
+    base, tip, bend = Vector(base), Vector(tip), Vector(bend)
+    mid = base.lerp(tip, 0.55) + bend * 0.5
+    spike(P, base, mid, w, mat)
+    spike(P, mid, tip + bend, w * 0.55, mat)
+
+
 def fur_patch(P, cx, cy, z, rx, ry, h=0.07, density=2600, rot=0.0, droop=0.0, mat='fur'):
-    """Thick pelt: a dense field of tapering tufts (each a leaning spike) over an oval, longer in the middle, flatter and combed outwards at the edge."""
+    """Thick pelt: a dense field of curved, tapering strands over an oval; long in the middle, combed outwards and shorter at the edge,
+    with tonal bands so it does not read as one flat colour."""
     ca, sa = math.cos(rot), math.sin(rot)
+    seed = P.r.uniform(0, 60)
     for _ in range(density):
         r = math.sqrt(P.r.random())
         a = P.r.uniform(0, 6.2832)
         u, v = r * math.cos(a), r * math.sin(a)
         x, y = cx + (u * rx * ca - v * ry * sa), cy + (u * rx * sa + v * ry * ca)
-        hh = h * (0.55 + 0.6 * (1 - r) + P.r.uniform(-0.15, 0.15))
-        lean = Vector((u * 0.6 + P.r.uniform(-0.5, 0.5), v * 0.6 + P.r.uniform(-0.5, 0.5), 0)) * hh * 0.7
+        hh = h * (0.6 + 0.55 * (1 - r) + P.r.uniform(-0.15, 0.2))
+        comb = Vector((u * 0.5 + P.r.uniform(-0.35, 0.35), v * 0.5 + P.r.uniform(-0.35, 0.35), 0)) * hh
         zz = z - droop * r * r
-        k = P.r.uniform(0.7, 1.0) * (0.75 + 0.25 * (1 - r))
-        P.shade = (k, k * 0.95, k * 0.9)
-        spike(P, (x, y, zz), (x + lean.x, y + lean.y, zz + hh), 0.035, mat)
+        band = 0.78 + 0.22 * noise.noise(Vector((x * 5.0, y * 5.0, seed)))
+        k = P.r.uniform(0.72, 1.0) * band * (0.8 + 0.2 * (1 - r))
+        P.shade = (k, k * 0.94, k * 0.86)
+        strand(P, (x, y, zz), (x + comb.x * 0.6, y + comb.y * 0.6, zz + hh), Vector((comb.x * 0.5, comb.y * 0.5, -hh * 0.35)), 0.03, mat)
+
+
+def fur_surface(P, cx, cy, z, rx, ry, h=0.06, rot=0.0, rings=34, segs=110, mat='fur', wob=0.12, comb=1.0, droop=0.04):
+    """Sculpted pelt: a subdivided, double-sided skin over an irregular oval whose top is combed into long radial fur ridges
+    (stretched noise along the strand direction), lifted in the middle and drooping to a ragged rim. Reads as plush fur at a distance
+    without thousands of loose pieces."""
+    ca, sa = math.cos(rot), math.sin(rot)
+    seed = P.r.uniform(0, 80)
+    def surf(i, j, top=True):
+        a = 2 * math.pi * j / segs
+        rim = 1.0 + wob * noise.noise(Vector((math.cos(a) * 1.6 + seed, math.sin(a) * 1.6, 0.3))) + 0.05 * math.sin(a * 11 + seed)
+        r = i / rings
+        u, v = r * rim * math.cos(a), r * rim * math.sin(a)
+        x, y = cx + (u * rx * ca - v * ry * sa), cy + (u * rx * sa + v * ry * ca)
+        if not top:
+            return (x, y, z)
+        ridge = noise.noise(Vector((a * 26.0 * comb + seed, r * 2.2, seed * 0.3)))
+        ridge2 = noise.noise(Vector((a * 70.0 * comb, r * 5.0 + seed, 1.7)))
+        lump = noise.noise(Vector((u * 3.0 + seed, v * 3.0, 0.9)))
+        hh = h * (0.55 + 0.45 * (1 - r * r) + 0.35 * ridge + 0.18 * ridge2 + 0.2 * lump)
+        zz = z + max(0.004, hh) * min(1.0, (1 - r) * 5 + 0.15) - droop * r ** 3
+        return (x, y, zz)
+    for i in range(rings):
+        for j in range(segs):
+            j2 = (j + 1) % segs
+            k = 0.62 + 0.38 * (noise.noise(Vector((j * 0.9 + seed, i * 0.7, 2.0))) * 0.5 + 0.5) + 0.12 * (1 - i / rings)
+            P.shade = (k, k * 0.95, k * 0.88)
+            q = [surf(i, j), surf(i, j2), surf(i + 1, j2), surf(i + 1, j)]
+            P.quad(q[::-1] if True else q, mat) if i < rings - 1 or True else None
+    ring0 = [surf(rings, j, False) for j in range(segs)]
+    P.shade = (0.5, 0.5, 0.5)
+    P.quad(ring0, mat)
 
 
 def fur_fringe(P, cx, cy, z, rx, ry, rot=0.0, n=90, mat='fur'):
@@ -153,6 +196,53 @@ def ring_beam(P, c, R, z, w, mat='timber', n=18, hh=None):
               basis=(t, (math.cos(a), math.sin(a), 0), (0, 0, 1)), bevel=0.02, lump=0.004, res=0.3, wonky=0.004)
 
 
+def dentils(P, a, b, w=0.07, gap=0.2, drop=0.09, mat='timber', up=(0, 0, 1)):
+    """A row of small carved blocks (dentil course) hanging under the line a-b: the 'carved' look on beams, rafters and mantels."""
+    a, b = Vector(a), Vector(b)
+    L_ = (b - a).length
+    ax = (b - a) / L_
+    ay = ax.cross(Vector(up))
+    if ay.length < 1e-4:
+        ay = ax.cross(Vector((0, 1, 0)))
+    ay.normalize()
+    az = ay.cross(ax).normalized()
+    n = int(L_ / gap)
+    for i in range(n):
+        p = a + ax * ((i + 0.5) * L_ / n) - az * drop / 2
+        P.blk(p, (gap * 0.55, w, drop), mat, basis=(ax, ay, az), bevel=0.015, lump=0.003, res=0.5, wonky=0.004)
+
+
+def rubble_wall(P, x0, x1, z0, z1, T_, holes=(), mat='stone', seed=3):
+    """Hand-laid rubble stonework like the church-ruin stone: many small irregular stones in wandering courses, a few long throughs,
+    chinking pebbles in the joints. Holes left open; stones break on their edges."""
+    r = random.Random(seed + len(holes))
+    z = z0
+    while z < z1 - 1e-6:
+        hgt = min(r.uniform(0.26, 0.5), z1 - z)
+        if z1 - (z + hgt) < 0.2:
+            hgt = z1 - z
+        za, zb = z, z + hgt
+        x = x0
+        while x < x1 - 1e-6:
+            ln = r.uniform(0.35, 0.95) if r.random() > 0.12 else r.uniform(1.0, 1.4)
+            xb = min(x + ln, x1)
+            if x1 - xb < 0.3:
+                xb = x1
+            xa = x
+            x = xb
+            for hx0, hx1, hz0, hz1 in holes:
+                if za >= hz0 - 1e-6 and zb <= hz1 + 1e-6 and xb > hx0 and xa < hx1:
+                    if (xa + xb) / 2 < (hx0 + hx1) / 2:
+                        xb = min(xb, hx0)
+                    else:
+                        xa = max(xa, hx1)
+            if xb - xa > 0.18:
+                ba = za - (r.uniform(0, 0.06) if za > z0 + 1e-6 else 0)
+                bb = zb + (r.uniform(0, 0.06) if zb < z1 - 1e-6 else 0)
+                P.stone_block(xa, xb, ba, bb, T_, mat, edge=(abs(xa - x0) < 1e-6 or abs(xb - x1) < 1e-6))
+        z = zb
+
+
 # ---------------------------------------------------------------- panels
 def panel(P, xa, xb, za, zb, inner='planks', outer='laps', stone=False):
     """One plank-wall panel between x=xa..xb, z=za..zb: core slab, lap siding on the -y (weather) face, vertical planks on the +y (room) face."""
@@ -229,6 +319,7 @@ def bake_shade(ob, soot_at=None, rays=12, reach=1.1, seed=3):
         if not longs:
             break
         bmesh.ops.subdivide_edges(bm, edges=longs, cuts=1, use_grid_fill=True)
+    bm.verts.index_update()
     bm.verts.ensure_lookup_table()
     bm.normal_update()
     tree = BVHTree.FromBMesh(bm)

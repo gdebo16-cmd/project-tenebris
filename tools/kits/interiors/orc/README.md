@@ -1,6 +1,6 @@
 # Orc interior kit (TenebrisUE)
 
-47 modular interior pieces in the tribal-timber and rough-stone orc style, built with pip `bpy` in the cloud.
+51 modular interior pieces in the tribal-timber and rough-stone orc style, built with pip `bpy` in the cloud.
 Needs the orc kit (draft PR 19, `tools/kits/orc/`) next to it for the shared Piece/carving helpers.
 Rebuild: `python orc_interior.py <fbx dir> <render dir>`; previews: `python preview.py <render dir>`.
 FBX (42 MB, not in git): `/mnt/project-files/interiors/orc/fbx/<group>/`.
@@ -16,12 +16,12 @@ Vertex colour `Col`: R soot, G worn edges, B occlusion + cavity, A part random. 
 soot/wear/AO in the Unreal material.
 
 ## Pieces
-- walls: Plank Plain/Door/Window/Arch, Stone Plain/Door/Window, Half wall, Lattice partition, Corner post, Carved pillar
+- walls: Plank Plain/Door/Window/Arch, Stone (rubble) Plain/Door/Window, Half wall, Lattice partition, Corner post, Carved pillar, Heavy braced post
 - floors: Plank, Stone, Stair cutout, Loft rail
 - ceilings: Beamed ceiling, Carved beam, Open truss 8 m and 6 m
 - stairs: Straight 3 m rise, Ladder
 - hearth: War hearth, Hall fire pit, Brazier, Torch sconce, Bone chandelier
-- furniture: Long table and bench, Stool, Chieftain chair, Fur bed, Fur bunk, Chest, Shelf, Water barrel, Bear-fur rug, Sacks, Crates
+- furniture: Long table and bench, Stool, Chieftain chair, Fur bed, Fur bunk, Chest, Shelf, Water barrel, Barrel table, High stool, Table clutter, Bear-fur rug (sculpted combed pelt), Sacks, Crates
 - trophies: Boar skull, Horns rack, Shield, Crossed axes, Banner, Stretched hide, Skull pile, Tusk pair, Herbs
 
 ## Known weak spots

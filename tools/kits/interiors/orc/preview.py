@@ -23,7 +23,7 @@ def setup(scn, w, h, samples=48):
     scn.world.use_nodes = True
     bg = scn.world.node_tree.nodes['Background']
     bg.inputs[0].default_value = (0.5, 0.58, 0.7, 1)
-    bg.inputs[1].default_value = 0.5
+    bg.inputs[1].default_value = 0.5 if samples > 30 else 0.4
 
 def light(kind, loc, energy, color=(1, 1, 1), rot=None, size=None):
     L = bpy.data.lights.new(kind, kind)
@@ -55,7 +55,7 @@ def main(rdir):
     # ---- room: 12 x 8 m, back wall y = 6, side walls x = +-6, front open
     for x in (-4, 0, 4):
         for y in (0, 4):
-            put(objs, N('Floor_Stone_4x4') if (x, y) == (0, 4) else N('Floor_Plank_4x4'), x, y)
+            put(objs, N('Floor_Plank_4x4') if x == -4 else N('Floor_Stone_4x4'), x, y)
     for x, nm in ((-4, 'Wall_Plank_Window'), (0, 'Wall_Plank_Plain'), (4, 'Wall_Plank_Door')):
         put(objs, N(nm), x, 6, 0, 180)
     put(objs, N('Wall_Plank_Window'), -6, 0, 0, -90); put(objs, N('Wall_Plank_Plain'), -6, 4, 0, -90)
@@ -63,7 +63,8 @@ def main(rdir):
     for cx, cy in ((-6, 6), (6, 6), (-6, -2), (6, -2)):
         put(objs, N('Corner_Post_3m'), cx, cy)
     for bx in (-2, 2):
-        put(objs, N('Beam_Carved_4m'), bx, 2, 0, 90)
+        put(objs, N('Post_Braced_Heavy_3m'), bx, 2, 0, 90)
+    put(objs, N('Table_Barrel_Round'), 2.6, 3.6); put(objs, N('Stool_High'), 3.5, 3.3); put(objs, N('Stool_High'), 1.9, 3.1); put(objs, N('Table_Setting_Clutter'), -3.4, 0.4, 0.9)
     put(objs, N('War_Hearth_Wall_3m'), 0, 5.78, 0, 180)
     put(objs, N('Hall_Fire_Pit'), 0, 1.5)
     put(objs, N('Table_Long_3m'), -3.4, 0.4); put(objs, N('Bench_Long_3m'), -3.4, -0.55); put(objs, N('Bench_Long_3m'), -3.4, 1.35)
@@ -80,8 +81,10 @@ def main(rdir):
     put(objs, N('Skulls_Pile'), -5.2, 5.2); put(objs, N('Brazier_Standing'), 2.6, 4.6); put(objs, N('Stool_Round'), -1.0, 3.2)
     put(objs, N('Tusk_Pair_Wall'), 4, 5.83, 0, 180)
     setup(scn, 2000, 1250)
-    light('SUN', (0, 0, 20), 3.0, (1, 0.93, 0.82), rot=(62, 0, 18))
-    light('POINT', (0, 1.5, 0.9), 1500, (1.0, 0.55, 0.22), size=0.4)
+    light('SUN', (0, 0, 20), 0.9, (1, 0.85, 0.65), rot=(62, 0, 18))
+    light('POINT', (0, 1.5, 0.9), 1600, (1.0, 0.55, 0.22), size=0.4)
+    light('POINT', (-3.4, 0.4, 2.0), 500, (1.0, 0.6, 0.3), size=0.3)
+    light('POINT', (3.0, 3.6, 1.6), 400, (1.0, 0.6, 0.3), size=0.3)
     light('POINT', (0, 5.0, 1.0), 700, (1.0, 0.6, 0.3), size=0.3)
     light('POINT', (1.7, 5.4, 2.3), 150, (1.0, 0.6, 0.25), size=0.1)
     light('POINT', (-1.7, 5.4, 2.3), 150, (1.0, 0.6, 0.25), size=0.1)

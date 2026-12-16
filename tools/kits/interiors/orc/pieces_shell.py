@@ -8,7 +8,7 @@ def holes_wall(name, holes, stone=False, arch=False):
     L = 4.0
     if stone:
         Q = Piece('s', seed=11 + len(holes))
-        Q.stone_wall(-L / 2, L / 2, 0, H, 0.5, holes=holes)
+        rubble_wall(Q, -L / 2, L / 2, 0, H, 0.5, holes=holes)
         P.absorb(Q)
         # timber wainscot on the room face, a heavy plate beam on top
         for s in (1,):
@@ -305,6 +305,7 @@ def beam_carved():
     P.blk((0, 0, H - 0.25), (4.0, 0.36, 0.42), 'timber', bevel=0.06, lump=0.008, res=0.4, wonky=0.012, chips=0.03)
     for sx in (-1, 1):
         sweep(P, [(sx * 1.9, 0, H - 0.04), (sx * 2.0, 0, H + 0.15), (sx * 1.95, 0, H + 0.35)], 0.28, 0.12, 'timber')
+    dentils(P, (-1.9, 0, H - 0.46), (1.9, 0, H - 0.46), w=0.3, gap=0.2, drop=0.09)
     x = -1.8
     while x < 1.9:
         spike(P, (x, -0.2, H - 0.45), (x, -0.2, H - 0.8), 0.26, 'hide')
@@ -316,25 +317,49 @@ def beam_carved():
 
 
 def truss(span, name):
-    """Open A-frame roof truss (56 degrees like the roofs), 4 m cell deep. Tie beam at z = 0 (put it on the top-storey wall plate),
-    two rafters to a ridge, collar, king post with a tusk crown, curved braces. Spans along y; centre at the origin."""
+    """Carved open A-frame roof truss (56 degrees like the roofs). Tie beam at z = 0 (sits on the top-storey wall plate); spans y, centre at the origin.
+    Cambered rafters with dentil courses, curved knee braces, collar with a pierced diamond lattice above it, an octagonal king post with
+    hide lashings, scrolled tie-beam ends, tooth frieze and a tusk crown."""
     P = Piece(name)
     hs = span / 2
     ridge = hs * math.tan(math.radians(56))
-    P.blk((0, 0, 0.0), (0.34, span + 0.5, 0.36), 'timber', bevel=0.06, lump=0.008, res=0.5, wonky=0.012, chips=0.03)
+    P.blk((0, 0, 0.0), (0.34, span + 0.5, 0.36), 'timber', bevel=0.07, lump=0.008, res=0.4, wonky=0.012, chips=0.03)
+    dentils(P, (0, -hs, -0.18), (0, hs, -0.18), w=0.18, gap=0.24, drop=0.1)
     for s in (-1, 1):
-        P.beam((0, s * (hs + 0.25), 0.1), (0, 0, ridge), 0.24, 'timber', up=(1, 0, 0))
-        # curved brace from tie to rafter
-        sweep(P, [(0, s * (hs - 0.1), 0.15), (0, s * (hs * 0.62), 0.45 + ridge * 0.08), (0, s * (hs * 0.42), ridge * 0.38)], 0.2, 0.12, 'timber', up=(1, 0, 0))
-        # collar-height diagonals (lattice in the gable truss)
+        # scrolled tie-beam end: a curl rising and turning in
+        sweep(P, [(0, s * (hs + 0.22), 0.0), (0, s * (hs + 0.3), 0.2), (0, s * (hs + 0.22), 0.4), (0, s * (hs + 0.08), 0.42), (0, s * (hs + 0.05), 0.3)], 0.26, 0.1, 'timber', up=(1, 0, 0))
+        # cambered rafter (a gentle bow) built from short segments
+        pts = []
+        for k in range(9):
+            t = k / 8
+            y = s * (hs + 0.25) * (1 - t)
+            z = 0.1 + (ridge - 0.1) * t + 0.12 * math.sin(math.pi * t)
+            pts.append((0, y, z))
+        sweep(P, pts, 0.26, 0.2, 'timber', up=(1, 0, 0))
+        dentils(P, (0.0, s * (hs + 0.2), 0.0), (0.0, s * 0.1, ridge - 0.15), w=0.16, gap=0.22, drop=0.08, up=(1, 0, 0))
+        # curved knee brace tie -> rafter
+        sweep(P, [(0, s * (hs - 0.15), 0.18), (0, s * (hs * 0.78), 0.34 + ridge * 0.05), (0, s * (hs * 0.6), 0.72 + ridge * 0.14), (0, s * (hs * 0.5), ridge * 0.32)], 0.2, 0.13, 'timber', up=(1, 0, 0))
+        # rafter tooth frieze under the collar
+        for k in range(1, 5):
+            t = 0.12 + k * 0.1
+            spike(P, (0.2, s * hs * (1 - t), ridge * t), (0.2, s * hs * (1 - t), ridge * t - 0.3), 0.2, 'hide')
+        tusk(P, (0, s * 0.08, ridge + 0.05), (0, s * 0.3, 1), (0, s, 0.3), 0.85, 0.13)
     zc = ridge * 0.55
-    P.blk((0, 0, zc), (0.26, 2 * hs * (1 - zc / ridge) * 0.98, 0.26), 'timber', bevel=0.04, lump=0.006, res=0.5, wonky=0.01)
-    P.blk((0, 0, ridge * 0.5), (0.3, 0.3, ridge), 'timber', bevel=0.05, lump=0.006, res=0.5, wonky=0.01, chips=0.02)    # king post
-    for z in (0.35, ridge * 0.3):
-        P.blk((0, 0, z), (0.4, 0.4, 0.09), 'timber', bevel=0.03, res=0.5)
-        P.blk((0, 0, z + 0.1), (0.34, 0.34, 0.07), 'hide', bevel=0.02, res=0.5)
-    for s in (-1, 1):
-        tusk(P, (0, s * 0.08, ridge + 0.05), (0, s * 0.3, 1), (0, s, 0.3), 0.8, 0.12)
+    wc = 2 * hs * (1 - zc / ridge) * 0.98
+    P.blk((0, 0, zc), (0.26, wc, 0.26), 'timber', bevel=0.05, lump=0.006, res=0.4, wonky=0.01, chips=0.02)
+    # pierced lattice between collar and ridge
+    wl = wc * 0.9
+    for k in range(-3, 4):
+        P.beam((0.0, k * wl / 7, zc + 0.12), (0.0, (k + 1.5) * wl / 7, zc + 0.12 + (ridge - zc) * 0.5), 0.06, 'timber', up=(1, 0, 0))
+        P.beam((0.0, k * wl / 7, zc + 0.12), (0.0, (k - 1.5) * wl / 7, zc + 0.12 + (ridge - zc) * 0.5), 0.06, 'timber', up=(1, 0, 0))
+    # king post: octagonal shaft with chamfers, collar caps, lashings
+    for q in (0, 45):
+        P.blk((0, 0, ridge * 0.5), (0.3, 0.3, ridge), 'timber', basis=((math.cos(math.radians(q)), math.sin(math.radians(q)), 0),
+                                                                          (-math.sin(math.radians(q)), math.cos(math.radians(q)), 0), (0, 0, 1)),
+              bevel=0.05, lump=0.006, res=0.4, wonky=0.008, chips=0.02)
+    for z in (0.35, ridge * 0.3, zc):
+        P.blk((0, 0, z), (0.44, 0.44, 0.1), 'timber', bevel=0.035, res=0.5)
+        P.blk((0, 0, z + 0.11), (0.37, 0.37, 0.08), 'hide', bevel=0.02, res=0.5)
     return P
 
 
@@ -371,4 +396,26 @@ def ladder():
         P.blk((0, 0, z), (0.08, 0.64, 0.07), 'timber', bevel=0.02, res=0.5, wonky=0.004)
     for sy in (-1, 1):
         tusk(P, (0, sy * 0.3, 3.15), (0, 0, 1), (0, sy, 0.2), 0.3, 0.06)
+    return P
+
+
+def post_braced_heavy():
+    """Tavern-style heavy post: 0.6 m chamfered timber on a stone plinth, big carved capital, and two curved knee braces to a stub cross-beam.
+    Place under a cross beam at z = 3; braces reach 1.1 m either side along x."""
+    P = Piece('SM_OrcI_Post_Braced_Heavy_3m')
+    P.blk((0, 0, 0.18), (0.95, 0.95, 0.36), 'stone', bevel=0.06, lump=0.015, res=0.4, wonky=0.025, chips=0.07)
+    for q in (0, 45):
+        c, s_ = math.cos(math.radians(q)), math.sin(math.radians(q))
+        P.blk((0, 0, H / 2 + 0.18), (0.58, 0.58, H - 0.36), 'timber', basis=((c, s_, 0), (-s_, c, 0), (0, 0, 1)), bevel=0.06, lump=0.01, res=0.35, wonky=0.012, chips=0.03)
+    for z in (0.7, 1.5):
+        P.blk((0, 0, z), (0.7, 0.7, 0.1), 'timber', bevel=0.03, res=0.5)
+        P.blk((0, 0, z + 0.11), (0.62, 0.62, 0.08), 'hide', bevel=0.02, res=0.5)
+    P.blk((0, 0, H - 0.12), (0.9, 0.9, 0.24), 'timber', bevel=0.05, lump=0.006, res=0.4, wonky=0.01, chips=0.02)
+    P.blk((0, 0, H - 0.42), (0.76, 0.76, 0.16), 'timber', bevel=0.04, res=0.5)
+    P.blk((0, 0, H + 0.2), (3.0, 0.42, 0.4), 'timber', bevel=0.06, lump=0.008, res=0.4, wonky=0.012, chips=0.03)
+    dentils(P, (-1.45, 0, H), (1.45, 0, H), w=0.34, gap=0.2, drop=0.1)
+    for s in (-1, 1):
+        sweep(P, [(s * 0.3, 0, H - 0.5), (s * 0.62, 0, H - 0.3), (s * 0.95, 0, H - 0.05), (s * 1.1, 0, H)], 0.3, 0.2, 'timber', up=(0, 1, 0))
+        sweep(P, [(s * 0.3, 0, H - 0.55), (s * 0.8, 0, H - 0.52), (s * 1.1, 0, H - 0.1)], 0.16, 0.12, 'timber', up=(0, 1, 0))
+        tusk(P, (s * 1.45, 0, H + 0.2), (s * 1.0, 0, 0.3), (s * 0.2, 0, 1), 0.45, 0.09)
     return P

@@ -77,7 +77,7 @@ def piece_list():
     return [
         ('walls', S.wall_plain()), ('walls', S.wall_door()), ('walls', S.wall_window()), ('walls', S.wall_arch()),
         ('walls', S.wall_stone_plain()), ('walls', S.wall_stone_door()), ('walls', S.wall_stone_window()),
-        ('walls', S.half_wall()), ('walls', S.lattice_screen()), ('walls', S.corner_post()), ('walls', S.pillar_carved()),
+        ('walls', S.half_wall()), ('walls', S.lattice_screen()), ('walls', S.corner_post()), ('walls', S.pillar_carved()), ('walls', S.post_braced_heavy()),
         ('floors', S.floor_plank()), ('floors', S.floor_stone()), ('floors', S.floor_stair_cutout()), ('floors', S.loft_rail()),
         ('ceilings', S.ceiling_beamed()), ('ceilings', S.beam_carved()), ('ceilings', S.truss(8.0, 'SM_OrcI_Truss_Open_8m')),
         ('ceilings', S.truss(6.0, 'SM_OrcI_Truss_Open_6m')),
@@ -85,7 +85,7 @@ def piece_list():
         ('hearth', R.war_hearth()), ('hearth', R.hall_fire_pit()), ('hearth', R.brazier()), ('hearth', R.torch_sconce()), ('hearth', R.chandelier()),
         ('furniture', R.table_long()), ('furniture', R.bench_long()), ('furniture', R.stool()), ('furniture', R.throne()),
         ('furniture', R.bed_platform()), ('furniture', R.bunk()), ('furniture', R.chest()), ('furniture', R.shelf_wall()),
-        ('furniture', R.barrel_open()), ('furniture', R.rug()), ('furniture', R.sacks()), ('furniture', R.crate_stack()),
+        ('furniture', R.barrel_open()), ('furniture', R.rug()), ('furniture', R.sacks()), ('furniture', R.crate_stack()), ('furniture', R.table_barrel()), ('furniture', R.stool_high()), ('furniture', R.table_setting()),
         ('trophies', R.trophy_boar()), ('trophies', R.trophy_horns()), ('trophies', R.shield_wall()), ('trophies', R.axes_crossed()),
         ('trophies', R.banner_wall()), ('trophies', R.hide_hanging()), ('trophies', R.skull_pile()), ('trophies', R.herbs_hanging()), ('trophies', R.tusk_arch_wall()),
     ]
