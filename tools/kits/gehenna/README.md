@@ -45,6 +45,12 @@ Each roof also has a `_Tex` twin (group `roofs_tex`): same frame, ridges, hips a
 0.5 m quad deck in the Tile slot with UVs along the slope (1 UV = 1 m, U along the eave, V up the slope), ready for a
 fish-scale texture with Nanite displacement.
 
+
+Unreal texture for the Tile slot (to confirm with Gabe): the only dark roof-type Megascan added to TenebrisUE 5.9 on 2026-12-15/16 is
+`/Game/Fab/Megascans/Surfaces/Slate_Facade_uducad1g/Raw/uducad1g_tier_0/Materials/MI_uducad1g` (8K B/N/ORM).
+Put it on the `_Tex` roofs' M_Gehenna_Tile slot. On the modelled-scale roofs, use only its colour and roughness, because a
+scale pattern on top of modelled scales doubles up.
+
 ## Material slots (Unreal swaps by slot name)
 `M_Gehenna_Marble` (wall ashlar), `Trim` (mouldings, carved), `Floor` (inlaid floor), `Tile` (fish scale), `Metal`, `Wood`, `Glass`, `Glow` (embers, flames, eyes), `Fabric`.
 Vertex colour `Col`: R soot, G worn edges (convex), B occlusion + cavity, A per-part random (per-scale tint on the tile).
