@@ -164,6 +164,16 @@ def lining(pc, loop, H, T, ops, core_mat=WALL, strand_gap=26.0, back_side=False)
             pts.append((p[0] + nn[0] * off, p[1] + nn[1] * off, z))
             rad.append(r)
         tube(pc, pts, rad, seg=9, wobble=0.18)
+        # a thin strand winds along the main one (fine bark fibre), parting round the openings the same way
+        ph2 = rng.uniform(0, TAU)
+        ss2 = [clamp(sv + (rad0 * 1.15) * math.sin(z * 0.05 + ph2), z, rad0 * 0.5, s_base) for sv, z in zip(ss, zs)]
+        pts2, rad2 = [], []
+        for sv, z, r1 in zip(ss2, zs, rad):
+            p, nn = loop.pn(sv)
+            off = T / 2 - 4 + r1 * 1.15 + 1.5 * math.cos(z * 0.05 + ph2)
+            pts2.append((p[0] + nn[0] * off, p[1] + nn[1] * off, z))
+            rad2.append(r1 * 0.34)
+        tube(pc, pts2, rad2, seg=6, wobble=0.3)
     # skirting rope along the floor and a moulding rope under the ceiling
     for z, rr in ((11.0, 9.0), (H - 12.0, 8.0)):
         pts, rad = [], []
@@ -211,7 +221,7 @@ def frame(pc, loop, o, T, rng):
         for kx in (-half * 0.5, half * 0.5):  # a little pot of leaves on the sill
             leaf_cluster(pc, (kx, -(T / 2 + 10), sill + 2), (0, -0.2, 1), count=4, size=10, spread=1.1)
     elif kind == "bigwindow":  # a tall gothic window with tracery and a built-in window seat
-        E.big_tracery(pc, half, sill, spring, rk, y=-(T / 2 - 2), lights=4)
+        sculpted_tracery(pc, half, sill, spring, rk, y=-(T / 2 - 2), lights=o.get("lights", 4))
         block(pc, WALL, (0, -(T / 2 + 6), sill - 5), (half * 2 + 36, 34, 9), bevel=2.5, lump=0.4, res=20, chips=0.6)
         block(pc, TIM, (0, -(T / 2 + 32), 24), (half * 2 + 8, 52, 46), bevel=3.0, lump=0.5, res=18, chips=0.4)
         for x0 in range(-int(half) + 12, int(half) - 10, 36):
@@ -281,6 +291,17 @@ def make_wall(name, kind):
         ops = [dict(s=W / 2, half=56, spring=178, rk=1.5, sill=0, kind="door")]
     elif kind == "bigwindow":
         ops = [dict(s=W * 0.5, half=140, spring=225, rk=0.5, sill=50, kind="bigwindow")]
+    elif kind == "arch":  # a tall open pointed arch between two grown pillars (room-to-room)
+        ops = [dict(s=W / 2, half=140, spring=215, rk=0.62, sill=0, kind="door")]
+    elif kind == "arcade":  # two tall arches
+        ops = [dict(s=W * 0.27, half=66, spring=225, rk=1.05, sill=0, kind="door"), dict(s=W * 0.73, half=66, spring=225, rk=1.05, sill=0, kind="door")]
+    elif kind == "grand":  # one huge floor-to-vault tracery window, like the reference halls
+        ops = [dict(s=W * 0.5, half=112, spring=262, rk=0.55, sill=34, kind="bigwindow", lights=6)]
+    elif kind == "pair":  # two tall tracery windows
+        ops = [dict(s=W * 0.27, half=68, spring=245, rk=0.75, sill=50, kind="bigwindow", lights=3),
+               dict(s=W * 0.73, half=68, spring=245, rk=0.75, sill=50, kind="bigwindow", lights=3)]
+    elif kind == "balcony_door":  # wide pointed door out to a balcony
+        ops = [dict(s=W / 2, half=88, spring=238, rk=0.7, sill=0, kind="door")]
     elif kind == "niche":
         T = 44.0
         ops = [dict(s=W * 0.5, half=46, spring=160, rk=1.7, sill=92, kind="niche")]
@@ -330,27 +351,150 @@ def make_corner_post(name="SM_Elf_Int_Corner_Post"):
 
 
 # ---------------------------------------------------------------- lining for the giant hollow trees
-def make_trunk_lining(name, kind, R=None):
-    """Lines the inside of SM_Elf_Hollow_Tree_Base / Door / Mid: curved inner bark wall with grown rib frames at the
-    same openings as the tree. Inner face at radius 345, back against the tree's inner wall (365)."""
+def rib_z(t, S=G / 2, rk=0.55):
+    """Height above the pillar top of a vault rib that has run t along the edge arch (matches Ceiling_Vault_400)."""
+    return arch_top(min(max(0.0, S - t), S - 0.01), S, 0.0, rk)
+
+
+def make_pillar_branch(name="SM_Elf_Int_Pillar_Branch", half=False):
+    """A tree-pillar that branches into the ribs of Ceiling_Vault_400: a twisted trunk flaring into roots at the floor,
+    peeling into eight ribs (four along the arches, four on the diagonals) that fork into twigs and leaves. Pivot = pillar
+    centre on the floor, trunk 400 tall. Put one on each 400 grid corner under the vaults. half=True fans to one side only
+    (for pillars against a wall: ribs toward +y)."""
     pc = Piece(name)
-    R = R or R_IN
+    rng = pc.rng
+    S = G / 2
+    H = G
+    R = 24.0
+
+    def rf(u):
+        return 1.0 + 1.3 * max(0.0, 1 - u / 0.14) ** 2 + 0.28 * max(0.0, (u - 0.8) / 0.2) ** 2
+    braid(pc, line_pts((0, 0, 0), (0, 0, H - 30), 46), R, n=7, turns=1.6, sr=R * 0.36, rfn=rf, phase=0.3, seg=9)
+    for k in range(7):  # roots flaring over the floor
+        a = TAU * (k + rng.uniform(-0.2, 0.2)) / 7
+        pts, rad = [], []
+        for i in range(12):
+            t = i / 11
+            r = R * 1.5 + 130 * t
+            pts.append((r * math.cos(a + 0.25 * t), r * math.sin(a + 0.25 * t), 46 * (1 - t) ** 2.2 - 2 * t))
+            rad.append(7.5 * (1 - t) ** 0.8 + 2.2)
+        tube(pc, pts, rad, seg=8, wobble=0.2)
+    dirs = [0, 45, 90, 135, 180] if half else [0, 45, 90, 135, 180, 225, 270, 315]
+    for ang in dirs:
+        th = math.radians(ang)
+        d = Vector((math.cos(th), math.sin(th), 0))
+        run = S if ang % 90 == 0 else S * math.sqrt(2)
+        diag = ang % 90 != 0
+        pts, rad = [], []
+        for i in range(-4, 0):  # the strand peels out of the trunk
+            u = (i + 5) / 5
+            pts.append(d * (R * (0.95 - 0.35 * u)) + Vector((0, 0, H - 120 + 108 * u)))
+            rad.append(10.5 + 3.0 * (1 - u))
+        N = 26
+        for i in range(N + 1):
+            t = S * i / N  # axial distance run along the edge arch
+            hz = rib_z(t)
+            pts.append(d * (t * (math.sqrt(2) if diag else 1.0) + 6.0) + Vector((0, 0, H + hz - 8)))
+            rad.append(9.5 - 4.6 * i / N)
+        tube(pc, pts, rad, seg=8, wobble=0.14)
+        for ti, side in ((6, 1), (9, -1), (12, 1), (15, -1), (18, 1), (21, -1)):  # forks: twigs curling away with leaves, like the branching in the reference
+            p = Vector(pts[4 + ti])
+            tg = (Vector(pts[5 + ti]) - Vector(pts[3 + ti])).normalized()
+            sd = Vector((-d.y, d.x, 0)) * side
+            tw = [p, p + tg * 22 + sd * 16 + Vector((0, 0, -4)), p + tg * 40 + sd * 40 + Vector((0, 0, -8)), p + tg * 48 + sd * 66 + Vector((0, 0, -12)), p + tg * 36 + sd * 82 + Vector((0, 0, -22))]
+            tube(pc, tw, [4.4, 3.6, 2.8, 2.0, 1.2], seg=6, wobble=0.12)
+            leaf_cluster(pc, tw[-1], (sd.x, sd.y, -0.5), count=3, size=10, spread=1.2)
+        leaf_cluster(pc, pts[-6] + Vector((0, 0, -6)), (d.x * 0.3, d.y * 0.3, -1), count=3, size=10)
+    pc.hull_box(-30, 30, -30, 30, 0, H)
+    return pc.finish("Interior_Pillars")
+
+
+def sculpted_tracery(pc, half, sill, spring, rk, y, lights=4):
+    """Window tracery with depth: moulded double mullions, nested pointed heads with leaf cusps, quatrefoils between the
+    heads and a lobed rose at the top, in marble; glass behind (glowing) and a few fine glazing bars."""
+    w = half / lights
+    cxs = [-half + w * (2 * i + 1) for i in range(lights)]
+    yo = y - 5.0  # the outer layer stands proud of the inner one
+    for i in range(1, lights):
+        x = -half + 2 * w * i
+        for yy, rr in ((y, 4.4), (yo, 2.8)):
+            tube(pc, [(x, yy, sill), (x, yy, spring)], [rr, rr], seg=8, mat=WALL, wobble=0.0)
+    head_top = []
+    for cx in cxs:
+        for yy, rr, sh in ((y, 3.6, 0.0), (yo, 2.4, 0.0)):
+            tube(pc, [(x, yy, z) for x, z in pointed_arch(cx, spring, w, rk, 10)], [rr] * 21, seg=8, mat=WALL, wobble=0.0)
+        inner_w = w - 9
+        tube(pc, [(x, y + 1.5, z + 0.0) for x, z in pointed_arch(cx, spring, inner_w, rk, 10)], [2.0] * 21, seg=6, mat=WALL, wobble=0.0)
+        apex = arch_top(0, w, spring, rk)
+        head_top.append(apex)
+        for k in range(5):  # leaf cusps under each head
+            a = math.pi * (0.2 + 0.6 * k / 4)
+            c = (cx + (w - 10) * math.cos(a), y, spring + 6 + (w - 10) * 0.9 * math.sin(a) * rk)
+            leaf_cluster(pc, c, (math.cos(a) * 0.6, 0, 0.5), count=1, size=8, spread=0.1)
+    top0 = arch_top(0, half, spring, rk)
+    sub_top = spring + rk * math.sqrt(max(0.0, (2 * w) ** 2 - w * w))
+    ez = (sub_top + top0) / 2
+    er = max(10.0, (top0 - sub_top) / 2 - 3)
+    for yy, rr in ((y, 3.2), (yo, 2.2)):
+        tube(pc, [(er * math.cos(TAU * i / 32), yy, ez + er * math.sin(TAU * i / 32)) for i in range(33)], [rr] * 33, seg=7, mat=WALL, wobble=0.0)
+    for k in range(8):  # eight lobes round the rose and spokes
+        a = TAU * k / 8
+        cx, cz, r = er * 0.58 * math.cos(a), ez + er * 0.58 * math.sin(a), er * 0.30
+        tube(pc, [(cx + r * math.cos(TAU * i / 14), y, cz + r * math.sin(TAU * i / 14)) for i in range(15)], [1.8] * 15, seg=6, mat=WALL, wobble=0.0)
+        tube(pc, [(0, y, ez), (er * 0.9 * math.cos(a), y, ez + er * 0.9 * math.sin(a))], [1.6, 1.6], seg=6, mat=WALL, wobble=0.0)
+    for i in range(lights - 1):  # quatrefoils between neighbouring heads
+        qx = -half + 2 * w * (i + 1)
+        qz = spring + rk * w * 1.6
+        for k in range(4):
+            a = TAU * k / 4 + math.pi / 4
+            r = 5.5
+            tube(pc, [(qx + 5.5 * math.cos(a) + r * math.cos(TAU * j / 12), y, qz + 5.5 * math.sin(a) + r * math.sin(TAU * j / 12)) for j in range(13)], [1.5] * 13, seg=5, mat=WALL, wobble=0.0)
+    for f_ in (0.34, 0.68):  # moulded transoms
+        z = sill + (spring - sill) * f_
+        for yy, rr in ((y, 3.0), (yo, 1.8)):
+            tube(pc, [(-half, yy, z), (half, yy, z)], [rr, rr], seg=7, mat=WALL, wobble=0.0)
+    for cx in cxs:  # glazing bars
+        for dx in (-w * 0.45, 0.0, w * 0.45):
+            zt = arch_top(dx, w, spring, rk) if abs(dx) < w else spring
+            tube(pc, [(cx + dx, y + 2.0, sill), (cx + dx, y + 2.0, zt - 3)], [0.9, 0.9], seg=4, mat=METAL, wobble=0.0)
+    x = -half
+    while x < half - 0.5:  # glass behind
+        x1 = min(half, x + 8)
+        t = arch_top((x + x1) / 2, half, spring, rk) or spring
+        box(pc, (x, y + 3.5, sill), (x1, y + 4.5, t), GLASS)
+        x = x1
+
+
+TREE_SPECS = {
+    # tag: (inner semi-axis a, inner semi-axis b, lancet window, {kind: (door half, spring, rk, [window angles])})
+    "": (365.0, 365.0, dict(half=34, spring=235, rk=1.8, sill=130),
+         {"base": (95, 250, 1.45, (-20, 60, 140, 200)), "door": (80, 240, 1.45, (0, 90, 180)), "mid": (None, 0, 0, (-90, -10, 70, 150, 220))}),
+    "Hall_": (565.0, 365.0, dict(half=34, spring=235, rk=1.8, sill=130),
+              {"base": (95, 250, 1.45, (-30, 20, 60, 140, 200)), "door": (80, 240, 1.45, (-20, 20, 90, 160, 200)), "mid": (None, 0, 0, (-90, -30, 10, 60, 120, 160, 210))}),
+    "Giant_": (765.0, 765.0, dict(half=46, spring=280, rk=1.8, sill=100),
+               {"base": (130, 300, 1.4, (-50, -10, 30, 70, 110, 150, 190, 230)), "door": (90, 260, 1.45, (-40, 0, 40, 90, 140, 180, 220)),
+                "mid": (None, 0, 0, tuple(range(-90, 270, 36)))}),
+}
+
+
+def make_trunk_lining(name, kind, tag=""):
+    """Lines the inside of the hollow trees: curved inner bark wall with grown rib frames at the same openings as the tree
+    (angles and sizes copied from the exterior kit). tag "" = Hollow_Tree_Base/Door/Mid (8 m, inner R 365), "Hall_" =
+    Hollow_Tree_Hall_* (12 x 8 m oval), "Giant_" = Giant_Tree_* (16 m, inner R 765). Face of the lining is 40 inside the
+    tree's inner wall; pivot = tree centre, same 400 level."""
+    pc = Piece(name)
+    ai, bi, lancet, kinds = TREE_SPECS[tag]
     T = 40.0
-    rc = R - T / 2 + 6  # a little sunk into the tree wall so there is no gap
-    base = Loop(rc, rc, 1080)
+    base = Loop(ai - T / 2 + 6, bi - T / 2 + 6, 1440)  # a little sunk into the tree wall so there is no gap
     loop = Inward(base)
-    lancet = dict(half=34, spring=235, rk=1.8, sill=130, kind="window")
-    door = lambda hw: dict(half=hw, spring=250, rk=1.45, sill=0, kind="door")
-    if kind == "base":
-        ops = [dict(door(95), s=base.s_of(-90))] + [dict(lancet, s=base.s_of(d)) for d in (-20, 60, 140, 200)]
-    elif kind == "door":
-        ops = [dict(door(80), s=base.s_of(-90))] + [dict(lancet, s=base.s_of(d)) for d in (0, 90, 180)]
-    else:
-        ops = [dict(lancet, s=base.s_of(d)) for d in (-90, -10, 70, 150, 220)]
+    lancet = dict(lancet, kind="window")
+    dh, dspring, drk, wins = kinds[kind]
+    ops = [dict(s=base.s_of(-90), half=dh, spring=dspring, rk=drk, sill=0, kind="door")] if dh else []
+    ops += [dict(lancet, s=base.s_of(d)) for d in wins]
     lining(pc, loop, G - 14.0, T, ops, core_mat=TIM, strand_gap=22.0)
-    for i in range(8):
-        a0, a1 = TAU * i / 8, TAU * (i + 1) / 8
-        pc.hull_pts([(r * math.cos(a), r * math.sin(a), z) for r in (R - 35, R) for a in (a0, a1) for z in (0, G - 14)])
+    for i in range(12):
+        a0, a1 = TAU * i / 12, TAU * (i + 1) / 12
+        pc.hull_pts([(f * ai * math.cos(a), f * bi * math.sin(a), z) for f in (0.9, 1.0) for a in (a0, a1) for z in (0, G - 14)])
     return pc.finish("Interior_Trunk")
 
 
@@ -426,8 +570,8 @@ def make_ceiling_vault(name="SM_Elf_Int_Ceiling_Vault_400"):
     def zx(u):
         return arch_top(min(abs(u), S - 0.5), S, 0.0, rk)
 
-    f = lambda x, y: min(zx(x), zx(y))
-    n = 24
+    f = lambda x, y: max(zx(x), zx(y))  # cross (groin) vault: two barrel vaults joined, arched on all four sides
+    n = 28
     outer, inner = [], []
     for i in range(n + 1):
         ro, ri = [], []
@@ -441,27 +585,16 @@ def make_ceiling_vault(name="SM_Elf_Int_Ceiling_Vault_400"):
         inner.append(ri)
     shell(pc, outer, inner, WALL)
     for sgn in (-1, 1):  # the four edge arches
-        pts = [(sgn * S, y, f(sgn * S, y) - 2) for y in [-S + G * i / 24 for i in range(25)]]
+        pts = [(sgn * S, y, f(sgn * S, y) - 8) for y in [-S + G * i / 24 for i in range(25)]]
         braid(pc, pts, 6.0, n=3, turns=5, sr=5.0, phase=sgn)
-        pts = [(x, sgn * S, f(x, sgn * S) - 2) for x in [-S + G * i / 24 for i in range(25)]]
+        pts = [(x, sgn * S, f(x, sgn * S) - 8) for x in [-S + G * i / 24 for i in range(25)]]
         braid(pc, pts, 6.0, n=3, turns=5, sr=5.0, phase=sgn + 1)
     for sx in (-1, 1):  # the diagonals
-        pts = [(-S + G * i / 24, sx * (-S + G * i / 24), f(-S + G * i / 24, sx * (-S + G * i / 24)) - 3) for i in range(25)]
+        pts = [(-S + G * i / 24, sx * (-S + G * i / 24), f(-S + G * i / 24, sx * (-S + G * i / 24)) - 8) for i in range(25)]
         braid(pc, pts, 6.5, n=3, turns=5, sr=5.0, phase=sx * 2)
     for t in range(2):  # ridge ribs along both axes
         pts = [((-S + G * i / 24) if t == 0 else 0.0, 0.0 if t == 0 else (-S + G * i / 24)) for i in range(25)]
-        braid(pc, [(x, y, f(x, y) - 2) for x, y in pts], 4.5, n=2, turns=6, sr=4.0, phase=t)
-    for sx in (-1, 1):  # tierceron ribs from each corner to the ridges: a fan like branches
-        for tx, ty in ((0, sx * S * 0.55), (sx * S * 0.55, 0)):
-            for cx_, cy_ in ((-S, -S), (S, S), (-S, S), (S, -S)):
-                if abs(cx_ * tx + cy_ * ty) < 1e-6 and False:
-                    continue
-                pts = []
-                for i in range(21):
-                    u = i / 20
-                    x, y = cx_ + (tx - cx_) * u, cy_ + (ty - cy_) * u
-                    pts.append((x, y, f(x, y) - 2 + 10 * math.sin(math.pi * u)))
-                tube(pc, pts, [3.4 - 1.0 * u for u in [i / 20 for i in range(21)]], seg=6, wobble=0.08)
+        braid(pc, [(x, y, f(x, y) - 8) for x, y in pts], 4.5, n=2, turns=6, sr=4.0, phase=t)
     top = f(0, 0)
     block(pc, METAL, (0, 0, top - 6), (22, 22, 12), bevel=3.0, lump=0.5, res=6)
     leaf_cluster(pc, (0, 0, top - 14), (0, 0, -1), count=10, size=14, spread=1.0)
@@ -503,26 +636,160 @@ def make_trunk_dome(name="SM_Elf_Int_Trunk_Ceiling_Dome", R=None):
 
 
 # ---------------------------------------------------------------- stairs and doors
-def make_stairs_int(name="SM_Elf_Int_Stairs_Straight_200"):
-    """A closed staircase of solid root treads between two grown stringers, braided handrail on the open side.
-    200 wide, 20 steps (rise 400, run 600), centred on x, running along +y from y = 0. Pivot ground."""
-    pc = Piece(name)
-    rng = pc.rng
-    steps, rise, run, wdt = 20, 20.0, 30.0, 200.0
+def _flight(pc, steps, wdt=200.0, z0=0.0, rails=(-1, 1)):
+    """One flight of root treads between grown stringers, running along +y from y = 0, first tread top z0 + 20."""
+    rise, run = 20.0, 30.0
     for i in range(steps):
         y0 = i * run
-        block(pc, TIM, (0, y0 + run / 2, (i + 1) * rise / 2 - 4), (wdt - 18, run - 1.0, (i + 1) * rise - 8), bevel=2.0, lump=0.4, res=24, chips=0.4, wonky=0.3)
-        block(pc, TIM, (0, y0 + run / 2 + 1.5, (i + 1) * rise - 5), (wdt - 12, run + 4, 9), bevel=2.5, lump=0.5, res=20, wonky=0.4, chips=0.4)
+        block(pc, TIM, (0, y0 + run / 2, z0 + (i + 1) * rise / 2 - 4), (wdt - 18, run - 1.0, (i + 1) * rise - 8), bevel=2.0, lump=0.4, res=24, chips=0.4, wonky=0.3)
+        block(pc, ROOF, (0, y0 + run / 2 + 1.5, z0 + (i + 1) * rise - 5), (wdt - 12, run + 4, 9), bevel=2.5, lump=0.5, res=20, wonky=0.4, chips=0.4)
     for sx in (-1, 1):
-        c = [Vector((sx * (wdt / 2 - 6), t * steps * run, t * steps * rise - 12 - 20 * math.sin(math.pi * t))) for t in [i / 30 for i in range(31)]]
+        x = sx * (wdt / 2 - 6)
+        c = [Vector((x, t * steps * run, z0 + t * steps * rise - 12 - 20 * math.sin(math.pi * t))) for t in [i / 30 for i in range(31)]]
         braid(pc, c, 12.0, n=3, turns=5, sr=10.0, phase=sx)
-        c2 = [Vector((sx * (wdt / 2 - 6), t * steps * run, t * steps * rise + 90)) for t in [i / 30 for i in range(31)]]
+        if sx not in rails:
+            continue
+        c2 = [Vector((x, t * steps * run, z0 + t * steps * rise + 90)) for t in [i / 30 for i in range(31)]]
         braid(pc, c2, 3.4, n=2, turns=8, sr=3.2, phase=sx + 1)
-        for i in range(0, steps + 1, 4):
-            yy = i * run
-            braid(pc, line_pts((sx * (wdt / 2 - 6), yy, i * rise), (sx * (wdt / 2 - 6), yy, i * rise + 94), 8), 3.2, n=3, turns=1.0, sr=2.6, phase=i)
-    pc.hull_pts([(x, y, z) for x in (-wdt / 2, wdt / 2) for y in (0, steps * run) for z in (0, (y / run) * rise)])
+        for i in range(0, steps + 1, 4 if steps >= 8 else 2):
+            braid(pc, line_pts((x, i * run, z0 + i * rise), (x, i * run, z0 + i * rise + 94), 8), 3.2, n=3, turns=1.0, sr=2.6, phase=i)
+    pc.hull_pts([(x, y, z0 + z) for x in (-wdt / 2, wdt / 2) for y in (0, steps * run) for z in (0, (y / run) * rise)])
+
+
+def make_stairs_int(name="SM_Elf_Int_Stairs_Straight_200", steps=20, wdt=200.0):
+    """A closed staircase of solid root treads between two grown stringers, braided handrail on both sides.
+    200 wide, 20 steps (rise 400, run 600), centred on x, running along +y from y = 0. Pivot ground."""
+    pc = Piece(name)
+    _flight(pc, steps, wdt)
     return pc.finish("Interior_Stairs")
+
+
+def make_stairs_floating(name="SM_Elf_Int_Stairs_Floating_200"):
+    """The signature elven stair: thin marble leaf treads cantilevered from ONE living trunk-spine that wanders up the
+    right side, no risers, a single flowing vine rail with leaf buds on the open side. 200 wide, rise 400, run 640,
+    along +y from y = 0, spine at x = +95. Pivot ground."""
+    pc = Piece(name)
+    rng = pc.rng
+    n, rise, run = 20, 20.0, 32.0
+    spine = []
+    for i in range(41):
+        t = i / 40
+        spine.append(Vector((98 + 7 * math.sin(t * 9), t * n * run, t * n * rise - 14 - 18 * math.sin(math.pi * t))))
+    braid(pc, spine, 16.0, n=5, turns=7, sr=12.0, phase=0.4)
+    for k in range(6):  # root flare at the foot
+        a = -0.7 + k * 0.28
+        tube(pc, [(98, -5, 6), (98 + 30 * math.cos(a) * 1.4, -34 + 6 * k * 0, 2), (98 + 60 * math.cos(a), -62, 0)], [9, 5, 1.5], seg=7, wobble=0.15)
+    for i in range(n):
+        zt = (i + 1) * rise
+        y = i * run + run / 2
+        w = rng.uniform(176, 190)
+        block(pc, WALL, (-2, y, zt - 6), (w, run + 6, 9), bevel=3.0, lump=0.9, res=30, chips=0.6, wonky=0.9, rot=(0, 0, rng.uniform(-0.03, 0.03)))
+        block(pc, ROOF, (-2, y + 1, zt - 0.8), (w - 24, run - 6, 2.2), bevel=0.8, lump=0.1, res=30)
+        tube(pc, [(100, y, zt - 6), (60, y, zt - 6)], [6, 4], seg=6, wobble=0.1)  # the root the tread grows from
+        pc.hull_box(-96, 98, y - run / 2, y + run / 2, zt - 12, zt)
+    rail = [Vector((-92 + 3 * math.sin(t * 14), t * n * run, t * n * rise + 96 + 7 * math.sin(t * 22))) for t in [i / 60 for i in range(61)]]
+    braid(pc, rail, 4.0, n=3, turns=18, sr=3.4, phase=0.1)
+    for i in range(0, n + 1, 2):
+        y = i * run
+        braid(pc, line_pts((-92, y, i * rise), (-92, y, i * rise + 96), 8), 3.0, n=3, turns=1.0, sr=2.4, phase=i)
+        leaf_cluster(pc, (-92, y, i * rise + 100), (0, 0, 1), count=3, size=9)
+        if i < n:
+            a = Vector((-92, y, i * rise + 6)); b = Vector((-92, y + 2 * run, (i + 2) * rise + 6))
+            tube(pc, [a.lerp(b, u) + Vector((0, 0, 58 * math.sin(math.pi * u) + 8)) for u in [j / 10 for j in range(11)]], [1.8] * 11, seg=5, wobble=0.1)
+    return pc.finish("Interior_Stairs")
+
+
+def make_stairs_landing(name="SM_Elf_Int_Stairs_Landing_200"):
+    """A square landing 200 x 200, deck top at z = 200 (the top of Stairs_Half_200), on a braided pillar, marble edge,
+    railing on the two open sides (+x and -x sides stay open for the next flight)."""
+    pc = Piece(name)
+    block(pc, ROOF, (0, 100, 190), (196, 196, 12), bevel=2.5, lump=0.4, res=30, chips=0.4, wonky=0.3)
+    block(pc, WALL, (0, 100, 197), (204, 204, 5), bevel=1.5, lump=0.3, res=30, chips=0.5)
+    tree_pillar(pc, 0, 100, 190, R=14.0, strands=5, roots=True)
+    for sx in (-1, 1):
+        braid(pc, [Vector((sx * 95, 100 + 95 - t * 190, 196 - 14 * math.sin(math.pi * t))) for t in [i / 12 for i in range(13)]], 7.0, n=3, turns=3, sr=5.0, phase=sx)
+    E.railing(pc, [(-98, 4), (-98, 196)], h=100.0, post_gap=64.0, z0=200.0)
+    E.railing(pc, [(98, 4), (98, 196)], h=100.0, post_gap=64.0, z0=200.0)
+    E.railing(pc, [(-98, 196), (98, 196)], h=100.0, post_gap=64.0, z0=200.0)
+    pc.hull_box(-100, 100, 0, 200, 180, 200)
+    pc.hull_box(-16, 16, 84, 116, 0, 180)
+    return pc.finish("Interior_Stairs")
+
+
+def make_stairs_turn(name="SM_Elf_Int_Stairs_Turn_L"):
+    """A full L-turn staircase, rise 400: ten steps north, a landing, ten steps east. Start at the origin, climbs to
+    z = 400 at x = 600, y = 400. Pivot ground."""
+    pc = Piece(name)
+    _flight(pc, 10, 200.0, 0.0, rails=(-1,))  # first flight, open rail on the left only (the right is the turn)
+    # landing 200 x 200 at y 300..500
+    pc.push(Matrix.Translation((0, 300, 0)))
+    block(pc, ROOF, (0, 100, 190), (196, 196, 12), bevel=2.5, lump=0.4, res=30, chips=0.4, wonky=0.3)
+    block(pc, WALL, (0, 100, 197), (204, 204, 5), bevel=1.5, lump=0.3, res=30, chips=0.5)
+    tree_pillar(pc, 0, 100, 190, R=14.0, strands=5, roots=True)
+    E.railing(pc, [(-98, 4), (-98, 196), (98, 196)], h=100.0, post_gap=64.0, z0=200.0)
+    pc.hull_box(-100, 100, 0, 200, 180, 200)
+    pc.pop()
+    # second flight turns to run along +x from the landing's right edge
+    pc.push(Matrix.Translation((100, 400, 0)) @ Matrix.Rotation(-math.pi / 2, 4, "Z"))
+    _flight(pc, 10, 200.0, 200.0, rails=(1,))
+    pc.pop()
+    return pc.finish("Interior_Stairs")
+
+
+def make_stairs_spiral(name="SM_Elf_Int_Stairs_Spiral"):
+    """A spiral staircase round a twisted trunk: 20 wedge treads over one full turn, rise 400, outer radius 160,
+    braided handrail on a helix. Clockwise going up. Pivot ground, centred."""
+    pc = Piece(name)
+    n, rise, ro = 20, 20.0, 160.0
+    braid(pc, line_pts((0, 0, 0), (0, 0, 420), 40), 24.0, n=5, turns=2.0, sr=11.0, phase=0.3)
+    for i in range(n):
+        a = -TAU * i / n
+        zt = (i + 1) * rise
+        cx, cy = 92 * math.cos(a), 92 * math.sin(a)
+        block(pc, ROOF, (cx, cy, zt - 6), (150, 52, 12), bevel=2.0, lump=0.4, res=20, chips=0.4, wonky=0.3, rot=(0, 0, a))
+        block(pc, WALL, (cx, cy, zt - 6 - 9), (146, 44, 6), bevel=1.0, lump=0.2, res=12, rot=(0, 0, a))
+        pts = [(math.cos(a + da) * r, math.sin(a + da) * r, zt - 12 + zz) for r, da, zz in ((24, 0.2, 0), (ro, 0.2, 0), (ro, -0.2, 0), (24, -0.2, 0))]
+        pc.hull_pts([(x, y, z) for x, y, z in pts] + [(x, y, z - 14) for x, y, z in pts])
+    hel = [Vector((ro * math.cos(-TAU * t), ro * math.sin(-TAU * t), t * n * rise - 10 + 6)) for t in [i / 80 for i in range(81)]]
+    braid(pc, hel, 7.0, n=3, turns=14, sr=5.5, phase=0.5)
+    hel2 = [Vector((v.x * 0.99, v.y * 0.99, v.z + 100)) for v in hel]
+    braid(pc, hel2, 3.4, n=2, turns=20, sr=3.2, phase=0.2)
+    for i in range(0, n + 1, 2):
+        a = -TAU * i / n
+        p = (ro * math.cos(a), ro * math.sin(a))
+        zt = i * rise
+        braid(pc, line_pts((p[0], p[1], zt), (p[0], p[1], zt + 104), 8), 3.2, n=3, turns=1.0, sr=2.6, phase=i)
+    pc.hull_box(-24, 24, -24, 24, 0, 420)
+    return pc.finish("Interior_Stairs")
+
+
+def make_floor_stairwell(name="SM_Elf_Int_Floor_Stairwell_400"):
+    """Upper floor tile 400 x 400 with a 200 x 280 opening for stairs (centre x, y from -140 to 140 cut to the +y end:
+    open y = -140..140, a plank strip remains at the far ends), grown railing round the opening. Top face z = 0."""
+    pc = Piece(name)
+    rng = pc.rng
+    S = G / 2
+    x = -S + 14
+    while x < S - 14 - 2:
+        xb = min(S - 14, x + rng.uniform(22, 34))
+        xc = (x + xb) / 2
+        if abs(xc) < 104:
+            for y0, y1 in ((-186, -144), (144, 186)):
+                block(pc, ROOF, (xc, (y0 + y1) / 2, -6), (xb - x - 1.4, y1 - y0, 12), bevel=1.6, lump=0.35, res=60, chips=0.3, wonky=0.2)
+        else:
+            block(pc, ROOF, (xc, 0, -6), (xb - x - 1.4, G - 28, 12), bevel=1.6, lump=0.35, res=60, chips=0.3, wonky=0.2)
+        x = xb
+    for sgn in (-1, 1):
+        block(pc, WALL, (sgn * (S - 7), 0, -6), (14, G, 12), bevel=2.0, lump=0.35, res=30, chips=0.5)
+        block(pc, WALL, (0, sgn * (S - 7), -6), (G - 28, 14, 12), bevel=2.0, lump=0.35, res=30, chips=0.5)
+        block(pc, WALL, (sgn * 104, 0, -6), (8, 290, 14), bevel=1.5, lump=0.3, res=30, chips=0.5)
+        braid(pc, line_pts((sgn * 120, -S, -22), (sgn * 120, S, -22), 24), 7.0, n=2, turns=2.5, sr=7.0, phase=sgn)
+    E.railing(pc, [(-102, -140), (-102, 140), (102, 140), (102, -140)], h=100.0, post_gap=70.0)
+    pc.hull_box(-S, -104, -S, S, -22, 0)
+    pc.hull_box(104, S, -S, S, -22, 0)
+    pc.hull_box(-104, 104, -S, -140, -22, 0)
+    pc.hull_box(-104, 104, 140, S, -22, 0)
+    return pc.finish("Interior_Floors")
 
 
 def make_balustrade(name="SM_Elf_Int_Balustrade_400"):
@@ -531,6 +798,44 @@ def make_balustrade(name="SM_Elf_Int_Balustrade_400"):
     railing(pc, [(-G / 2, 0), (G / 2, 0)], h=100.0, post_gap=100.0)
     pc.hull_box(-G / 2, G / 2, -6, 6, 0, 100)
     return pc.finish("Interior_Stairs")
+
+
+def make_balcony_outer(name="SM_Elf_Int_Balcony_Outer_400"):
+    """A balcony outside a wall: planked deck 360 x 180 grown out of the wall on braided root brackets, marble edge,
+    grown railing on three sides, planters at the corners. The wall is at y = 0 (outside is -y); deck top z = 0."""
+    pc = Piece(name)
+    rng = pc.rng
+    y0, y1 = -190.0, -14.0
+    E.plank_deck(pc, -180, 180, lambda x: y0, lambda x: y1, z=0.0, w=20.0, thick=11.0)
+    block(pc, WALL, (0, y0 + 5, -7), (372, 12, 16), bevel=2.5, lump=0.5, res=40, chips=0.6)
+    for sx in (-1, 1):
+        block(pc, WALL, (sx * 181, (y0 + y1) / 2, -7), (12, y1 - y0, 16), bevel=2.5, lump=0.5, res=30, chips=0.6)
+    for x in (-150, -50, 50, 150):
+        E.root_bracket(pc, y1, y0 + 14, x, depth=130.0, z=-8.0)
+    E.railing(pc, [(-176, y1), (-176, y0 + 8), (176, y0 + 8), (176, y1)], h=104.0, post_gap=70.0)
+    for sx in (-1, 1):
+        leaf_cluster(pc, (sx * 160, y0 + 24, 8), (0, 0, 1), count=7, size=18, spread=1.0)
+    pc.hull_box(-186, 186, y0, y1, -16, 0)
+    return pc.finish("Interior_Balconies")
+
+
+def make_balcony_gallery(name="SM_Elf_Int_Balcony_Gallery_400"):
+    """An inside gallery along a wall (wall at y = 0, room +y): deck at z = 200, 400 x 150, held by two grown tree pillars
+    and root brackets, railing on the open sides. Pairs with the 10-step Stairs_Half_200 and a Balustrade."""
+    pc = Piece(name)
+    zt, dep = 200.0, 150.0
+    E.plank_deck(pc, -198, 198, lambda x: 14.0, lambda x: dep, z=zt, w=20.0, thick=12.0)
+    block(pc, WALL, (0, dep - 5, zt - 8), (404, 12, 18), bevel=2.5, lump=0.5, res=40, chips=0.6)
+    for sx in (-1, 1):
+        block(pc, WALL, (sx * 199, dep / 2, zt - 8), (12, dep, 18), bevel=2.5, lump=0.5, res=20, chips=0.6)
+        tree_pillar(pc, sx * 176, dep - 12, zt - 8, R=11.0, strands=4, roots=False)
+    for x in (-110, 0, 110):
+        E.root_bracket(pc, 8.0, dep - 14, x, depth=95.0, z=zt - 8)
+    E.railing(pc, [(-196, 10), (-196, dep - 8), (196, dep - 8), (196, 10)], h=100.0, post_gap=70.0, z0=zt)
+    pc.hull_box(-200, 200, 0, dep, zt - 18, zt)
+    for sx in (-1, 1):
+        pc.hull_box(sx * 176 - 11, sx * 176 + 11, dep - 23, dep - 1, 0, zt - 8)
+    return pc.finish("Interior_Balconies")
 
 
 def make_door_leaf(name="SM_Elf_Int_Door_Leaf"):
@@ -920,7 +1225,24 @@ def rename_materials():
     E.material("M_ElfInt_Floor", [(0.30, (0.20, 0.14, 0.08)), (0.55, (0.45, 0.33, 0.20)), (0.80, (0.66, 0.54, 0.38))], 7.0, 0.5, 0.5, stretch=(0.3, 3, 1), detail=12, wear=0.2)
     bpy.data.materials.remove(bpy.data.materials["M_ElfInt_Fabric"])
     E.material("M_ElfInt_Fabric", [(0.30, (0.20, 0.24, 0.12)), (0.55, (0.46, 0.40, 0.22)), (0.80, (0.74, 0.66, 0.46))], 9.0, 0.95, 0.4, detail=10, wear=0.1)
+    bpy.data.materials.remove(bpy.data.materials["M_ElfInt_Wall"])  # warm living marble, soft veins, little moss
+    E.material("M_ElfInt_Wall", [(0.30, (0.50, 0.48, 0.42)), (0.45, (0.74, 0.70, 0.62)), (0.55, (0.90, 0.86, 0.78)), (0.75, (0.97, 0.94, 0.88))],
+               3.0, 0.32, 0.9, stretch=(1, 1, 0.5), detail=12, moss=0.12)
     E.MATS[:] = names
+
+
+MARBLE_PREFIXES = ("SM_Elf_Int_Stairs_", "SM_Elf_Int_Wall_", "SM_Elf_Int_Partition_", "SM_Elf_Int_Pillar_", "SM_Elf_Int_Corner_Post", "SM_Elf_Int_Trunk_Lining",
+                   "SM_Elf_Int_Ceiling_Vault", "SM_Elf_Int_Archway", "SM_Elf_Int_Trunk_Ceiling_Dome")
+
+
+def marble_pass():
+    """Living marble (Gabe 2026-12-16): the grown architecture (bark strands, pillars, ribs, linings) is marble, not wood,
+    so it uses the Wall (marble) slot; furniture, floors, doors and stairs stay timber."""
+    for cat, nm, ob, _h in E.PIECES:
+        if nm.startswith(MARBLE_PREFIXES):
+            for p in ob.data.polygons:
+                if p.material_index == TIM:
+                    p.material_index = WALL
 
 
 def build_all(only=None):
@@ -929,14 +1251,37 @@ def build_all(only=None):
         ("SM_Elf_Int_Wall_Window", lambda: make_wall("SM_Elf_Int_Wall_Window", "window")),
         ("SM_Elf_Int_Wall_Door", lambda: make_wall("SM_Elf_Int_Wall_Door", "door")),
         ("SM_Elf_Int_Wall_BigWindow", lambda: make_wall("SM_Elf_Int_Wall_BigWindow", "bigwindow")),
+        ("SM_Elf_Int_Wall_Window_Grand", lambda: make_wall("SM_Elf_Int_Wall_Window_Grand", "grand")),
+        ("SM_Elf_Int_Wall_Window_Pair", lambda: make_wall("SM_Elf_Int_Wall_Window_Pair", "pair")),
+        ("SM_Elf_Int_Wall_Door_Balcony", lambda: make_wall("SM_Elf_Int_Wall_Door_Balcony", "balcony_door")),
+        ("SM_Elf_Int_Balcony_Outer_400", make_balcony_outer),
+        ("SM_Elf_Int_Balcony_Gallery_400", make_balcony_gallery),
+        ("SM_Elf_Int_Stairs_Half_200", lambda: make_stairs_int("SM_Elf_Int_Stairs_Half_200", 10)),
+        ("SM_Elf_Int_Stairs_Floating_200", make_stairs_floating),
+        ("SM_Elf_Int_Stairs_Wide_360", lambda: make_stairs_int("SM_Elf_Int_Stairs_Wide_360", 20, 360.0)),
+        ("SM_Elf_Int_Stairs_Landing_200", make_stairs_landing),
+        ("SM_Elf_Int_Stairs_Turn_L", make_stairs_turn),
+        ("SM_Elf_Int_Stairs_Spiral", make_stairs_spiral),
+        ("SM_Elf_Int_Floor_Stairwell_400", make_floor_stairwell),
+        ("SM_Elf_Int_Wall_Arch_Tall", lambda: make_wall("SM_Elf_Int_Wall_Arch_Tall", "arch")),
+        ("SM_Elf_Int_Wall_Arcade", lambda: make_wall("SM_Elf_Int_Wall_Arcade", "arcade")),
         ("SM_Elf_Int_Wall_Niche", lambda: make_wall("SM_Elf_Int_Wall_Niche", "niche")),
         ("SM_Elf_Int_Wall_Bookshelf", lambda: make_wall("SM_Elf_Int_Wall_Bookshelf", "shelf")),
         ("SM_Elf_Int_Partition_Straight", lambda: make_partition("SM_Elf_Int_Partition_Straight")),
         ("SM_Elf_Int_Partition_Door", lambda: make_partition("SM_Elf_Int_Partition_Door", True)),
         ("SM_Elf_Int_Corner_Post", make_corner_post),
+        ("SM_Elf_Int_Pillar_Branch", make_pillar_branch),
+        ("SM_Elf_Int_Pillar_Branch_Half", lambda: make_pillar_branch("SM_Elf_Int_Pillar_Branch_Half", True)),
         ("SM_Elf_Int_Trunk_Lining_Base", lambda: make_trunk_lining("SM_Elf_Int_Trunk_Lining_Base", "base")),
         ("SM_Elf_Int_Trunk_Lining_Door", lambda: make_trunk_lining("SM_Elf_Int_Trunk_Lining_Door", "door")),
         ("SM_Elf_Int_Trunk_Lining_Mid", lambda: make_trunk_lining("SM_Elf_Int_Trunk_Lining_Mid", "mid")),
+        ("SM_Elf_Int_Trunk_Lining_Hall_Base", lambda: make_trunk_lining("SM_Elf_Int_Trunk_Lining_Hall_Base", "base", "Hall_")),
+        ("SM_Elf_Int_Trunk_Lining_Hall_Door", lambda: make_trunk_lining("SM_Elf_Int_Trunk_Lining_Hall_Door", "door", "Hall_")),
+        ("SM_Elf_Int_Trunk_Lining_Hall_Mid", lambda: make_trunk_lining("SM_Elf_Int_Trunk_Lining_Hall_Mid", "mid", "Hall_")),
+        ("SM_Elf_Int_Trunk_Lining_Giant_Base", lambda: make_trunk_lining("SM_Elf_Int_Trunk_Lining_Giant_Base", "base", "Giant_")),
+        ("SM_Elf_Int_Trunk_Lining_Giant_Door", lambda: make_trunk_lining("SM_Elf_Int_Trunk_Lining_Giant_Door", "door", "Giant_")),
+        ("SM_Elf_Int_Trunk_Lining_Giant_Mid", lambda: make_trunk_lining("SM_Elf_Int_Trunk_Lining_Giant_Mid", "mid", "Giant_")),
+        ("SM_Elf_Int_Trunk_Ceiling_Dome_Giant", lambda: make_trunk_dome("SM_Elf_Int_Trunk_Ceiling_Dome_Giant", 765.0)),
         ("SM_Elf_Int_Floor_Plank_400", make_floor_plank),
         ("SM_Elf_Int_Floor_Marble_400", make_floor_marble),
         ("SM_Elf_Int_Ceiling_Beams_400", make_ceiling_beams),
@@ -966,10 +1311,6 @@ def build_all(only=None):
         ("SM_Elf_Int_Vine_Curtain", make_vine_curtain),
         ("SM_Elf_Int_Banner_Hanging", make_banner_hanging),
     ]
-    for tag, Rr in (("12m", 565.0), ("16m", 765.0)):  # linings for the bigger hollow trees (8 m = the ones above, R 365)
-        for kind in ("Base", "Door", "Mid"):
-            jobs.append((f"SM_Elf_Int_Trunk_Lining_{kind}_{tag}", lambda k=kind, t=tag, r=Rr: make_trunk_lining(f"SM_Elf_Int_Trunk_Lining_{k}_{t}", k.lower(), r)))
-        jobs.append((f"SM_Elf_Int_Trunk_Ceiling_Dome_{tag}", lambda t=tag, r=Rr: make_trunk_dome(f"SM_Elf_Int_Trunk_Ceiling_Dome_{t}", r)))
     for name, fn in jobs:
         if only and not any(o in name for o in only):
             continue
@@ -977,7 +1318,7 @@ def build_all(only=None):
         fn()
 
 
-def render_room(path, res=(2400, 1500), samples=48):
+def render_room(path, res=(2400, 1500), samples=48, view="out"):
     """One assembled 800 x 800 room: floors, two walls (one window, one door), vault bay, furniture, lights."""
     sc = bpy.context.scene
     by = {n: ob for _, n, ob, _h in E.PIECES}
@@ -1006,9 +1347,12 @@ def render_room(path, res=(2400, 1500), samples=48):
     put(N("Daybed"), -200, -330)
     put(N("Wall_Bookshelf"), -400, -200, rz=-90)
     put(N("Wall_Window"), -400, 200, rz=-90)
-    put(N("Corner_Post"), -400, -400)
-    put(N("Corner_Post"), 400, -400)
-    put(N("Corner_Post"), -400, 400)
+    for px in (-400, 0, 400):
+        put(N("Pillar_Branch_Half"), px, -400, 0.0)
+        put(N("Pillar_Branch"), px, 0, 0.0)
+    if view == "in":
+        put(N("Ceiling_Vault_400"), -200, 200, G)
+        put(N("Ceiling_Vault_400"), 200, 200, G)
     put(N("Wall_Niche"), 400, -200, rz=90)
     put(N("Ceiling_Vault_400"), -200, -200, G)
     put(N("Ceiling_Vault_400"), 200, -200, G)
@@ -1067,6 +1411,10 @@ def render_room(path, res=(2400, 1500), samples=48):
     cam.data.clip_end = 100000
     cam.location = (330, 1000, 760)
     tgt = Vector((70, -120, 130))
+    if view == "in":
+        cam.data.lens = 19
+        cam.location = (40, 1000, 170)
+        tgt = Vector((-40, -400, 230))
     d = tgt - Vector(cam.location)
     cam.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
     sc.collection.objects.link(cam)
@@ -1086,11 +1434,17 @@ def main():
     rename_materials()
     only = os.environ.get("ELF_ONLY")
     if os.environ.get("ELF_ROOM"):  # just the room picture: build only what it uses, no export
-        build_all(["Floor_", "Wall_Window", "Wall_Door", "Wall_Bookshelf", "Wall_Niche", "Corner_Post", "Ceiling_Vault", "Chandelier",
+        build_all(["Pillar_Branch", "Floor_", "Wall_Window", "Wall_Door", "Wall_Bookshelf", "Wall_Niche", "Corner_Post", "Ceiling_Vault", "Chandelier",
                    "Table_", "Chair", "Armchair", "Daybed", "Wall_BigWindow", "Rug", "Bed", "Wardrobe", "Chest", "Brazier", "Planter_Floor", "Lamp_Floor", "Stool", "Sconce", "Banner"])
+        marble_pass()
         render_room(os.path.join(render_dir, "elf_interior_room.png"), samples=int(os.environ.get("ELF_SAMPLES", 48)))
+        for o in list(bpy.context.scene.objects):
+            if o.name not in {ob.name for _, _, ob, _h in E.PIECES}:
+                bpy.data.objects.remove(o)
+        render_room(os.path.join(render_dir, "elf_interior_room_inside.png"), samples=int(os.environ.get("ELF_SAMPLES", 48)), view="in")
         return
     build_all(only.split(",") if only else None)
+    marble_pass()
     E.export_all(fbx_dir)
     if len(args) > 2 and args[2] == "norender":
         return
@@ -1100,17 +1454,19 @@ def main():
         if nm.startswith(("SM_Elf_Int_Wall_", "SM_Elf_Int_Partition_")):
             ob.data.transform(Matrix.Rotation(math.pi, 4, "Z"))
     layout = [
-        [[N("Wall_Straight"), N("Ceiling_Beams_400")], [N("Wall_Window"), N("Ceiling_Vault_400")], N("Wall_Door"), N("Wall_BigWindow"), N("Wall_Niche"), N("Wall_Bookshelf"), N("Partition_Straight"), N("Partition_Door"), N("Corner_Post")],
+        [[N("Wall_Straight"), N("Ceiling_Beams_400")], [N("Wall_Window"), N("Ceiling_Vault_400")], N("Wall_Door"), N("Wall_Arch_Tall"), N("Wall_Arcade"), N("Wall_BigWindow"), N("Wall_Niche"), N("Wall_Bookshelf"), N("Partition_Straight"), N("Partition_Door"), N("Corner_Post")],
         [N("Trunk_Lining_Base"), N("Trunk_Lining_Door"), [N("Trunk_Lining_Mid"), N("Trunk_Ceiling_Dome")]],
         [N("Floor_Plank_400"), N("Floor_Marble_400"), N("Stairs_Straight_200"), N("Balustrade_400"), N("Door_Leaf"), N("Archway_Free")],
         [N("Table_Long"), N("Table_Round"), N("Chair"), N("Stool"), N("Armchair"), N("Daybed"), N("Bed"), N("Chest"), N("Wardrobe"), N("Rug_Round"), N("Brazier")],
+        [N("Wall_Window_Grand"), N("Wall_Window_Pair"), N("Wall_Door_Balcony"), N("Balcony_Outer_400"), N("Balcony_Gallery_400"), N("Stairs_Half_200"), N("Pillar_Branch")],
+        [N("Stairs_Straight_200"), N("Stairs_Floating_200"), N("Stairs_Wide_360"), N("Stairs_Landing_200"), N("Stairs_Turn_L"), N("Stairs_Spiral"), N("Floor_Stairwell_400")],
         [[N("Floor_Plank_400"), N("Chandelier_Ring")], N("Lamp_Hanging"), N("Sconce"), N("Lamp_Floor"), N("Planter_Hanging"), N("Planter_Floor_Large"), N("Vine_Curtain"), N("Banner_Hanging")],
     ]
     res = tuple(int(v) for v in os.environ.get("ELF_RES", "2600x2000").split("x"))
     tilt, samples = float(os.environ.get("ELF_TILT", 58)), int(os.environ.get("ELF_SAMPLES", 32))
     orig = {ob.name for _, _, ob, _h in E.PIECES}
-    bands = ((0, 1), (2,), (3, 4))
-    zooms = (1.3, 1.25, 1.0)
+    bands = ((0, 1), (2,), (3, 5), (4, 6))
+    zooms = (1.3, 1.25, 1.1, 1.0)
     if only:  # quick test: every piece built, in one row
         layout = [[nm for _, nm, _o, _h in E.PIECES]]
         bands = ((0,),)
