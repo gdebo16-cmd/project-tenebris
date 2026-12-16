@@ -37,6 +37,105 @@ def S(n):
     return 'SM_WM_' + n
 
 
+if which == 'stairs':
+    pi = math.pi
+    studio.setup((1800, 1000), 48, sun=(-30, -20, 35), strength=4.5)
+    studio.ground(300, (0.42, 0.4, 0.36))
+    inst(S('OlyInt_Stairs_Helix_Open_6m'), (-27, 4, 0))
+    inst(S('OlyInt_Stairs_Imperial_6m'), (-13, 0, 0))
+    inst(S('OlyInt_Stairs_Arched_Flight_6m'), (-5, 4, 0), -pi / 2)
+    inst(S('OlyInt_Stairs_Horseshoe_6m'), (16, -1, 0))
+    inst(S('OlyInt_Altar_Hearth_Round'), (16, 4, 0))
+    cam = os.environ.get('CAM', '-4,-42,17;-4,4,3;30').split(';')
+    studio.camera(tuple(map(float, cam[0].split(','))), tuple(map(float, cam[1].split(','))), float(cam[2]))
+    studio.render(out)
+    sys.exit(0)
+
+if which == 'olyint':
+    pi = math.pi
+    studio.setup((1800, 1000), 56, sun=(30, 0, 40), strength=1.2)
+    studio.ground(200, (0.5, 0.47, 0.42))
+    for x in (-8, 0, 8):
+        for y in (-8, 0, 8, 16):
+            n = 'OlyInt_Floor_8x8'
+            if x == 0 and y == 8:
+                n = 'OlyInt_Floor_8x8_Sunburst'
+            elif x == 0:
+                n = 'OlyInt_Floor_8x8_KeyBorder'
+            inst(S(n), (x, y, 0))
+    for sx in (-1, 1):
+        for y in (-8, 0, 8, 16):
+            inst(S('OlyInt_Colonnade_TwoTier_8m'), (sx * 8, y, 0), -sx * pi / 2)
+            for z in (0, 6):
+                inst(S('OlyInt_Wall_8m' if (y != 0 or z) else 'OlyInt_Wall_Door_8m'), (sx * 12.8, y, z), sx * pi / 2)
+        inst(S('OlyInt_Colonnade_TwoTier_8m'), (sx * 8, 20 - 4 + 8, 0), -sx * pi / 2) if False else None
+    for x, n in ((-12, 'OlyInt_Wall_8m'), (-4, 'OlyInt_Wall_Niche_8m'), (4, 'OlyInt_Wall_Niche_8m'), (12, 'OlyInt_Wall_8m')):
+        inst(S(n), (x, 20.4, 0))
+        inst(S('OlyInt_Wall_8m'), (x, 20.4, 6))
+    for x in (-4, 4):
+        for y in (-8, 0, 8, 16):
+            inst(S('OlyInt_Ceiling_Coffered_8x8'), (x, y, 12))
+    for sx in (-1, 1):
+        for y in (-8, 0, 8, 16):
+            inst(S('OlyInt_Ceiling_Coffered_8x8'), (sx * 10.2, y, 12.4))
+    inst(S('OlyInt_Throne_Olympian'), (0, 16.5, 0))
+    for sx in (-1, 1):
+        inst(S('OlyInt_Lampstand_Gold'), (sx * 3.4, 13.0, 0))
+        inst(S('OlyInt_Lampstand_Gold'), (sx * 5.5, 2.0, 0))
+        inst(S('OlyInt_Kline_Gold'), (sx * 10.2, 4.0, 0), sx * pi / 2)
+    inst(S('OlyInt_Altar_Hearth_Round'), (0, 0.0, 0))
+    for (x, y, z, e) in ((0, 14, 10, 700), (0, 2, 10, 600), (0, -8, 10, 400)):
+        ld = bpy.data.lights.new('area', 'AREA')
+        ld.energy = e
+        ld.size = 10
+        ld.color = (1.0, 0.92, 0.8)
+        lo = bpy.data.objects.new('area', ld)
+        bpy.context.scene.collection.objects.link(lo)
+        lo.location = (x, y, z)
+    cam = os.environ.get('CAM', '0,-11.5,4.2;0,18,5.2;20').split(';')
+    studio.camera(tuple(map(float, cam[0].split(','))), tuple(map(float, cam[1].split(','))), float(cam[2]))
+    studio.render(out)
+    sys.exit(0)
+
+if which == 'citadel':
+    studio.setup((1800, 1000), 56, sun=(-38, 0, 30), strength=5.0)
+    studio.ground(800, (0.42, 0.4, 0.36))
+    pi = math.pi
+    inst(S('Citadel_Wall_Corner_Out'), (-28, 0, 0))
+    inst(S('Citadel_Wall_8m'), (-28, 8, 0), -pi / 2)
+    inst(S('Citadel_Wall_8m'), (-20, 0, 0))
+    for x, top in ((-12, 'Citadel_Tower_Top_Battlement'), (12, 'Citadel_Tower_Roof_Gable')):
+        inst(S('Citadel_Tower_Base_10m'), (x, 0, 0))
+        inst(S('Citadel_Tower_Chamber_6m'), (x, 0, 10))
+        inst(S(top), (x, 0, 16))
+    inst(S('Citadel_Gate_16m'), (0, 0, 0))
+    inst(S('Citadel_Gate_Doors_Bronze'), (0, 0.3, 0))
+    inst(S('Citadel_Wall_Stair_16m'), (24, 0, 0))
+    inst(S('Citadel_Wall_Corner_Out'), (36, 0, 0), pi / 2)
+    inst(S('Citadel_Wall_8m'), (36, 8, 0), pi / 2)
+    inst(S('Citadel_Gate_Portico_16m'), (0, 0, 0))
+    # the palace inside the walls, its front 30 m back from the curtain
+    Y0, Y1 = 30.0, 46.0
+    for x, n in ((-16, 'Palace_Wall_8m'), (-8, 'Palace_Wall_Loggia_8m'), (0, 'Palace_Wall_Door_8m'), (8, 'Palace_Wall_Loggia_8m'), (16, 'Palace_Wall_8m')):
+        inst(S(n), (x, Y0, 0))
+        inst(S('Palace_Cornice_8m'), (x, Y0, 12))
+        inst(S('Palace_Wall_8m'), (x, Y1, 0), pi)
+        inst(S('Palace_Cornice_8m'), (x, Y1, 12), pi)
+    for (x, y, r) in ((-24, Y0, 0), (24, Y0, pi / 2), (24, Y1, pi), (-24, Y1, -pi / 2)):
+        inst(S('Palace_Corner_Out'), (x, y, 0), r)
+        inst(S('Palace_Cornice_Corner'), (x, y, 12), r)
+    for sx in (-1, 1):
+        inst(S('Palace_Wall_Loggia_8m'), (sx * 24, (Y0 + Y1) / 2, 0), sx * pi / 2)
+        inst(S('Palace_Cornice_8m'), (sx * 24, (Y0 + Y1) / 2, 12), sx * pi / 2)
+        inst(S('Palace_Pediment_16m'), (sx * 24.3, (Y0 + Y1) / 2, 13.8), sx * pi / 2)
+    for x in (-20, -12, -4, 4, 12, 20):
+        inst(S('Palace_Roof_Tiled_8m'), (x, (Y0 + Y1) / 2, 13.8))
+    inst(S('Palace_Propylon_16m'), (0, Y0 - 0.6, 0))
+    cam = os.environ.get('CAM', '-34,-58,20;4,0,8;30').split(';')
+    studio.camera(tuple(map(float, cam[0].split(','))), tuple(map(float, cam[1].split(','))), float(cam[2]))
+    studio.render(out)
+    sys.exit(0)
+
 if which == 'olympus':
     studio.setup((1800, 1000), 48, sun=(-40, 0, 32), strength=5.0)
     studio.ground(600, (0.36, 0.34, 0.3))

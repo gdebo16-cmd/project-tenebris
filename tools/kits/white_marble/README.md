@@ -66,4 +66,33 @@ Colossal Greek-temple architecture on an 8 m bay, open colonnades, no towers or 
 Doric column 8 m (20 sharp flutes, echinus), Ionic column 8 m (volutes, egg-and-dart), Doric entablature 8 m (triglyphs, gold-disc metopes),
 Pediment 24 m, Stylobate 8 m (five steps, 2 m), Colossal stairs 16 m wide, Terrace 8 x 8 (stack for height), plain Cella wall 8 x 8 m, Tholos (round
 temple, 12 columns, gold-ribbed cone roof), Gold brazier. Column top z = 8, entablature at z = 8 (2.4 m), pediment above it.
-Preview: `python preview_hero.py olympus out.jpg`. Weak: Ionic volutes are simple tubes; stylobate corners and terrace sides are not mitred; cella wall is 870k vertices.
+Preview: `python preview_hero.py olympus out.jpg`. Ionic column now has real rolled volutes (log-spiral band, channelled faces, gold eyes);
+Stylobate_Corner_Out / Stylobate_Corner_In turn the five steps on a true mitre; the Terrace's moulded edge is mitred all round. Cella wall is 870k vertices.
+
+## Olympus castle: citadel (`pieces_citadel.py`, group `citadel`)
+Greek fortification (drafted-margin, pillow-faced isodomic blocks) on the 8 m bay. Curtain wall 3 m thick, wall-walk at z = 10, merlons with gabled
+caps on the outside (-y), low parapet inside. Every corner is a true mitre (`greek.run_wall` logic: each leg's outside face runs to the outer arris,
+its inside face stops at the inner one; coursing continues round the corner with alternating quoins).
+- Wall_8m; Wall_Corner_Out / Wall_Corner_In (pivot = crossing of the centre lines, legs 4 m, so the next wall is 8 m away); Wall_Stair_16m (40-step
+  stair up the inside face to the wall-walk).
+- Gate_16m (5 x 7.5 m arched passage, voussoirs, keystone, carved Greek-key frieze), Gate_Doors_Bronze, Gate_Portico_16m (Doric temple front with
+  pediment, put at the gate's pivot).
+- Square towers 8 x 8 m centred on the wall line: Tower_Base_10m (door on the inside) + Tower_Chamber_6m (doors onto both wall-walks, arched windows)
+  + Tower_Roof_Gable (Greek tiled roof, pediments, gold acroteria and antefixes) or Tower_Top_Battlement.
+
+## Olympus castle: palace (`pieces_palace.py`, group `palace`)
+Fine ashlar, two 6 m storeys (12 m), walls 1.2 m, Ionic pilasters, gold Greek-key bands. Wall_8m, Wall_Door_8m (bronze leaves), Wall_Loggia_8m (open
+upper storey with two Ionic columns and balustrade), Corner_Out (mitred), Cornice_8m and Cornice_Corner (z 12 - 13.8; gold key frieze, dentils),
+Roof_Tiled_8m (16 m span, pitch 0.3, eave at z 13.8), Pediment_16m, Propylon_16m (Ionic porch, real volutes).
+Preview (castle + palace): `python preview_hero.py citadel out.jpg` (CAM env var = "x,y,z;tx,ty,tz;lens").
+
+## Olympus interiors (`pieces_olyint.py`, group `olympus_int`)
+8 m bay, 6 m storeys, decorated face -y. Wall_8m, Wall_Door_8m, Wall_Niche_8m (shell half-dome); floors 8 x 8 (slabs, Greek-key inlay border,
+sunburst medallion); Ceiling_Coffered_8x8 (16 deep coffers, gold stars); multi-level: Colonnade_TwoTier_8m (Doric below, gallery at z 6, Ionic above,
+entablature to z 12), Gallery_Deck_8x4, Floor_Opening_Round_8x8. Unique stairs (all 6 m rise): Imperial (one flight splits into two return flights),
+Horseshoe (two curved flights meeting at the back), Helix_Open (no centre post, floating soffit, gold rails), Arched_Flight (straight flight on a
+bridge with two arched passages). Furniture: Throne_Olympian, Pedestal_Colossal_3m, Altar_Hearth_Round, Kline_Gold, Lampstand_Gold.
+Preview: `python preview_hero.py olyint out.jpg`.
+
+Weak spots of the castle/interior sets: heavy (fortress and palace walls 170k - 620k vertices; Nanite), marble is still the stand-in shader,
+the tiled roofs are height fields (cover tiles are not separate pieces), throne carving is shallow, stair collision is hulls per few steps.

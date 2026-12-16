@@ -5,6 +5,7 @@ import numpy as np
 from lib import *
 from walls import *
 import pieces_ext as E
+import greek as G
 
 REG = []
 
@@ -39,38 +40,9 @@ def col_doric(P):
 
 @op('SM_WM_Olympus_Column_Ionic_8m', 'olympus')
 def col_ionic(P):
-    R, H = 0.6, 8.0
-    k = R / 0.38
-    P.box(-R * 1.4, -R * 1.4, 0, R * 1.4, R * 1.4, 0.25, 'column', bevel=0.02)
-    base = [(0.0, 0.25), (R * 1.3, 0.25), (R * 1.32, 0.35), (R * 1.25, 0.5), (R * 1.1, 0.55), (R * 1.15, 0.65), (R * 1.18, 0.78), (R * 1.05, 0.85), (R, 0.9), (0.0, 0.9)]
-    P.lathe(base, 'column', seg=64)
-    zs = np.unique(np.round(np.concatenate([np.linspace(0.9, 1.2, 8), np.linspace(1.2, H - 1.2, 150), np.linspace(H - 1.2, H - 0.85, 12)]), 4))
-    t = (zs - 0.9) / (H - 0.85 - 0.9)
-    rs = R * (1 - 0.14 * t) + 0.012 * R * np.sin(math.pi * t)
-    prof = [(0.0, zs[0])] + list(zip(rs, zs)) + [(0.0, zs[-1])]
-    fl = E.flutes(24, 0.035 * R, 1.1, H - 1.2, arris=0.14)
-    P.lathe(prof, 'column', seg=192, rfn=lambda T, Z, Rr, *a: np.where(Rr < 1e-6, Rr, fl(T, Z, Rr)))
-    top = rs[-1]
-    zc = H - 0.85
-    P.lathe([(0.0, zc), (top * 1.08, zc), (top * 1.08, zc + 0.08), (top, zc + 0.14), (0.0, zc + 0.14)], 'column', seg=64)
-    # echinus with egg-and-dart bumps, then the scrolled cushion and its volutes
-    egg = lambda T, Z, Rr, *a: Rr + 0.03 * np.abs(np.sin(T * 12)) ** 0.8 * ((Z > zc + 0.14) & (Z < zc + 0.3))
-    P.lathe([(0.0, zc + 0.14), (top * 1.05, zc + 0.14), (top * 1.18, zc + 0.24), (top * 1.2, zc + 0.3), (0.0, zc + 0.3)], 'column', seg=96, rfn=egg)
-    P.box(-top * 1.9, -top * 1.05, zc + 0.3, top * 1.9, top * 1.05, zc + 0.5, 'column', bevel=0.02)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            c = np.array([sx * top * 1.55, sy * top * 1.0, zc + 0.42])
-            pts = []
-            for i in range(70):
-                u = i / 69
-                a = u * 2.0 * 2 * math.pi
-                rho = 0.27 * (1 - 0.85 * u)
-                pts.append(c + np.array([sx * (-rho * math.cos(a)) * 0.0, 0.0, 0.0]) + np.array([0, sy * 0.0, 0]) + np.array([rho * math.cos(a) * sx * 0 , 0, 0]))
-            ctr = np.array([sx * top * 1.65, 0.0, zc + 0.3])
-            pts = [ctr + np.array([sx * rho_ * math.cos(a_), sy * 0.0, rho_ * math.sin(a_)]) + np.array([0, sy * top * 1.0, 0]) for a_, rho_ in [(u * 3.6 * math.pi, 0.3 * (1 - 0.85 * u)) for u in np.linspace(0, 1, 70)]]
-            P.tube(pts, 0.05, 'column', seg=8, scale=1 - 0.6 * np.linspace(0, 1, 70))
-    P.box(-top * 2.0, -top * 1.0, zc + 0.5, top * 2.0, top * 1.0, H - 0.0 - 0.0 if False else zc + 0.62, 'column', bevel=0.012)
-    P.hull([(math.cos(a) * R, math.sin(a) * R, z) for a in np.linspace(0, 2 * math.pi, 9)[:-1] for z in (0, H)])
+    """Ionic column 8 m: Attic base, 24 flutes, egg-and-dart, two real rolled volutes with gold eyes, abacus top at z = 8."""
+    G.ionic_column(P, R=0.5, H=8.0)
+    P.hull([(math.cos(a) * 0.55, math.sin(a) * 0.55, z) for a in np.linspace(0, 2 * math.pi, 9)[:-1] for z in (0, 8.0)])
 
 
 @op('SM_WM_Olympus_Entablature_Doric_8m', 'olympus')
@@ -121,14 +93,53 @@ def stairs16(P):
     P.hull([(-7.5, 0, 0), (7.5, 0, 0), (-7.5, 10, 4), (7.5, 10, 4), (-7.5, 10, 0), (7.5, 10, 0)])
 
 
+TERRACE_EDGE = [(0.0, -1.2), (0.0, -0.32), (-0.06, -0.3), (-0.1, -0.24), (-0.1, -0.2), (-0.06, -0.17), (-0.06, -0.13), (-0.12, -0.1),
+                (-0.14, -0.06), (-0.14, 0.0), (0.4, 0.0), (0.4, -1.2)]
+
+
 @op('SM_WM_Olympus_Terrace_8x8', 'olympus')
 def terrace(P):
-    """Raised marble terrace slab, 8 x 8 m, 1.2 m thick, top at z = 0, moulded edge and gold line."""
-    P.box(-4, -4, -1.2, 4, 4, -0.3, 'wall', bevel=0.02)
-    P.box(-4.1, -4.1, -0.3, 4.1, 4.1, -0.1, 'trim', bevel=0.03, segs=3)
-    P.box(-4.14, -4.14, -0.1, 4.14, 4.14, 0.0, 'trim', bevel=0.02)
-    P.box(-4.142, -4.142, -0.22, 4.142, 4.142, -0.19, 'gold') if False else None
+    """Raised marble terrace slab, 8 x 8 m, 1.2 m thick, top at z = 0. Moulded edge mitred round all four corners, gold fillet."""
+    P.box(-3.6, -3.6, -1.2, 3.6, 3.6, 0.0, 'wall')
+    sq = [(-4, -4, 0), (4, -4, 0), (4, 4, 0), (-4, 4, 0)]
+    # anticlockwise loop: +a points inside, so the profile's negative a is the projecting moulding
+    P.sweep([(a + 0.0, b) for a, b in TERRACE_EDGE][::-1], sq, 'trim', up=(0, 0, 1), miter=True, closed=True)
+    P.sweep([(-0.105, -0.205), (-0.105, -0.235), (-0.07, -0.235), (-0.07, -0.205)], [(x, y, 0) for x, y, _ in sq], 'gold', up=(0, 0, 1), miter=True, closed=True)
     P.hull_box(-4.14, -4.14, -1.2, 4.14, 4.14, 0)
+
+
+def stylobate_steps(P, path, legs_hull):
+    st = [(-5.0 + i * 0.9, 0.4 * (i + 1)) for i in range(5)]
+    prof = [(st[0][0] + 0.03, 0.0)]
+    z_prev = 0.0
+    for yf, zt in st:
+        prof.append((yf, z_prev))
+        prof.append((yf, zt - 0.03))
+        for a in np.linspace(math.pi, math.pi / 2, 5)[1:]:
+            prof.append((yf + 0.03 + 0.03 * math.cos(a), zt - 0.03 + 0.03 * math.sin(a)))
+        z_prev = zt
+    prof.append((1.0, 2.0))
+    prof.append((1.0, 0.0))
+    P.sweep(prof, path, 'wall', up=(0, 0, 1), miter=True)
+    for h in legs_hull:
+        P.hull(h)
+
+
+@op('SM_WM_Olympus_Stylobate_Corner_Out', 'olympus')
+def stylo_corner_out(P):
+    """Outer corner of the colossal stylobate: the five steps turn the corner on a true mitre. Pivot = the corner of the two
+    stylobate centre lines (each leg reaches 4 m along +x and +y, so the next Stylobate_8m sits 8 m away); steps face -x and -y."""
+    stylobate_steps(P, [(0, 4, 0), (0, 0, 0), (4, 0, 0)],
+                    [[(x, y, z) for x in (-5, 4) for y in (-5, 1) for z in (0, 0.4)], [(x, y, z) for x in (-0.5, 4) for y in (-0.5, 1) for z in (0, 2)],
+                     [(x, y, z) for x in (-0.5, 1) for y in (-0.5, 4) for z in (0, 2)], [(x, y, z) for x in (-5, 1) for y in (-5, 4) for z in (0, 0.4)]])
+
+
+@op('SM_WM_Olympus_Stylobate_Corner_In', 'olympus')
+def stylo_corner_in(P):
+    """Inner (re-entrant) corner of the stylobate: the steps fold inwards on a true mitre. Pivot = the corner of the centre lines;
+    legs 4 m along -y and +x; steps face +x and -y."""
+    stylobate_steps(P, [(0, -4, 0), (0, 0, 0), (4, 0, 0)],
+                    [[(x, y, z) for x in (-1, 5) for y in (-4, 1) for z in (0, 2)], [(x, y, z) for x in (-1, 4) for y in (-5, 1) for z in (0, 2)]])
 
 
 @op('SM_WM_Olympus_Wall_Cella_8m', 'olympus')

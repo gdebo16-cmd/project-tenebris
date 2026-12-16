@@ -390,7 +390,7 @@ def step_solid(P, w, steps, rise, tread, x0=None, mat='wall', nose=0.04, y0=0.0,
     for p in prof[1:]:
         if abs(p[0] - clean[-1][0]) > 1e-6 or abs(p[1] - clean[-1][1]) > 1e-6:
             clean.append(p)
-    P.sweep(clean, [(-w / 2, 0, 0), (w / 2, 0, 0)], mat, up=(0, 0, 1))
+    P.sweep(clean, [(x, 0, 0) for x in np.linspace(-w / 2, w / 2, int(math.ceil(w / 0.4)) + 1)], mat, up=(0, 0, 1))
 
 
 def newel(P, x, y, z, h=1.25):

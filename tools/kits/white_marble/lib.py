@@ -162,13 +162,30 @@ class Piece:
                 polys.append([idx[i, jj] for i in range(len(prof))])
         s.add_polys(V, polys, mat)
 
-    def sweep(s, prof, path, mat='wall', closed=False, up=None, a_sign=1.0, scale=None, cap=True, twist=0.0):
-        """Sweep a closed 2D profile [(a, b)] along a 3D path. a = sideways, b = along `up` (fixed hint) or the transported frame."""
+    def sweep(s, prof, path, mat='wall', closed=False, up=None, a_sign=1.0, scale=None, cap=True, twist=0.0, miter=False):
+        """Sweep a closed 2D profile [(a, b)] along a 3D path. a = sideways, b = along `up` (fixed hint) or the transported frame.
+        miter=True (needs `up`): sharp corners of a polyline path get a true mitre (the sideways offset is stretched along the bisector)."""
         path = np.array(path, float)
         n = len(path)
         prof = np.array(prof, float)
         np_ = len(prof)
         T = np.gradient(path, axis=0) if not closed else (np.roll(path, -1, 0) - np.roll(path, 1, 0)) / 2
+        mf = np.ones(n)
+        if miter and up is not None:
+            D = (np.roll(path, -1, 0) - path) if closed else np.diff(path, axis=0)
+            D /= np.linalg.norm(D, axis=1)[:, None] + 1e-12
+            if closed:
+                Din, Dout = np.roll(D, 1, 0), D
+            else:
+                Din = np.concatenate([D[:1], D])
+                Dout = np.concatenate([D, D[-1:]])
+            T = Din + Dout
+            u_ = np.array(up, float)
+            si = np.cross(u_, Din)
+            si /= np.linalg.norm(si, axis=1)[:, None] + 1e-12
+            sv = np.cross(u_, T / (np.linalg.norm(T, axis=1)[:, None] + 1e-12))
+            sv /= np.linalg.norm(sv, axis=1)[:, None] + 1e-12
+            mf = 1.0 / np.clip((si * sv).sum(1), 0.2, 1.0)
         T /= np.linalg.norm(T, axis=1)[:, None] + 1e-12
         frames = []
         if up is not None:
@@ -195,7 +212,7 @@ class Piece:
             ca, sa = math.cos(ang), math.sin(ang)
             a = prof[:, 0] * ca - prof[:, 1] * sa
             b = prof[:, 0] * sa + prof[:, 1] * ca
-            V[i] = path[i] + sd * (a * sc)[:, None] + uv * (b * sc)[:, None]
+            V[i] = path[i] + sd * (a * sc * mf[i])[:, None] + uv * (b * sc)[:, None]
         idx = np.arange(n * np_).reshape(n, np_)
         polys = []
         rng = n if closed else n - 1
@@ -234,6 +251,17 @@ class Piece:
             v.index = i
         bm.verts.index_update()
         bm.verts.ensure_lookup_table()
+        # two solids meeting on a shared plane (mitred wall legs) give coincident faces: both are interior, drop both
+        Vr = np.round(V * 2e4).astype(np.int64)
+        cnt = {}
+        keys = []
+        for f in polys:
+            k = frozenset(tuple(Vr[i]) for i in f)
+            keys.append(k)
+            cnt[k] = cnt.get(k, 0) + 1
+        keep_f = [cnt[k] == 1 for k in keys]
+        polys = [f for f, kf in zip(polys, keep_f) if kf]
+        mids = [m for m, kf in zip(mids, keep_f) if kf]
         seen = set()
         for f, m in zip(polys, mids):
             try:
@@ -551,9 +579,11 @@ def sheet(P, us, vs, pos, back=None, sdf=None, mat='wall', snap_iter=2, wrap=Fal
             gx = (sdf(U + e, V) - sdf(U - e, V)) / (2 * e)
             gy = (sdf(U, V + e) - sdf(U, V - e)) / (2 * e)
             gl = np.sqrt(gx * gx + gy * gy) + 1e-12
-            m = d < 0
-            U = np.where(m, U - gx / gl * d, U)
-            V = np.where(m, V - gy / gl * d, V)
+            # move a vertex onto the outline only when it is close (a soft mask has tiny gradients far from its edge)
+            sp = 2.5 * max(float(np.median(np.diff(us))), float(np.median(np.diff(vs))))
+            m = (d < 0) & (gl > 1e-6) & (-d / gl < sp)
+            U = np.where(m, U - gx / gl * d / gl, U)
+            V = np.where(m, V - gy / gl * d / gl, V)
     ii, jj = np.nonzero(keep)
     used = np.zeros((nu, nv), bool)
     for ci, dj in ((ia, 0), (ib, 0), (ib, 1), (ia, 1)):
