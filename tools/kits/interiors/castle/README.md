@@ -23,7 +23,7 @@ Vertex colour `Col`: R soot, G worn edges, B occlusion + cavity (joints darker),
 - Carved relief (scrollwork) uses the Uron height-map method (`hmap.py`, `carving.py`) on beams, mantel, trestles, bed head, throne back.
   Linenfold oak panelling is a sculpted height field too.
 
-## Pieces (66)
+## Pieces (96)
 - walls: Ashlar Plain/Door/Window/ArrowSlit/Arch/Arcade 4 m, Panelled Plain/Door/Window (oak + plaster on the room side)
 - hall (6 m): Plain, Tracery window (three lights and rose), Great door, Arcade + clerestory, Fireplace (hood, mantel, fire-back)
 - columns: Round hall pier, Clustered pier, Triple wall shaft, Free pointed arch
@@ -32,6 +32,7 @@ Vertex colour `Col`: R soot, G worn edges, B occlusion + cavity (joints darker),
 - stairs (a type each): Straight stone, Straight timber, Quarter turn with landing, Spiral tower (right and left hand), Grand imperial (central flight splitting to two, gallery), Dais steps
 - galleries: Stone corbelled balcony 4 m, Balcony corner, Oak minstrel gallery, Stone and oak balustrades
 - tower: Floor, Floor with stair well, Floor with stair landing, Rib vault 4.6 m, Wall plain, Wall with door
+- chapel (altar, pew, font, pulpit, tomb with effigy, saint niche), dungeon (rough walls, cell door, barred slit, portcullis, chains, stocks, cot, drain grate, bucket), kitchen (hearth with spit, cauldron, butcher table, hams, grain sacks, pot shelf), armoury (forge, anvil, armour stand, shield rack), library (long bookcase, scholar desk, globe, scroll rack)
 - furniture, lights, hangings: Throne, armed chair, stool, high table, bench, round table, four-poster bed, chest, bookshelf, lectern, barrel, feast clutter, chandelier, candelabra, torch sconce, brazier, tapestry, banner, shield, rug, weapon rack
 
 ## Multi-level use

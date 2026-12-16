@@ -359,11 +359,26 @@ def shield_wall():
             v = (j + 0.5) / nz
             m = 'trim' if (abs(u - 0.5) < 0.09 or abs(v - 0.7) < 0.05) else 'fabric'
             q = [pts[(i, j)], pts[(i + 1, j)], pts[(i + 1, j + 1)], pts[(i, j + 1)]]
-            if q[0][0] == q[1][0] and q[0][2] == q[1][2]:
-                continue
             P.shade = (0.9, 0.9, 0.9)
-            P.quad(q[::-1], m)
-            P.quad([(x, 0.012, z) for x, _, z in q], m)
+            tip = q[0][0] == q[1][0] and q[0][2] == q[1][2]
+            fq = [q[0], q[2], q[3]] if tip else q
+            bq = [(x, 0.012, z) for x, _, z in fq]
+            P.quad(fq[::-1], m)
+            P.quad(bq, m)
+    # close the sheet into a solid: strips between the front and the flat back along the sides and the top
+    def back(p):
+        return (p[0], 0.012, p[2])
+    P.shade = (0.5, 0.5, 0.5)
+    for j in range(nz):
+        for i0 in (0, nx - 1):
+            a, b = pts[(i0 + (1 if i0 else 0), j)], pts[(i0 + (1 if i0 else 0), j + 1)]
+            if a[0] == b[0] and a[2] == b[2]:
+                continue
+            q = [a, b, back(b), back(a)]
+            P.quad(q if i0 == 0 else q[::-1], 'iron')
+    for i in range(nx):
+        a, b = pts[(i, nz)], pts[(i + 1, nz)]
+        P.quad([a, b, back(b), back(a)][::-1], 'iron')
     # rim and boss
     for i in range(nx):
         a, b = pts[(i, nz)], pts[(i + 1, nz)]
