@@ -67,3 +67,4 @@ shows at a panel edge. The flagstone skirt reaches down inside the slab. `check_
 
 ## Perimeter pass (2026-12-16)
 `python perimeter.py <fbx dir> [render.png]` replaces `SM_OrcC_Stair_Wall_12m` (same pivot and size): boulder mass with rough treads, a carved plait-relief cheek wall (hmap.py) topped with tusks and a skull, no timber rail, so it no longer matches the human/dwarf block stair. FBX: `/mnt/project-files/style-perimeter/fbx/orc/`. The orc walls themselves already differ (log ends, stakes, trophies, hoardings) and are unchanged.
+Second round: `perimeter.py` also rebuilds every `SM_OrcC_Wall_*` with a fang skyline (three stepped boulders ending in a bone point instead of square merlons) and `SM_OrcC_Gatehouse_Base_12x8` with giant tusks framing the passage mouth (openings stay clear).

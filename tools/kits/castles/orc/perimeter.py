@@ -10,6 +10,8 @@ from castle_lib import *
 from carving import relief
 from hmap import plait
 import ext_walls as W
+import ext_keep as K
+from orc_kit import tusk
 
 
 def stair_wall_new():
@@ -39,23 +41,60 @@ def stair_wall_new():
 
 
 W.stair_wall = stair_wall_new
+
+
+def fang_parapet(P, x0=-2.0, x1=2.0, out=-1, merl=True):
+    """Orc skyline: no square merlons. A low band, then tall tapering stone FANGS (three stepped boulders ending in a bone point), two per bay."""
+    y = out * (W.WT / 2 - 0.25)
+    P.blk(((x0 + x1) / 2, y, W.WALK + 0.3), (x1 - x0 - 0.02, 0.5, 0.6), 'stone', bevel=0.07, lump=0.02, res=0.4, wonky=0.012, chips=0.06, shade=(0.8, 0.8, 0.8))
+    if not merl:
+        return
+    for cx in (-1.0, 1.0):
+        if not (x0 - 0.01 <= cx - 0.6 and cx + 0.6 <= x1 + 0.01):
+            continue
+        k = P.r.uniform(0.8, 1.0)
+        z = W.WALK + 0.6
+        for w, h in ((1.0, 0.7), (0.72, 0.7), (0.44, 0.7)):
+            P.blk((cx + P.r.uniform(-.04, .04), y, z + h / 2), (w, 0.5, h), 'stone', bevel=0.1, lump=0.03, res=0.3, wonky=0.03, chips=0.1, shade=(k, k, k))
+            z += h - 0.04
+        W.spike(P, (cx, y, z - 0.05), (cx + P.r.uniform(-0.1, 0.1), y, z + 0.8), 0.2, 'bone')
+        relief(P, plait(60, 50, strands=2, seed=int(cx * 7) + 11), (cx - .3, y + out * .26, W.WALK + .85), (1, 0, 0), (0, 0, 1), (0, out, 0), .6, .5, mat='stone', scale=.03)
+
+
+W.parapet = fang_parapet
+_gate0 = K.gatehouse_base
+
+
+def gate_new():
+    """The old gatehouse base plus a pair of giant curved tusks framing the passage mouth on both faces (the orc gate signature)."""
+    P = _gate0()
+    for fy in (-1, 1):
+        for sx in (-1, 1):
+            tusk(P, (sx * 2.3, fy * (4.0 + .3), .4), (sx * .1, 0, 1), (-sx * .38, fy * .3, .6), 5.2, .22, 'bone', n=12)
+    return P
+
+
+K.gatehouse_base = gate_new
 W.stair_straight_3m = lambda: W.stair_straight_3m.__wrapped__() if False else None
 
 if __name__ == '__main__':
     a = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
     out = a[0]
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    objs = OC.build_group('ext', 'Stair_Wall')
+    objs = {}
+    for f in ('Stair_Wall', 'SM_OrcC_Wall', 'Gatehouse_Base'):
+        objs.update(OC.build_group('ext', f))
     rep = OC.export(objs, os.path.join(out, 'exterior'))
     print(rep)
     if len(a) > 1:                                   # perimeter.py <out> <render.png>: picture of the stair beside the wall
         from render_util import put, setup, light, cam, ground, render
-        W_ = W.straight()
-        mats = get_mats_for('ext'); ob = W_.build(mats); objs['wall'] = ('walls', ob)
-        ob.hide_render = True
         setup(1400, 800, 32); ground(-0.02)
-        put(objs, 'wall', 6, 0.0); put(objs, 'wall', 10, 0.0); put(objs, 'wall', 14, 0.0)
-        put(objs, 'SM_OrcC_Stair_Wall_12m', 0.0, 2.2, 0)
+        for k, v in objs.items():
+            if isinstance(v, tuple): v[1].hide_render = True
+        put(objs, 'SM_OrcC_Gatehouse_Base_12x8', 0, 0)
+        for i, sgn in enumerate((-1, 1)):
+            put(objs, 'SM_OrcC_Wall_Straight_4m', sgn * 8, 0); put(objs, 'SM_OrcC_Wall_Skull_4m', sgn * 12, 0)
+        put(objs, 'SM_OrcC_Stair_Wall_12m', 14, 2.0, 0)
         light('SUN', (0, 0, 10), 3.2, (1, .93, .82), rot=(52, 8, -140))
-        cam((6, -20, 9), (8, 0, 3.2), 30)
+        cam((-6, -30, 12), (3, 0, 3.5), 30)
         render(a[1])

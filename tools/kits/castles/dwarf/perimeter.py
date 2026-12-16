@@ -163,16 +163,30 @@ def stair_cantilever():
         box('stone', (tr * (i + 2), -width / 2 + .2, (rh * (i + 1)) / 2 - .1), (tr * 1.5, .5, rh * (i + 1) - .2), bev=.05, tint=(.75,) * 3)   # piers
 
 
+def cope_parapet(u0, u1, y_c, th, z0, h_m=1.7, **kw):
+    """Replaces the crow-step crenel parapet everywhere (tower tops, gate upper): rubble parapet 1.25 m high, slates leaning on edge as a cope."""
+    field_masonry(u0, u1, z0, z0 + 1.25, y_c, th, ch=(.22, .45), ln=(.5, 1.2))
+    x = u0 + .05
+    while x < u1 - .1:
+        t = R.uniform(.1, .16); h = R.uniform(.34, .46)
+        lean = R.uniform(10, 18) * (1 if int(x / .22) % 2 else -1)
+        M = Matrix.Translation((x + .1, y_c, z0 + 1.25 + h / 2 - .03)) @ Euler((math.radians(lean), 0, 0)).to_matrix().to_4x4()
+        box('slate', None, (.2, th + .12, h), M, bev=.012, tint=(R.uniform(.7, 1.05),) * 3)
+        x += .2
+
+
+E.crow_parapet = cope_parapet
 E.wall_piece = wall_piece_new
 E.wallwalk = wallwalk_new
 E.p_gate_lower = gate_lower_new
 E.p_stair_rampart = stair_cantilever
-globals().update(R=lib.R)
 
-NAMES = {'DC_Wall_4m', 'DC_Wall_Slit_4m', 'DC_Wall_Postern_4m', 'DC_Wallwalk_4m', 'DC_Gate_Lower', 'DC_Stair_Rampart_3m'}
+
+NAMES = {'DC_Wall_4m', 'DC_Wall_Slit_4m', 'DC_Wall_Postern_4m', 'DC_Wallwalk_4m', 'DC_Gate_Lower', 'DC_Stair_Rampart_3m', 'DC_Gate_Upper', 'DC_Tower_Top_6m', 'DC_Keep_Parapet_4m'}
 FUNCS = {'DC_Wall_4m': lambda: wall_piece_new('plain'), 'DC_Wall_Slit_4m': lambda: wall_piece_new('slit'),
          'DC_Wall_Postern_4m': lambda: wall_piece_new('postern'), 'DC_Wallwalk_4m': wallwalk_new,
-         'DC_Gate_Lower': gate_lower_new, 'DC_Stair_Rampart_3m': stair_cantilever}
+         'DC_Gate_Lower': gate_lower_new, 'DC_Stair_Rampart_3m': stair_cantilever,
+         'DC_Gate_Upper': lambda: E.p_gate_upper(), 'DC_Tower_Top_6m': lambda: E.p_tower_top(), 'DC_Keep_Parapet_4m': lambda: E.keep_parapet()}
 PIECES_NEW = [(n, FUNCS[n]) for n, _ in E.PIECES if n in NAMES]
 
 if __name__ == '__main__':
