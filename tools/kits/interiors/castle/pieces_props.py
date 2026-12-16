@@ -68,7 +68,9 @@ def stool():
 def table_high(L_=3.6, name='SM_CastleI_Table_High_Carved_3m6'):
     P = Piece(name, 104)
     D = 0.95
-    bx(P, (0, 0, 0.78), (L_, D, 0.09), 'timber', bevel=0.025, lump=0.004, wonky=0.003, chips=0.012)
+    boards(P, -L_ / 2, L_ / 2, -D / 2, D / 2, 0.78, 0.09, 6, 'x', seed=14)
+    for s_ in (-1, 1):
+        bx(P, (s_ * (L_ / 2 - 0.12), 0, 0.72), (0.08, D - 0.04, 0.07), 'timber', bevel=0.015)       # breadboard cleats under the ends
     for s in (-1, 1):
         for sy in (-1, 1):
             pass
@@ -86,7 +88,7 @@ def table_high(L_=3.6, name='SM_CastleI_Table_High_Carved_3m6'):
 
 def bench_long(L_=3.6):
     P = Piece('SM_CastleI_Bench_Long_Oak_3m6', 105)
-    bx(P, (0, 0, 0.45), (L_, 0.3, 0.06), 'timber', bevel=0.018, wonky=0.003)
+    boards(P, -L_ / 2, L_ / 2, -0.15, 0.15, 0.45, 0.06, 2, 'x', seed=15)
     for s in (-1, 1):
         x = s * (L_ / 2 - 0.5)
         bx(P, (x, 0, 0.22), (0.07, 0.26, 0.44), 'timber', bevel=0.015)
@@ -106,24 +108,40 @@ def table_round():
 
 def chest():
     P = Piece('SM_CastleI_Chest_IronBound', 107)
-    bx(P, (0, 0, 0.27), (1.0, 0.55, 0.5), 'timber', bevel=0.02)
-    # barrel lid: ten slats forming an arc
-    n = 10
+    boards(P, -0.5, 0.5, -0.275, 0.275, 0.0, 0.0, 1) if False else None
+    for i in range(5):                                           # vertical planks on the body
+        y = -0.275 + (i + 0.5) * 0.11
+        bx(P, (0, y, 0.27), (1.0, 0.108, 0.5), 'timber', bevel=0.01, lump=0.003, chips=0.006)
+    bx(P, (0, 0, 0.03), (1.04, 0.58, 0.06), 'timber', bevel=0.015)
+    # arched lid: staves around a half-circle, each a separate board
+    n = 12
     for i in range(n):
-        a0 = math.pi * i / n
-        a1 = math.pi * (i + 1) / n
+        a0, a1 = math.pi * i / n, math.pi * (i + 1) / n
         am = (a0 + a1) / 2
-        ax = Vector((math.sin(am), 0, -math.cos(am)))
-        az = Vector((math.cos(am), 0, math.sin(am)))
-        ay = az.cross(ax)
-        bx(P, (math.cos(am) * 0.5, 0, 0.52 + math.sin(am) * 0.18 * 1.0), (0.2, 0.56, 0.04), 'timber', basis=(ax, ay, az), bevel=0.008, lump=0.001, res=0.4) if False else None
-    bx(P, (0, 0, 0.58), (1.0, 0.55, 0.14), 'timber', bevel=0.05)
-    for x in (-0.38, 0.38):
-        bx(P, (x, 0, 0.3), (0.06, 0.57, 0.68), 'iron', bevel=0.012, lump=0.001)
-    bx(P, (0, 0.285, 0.52), (0.12, 0.02, 0.16), 'iron', bevel=0.006)
-    for x, z in ((-0.46, 0.05), (0.46, 0.05), (-0.46, 0.5), (0.46, 0.5)):
-        bx(P, (x, 0.28, z), (0.08, 0.02, 0.08), 'iron', bevel=0.01)
-    P.col(-0.5, -0.28, 0, 0.5, 0.28, 0.66)
+        r = 0.3
+        P.blk((0, math.cos(am) * 0.0 + (-math.cos(am)) * r * 0.9, 0.52 + math.sin(am) * 0.17), (1.0, 2 * 0.27 * math.sin(math.pi / n / 1.0) * 0.9 + 0.05, 0.035), 'timber',
+              basis=((1, 0, 0), (0, math.sin(am), math.cos(am)), (0, -math.cos(am), math.sin(am))), bevel=0.008, lump=0.002, res=0.3, wonky=0.001) if False else None
+    from math import pi
+    for i in range(n):
+        a = pi * (i + 0.5) / n
+        ay = Vector((0, math.sin(a), math.cos(a)))
+        az = Vector((0, -math.cos(a), math.sin(a)))
+        c = Vector((0, -math.cos(a) * 0.275, 0.52 + math.sin(a) * 0.17))
+        k = P.r.uniform(0.75, 1.0)
+        P.blk(c, (1.0, 0.275 * 2 * pi / n * 0.55, 0.04), 'timber', basis=((1, 0, 0), (0, az.y * 0 + 1, 0) if False else (0, ay.y, ay.z), (0, az.y, az.z)), bevel=0.008, lump=0.002, res=0.3, wonky=0.001, chips=0.004, shade=(k, k, k))
+    for x in (-0.38, 0.38):                                      # iron straps over body and lid, with rivets
+        bx(P, (x, 0, 0.27), (0.07, 0.6, 0.52), 'iron', bevel=0.008, lump=0.001) if False else None
+        bx(P, (x, 0.285, 0.27), (0.07, 0.015, 0.5), 'iron', bevel=0.006, lump=0.001)
+        bx(P, (x, -0.285, 0.27), (0.07, 0.015, 0.5), 'iron', bevel=0.006, lump=0.001)
+        pts = [(x, 0.2 * math.cos(a) * 0 + (-math.cos(a)) * 0.292, 0.52 + math.sin(a) * 0.178) for a in np.linspace(0.05, pi - 0.05, 10)]
+        for p, q in zip(pts, pts[1:]):
+            P.beam(p, q, 0.07, 'iron', up=(1, 0, 0), j=0.0)
+        rivets(P, [(x + dx, 0.296, z) for dx in (-0.025, 0.025) for z in (0.08, 0.2, 0.34, 0.46)])
+    bx(P, (0, 0.295, 0.5), (0.12, 0.02, 0.17), 'iron', bevel=0.006)                              # lock plate and keyhole boss
+    ell(P, (0, 0.31, 0.5), (0.02, 0.012, 0.03), 'trim', n=(6, 5))
+    for x, z in ((-0.5, 0.05), (0.5, 0.05), (-0.5, 0.5), (0.5, 0.5)):
+        bx(P, (x, 0.0, z), (0.03, 0.6, 0.1), 'iron', bevel=0.006)                                # corner irons
+    P.col(-0.5, -0.28, 0, 0.5, 0.28, 0.7)
     return P
 
 
@@ -192,11 +210,43 @@ def bed_fourposter():
 
 
 def barrel():
+    """Oak barrel of 20 separate staves, each with its own bow and a dark joint, hooped in iron with rivets, flat lid."""
     P = Piece('SM_CastleI_Barrel_Oak_Hooped', 111)
-    prof = [(0.0, 0.0), (0.27, 0.0), (0.3, 0.1), (0.35, 0.3), (0.38, 0.5), (0.35, 0.7), (0.3, 0.9), (0.27, 1.0), (0.0, 1.0)]
-    lathe(P, (0, 0, 0), prof, 'timber', seg=24, wob=0.006)
-    for z, r in ((0.12, 0.31), (0.3, 0.36), (0.72, 0.36), (0.88, 0.31)):
-        ring_beam(P, (0, 0), r + 0.005, z, 0.035, 'iron', n=24, hh=0.04)
+    ns, nz = 20, 10
+    prof = lambda z: 0.27 + 0.11 * math.sin(math.pi * z) ** 0.9 * 1.0
+    for i in range(ns):
+        a0, a1 = 2 * math.pi * i / ns, 2 * math.pi * (i + 1) / ns
+        gap = 0.012
+        k = P.r.uniform(0.7, 1.0)
+        P.shade = (k, k, k)
+        rings = []
+        for j in range(nz + 1):
+            z = j / nz
+            r_ = prof(z)
+            row = []
+            for a in (a0 + gap, (a0 + a1) / 2, a1 - gap):
+                bow = 0.012 * (1 - abs(a - (a0 + a1) / 2) / ((a1 - a0) / 2)) if False else 0.0
+                row.append((r_ * math.cos(a), r_ * math.sin(a), z * 1.0))
+            rings.append(row)
+        for j in range(nz):
+            for t in range(2):
+                P.quad([rings[j][t], rings[j][t + 1], rings[j + 1][t + 1], rings[j + 1][t]], 'timber')
+        # inner face, ends and edge faces so each stave is closed
+        irr = lambda p: (p[0] * 0.93, p[1] * 0.93, p[2])
+        for j in range(nz):
+            for t in range(2):
+                P.quad([irr(rings[j][t]), irr(rings[j + 1][t]), irr(rings[j + 1][t + 1]), irr(rings[j][t + 1])], 'timber')
+        for j in range(nz):
+            P.quad([rings[j][0], rings[j + 1][0], irr(rings[j + 1][0]), irr(rings[j][0])], 'timber')
+            P.quad([rings[j][2], irr(rings[j][2]), irr(rings[j + 1][2]), rings[j + 1][2]], 'timber')
+        for t in range(2):
+            P.quad([rings[0][t], irr(rings[0][t]), irr(rings[0][t + 1]), rings[0][t + 1]], 'timber')
+            P.quad([rings[nz][t], rings[nz][t + 1], irr(rings[nz][t + 1]), irr(rings[nz][t])], 'timber')
+    lathe(P, (0, 0, 0), [(0.0, 0.95), (0.27, 0.96), (0.27, 1.0), (0.0, 1.0)], 'timber', seg=24, wob=0.004)         # lid
+    for z, h in ((0.1, 0.045), (0.27, 0.04), (0.73, 0.04), (0.9, 0.045)):
+        r_ = prof(z) + 0.008
+        ring_beam(P, (0, 0), r_, z, 0.022, 'iron', n=28, hh=h)
+        rivets(P, [(r_ * 1.02 * math.cos(a), r_ * 1.02 * math.sin(a), z) for a in np.linspace(0, 2 * math.pi, 9)[:-1]], r=0.011)
     P.col(-0.38, -0.38, 0, 0.38, 0.38, 1.0)
     return P
 

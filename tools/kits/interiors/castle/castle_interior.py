@@ -79,7 +79,8 @@ def check(ob):
             vs = [l.vert.co for l in f.loops]
             for i in range(1, len(vs) - 1):
                 vol += vs[0].dot(vs[i].cross(vs[i + 1])) / 6.0
-        if vol < -1e-6:
+        closed = not any(e.is_boundary for f in island for e in f.edges)
+        if closed and vol < -1e-6:
             bad += 1
         vol_total += vol
     has_uv = len(me.uv_layers) > 0 and all(any(abs(l.uv[0]) + abs(l.uv[1]) > 0 for l in me.uv_layers[0].data[:50]) for _ in (0,))

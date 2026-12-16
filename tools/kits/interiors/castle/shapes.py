@@ -104,3 +104,59 @@ def wedge_step(P, r0, r1, a0, a1, z0, z1, mat='stone', shade=0.9, c=(0, 0)):
     pts = [p(r0, a0, z0), p(r1, a0, z0), p(r1, a1, z0), p(r0, a1, z0), p(r0, a0, z1), p(r1, a0, z1), p(r1, a1, z1), p(r0, a1, z1)]
     P.hexa(pts, mat)
     P.colhull(pts)
+
+
+# ------------------------------------------------------------------ second look pass: stone cladding, boards, rivets, staves
+def _field_panel(P, origin, ex, ey, n, w, h, seed, res=0.025, mat='stone', hr=(0.2, 0.36), lr=(0.35, 0.8), joint=0.014):
+    """A coursed-ashlar height-field panel w x h on a face: from `origin` along ex (width) and ey (height), pushed along n by the stone field."""
+    from stone import ashlar_field
+    nx, ny = max(2, int(round(w / res))), max(2, int(round(h / res)))
+    U, V = np.meshgrid(np.linspace(0, w, nx + 1), np.linspace(0, h, ny + 1))
+    d, k, _ = ashlar_field(U, V, seed, hr=hr, lr=lr, joint=joint, wob=1.0, dome=0.006, ew=(0.016, 0.03))
+    d = np.minimum(d, 0.0)
+    origin, ex, ey, n = Vector(origin), Vector(ex).normalized(), Vector(ey).normalized(), Vector(n).normalized()
+    flip = ex.cross(ey).dot(n) < 0
+    for j in range(ny):
+        for i in range(nx):
+            q = [origin + ex * U[j, i] + ey * V[j, i] + n * d[j, i], origin + ex * U[j, i + 1] + ey * V[j, i + 1] + n * d[j, i + 1],
+                 origin + ex * U[j + 1, i + 1] + ey * V[j + 1, i + 1] + n * d[j + 1, i + 1], origin + ex * U[j + 1, i] + ey * V[j + 1, i] + n * d[j + 1, i]]
+            kk = float((k[j, i] + k[j + 1, i + 1]) / 2)
+            P.shade = (kk, kk, kk)
+            P.quad(q if not flip else q[::-1], mat)
+
+
+def clad(P, x0, y0, z0, x1, y1, z1, seed=1, faces='xXyYZ', mat='stone', **kw):
+    """A stone block with dressed ashlar faces: a core 3.5 cm inside the box, ashlar panels on the chosen faces (x- X=x+ y- Y=y+ z- Z=z+).
+    Joints run back to the core, so no gap shows, and the tops and corners keep a hand-cut look."""
+    s = 0.035
+    P.col(x0, y0, z0, x1, y1, z1)
+    P.blk(((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), (x1 - x0 - 2 * s, y1 - y0 - 2 * s, z1 - z0 - 2 * s), mat, bevel=0.02, lump=0.002, res=0.5)
+    sx, sy, sz = x1 - x0, y1 - y0, z1 - z0
+    spec = {'x': ((x0, y0, z0), (0, 1, 0), (0, 0, 1), (-1, 0, 0), sy, sz), 'X': ((x1, y0, z0), (0, 1, 0), (0, 0, 1), (1, 0, 0), sy, sz),
+            'y': ((x0, y0, z0), (1, 0, 0), (0, 0, 1), (0, -1, 0), sx, sz), 'Y': ((x0, y1, z0), (1, 0, 0), (0, 0, 1), (0, 1, 0), sx, sz),
+            'z': ((x0, y0, z0), (1, 0, 0), (0, 1, 0), (0, 0, -1), sx, sy), 'Z': ((x0, y0, z1), (1, 0, 0), (0, 1, 0), (0, 0, 1), sx, sy)}
+    for f in faces:
+        o, ex, ey, n, w, h = spec[f]
+        top = f in 'zZ'
+        _field_panel(P, o, ex, ey, n, w, h, seed + ord(f), hr=(0.4, 0.8) if top else (0.2, 0.36), lr=(0.6, 1.2) if top else (0.35, 0.8), **kw)
+
+
+def boards(P, x0, x1, y0, y1, zc, thick, n, along='x', mat='timber', seed=1, gap=0.004):
+    """A top made of n separate boards, each with its own grain lump, bevel and shade: tables, benches, desks, chest lids."""
+    r = random.Random(seed)
+    for i in range(n):
+        if along == 'x':
+            w = (y1 - y0) / n
+            c = ((x0 + x1) / 2, y0 + (i + 0.5) * w, zc)
+            sz = (x1 - x0 - r.uniform(0, 0.01), w - gap, thick)
+        else:
+            w = (x1 - x0) / n
+            c = (x0 + (i + 0.5) * w, (y0 + y1) / 2, zc)
+            sz = (w - gap, y1 - y0 - r.uniform(0, 0.01), thick)
+        k = r.uniform(0.74, 1.0)
+        P.blk(c, sz, mat, bevel=0.012, lump=0.003, res=0.2, wonky=0.0015, chips=0.006, shade=(k, k, k))
+
+
+def rivets(P, pts, r=0.013, mat='iron'):
+    for p in pts:
+        ell(P, p, (r, r, r * 0.7), mat, n=(6, 4))

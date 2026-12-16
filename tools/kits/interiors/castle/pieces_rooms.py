@@ -12,8 +12,8 @@ T = WT
 # ------------------------------------------------------------------ chapel
 def chapel_altar():
     P = Piece('SM_CastleI_Chapel_Altar_Stone', 301)
-    bx(P, (0, 0, 0.1), (2.3, 0.9, 0.2), 'stone', bevel=0.03, chips=0.01)
-    bx(P, (0, 0, 0.62), (2.1, 0.7, 0.85), 'stone', bevel=0.03, chips=0.01)
+    clad(P, -1.15, -0.45, 0, 1.15, 0.45, 0.2, 71, 'xXyYZ')
+    clad(P, -1.05, -0.35, 0.2, 1.05, 0.35, 1.05, 72, 'xXyY')
     carve_face(P, 'scroll', (0, 0.355, 0.62), (1, 0, 0), (0, 0, 1), (0, 1, 0), 1.8, 0.6, seed=41, mat='stone')
     bx(P, (0, 0, 1.08), (2.3, 0.85, 0.07), 'stone', bevel=0.02)
     bx(P, (0, 0.02, 1.13), (2.2, 0.8, 0.02), 'fabric', bevel=0.005, lump=0.004)
@@ -75,8 +75,8 @@ def pulpit():
 
 def tomb():
     P = Piece('SM_CastleI_Chapel_Tomb_Effigy', 305)
-    bx(P, (0, 0, 0.35), (2.2, 1.0, 0.7), 'stone', bevel=0.04, chips=0.012)
-    bx(P, (0, 0, 0.76), (2.3, 1.1, 0.1), 'stone', bevel=0.04)
+    clad(P, -1.1, -0.5, 0, 1.1, 0.5, 0.7, 73, 'xXyY')
+    clad(P, -1.15, -0.55, 0.7, 1.15, 0.55, 0.82, 74, 'xXyYZ')
     ell(P, (0, -0.0, 0.93), (0.95, 0.24, 0.1), 'stone', n=(16, 8), amp=0.05)      # the recumbent figure: body
     ell(P, (-0.85, 0, 0.96), (0.15, 0.13, 0.11), 'stone', n=(10, 8))              # head
     for s in (-1, 1):
@@ -183,7 +183,7 @@ def stocks():
 
 def cot_stone():
     P = Piece('SM_CastleI_Dungeon_Cot_Stone_Straw', 317)
-    bx(P, (0, 0, 0.2), (1.9, 0.85, 0.4), 'stone', bevel=0.04, chips=0.015, wonky=0.006)
+    clad(P, -0.95, -0.43, 0, 0.95, 0.43, 0.4, 75, 'xXyYZ')
     bx(P, (0, 0, 0.45), (1.7, 0.7, 0.12), 'straw', bevel=0.05, lump=0.02, wonky=0.015)
     bx(P, (0.2, 0.0, 0.55), (1.1, 0.55, 0.05), 'fabric', bevel=0.03, lump=0.015, wonky=0.01)
     P.col(-0.95, -0.43, 0, 0.95, 0.43, 0.55)
@@ -212,10 +212,10 @@ def bucket():
 # ------------------------------------------------------------------ kitchen
 def kitchen_hearth():
     P = Piece('SM_CastleI_Kitchen_Hearth_Spit_3m', 321)
-    bx(P, (-1.35, 0.5, 1.0), (0.5, 1.0, 2.0), 'stone', bevel=0.04, chips=0.012)
-    bx(P, (1.35, 0.5, 1.0), (0.5, 1.0, 2.0), 'stone', bevel=0.04, chips=0.012)
-    bx(P, (0, 0.5, 2.1), (3.2, 1.0, 0.3), 'stone', bevel=0.04, chips=0.012)
-    bx(P, (0, 0.3, 2.9), (2.6, 0.6, 1.5), 'stone', bevel=0.04, chips=0.012)
+    clad(P, -1.6, 0.0, 0, -1.1, 1.0, 2.0, 79, 'xXyY')
+    clad(P, 1.1, 0.0, 0, 1.6, 1.0, 2.0, 80, 'xXyY')
+    clad(P, -1.6, 0.0, 2.0, 1.6, 1.0, 2.3, 81, 'xXyYZ')
+    clad(P, -1.3, 0.0, 2.3, 1.3, 0.6, 3.7, 82, 'xXyY')
     bx(P, (0, 0.05, 1.0), (2.2, 0.1, 2.0), 'iron', bevel=0.01, lump=0.004)
     bx(P, (0, 0.55, 0.05), (2.2, 0.9, 0.1), 'stone', bevel=0.02)
     for s in (-1, 1):
@@ -241,7 +241,7 @@ def cauldron_hanging():
 
 def table_butcher():
     P = Piece('SM_CastleI_Kitchen_Table_Butcher', 323)
-    bx(P, (0, 0, 0.88), (2.0, 0.9, 0.14), 'timber', bevel=0.02, wonky=0.003)
+    boards(P, -1.0, 1.0, -0.45, 0.45, 0.88, 0.14, 5, 'x', seed=16)
     for sx in (-1, 1):
         for sy in (-1, 1):
             bx(P, (sx * 0.85, sy * 0.35, 0.4), (0.12, 0.12, 0.8), 'timber', bevel=0.02)
@@ -304,11 +304,11 @@ def anvil():
 
 def forge():
     P = Piece('SM_CastleI_Smithy_Forge_Stone', 332)
-    bx(P, (0, 0, 0.45), (1.6, 1.2, 0.9), 'stone', bevel=0.04, chips=0.012)
+    clad(P, -0.8, -0.6, 0, 0.8, 0.6, 0.9, 76, 'xXyY')
     bx(P, (0, 0.0, 0.95), (1.3, 0.9, 0.1), 'iron', bevel=0.02)
     ell(P, (0, 0.0, 1.0), (0.45, 0.35, 0.1), 'glow', n=(12, 8), amp=0.25)
-    bx(P, (0, -0.45, 1.9), (1.2, 0.3, 1.9), 'stone', bevel=0.04, chips=0.012)
-    bx(P, (0, -0.1, 2.2), (1.4, 0.9, 0.12), 'stone', bevel=0.03)
+    clad(P, -0.6, -0.6, 0.9, 0.6, -0.3, 2.9, 77, 'xXyY')
+    clad(P, -0.7, -0.6, 2.2, 0.7, 0.3, 2.34, 78, 'xXyYZ')
     # bellows
     ax = Vector((1, 0, 0))
     bx(P, (1.1, 0.0, 0.75), (0.7, 0.45, 0.35), 'fabric', bevel=0.06, lump=0.01)
@@ -376,7 +376,7 @@ def bookshelf_wall_long():
 
 def desk_scholar():
     P = Piece('SM_CastleI_Library_Desk_Scholar', 342)
-    bx(P, (0, 0, 0.78), (1.6, 0.8, 0.07), 'timber', bevel=0.02)
+    boards(P, -0.8, 0.8, -0.4, 0.4, 0.78, 0.07, 4, 'x', seed=17)
     for sx in (-1, 1):
         bx(P, (sx * 0.7, 0, 0.38), (0.12, 0.7, 0.76), 'timber', bevel=0.02)
     bx(P, (0, 0.0, 0.35), (1.3, 0.05, 0.08), 'timber', bevel=0.01)
