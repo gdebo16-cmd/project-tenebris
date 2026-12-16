@@ -1,6 +1,6 @@
 # Gehenna gothic kit (TenebrisUE)
 
-52 modular pieces of dark, infernal gothic architecture: black-marble ashlar, fish-scale tile roofs (every scale is real geometry),
+69 modular pieces of dark, infernal gothic architecture: black-marble ashlar, fish-scale tile roofs (every scale is real geometry),
 pointed arches and tracery windows, stepped buttresses, flying buttresses, pinnacles, square towers with spires, demon gargoyles,
 and matching multi-level interiors with unique stairs. Built in the cloud with pip `bpy` + `shapely`; no outside content.
 
@@ -23,6 +23,16 @@ Pieces are separate and individually movable. Towers are SQUARE.
 - interior: inlaid floor, floor with stair opening, rib-vault ceiling, clustered pier, fluted column, arcade bay, balcony, tracery balustrade,
   stairs (straight, grand straight, switchback, spiral with newel, open spiral), hellmouth fireplace, braziers, sconce, door, chandelier,
   candelabra, banner, throne on dais, table, chair, canopy bed, bookcase, altar, sarcophagus
+
+## Fortress pieces (round 3, for the Malbork-style castle model)
+
+FBX group `fortress`. Built in `pieces_fortress.py`.
+
+| Piece | Fit |
+|---|---|
+| SM_Geh_Gable_Show_8m | decorated end gable for a 9 m gable roof (the `SM_Geh_Roof_Gable_4m` span). Stands on the end wall's top (z = 15 on a three-storey wing) in the wall plane, weather side -y. Seven pinnacled pilaster strips, stepped blind lancet panels and a rose; it rises 1.9 m above the ridge |
+| SM_Geh_Chancel_Apse_8m | three-storey polygonal apse: half a hexagon of 4 m facets on an 8 m open side (local y = 0, bulges to -y). Tall two-light lancets, stepped corner buttresses with pinnacles, wimpergs, and a fish-scale half-pyramid roof whose apex meets a 9 m nave roof's ridge at z = 20.76 |
+| SM_Geh_Cloister_Bay_4m | two-storey courtyard cloister bay: open pointed arcade with a rib vault below, unglazed three-light tracery above, and a lean-to roof. Arcade face on y = 0 (courtyard -y); the walk runs 3.2 m to +y, where it meets a wing wall whose centre line is 3.6 m back |
 
 ## Castle access (round 2)
 

@@ -7,7 +7,7 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from glib import *
 from gmats import get_mats
-import pieces_wall as W, pieces_roof as R, pieces_tower as T, pieces_int as I, pieces_props as Pr, pieces_castle as C
+import pieces_wall as W, pieces_roof as R, pieces_tower as T, pieces_int as I, pieces_props as Pr, pieces_castle as C, pieces_fortress as F
 
 
 def piece_list():
@@ -21,6 +21,7 @@ def piece_list():
         ('roofs_tex', lambda: R.roof_gable(False, tex=True)), ('roofs_tex', lambda: R.roof_gable(True, tex=True)),
         ('roofs_tex', lambda: R.roof_spire_tower(True)), ('roofs_tex', lambda: R.roof_pavilion(True)), ('roofs_tex', lambda: R.roof_needle(True)),
         ('castle', C.wall_walk), ('castle', C.wall_stair), ('castle', C.stair_turret), ('castle', C.stair_turret_upper), ('castle', C.stair_turret_cap),
+        ('fortress', F.gable_show), ('fortress', F.chancel_apse), ('fortress', F.cloister_bay),
         ('castle', C.entrance_steps), ('castle', C.terrace), ('castle', C.ramp), ('castle', C.bridge),
         ('details', T.gargoyle_spout), ('details', T.gargoyle_perched),
         ('floors', I.floor_marble), ('floors', I.floor_opening), ('ceilings', I.vault_ceiling),
