@@ -9,6 +9,10 @@ def put(objs, name, x, y, z=0.0, rot=0.0):
     bpy.context.collection.objects.link(ob)
     ob.hide_render = False
     ob.location = (x, y, z)
+    d = ob.dimensions                     # wood grain follows the piece's longest side
+    ax = max(range(3), key=lambda i: d[i])
+    for i, a in enumerate('xyz'):
+        ob['g' + a] = 1.0 if i == ax else 0.0
     ob.rotation_euler = (0, 0, math.radians(rot))
     return ob
 

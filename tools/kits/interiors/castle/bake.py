@@ -125,5 +125,96 @@ def mk_interior_material(name, dark, light, scale, rough, bump, metal):
     return m
 
 
+def _retexture(m, kind, dark, light):
+    """Replace the plain noise base of a preview material with a richer stone or wood pattern (our own procedural texture)."""
+    n, L = m.node_tree.nodes, m.node_tree.links
+    bsdf = n["Principled BSDF"]
+    mix1 = [x for x in n if x.type == 'MIX' and x.blend_type == 'MULTIPLY'][0]
+    bump = [x for x in n if x.type == 'BUMP'][0]
+    geo = n.new("ShaderNodeNewGeometry")
+    N = lambda t: n.new(t)
+    def noise(scale, detail=6, rough=0.55, vec=None, w=None):
+        t = N("ShaderNodeTexNoise"); t.inputs["Scale"].default_value = scale; t.inputs["Detail"].default_value = detail; t.inputs["Roughness"].default_value = rough
+        L.new(vec or geo.outputs["Position"], t.inputs["Vector"]); return t
+    def ramp(fac, pts):
+        r = N("ShaderNodeValToRGB")
+        r.color_ramp.elements[0].position, r.color_ramp.elements[0].color = pts[0][0], (*pts[0][1], 1)
+        r.color_ramp.elements[1].position, r.color_ramp.elements[1].color = pts[-1][0], (*pts[-1][1], 1)
+        for p, c in pts[1:-1]:
+            e = r.color_ramp.elements.new(p); e.color = (*c, 1)
+        L.new(fac, r.inputs["Fac"]); return r
+    def mixc(a, b, f, kind='MIX'):
+        x = N("ShaderNodeMix"); x.data_type = 'RGBA'; x.blend_type = kind
+        if isinstance(f, float): x.inputs[0].default_value = f
+        else: L.new(f, x.inputs[0])
+        L.new(a, x.inputs[6]); L.new(b, x.inputs[7]); return x.outputs[2]
+    def mth(op, a, b=None, clamp=False):
+        x = N("ShaderNodeMath"); x.operation = op; x.use_clamp = clamp
+        for i, v in enumerate((a, b)):
+            if v is None: continue
+            if isinstance(v, (int, float)): x.inputs[i].default_value = v
+            else: L.new(v, x.inputs[i])
+        return x.outputs[0]
+    d, l = dark, light
+    if kind == 'stone':
+        big = noise(1.3, 3); mid = noise(7, 7, 0.6); fine = noise(55, 4, 0.7)
+        # stone-to-stone cool/warm drift and mottling
+        warm = (min(1, l[0] * 1.12), l[1], l[2] * 0.82); cool = (l[0] * 0.86, l[1] * 0.95, min(1, l[2] * 1.12))
+        tint = ramp(big.outputs["Fac"], [(0.35, cool), (0.65, warm)])
+        body = ramp(mid.outputs["Fac"], [(0.25, d), (0.45, [x * 0.55 + y * 0.45 for x, y in zip(d, l)]), (0.7, l)])
+        c = mixc(body.outputs["Color"], tint.outputs["Color"], 0.35, 'MULTIPLY')
+        spk = ramp(fine.outputs["Fac"], [(0.4, (0.8, 0.8, 0.8)), (0.7, (1.12, 1.1, 1.05))])
+        c = mixc(c, spk.outputs["Color"], 0.6, 'MULTIPLY')
+        # strata: faint horizontal bedding bands bent by noise
+        wv = N("ShaderNodeTexWave"); wv.wave_type = 'BANDS'; wv.bands_direction = 'Z'; wv.inputs["Scale"].default_value = 9; wv.inputs["Distortion"].default_value = 5; wv.inputs["Detail"].default_value = 3
+        L.new(geo.outputs["Position"], wv.inputs["Vector"])
+        st = ramp(wv.outputs["Fac"], [(0.3, (0.82, 0.8, 0.78)), (0.7, (1.06, 1.05, 1.03))])
+        c = mixc(c, st.outputs["Color"], 0.5, 'MULTIPLY')
+        # crazing + pits
+        vr = N("ShaderNodeTexVoronoi"); vr.feature = 'DISTANCE_TO_EDGE'; vr.inputs["Scale"].default_value = 11
+        L.new(geo.outputs["Position"], vr.inputs["Vector"])
+        crack = ramp(vr.outputs["Distance"], [(0.0, (0.55, 0.55, 0.55)), (0.04, (1, 1, 1))])
+        c = mixc(c, crack.outputs["Color"], 0.5, 'MULTIPLY')
+        L.new(c, mix1.inputs[6])
+        h = mth('ADD', mth('MULTIPLY', mid.outputs["Fac"], 0.55), mth('MULTIPLY', fine.outputs["Fac"], 0.45))
+        h = mth('MULTIPLY', mth('ADD', h, mth('MULTIPLY', vr.outputs["Distance"], 0.8)), 1.0)
+        L.new(h, bump.inputs["Height"])
+        rr = ramp(fine.outputs["Fac"], [(0.3, (0.78, 0.78, 0.78)), (0.7, (1, 1, 1))])
+        L.new(rr.outputs["Color"], bsdf.inputs["Roughness"])
+    else:   # wood: grain runs along the piece's long axis (per-object attrs gx, gy, gz set at render time)
+        pos = N("ShaderNodeVectorMath"); pos.operation = 'MULTIPLY'
+        L.new(geo.outputs["Position"], pos.inputs[0])
+        stretch = N("ShaderNodeCombineXYZ")
+        for i, ax in enumerate("xyz"):
+            at = N("ShaderNodeAttribute"); at.attribute_type = 'OBJECT'; at.attribute_name = 'g' + ax
+            L.new(mth('ADD', 1.0, mth('MULTIPLY', at.outputs["Fac"], -0.93)), stretch.inputs[i])   # 1 across, 0.07 along: long streaks
+        L.new(stretch.outputs["Vector"], pos.inputs[1])
+        warp = noise(3.0, 3, 0.5, pos.outputs["Vector"])
+        wv = N("ShaderNodeTexWave"); wv.wave_type = 'RINGS'; wv.rings_direction = 'SPHERICAL'; wv.inputs["Scale"].default_value = 14; wv.inputs["Distortion"].default_value = 9; wv.inputs["Detail"].default_value = 2
+        L.new(pos.outputs["Vector"], wv.inputs["Vector"])
+        fib = noise(60, 4, 0.7, pos.outputs["Vector"]); pore = noise(240, 2, 0.5, pos.outputs["Vector"])
+        ring = mth('ADD', mth('MULTIPLY', wv.outputs["Fac"], 0.55), mth('MULTIPLY', fib.outputs["Fac"], 0.45))
+        mn = [(0.2, d), (0.5, [x * 0.6 + y * 0.4 for x, y in zip(d, l)]), (0.8, l)]
+        c = ramp(ring, mn).outputs["Color"]
+        pr = ramp(pore.outputs["Fac"], [(0.35, (0.72, 0.7, 0.68)), (0.6, (1, 1, 1))])
+        c = mixc(c, pr.outputs["Color"], 0.8, 'MULTIPLY')
+        plank = ramp(warp.outputs["Fac"], [(0.3, (0.85, 0.82, 0.8)), (0.7, (1.1, 1.06, 1.0))])
+        c = mixc(c, plank.outputs["Color"], 0.6, 'MULTIPLY')
+        L.new(c, mix1.inputs[6])
+        L.new(mth('ADD', mth('MULTIPLY', ring, 0.6), mth('MULTIPLY', pore.outputs["Fac"], 0.3)), bump.inputs["Height"])
+        rr = ramp(fib.outputs["Fac"], [(0.3, (0.55, 0.55, 0.55)), (0.7, (0.8, 0.8, 0.8))])
+        L.new(rr.outputs["Color"], bsdf.inputs["Roughness"])
+    bump.inputs["Strength"].default_value = 0.6 if kind == 'stone' else 0.45
+    bump.inputs["Distance"].default_value = 0.03
+
+
 def get_mats():
-    return [mk_interior_material(MATS[k][0], *MATS[k][1:]) for k in MAT_ORDER]
+    out = []
+    for k in MAT_ORDER:
+        m = mk_interior_material(MATS[k][0], *MATS[k][1:])
+        if k in ('stone', 'wall', 'floor'):
+            _retexture(m, 'stone', MATS[k][1], MATS[k][2])
+        elif k == 'timber':
+            _retexture(m, 'wood', MATS[k][1], MATS[k][2])
+        out.append(m)
+    return out
