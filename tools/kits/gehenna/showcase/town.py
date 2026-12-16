@@ -172,16 +172,66 @@ def house(T, rot, lx, storeys, style, end_l=False, end_r=False, roof='front'):
     return H
 
 
-def row(ox, oy, rot, n, seed):
-    """A row of n houses along local +x from local x = 0; facades on local y = 0."""
+def row(ox, oy, rot, n, seed, storeys=None):
+    """A block of n houses along local +x from local x = 0; facades on local y = 0. One height per block so no side
+    wall is left open; end walls on both ends."""
     T = tf(ox, oy, rot)
     rr = random.Random(seed)
-    roofs = []
+    st = storeys or rr.choice([2, 3, 3, 4])
+    style = rr.choice(['marble', 'homey', 'marble', 'homey'])
     for i in range(n):
-        storeys = rr.choice([2, 3, 3, 2, 3])
-        style = rr.choice(['marble', 'homey', 'marble'])
-        roof = 'wide' if rr.random() < 0.25 else 'front'
-        house(T, rot, 4 * i + 2, storeys, style, end_l=(i == 0), end_r=(i == n - 1), roof=roof)
+        roof = 'wide' if rr.random() < 0.3 else 'front'
+        house(T, rot, 4 * i + 2, st, style, end_l=(i == 0), end_r=(i == n - 1), roof=roof)
+
+
+def centre(y):
+    """Main street centre line: wanders from the town gate (0, -46) to the castle gate (0, 24)."""
+    t = (y + 46.0) / 70.0
+    return 6.0 * math.sin(t * math.pi * 1.0) * (1 - 0.35 * t) - 2.0 * math.sin(t * math.pi * 3.0) * t
+
+
+def heading(y):
+    dx = (centre(y + 0.5) - centre(y - 0.5))
+    return math.degrees(math.atan2(1.0, dx))      # angle of the street direction (+y) from the +x axis
+
+
+def side_blocks(side, y0, y1, seed):
+    """Blocks of 1-4 houses down one side of the street between y0 and y1 (side -1 west, +1 east), with lanes and
+    setbacks between them and each block turned a few degrees off the street."""
+    rr = random.Random(seed)
+    y = y0 + rr.uniform(0.5, 2.5)
+    while True:
+        n = rr.choice([1, 2, 2, 3, 3, 4])
+        if y + 4 * n > y1:
+            n = int((y1 - y) // 4)
+            if n < 1:
+                break
+        phi = heading(y + 2 * n)
+        jit = rr.uniform(-9, 9)
+        sb = 4.0 + rr.uniform(0.0, 1.8)
+        c = centre(y + (0 if side < 0 else 4 * n))
+        ph = math.radians(phi)
+        if side < 0:     # local +x runs north, body to the west
+            ox, oy = c - math.sin(ph) * sb, (y) + math.cos(ph) * sb * 0
+            ox = c - sb
+            rot = phi + jit
+            row(ox, y, rot, n, rr.randint(0, 9999))
+        else:            # local +x runs south from the block's north end, body to the east
+            ox = c + sb
+            rot = phi + 180 + jit
+            row(ox, y + 4 * n, rot, n, rr.randint(0, 9999))
+        y += 4 * n + rr.choice([0.6, 1.5, 2.5, 3.5, 5.0])
+
+
+def paved_street(y0, y1):
+    y = y0
+    while y < y1:
+        phi = heading(y + 2)
+        c = centre(y + 2)
+        for k in (-2, 2):
+            r = math.radians(phi - 90)
+            put('SM_GehC_Street_Paving_4x4', c + k * math.cos(r), y + 2 + k * math.sin(r), 0, phi - 90)
+        y += 4
 
 
 def street(x0, x1, y0, y1, kind='SM_GehC_Street_Paving_4x4'):
@@ -282,35 +332,46 @@ def terrace_quarter(sx):
 def build():
     # castle on the north, its gate at (0, 24)
     castle(0, 40)
-    # main street from the gate south, 8 m wide (x -4..4), plaza at y -12..0 (x -16..16)
-    street(-2, 2, -42, -18); street(-2, 2, 2, 22)
-    street(-10, 10, -14, -2, 'SM_GehC_Street_Plaza_Inlay_4x4')
     town_wall()
-    terrace_quarter(-1); terrace_quarter(1)
-    # north block (y 2..22): west row facing +x, east row facing -x
-    row(-4, 2, 90, 5, 11)          # local +x -> world +y, facades at x = -4
-    row(4, 22, -90, 5, 12)         # facades at x = +4, runs south
-    # south block (y -38..-14)
-    row(-4, -38, 90, 6, 13)
-    row(4, -14, -90, 6, 14)
-    # plaza: chapel on the west, houses on the east facing the plaza, fountain and market
-    chapel(-12, -8, 90)
-    row(12, 0, -90, 3, 15)
-    put('SM_GehC_Fountain_Plaza', 0, -8, 0)
-    for (x, y, r) in ((-7, -3.0, 180), (-7, -13.0, 0), (7, -3.0, 180), (7, -13.0, 0)):
-        put('SM_GehC_Market_Stall_Roofed', x, y, 0, r)
-    put('SM_GehC_Well_Roofed', 9.5, -8, 0)
-    for (x, y, r) in ((-4.5, -8, 90), (4.5, -8, -90)):
-        put('SM_GehC_Bench_Stone', x, y, 0, r)
-    # lamps along the street and props by the shops
-    for y in range(-34, 21, 8):
-        put('SM_GehC_Lamp_Post_Iron', -3.3, y, 0, 90); put('SM_GehC_Lamp_Post_Iron', 3.3, y + 4, 0, -90)
-    for (x, y) in ((-3.2, 9.0), (3.1, -21.5), (-3.3, -29.0), (3.3, 13.5)):
-        put('SM_GehC_Barrel_Iron_Bound', x, y, 0)
-    put('SM_GehC_Crates_Stack', 3.0, -25.0, 0, -90)
+    terrace_quarter(-1)
+    # main street wanders from the town gate up to the castle gate
+    paved_street(-46, 24)
+    # house blocks: west side breaks for the chapel square, east side breaks for an open fountain square
+    side_blocks(-1, -44, -17, 21); side_blocks(-1, -2, 21, 22)
+    side_blocks(1, -44, -24, 23); side_blocks(1, -9, 21, 24)
+    # chapel square (west), set at an angle off the street
+    chapel(-10.0, -10.5, 90 + 11)
+    for (x, y) in ((-5.5, -15.0), (-4.5, -5.5)):
+        put('SM_GehC_Lamp_Post_Iron', x, y, 0, 100)
+    put('SM_GehC_Bench_Stone', -5.0, -10.0, 0, 101)
+    for i, (x, y) in enumerate(((-8.0, -16.0), (-7.0, -4.0))):
+        put('SM_GehC_Planter_Pot', x, y, 0)
+    # open fountain square (east): offset from the street, hedges, market, well, one tall block behind it
+    fx, fy = centre(-16) + 8.0, -16.0
+    for i in range(-1, 2):
+        for j in range(-2, 2):
+            put('SM_GehC_Street_Plaza_Inlay_4x4', fx + 4 * i * math.cos(math.radians(7)) - 4 * j * math.sin(math.radians(7)),
+                fy + 4 * i * math.sin(math.radians(7)) + 4 * j * math.cos(math.radians(7)), -0.005, 7)
+    put('SM_GehC_Fountain_Plaza', fx, fy, 0, 7)
+    for (dx, dy, r) in ((-6.5, 5.5, 187), (2.0, 6.0, 172), (-7.0, -7.5, 4)):
+        put('SM_GehC_Market_Stall_Roofed', fx + dx, fy + dy, 0, r)
+    put('SM_GehC_Well_Roofed', fx + 4.5, fy - 6.0, 0, 20)
+    for (dx, dy, r) in ((-3.0, -9.5, 7), (1.6, -9.0, 7), (7.6, -0.5, 97), (7.4, 4.2, 97)):
+        put('SM_GehC_Hedge_Clipped_4m', fx + dx, fy + dy, 0, r)
+    for (dx, dy) in ((-4.2, 3.8), (5.2, -3.6), (6.0, 6.5)):
+        put('SM_GehC_Lamp_Post_Iron', fx + dx, fy + dy, 0, R.uniform(0, 360))
+    put('SM_GehC_Bench_Stone', fx + 3.4, fy + 1.0, 0, 97); put('SM_GehC_Bench_Stone', fx - 3.6, fy - 1.4, 0, -83)
+    # street furniture along the wandering street, irregular
+    rr = random.Random(5)
+    y = -40.0
+    while y < 20:
+        side = rr.choice([-1, 1])
+        put('SM_GehC_Lamp_Post_Iron', centre(y) + side * 3.3, y, 0, 90 if side < 0 else -90)
+        if rr.random() < 0.5:
+            put(rr.choice(['SM_GehC_Barrel_Iron_Bound', 'SM_GehC_Crates_Stack', 'SM_GehC_Planter_Pot']), centre(y + 2) - side * 3.2, y + 2, 0, rr.uniform(0, 360))
+        y += rr.uniform(6.5, 11.0)
     for (x, y) in ((-1.6, 23.0), (1.6, 23.0)):
         put('SM_GehC_Bollard_Carved', x, y, 0)
-    put('SM_Geh_Gargoyle_Perched_Demon', -3.0, 24.0, 5.0)
 
 
 def shoot(out, which):
@@ -323,11 +384,11 @@ def shoot(out, which):
     light('SUN', (0, 0, 60), 2.2, (1.0, 0.97, 0.94), rot=(55, 0, 150), size=0.03)
     light('SUN', (0, 0, 60), 0.5, (0.5, 0.58, 0.9), rot=(65, 0, 20), size=0.2)
     if which in ('hero', 'all'):
-        c = cam((60, -128, 70), (-2, -4, 3), 36)
+        c = cam((52, -112, 92), (-1, -4, 2), 36)
         scn.render.filepath = os.path.join(out, 'gehenna_town_hero.png')
         bpy.ops.render.render(write_still=True)
     if which in ('street', 'all'):
-        c = cam((0.8, -36, 1.7), (0, 24, 8.0), 24)
+        c = cam((centre(-38) + 0.6, -38, 1.7), (centre(-8) - 1.0, -8, 6.0), 24)
         scn.render.filepath = os.path.join(out, 'gehenna_town_street.png')
         bpy.ops.render.render(write_still=True)
 
