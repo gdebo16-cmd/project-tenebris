@@ -35,17 +35,78 @@ def terrain_town(ground_png, ext):
     slab('Verge', -gx - 8, -gy - 8, gx + 8, gy + 8, -0.9, -0.01, grass)
 
 
+def terrain_hill(ground_png, layout):
+    """displaced grid (hill_terrain.npy) with the plan texture, plus retaining pads under every house"""
+    import numpy as np
+    d = json.load(open(layout)); T = d['terrain']; ext = d['extent_m']
+    Hh = np.load(os.path.join(os.path.dirname(layout), T['file'])); ny, nx = Hh.shape; c = T['cell_m']; ox, oy = T['origin_m']
+    vs = [(ox + i * c, oy + j * c, float(Hh[j, i])) for j in range(ny) for i in range(nx)]
+    fs = [(j * nx + i, j * nx + i + 1, (j + 1) * nx + i + 1, (j + 1) * nx + i) for j in range(ny - 1) for i in range(nx - 1)]
+    nv = len(vs); ring = [(j, i) for j in range(ny) for i in range(nx) if j in (0, ny - 1) or i in (0, nx - 1)]
+    # skirt: boundary walk (counter-clockwise) dropped to z=-14
+    walk = [(0, i) for i in range(nx)] + [(j, nx - 1) for j in range(1, ny)] + [(ny - 1, i) for i in range(nx - 2, -1, -1)] + [(j, 0) for j in range(ny - 2, 0, -1)]
+    base = {}
+    for (j, i) in walk:
+        base[(j, i)] = len(vs); vs.append((vs[j * nx + i][0], vs[j * nx + i][1], -14.0))
+    for k in range(len(walk)):
+        a_, b_ = walk[k], walk[(k + 1) % len(walk)]
+        fs.append((a_[0] * nx + a_[1], base[a_], base[b_], b_[0] * nx + b_[1]))
+    fs.append(tuple(base[w] for w in reversed(walk)))
+    me = bpy.data.meshes.new('Hill'); me.from_pydata(vs, [], fs); me.update()
+    uv = me.uv_layers.new(name='UV')
+    for l in me.loops:
+        x, y, _ = vs[l.vertex_index]; x = min(max(x, ox), ox + ext[0]); y = min(max(y, oy), oy + ext[1]); uv.data[l.index].uv = ((x - ox) / ext[0], (y - oy) / ext[1])
+    for p in me.polygons: p.use_smooth = len(p.vertices) == 4 and p.index < (ny - 1) * (nx - 1)
+    ob = bpy.data.objects.new('Hill', me); bpy.context.scene.collection.objects.link(ob)
+    gm = bpy.data.materials.new('HillPlan'); gm.use_nodes = True
+    n, L = gm.node_tree.nodes, gm.node_tree.links.new
+    tex = n.new('ShaderNodeTexImage'); tex.image = bpy.data.images.load(ground_png); tex.interpolation = 'Cubic'
+    bs = n['Principled BSDF']; bs.inputs['Roughness'].default_value = 0.95
+    noise = n.new('ShaderNodeTexNoise'); noise.inputs['Scale'].default_value = 3.0; noise.inputs['Detail'].default_value = 8
+    coord = n.new('ShaderNodeTexCoord'); L(coord.outputs['Object'], noise.inputs['Vector'])
+    bmp = n.new('ShaderNodeBump'); bmp.inputs['Strength'].default_value = 0.5; L(noise.outputs['Fac'], bmp.inputs['Height']); L(bmp.outputs[0], bs.inputs['Normal'])
+    vo = n.new('ShaderNodeTexVoronoi'); vo.feature = 'DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value = 1.4; L(coord.outputs['Object'], vo.inputs['Vector'])
+    mr = n.new('ShaderNodeMapRange'); mr.inputs[2].default_value = 0.07; mr.inputs[3].default_value = 0.4; mr.inputs[4].default_value = 1.0; L(vo.outputs['Distance'], mr.inputs[0])
+    gray = n.new('ShaderNodeCombineColor'); [L(mr.outputs[0], gray.inputs[i]) for i in range(3)]
+    mul = n.new('ShaderNodeMix'); mul.data_type = 'RGBA'; mul.blend_type = 'MULTIPLY'; mul.inputs[0].default_value = 0.7
+    L(tex.outputs['Color'], mul.inputs[6]); L(gray.outputs[0], mul.inputs[7]); L(mul.outputs[2], bs.inputs['Base Color'])
+    ob.data.materials.append(gm)
+    ob.data.materials.append(mk_ground_mat('Hill_Rock', (0.03, 0.028, 0.025), (0.11, 0.1, 0.085), 2.5, bump=1.2))
+    for p in me.polygons:
+        if p.index >= (ny - 1) * (nx - 1): p.material_index = 1
+    stone = mk_ground_mat('Pad_Stone', (0.09, 0.085, 0.075), (0.23, 0.21, 0.185), 5.0, bump=1.0, brick=True)
+    import math as _m
+    for e in d['pieces']:
+        if 'pad' not in e: continue
+        hx = (4.87 * e['scale'] + 0.45); ya = {'SM_OrcT_House_Small': -8.84, 'SM_OrcT_House_Tall': -8.59, 'SM_OrcT_Longhouse': -12.84}[e['piece']] * e['scale'] - 0.45
+        yb = {'SM_OrcT_House_Small': 6.44, 'SM_OrcT_House_Tall': 6.44, 'SM_OrcT_Longhouse': 10.44}[e['piece']] * e['scale'] + 0.45
+        o = slab('Pad', -hx, ya, hx, yb, e['pad']['z0'], e['pad']['z1'], stone)
+        o.location = (e['x'], e['y'], 0); o.rotation_euler = (0, 0, _m.radians(e['rot']))
+    return ob
+
+
+HILL_STREET = ((-30, 60, 40), (20, 20, 36), 26)
+
+
 def main(layout, tribal, castle, gpng, rdir, save=None, quick=False):
     os.makedirs(rdir, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     ext = json.load(open(layout))['extent_m']
     n = build(layout, tribal, castle)
-    terrain_town(gpng, ext)
+    if json.load(open(layout)).get('terrain'): terrain_hill(gpng, layout)
+    else: terrain_town(gpng, ext)
     print('placed', n)
     setup(1920, 1080, 12 if quick else 64, sky=(0.55, 0.62, 0.75), strength=0.9)
     light('SUN', (0, 0, 80), 3.6, (1.0, 0.88, 0.7), rot=(46, 0, 35))
     if save: bpy.ops.wm.save_as_mainfile(filepath=save)
-    shots = {'hero': ((-105, -225, 135), (0, 0, 6), 38), 'street': ((-52, -4.6, 1.8), (-12, 6, 9), 24)}
+    if json.load(open(layout)).get('terrain'):
+        import numpy as np
+        Hh = np.load(os.path.join(os.path.dirname(layout), json.load(open(layout))['terrain']['file']))
+        hz = lambda x, y: float(Hh[int((y + 164.5) / 2), int((x + 164.5) / 2)])
+        shots = {'hero': ((-45, 340, 135), (0, -5, 40), 30),
+                 'street': ((56, -44, hz(56, -44) + 2.0), (30, -72, hz(30, -72) + 9), 24)}
+    else:
+        shots = {'hero': ((-105, -225, 135), (0, 0, 6), 38), 'street': ((-52, -4.6, 1.8), (-12, 6, 9), 24)}
     for k, (c, t, lens) in shots.items():
         cam(c, t, lens); render(os.path.join(rdir, 'town_%s.png' % k))
 
