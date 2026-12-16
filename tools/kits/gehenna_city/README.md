@@ -1,0 +1,29 @@
+# Gehenna CITY kit (TenebrisUE)
+
+69 modular pieces for a black-marble gothic town, the street-level partner of the Gehenna castle kit (`tools/kits/gehenna/`, same grid, pivots, slots).
+Every roof is **real fish-scale tile geometry** (one solid per scale). Built with pip `bpy` + `shapely`; no outside content.
+
+Rebuild: `pip install bpy shapely numpy pillow`, then `python gehenna_city_kit.py <fbx dir> [name filter]`.
+Previews: `python preview_city.py <render dir> [hero|room|sheets]`. FBX (15 MB, not in git): `/mnt/project-files/gehenna-city/fbx/<group>/`.
+
+## Grid
+1 BU = 1 m. House bay 4 m wide, storey 4 m (castle bay is also 4 m, so castle and city pieces butt). Walls run along X, pivot at the middle of
+the foot, weather side -y, room side +y. Floors 4 x 4 m with the top at z = 0; the next floor is at z = 4. Pieces are separate and movable.
+
+## Pieces
+- **walls (8)**: plain, portal with plank door, twin-lancet window, tall lancet, shopfront (arched glazing, bulkhead, display board, hanging sign), oriel bay window, door onto a corbelled balcony, pierced parapet
+- **corners (2)**: quoin pier, corbelled square bartizan (take Roof_Hip_Turret on top)
+- **lanes (2)**: 6 m lane arch (two storeys), 4 m alley arch
+- **chapel (3)**: 8 m gabled facade with great portal, rose window, bell-gable; nave bay (two-light window); buttress
+- **roofs (10)**: front gable (street-facing, 4 m deep), crow-stepped front gable, gable run 4 m (join behind a front gable), wide gable (ridge along the street), hip turret, square hip, lean-to, dormer, chapel nave roof, two chimneys
+- **street (6)**: setts paving, paving with a runnel, kerb + raised pavement, climbing lane steps (8 steps, 1.2 m), plaza inlay, drain grate
+- **props (12)**: lamp post, wall lantern, plaza fountain, roofed well, bench, barrel, crates, market stall (tiled roof), bollard, two gargoyles
+- **interior**: plank floor, floor with stairwell, beamed ceiling, three partitions (plain, door, arch), cottage hearth, shop counter, wall shelf, stool, table, chair, bed, bookcase, altar, brazier, candelabra, chandelier, banner, sconce
+- **stairs (6, all different)**: timber dogleg with landing, spiral stone around a carved newel, steep stone flight between walls, sweeping curved quarter-turn, iron-and-oak ladder to a hatch, entry stoop for a raised ground floor (door sill at z = 0.9)
+
+## Notes
+- Slots `M_Gehenna_{Marble,Trim,Floor,Tile,Metal,Wood,Glass,Glow,Fabric}`; vertex colour `Col` R soot, G worn edges, B occlusion, A per-part random. UVs on every piece, `UCX_` collision in each FBX, normals outward.
+- Front-gable house: wall pieces up to z = 12, `Roof_Gable_Front_4m` at z = 12, then `Roof_Gable_Run_4m` rotated 90 degrees 4 m behind it. Roofs are 11k-21k triangles: import with Nanite.
+- Dormer and chimney bases are buried (below z = 0) so they sit through a roof slope; set them on the tile plane.
+- Curved stair rises into the neighbouring cell (top at x = -2, y = +0.9 from its corner centre); Floor_StairOpening matches the dogleg and steep stairs.
+- Known gaps: not imported or walk-tested in Unreal; no real gothic photo reference could be fetched from the cloud, so it was compared with the castle kit.
