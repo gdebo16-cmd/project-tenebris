@@ -83,9 +83,3 @@ Wall styles: Wall_Grown_Woven (wattle), Wall_Grown_Lattice (open trellis), Wall_
 - Star_Hall_Base and Star_Tower_Base get an entrance bay that fills the front notch: a straight front face in line with the two front points, with the door centred on it (faces -Y).
 - A steep slate hood with a marble gable, trefoil light, braided ridge and gold finial covers the bay.
 - Mid pieces and roofs are unchanged; same 105 pieces and names.
-
-## v19: strands read as roots again
-- Every grown-wall strand has twisting bark ridges and one or two swollen knots.
-- About 4 in 10 strands send out a side root that crosses its neighbours and tapers to a point (steered round openings, then smoothed).
-- A few curling vine tendrils with small leaves.
-- Same 105 pieces and names.
