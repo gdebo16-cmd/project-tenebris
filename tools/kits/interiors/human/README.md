@@ -2,7 +2,7 @@
 
 Built in the cloud with pip `bpy`: `python build_kit.py fbx` (export), `python preview.py <dir>` (preview renders).
 Files: `interior_lib.py` (bevelled, lumpy solids, cloth, fur), `interior_pieces.py` (every piece), `interior_shade.py`
-(vertex-colour bake, same as the Uron kit), `build_kit.py`, `preview.py`. 70 pieces in `fbx/`, each `SM_HI_<Name>.fbx` with `UCX_` collision.
+(vertex-colour bake, same as the Uron kit), `build_kit.py`, `preview.py`. 72 pieces in `fbx/`, each `SM_HI_<Name>.fbx` with `UCX_` collision.
 
 ## Grid (matches the exterior human kit, 3 m, units exported so 1 m = 100 uu)
 - **Walls**: pivot on the grid corner, run along +X, 3 m long x 3 m tall, centred on the grid line (y = 0). Both faces are finished, so
@@ -46,3 +46,8 @@ real geometry. New: `Wall_Rubble`, `Wall_Rubble_Window`, `Wall_Rubble_Arch` (irr
 `Vault_Bay_3m` / `Vault_Bay_6m` (pointed timber vault, 3 m bay along Y, plates at z = 0 so place on walls at z = 3 or 6; ribs on the bay lines,
 intermediate rafters, collar beams, carved corbels; the 6 m one spans x 0..6), `Balcony_3m` (gallery deck, arcaded balustrade, brackets;
 pivot on the wall face, projects +Y, deck top at z = 0), `Balcony_Corner`, `Chandelier_Grand` (24 candles, pivot at the hanging point).
+
+## v4 (2026-12-16): carving pass
+`interior_carve.py` (height-map relief, adapted from the Uron kit): plait and scroll carving as real geometry on vault ribs, rib corbels,
+balcony fascia and balustrade infill panels, and the hearth mantel. New `Wall_Rubble_Plastered` (scalloped lime plaster over fieldstone) and
+`Wall_Rubble_Patched` (flaking plaster patches). Vault bay is ~200k triangles: Nanite only.

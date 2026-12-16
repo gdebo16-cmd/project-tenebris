@@ -177,7 +177,7 @@ def cyl(p, slot, center, r, h, r2=None, segs=18, rot=(0, 0, 0), bevel=0.01, lump
     tmp.free()
 
 
-def ball(p, slot, center, radii, cut_z=None, segs=18, lump=0.003, res=0.1):
+def ball(p, slot, center, radii, cut_z=None, segs=18, lump=0.003, res=0.1, detail_slot=None):
     """Ellipsoid; optionally keep only the part below cut_z (a bowl or cauldron)."""
     tmp = bmesh.new()
     bmesh.ops.create_uvsphere(tmp, u_segments=segs, v_segments=max(6, segs // 2), radius=1.0)
@@ -186,7 +186,7 @@ def ball(p, slot, center, radii, cut_z=None, segs=18, lump=0.003, res=0.1):
     if cut_z is not None:
         bmesh.ops.bisect_plane(tmp, geom=list(tmp.verts) + list(tmp.edges) + list(tmp.faces),
                                plane_co=(0, 0, cut_z), plane_no=(0, 0, 1), clear_outer=True)
-    _finish(tmp, 0, lump, res, len(p.bm.verts) + 5)
+    _finish(tmp, 0, lump, res, len(p.bm.verts) + 5, slot=detail_slot)
     tmp.transform(Matrix.Translation(center))
     p.absorb(tmp, slot)
     tmp.free()

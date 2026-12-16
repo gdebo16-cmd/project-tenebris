@@ -9,7 +9,8 @@ Conventions (match the exterior human kit, 3 m grid):
 import math
 
 from interior_lib import (Piece, beam, box, ball, box_pts, cloth, cyl, fur, pointed_arch, rnd, solid, wall_panel)
-from mathutils import Matrix
+from mathutils import Matrix, Vector
+import interior_carve as carve
 
 PL, TI, ST, RF, FL, IR, CL, RG, GL, CE, FI = ("Plaster", "Timber", "Stone", "Roof", "Flag", "Iron", "Cloth", "Rug",
                                               "Glass", "Ceramic", "Flame")
@@ -17,6 +18,11 @@ T = 0.095  # half thickness of the timber frame (plaster is +-0.055)
 
 
 # ---------------------------------------------------------------- helpers
+def carve_on(p, kind, center, ex, ey, n, w, h, seed=1, depth=0.9, slot=None):
+    """Carved relief (plait or scroll) on a timber face. center/ex/ey/n in metres; w along ex, h along ey, standing out along n."""
+    carve.relief_panel(p, slot or TI, carve.carving(kind, w, h, seed), center, ex, ey, n, w, h, depth=depth)
+
+
 def slab(p, slot, outline_xy, z0, z1, bevel=0.012, lump=0.004, res=0.1, chips=0.0):
     """Extrude a flat (x, y) outline upward from z0 to z1."""
     rx = Matrix.Rotation(math.pi / 2, 4, "X")
@@ -296,6 +302,38 @@ def wall_rubble(p):
     p.boxes.append((0, 3, -0.12, 0.12, 0, 3))
 
 
+def plaster_blob(p, cx, cz, rx, rz, y_face=0.1):
+    """A thick, soft-edged flake of lime plaster on each face (flattened ellipsoid, chipped by the detail pass)."""
+    for sgn in (1, -1):
+        ball(p, PL, (cx, sgn * (y_face - 0.012), cz), (rx, 0.04, rz), segs=22, lump=0.006, res=0.05, detail_slot="Plaster")
+
+
+def wall_rubble_plastered(p):
+    """Fieldstone below, lime plaster above with a scalloped broken lower edge: the plastered-stone mix."""
+    rubble(p)
+    for sgn in (1, -1):
+        box(p, PL, (1.5, sgn * 0.0875, 2.4), (3.0, 0.045, 1.12), bevel=0.015, lump=0.008, res=0.07, chips=0.03)
+    x = 0.0
+    while x < 3.1:
+        r = rnd.uniform(0.22, 0.36)
+        plaster_blob(p, min(max(x, 0.1), 2.9), 1.78 + rnd.uniform(-0.08, 0.08), r, rnd.uniform(0.16, 0.26))
+        x += r * 1.2
+    for cx, cz in ((0.6, 1.5), (1.9, 1.45), (2.6, 1.55)):
+        plaster_blob(p, cx, cz, rnd.uniform(0.1, 0.18), rnd.uniform(0.08, 0.14))
+    box(p, TI, (1.5, 0, 2.95), (3.0, 0.3, 0.1), bevel=0.02, lump=0.005, chips=0.03)
+    p.boxes.append((0, 3, -0.12, 0.12, 0, 3))
+
+
+def wall_rubble_patched(p):
+    """Rubble with big flaking patches of plaster and the stones showing through."""
+    rubble(p)
+    for cx, cz, rx, rz in ((0.7, 2.0, 0.65, 0.6), (2.1, 1.0, 0.7, 0.5), (2.5, 2.3, 0.4, 0.4), (1.2, 0.5, 0.45, 0.3), (1.3, 1.4, 0.3, 0.25)):
+        plaster_blob(p, cx, cz, rx, rz)
+        plaster_blob(p, cx + rx * 0.5, cz - rz * 0.4, rx * 0.5, rz * 0.5)
+    box(p, TI, (1.5, 0, 2.95), (3.0, 0.3, 0.1), bevel=0.02, lump=0.005, chips=0.03)
+    p.boxes.append((0, 3, -0.12, 0.12, 0, 3))
+
+
 def wall_rubble_window(p):
     hole = (1.05, 1.95, 1.0, 1.75)
     rubble(p, hole, 0.75)
@@ -556,12 +594,25 @@ def vault_bay(p, span=3.0):
         L = math.hypot(xb - xa, zb - za)
         nx, nz = -math.sin(ang), math.cos(ang)
         inset = 0.13
+        box(p, TI, ((xa + xb) / 2 + nx * 0.055, 1.5, (za + zb) / 2 + nz * 0.055), (L + 0.03, 3.0, 0.03), rot=(0, -ang, 0), bevel=0.003, lump=0.0, res=0.3)
         for k in range(14):
             y = 3.0 * (k + 0.5) / 14
             box(p, TI, ((xa + xb) / 2 + nx * -inset * -0.0, y, (za + zb) / 2 + 0.0), (L + 0.03, 3.0 / 14 - 0.008, 0.04), rot=(0, -ang, 0),
                 bevel=0.008, lump=0.003, res=0.1, chips=0.015) if False else \
                 box(p, TI, ((xa + xb) / 2 + nx * 0.02, y, (za + zb) / 2 + nz * 0.02), (L + 0.03, 3.0 / 14 - 0.008, 0.04), rot=(0, -ang, 0),
                     bevel=0.008, lump=0.003, res=0.1, chips=0.015)
+    sd = 0
+    for yy, face in ((0.05, 1), (2.95, -1)):                                    # carved faces, the ones seen from inside the bay
+        for (xa, za), (xb, zb) in zip(pts, pts[1:]):
+            L = math.hypot(xb - xa, zb - za)
+            if L < 0.2:
+                continue
+            ex = Vector(((xb - xa) / L, 0, (zb - za) / L))
+            ey = Vector((-(zb - za) / L, 0, (xb - xa) / L))
+            depth_w = 0.26 if span < 4 else 0.34
+            carve_on(p, "plait" if sd % 2 == 0 else "scroll", Vector(((xa + xb) / 2, yy + face * 0.05, (za + zb) / 2)), ex, ey,
+                     Vector((0, face, 0)), L - 0.03, depth_w - 0.05, seed=sd % 4 + 1, depth=0.8)
+            sd += 1
     for yy in (1.0, 2.0):                                                       # intermediate rafters, proud of the boards
         for (xa, za), (xb, zb) in zip(pts, pts[1:]):
             beam(p, (xa, za), (xb, zb), 0.15 if span < 4 else 0.2, 0.09, y=yy, bevel=0.02, lump=0.004, chips=0.03)
@@ -579,6 +630,8 @@ def vault_bay(p, span=3.0):
             box(p, TI, (xx + sx * 0.13, yy, -0.28), (0.3, 0.12, 0.5), bevel=0.03, lump=0.008, chips=0.05)
             beam(p, (xx + sx * 0.0, -0.05), (xx + sx * 0.3, -0.5), 0.12, 0.12, y=yy)
             ball(p, TI, (xx + sx * 0.28, yy, -0.52), (0.07, 0.06, 0.07), segs=10, lump=0.004)
+            carve_on(p, "scroll", Vector((xx + sx * 0.13, yy + (0.06 if yy < 1 else -0.06), -0.28)), Vector((1, 0, 0)), Vector((0, 0, 1)),
+                     Vector((0, 1 if yy < 1 else -1, 0)), 0.26, 0.44, seed=3, depth=0.7)
     p.boxes.append((0, span, 0, 3, 0, 0.7 * span))
 
 
@@ -596,6 +649,7 @@ def balcony(p, corner=False):
     for x in (0.1, 1.0, 2.0, 2.9):
         box(p, TI, (x, D / 2 - 0.05, -0.2), (0.13, D + 0.1, 0.2), bevel=0.02, lump=0.005, chips=0.03)
     box(p, TI, (1.5, D, -0.16), (3.0, 0.16, 0.28), bevel=0.025, lump=0.005, chips=0.04)           # fascia
+    carve_on(p, "plait", Vector((1.5, D + 0.08, -0.16)), Vector((1, 0, 0)), Vector((0, 0, 1)), Vector((0, 1, 0)), 2.9, 0.22, seed=2, depth=0.8)
     for x in (0.4, 1.5, 2.6):                                                                    # carved brackets
         beam(p, (x, -0.28), (x, -0.9), 0.16, 0.2, y=D - 0.05, bevel=0.02)
         beam(p, (x, -0.28), (x, -0.9), 0.0001, 0.0001, y=0) if False else None
@@ -614,6 +668,9 @@ def balcony(p, corner=False):
         for x in (x0, (x0 + x1) / 2, x1):
             box(p, TI, (x, D - 0.1, 0.34), (0.04, 0.05, 0.56), bevel=0.01, lump=0.002)
         box(p, TI, ((x0 + x1) / 2, D - 0.1, 0.08), (x1 - x0, 0.07, 0.12), bevel=0.015, lump=0.003)
+        box(p, TI, ((x0 + x1) / 2, D - 0.11, 0.38), (x1 - x0 - 0.05, 0.02, 0.5), bevel=0.004, lump=0.001, res=0.1)   # panel behind the arch
+        carve_on(p, "scroll", Vector(((x0 + x1) / 2, D - 0.095, 0.4)), Vector((1, 0, 0)), Vector((0, 0, 1)), Vector((0, 1, 0)),
+                 x1 - x0 - 0.08, 0.4, seed=i % 3 + 1, depth=0.7)
         ball(p, TI, ((x0 + x1) / 2, D - 0.1, 0.84), (0.03, 0.03, 0.03), segs=8, lump=0.002)
     box(p, TI, (1.5, D - 0.1, 1.07), (3.0, 0.16, 0.07), bevel=0.025, lump=0.004, chips=0.02)       # handrail
     p.boxes += [(0, 3, 0, D, -0.3, 0), (0, 3, D - 0.18, D, 0, 1.08)]
@@ -813,6 +870,7 @@ def hearth(p, wide=2.2, open_w=1.1, cook=False):
     box(p, IR, (0, 0.11, apex * 0.5), (2 * ow - 0.12, 0.03, apex - 0.1), bevel=0.01, lump=0.008, res=0.08)   # fire-back
     # mantel and corbels
     box(p, TI, (0, D + 0.04, mz + 0.07), (wide + 0.3, 0.34, 0.15), bevel=0.03, lump=0.006, chips=0.05, wonky=0.003)
+    carve_on(p, "plait", Vector((0, D + 0.21, mz + 0.07)), Vector((1, 0, 0)), Vector((0, 0, 1)), Vector((0, 1, 0)), wide + 0.2, 0.11, seed=1, depth=0.7)
     for s in (-1, 1):
         box(p, ST, (s * (hw - 0.12), D, mz - 0.1), (0.26, 0.26, 0.28), bevel=0.04, lump=0.008, chips=0.04)
     # hearthstone apron
@@ -1287,7 +1345,7 @@ PIECES = {
     # walls
     "Wall_Plain": wall_plain, "Wall_Window": wall_window, "Wall_Door": wall_door, "Door_Leaf": door_leaf,
     "Wall_Arch_Stone": wall_arch_stone, "Wall_Panelled": wall_panelled,
-    "Wall_Stone": wall_stone, "Vault_Bay_3m": vault_bay, "Vault_Bay_6m": vault_bay_6m, "Balcony_3m": balcony, "Balcony_Corner": balcony_corner, "Wall_Rubble": wall_rubble, "Wall_Rubble_Window": wall_rubble_window, "Wall_Rubble_Arch": wall_rubble_arch, "Floor_Plank_Worn": floor_worn, "Wall_Stone_Door": wall_stone_door, "Post_Corner": corner_post,
+    "Wall_Stone": wall_stone, "Vault_Bay_3m": vault_bay, "Vault_Bay_6m": vault_bay_6m, "Balcony_3m": balcony, "Balcony_Corner": balcony_corner, "Wall_Rubble": wall_rubble, "Wall_Rubble_Plastered": wall_rubble_plastered, "Wall_Rubble_Patched": wall_rubble_patched, "Wall_Rubble_Window": wall_rubble_window, "Wall_Rubble_Arch": wall_rubble_arch, "Floor_Plank_Worn": floor_worn, "Wall_Stone_Door": wall_stone_door, "Post_Corner": corner_post,
     # floors, ceilings, beams
     "Floor_Plank": floor_plank, "Floor_Stairwell": floor_stairwell, "Floor_Flagstone": floor_flagstone,
     "Ceiling_Beams": ceiling_beams, "Truss_Open": truss_open, "Beam_Tie": beam_tie, "Post_3m": post_3m,
