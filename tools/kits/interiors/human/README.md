@@ -1,0 +1,38 @@
+# Human interior kit (v1)
+
+Built in the cloud with pip `bpy`: `python build_kit.py fbx` (export), `python preview.py <dir>` (preview renders).
+Files: `interior_lib.py` (bevelled, lumpy solids, cloth, fur), `interior_pieces.py` (every piece), `interior_shade.py`
+(vertex-colour bake, same as the Uron kit), `build_kit.py`, `preview.py`. 56 pieces in `fbx/`, each `SM_HI_<Name>.fbx` with `UCX_` collision.
+
+## Grid (matches the exterior human kit, 3 m, units exported so 1 m = 100 uu)
+- **Walls**: pivot on the grid corner, run along +X, 3 m long x 3 m tall, centred on the grid line (y = 0). Both faces are finished, so
+  one wall serves two rooms. At a corner use `Post_Corner`. Rotate 90 degrees to run along Y.
+- **Floors**: cover x 0..3, y 0..3, top at z = 0, joists hang 0.3 m below (they are the ceiling of the room under).
+- **Ceilings**: `Ceiling_Beams` underside at z = 0, place at z = 3 (or 6). `Truss_Open` and `Beam_Tie` for open halls.
+- **Stairs** `Stair_Straight`: 1.2 m wide, climbs 3 m over 3 m of +Y. `Floor_Stairwell` has the matching hole (x 0..1.3, y 0.45..3).
+- **Hearths** project +Y from the wall line; rotate 180 to push them into a room against a wall at y = 6.
+- Furniture: pivot at the floor, front faces +Y. `Chandelier_Wheel`, `Lantern_Hanging`, `Herb_Bundle` hang from their pivot.
+  `Sconce_Wall`, `Tapestry_Wall`, `Shelf_Wall` have their pivot on the wall face. `Door_Leaf` pivots on its hinge edge; place at x = 0.95 of `Wall_Door`.
+- Snap check (done 2026-12-16): all wall, floor and ceiling pieces stay within 0..3 m (+-5 mm of bevel).
+
+## Material slots (the names the PC import uses, `M_HumanInt_*`)
+| Slot | Used for | Suggested Unreal instance |
+|---|---|---|
+| Wall | plaster between timbers | MI_Building_Ms_plaster_old |
+| Timber | oak frames, floors, furniture | MI_Building_Timber |
+| Stone | ashlar walls, hearths, thresholds | MI_Building_Ms_stonewall |
+| Floor | flagstones, hearth apron | Megascans Flagstone_Floor_vhogcgc |
+| Metal | straps, hinges, cauldron, candlesticks | Gear metal |
+| Fabric | linen, wool blankets, rugs, tapestry | cloth |
+| Fur | bearskin, bed throw, chair pelt | fur (hair clumps are real geometry) |
+| Pottery | jugs, plates, candles | ceramic |
+| Glow | flames, embers | emissive |
+| Foliage | dried herbs, potted plant | leaf |
+| Straw | mattress tick, bale, broom | straw |
+| Trim | window glass (translucent) | glass |
+
+## Vertex colour `Col` (every piece; the master material reads it)
+R grime, G worn edges, B AO + cavity, A one random value per board / stone / hair clump.
+
+## Weights
+Pieces are 1k to 35k triangles (walls ~15-20k). Import with Nanite on; none of this is skinned.
