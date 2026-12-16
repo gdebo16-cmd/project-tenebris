@@ -9,6 +9,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, 'vendor_orc'))
 from lib import *                      # Piece, spike, tusk, sweep, rubble_wall, panel, ... (also sets lib's own M_OrcInt_ materials)
 from preview_mat import mk_interior_material
+import tube_sweep
+tube_sweep.install()
+sweep = tube_sweep.sweep
 
 INT_MATS = {k: ('M_OrcCastleInt_' + v[0].split('_')[-1],) + tuple(v[1:]) for k, v in dict(MATS).items()}
 # castle stone is colder and darker than a longhouse's

@@ -108,6 +108,14 @@ def main(layout, tribal, castle, gpng, rdir, save=None, quick=False):
     else:
         shots = {'hero': ((-105, -225, 135), (0, 0, 6), 38), 'street': ((-52, -4.6, 1.8), (-12, 6, 9), 24)}
     for k, (c, t, lens) in shots.items():
+        if k == 'street' and json.load(open(layout)).get('terrain'):        # dusk, eye level: low warm sun, violet sky, a haze of dim sky light
+            sun = [o for o in bpy.data.objects if o.type == 'LIGHT'][0]
+            sun.data.energy = 5.5; sun.data.color = (1.0, 0.52, 0.24); sun.data.angle = 0.03
+            sun.rotation_euler = tuple(math.radians(v) for v in (80, 0, -150))
+            bg = bpy.context.scene.world.node_tree.nodes['Background']
+            bg.inputs[0].default_value = (0.36, 0.30, 0.42, 1); bg.inputs[1].default_value = 0.55
+            for pos in ((50, -52, 5.5), (40, -62, 5.0)):                      # two lanterns' warm glow near the camera
+                light('POINT', (pos[0], pos[1], hz(*pos[:2]) + 2.5), 900, (1.0, 0.62, 0.3), size=0.2)
         cam(c, t, lens); render(os.path.join(rdir, 'town_%s.png' % k))
 
 

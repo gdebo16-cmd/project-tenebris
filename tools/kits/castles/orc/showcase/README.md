@@ -26,6 +26,14 @@ parapet and awning, cone (tent), stepped two-tier, or cross gable (`preview/roof
 `hill_layout.json` lists every part as its own entry (`kind` says the house type, `scale` may be [x, y, z], a negative x means mirrored).
 Previews: `preview/town_hero.jpg`, `town_street.jpg`. `ground_hill.png` is the lane/earth/grass texture made from the same map.
 
+## Sculpt and texture pass (Gabe: very plain, bone is blocky)
+`../tube_sweep.py` replaces the orc kit's `sweep()` (a chain of boxes) with a smooth round tube on a Catmull-Rom curve: tapering, slow twist,
+growth ridges and a real point for bone, rough grain for timber. `../preview_mat.py` has richer stand-in shaders for the exterior slots (stone:
+strata, cracks, moss in crevices, chipped pale edges; bone: cream to amber, stained crevices; timber: long weathered grain, silvered where worn;
+roof: tile colour change, lichen). The castle kit and roofs were rebuilt with them. `tribal_sculpted.py` rebuilds the tribal houses/props used
+here with the same tubes (showcase only; the tribal branch is untouched), FBX in `/mnt/project-files/castles/orc/showcase/tribal_sculpted/`.
+The street shot is dusk, eye level. Unreal still swaps the real Megascans-style masters by slot name.
+
 ## Rebuild
 - `python castle_layout.py castle_layout.json` then `python castle_build.py castle_layout.json <castle fbx root> <render dir> [save.blend]`
 - `python hill_plan.py hill_layout.json ground_hill.png hill_terrain.npy` then `python town_scene.py hill_layout.json <tribal fbx root> <castle fbx root> ground_hill.png <render dir> [save.blend]`
