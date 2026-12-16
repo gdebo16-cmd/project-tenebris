@@ -1,4 +1,5 @@
-"""Olympus castle model: the complete citadel (curtain walls, square towers, gatehouse, stair tower, wall stair) with the palace
+"""Olympus citadel model (the first, simpler castle model; the castle model is now model_split.py, and castle() here is
+reused for the acropolis of model_town.py): the complete citadel (curtain walls, square towers, gatehouse, stair tower, wall stair) with the palace
 inside, and the palace fitted out with its interior: a two-storey throne hall (two-tier colonnades, coffered ceilings, throne
 under its canopy), and side wings with an upper floor reached by an imperial stair and an open helix stair.
 
@@ -168,7 +169,7 @@ if __name__ == '__main__':
     os.makedirs(outdir, exist_ok=True)
     L = Layout('Olympus castle model (white marble citadel + palace with interior)')
     castle(L)
-    L.write(os.path.join(outdir, 'olympus_castle_layout.json'))
+    L.write(os.path.join(outdir, 'olympus_citadel_layout.json'))
     objs = build_scene(L, int(os.environ.get('SAMPLES', 48)))
     CUT = ('cut_front', 'cut_palace', 'cut_roof', 'cut_ceiling')
     cams = {'complete': ((-78, -92, 58), (2, 30, 4), 40, ()),
@@ -176,4 +177,4 @@ if __name__ == '__main__':
             'inside': ((-26, -6, 30), (4, 34, 4), 30, CUT)}
     for s in shots:
         loc, tgt, lens, hide = cams[s]
-        shoot(os.path.join(outdir, 'olympus_castle_%s.jpg' % s), (loc, tgt, lens), hide, objs)
+        shoot(os.path.join(outdir, 'olympus_citadel_%s.jpg' % s), (loc, tgt, lens), hide, objs)

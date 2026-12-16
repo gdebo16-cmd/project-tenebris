@@ -119,17 +119,27 @@ Both are laid out from the exported FBX of this kit and the Olympus city set (`/
 every piece stays separate and no kit file changes. Each writes a layout file (mesh, FBX path, Blender and Unreal
 transforms, tags, plus "terrain" boxes the model stands on) so it can be rebuilt as an Unreal level.
 
-    python model_castle.py <outdir> complete cutaway inside   # olympus_castle_layout.json
+    python model_split.py  <outdir> complete sea peristyle cutaway   # olympus_castle_layout.json
+    python model_castle.py <outdir> complete cutaway inside   # olympus_citadel_layout.json
     python model_town.py  <outdir> hero avenue agora          # olympus_town_layout.json
     # SAMPLES=32 RES=1600x900 for the previews; CAM_<SHOT>="x,y,z;tx,ty,tz;lens" overrides a camera
 
-- **Castle model** (`model_castle.py`, 230 pieces): the citadel ring with gatehouse, stair tower, wall stair and four
-  corner towers, and the palace fitted out inside: two-storey throne hall (two-tier colonnades, coffered ceilings with an
-  oculus, throne under its canopy), wings with an upper floor, an imperial stair and an open helix stair, pool, banquet
-  room. The cutaway hides the pieces tagged `cut_*` (citadel front curtain, palace front wall, roofs, hall ceilings).
+- **Castle model** (`model_split.py`, about 1,000 pieces) is built on a real example, **Diocletian's Palace at Split**:
+  the walled rectangle (216 x 176 m) with square towers at the corners, beside the gates and between them; the Golden
+  (north), Silver (east) and Iron (west) gates; the colonnaded cardo and decumanus; barracks blocks in the north half;
+  the peristyle with arcades on Corinthian columns, the protyron with its arched pediment, the domed vestibule; the
+  octagonal mausoleum in its precinct (east) and the Temple of Jupiter with two round temples (west); the imperial
+  apartments along the sea front behind the arcaded sea gallery with three loggias. The cutaway hides the pieces
+  tagged `cut_*` (middle of the sea gallery, the apartments' front wall, roofs and ceilings) to show the throne hall,
+  upper floors and stairs. Deviations from the real palace: all towers square (the real gate towers were octagonal),
+  walls are the kit's 13 m curtain (real 17-20 m).
+  New pieces for it (`pieces_split.py`): Citadel_Wall_Sea_Gallery_8m, Citadel_Wall_Sea_Loggia_8m,
+  Palace_Arcade_Corinthian_8m, Palace_Arcade_Column_End, Palace_Protyron_16m, Palace_Vestibule_Rotunda_16m,
+  Palace_Mausoleum_Octagon, Palace_Temple_Prostyle.
+- `model_castle.py` is the first, simpler citadel model (`olympus_citadel_*`); its `castle()` crowns the town's acropolis.
 - **Town** (`model_town.py`, about 1,350 pieces) follows the plan of Priene: a Hippodamian grid of 24 m blocks and 8 m
   streets, terraces 2 m apart with stairs on every N-S street, the agora with stoas on three sides, the Sacred Stoa on the
   terrace above it, the Temple of Athena (peripteral Doric) to the north-west, the council hall to the north-east, a
   gymnasium in the south, courtyard houses, two-storey houses and shop/tenement blocks, town walls with square towers and
   a south gate, and the citadel (from `model_castle.castle()`) on the acropolis cliff above.
-- Previews: `preview/olympus_castle_{complete,cutaway,inside}.jpg`, `preview/olympus_town_{hero,avenue,agora}.jpg`.
+- Previews: `preview/olympus_castle_{complete,sea,peristyle,cutaway}.jpg`, `preview/olympus_town_{hero,avenue,agora}.jpg`.

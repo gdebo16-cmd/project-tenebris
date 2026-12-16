@@ -11,11 +11,12 @@ import pieces_citadel
 import pieces_palace
 import pieces_olyint
 import pieces_round2
+import pieces_split
 
 
 def registry():
     reg = list(pieces_ext.REG)
-    reg += pieces_int.REG + pieces_olympus.REG + pieces_citadel.REG + pieces_palace.REG + pieces_olyint.REG + pieces_round2.REG
+    reg += pieces_int.REG + pieces_olympus.REG + pieces_citadel.REG + pieces_palace.REG + pieces_olyint.REG + pieces_round2.REG + pieces_split.REG
     return reg
 
 

@@ -119,7 +119,7 @@ def load(name):
     return MESH[name]
 
 
-ROCK = {'rock': (0.46, 0.43, 0.39), 'fill': (0.5, 0.47, 0.42)}
+ROCK = {'rock': (0.46, 0.43, 0.39), 'fill': (0.5, 0.47, 0.42), 'sea': (0.08, 0.2, 0.24), 'quay': (0.55, 0.52, 0.47)}
 
 
 def build_scene(L, samples=48, res=(1920, 1080), sun=(-40, 0, 34), strength=4.6, ground_col=(0.4, 0.38, 0.33)):

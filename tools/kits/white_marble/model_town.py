@@ -335,9 +335,8 @@ def town():
     L.tag = ''
 
 
-town()
-
 if __name__ == '__main__':
+    town()
     outdir = sys.argv[1]
     shots = sys.argv[2:] or ['hero', 'avenue', 'agora']
     os.makedirs(outdir, exist_ok=True)
