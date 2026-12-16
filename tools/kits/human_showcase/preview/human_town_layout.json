@@ -1,0 +1,14593 @@
+{
+ "note": "piece names are the reference kit FBX names (SM_HK_*); units metres, Blender axes (Z up), rotation about Z in degrees",
+ "pieces": [
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    3.0,
+    0.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Slit",
+   "location": [
+    3.0,
+    0.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    3.0,
+    0.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    12.0,
+    0.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Slit",
+   "location": [
+    12.0,
+    0.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    12.0,
+    0.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Gatehouse",
+   "location": [
+    6.0,
+    0.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    6.0,
+    -0.3,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    9.0,
+    -0.3,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Gate_Leaf",
+   "location": [
+    7.5,
+    0.55,
+    0
+   ],
+   "rotation_z_deg": 55,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Gate_Leaf",
+   "location": [
+    10.5,
+    0.55,
+    0
+   ],
+   "rotation_z_deg": -55,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Portcullis",
+   "location": [
+    9.0,
+    -0.35,
+    2.4
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    0.0,
+    15.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Slit",
+   "location": [
+    0.0,
+    15.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    0.0,
+    15.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    18.0,
+    3.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Slit",
+   "location": [
+    18.0,
+    3.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    18.0,
+    3.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    15.0,
+    18.0,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    15.0,
+    18.0,
+    3
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    15.0,
+    18.0,
+    6
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    0.0,
+    12.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    0.0,
+    12.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    0.0,
+    12.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    18.0,
+    6.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    18.0,
+    6.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    18.0,
+    6.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    12.0,
+    18.0,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    12.0,
+    18.0,
+    3
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    12.0,
+    18.0,
+    6
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    0.0,
+    9.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Slit",
+   "location": [
+    0.0,
+    9.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    0.0,
+    9.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    18.0,
+    9.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Slit",
+   "location": [
+    18.0,
+    9.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    18.0,
+    9.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    9.0,
+    18.0,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    9.0,
+    18.0,
+    3
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    9.0,
+    18.0,
+    6
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    0.0,
+    6.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    0.0,
+    6.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    0.0,
+    6.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    18.0,
+    12.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    18.0,
+    12.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    18.0,
+    12.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    6.0,
+    18.0,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    6.0,
+    18.0,
+    3
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    6.0,
+    18.0,
+    6
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Tower_Square_Base",
+   "location": [
+    0.0,
+    0.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Tower_Square_Slit",
+   "location": [
+    0.0,
+    0.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Tower_Square_Window",
+   "location": [
+    0.0,
+    0.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Tower_Square_Top",
+   "location": [
+    0.0,
+    0.0,
+    9
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Tower_Square_Roof",
+   "location": [
+    0.0,
+    0.0,
+    9.2
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Tower_Square_Base",
+   "location": [
+    18.0,
+    0.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Tower_Square_Slit",
+   "location": [
+    18.0,
+    0.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Tower_Square_Window",
+   "location": [
+    18.0,
+    0.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Tower_Square_Top",
+   "location": [
+    18.0,
+    0.0,
+    9
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Tower_Square_Roof",
+   "location": [
+    18.0,
+    0.0,
+    9.2
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Tower_Square_Base",
+   "location": [
+    0.0,
+    18.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Tower_Square_Slit",
+   "location": [
+    0.0,
+    18.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Tower_Square_Window",
+   "location": [
+    0.0,
+    18.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Tower_Square_Top",
+   "location": [
+    0.0,
+    18.0,
+    9
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Tower_Square_Roof",
+   "location": [
+    0.0,
+    18.0,
+    9.2
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Tower_Square_Base",
+   "location": [
+    18.0,
+    18.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Tower_Square_Slit",
+   "location": [
+    18.0,
+    18.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Tower_Square_Window",
+   "location": [
+    18.0,
+    18.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Tower_Square_Top",
+   "location": [
+    18.0,
+    18.0,
+    9
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Tower_Square_Roof",
+   "location": [
+    18.0,
+    18.0,
+    9.2
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    4.5,
+    8.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Keep_Window",
+   "location": [
+    4.5,
+    8.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Window",
+   "location": [
+    4.5,
+    8.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Keep_Window",
+   "location": [
+    4.5,
+    8.0,
+    9
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Buttress",
+   "location": [
+    4.5,
+    8.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Keep_Door",
+   "location": [
+    7.5,
+    8.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Keep_Window",
+   "location": [
+    7.5,
+    8.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Keep_Window",
+   "location": [
+    7.5,
+    8.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Keep_Window",
+   "location": [
+    7.5,
+    8.0,
+    9
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    10.5,
+    8.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Keep_Window",
+   "location": [
+    10.5,
+    8.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Window",
+   "location": [
+    10.5,
+    8.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Keep_Window",
+   "location": [
+    10.5,
+    8.0,
+    9
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Buttress",
+   "location": [
+    13.5,
+    8.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Corner_Pier",
+   "location": [
+    4.5,
+    8.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Corner_Pier",
+   "location": [
+    4.5,
+    8.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Corner_Pier",
+   "location": [
+    4.5,
+    8.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Corner_Pier",
+   "location": [
+    4.5,
+    8.0,
+    9
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Bartizan",
+   "location": [
+    4.5,
+    8.0,
+    12
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    13.5,
+    8.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Keep_Window",
+   "location": [
+    13.5,
+    8.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Window",
+   "location": [
+    13.5,
+    8.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Keep_Window",
+   "location": [
+    13.5,
+    8.0,
+    9
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Buttress",
+   "location": [
+    13.5,
+    8.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    13.5,
+    11.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Keep_Window",
+   "location": [
+    13.5,
+    11.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Keep_Window",
+   "location": [
+    13.5,
+    11.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Keep_Window",
+   "location": [
+    13.5,
+    11.0,
+    9
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    13.5,
+    14.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Keep_Window",
+   "location": [
+    13.5,
+    14.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Window",
+   "location": [
+    13.5,
+    14.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Keep_Window",
+   "location": [
+    13.5,
+    14.0,
+    9
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Buttress",
+   "location": [
+    13.5,
+    17.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Corner_Pier",
+   "location": [
+    13.5,
+    8.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Corner_Pier",
+   "location": [
+    13.5,
+    8.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Corner_Pier",
+   "location": [
+    13.5,
+    8.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Corner_Pier",
+   "location": [
+    13.5,
+    8.0,
+    9
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Bartizan",
+   "location": [
+    13.5,
+    8.0,
+    12
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    13.5,
+    17.0,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Keep_Window",
+   "location": [
+    13.5,
+    17.0,
+    3
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Window",
+   "location": [
+    13.5,
+    17.0,
+    6
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Keep_Window",
+   "location": [
+    13.5,
+    17.0,
+    9
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Buttress",
+   "location": [
+    13.5,
+    17.0,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    10.5,
+    17.0,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Keep_Window",
+   "location": [
+    10.5,
+    17.0,
+    3
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Keep_Window",
+   "location": [
+    10.5,
+    17.0,
+    6
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Keep_Window",
+   "location": [
+    10.5,
+    17.0,
+    9
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    7.5,
+    17.0,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Keep_Window",
+   "location": [
+    7.5,
+    17.0,
+    3
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Window",
+   "location": [
+    7.5,
+    17.0,
+    6
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Keep_Window",
+   "location": [
+    7.5,
+    17.0,
+    9
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Buttress",
+   "location": [
+    4.5,
+    17.0,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Corner_Pier",
+   "location": [
+    13.5,
+    17.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Corner_Pier",
+   "location": [
+    13.5,
+    17.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Corner_Pier",
+   "location": [
+    13.5,
+    17.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Corner_Pier",
+   "location": [
+    13.5,
+    17.0,
+    9
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Bartizan",
+   "location": [
+    13.5,
+    17.0,
+    12
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    4.5,
+    17.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Keep_Window",
+   "location": [
+    4.5,
+    17.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Window",
+   "location": [
+    4.5,
+    17.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Keep_Window",
+   "location": [
+    4.5,
+    17.0,
+    9
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Buttress",
+   "location": [
+    4.5,
+    17.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    4.5,
+    14.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Keep_Window",
+   "location": [
+    4.5,
+    14.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Keep_Window",
+   "location": [
+    4.5,
+    14.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Keep_Window",
+   "location": [
+    4.5,
+    14.0,
+    9
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    4.5,
+    11.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Keep_Window",
+   "location": [
+    4.5,
+    11.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Window",
+   "location": [
+    4.5,
+    11.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Keep_Window",
+   "location": [
+    4.5,
+    11.0,
+    9
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Buttress",
+   "location": [
+    4.5,
+    8.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Corner_Pier",
+   "location": [
+    4.5,
+    17.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Corner_Pier",
+   "location": [
+    4.5,
+    17.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Corner_Pier",
+   "location": [
+    4.5,
+    17.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Corner_Pier",
+   "location": [
+    4.5,
+    17.0,
+    9
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Bartizan",
+   "location": [
+    4.5,
+    17.0,
+    12
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Keep_Door_Leaf",
+   "location": [
+    8.05,
+    7.7,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Keep_Top",
+   "location": [
+    9.0,
+    12.5,
+    12
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Keep_Roof",
+   "location": [
+    9.0,
+    12.5,
+    12.2
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Stair",
+   "location": [
+    12.0,
+    0.5,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    -9.0,
+    0.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    -9.0,
+    0.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    -9.0,
+    0.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    27.0,
+    -66.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    27.0,
+    -66.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    27.0,
+    -66.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    -9.0,
+    -3.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Slit",
+   "location": [
+    -9.0,
+    -3.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    -9.0,
+    -3.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    27.0,
+    -63.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Slit",
+   "location": [
+    27.0,
+    -63.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    27.0,
+    -63.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    -9.0,
+    -6.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    -9.0,
+    -6.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    -9.0,
+    -6.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    27.0,
+    -60.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    27.0,
+    -60.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    27.0,
+    -60.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    -9.0,
+    -9.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    -9.0,
+    -9.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    -9.0,
+    -9.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    27.0,
+    -57.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    27.0,
+    -57.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    27.0,
+    -57.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    -9.0,
+    -12.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Slit",
+   "location": [
+    -9.0,
+    -12.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    -9.0,
+    -12.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    27.0,
+    -54.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Slit",
+   "location": [
+    27.0,
+    -54.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    27.0,
+    -54.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    -9.0,
+    -15.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    -9.0,
+    -15.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    -9.0,
+    -15.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    27.0,
+    -51.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    27.0,
+    -51.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    27.0,
+    -51.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    -9.0,
+    -18.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    -9.0,
+    -18.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    -9.0,
+    -18.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    27.0,
+    -48.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    27.0,
+    -48.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    27.0,
+    -48.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    -9.0,
+    -21.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Slit",
+   "location": [
+    -9.0,
+    -21.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    -9.0,
+    -21.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    27.0,
+    -45.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Slit",
+   "location": [
+    27.0,
+    -45.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    27.0,
+    -45.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    -9.0,
+    -24.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    -9.0,
+    -24.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    -9.0,
+    -24.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    27.0,
+    -42.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    27.0,
+    -42.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    27.0,
+    -42.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    -9.0,
+    -27.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    -9.0,
+    -27.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    -9.0,
+    -27.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    27.0,
+    -39.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    27.0,
+    -39.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    27.0,
+    -39.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    -9.0,
+    -30.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Slit",
+   "location": [
+    -9.0,
+    -30.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    -9.0,
+    -30.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    27.0,
+    -36.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Slit",
+   "location": [
+    27.0,
+    -36.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    27.0,
+    -36.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    -9.0,
+    -33.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    -9.0,
+    -33.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    -9.0,
+    -33.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    27.0,
+    -33.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    27.0,
+    -33.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    27.0,
+    -33.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    -9.0,
+    -36.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    -9.0,
+    -36.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    -9.0,
+    -36.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    27.0,
+    -30.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    27.0,
+    -30.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    27.0,
+    -30.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    -9.0,
+    -39.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Slit",
+   "location": [
+    -9.0,
+    -39.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    -9.0,
+    -39.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    27.0,
+    -27.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Slit",
+   "location": [
+    27.0,
+    -27.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    27.0,
+    -27.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    -9.0,
+    -42.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    -9.0,
+    -42.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    -9.0,
+    -42.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    27.0,
+    -24.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    27.0,
+    -24.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    27.0,
+    -24.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    -9.0,
+    -45.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    -9.0,
+    -45.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    -9.0,
+    -45.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    27.0,
+    -21.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    27.0,
+    -21.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    27.0,
+    -21.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    -9.0,
+    -48.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Slit",
+   "location": [
+    -9.0,
+    -48.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    -9.0,
+    -48.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    27.0,
+    -18.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Slit",
+   "location": [
+    27.0,
+    -18.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    27.0,
+    -18.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    -9.0,
+    -51.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    -9.0,
+    -51.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    -9.0,
+    -51.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    27.0,
+    -15.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    27.0,
+    -15.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    27.0,
+    -15.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    -9.0,
+    -54.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    -9.0,
+    -54.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    -9.0,
+    -54.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    27.0,
+    -12.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    27.0,
+    -12.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    27.0,
+    -12.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    -9.0,
+    -57.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Slit",
+   "location": [
+    -9.0,
+    -57.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    -9.0,
+    -57.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    27.0,
+    -9.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Slit",
+   "location": [
+    27.0,
+    -9.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    27.0,
+    -9.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    -9.0,
+    -60.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    -9.0,
+    -60.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    -9.0,
+    -60.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    27.0,
+    -6.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    27.0,
+    -6.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    27.0,
+    -6.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    -9.0,
+    -63.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    -9.0,
+    -63.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    -9.0,
+    -63.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    27.0,
+    -3.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    27.0,
+    -3.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    27.0,
+    -3.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    -9.0,
+    -66.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    -9.0,
+    -66.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    -9.0,
+    -66.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    -6.0,
+    -66.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Slit",
+   "location": [
+    -6.0,
+    -66.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    -6.0,
+    -66.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    -3.0,
+    -66.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    -3.0,
+    -66.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    -3.0,
+    -66.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    0.0,
+    -66.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    0.0,
+    -66.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    0.0,
+    -66.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    3.0,
+    -66.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Slit",
+   "location": [
+    3.0,
+    -66.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    3.0,
+    -66.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    12.0,
+    -66.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Slit",
+   "location": [
+    12.0,
+    -66.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    12.0,
+    -66.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    15.0,
+    -66.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    15.0,
+    -66.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    15.0,
+    -66.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    18.0,
+    -66.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    18.0,
+    -66.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    18.0,
+    -66.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    21.0,
+    -66.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Slit",
+   "location": [
+    21.0,
+    -66.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    21.0,
+    -66.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    24.0,
+    -66.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    24.0,
+    -66.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    24.0,
+    -66.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    -6.0,
+    0.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    -6.0,
+    0.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    -6.0,
+    0.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    21.0,
+    0.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    21.0,
+    0.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    21.0,
+    0.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    -3.0,
+    0.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    -3.0,
+    0.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    -3.0,
+    0.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    24.0,
+    0.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    24.0,
+    0.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    24.0,
+    0.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    0.0,
+    0.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    0.0,
+    0.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    0.0,
+    0.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall_Base",
+   "location": [
+    27.0,
+    0.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Wall",
+   "location": [
+    27.0,
+    0.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    27.0,
+    0.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Tower_Square_Base",
+   "location": [
+    -9.0,
+    0.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Tower_Square_Slit",
+   "location": [
+    -9.0,
+    0.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Tower_Square_Window",
+   "location": [
+    -9.0,
+    0.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Tower_Square_Top",
+   "location": [
+    -9.0,
+    0.0,
+    9
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Tower_Square_Roof",
+   "location": [
+    -9.0,
+    0.0,
+    9.2
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Tower_Square_Base",
+   "location": [
+    27.0,
+    0.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Tower_Square_Slit",
+   "location": [
+    27.0,
+    0.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Tower_Square_Window",
+   "location": [
+    27.0,
+    0.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Tower_Square_Top",
+   "location": [
+    27.0,
+    0.0,
+    9
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Tower_Square_Roof",
+   "location": [
+    27.0,
+    0.0,
+    9.2
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Tower_Square_Base",
+   "location": [
+    -9.0,
+    -66.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Tower_Square_Slit",
+   "location": [
+    -9.0,
+    -66.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Tower_Square_Window",
+   "location": [
+    -9.0,
+    -66.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Tower_Square_Top",
+   "location": [
+    -9.0,
+    -66.0,
+    9
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Tower_Square_Roof",
+   "location": [
+    -9.0,
+    -66.0,
+    9.2
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Tower_Square_Base",
+   "location": [
+    27.0,
+    -66.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Tower_Square_Slit",
+   "location": [
+    27.0,
+    -66.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Tower_Square_Window",
+   "location": [
+    27.0,
+    -66.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Tower_Square_Top",
+   "location": [
+    27.0,
+    -66.0,
+    9
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Tower_Square_Roof",
+   "location": [
+    27.0,
+    -66.0,
+    9.2
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Gatehouse",
+   "location": [
+    6.0,
+    -66.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    6.0,
+    -66.3,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Parapet",
+   "location": [
+    9.0,
+    -66.3,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Gate_Leaf",
+   "location": [
+    7.5,
+    -65.45,
+    0
+   ],
+   "rotation_z_deg": 55,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Castle_Gate_Leaf",
+   "location": [
+    10.5,
+    -65.45,
+    0
+   ],
+   "rotation_z_deg": -55,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    5.0,
+    -6.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    -1.0,
+    -3.0,
+    0
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    5.0,
+    0.0,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Wall",
+   "location": [
+    2.0,
+    -6.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Door",
+   "location": [
+    5.0,
+    -3.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Wall",
+   "location": [
+    -1.0,
+    0.0,
+    0
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Wall",
+   "location": [
+    2.0,
+    0.0,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    -1.0,
+    -6.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    5.0,
+    -6.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    5.0,
+    0.0,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    -1.0,
+    0.0,
+    0
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    -1.0,
+    -6.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Door",
+   "location": [
+    5.0,
+    -2.2,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    5.0,
+    -6.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    2.0,
+    -6.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    5.0,
+    -3.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    2.0,
+    -3.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    5.0,
+    -6.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    -1.0,
+    -3.0,
+    3
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    5.0,
+    0.0,
+    3
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    2.0,
+    -6.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    5.0,
+    -3.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    -1.0,
+    0.0,
+    3
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    2.0,
+    0.0,
+    3
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    -1.0,
+    -6.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    5.0,
+    -6.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    5.0,
+    0.0,
+    3
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    -1.0,
+    0.0,
+    3
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    -1.0,
+    -6.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    5.0,
+    -6.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    -1.0,
+    -3.0,
+    6
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    5.0,
+    -3.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    -1.0,
+    0.0,
+    6
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    5.0,
+    -6.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    -1.0,
+    0.0,
+    6
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    5.0,
+    0.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    -1.0,
+    -6.0,
+    6
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    5.0,
+    0.0,
+    6
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    -1.0,
+    0.0,
+    6
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    5.0,
+    -6.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    -1.0,
+    -6.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Door",
+   "location": [
+    13.0,
+    0.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    19.0,
+    -3.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    13.0,
+    -6.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Wall",
+   "location": [
+    16.0,
+    0.0,
+    0
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    13.0,
+    -3.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Wall",
+   "location": [
+    19.0,
+    -6.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Wall",
+   "location": [
+    16.0,
+    -6.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    19.0,
+    0.0,
+    0
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    13.0,
+    0.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    13.0,
+    -6.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    19.0,
+    -6.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    19.0,
+    0.0,
+    0
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Door",
+   "location": [
+    13.0,
+    -0.8,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    13.0,
+    0.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    16.0,
+    0.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    13.0,
+    -3.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    16.0,
+    -3.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    13.0,
+    0.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    19.0,
+    -3.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    13.0,
+    -6.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    16.0,
+    0.0,
+    3
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    13.0,
+    -3.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    19.0,
+    -6.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    16.0,
+    -6.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    19.0,
+    0.0,
+    3
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    13.0,
+    0.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    13.0,
+    -6.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    19.0,
+    -6.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    19.0,
+    0.0,
+    3
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    13.0,
+    0.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    16.0,
+    0.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    13.0,
+    -3.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    16.0,
+    -3.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    13.0,
+    0.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    19.0,
+    -3.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    13.0,
+    -6.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    16.0,
+    0.0,
+    6
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    13.0,
+    -3.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    19.0,
+    -6.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    16.0,
+    -6.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    19.0,
+    0.0,
+    6
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    13.0,
+    0.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    13.0,
+    -6.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    19.0,
+    -6.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    19.0,
+    0.0,
+    6
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    13.0,
+    0.0,
+    9
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    19.0,
+    -3.0,
+    9
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    13.0,
+    -3.0,
+    9
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    19.0,
+    -6.0,
+    9
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    13.0,
+    0.0,
+    9
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    19.0,
+    -6.0,
+    9
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    13.0,
+    -6.0,
+    9
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    19.0,
+    0.0,
+    9
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    13.0,
+    -6.0,
+    9
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    19.0,
+    -6.0,
+    9
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    13.0,
+    0.0,
+    9
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    19.0,
+    0.0,
+    9
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    5.0,
+    -15.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    -1.0,
+    -12.0,
+    0
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    5.0,
+    -9.0,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Wall",
+   "location": [
+    2.0,
+    -15.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Door",
+   "location": [
+    5.0,
+    -12.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Wall",
+   "location": [
+    -1.0,
+    -9.0,
+    0
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Wall",
+   "location": [
+    2.0,
+    -9.0,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    -1.0,
+    -15.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    5.0,
+    -15.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    5.0,
+    -9.0,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    -1.0,
+    -9.0,
+    0
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    -1.0,
+    -15.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Door",
+   "location": [
+    5.0,
+    -11.2,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    5.0,
+    -15.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    2.0,
+    -15.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    5.0,
+    -12.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    2.0,
+    -12.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    5.0,
+    -15.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    -1.0,
+    -12.0,
+    3
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    5.0,
+    -9.0,
+    3
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    2.0,
+    -15.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    5.0,
+    -12.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    -1.0,
+    -9.0,
+    3
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    2.0,
+    -9.0,
+    3
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    -1.0,
+    -15.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    5.0,
+    -15.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    5.0,
+    -9.0,
+    3
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    -1.0,
+    -9.0,
+    3
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    -1.0,
+    -15.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    5.0,
+    -15.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    2.0,
+    -15.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    5.0,
+    -12.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    2.0,
+    -12.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    5.0,
+    -15.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    -1.0,
+    -12.0,
+    6
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    5.0,
+    -9.0,
+    6
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    2.0,
+    -15.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    5.0,
+    -12.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    -1.0,
+    -9.0,
+    6
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    2.0,
+    -9.0,
+    6
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    -1.0,
+    -15.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    5.0,
+    -15.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    5.0,
+    -9.0,
+    6
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    -1.0,
+    -9.0,
+    6
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    -1.0,
+    -15.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    5.0,
+    -15.0,
+    9
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    -1.0,
+    -12.0,
+    9
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    5.0,
+    -12.0,
+    9
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    -1.0,
+    -9.0,
+    9
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    5.0,
+    -15.0,
+    9
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    -1.0,
+    -9.0,
+    9
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    5.0,
+    -9.0,
+    9
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    -1.0,
+    -15.0,
+    9
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    5.0,
+    -9.0,
+    9
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    -1.0,
+    -9.0,
+    9
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    5.0,
+    -15.0,
+    9
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    -1.0,
+    -15.0,
+    9
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Door",
+   "location": [
+    13.0,
+    -9.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    19.0,
+    -12.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    13.0,
+    -15.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Wall",
+   "location": [
+    16.0,
+    -9.0,
+    0
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    13.0,
+    -12.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Wall",
+   "location": [
+    19.0,
+    -15.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Wall",
+   "location": [
+    16.0,
+    -15.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    19.0,
+    -9.0,
+    0
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    13.0,
+    -9.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    13.0,
+    -15.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    19.0,
+    -15.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    19.0,
+    -9.0,
+    0
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Door",
+   "location": [
+    13.0,
+    -9.8,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    13.0,
+    -9.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    16.0,
+    -9.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    13.0,
+    -12.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    16.0,
+    -12.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    13.0,
+    -9.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    19.0,
+    -12.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    13.0,
+    -15.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    16.0,
+    -9.0,
+    3
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    13.0,
+    -12.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    19.0,
+    -15.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    16.0,
+    -15.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    19.0,
+    -9.0,
+    3
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    13.0,
+    -9.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    13.0,
+    -15.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    19.0,
+    -15.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    19.0,
+    -9.0,
+    3
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    13.0,
+    -9.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    19.0,
+    -12.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    13.0,
+    -12.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    19.0,
+    -15.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    13.0,
+    -9.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    19.0,
+    -15.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    13.0,
+    -15.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    19.0,
+    -9.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    13.0,
+    -15.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    19.0,
+    -15.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    13.0,
+    -9.0,
+    6
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    19.0,
+    -9.0,
+    6
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Door",
+   "location": [
+    5.0,
+    -24.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    -1.0,
+    -21.0,
+    0
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    5.0,
+    -18.0,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Wall",
+   "location": [
+    2.0,
+    -24.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    5.0,
+    -21.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Wall",
+   "location": [
+    -1.0,
+    -18.0,
+    0
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Wall",
+   "location": [
+    2.0,
+    -18.0,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    -1.0,
+    -24.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    5.0,
+    -24.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    5.0,
+    -18.0,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    -1.0,
+    -18.0,
+    0
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    -1.0,
+    -24.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Door",
+   "location": [
+    5.0,
+    -23.2,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    5.0,
+    -24.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    2.0,
+    -24.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    5.0,
+    -21.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    2.0,
+    -21.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    5.0,
+    -24.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    -1.0,
+    -21.0,
+    3
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    5.0,
+    -18.0,
+    3
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    2.0,
+    -24.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    5.0,
+    -21.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    -1.0,
+    -18.0,
+    3
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    2.0,
+    -18.0,
+    3
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    -1.0,
+    -24.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    5.0,
+    -24.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    5.0,
+    -18.0,
+    3
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    -1.0,
+    -18.0,
+    3
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    -1.0,
+    -24.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    5.0,
+    -24.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    -1.0,
+    -21.0,
+    6
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    5.0,
+    -21.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    -1.0,
+    -18.0,
+    6
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    5.0,
+    -24.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    -1.0,
+    -18.0,
+    6
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    5.0,
+    -18.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    -1.0,
+    -24.0,
+    6
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    5.0,
+    -18.0,
+    6
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    -1.0,
+    -18.0,
+    6
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    5.0,
+    -24.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    -1.0,
+    -24.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Door",
+   "location": [
+    13.0,
+    -18.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    19.0,
+    -21.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    13.0,
+    -24.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Wall",
+   "location": [
+    16.0,
+    -18.0,
+    0
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    13.0,
+    -21.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Wall",
+   "location": [
+    19.0,
+    -24.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Wall",
+   "location": [
+    16.0,
+    -24.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    19.0,
+    -18.0,
+    0
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    13.0,
+    -18.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    13.0,
+    -24.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    19.0,
+    -24.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    19.0,
+    -18.0,
+    0
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Door",
+   "location": [
+    13.0,
+    -18.8,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    13.0,
+    -18.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    16.0,
+    -18.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    13.0,
+    -21.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    16.0,
+    -21.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    13.0,
+    -18.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    19.0,
+    -21.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    13.0,
+    -24.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    16.0,
+    -18.0,
+    3
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    13.0,
+    -21.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    19.0,
+    -24.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    16.0,
+    -24.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    19.0,
+    -18.0,
+    3
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    13.0,
+    -18.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    13.0,
+    -24.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    19.0,
+    -24.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    19.0,
+    -18.0,
+    3
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    13.0,
+    -18.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    16.0,
+    -18.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    13.0,
+    -21.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    16.0,
+    -21.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    13.0,
+    -18.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    19.0,
+    -21.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    13.0,
+    -24.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    16.0,
+    -18.0,
+    6
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    13.0,
+    -21.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    19.0,
+    -24.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    16.0,
+    -24.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    19.0,
+    -18.0,
+    6
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    13.0,
+    -18.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    13.0,
+    -24.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    19.0,
+    -24.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    19.0,
+    -18.0,
+    6
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    13.0,
+    -18.0,
+    9
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    19.0,
+    -21.0,
+    9
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    13.0,
+    -21.0,
+    9
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    19.0,
+    -24.0,
+    9
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    13.0,
+    -18.0,
+    9
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    19.0,
+    -24.0,
+    9
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    13.0,
+    -24.0,
+    9
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    19.0,
+    -18.0,
+    9
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    13.0,
+    -24.0,
+    9
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    19.0,
+    -24.0,
+    9
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    13.0,
+    -18.0,
+    9
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    19.0,
+    -18.0,
+    9
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    5.0,
+    -33.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    -1.0,
+    -30.0,
+    0
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    5.0,
+    -27.0,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Wall",
+   "location": [
+    2.0,
+    -33.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Door",
+   "location": [
+    5.0,
+    -30.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Wall",
+   "location": [
+    -1.0,
+    -27.0,
+    0
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Wall",
+   "location": [
+    2.0,
+    -27.0,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    -1.0,
+    -33.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    5.0,
+    -33.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    5.0,
+    -27.0,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    -1.0,
+    -27.0,
+    0
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    -1.0,
+    -33.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Door",
+   "location": [
+    5.0,
+    -29.2,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    5.0,
+    -33.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    2.0,
+    -33.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    5.0,
+    -30.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    2.0,
+    -30.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    5.0,
+    -33.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    -1.0,
+    -30.0,
+    3
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    5.0,
+    -27.0,
+    3
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    2.0,
+    -33.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    5.0,
+    -30.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    -1.0,
+    -27.0,
+    3
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    2.0,
+    -27.0,
+    3
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    -1.0,
+    -33.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    5.0,
+    -33.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    5.0,
+    -27.0,
+    3
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    -1.0,
+    -27.0,
+    3
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    -1.0,
+    -33.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    5.0,
+    -33.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    -1.0,
+    -30.0,
+    6
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    5.0,
+    -30.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    -1.0,
+    -27.0,
+    6
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    5.0,
+    -33.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    -1.0,
+    -27.0,
+    6
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    5.0,
+    -27.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    -1.0,
+    -33.0,
+    6
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    5.0,
+    -27.0,
+    6
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    -1.0,
+    -27.0,
+    6
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    5.0,
+    -33.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    -1.0,
+    -33.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Door",
+   "location": [
+    13.0,
+    -27.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    19.0,
+    -30.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    13.0,
+    -33.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Wall",
+   "location": [
+    16.0,
+    -27.0,
+    0
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    13.0,
+    -30.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Wall",
+   "location": [
+    19.0,
+    -33.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Wall",
+   "location": [
+    16.0,
+    -33.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    19.0,
+    -27.0,
+    0
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    13.0,
+    -27.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    13.0,
+    -33.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    19.0,
+    -33.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    19.0,
+    -27.0,
+    0
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Door",
+   "location": [
+    13.0,
+    -27.8,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    13.0,
+    -27.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    16.0,
+    -27.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    13.0,
+    -30.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    16.0,
+    -30.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    13.0,
+    -27.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    19.0,
+    -30.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    13.0,
+    -33.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    16.0,
+    -27.0,
+    3
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    13.0,
+    -30.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    19.0,
+    -33.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    16.0,
+    -33.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    19.0,
+    -27.0,
+    3
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    13.0,
+    -27.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    13.0,
+    -33.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    19.0,
+    -33.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    19.0,
+    -27.0,
+    3
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    13.0,
+    -27.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    16.0,
+    -27.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    13.0,
+    -30.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    16.0,
+    -30.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    13.0,
+    -27.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    19.0,
+    -30.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    13.0,
+    -33.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    16.0,
+    -27.0,
+    6
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    13.0,
+    -30.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    19.0,
+    -33.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    16.0,
+    -33.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    19.0,
+    -27.0,
+    6
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    13.0,
+    -27.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    13.0,
+    -33.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    19.0,
+    -33.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    19.0,
+    -27.0,
+    6
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    13.0,
+    -27.0,
+    9
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    19.0,
+    -30.0,
+    9
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    13.0,
+    -30.0,
+    9
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    19.0,
+    -33.0,
+    9
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    13.0,
+    -27.0,
+    9
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    19.0,
+    -33.0,
+    9
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    13.0,
+    -33.0,
+    9
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    19.0,
+    -27.0,
+    9
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    13.0,
+    -33.0,
+    9
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    19.0,
+    -33.0,
+    9
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    13.0,
+    -27.0,
+    9
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    19.0,
+    -27.0,
+    9
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Door",
+   "location": [
+    5.0,
+    -42.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    -1.0,
+    -39.0,
+    0
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    5.0,
+    -36.0,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Wall",
+   "location": [
+    2.0,
+    -42.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    5.0,
+    -39.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Wall",
+   "location": [
+    -1.0,
+    -36.0,
+    0
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Wall",
+   "location": [
+    2.0,
+    -36.0,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    -1.0,
+    -42.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    5.0,
+    -42.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    5.0,
+    -36.0,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    -1.0,
+    -36.0,
+    0
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    -1.0,
+    -42.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Door",
+   "location": [
+    5.0,
+    -41.2,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    5.0,
+    -42.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    2.0,
+    -42.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    5.0,
+    -39.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    2.0,
+    -39.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    5.0,
+    -42.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    -1.0,
+    -39.0,
+    3
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    5.0,
+    -36.0,
+    3
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    2.0,
+    -42.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    5.0,
+    -39.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    -1.0,
+    -36.0,
+    3
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    2.0,
+    -36.0,
+    3
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    -1.0,
+    -42.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    5.0,
+    -42.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    5.0,
+    -36.0,
+    3
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    -1.0,
+    -36.0,
+    3
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    -1.0,
+    -42.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    5.0,
+    -42.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    2.0,
+    -42.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    5.0,
+    -39.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    2.0,
+    -39.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    5.0,
+    -42.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    -1.0,
+    -39.0,
+    6
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    5.0,
+    -36.0,
+    6
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    2.0,
+    -42.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    5.0,
+    -39.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    -1.0,
+    -36.0,
+    6
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    2.0,
+    -36.0,
+    6
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    -1.0,
+    -42.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    5.0,
+    -42.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    5.0,
+    -36.0,
+    6
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    -1.0,
+    -36.0,
+    6
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    -1.0,
+    -42.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    5.0,
+    -42.0,
+    9
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    -1.0,
+    -39.0,
+    9
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    5.0,
+    -39.0,
+    9
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    -1.0,
+    -36.0,
+    9
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    5.0,
+    -42.0,
+    9
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    -1.0,
+    -36.0,
+    9
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    5.0,
+    -36.0,
+    9
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    -1.0,
+    -42.0,
+    9
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    5.0,
+    -36.0,
+    9
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    -1.0,
+    -36.0,
+    9
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    5.0,
+    -42.0,
+    9
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    -1.0,
+    -42.0,
+    9
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Door",
+   "location": [
+    13.0,
+    -36.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    19.0,
+    -39.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    13.0,
+    -42.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Wall",
+   "location": [
+    16.0,
+    -36.0,
+    0
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    13.0,
+    -39.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Wall",
+   "location": [
+    19.0,
+    -42.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Wall",
+   "location": [
+    16.0,
+    -42.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    19.0,
+    -36.0,
+    0
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    13.0,
+    -36.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    13.0,
+    -42.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    19.0,
+    -42.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    19.0,
+    -36.0,
+    0
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Door",
+   "location": [
+    13.0,
+    -36.8,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    13.0,
+    -36.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    16.0,
+    -36.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    13.0,
+    -39.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    16.0,
+    -39.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    13.0,
+    -36.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    19.0,
+    -39.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    13.0,
+    -42.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    16.0,
+    -36.0,
+    3
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    13.0,
+    -39.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    19.0,
+    -42.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    16.0,
+    -42.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    19.0,
+    -36.0,
+    3
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    13.0,
+    -36.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    13.0,
+    -42.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    19.0,
+    -42.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    19.0,
+    -36.0,
+    3
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    13.0,
+    -36.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    19.0,
+    -39.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    13.0,
+    -39.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    19.0,
+    -42.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    13.0,
+    -36.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    19.0,
+    -42.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    13.0,
+    -42.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    19.0,
+    -36.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    13.0,
+    -42.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    19.0,
+    -42.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    13.0,
+    -36.0,
+    6
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    19.0,
+    -36.0,
+    6
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    5.0,
+    -51.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    -1.0,
+    -48.0,
+    0
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    5.0,
+    -45.0,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Wall",
+   "location": [
+    2.0,
+    -51.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Door",
+   "location": [
+    5.0,
+    -48.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Wall",
+   "location": [
+    -1.0,
+    -45.0,
+    0
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Wall",
+   "location": [
+    2.0,
+    -45.0,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    -1.0,
+    -51.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    5.0,
+    -51.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    5.0,
+    -45.0,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    -1.0,
+    -45.0,
+    0
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    -1.0,
+    -51.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Door",
+   "location": [
+    5.0,
+    -47.2,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    5.0,
+    -51.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    2.0,
+    -51.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    5.0,
+    -48.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    2.0,
+    -48.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    5.0,
+    -51.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    -1.0,
+    -48.0,
+    3
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    5.0,
+    -45.0,
+    3
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    2.0,
+    -51.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    5.0,
+    -48.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    -1.0,
+    -45.0,
+    3
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    2.0,
+    -45.0,
+    3
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    -1.0,
+    -51.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    5.0,
+    -51.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    5.0,
+    -45.0,
+    3
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    -1.0,
+    -45.0,
+    3
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    -1.0,
+    -51.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    5.0,
+    -51.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    -1.0,
+    -48.0,
+    6
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    5.0,
+    -48.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    -1.0,
+    -45.0,
+    6
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    5.0,
+    -51.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    -1.0,
+    -45.0,
+    6
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    5.0,
+    -45.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    -1.0,
+    -51.0,
+    6
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    5.0,
+    -45.0,
+    6
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    -1.0,
+    -45.0,
+    6
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    5.0,
+    -51.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    -1.0,
+    -51.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Door",
+   "location": [
+    13.0,
+    -45.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    19.0,
+    -48.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    13.0,
+    -51.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Wall",
+   "location": [
+    16.0,
+    -45.0,
+    0
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    13.0,
+    -48.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Wall",
+   "location": [
+    19.0,
+    -51.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Wall",
+   "location": [
+    16.0,
+    -51.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    19.0,
+    -45.0,
+    0
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    13.0,
+    -45.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    13.0,
+    -51.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    19.0,
+    -51.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    19.0,
+    -45.0,
+    0
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Door",
+   "location": [
+    13.0,
+    -45.8,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    13.0,
+    -45.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    16.0,
+    -45.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    13.0,
+    -48.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    16.0,
+    -48.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    13.0,
+    -45.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    19.0,
+    -48.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    13.0,
+    -51.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    16.0,
+    -45.0,
+    3
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    13.0,
+    -48.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    19.0,
+    -51.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    16.0,
+    -51.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    19.0,
+    -45.0,
+    3
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    13.0,
+    -45.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    13.0,
+    -51.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    19.0,
+    -51.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    19.0,
+    -45.0,
+    3
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    13.0,
+    -45.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    19.0,
+    -48.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    13.0,
+    -48.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    19.0,
+    -51.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    13.0,
+    -45.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    19.0,
+    -51.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    13.0,
+    -51.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    19.0,
+    -45.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    13.0,
+    -51.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    19.0,
+    -51.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    13.0,
+    -45.0,
+    6
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    19.0,
+    -45.0,
+    6
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Door",
+   "location": [
+    5.0,
+    -60.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    -1.0,
+    -57.0,
+    0
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    5.0,
+    -54.0,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Wall",
+   "location": [
+    2.0,
+    -60.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    5.0,
+    -57.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Wall",
+   "location": [
+    -1.0,
+    -54.0,
+    0
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Wall",
+   "location": [
+    2.0,
+    -54.0,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    -1.0,
+    -60.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    5.0,
+    -60.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    5.0,
+    -54.0,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    -1.0,
+    -54.0,
+    0
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    -1.0,
+    -60.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Door",
+   "location": [
+    5.0,
+    -59.2,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    5.0,
+    -60.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    2.0,
+    -60.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    5.0,
+    -57.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    2.0,
+    -57.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    5.0,
+    -60.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    -1.0,
+    -57.0,
+    3
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    5.0,
+    -54.0,
+    3
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    2.0,
+    -60.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    5.0,
+    -57.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    -1.0,
+    -54.0,
+    3
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    2.0,
+    -54.0,
+    3
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    -1.0,
+    -60.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    5.0,
+    -60.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    5.0,
+    -54.0,
+    3
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    -1.0,
+    -54.0,
+    3
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    -1.0,
+    -60.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    5.0,
+    -60.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    -1.0,
+    -57.0,
+    6
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    5.0,
+    -57.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    -1.0,
+    -54.0,
+    6
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    5.0,
+    -60.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    -1.0,
+    -54.0,
+    6
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    5.0,
+    -54.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    -1.0,
+    -60.0,
+    6
+   ],
+   "rotation_z_deg": 270,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    5.0,
+    -54.0,
+    6
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    -1.0,
+    -54.0,
+    6
+   ],
+   "rotation_z_deg": 180,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    5.0,
+    -60.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    -1.0,
+    -60.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    13.0,
+    -54.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    19.0,
+    -57.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    13.0,
+    -60.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Wall",
+   "location": [
+    16.0,
+    -54.0,
+    0
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Door",
+   "location": [
+    13.0,
+    -57.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Wall",
+   "location": [
+    19.0,
+    -60.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Wall",
+   "location": [
+    16.0,
+    -60.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Window",
+   "location": [
+    19.0,
+    -54.0,
+    0
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    13.0,
+    -54.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    13.0,
+    -60.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    19.0,
+    -60.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stone_Corner",
+   "location": [
+    19.0,
+    -54.0,
+    0
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Door",
+   "location": [
+    13.0,
+    -57.8,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    13.0,
+    -54.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    16.0,
+    -54.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    13.0,
+    -57.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    16.0,
+    -57.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    13.0,
+    -54.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    19.0,
+    -57.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    13.0,
+    -60.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    16.0,
+    -54.0,
+    3
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    13.0,
+    -57.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    19.0,
+    -60.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    16.0,
+    -60.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    19.0,
+    -54.0,
+    3
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    13.0,
+    -54.0,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    13.0,
+    -60.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    19.0,
+    -60.0,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    19.0,
+    -54.0,
+    3
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    13.0,
+    -54.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    16.0,
+    -54.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    13.0,
+    -57.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Floor",
+   "location": [
+    16.0,
+    -57.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    13.0,
+    -54.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    19.0,
+    -57.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    13.0,
+    -60.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    16.0,
+    -54.0,
+    6
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    13.0,
+    -57.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    19.0,
+    -60.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Window",
+   "location": [
+    16.0,
+    -60.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Wall",
+   "location": [
+    19.0,
+    -54.0,
+    6
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    13.0,
+    -54.0,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    13.0,
+    -60.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    19.0,
+    -60.0,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Jetty_Corner",
+   "location": [
+    19.0,
+    -54.0,
+    6
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    13.0,
+    -54.0,
+    9
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    19.0,
+    -57.0,
+    9
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    13.0,
+    -57.0,
+    9
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof",
+   "location": [
+    19.0,
+    -60.0,
+    9
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    13.0,
+    -54.0,
+    9
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    19.0,
+    -60.0,
+    9
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    13.0,
+    -60.0,
+    9
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Roof_Verge",
+   "location": [
+    19.0,
+    -54.0,
+    9
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    13.0,
+    -60.0,
+    9
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    19.0,
+    -60.0,
+    9
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    13.0,
+    -54.0,
+    9
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    -1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Gable",
+   "location": [
+    19.0,
+    -54.0,
+    9
+   ],
+   "rotation_z_deg": -180,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Overpass",
+   "location": [
+    9.0,
+    -30.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Lantern_Post_Blue",
+   "location": [
+    5.8,
+    -7.5,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Lantern_Post",
+   "location": [
+    12.2,
+    -7.5,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Lantern_Post",
+   "location": [
+    5.8,
+    -16.5,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Lantern_Post_Blue",
+   "location": [
+    12.2,
+    -16.5,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Lantern_Post_Blue",
+   "location": [
+    5.8,
+    -25.5,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Lantern_Post",
+   "location": [
+    12.2,
+    -25.5,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Lantern_Post",
+   "location": [
+    5.8,
+    -34.5,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Lantern_Post_Blue",
+   "location": [
+    12.2,
+    -34.5,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Lantern_Post_Blue",
+   "location": [
+    5.8,
+    -43.5,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Lantern_Post",
+   "location": [
+    12.2,
+    -43.5,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Lantern_Post",
+   "location": [
+    5.8,
+    -52.5,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Lantern_Post_Blue",
+   "location": [
+    12.2,
+    -52.5,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Lantern_Post_Blue",
+   "location": [
+    5.8,
+    -61.5,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Lantern_Post",
+   "location": [
+    12.2,
+    -61.5,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stall",
+   "location": [
+    7.2,
+    -12.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stall",
+   "location": [
+    10.8,
+    -12.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stall",
+   "location": [
+    7.2,
+    -39.0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "piece": "SM_HK_Stall",
+   "location": [
+    10.8,
+    -39.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  }
+ ]
+}
