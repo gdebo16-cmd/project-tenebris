@@ -2071,6 +2071,197 @@ def make_trunk_platform(name="SM_Elf_Trunk_Platform"):
         pc.hull_pts([(r * math.cos(a), r * math.sin(a), z) for r in (1, Rf) for a in (a0, a1) for z in (G - 14, G)])
     return pc.finish("Trees")
 
+# ---------------------------------------------------------------- hollow trees: giant living trunks that buildings fit onto
+HR, HT = 400.0, 70.0   # same footprint as House_Small_Shell / Floor_800x800 / the 800x800 roofs, so those stack on top
+
+
+def hollow_floor(pc, z, R_in, hole=175.0):
+    """A plank floor inside the hollow at height z (top), with a round stair well (fits Stairs_Grown_Spiral)."""
+    loop = Loop(R_in, R_in, 720)
+    n = 96
+    for i in range(n):
+        wedge(pc, loop, loop.L * i / n + 0.4, loop.L * (i + 1) / n - 0.4, z - 14, z, -(R_in - hole), 0, TIM)
+    ring = [((hole + 6) * math.cos(TAU * i / 40), (hole + 6) * math.sin(TAU * i / 40), z + 2) for i in range(41)]
+    braid(pc, ring, 5.0, n=3, turns=12, sr=4.0)
+
+
+def inner_fibres(pc, R_in, H, openings, loop, count=46):
+    """Rough vertical fibres on the inside face of the hollow so the interior reads as living wood."""
+    rng = pc.rng
+    opn = make_open(loop, openings)
+    for k in range(count):
+        a = TAU * (k + rng.uniform(-0.3, 0.3)) / count
+        s = loop.L * a / TAU
+        if opn(s, 30):
+            continue
+        r = R_in - 3
+        pts = [((r - 4 * math.sin(z * 0.02 + k)) * math.cos(a + 0.05 * math.sin(z * 0.01 + k)),
+                (r - 4 * math.sin(z * 0.02 + k)) * math.sin(a + 0.05 * math.sin(z * 0.01 + k)), z) for z in [H * j / 12 for j in range(13)]]
+        tube(pc, pts, [rng.uniform(5, 9)] * 13, seg=7, wobble=0.2)
+
+
+def trunk_ribs(pc, loop, H, openings, count=16, base=False, taper=False):
+    """Great fused trunk strands standing proud of a hollow tree's wall, parting at the openings. Each one meets the
+    same strand on the next 400 level; on the base they flare out into the roots."""
+    rng = random.Random(77)  # same layout on every level so ribs line up when stacked
+    Ro = HR + HT / 2
+    for k in range(count):
+        a0 = TAU * (k + 0.5) / count + 0.04 * math.sin(k * 2.3)
+        s0 = loop.L * a0 / TAU
+        rr0 = 26 + 10 * (k % 3) / 2
+        if any(loop.dist(s0, o["s"]) < o["half"] + rr0 + 48 for o in openings):
+            continue
+        pts, rad = [], []
+        for j in range(25):
+            z = H * j / 24
+            a = a0 + 0.055 * math.sin(TAU * z / H + k)
+            rr = rr0 + 5 * math.sin(TAU * z / H * 2 + k)
+            r = Ro + rr * 0.45
+            zz = z
+            if taper:  # crown: the strands thin out and lean outward into the limbs
+                rr *= 1 - 0.75 * (z / H) ** 1.5
+                r += 40 * (z / H) ** 2
+            if base and z < 170:
+                fl = (1 - z / 170) ** 2
+                r += 70 * fl
+                rr += 22 * fl
+                zz = z - 30 * fl
+            pts.append((r * math.cos(a), r * math.sin(a), zz))
+            rad.append(rr)
+        tube(pc, pts, rad, seg=12, wobble=0.16)
+
+
+def make_hollow_tree(name, kind):
+    """A giant hollow tree trunk, 800 across (R=400, wall 70), stacking every 400. Inside: a floor at the top with a
+    stair well for Stairs_Grown_Spiral. House_Small_Shell, Floor_800x800 and the 800x800 roofs sit straight on top;
+    Tower pieces (R=200) fit inside it."""
+    pc = Piece(name)
+    rng = pc.rng
+    H = float(G)
+    loop = Loop(HR, HR, 1080)
+    lancet = dict(half=34, spring=235, rk=1.8, sill=130)
+    if kind == "base":
+        openings = [dict(s=loop.s_of(-90), half=95, spring=250, rk=1.45, sill=0)] + [dict(lancet, s=loop.s_of(d)) for d in (-20, 60, 140, 200)]
+    elif kind == "door":  # a doorway at floor level to step out onto a walkway, bridge or Branch_Deck
+        openings = [dict(s=loop.s_of(-90), half=80, spring=240, rk=1.45, sill=0)] + [dict(lancet, s=loop.s_of(d)) for d in (0, 90, 180)]
+    else:
+        openings = [dict(lancet, s=loop.s_of(d)) for d in (-90, -10, 70, 150, 220)]
+    grown_wall(pc, loop, H, HT, openings, core_mat=TIM, strand_gap=17.0, periodic=True, planters=False, portal=(kind == "base"))
+    trunk_ribs(pc, loop, H, openings, base=(kind == "base"))
+    inner_fibres(pc, HR - HT / 2, H, openings, loop)
+    hollow_floor(pc, H, HR - HT / 2 + 2)
+    if kind == "base":
+        hollow_floor(pc, 14.0, HR - HT / 2 + 2, hole=0.0)  # ground floor inside
+        ground_roots(pc, HR, count=11, h0=230.0, reach=(320, 560), start=0.97, thick=(0.11, 0.15))
+    hull_ring(pc, loop, H, openings, HT)
+    for i in range(8):  # floor collision (ring round the stair well)
+        a0, a1 = TAU * i / 8, TAU * (i + 1) / 8
+        pc.hull_pts([(r * math.cos(a), r * math.sin(a), z) for r in (175, HR - HT / 2) for a in (a0, a1) for z in (H - 14, H)])
+    return pc.finish("Trees")
+
+
+def make_hollow_platform(name="SM_Elf_Hollow_Tree_Platform"):
+    """Top of a hollow tree that flares out into a big round deck (R=700) at +400, held by braided branches.
+    House_Hall_Shell (1200x800) or House_Small_Shell sit on the deck; a railing runs round its edge."""
+    pc = Piece(name)
+    rng = pc.rng
+    H = float(G)
+    Rf = 700.0
+    loop = Loop(HR, HR, 1080)
+    openings = [dict(half=34, spring=235, rk=1.8, sill=130, s=loop.s_of(d)) for d in (-60, 60, 180)]
+    grown_wall(pc, loop, H - 14, HT, openings, core_mat=TIM, strand_gap=17.0, periodic=True, planters=False)
+    trunk_ribs(pc, loop, H - 40, openings)
+    inner_fibres(pc, HR - HT / 2, H - 14, openings, loop)
+    for k in range(16):  # strands peel off the trunk and sweep out under the deck
+        a = TAU * (k + rng.uniform(-0.2, 0.2)) / 16
+        c = []
+        for i in range(18):
+            t = i / 17
+            r = HR + 20 + (Rf - 40 - HR - 20) * t ** 1.1
+            c.append(Vector((r * math.cos(a + 0.15 * t), r * math.sin(a + 0.15 * t), 60 + (H - 40 - 60) * math.sin(t * math.pi / 2))))
+        braid(pc, c, 14.0 * (1.2 - 0.4 * (k % 2)), n=3, turns=1.8, sr=12.0, phase=a)
+        if k % 2 == 0:
+            leaf_cluster(pc, c[12] + Vector((0, 0, -14)), Vector((math.cos(a), math.sin(a), -0.6)), count=10, size=22)
+    dl = Loop(Rf, Rf, 1080)
+    n = 180
+    for i in range(n):  # deck planks, radial, with a stair well in the middle
+        wedge(pc, dl, dl.L * i / n + 0.5, dl.L * (i + 1) / n - 0.5, H - 14, H, -(Rf - 175), 0, TIM)
+    ring = [((Rf + 2) * math.cos(TAU * i / 90), (Rf + 2) * math.sin(TAU * i / 90), H - 8) for i in range(91)]
+    braid(pc, ring, 8.0, n=3, turns=30, sr=7.0)
+    railing(pc, [((Rf - 12) * math.cos(TAU * i / 72), (Rf - 12) * math.sin(TAU * i / 72), 0) for i in range(73)], z0=H)
+    hull_ring(pc, loop, H - 14, openings, HT)
+    for i in range(12):
+        a0, a1 = TAU * i / 12, TAU * (i + 1) / 12
+        pc.hull_pts([(r * math.cos(a), r * math.sin(a), z) for r in (175, Rf) for a in (a0, a1) for z in (H - 14, H)])
+    return pc.finish("Trees")
+
+
+def make_hollow_crown(name="SM_Elf_Hollow_Tree_Crown"):
+    """Caps a hollow tree: the wall breaks up into great braided limbs that fork into a leafy canopy."""
+    pc = Piece(name)
+    rng = pc.rng
+    loop = Loop(HR, HR, 1080)
+    grown_wall(pc, loop, 160.0, HT, [], core_mat=TIM, strand_gap=17.0, periodic=False, planters=False)
+    trunk_ribs(pc, loop, 190.0, [], taper=True)
+    inner_fibres(pc, HR - HT / 2, 160.0, [], loop)
+    for k in range(10):
+        a = TAU * (k + rng.uniform(-0.2, 0.2)) / 10
+        reach, rise = rng.uniform(380, 620), rng.uniform(380, 640)
+        c = []
+        for i in range(20):
+            t = i / 19
+            r = HR - 10 + reach * t ** 1.3
+            c.append(Vector((r * math.cos(a + 0.25 * t), r * math.sin(a + 0.25 * t), 120 + rise * math.sin(t * math.pi * 0.6))))
+        braid(pc, c, 34.0, n=4, turns=1.4, sr=27.0, rfn=lambda u: 1.0 - 0.6 * u, phase=a)
+        for tt in (0.55, 0.8, 1.0):  # forks with leaf clusters
+            q = c[int(tt * 19)]
+            for side in (-1, 1):
+                d = Vector((math.cos(a + side * 0.6), math.sin(a + side * 0.6), 0.5)).normalized()
+                tip = q + d * rng.uniform(90, 170)
+                tube(pc, [q, q + d * 50, tip], [16, 11, 4], seg=7)
+                for _ in range(3):
+                    leaf_cluster(pc, tip + Vector((rng.uniform(-70, 70), rng.uniform(-70, 70), rng.uniform(-20, 60))),
+                                 Vector((d.x, d.y, 0.8)), count=40, size=42, spread=1.3)
+    hull_ring(pc, loop, 160.0, [], HT)
+    return pc.finish("Trees")
+
+
+def make_hollow_branch_deck(name="SM_Elf_Hollow_Tree_Branch_Deck"):
+    """A great limb growing out of a hollow tree, carrying a round deck (R=420) for a tree house. Pivot = trunk centre at
+    a 400 level: drop it on any Hollow_Tree piece and turn it; the deck top is at +400, centred 880 out along +X.
+    House_Small_Shell, Floor_800x800 and the 800x800 roofs fit on the deck (shell centre = deck centre)."""
+    pc = Piece(name)
+    rng = pc.rng
+    H = float(G)
+    cx, Rd = 880.0, 420.0
+    for k, (dy, z0, r0) in enumerate(((0, 120, 30.0), (-90, 40, 18.0), (90, 40, 18.0), (0, -120, 22.0))):
+        c = []
+        for i in range(18):
+            t = i / 17
+            x = HR + 10 + (cx - 120 - HR) * t
+            c.append(Vector((x, dy * (1 - t) + 30 * math.sin(t * 3 + k), z0 + (H - 40 - z0) * math.sin(t * math.pi / 2) ** 1.4)))
+        braid(pc, c, r0, n=4, turns=1.6, sr=r0 * 0.8, rfn=lambda u: 1.0 - 0.3 * u, phase=k)
+    for k in range(10):  # branches spread out under the deck
+        a = TAU * k / 10
+        c = [Vector((cx + r * math.cos(a), r * math.sin(a), H - 40 - 70 * (1 - r / Rd) ** 2)) for r in [Rd * 0.95 * i / 9 for i in range(10)]]
+        braid(pc, c, 9.0, n=3, turns=1.2, sr=8.0, phase=a)
+        if k % 2:
+            leaf_cluster(pc, c[-2] + Vector((0, 0, -10)), Vector((math.cos(a), math.sin(a), -0.5)), count=10, size=22)
+    dl = Loop(Rd, Rd, 720)
+    pc.push(Matrix.Translation((cx, 0, 0)))
+    n = 120
+    for i in range(n):
+        wedge(pc, dl, dl.L * i / n + 0.5, dl.L * (i + 1) / n - 0.5, H - 14, H, -Rd + 2, 0, TIM)
+    ring = [((Rd + 2) * math.cos(TAU * i / 60), (Rd + 2) * math.sin(TAU * i / 60), H - 8) for i in range(61)]
+    braid(pc, ring, 7.0, n=3, turns=20, sr=6.0)
+    pc.pop()
+    for i in range(8):
+        a0, a1 = TAU * i / 8, TAU * (i + 1) / 8
+        pc.hull_pts([(cx + r * math.cos(a), r * math.sin(a), z) for r in (1, Rd) for a in (a0, a1) for z in (H - 14, H)])
+    pc.hull_box(HR - 20, cx - Rd, -40, 40, H - 60, H)
+    return pc.finish("Trees")
+
+
 def make_knot_window(name="SM_Elf_Knot_Window"):
     """A round knot window grown into the wood: swirling rings of strands, tracery and glass. Stick it on any grown wall; faces -y."""
     pc = Piece(name)
@@ -2568,20 +2759,20 @@ def strand_trunk(pc, z0, z1, rfn=None, R0=170.0):
     braid(pc, line_pts((0, 0, z0), (0, 0, z1), 46), R0 * 0.97, n=11, turns=2.0 / 11 * k, sr=R0 * 0.07, rfn=f, phase=p2, core=False, seg=7)
 
 
-def ground_roots(pc, R, count=9, h0=120.0, reach=(190, 320)):
+def ground_roots(pc, R, count=9, h0=120.0, reach=(190, 320), start=0.6, thick=(0.17, 0.23)):
     """Roots that leave the trunk, bend down and run out along the ground, branching and sinking into the soil."""
     rng = pc.rng
     for k in range(count):
         a = TAU * (k + rng.uniform(-0.25, 0.25)) / count
         L = rng.uniform(*reach)
         h = h0 * rng.uniform(0.7, 1.15)
-        r0 = R * rng.uniform(0.17, 0.23)
+        r0 = R * rng.uniform(*thick)
         pts, rad = [], []
         for i in range(18):
             t = i / 17
             rr = r0 * (1 - t) ** 1.25 + 3.0
             ang = a + 0.22 * math.sin(t * 3.2 + k)
-            r = R * 0.6 + L * t ** 0.9
+            r = R * start + L * t ** 0.9
             z = h * (1 - t) ** 2.3 - rr * 0.45 * t ** 0.5
             pts.append((r * math.cos(ang), r * math.sin(ang), z))
             rad.append(rr)
@@ -2998,6 +3189,12 @@ def build_all(only=None):
         ("SM_Elf_Floor_800x800", lambda: make_floor("SM_Elf_Floor_800x800", 400, 400)),
         ("SM_Elf_Floor_1200x800", lambda: make_floor("SM_Elf_Floor_1200x800", 600, 400)),
         ("SM_Elf_Balcony", make_balcony),
+        ("SM_Elf_Hollow_Tree_Base", lambda: make_hollow_tree("SM_Elf_Hollow_Tree_Base", "base")),
+        ("SM_Elf_Hollow_Tree_Mid", lambda: make_hollow_tree("SM_Elf_Hollow_Tree_Mid", "mid")),
+        ("SM_Elf_Hollow_Tree_Door", lambda: make_hollow_tree("SM_Elf_Hollow_Tree_Door", "door")),
+        ("SM_Elf_Hollow_Tree_Platform", make_hollow_platform),
+        ("SM_Elf_Hollow_Tree_Crown", make_hollow_crown),
+        ("SM_Elf_Hollow_Tree_Branch_Deck", make_hollow_branch_deck),
     ]
     for label, a, b in (("800x800", 400, 400), ("1200x800", 600, 400)):
         jobs.append((f"SM_Elf_Roof_Swept_{label}", lambda l=label, a=a, b=b: make_dome_roof(f"SM_Elf_Roof_Swept_{l}", a, b, "swept")))
@@ -3160,6 +3357,9 @@ def main():
         [[N("Tower_Base"), N("Tower_Mid"), N("Tower_Spire")], [N("Tower_Base"), N("Tower_Mid"), N("Tower_Top")], [N("Trunk_Base"), N("Trunk_Mid"), N("Trunk_Crown")], N("Tower_Plain"), N("Stairs_Spiral"), N("Stairs_Narrow"), N("Bridge_Arch"), N("Walkway")],
         [[N("House_Small_Shell"), N("Roof_Swept_800x800")], [N("House_Small_Shell"), N("Roof_LeafGable_800x800")], [N("House_Small_Shell"), N("Roof_Canopy_800x800")],
          [N("House_Hall_Shell"), N("Roof_LeafGable_1200x800")]],
+        [[N("Hollow_Tree_Base"), N("Hollow_Tree_Mid"), N("Hollow_Tree_Crown")], [N("Hollow_Tree_Base"), N("House_Small_Shell"), N("Roof_LeafGable_800x800")],
+         [N("Hollow_Tree_Base"), N("Hollow_Tree_Door"), N("Hollow_Tree_Platform"), N("House_Hall_Shell"), N("Roof_LeafGable_1200x800")],
+         [N("Hollow_Tree_Base"), N("Hollow_Tree_Mid"), N("Hollow_Tree_Mid"), N("Hollow_Tree_Crown")], [N("Hollow_Tree_Base"), N("Hollow_Tree_Branch_Deck")]],
     ]
     render_layout(os.path.join(render_dir, os.environ.get("ELF_OUT", "elf_kit_sheet.png")), layout,
                   res=tuple(int(v) for v in os.environ.get("ELF_RES", "2600x2000").split("x")),

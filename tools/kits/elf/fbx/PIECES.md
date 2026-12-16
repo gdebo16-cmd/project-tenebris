@@ -65,6 +65,12 @@
 | Houses | SM_Elf_Floor_800x800 | 798 x 781 x 17 | 14620 | 1 |
 | Houses | SM_Elf_Floor_1200x800 | 1197 x 781 x 17 | 18700 | 1 |
 | Houses | SM_Elf_Balcony | 469 x 174 x 109 | 3820 | 1 |
+| Trees | SM_Elf_Hollow_Tree_Base | 1650 x 1862 x 709 | 90796 | 22 |
+| Trees | SM_Elf_Hollow_Tree_Mid | 965 x 936 x 466 | 76851 | 24 |
+| Trees | SM_Elf_Hollow_Tree_Door | 915 x 915 x 554 | 73769 | 22 |
+| Trees | SM_Elf_Hollow_Tree_Platform | 1432 x 1434 x 541 | 139057 | 28 |
+| Trees | SM_Elf_Hollow_Tree_Crown | 2269 x 2208 x 943 | 218408 | 16 |
+| Trees | SM_Elf_Hollow_Tree_Branch_Deck | 930 x 868 x 556 | 10780 | 9 |
 | Roofs | SM_Elf_Roof_Swept_800x800 | 948 x 948 x 518 | 58929 | 1 |
 | Roofs | SM_Elf_Roof_LeafGable_800x800 | 948 x 948 x 714 | 61879 | 1 |
 | Roofs | SM_Elf_Roof_Canopy_800x800 | 939 x 930 x 300 | 39444 | 1 |

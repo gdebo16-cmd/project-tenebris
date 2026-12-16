@@ -47,3 +47,9 @@ Wall styles: Wall_Grown_Woven (wattle), Wall_Grown_Lattice (open trellis), Wall_
 - Tree trunks rebuilt: Trunk_Base/Mid/Crown and Trunk_Platform are now twisted bundles of strands (strand_trunk) with flared bases.
 - ground_roots(): roots leave the trunk, bend down, run along the ground with side roots and sink into the soil (no more cut stump ends).
 - Roots slimmer where they leave the trunk; trunk strands start below the soil so no cut ends show. Tower_Base roots sink below ground; house-pod roots taper out along the floor.
+
+## v12 (2026-12-16): hollow trees
+- SM_Elf_Hollow_Tree_Base/Mid/Door/Platform/Crown/Branch_Deck. 800 across (R=400, wall 70) = House_Small_Shell footprint, so the shell, Floor_800x800 and 800x800 roofs stack straight on top; towers (R=200) fit inside.
+- Inside: plank floor at each 400 top with a 175 stair well for Stairs_Grown_Spiral. Base has a ground floor, big doorway with portal, and spreading roots.
+- Platform: flares into a 700-radius deck at +400 (fits House_Hall_Shell). Branch_Deck: pivot at trunk centre, a limb carrying a 420-radius deck centred 880 out on +X, top at +400; turn it round the trunk.
+- Door: doorway at floor level to step out onto walkways/bridges/Branch_Deck.
