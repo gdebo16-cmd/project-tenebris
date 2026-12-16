@@ -1844,8 +1844,8 @@ def _carve_front(p, kind, c, w, h, seed, depth=2.6):
 def wardrobe_carved(p):
     wardrobe(p)
     for x in (-1, 1):
-        _carve_front(p, "scroll", (x * 0.27, 0.325, 0.95), 0.3, 1.1, 5 + x)
-    _carve_front(p, "plait", (0, 0.65, 1.91), 1.1, 0.09, 9, 1.8)
+        _carve_front(p, "scroll", (x * 0.27, 0.325, 1.05), 0.22, 0.5, 5 + x, 2.0)
+    _carve_front(p, "plait", (0, 0.315, 1.91), 1.1, 0.08, 9, 1.4)
 
 
 def chest_carved(p):
@@ -1873,8 +1873,7 @@ def bed_four_poster(p):
     for x in (-0.6, 0.6):
         box(p, TI, (x, 0, 2.15), (0.06, 2.1, 0.06), bevel=0.012, lump=0.002)
     for x in (-0.62, 0.62):
-        for k in range(9):
-            cyl(p, CL, (x, -0.85 + 0.21 * k, 1.35), 0.055, 1.7 - 0.1 * (k % 3), segs=8, bevel=0.01, lump=0.006)
+        cloth(p, CL, (x, 0, 1.3), (1.9, 1.7), lambda u, v: 0.05 * math.sin(u * 44 + v * 3) + 0.02 * math.sin(u * 15 + 1.0), 0.015, 0.04, rot=(math.pi / 2, 0, math.pi / 2))
     box(p, CL, (0, 0.05, 0.48), (1.2, 1.9, 0.1), bevel=0.04, lump=0.01)
     cloth(p, CL, (0, 0.35, 0.56), (1.25, 1.3), _folds(5, 0.035, 8), 0.04)
     for x in (-0.3, 0.3):
