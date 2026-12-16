@@ -22,6 +22,37 @@ RP = 4000   # peninsula radius
 RW0, RW1 = 4150, 4950   # river bank radii (800 wide)
 A0 = math.radians(158)  # river covers angles -A0..A0; the neck is open to the west
 P = lambda r, a: (r * math.cos(a), r * math.sin(a))
+def hex_spire(x, y, levels=6, yaw=0):
+    """Tall stone hex tower with a Grove web cap (replaces the round vine Spire_Tower)."""
+    S.add(X("Tower_Hex_Door"), x, y, 0, yaw)
+    for lv in range(1, levels):
+        S.add(X("Tower_Hex_Mid"), x, y, 400 * lv, yaw)
+    S.add(X("Tower_Hex_Top"), x, y, 400 * levels, yaw)
+    S.web_roof(x, y, 400 * levels + 380, yaw, 800, 800)
+
+
+def grove_house(x, y, yaw, w=800, storeys=2):
+    """Interior-style Grove house: sculpted tracery walls on a 400 bay grid, branch pillars rising into a web-vault roof."""
+    c, sn = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    R = lambda lx, ly: (x + lx * c - ly * sn, y + lx * sn + ly * c)
+    nx, ny = int(w // 400), 2
+    sides = [(-(nx - 1) / 2 * 400 + i * 400, -ny * 200, 0) for i in range(nx)] + [(nx * 200, -(ny - 1) / 2 * 400 + j * 400, 90) for j in range(ny)] + \
+            [((nx - 1) / 2 * 400 - i * 400, ny * 200, 180) for i in range(nx)] + [(-nx * 200, (ny - 1) / 2 * 400 - j * 400, 270) for j in range(ny)]
+    kinds = ["Window_Grand", "Window_Pair", "Arcade", "Window", "Plain"]
+    for s, (lx, ly, wy) in enumerate(sides):
+        px, py = R(lx, ly)
+        for st in range(storeys):
+            if s == 0 and st == 0:
+                nm = "Wall_Door"
+            else:
+                nm = "Wall_" + kinds[(s + st + int(abs(x) // 100)) % 5]
+            S.add("SM_Elf_Grove_" + nm, px, py, 400 * st, yaw + wy)
+    for lx, ly in ((-nx * 200, -ny * 200), (nx * 200, -ny * 200), (nx * 200, ny * 200), (-nx * 200, ny * 200)):
+        px, py = R(lx, ly)
+        S.add("SM_Elf_Grove_Pillar_Branch", px, py, 400 * storeys - 400, yaw)
+    S.web_roof(x, y, 400 * storeys, yaw, nx * 400, ny * 400)
+
+
 def tower(kind, x, y, yaw, levels=3):
     S.add(X(f"Tower_{kind}_Door"), x, y, 0, yaw)
     for lv in range(1, levels):
@@ -104,7 +135,10 @@ STREETS = [
     curve([(-1400, -250), (-1700, -1300), (-1200, -2200), (-300, -3000)]),                               # southwest lane
     curve([(1700, 1800), (2600, 1900), (3000, 1400)]),
 ]
-paving = E.material("PavingT", [(0.30, (0.30, 0.29, 0.27)), (0.60, (0.52, 0.50, 0.46)), (0.85, (0.70, 0.68, 0.62))], 3.0, 0.85, 0.7, detail=10, wear=0.2)
+if MODE == "dusk":   # wet, dark, reflective paving
+    paving = E.material("PavingT", [(0.30, (0.05, 0.05, 0.055)), (0.60, (0.11, 0.11, 0.12)), (0.85, (0.20, 0.20, 0.21))], 3.0, 0.10, 0.9, detail=11, wear=0.3)
+else:
+    paving = E.material("PavingT", [(0.30, (0.30, 0.29, 0.27)), (0.60, (0.52, 0.50, 0.46)), (0.85, (0.70, 0.68, 0.62))], 3.0, 0.85, 0.7, detail=10, wear=0.2)
 for si, st in enumerate(STREETS):
     for k in range(len(st) - 1):
         (x0, y0), (x1, y1) = st[k], st[k + 1]
@@ -120,19 +154,19 @@ CAS = P(RW1 + 1500, math.radians(96))
 S.add(K("Star_Hall_Base"), CAS[0], CAS[1], 0, 180)
 S.add(K("Star_Hall_Mid"), CAS[0], CAS[1], 400, 180)
 S.add(K("Roof_Star_1200"), CAS[0], CAS[1], 400, 180)
-S.add(K("Spire_Tower"), CAS[0] + 1300, CAS[1] + 100, 0, 0)
-for dx, kd in ((-1500, "Star"), (-900, "Hex"), (1900, "Round")):
+hex_spire(CAS[0] + 1300, CAS[1] + 100, 6)
+for dx, kd in ((-1500, "Star"), (-900, "Hex"), (1900, "Hex")):
     tower(kd, CAS[0] + dx, CAS[1] - 200 + (150 if dx > 0 else 0), 0, 4)
 # church with a tall tower near the square, on the lane up the hill
 CH = (-1500, 1500)
 for k in range(3):
     S.add(K("Nave_High_800"), CH[0] + 0, CH[1] + 800 * k - 800, 0, 0)
 S.add(K("Grand_Arch_800"), CH[0], CH[1] - 1500, 0, 0)
-S.add(K("Spire_Tower"), CH[0], CH[1] + 1700, 0, 0)
+hex_spire(CH[0], CH[1] + 1700, 7)
 HALL = (900, -900)
-S.add(K("Hollow_Tree_Hall_Door"), HALL[0], HALL[1], 0, 90)
-S.add(K("Hollow_Tree_Hall_Mid"), HALL[0], HALL[1], 400, 90)
-S.add(K("Roof_Swept_1200x800"), HALL[0], HALL[1], 400, 90)
+S.add(K("Star_Hall_Base"), HALL[0], HALL[1], 0, 90)
+S.add(K("Star_Hall_Mid"), HALL[0], HALL[1], 400, 90)
+S.web_roof(HALL[0], HALL[1], 830, 90, 1200, 800)
 for st in STREETS[:2]:
     for j in range(2, len(st) - 1, 2):
         (x0, y0), (x1, y1) = st[j], st[j + 1]
@@ -169,7 +203,7 @@ def blocked(x, y, r):
     return d < 250 + r * 0.7
 
 
-KINDS = [("tree2", 470, 2), ("tree3", 470, 2), ("hall2", 620, 3), ("pod", 420, 1), ("tower", 460, 1), ("nave", 650, 4), ("star", 700, 3), ("arch", 560, 2)]
+KINDS = [("gh", 560, 6), ("gh3", 560, 3), ("gh2", 700, 4), ("pal", 600, 3), ("hexh", 520, 3), ("starh", 560, 3), ("nave", 650, 3), ("star", 700, 2), ("tower", 520, 1)]
 WEIGHTS = [k[2] for k in KINDS]
 ROOFS = ["Roof_Swept_800x800", "Roof_LeafGable_800x800"]
 placed = 0
@@ -177,7 +211,37 @@ placed = 0
 
 def put(kind, r, x, y, yaw):
     global placed
-    if kind in ("tree2", "tree3"):
+    if kind == "gh":
+        grove_house(x, y, yaw, 800, 2)
+    elif kind == "gh3":
+        grove_house(x, y, yaw, 800, 3)
+    elif kind == "gh2":
+        grove_house(x, y, yaw, 1200, 2)
+    elif kind in ("pal", "pal2"):
+        c, sn = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+        for side, (lx, ly) in enumerate(((-400, -400), (400, -400), (400, 400), (-400, 400))):
+            wx, wy = x + lx * c - ly * sn, y + lx * sn + ly * c
+            for st in range(1 if kind == "pal" else 2):
+                if side == 0:
+                    nm = "Palace_Wall_Straight_800x1200" if st else "Palace_Wall_GreatWindow_800x1200"
+                    if st == 0:
+                        S.add(X("Wall_Postern_400x800"), wx, wy, 0, yaw + 90 * side)
+                        px, py = wx + 400 * math.cos(math.radians(yaw)), wy + 400 * math.sin(math.radians(yaw))
+                        S.add(X("Wall_Straight_400x800"), px, py, 0, yaw + 90 * side)
+                        continue
+                else:
+                    nm = "Palace_Wall_GreatWindow_800x1200" if (side + st) % 2 else "Palace_Wall_Straight_800x1200"
+                S.add(X(nm), wx, wy, 1200 * st, yaw + 90 * side)
+        S.web_roof(x, y, 1200 * (1 if kind == "pal" else 2), yaw, 800, 800)
+    elif kind in ("hexh", "starh"):
+        k = "Hex" if kind == "hexh" else "Star"
+        lv = rng.choice([2, 3])
+        S.add(X(f"Tower_{k}_Door"), x, y, 0, yaw)
+        for l in range(1, lv):
+            S.add(X(f"Tower_{k}_Mid"), x, y, 400 * l, yaw)
+        S.add(X(f"Tower_{k}_Top"), x, y, 400 * lv, yaw)
+        S.web_roof(x, y, 400 * lv + 380, yaw, 800, 800)
+    elif kind in ("tree2", "tree3"):
         lv = 2 if kind == "tree2" else 3
         S.add(K("Hollow_Tree_Door"), x, y, 0, yaw)
         for l in range(1, lv):
@@ -199,7 +263,7 @@ def put(kind, r, x, y, yaw):
     elif kind == "pod":
         S.add(K("Pod_House"), x, y, 0, yaw)
     elif kind == "tower":
-        S.add(K("Spire_Tower"), x, y, 0, yaw)
+        hex_spire(x, y, 4, yaw)
     else:
         S.add(K("Pavilion_Round"), x, y, 0, yaw)
         S.web_roof(x, y, 430, yaw, 800, 800)
@@ -240,7 +304,7 @@ for attempt in range(60000):
     put(kind, r, x, y, math.degrees(math.atan2(dx / m, -dy / m)))
 # wooded outskirts: tree houses scattered on the far bank west and south
 for attempt in range(4000):
-    kind, r, _w = rng.choices([KINDS[0], KINDS[5], KINDS[6]], [3, 3, 3])[0]
+    kind, r, _w = rng.choices([KINDS[0], KINDS[2], KINDS[5]], [3, 3, 3])[0]
     ang = rng.uniform(0, 2 * math.pi)
     rr = rng.uniform(RW1 + 500, RW1 + 2600)
     x, y = rr * math.cos(ang), rr * math.sin(ang)
@@ -255,6 +319,21 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     S.write_layout(os.path.join(OUT, "elf_town_layout.json"), "Elf town after the plan of Cesky Krumlov (river-loop town). Pieces are the exported castle/kit FBX, one actor per entry.")
     if MODE == "layout":
+        return
+    if MODE == "dusk":
+        DR, DS = ((1300, 750), 16) if os.environ.get("DUSK_TEST") else ((2600, 1500), 64)
+        lamps = []
+        for it in S.items:
+            if it[0] == "SM_Elf_Lamp_Post":
+                lamps.append((it[1], it[2], 300))
+        st1 = STREETS[1]
+        cam = (st1[-7][0], st1[-7][1], 175)
+        tgt = (CAS[0], CAS[1], 900)
+        print("DUSKCAM", cam, tgt, [tuple(round(v) for v in p) for p in st1[:8]])
+        lamps.sort(key=lambda p: (p[0] - cam[0]) ** 2 + (p[1] - cam[1]) ** 2)
+        lights = tuple(((x, y, z), 40000) for x, y, z in lamps[:14])
+        C.render_scene(os.path.join(OUT, "elf_town_hero_dusk.png"), pl, cam, tgt, lens=20, res=DR, samples=DS, lights=lights,
+                       sun=(0.5, (-78, 8, -35)), sky=(0.05, 0.09, 0.2, 0.9), gsize=40000)
         return
     big = MODE in ("final", "street", "hero")
     res, smp = ((2600, 1500), 40) if big else ((1500, 860), 12)
