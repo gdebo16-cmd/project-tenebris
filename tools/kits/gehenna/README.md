@@ -40,7 +40,7 @@ Preview: `preview/gehenna_castle.jpg` (`python preview.py <dir> castle`).
 
 ## Fish-scale roofs
 
-Every scale is real geometry (glazed black slate, about 0.36 m wide, 0.5 m long, each scale its own tint via vertex colour A).
+Every scale is real geometry: a pointed dragon scale (same shape and slot values as the Gehenna city set), dark slate, about 0.36 m wide, 0.56 m long, each scale its own tint via vertex colour A).
 Each roof also has a `_Tex` twin (group `roofs_tex`): same frame, ridges, hips and finials, but the slopes are a smooth
 0.5 m quad deck in the Tile slot with UVs along the slope (1 UV = 1 m, U along the eave, V up the slope), ready for a
 fish-scale texture with Nanite displacement.

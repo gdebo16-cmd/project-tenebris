@@ -16,7 +16,9 @@ def tile_plane(P, fr, half_w, Ltot, tw_n=17, L=0.34, ds=0.125, lift=0.05, th=0.0
     rr = tw / 2
     arc = [(rr * math.cos(a * math.pi / 5.0), -(L - rr) - rr * math.sin(a * math.pi / 5.0)) for a in range(6)]       # right side round the bottom to the left
     outline = [(-rr, 0), (rr, 0)] + arc[::-1] if False else [(-rr, 0), (rr, 0)] + arc + []
-    base = Polygon([(-rr, 0), (rr, 0)] + arc + [(-rr, -(L - rr))]).buffer(0)
+    # pointed dragon scale (same shape as the Gehenna city set): straight flanks down to 40% of the length, then curved flanks meeting in a sharp tip
+    flank = [(rr * (1 - t ** 1.8), -(0.4 * L + 0.6 * L * t)) for t in np.linspace(0.0, 1.0, 7)]
+    base = Polygon([(-rr, 0), (rr, 0)] + flank + [(-x, y) for x, y in flank[::-1][1:]]).buffer(0)
     vtop = v0 + L
     i = 0
     vmax = vmax if vmax is not None else Ltot
@@ -39,7 +41,7 @@ def tile_plane(P, fr, half_w, Ltot, tw_n=17, L=0.34, ds=0.125, lift=0.05, th=0.0
             vt, vb = vtop, vtop - L
             fr_pts, bk_pts = [], []
             for (x, y) in ring:
-                lf = lift * max(0.0, min(1.0, (vt - y) / L))
+                lf = lift * max(0.0, min(1.0, (vt - y) / L)) ** 1.6
                 fr_pts.append(fr(x, y, 0.012 + lf + th + P.r.uniform(0, 0.004)))
                 bk_pts.append(fr(x, y, 0.012 + lf))
             P.part = P.r.random()
@@ -121,7 +123,7 @@ def roof_gable(end=False, span=9.0, name=None, tex=False):
         if tex:
             slope_deck(P, fr, 2.0, slen)
         else:
-            tile_plane(P, fr, 2.0, slen, tw_n=11, L=0.5, ds=0.19, lift=0.07, th=0.024)
+            tile_plane(P, fr, 2.0, slen, tw_n=11, L=0.56, ds=0.2, lift=0.1, th=0.026)
     ridge_roll(P, (-2, 0, h + 0.02), (2, 0, h + 0.02))
     # eaves fascia
     for sgn in (1, -1):
@@ -147,7 +149,7 @@ def roof_gable(end=False, span=9.0, name=None, tex=False):
     return P
 
 
-def roof_pyramid(name, base, height, tw_n, seed, crockets=True, finial=2.0, lift=0.07, L=0.5, ds=0.19, hip_r=0.15, flare=True, tex=False):
+def roof_pyramid(name, base, height, tw_n, seed, crockets=True, finial=2.0, lift=0.1, L=0.56, ds=0.2, hip_r=0.15, flare=True, tex=False):
     """Square pyramid roof / spire. Eave at z = 0, 4 faces tiled with fish-scales, hips rolled, spike finial."""
     P = Piece(name + ('_Tex' if tex else ''), seed)
     hb = base / 2
