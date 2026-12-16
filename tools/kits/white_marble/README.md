@@ -112,3 +112,15 @@ impluvium, water on the glass slot, steps, key border, fountain), Throne_Canopy 
 cloth, scalloped valances with gold fringe), Balcony_Overlook (half-round balcony on a corbel for the gallery front), Stairs_Cantilever_6m (floating
 treads out of a wall, gold rods and rail), Table_Banquet_6m, Drape_Swag_8m (swag and tails between two columns, gold rod and tassels).
 Previews: `python preview_hero.py citadel2|palace2|olyint2 out.jpg`.
+
+## Model town showcase (Olympus)
+
+`showcase.py` lays out a model town from this kit's castle pieces and the Olympus city set
+(`/mnt/project-files/olympus-city/fbx/`): citadel ring, palace, avenue of houses, agora with stoa,
+shops, fountain and propylaea gate. 262 separate pieces, no kit file is changed.
+
+    python showcase.py <outdir> hero street agora    # SAMPLES=48 for the previews
+
+It writes `olympus_town_layout.json`: every piece's mesh name, FBX path, Blender location/rotation and
+the Unreal equivalent (`loc_cm`, `yaw_deg`), ready for a later Unreal level. Previews:
+`preview/olympus_town_{hero,street,agora}.jpg`.

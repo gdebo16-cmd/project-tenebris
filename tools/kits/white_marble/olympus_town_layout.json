@@ -1,0 +1,5267 @@
+{
+ "name": "Olympus model town (white marble castle + Olympus city)",
+ "note": "Blender is Z-up, metres, rotation anticlockwise from above. Unreal: X = x*100, Y = -y*100, Z = z*100 (cm), Yaw = -rz (standard FBX import with Convert Scene on). Every piece stays its own actor.",
+ "count": 263,
+ "pieces": [
+  {
+   "mesh": "SM_WM_Citadel_Wall_8m",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Wall_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -32.0,
+     40.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -3200.0,
+     -4000.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Wall_8m",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Wall_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -24.0,
+     40.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -2400.0,
+     -4000.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Wall_8m",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Wall_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -8.0,
+     40.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -800.0,
+     -4000.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Wall_8m",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Wall_8m.fbx",
+   "blender": {
+    "loc_m": [
+     8.0,
+     40.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     800.0,
+     -4000.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Wall_8m",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Wall_8m.fbx",
+   "blender": {
+    "loc_m": [
+     16.0,
+     40.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     1600.0,
+     -4000.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Wall_8m",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Wall_8m.fbx",
+   "blender": {
+    "loc_m": [
+     24.0,
+     40.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     2400.0,
+     -4000.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Wall_8m",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Wall_8m.fbx",
+   "blender": {
+    "loc_m": [
+     32.0,
+     40.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     3200.0,
+     -4000.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Wall_Postern_8m",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Wall_Postern_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -16.0,
+     40.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -1600.0,
+     -4000.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Tower_Gatehouse_10m",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Tower_Gatehouse_10m.fbx",
+   "blender": {
+    "loc_m": [
+     0.0,
+     40.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     0.0,
+     -4000.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Tower_Chamber_6m",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Tower_Chamber_6m.fbx",
+   "blender": {
+    "loc_m": [
+     0.0,
+     40.0,
+     10.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     0.0,
+     -4000.0,
+     1000.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Tower_Top_Pavilion",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Tower_Top_Pavilion.fbx",
+   "blender": {
+    "loc_m": [
+     0.0,
+     40.0,
+     16.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     0.0,
+     -4000.0,
+     1600.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Tower_Base_10m",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Tower_Base_10m.fbx",
+   "blender": {
+    "loc_m": [
+     -40.0,
+     40.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -4000.0,
+     -4000.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Tower_Chamber_6m",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Tower_Chamber_6m.fbx",
+   "blender": {
+    "loc_m": [
+     -40.0,
+     40.0,
+     10.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -4000.0,
+     -4000.0,
+     1000.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Tower_Top_Pavilion",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Tower_Top_Pavilion.fbx",
+   "blender": {
+    "loc_m": [
+     -40.0,
+     40.0,
+     16.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -4000.0,
+     -4000.0,
+     1600.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Tower_Base_10m",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Tower_Base_10m.fbx",
+   "blender": {
+    "loc_m": [
+     40.0,
+     40.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     4000.0,
+     -4000.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Tower_Chamber_6m",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Tower_Chamber_6m.fbx",
+   "blender": {
+    "loc_m": [
+     40.0,
+     40.0,
+     10.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     4000.0,
+     -4000.0,
+     1000.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Tower_Top_Pavilion",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Tower_Top_Pavilion.fbx",
+   "blender": {
+    "loc_m": [
+     40.0,
+     40.0,
+     16.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     4000.0,
+     -4000.0,
+     1600.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Tower_Base_10m",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Tower_Base_10m.fbx",
+   "blender": {
+    "loc_m": [
+     -40.0,
+     104.0,
+     0.0
+    ],
+    "rot_z_deg": 180.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -4000.0,
+     -10400.0,
+     0.0
+    ],
+    "yaw_deg": -180.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Tower_Chamber_6m",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Tower_Chamber_6m.fbx",
+   "blender": {
+    "loc_m": [
+     -40.0,
+     104.0,
+     10.0
+    ],
+    "rot_z_deg": 180.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -4000.0,
+     -10400.0,
+     1000.0
+    ],
+    "yaw_deg": -180.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Tower_Roof_Gable",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Tower_Roof_Gable.fbx",
+   "blender": {
+    "loc_m": [
+     -40.0,
+     104.0,
+     16.0
+    ],
+    "rot_z_deg": 180.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -4000.0,
+     -10400.0,
+     1600.0
+    ],
+    "yaw_deg": -180.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Tower_Base_10m",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Tower_Base_10m.fbx",
+   "blender": {
+    "loc_m": [
+     40.0,
+     104.0,
+     0.0
+    ],
+    "rot_z_deg": 180.0
+   },
+   "unreal": {
+    "loc_cm": [
+     4000.0,
+     -10400.0,
+     0.0
+    ],
+    "yaw_deg": -180.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Tower_Chamber_6m",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Tower_Chamber_6m.fbx",
+   "blender": {
+    "loc_m": [
+     40.0,
+     104.0,
+     10.0
+    ],
+    "rot_z_deg": 180.0
+   },
+   "unreal": {
+    "loc_cm": [
+     4000.0,
+     -10400.0,
+     1000.0
+    ],
+    "yaw_deg": -180.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Tower_Roof_Gable",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Tower_Roof_Gable.fbx",
+   "blender": {
+    "loc_m": [
+     40.0,
+     104.0,
+     16.0
+    ],
+    "rot_z_deg": 180.0
+   },
+   "unreal": {
+    "loc_cm": [
+     4000.0,
+     -10400.0,
+     1600.0
+    ],
+    "yaw_deg": -180.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Wall_Stair_16m",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Wall_Stair_16m.fbx",
+   "blender": {
+    "loc_m": [
+     -40.0,
+     52.0,
+     0.0
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -4000.0,
+     -5200.0,
+     0.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Wall_8m",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Wall_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -40.0,
+     64.0,
+     0.0
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -4000.0,
+     -6400.0,
+     0.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Wall_8m",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Wall_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -40.0,
+     72.0,
+     0.0
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -4000.0,
+     -7200.0,
+     0.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Wall_8m",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Wall_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -40.0,
+     80.0,
+     0.0
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -4000.0,
+     -8000.0,
+     0.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Wall_8m",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Wall_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -40.0,
+     88.0,
+     0.0
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -4000.0,
+     -8800.0,
+     0.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Wall_8m",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Wall_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -40.0,
+     96.0,
+     0.0
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -4000.0,
+     -9600.0,
+     0.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Wall_8m",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Wall_8m.fbx",
+   "blender": {
+    "loc_m": [
+     40.0,
+     48.0,
+     0.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     4000.0,
+     -4800.0,
+     0.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Wall_8m",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Wall_8m.fbx",
+   "blender": {
+    "loc_m": [
+     40.0,
+     56.0,
+     0.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     4000.0,
+     -5600.0,
+     0.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Wall_8m",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Wall_8m.fbx",
+   "blender": {
+    "loc_m": [
+     40.0,
+     64.0,
+     0.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     4000.0,
+     -6400.0,
+     0.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Wall_8m",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Wall_8m.fbx",
+   "blender": {
+    "loc_m": [
+     40.0,
+     80.0,
+     0.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     4000.0,
+     -8000.0,
+     0.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Wall_8m",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Wall_8m.fbx",
+   "blender": {
+    "loc_m": [
+     40.0,
+     88.0,
+     0.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     4000.0,
+     -8800.0,
+     0.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Wall_8m",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Wall_8m.fbx",
+   "blender": {
+    "loc_m": [
+     40.0,
+     96.0,
+     0.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     4000.0,
+     -9600.0,
+     0.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Tower_Stair_10m",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Tower_Stair_10m.fbx",
+   "blender": {
+    "loc_m": [
+     40.0,
+     72.0,
+     0.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     4000.0,
+     -7200.0,
+     0.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Tower_Chamber_6m",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Tower_Chamber_6m.fbx",
+   "blender": {
+    "loc_m": [
+     40.0,
+     72.0,
+     10.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     4000.0,
+     -7200.0,
+     1000.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Tower_Top_Battlement",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Tower_Top_Battlement.fbx",
+   "blender": {
+    "loc_m": [
+     40.0,
+     72.0,
+     16.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     4000.0,
+     -7200.0,
+     1600.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Wall_8m",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Wall_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -32.0,
+     104.0,
+     0.0
+    ],
+    "rot_z_deg": 180.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -3200.0,
+     -10400.0,
+     0.0
+    ],
+    "yaw_deg": -180.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Wall_8m",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Wall_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -24.0,
+     104.0,
+     0.0
+    ],
+    "rot_z_deg": 180.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -2400.0,
+     -10400.0,
+     0.0
+    ],
+    "yaw_deg": -180.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Wall_8m",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Wall_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -16.0,
+     104.0,
+     0.0
+    ],
+    "rot_z_deg": 180.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -1600.0,
+     -10400.0,
+     0.0
+    ],
+    "yaw_deg": -180.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Wall_8m",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Wall_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -8.0,
+     104.0,
+     0.0
+    ],
+    "rot_z_deg": 180.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -800.0,
+     -10400.0,
+     0.0
+    ],
+    "yaw_deg": -180.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Wall_8m",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Wall_8m.fbx",
+   "blender": {
+    "loc_m": [
+     0.0,
+     104.0,
+     0.0
+    ],
+    "rot_z_deg": 180.0
+   },
+   "unreal": {
+    "loc_cm": [
+     0.0,
+     -10400.0,
+     0.0
+    ],
+    "yaw_deg": -180.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Wall_8m",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Wall_8m.fbx",
+   "blender": {
+    "loc_m": [
+     8.0,
+     104.0,
+     0.0
+    ],
+    "rot_z_deg": 180.0
+   },
+   "unreal": {
+    "loc_cm": [
+     800.0,
+     -10400.0,
+     0.0
+    ],
+    "yaw_deg": -180.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Wall_8m",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Wall_8m.fbx",
+   "blender": {
+    "loc_m": [
+     16.0,
+     104.0,
+     0.0
+    ],
+    "rot_z_deg": 180.0
+   },
+   "unreal": {
+    "loc_cm": [
+     1600.0,
+     -10400.0,
+     0.0
+    ],
+    "yaw_deg": -180.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Wall_8m",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Wall_8m.fbx",
+   "blender": {
+    "loc_m": [
+     24.0,
+     104.0,
+     0.0
+    ],
+    "rot_z_deg": 180.0
+   },
+   "unreal": {
+    "loc_cm": [
+     2400.0,
+     -10400.0,
+     0.0
+    ],
+    "yaw_deg": -180.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Wall_8m",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Wall_8m.fbx",
+   "blender": {
+    "loc_m": [
+     32.0,
+     104.0,
+     0.0
+    ],
+    "rot_z_deg": 180.0
+   },
+   "unreal": {
+    "loc_cm": [
+     3200.0,
+     -10400.0,
+     0.0
+    ],
+    "yaw_deg": -180.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Banner_Gold",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Banner_Gold.fbx",
+   "blender": {
+    "loc_m": [
+     -28.0,
+     40.6,
+     10.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -2800.0,
+     -4060.0,
+     1000.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Banner_Gold",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Banner_Gold.fbx",
+   "blender": {
+    "loc_m": [
+     -12.0,
+     40.6,
+     10.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -1200.0,
+     -4060.0,
+     1000.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Banner_Gold",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Banner_Gold.fbx",
+   "blender": {
+    "loc_m": [
+     12.0,
+     40.6,
+     10.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     1200.0,
+     -4060.0,
+     1000.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Citadel_Banner_Gold",
+   "fbx": "white-marble/fbx/citadel/SM_WM_Citadel_Banner_Gold.fbx",
+   "blender": {
+    "loc_m": [
+     28.0,
+     40.6,
+     10.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     2800.0,
+     -4060.0,
+     1000.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Palace_Wall_Balcony_8m",
+   "fbx": "white-marble/fbx/palace/SM_WM_Palace_Wall_Balcony_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -16.0,
+     62.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -1600.0,
+     -6200.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Palace_Cornice_8m",
+   "fbx": "white-marble/fbx/palace/SM_WM_Palace_Cornice_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -16.0,
+     62.0,
+     12.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -1600.0,
+     -6200.0,
+     1200.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Palace_Wall_8m",
+   "fbx": "white-marble/fbx/palace/SM_WM_Palace_Wall_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -16.0,
+     78.0,
+     0.0
+    ],
+    "rot_z_deg": 180.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -1600.0,
+     -7800.0,
+     0.0
+    ],
+    "yaw_deg": -180.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Palace_Cornice_8m",
+   "fbx": "white-marble/fbx/palace/SM_WM_Palace_Cornice_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -16.0,
+     78.0,
+     12.0
+    ],
+    "rot_z_deg": 180.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -1600.0,
+     -7800.0,
+     1200.0
+    ],
+    "yaw_deg": -180.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Palace_Wall_Loggia_8m",
+   "fbx": "white-marble/fbx/palace/SM_WM_Palace_Wall_Loggia_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -8.0,
+     62.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -800.0,
+     -6200.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Palace_Cornice_8m",
+   "fbx": "white-marble/fbx/palace/SM_WM_Palace_Cornice_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -8.0,
+     62.0,
+     12.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -800.0,
+     -6200.0,
+     1200.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Palace_Wall_8m",
+   "fbx": "white-marble/fbx/palace/SM_WM_Palace_Wall_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -8.0,
+     78.0,
+     0.0
+    ],
+    "rot_z_deg": 180.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -800.0,
+     -7800.0,
+     0.0
+    ],
+    "yaw_deg": -180.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Palace_Cornice_8m",
+   "fbx": "white-marble/fbx/palace/SM_WM_Palace_Cornice_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -8.0,
+     78.0,
+     12.0
+    ],
+    "rot_z_deg": 180.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -800.0,
+     -7800.0,
+     1200.0
+    ],
+    "yaw_deg": -180.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Palace_Wall_Door_8m",
+   "fbx": "white-marble/fbx/palace/SM_WM_Palace_Wall_Door_8m.fbx",
+   "blender": {
+    "loc_m": [
+     0.0,
+     62.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     0.0,
+     -6200.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Palace_Cornice_8m",
+   "fbx": "white-marble/fbx/palace/SM_WM_Palace_Cornice_8m.fbx",
+   "blender": {
+    "loc_m": [
+     0.0,
+     62.0,
+     12.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     0.0,
+     -6200.0,
+     1200.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Palace_Wall_8m",
+   "fbx": "white-marble/fbx/palace/SM_WM_Palace_Wall_8m.fbx",
+   "blender": {
+    "loc_m": [
+     0.0,
+     78.0,
+     0.0
+    ],
+    "rot_z_deg": 180.0
+   },
+   "unreal": {
+    "loc_cm": [
+     0.0,
+     -7800.0,
+     0.0
+    ],
+    "yaw_deg": -180.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Palace_Cornice_8m",
+   "fbx": "white-marble/fbx/palace/SM_WM_Palace_Cornice_8m.fbx",
+   "blender": {
+    "loc_m": [
+     0.0,
+     78.0,
+     12.0
+    ],
+    "rot_z_deg": 180.0
+   },
+   "unreal": {
+    "loc_cm": [
+     0.0,
+     -7800.0,
+     1200.0
+    ],
+    "yaw_deg": -180.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Palace_Wall_Loggia_8m",
+   "fbx": "white-marble/fbx/palace/SM_WM_Palace_Wall_Loggia_8m.fbx",
+   "blender": {
+    "loc_m": [
+     8.0,
+     62.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     800.0,
+     -6200.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Palace_Cornice_8m",
+   "fbx": "white-marble/fbx/palace/SM_WM_Palace_Cornice_8m.fbx",
+   "blender": {
+    "loc_m": [
+     8.0,
+     62.0,
+     12.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     800.0,
+     -6200.0,
+     1200.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Palace_Wall_8m",
+   "fbx": "white-marble/fbx/palace/SM_WM_Palace_Wall_8m.fbx",
+   "blender": {
+    "loc_m": [
+     8.0,
+     78.0,
+     0.0
+    ],
+    "rot_z_deg": 180.0
+   },
+   "unreal": {
+    "loc_cm": [
+     800.0,
+     -7800.0,
+     0.0
+    ],
+    "yaw_deg": -180.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Palace_Cornice_8m",
+   "fbx": "white-marble/fbx/palace/SM_WM_Palace_Cornice_8m.fbx",
+   "blender": {
+    "loc_m": [
+     8.0,
+     78.0,
+     12.0
+    ],
+    "rot_z_deg": 180.0
+   },
+   "unreal": {
+    "loc_cm": [
+     800.0,
+     -7800.0,
+     1200.0
+    ],
+    "yaw_deg": -180.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Palace_Wall_Balcony_8m",
+   "fbx": "white-marble/fbx/palace/SM_WM_Palace_Wall_Balcony_8m.fbx",
+   "blender": {
+    "loc_m": [
+     16.0,
+     62.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     1600.0,
+     -6200.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Palace_Cornice_8m",
+   "fbx": "white-marble/fbx/palace/SM_WM_Palace_Cornice_8m.fbx",
+   "blender": {
+    "loc_m": [
+     16.0,
+     62.0,
+     12.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     1600.0,
+     -6200.0,
+     1200.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Palace_Wall_8m",
+   "fbx": "white-marble/fbx/palace/SM_WM_Palace_Wall_8m.fbx",
+   "blender": {
+    "loc_m": [
+     16.0,
+     78.0,
+     0.0
+    ],
+    "rot_z_deg": 180.0
+   },
+   "unreal": {
+    "loc_cm": [
+     1600.0,
+     -7800.0,
+     0.0
+    ],
+    "yaw_deg": -180.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Palace_Cornice_8m",
+   "fbx": "white-marble/fbx/palace/SM_WM_Palace_Cornice_8m.fbx",
+   "blender": {
+    "loc_m": [
+     16.0,
+     78.0,
+     12.0
+    ],
+    "rot_z_deg": 180.0
+   },
+   "unreal": {
+    "loc_cm": [
+     1600.0,
+     -7800.0,
+     1200.0
+    ],
+    "yaw_deg": -180.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Palace_Corner_Out",
+   "fbx": "white-marble/fbx/palace/SM_WM_Palace_Corner_Out.fbx",
+   "blender": {
+    "loc_m": [
+     -24.0,
+     62.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -2400.0,
+     -6200.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Palace_Cornice_Corner",
+   "fbx": "white-marble/fbx/palace/SM_WM_Palace_Cornice_Corner.fbx",
+   "blender": {
+    "loc_m": [
+     -24.0,
+     62.0,
+     12.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -2400.0,
+     -6200.0,
+     1200.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Palace_Corner_Out",
+   "fbx": "white-marble/fbx/palace/SM_WM_Palace_Corner_Out.fbx",
+   "blender": {
+    "loc_m": [
+     24.0,
+     62.0,
+     0.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     2400.0,
+     -6200.0,
+     0.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Palace_Cornice_Corner",
+   "fbx": "white-marble/fbx/palace/SM_WM_Palace_Cornice_Corner.fbx",
+   "blender": {
+    "loc_m": [
+     24.0,
+     62.0,
+     12.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     2400.0,
+     -6200.0,
+     1200.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Palace_Corner_Out",
+   "fbx": "white-marble/fbx/palace/SM_WM_Palace_Corner_Out.fbx",
+   "blender": {
+    "loc_m": [
+     24.0,
+     78.0,
+     0.0
+    ],
+    "rot_z_deg": 180.0
+   },
+   "unreal": {
+    "loc_cm": [
+     2400.0,
+     -7800.0,
+     0.0
+    ],
+    "yaw_deg": -180.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Palace_Cornice_Corner",
+   "fbx": "white-marble/fbx/palace/SM_WM_Palace_Cornice_Corner.fbx",
+   "blender": {
+    "loc_m": [
+     24.0,
+     78.0,
+     12.0
+    ],
+    "rot_z_deg": 180.0
+   },
+   "unreal": {
+    "loc_cm": [
+     2400.0,
+     -7800.0,
+     1200.0
+    ],
+    "yaw_deg": -180.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Palace_Corner_Out",
+   "fbx": "white-marble/fbx/palace/SM_WM_Palace_Corner_Out.fbx",
+   "blender": {
+    "loc_m": [
+     -24.0,
+     78.0,
+     0.0
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -2400.0,
+     -7800.0,
+     0.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Palace_Cornice_Corner",
+   "fbx": "white-marble/fbx/palace/SM_WM_Palace_Cornice_Corner.fbx",
+   "blender": {
+    "loc_m": [
+     -24.0,
+     78.0,
+     12.0
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -2400.0,
+     -7800.0,
+     1200.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Palace_Wall_Loggia_8m",
+   "fbx": "white-marble/fbx/palace/SM_WM_Palace_Wall_Loggia_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -24.0,
+     70.0,
+     0.0
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -2400.0,
+     -7000.0,
+     0.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Palace_Cornice_8m",
+   "fbx": "white-marble/fbx/palace/SM_WM_Palace_Cornice_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -24.0,
+     70.0,
+     12.0
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -2400.0,
+     -7000.0,
+     1200.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Palace_Pediment_16m",
+   "fbx": "white-marble/fbx/palace/SM_WM_Palace_Pediment_16m.fbx",
+   "blender": {
+    "loc_m": [
+     -24.3,
+     70.0,
+     13.8
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -2430.0,
+     -7000.0,
+     1380.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Palace_Wall_Loggia_8m",
+   "fbx": "white-marble/fbx/palace/SM_WM_Palace_Wall_Loggia_8m.fbx",
+   "blender": {
+    "loc_m": [
+     24.0,
+     70.0,
+     0.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     2400.0,
+     -7000.0,
+     0.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Palace_Cornice_8m",
+   "fbx": "white-marble/fbx/palace/SM_WM_Palace_Cornice_8m.fbx",
+   "blender": {
+    "loc_m": [
+     24.0,
+     70.0,
+     12.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     2400.0,
+     -7000.0,
+     1200.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Palace_Pediment_16m",
+   "fbx": "white-marble/fbx/palace/SM_WM_Palace_Pediment_16m.fbx",
+   "blender": {
+    "loc_m": [
+     24.3,
+     70.0,
+     13.8
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     2430.0,
+     -7000.0,
+     1380.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Palace_Roof_Tiled_8m",
+   "fbx": "white-marble/fbx/palace/SM_WM_Palace_Roof_Tiled_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -20.0,
+     70.0,
+     13.8
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -2000.0,
+     -7000.0,
+     1380.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Palace_Roof_Tiled_8m",
+   "fbx": "white-marble/fbx/palace/SM_WM_Palace_Roof_Tiled_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -12.0,
+     70.0,
+     13.8
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -1200.0,
+     -7000.0,
+     1380.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Palace_Roof_Tiled_8m",
+   "fbx": "white-marble/fbx/palace/SM_WM_Palace_Roof_Tiled_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -4.0,
+     70.0,
+     13.8
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -400.0,
+     -7000.0,
+     1380.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Palace_Roof_Tiled_8m",
+   "fbx": "white-marble/fbx/palace/SM_WM_Palace_Roof_Tiled_8m.fbx",
+   "blender": {
+    "loc_m": [
+     4.0,
+     70.0,
+     13.8
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     400.0,
+     -7000.0,
+     1380.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Palace_Roof_Tiled_8m",
+   "fbx": "white-marble/fbx/palace/SM_WM_Palace_Roof_Tiled_8m.fbx",
+   "blender": {
+    "loc_m": [
+     12.0,
+     70.0,
+     13.8
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     1200.0,
+     -7000.0,
+     1380.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Palace_Roof_Tiled_8m",
+   "fbx": "white-marble/fbx/palace/SM_WM_Palace_Roof_Tiled_8m.fbx",
+   "blender": {
+    "loc_m": [
+     20.0,
+     70.0,
+     13.8
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     2000.0,
+     -7000.0,
+     1380.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Palace_Propylon_16m",
+   "fbx": "white-marble/fbx/palace/SM_WM_Palace_Propylon_16m.fbx",
+   "blender": {
+    "loc_m": [
+     0.0,
+     61.4,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     0.0,
+     -6140.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Agora_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Agora_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     -8.0,
+     48.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -800.0,
+     -4800.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Agora_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Agora_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     -8.0,
+     56.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -800.0,
+     -5600.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Sun_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Sun_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     0.0,
+     48.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     0.0,
+     -4800.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Agora_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Agora_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     0.0,
+     56.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     0.0,
+     -5600.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Agora_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Agora_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     8.0,
+     48.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     800.0,
+     -4800.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Agora_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Agora_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     8.0,
+     56.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     800.0,
+     -5600.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Statue_Athena_Plinth",
+   "fbx": "olympus-city/fbx/statues/SM_OC_Statue_Athena_Plinth.fbx",
+   "blender": {
+    "loc_m": [
+     -14.0,
+     52.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -1400.0,
+     -5200.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Statue_Orator_Plinth",
+   "fbx": "olympus-city/fbx/statues/SM_OC_Statue_Orator_Plinth.fbx",
+   "blender": {
+    "loc_m": [
+     14.0,
+     52.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     1400.0,
+     -5200.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Brazier_Stone_Pedestal",
+   "fbx": "olympus-city/fbx/lamps/SM_OC_Brazier_Stone_Pedestal.fbx",
+   "blender": {
+    "loc_m": [
+     -6.0,
+     45.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -600.0,
+     -4500.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Cypress_Tall_6m",
+   "fbx": "olympus-city/fbx/gardens/SM_OC_Cypress_Tall_6m.fbx",
+   "blender": {
+    "loc_m": [
+     -22.0,
+     46.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -2200.0,
+     -4600.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Cypress_Tall_6m",
+   "fbx": "olympus-city/fbx/gardens/SM_OC_Cypress_Tall_6m.fbx",
+   "blender": {
+    "loc_m": [
+     -30.0,
+     46.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -3000.0,
+     -4600.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Cypress_Tall_6m",
+   "fbx": "olympus-city/fbx/gardens/SM_OC_Cypress_Tall_6m.fbx",
+   "blender": {
+    "loc_m": [
+     -22.0,
+     54.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -2200.0,
+     -5400.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Cypress_Tall_6m",
+   "fbx": "olympus-city/fbx/gardens/SM_OC_Cypress_Tall_6m.fbx",
+   "blender": {
+    "loc_m": [
+     -30.0,
+     54.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -3000.0,
+     -5400.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Brazier_Stone_Pedestal",
+   "fbx": "olympus-city/fbx/lamps/SM_OC_Brazier_Stone_Pedestal.fbx",
+   "blender": {
+    "loc_m": [
+     6.0,
+     45.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     600.0,
+     -4500.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Cypress_Tall_6m",
+   "fbx": "olympus-city/fbx/gardens/SM_OC_Cypress_Tall_6m.fbx",
+   "blender": {
+    "loc_m": [
+     22.0,
+     46.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     2200.0,
+     -4600.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Cypress_Tall_6m",
+   "fbx": "olympus-city/fbx/gardens/SM_OC_Cypress_Tall_6m.fbx",
+   "blender": {
+    "loc_m": [
+     30.0,
+     46.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     3000.0,
+     -4600.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Cypress_Tall_6m",
+   "fbx": "olympus-city/fbx/gardens/SM_OC_Cypress_Tall_6m.fbx",
+   "blender": {
+    "loc_m": [
+     22.0,
+     54.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     2200.0,
+     -5400.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Cypress_Tall_6m",
+   "fbx": "olympus-city/fbx/gardens/SM_OC_Cypress_Tall_6m.fbx",
+   "blender": {
+    "loc_m": [
+     30.0,
+     54.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     3000.0,
+     -5400.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_WM_Olympus_Tholos",
+   "fbx": "white-marble/fbx/olympus/SM_WM_Olympus_Tholos.fbx",
+   "blender": {
+    "loc_m": [
+     -24.0,
+     91.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -2400.0,
+     -9100.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Fountain_Basin_8m",
+   "fbx": "olympus-city/fbx/fountains/SM_OC_Fountain_Basin_8m.fbx",
+   "blender": {
+    "loc_m": [
+     24.0,
+     91.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     2400.0,
+     -9100.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Hedge_Box_4m",
+   "fbx": "olympus-city/fbx/gardens/SM_OC_Hedge_Box_4m.fbx",
+   "blender": {
+    "loc_m": [
+     16.0,
+     86.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     1600.0,
+     -8600.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Hedge_Box_4m",
+   "fbx": "olympus-city/fbx/gardens/SM_OC_Hedge_Box_4m.fbx",
+   "blender": {
+    "loc_m": [
+     16.0,
+     96.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     1600.0,
+     -9600.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Hedge_Box_4m",
+   "fbx": "olympus-city/fbx/gardens/SM_OC_Hedge_Box_4m.fbx",
+   "blender": {
+    "loc_m": [
+     32.0,
+     86.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     3200.0,
+     -8600.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Hedge_Box_4m",
+   "fbx": "olympus-city/fbx/gardens/SM_OC_Hedge_Box_4m.fbx",
+   "blender": {
+    "loc_m": [
+     32.0,
+     96.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     3200.0,
+     -9600.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Street_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Street_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     0.0,
+     36.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     0.0,
+     -3600.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Street_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Street_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     -8.0,
+     28.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -800.0,
+     -2800.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Street_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Street_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     -8.0,
+     20.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -800.0,
+     -2000.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Street_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Street_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     -8.0,
+     12.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -800.0,
+     -1200.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Street_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Street_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     -8.0,
+     4.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -800.0,
+     -400.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Street_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Street_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     0.0,
+     28.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     0.0,
+     -2800.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Street_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Street_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     0.0,
+     20.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     0.0,
+     -2000.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Street_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Street_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     0.0,
+     12.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     0.0,
+     -1200.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Street_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Street_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     0.0,
+     4.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     0.0,
+     -400.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Street_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Street_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     8.0,
+     28.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     800.0,
+     -2800.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Street_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Street_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     8.0,
+     20.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     800.0,
+     -2000.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Street_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Street_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     8.0,
+     12.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     800.0,
+     -1200.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Street_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Street_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     8.0,
+     4.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     800.0,
+     -400.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Wall_Shopfront_8m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Wall_Shopfront_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -12.0,
+     28.0,
+     0.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -1200.0,
+     -2800.0,
+     0.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Wall_Upper_Window_8m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Wall_Upper_Window_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -12.0,
+     28.0,
+     5.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -1200.0,
+     -2800.0,
+     500.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Roof_Gable_8x8m",
+   "fbx": "olympus-city/fbx/roofs/SM_OC_Roof_Gable_8x8m.fbx",
+   "blender": {
+    "loc_m": [
+     -16.0,
+     28.0,
+     10.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -1600.0,
+     -2800.0,
+     1000.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Wall_Door_8m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Wall_Door_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -12.0,
+     20.0,
+     0.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -1200.0,
+     -2000.0,
+     0.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Wall_Wide_Window_8m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Wall_Wide_Window_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -12.0,
+     20.0,
+     5.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -1200.0,
+     -2000.0,
+     500.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Roof_Gable_8x8m",
+   "fbx": "olympus-city/fbx/roofs/SM_OC_Roof_Gable_8x8m.fbx",
+   "blender": {
+    "loc_m": [
+     -16.0,
+     20.0,
+     10.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -1600.0,
+     -2000.0,
+     1000.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Porch_Prostyle_8m",
+   "fbx": "olympus-city/fbx/colonnades/SM_OC_Porch_Prostyle_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -11.7,
+     20.0,
+     0.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -1170.0,
+     -2000.0,
+     0.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Wall_Window_8m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Wall_Window_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -12.0,
+     12.0,
+     0.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -1200.0,
+     -1200.0,
+     0.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Wall_Upper_Window_8m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Wall_Upper_Window_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -12.0,
+     12.0,
+     5.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -1200.0,
+     -1200.0,
+     500.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Roof_Gable_8x8m",
+   "fbx": "olympus-city/fbx/roofs/SM_OC_Roof_Gable_8x8m.fbx",
+   "blender": {
+    "loc_m": [
+     -16.0,
+     12.0,
+     10.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -1600.0,
+     -1200.0,
+     1000.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Balcony_8m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Balcony_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -11.7,
+     12.0,
+     5.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -1170.0,
+     -1200.0,
+     500.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Wall_Door_8m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Wall_Door_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -12.0,
+     4.0,
+     0.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -1200.0,
+     -400.0,
+     0.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Wall_Upper_Window_8m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Wall_Upper_Window_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -12.0,
+     4.0,
+     5.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -1200.0,
+     -400.0,
+     500.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Roof_Gable_8x8m",
+   "fbx": "olympus-city/fbx/roofs/SM_OC_Roof_Gable_8x8m.fbx",
+   "blender": {
+    "loc_m": [
+     -16.0,
+     4.0,
+     10.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -1600.0,
+     -400.0,
+     1000.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Corner_Pier_5m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Corner_Pier_5m.fbx",
+   "blender": {
+    "loc_m": [
+     -12.0,
+     0.0,
+     0.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -1200.0,
+     -0.0,
+     0.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Corner_Pier_5m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Corner_Pier_5m.fbx",
+   "blender": {
+    "loc_m": [
+     -12.0,
+     0.0,
+     5.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -1200.0,
+     -0.0,
+     500.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Corner_Pier_5m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Corner_Pier_5m.fbx",
+   "blender": {
+    "loc_m": [
+     -12.0,
+     32.0,
+     0.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -1200.0,
+     -3200.0,
+     0.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Corner_Pier_5m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Corner_Pier_5m.fbx",
+   "blender": {
+    "loc_m": [
+     -12.0,
+     32.0,
+     5.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -1200.0,
+     -3200.0,
+     500.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Wall_Door_8m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Wall_Door_8m.fbx",
+   "blender": {
+    "loc_m": [
+     12.0,
+     28.0,
+     0.0
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     1200.0,
+     -2800.0,
+     0.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Wall_Upper_Window_8m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Wall_Upper_Window_8m.fbx",
+   "blender": {
+    "loc_m": [
+     12.0,
+     28.0,
+     5.0
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     1200.0,
+     -2800.0,
+     500.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Roof_Gable_8x8m",
+   "fbx": "olympus-city/fbx/roofs/SM_OC_Roof_Gable_8x8m.fbx",
+   "blender": {
+    "loc_m": [
+     16.0,
+     28.0,
+     10.0
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     1600.0,
+     -2800.0,
+     1000.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Porch_Prostyle_8m",
+   "fbx": "olympus-city/fbx/colonnades/SM_OC_Porch_Prostyle_8m.fbx",
+   "blender": {
+    "loc_m": [
+     11.7,
+     28.0,
+     0.0
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     1170.0,
+     -2800.0,
+     0.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Wall_Window_8m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Wall_Window_8m.fbx",
+   "blender": {
+    "loc_m": [
+     12.0,
+     20.0,
+     0.0
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     1200.0,
+     -2000.0,
+     0.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Wall_Upper_Window_8m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Wall_Upper_Window_8m.fbx",
+   "blender": {
+    "loc_m": [
+     12.0,
+     20.0,
+     5.0
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     1200.0,
+     -2000.0,
+     500.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Roof_Gable_8x8m",
+   "fbx": "olympus-city/fbx/roofs/SM_OC_Roof_Gable_8x8m.fbx",
+   "blender": {
+    "loc_m": [
+     16.0,
+     20.0,
+     10.0
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     1600.0,
+     -2000.0,
+     1000.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Wall_Shopfront_8m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Wall_Shopfront_8m.fbx",
+   "blender": {
+    "loc_m": [
+     12.0,
+     12.0,
+     0.0
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     1200.0,
+     -1200.0,
+     0.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Wall_Wide_Window_8m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Wall_Wide_Window_8m.fbx",
+   "blender": {
+    "loc_m": [
+     12.0,
+     12.0,
+     5.0
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     1200.0,
+     -1200.0,
+     500.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Roof_Gable_8x8m",
+   "fbx": "olympus-city/fbx/roofs/SM_OC_Roof_Gable_8x8m.fbx",
+   "blender": {
+    "loc_m": [
+     16.0,
+     12.0,
+     10.0
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     1600.0,
+     -1200.0,
+     1000.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Wall_Relief_8m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Wall_Relief_8m.fbx",
+   "blender": {
+    "loc_m": [
+     12.0,
+     4.0,
+     0.0
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     1200.0,
+     -400.0,
+     0.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Wall_Upper_Window_8m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Wall_Upper_Window_8m.fbx",
+   "blender": {
+    "loc_m": [
+     12.0,
+     4.0,
+     5.0
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     1200.0,
+     -400.0,
+     500.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Roof_Gable_8x8m",
+   "fbx": "olympus-city/fbx/roofs/SM_OC_Roof_Gable_8x8m.fbx",
+   "blender": {
+    "loc_m": [
+     16.0,
+     4.0,
+     10.0
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     1600.0,
+     -400.0,
+     1000.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Balcony_8m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Balcony_8m.fbx",
+   "blender": {
+    "loc_m": [
+     11.7,
+     4.0,
+     5.0
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     1170.0,
+     -400.0,
+     500.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Corner_Pier_5m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Corner_Pier_5m.fbx",
+   "blender": {
+    "loc_m": [
+     12.0,
+     0.0,
+     0.0
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     1200.0,
+     -0.0,
+     0.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Corner_Pier_5m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Corner_Pier_5m.fbx",
+   "blender": {
+    "loc_m": [
+     12.0,
+     0.0,
+     5.0
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     1200.0,
+     -0.0,
+     500.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Corner_Pier_5m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Corner_Pier_5m.fbx",
+   "blender": {
+    "loc_m": [
+     12.0,
+     32.0,
+     0.0
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     1200.0,
+     -3200.0,
+     0.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Corner_Pier_5m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Corner_Pier_5m.fbx",
+   "blender": {
+    "loc_m": [
+     12.0,
+     32.0,
+     5.0
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     1200.0,
+     -3200.0,
+     500.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Lamp_Post_Bronze",
+   "fbx": "olympus-city/fbx/lamps/SM_OC_Lamp_Post_Bronze.fbx",
+   "blender": {
+    "loc_m": [
+     -9.5,
+     30.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -950.0,
+     -3000.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Lamp_Post_Bronze",
+   "fbx": "olympus-city/fbx/lamps/SM_OC_Lamp_Post_Bronze.fbx",
+   "blender": {
+    "loc_m": [
+     -9.5,
+     22.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -950.0,
+     -2200.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Lamp_Post_Bronze",
+   "fbx": "olympus-city/fbx/lamps/SM_OC_Lamp_Post_Bronze.fbx",
+   "blender": {
+    "loc_m": [
+     -9.5,
+     14.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -950.0,
+     -1400.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Lamp_Post_Bronze",
+   "fbx": "olympus-city/fbx/lamps/SM_OC_Lamp_Post_Bronze.fbx",
+   "blender": {
+    "loc_m": [
+     -9.5,
+     6.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -950.0,
+     -600.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Lamp_Post_Bronze",
+   "fbx": "olympus-city/fbx/lamps/SM_OC_Lamp_Post_Bronze.fbx",
+   "blender": {
+    "loc_m": [
+     9.5,
+     30.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     950.0,
+     -3000.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Lamp_Post_Bronze",
+   "fbx": "olympus-city/fbx/lamps/SM_OC_Lamp_Post_Bronze.fbx",
+   "blender": {
+    "loc_m": [
+     9.5,
+     22.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     950.0,
+     -2200.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Lamp_Post_Bronze",
+   "fbx": "olympus-city/fbx/lamps/SM_OC_Lamp_Post_Bronze.fbx",
+   "blender": {
+    "loc_m": [
+     9.5,
+     14.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     950.0,
+     -1400.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Lamp_Post_Bronze",
+   "fbx": "olympus-city/fbx/lamps/SM_OC_Lamp_Post_Bronze.fbx",
+   "blender": {
+    "loc_m": [
+     9.5,
+     6.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     950.0,
+     -600.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Agora_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Agora_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     -24.0,
+     -4.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -2400.0,
+     400.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Agora_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Agora_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     -24.0,
+     -12.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -2400.0,
+     1200.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Agora_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Agora_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     -24.0,
+     -20.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -2400.0,
+     2000.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Agora_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Agora_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     -24.0,
+     -28.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -2400.0,
+     2800.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Agora_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Agora_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     -16.0,
+     -4.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -1600.0,
+     400.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Agora_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Agora_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     -16.0,
+     -12.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -1600.0,
+     1200.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Agora_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Agora_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     -16.0,
+     -20.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -1600.0,
+     2000.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Agora_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Agora_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     -16.0,
+     -28.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -1600.0,
+     2800.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Agora_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Agora_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     -8.0,
+     -4.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -800.0,
+     400.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Agora_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Agora_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     -8.0,
+     -12.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -800.0,
+     1200.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Agora_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Agora_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     -8.0,
+     -20.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -800.0,
+     2000.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Agora_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Agora_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     -8.0,
+     -28.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -800.0,
+     2800.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Agora_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Agora_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     0.0,
+     -4.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     0.0,
+     400.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Agora_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Agora_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     0.0,
+     -12.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     0.0,
+     1200.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Sun_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Sun_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     0.0,
+     -20.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     0.0,
+     2000.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Agora_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Agora_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     0.0,
+     -28.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     0.0,
+     2800.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Agora_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Agora_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     8.0,
+     -4.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     800.0,
+     400.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Agora_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Agora_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     8.0,
+     -12.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     800.0,
+     1200.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Agora_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Agora_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     8.0,
+     -20.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     800.0,
+     2000.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Agora_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Agora_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     8.0,
+     -28.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     800.0,
+     2800.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Agora_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Agora_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     16.0,
+     -4.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     1600.0,
+     400.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Agora_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Agora_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     16.0,
+     -12.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     1600.0,
+     1200.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Agora_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Agora_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     16.0,
+     -20.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     1600.0,
+     2000.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Agora_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Agora_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     16.0,
+     -28.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     1600.0,
+     2800.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Agora_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Agora_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     24.0,
+     -4.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     2400.0,
+     400.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Agora_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Agora_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     24.0,
+     -12.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     2400.0,
+     1200.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Agora_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Agora_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     24.0,
+     -20.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     2400.0,
+     2000.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Agora_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Agora_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     24.0,
+     -28.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     2400.0,
+     2800.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Fountain_Basin_8m",
+   "fbx": "olympus-city/fbx/fountains/SM_OC_Fountain_Basin_8m.fbx",
+   "blender": {
+    "loc_m": [
+     0.0,
+     -20.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     0.0,
+     2000.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Wall_Shopfront_8m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Wall_Shopfront_8m.fbx",
+   "blender": {
+    "loc_m": [
+     34.0,
+     -4.0,
+     0.0
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     3400.0,
+     400.0,
+     0.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Wall_Upper_Window_8m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Wall_Upper_Window_8m.fbx",
+   "blender": {
+    "loc_m": [
+     34.0,
+     -4.0,
+     5.0
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     3400.0,
+     400.0,
+     500.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Stoa_Bay_8m",
+   "fbx": "olympus-city/fbx/colonnades/SM_OC_Stoa_Bay_8m.fbx",
+   "blender": {
+    "loc_m": [
+     28.0,
+     -4.0,
+     0.0
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     2800.0,
+     400.0,
+     0.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Stoa_Roof_8m",
+   "fbx": "olympus-city/fbx/colonnades/SM_OC_Stoa_Roof_8m.fbx",
+   "blender": {
+    "loc_m": [
+     27.3,
+     -4.0,
+     6.84
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     2730.0,
+     400.0,
+     684.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Roof_Gable_8x8m",
+   "fbx": "olympus-city/fbx/roofs/SM_OC_Roof_Gable_8x8m.fbx",
+   "blender": {
+    "loc_m": [
+     38.0,
+     -4.0,
+     10.0
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     3800.0,
+     400.0,
+     1000.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Wall_Door_8m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Wall_Door_8m.fbx",
+   "blender": {
+    "loc_m": [
+     34.0,
+     -12.0,
+     0.0
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     3400.0,
+     1200.0,
+     0.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Wall_Upper_Window_8m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Wall_Upper_Window_8m.fbx",
+   "blender": {
+    "loc_m": [
+     34.0,
+     -12.0,
+     5.0
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     3400.0,
+     1200.0,
+     500.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Stoa_Bay_8m",
+   "fbx": "olympus-city/fbx/colonnades/SM_OC_Stoa_Bay_8m.fbx",
+   "blender": {
+    "loc_m": [
+     28.0,
+     -12.0,
+     0.0
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     2800.0,
+     1200.0,
+     0.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Stoa_Roof_8m",
+   "fbx": "olympus-city/fbx/colonnades/SM_OC_Stoa_Roof_8m.fbx",
+   "blender": {
+    "loc_m": [
+     27.3,
+     -12.0,
+     6.84
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     2730.0,
+     1200.0,
+     684.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Roof_Gable_8x8m",
+   "fbx": "olympus-city/fbx/roofs/SM_OC_Roof_Gable_8x8m.fbx",
+   "blender": {
+    "loc_m": [
+     38.0,
+     -12.0,
+     10.0
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     3800.0,
+     1200.0,
+     1000.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Wall_Shopfront_8m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Wall_Shopfront_8m.fbx",
+   "blender": {
+    "loc_m": [
+     34.0,
+     -20.0,
+     0.0
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     3400.0,
+     2000.0,
+     0.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Wall_Upper_Window_8m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Wall_Upper_Window_8m.fbx",
+   "blender": {
+    "loc_m": [
+     34.0,
+     -20.0,
+     5.0
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     3400.0,
+     2000.0,
+     500.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Stoa_Bay_8m",
+   "fbx": "olympus-city/fbx/colonnades/SM_OC_Stoa_Bay_8m.fbx",
+   "blender": {
+    "loc_m": [
+     28.0,
+     -20.0,
+     0.0
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     2800.0,
+     2000.0,
+     0.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Stoa_Roof_8m",
+   "fbx": "olympus-city/fbx/colonnades/SM_OC_Stoa_Roof_8m.fbx",
+   "blender": {
+    "loc_m": [
+     27.3,
+     -20.0,
+     6.84
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     2730.0,
+     2000.0,
+     684.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Roof_Gable_8x8m",
+   "fbx": "olympus-city/fbx/roofs/SM_OC_Roof_Gable_8x8m.fbx",
+   "blender": {
+    "loc_m": [
+     38.0,
+     -20.0,
+     10.0
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     3800.0,
+     2000.0,
+     1000.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Wall_Shopfront_8m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Wall_Shopfront_8m.fbx",
+   "blender": {
+    "loc_m": [
+     34.0,
+     -28.0,
+     0.0
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     3400.0,
+     2800.0,
+     0.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Wall_Upper_Window_8m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Wall_Upper_Window_8m.fbx",
+   "blender": {
+    "loc_m": [
+     34.0,
+     -28.0,
+     5.0
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     3400.0,
+     2800.0,
+     500.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Stoa_Bay_8m",
+   "fbx": "olympus-city/fbx/colonnades/SM_OC_Stoa_Bay_8m.fbx",
+   "blender": {
+    "loc_m": [
+     28.0,
+     -28.0,
+     0.0
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     2800.0,
+     2800.0,
+     0.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Stoa_Roof_8m",
+   "fbx": "olympus-city/fbx/colonnades/SM_OC_Stoa_Roof_8m.fbx",
+   "blender": {
+    "loc_m": [
+     27.3,
+     -28.0,
+     6.84
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     2730.0,
+     2800.0,
+     684.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Roof_Gable_8x8m",
+   "fbx": "olympus-city/fbx/roofs/SM_OC_Roof_Gable_8x8m.fbx",
+   "blender": {
+    "loc_m": [
+     38.0,
+     -28.0,
+     10.0
+    ],
+    "rot_z_deg": -90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     3800.0,
+     2800.0,
+     1000.0
+    ],
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Wall_Shopfront_8m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Wall_Shopfront_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -32.0,
+     -4.0,
+     0.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -3200.0,
+     400.0,
+     0.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Wall_Upper_Window_8m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Wall_Upper_Window_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -32.0,
+     -4.0,
+     5.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -3200.0,
+     400.0,
+     500.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Roof_Gable_8x8m",
+   "fbx": "olympus-city/fbx/roofs/SM_OC_Roof_Gable_8x8m.fbx",
+   "blender": {
+    "loc_m": [
+     -36.0,
+     -4.0,
+     10.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -3600.0,
+     400.0,
+     1000.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Wall_Shopfront_8m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Wall_Shopfront_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -32.0,
+     -12.0,
+     0.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -3200.0,
+     1200.0,
+     0.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Wall_Wide_Window_8m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Wall_Wide_Window_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -32.0,
+     -12.0,
+     5.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -3200.0,
+     1200.0,
+     500.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Roof_Gable_8x8m",
+   "fbx": "olympus-city/fbx/roofs/SM_OC_Roof_Gable_8x8m.fbx",
+   "blender": {
+    "loc_m": [
+     -36.0,
+     -12.0,
+     10.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -3600.0,
+     1200.0,
+     1000.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Wall_Door_8m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Wall_Door_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -32.0,
+     -20.0,
+     0.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -3200.0,
+     2000.0,
+     0.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Wall_Upper_Window_8m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Wall_Upper_Window_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -32.0,
+     -20.0,
+     5.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -3200.0,
+     2000.0,
+     500.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Roof_Gable_8x8m",
+   "fbx": "olympus-city/fbx/roofs/SM_OC_Roof_Gable_8x8m.fbx",
+   "blender": {
+    "loc_m": [
+     -36.0,
+     -20.0,
+     10.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -3600.0,
+     2000.0,
+     1000.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Porch_Prostyle_8m",
+   "fbx": "olympus-city/fbx/colonnades/SM_OC_Porch_Prostyle_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -31.7,
+     -20.0,
+     0.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -3170.0,
+     2000.0,
+     0.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Wall_Shopfront_8m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Wall_Shopfront_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -32.0,
+     -28.0,
+     0.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -3200.0,
+     2800.0,
+     0.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Wall_Wide_Window_8m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Wall_Wide_Window_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -32.0,
+     -28.0,
+     5.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -3200.0,
+     2800.0,
+     500.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Roof_Gable_8x8m",
+   "fbx": "olympus-city/fbx/roofs/SM_OC_Roof_Gable_8x8m.fbx",
+   "blender": {
+    "loc_m": [
+     -36.0,
+     -28.0,
+     10.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -3600.0,
+     2800.0,
+     1000.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Corner_Pier_5m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Corner_Pier_5m.fbx",
+   "blender": {
+    "loc_m": [
+     -32.0,
+     -32.0,
+     0.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -3200.0,
+     3200.0,
+     0.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Corner_Pier_5m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Corner_Pier_5m.fbx",
+   "blender": {
+    "loc_m": [
+     -32.0,
+     -32.0,
+     5.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -3200.0,
+     3200.0,
+     500.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Corner_Pier_5m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Corner_Pier_5m.fbx",
+   "blender": {
+    "loc_m": [
+     -32.0,
+     0.0,
+     0.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -3200.0,
+     -0.0,
+     0.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Corner_Pier_5m",
+   "fbx": "olympus-city/fbx/buildings/SM_OC_Corner_Pier_5m.fbx",
+   "blender": {
+    "loc_m": [
+     -32.0,
+     0.0,
+     5.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -3200.0,
+     -0.0,
+     500.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Market_Stall_4m",
+   "fbx": "olympus-city/fbx/furniture/SM_OC_Market_Stall_4m.fbx",
+   "blender": {
+    "loc_m": [
+     -22.0,
+     -8.0,
+     0.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -2200.0,
+     800.0,
+     0.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Market_Stall_4m",
+   "fbx": "olympus-city/fbx/furniture/SM_OC_Market_Stall_4m.fbx",
+   "blender": {
+    "loc_m": [
+     -22.0,
+     -16.0,
+     0.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -2200.0,
+     1600.0,
+     0.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Market_Stall_4m",
+   "fbx": "olympus-city/fbx/furniture/SM_OC_Market_Stall_4m.fbx",
+   "blender": {
+    "loc_m": [
+     -22.0,
+     -24.0,
+     0.0
+    ],
+    "rot_z_deg": 90.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -2200.0,
+     2400.0,
+     0.0
+    ],
+    "yaw_deg": -90.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Statue_Athena_Plinth",
+   "fbx": "olympus-city/fbx/statues/SM_OC_Statue_Athena_Plinth.fbx",
+   "blender": {
+    "loc_m": [
+     -10.0,
+     -30.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -1000.0,
+     3000.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Statue_Orator_Plinth",
+   "fbx": "olympus-city/fbx/statues/SM_OC_Statue_Orator_Plinth.fbx",
+   "blender": {
+    "loc_m": [
+     10.0,
+     -30.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     1000.0,
+     3000.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Bench_Exedra_Curved",
+   "fbx": "olympus-city/fbx/furniture/SM_OC_Bench_Exedra_Curved.fbx",
+   "blender": {
+    "loc_m": [
+     0.0,
+     -30.5,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     0.0,
+     3050.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Fountain_Nymphaeum_8m",
+   "fbx": "olympus-city/fbx/fountains/SM_OC_Fountain_Nymphaeum_8m.fbx",
+   "blender": {
+    "loc_m": [
+     -24.0,
+     -32.5,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -2400.0,
+     3250.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Altar_Horned",
+   "fbx": "olympus-city/fbx/statues/SM_OC_Altar_Horned.fbx",
+   "blender": {
+    "loc_m": [
+     16.0,
+     -10.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     1600.0,
+     1000.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Lamp_Post_Bronze",
+   "fbx": "olympus-city/fbx/lamps/SM_OC_Lamp_Post_Bronze.fbx",
+   "blender": {
+    "loc_m": [
+     -26.0,
+     -2.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -2600.0,
+     200.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Lamp_Post_Bronze",
+   "fbx": "olympus-city/fbx/lamps/SM_OC_Lamp_Post_Bronze.fbx",
+   "blender": {
+    "loc_m": [
+     26.0,
+     -2.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     2600.0,
+     200.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Lamp_Post_Bronze",
+   "fbx": "olympus-city/fbx/lamps/SM_OC_Lamp_Post_Bronze.fbx",
+   "blender": {
+    "loc_m": [
+     -26.0,
+     -30.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -2600.0,
+     3000.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Lamp_Post_Bronze",
+   "fbx": "olympus-city/fbx/lamps/SM_OC_Lamp_Post_Bronze.fbx",
+   "blender": {
+    "loc_m": [
+     26.0,
+     -30.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     2600.0,
+     3000.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Planter_Urn_Olive",
+   "fbx": "olympus-city/fbx/gardens/SM_OC_Planter_Urn_Olive.fbx",
+   "blender": {
+    "loc_m": [
+     -14.0,
+     -2.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -1400.0,
+     200.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Planter_Urn_Olive",
+   "fbx": "olympus-city/fbx/gardens/SM_OC_Planter_Urn_Olive.fbx",
+   "blender": {
+    "loc_m": [
+     14.0,
+     -2.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     1400.0,
+     200.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Street_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Street_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     -8.0,
+     -36.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -800.0,
+     3600.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Street_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Street_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     0.0,
+     -36.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     0.0,
+     3600.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Paving_Street_8x8",
+   "fbx": "olympus-city/fbx/streets/SM_OC_Paving_Street_8x8.fbx",
+   "blender": {
+    "loc_m": [
+     8.0,
+     -36.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     800.0,
+     3600.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Gate_Propylaea_16m",
+   "fbx": "olympus-city/fbx/colonnades/SM_OC_Gate_Propylaea_16m.fbx",
+   "blender": {
+    "loc_m": [
+     0.0,
+     -40.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     0.0,
+     4000.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Cypress_Tall_6m",
+   "fbx": "olympus-city/fbx/gardens/SM_OC_Cypress_Tall_6m.fbx",
+   "blender": {
+    "loc_m": [
+     -20.0,
+     -38.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -2000.0,
+     3800.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Cypress_Tall_6m",
+   "fbx": "olympus-city/fbx/gardens/SM_OC_Cypress_Tall_6m.fbx",
+   "blender": {
+    "loc_m": [
+     -14.0,
+     -38.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -1400.0,
+     3800.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Cypress_Tall_6m",
+   "fbx": "olympus-city/fbx/gardens/SM_OC_Cypress_Tall_6m.fbx",
+   "blender": {
+    "loc_m": [
+     14.0,
+     -38.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     1400.0,
+     3800.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Cypress_Tall_6m",
+   "fbx": "olympus-city/fbx/gardens/SM_OC_Cypress_Tall_6m.fbx",
+   "blender": {
+    "loc_m": [
+     20.0,
+     -38.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     2000.0,
+     3800.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Planter_Trough_4m",
+   "fbx": "olympus-city/fbx/gardens/SM_OC_Planter_Trough_4m.fbx",
+   "blender": {
+    "loc_m": [
+     -26.0,
+     -38.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     -2600.0,
+     3800.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  },
+  {
+   "mesh": "SM_OC_Planter_Trough_4m",
+   "fbx": "olympus-city/fbx/gardens/SM_OC_Planter_Trough_4m.fbx",
+   "blender": {
+    "loc_m": [
+     26.0,
+     -38.0,
+     0.0
+    ],
+    "rot_z_deg": 0.0
+   },
+   "unreal": {
+    "loc_cm": [
+     2600.0,
+     3800.0,
+     0.0
+    ],
+    "yaw_deg": -0.0
+   }
+  }
+ ]
+}

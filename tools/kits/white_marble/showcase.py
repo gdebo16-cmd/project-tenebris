@@ -153,7 +153,7 @@ def city():
         put('OC_Roof_Gable_8x8m', 38, y, 10, -90)
     # shops with roof terraces along the west side
     house_row(-32, (-4, -12, -20, -28), 1, ['Wall_Shopfront_8m', 'Wall_Shopfront_8m', 'Wall_Door_8m', 'Wall_Shopfront_8m'],
-              ['Wall_Upper_Window_8m', 'Wall_Wide_Window_8m'], shop_terrace=True)
+              ['Wall_Upper_Window_8m', 'Wall_Wide_Window_8m'], porch=(2,))
     put('OC_Market_Stall_4m', -22, -8, 0, 90)
     put('OC_Market_Stall_4m', -22, -16, 0, 90)
     put('OC_Market_Stall_4m', -22, -24, 0, 90)
@@ -253,7 +253,8 @@ if __name__ == '__main__':
     write_layout(os.path.join(outdir, 'olympus_town_layout.json'))
     bpy.ops.wm.read_factory_settings(use_empty=True)
     studio.setup((1920, 1080), int(os.environ.get('SAMPLES', 48)), sun=(-40, 0, 34), strength=4.6)
-    studio.ground(1200, (0.4, 0.38, 0.33))
+    g = studio.ground(1200, (0.4, 0.38, 0.33))
+    g.location.z = -0.08          # the city paving sits a few cm proud of z = 0 at its joints; keep the ground plane under it
     for name, x, y, z, r in LAYOUT:
         me, sc = load(name)
         ob = bpy.data.objects.new(name, me)
@@ -262,7 +263,7 @@ if __name__ == '__main__':
         ob.rotation_euler = (0, 0, math.radians(r))
         ob.scale = sc
     print('placed', len(LAYOUT), 'pieces,', len(MESH), 'unique meshes', flush=True)
-    cams = {'hero': ((-118, -120, 88), (0, 26, 2), 34), 'street': ((0, 0.5, 1.7), (0, 40, 8.5), 22),
+    cams = {'hero': ((-105, -112, 80), (2, 22, 2), 42), 'street': ((0, 0.5, 1.7), (0, 40, 8.5), 22),
             'agora': ((-20, -34, 3.2), (22, -6, 5), 24)}
     for s in shots:
         c = os.environ.get('CAM_' + s.upper())
