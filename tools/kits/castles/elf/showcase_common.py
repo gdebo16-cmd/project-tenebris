@@ -37,6 +37,8 @@ class Scene:
         self.items = []     # (name, x, y, z, yaw, mirror)
 
     def path(self, name):
+        if name.startswith("SM_Elf_Int_"):
+            return os.path.join(os.environ.get("ELF_INT_KIT", "/mnt/project-files/interiors/elf/fbx"), name + ".fbx")
         if name.startswith("SM_ElfCastleInt_"):
             return os.path.join(self.dirs[1], name + ".fbx")
         if name.startswith("SM_ElfCastle_"):
@@ -61,6 +63,7 @@ class Scene:
                 keep = o
         for sl in keep.material_slots:
             base = sl.material.name.split(".")[0] if sl.material else ""
+            base = base.replace("M_ElfInt_", "M_ElfCastleInt_")
             if base in self.mats:
                 sl.material = self.mats[base]
         keep.name = name
