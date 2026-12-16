@@ -1837,7 +1837,7 @@ def _folds(folds, amp, seed):
     ph = seed * 1.7
     return lambda u, v: amp * (math.sin(u * folds * 3.1 + ph) * 0.6 + math.sin(v * folds * 2.3 + ph * 2) * 0.4)
 
-def _carve_front(p, kind, c, w, h, seed, depth=0.8):
+def _carve_front(p, kind, c, w, h, seed, depth=2.6):
     carve_on(p, kind, V(c), V((1, 0, 0)), V((0, 0, 1)), V((0, 1, 0)), w, h, seed=seed, depth=depth)
 
 
@@ -1845,7 +1845,7 @@ def wardrobe_carved(p):
     wardrobe(p)
     for x in (-1, 1):
         _carve_front(p, "scroll", (x * 0.27, 0.325, 0.95), 0.3, 1.1, 5 + x)
-    _carve_front(p, "plait", (0, 0.65, 1.91), 1.1, 0.07, 9, 0.6)
+    _carve_front(p, "plait", (0, 0.65, 1.91), 1.1, 0.09, 9, 1.8)
 
 
 def chest_carved(p):
@@ -1867,7 +1867,7 @@ def bed_four_poster(p):
     box(p, TI, (0, 0, 0.35), (1.3, 2.1, 0.12), bevel=0.02, lump=0.004, chips=0.03)
     box(p, TI, (0, -1.02, 1.0), (1.3, 0.09, 1.7), bevel=0.02, lump=0.004, chips=0.03)
     box(p, TI, (0, 1.02, 0.55), (1.3, 0.08, 0.4), bevel=0.02, lump=0.004, chips=0.03)
-    carve_on(p, "scroll", V((0, -0.96, 1.15)), V((1, 0, 0)), V((0, 0, 1)), V((0, 1, 0)), 1.0, 1.0, seed=2, depth=0.9)
+    carve_on(p, "scroll", V((0, -0.96, 1.15)), V((1, 0, 0)), V((0, 0, 1)), V((0, 1, 0)), 1.0, 1.0, seed=2, depth=2.6)
     for y in (-1.0, 1.0):
         box(p, TI, (0, y, 2.15), (1.3, 0.06, 0.06), bevel=0.012, lump=0.002)
     for x in (-0.6, 0.6):
@@ -1935,7 +1935,7 @@ def bookcase_ladder(p):
             x += w + rnd.uniform(0, 0.012)
             if rnd.random() < 0.05:
                 x += 0.25
-    _carve_front(p, "plait", (0, 0.36, 2.96), 2.9, 0.07, 6, 0.6)
+    _carve_front(p, "plait", (0, 0.36, 2.9), 2.9, 0.14, 6, 1.8)
     for x in (0.9, 1.1):
         box(p, TI, (x, 0.5, 1.3), (0.04, 0.05, 2.6), bevel=0.01, lump=0.002, rot=(0.12, 0, 0))
     for z in (0.5, 1.0, 1.5, 2.0):
@@ -2033,7 +2033,7 @@ def bar_counter(p):
     box(p, TI, (0, -0.1, 0.55), (3.0, 0.7, 1.1), bevel=0.025, lump=0.005, chips=0.04)
     box(p, TI, (0, -0.1, 1.12), (3.1, 0.85, 0.07), bevel=0.02, lump=0.004, chips=0.03)
     for x in (-0.75, 0.75):
-        _carve_front(p, "scroll", (x, 0.26, 0.58), 1.3, 0.8, 7 + int(x * 2), 0.9)
+        _carve_front(p, "scroll", (x, 0.26, 0.58), 1.3, 0.8, 7 + int(x * 2))
     cyl(p, IR, (0, 0.4, 0.15), 0.03, 3.0, segs=10, bevel=0.004, lump=0.001, rot=(0, math.pi / 2, 0))
     for x in (-1.4, 1.4):
         box(p, IR, (x, 0.35, 0.1), (0.04, 0.12, 0.2), bevel=0.006, lump=0)
