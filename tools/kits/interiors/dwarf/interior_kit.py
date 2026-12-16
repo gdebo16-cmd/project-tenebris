@@ -1563,12 +1563,33 @@ for _k, _sl in SLOT.items():
     if _sl not in SLOT_MATS:
         SLOT_MATS[_sl] = MATS[_k].copy(); SLOT_MATS[_sl].name = 'M_DwarfInt_' + _sl
 
+def sculpt_relief(bm, amp=.007, edge=.032, ridged=False, seed_=0.0):
+    """Sculpt pass: split long edges to about `edge` metres, then push every vertex along its normal by layered noise
+    (broad undulation, chisel pits, fine pitting, a few cracks), so the surface has real relief, not just a bump map."""
+    for _ in range(3):
+        es = [e for e in bm.edges if e.calc_length() > edge * 1.5]
+        if not es: break
+        bmesh.ops.subdivide_edges(bm, edges=es, cuts=1, use_grid_fill=True)
+    bm.normal_update()
+    off = Vector((seed_, seed_ * .7, seed_ * 1.3))
+    ext = [max(v.co[i] for v in bm.verts) - min(v.co[i] for v in bm.verts) for i in range(3)] if bm.verts else [1, 1, 1]
+    thin = ext.index(min(ext))     # the wall's thin axis: relief goes on the big faces, edges stay crisp
+    for v in bm.verts:
+        p = v.co + off
+        d = noise.fractal(p * 7.0, .55, 2.0, 4) * .55 + noise.fractal(p * 26.0, .6, 2.0, 3) * .3 + noise.turbulence(p * 60.0, 2, False) * .22
+        d += (noise.cell(p * 11.0) - .5) * .5 + (noise.cell(p * 27.0) - .5) * .2     # flat chisel facets with sharp steps
+        if ridged:
+            d += -abs(noise.noise(Vector((p.x * 3, p.y * 3, p.z * 22)))) * .5     # strata
+        crack = abs(noise.noise(p * 5.0)); crack = max(0.0, .05 - crack) * 14      # thin cracks
+        v.co += v.normal * (amp * (d - crack * .9) * (.25 + .75 * abs(v.normal[thin]) ** 2))
+
 def build(name, fn):
     """Run a piece builder into fresh bags and make ONE object with a material slot per bag."""
     BAGS.clear(); seed(name); fn()
     me = bpy.data.meshes.new(name); big = bmesh.new(); big.loops.layers.color.new('Col')
     slots = []
     for mname, bm in BAGS.items():
+        if mname in ('stone', 'flag'): sculpt_relief(bm, amp=.013 if mname == 'stone' else .008, ridged=(mname == 'stone'), seed_=R.uniform(0, 50))
         tmp = bpy.data.meshes.new('t'); bm.to_mesh(tmp); bm.free()
         sl = SLOT[mname]
         if sl not in slots: slots.append(sl)
