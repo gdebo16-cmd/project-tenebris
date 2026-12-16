@@ -64,3 +64,6 @@ walls only; stairs collide on their treads. The count is in `manifest.json` (`uc
 Carved panels fade to the surface over their last 3 cm and the border sinks 2 cm into the body, so no lip or back face
 shows at a panel edge. The flagstone skirt reaches down inside the slab. `check_*.jpg` are rendered without a denoiser
 (it smears thin red lines): the only red left is the inside of one-sided hoarding boards and a few specks.
+
+## Perimeter pass (2026-12-16)
+`python perimeter.py <fbx dir> [render.png]` replaces `SM_OrcC_Stair_Wall_12m` (same pivot and size): boulder mass with rough treads, a carved plait-relief cheek wall (hmap.py) topped with tusks and a skull, no timber rail, so it no longer matches the human/dwarf block stair. FBX: `/mnt/project-files/style-perimeter/fbx/orc/`. The orc walls themselves already differ (log ends, stakes, trophies, hoardings) and are unchanged.
