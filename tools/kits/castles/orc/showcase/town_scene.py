@@ -76,10 +76,10 @@ def terrain_hill(ground_png, layout):
         if p.index >= (ny - 1) * (nx - 1): p.material_index = 1
     stone = mk_ground_mat('Pad_Stone', (0.09, 0.085, 0.075), (0.23, 0.21, 0.185), 5.0, bump=1.0, brick=True)
     import math as _m
+    import math as _m
     for e in d['pieces']:
         if 'pad' not in e: continue
-        hx = (4.87 * e['scale'] + 0.45); ya = {'SM_OrcT_House_Small': -8.84, 'SM_OrcT_House_Tall': -8.59, 'SM_OrcT_Longhouse': -12.84}[e['piece']] * e['scale'] - 0.45
-        yb = {'SM_OrcT_House_Small': 6.44, 'SM_OrcT_House_Tall': 6.44, 'SM_OrcT_Longhouse': 10.44}[e['piece']] * e['scale'] + 0.45
+        P_ = e['pad']; hx, ya, yb = P_['hx'], P_['y0'], P_['y1']
         o = slab('Pad', -hx, ya, hx, yb, e['pad']['z0'], e['pad']['z1'], stone)
         o.location = (e['x'], e['y'], 0); o.rotation_euler = (0, 0, _m.radians(e['rot']))
     return ob

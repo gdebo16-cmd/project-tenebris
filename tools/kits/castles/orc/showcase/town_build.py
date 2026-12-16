@@ -96,7 +96,8 @@ def build(layout, tribal, castle):
         ob = src[e['piece']].copy()          # linked copy: shares the mesh
         ob.hide_render = False; ob.hide_viewport = False
         ob.location = (e['x'], e['y'], e['z']); ob.rotation_euler = (0, 0, math.radians(e['rot']))
-        if e.get('scale'): ob.scale = (e['scale'],) * 3
+        sc = e.get('scale')
+        if sc: ob.scale = tuple(sc) if isinstance(sc, (list, tuple)) else (sc,) * 3
         ob.name = '%s.%s' % (e['piece'], len(col.objects))
         col.objects.link(ob)
     return len(data)

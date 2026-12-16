@@ -19,6 +19,11 @@ scale 0.5 to 1.3; big merged blocks are packed with several houses); the terrain
 retaining pad is added down to the slope; well and market in the widest open place; three watch towers on the high ground.
 `hill_layout.json` holds every placement (house floors at `z`, `pad` z range, `unreal` block) and the terrain grid description;
 `hill_terrain.npy` is the 2 m height grid (float32, rows south to north). `ref/hill_plan_check.png` shows the footprints on the map.
+House variety (Gabe: no copy-paste houses, more than hip roofs): each footprint gets one of 8 house types: the tribal timber house stretched, squashed,
+mirrored and made taller or squatter; the Gjirokaster-style tower house (stone ground storey with the timber house jutting above); or a
+castle-kit stone body (1 or 2 storeys, stretched to the lot) under a new roof from `../roofs.py`: gable, lean-to (shed), flat terrace with
+parapet and awning, cone (tent), stepped two-tier, or cross gable (`preview/roofs.jpg`). Lanterns, banner poles and totems stand by some doors.
+`hill_layout.json` lists every part as its own entry (`kind` says the house type, `scale` may be [x, y, z], a negative x means mirrored).
 Previews: `preview/town_hero.jpg`, `town_street.jpg`. `ground_hill.png` is the lane/earth/grass texture made from the same map.
 
 ## Rebuild
