@@ -1744,7 +1744,7 @@
    "mirror_x": false
   },
   {
-   "piece": "SM_Elf_Hollow_Tree_Hall_Door",
+   "piece": "SM_Elf_Star_Hall_Base",
    "location_cm": [
     3600,
     1750,
@@ -1754,7 +1754,7 @@
    "mirror_x": false
   },
   {
-   "piece": "SM_Elf_Hollow_Tree_Hall_Mid",
+   "piece": "SM_Elf_Star_Hall_Mid",
    "location_cm": [
     3600,
     1750,
