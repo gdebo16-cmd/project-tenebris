@@ -1,0 +1,345 @@
+[
+ {
+  "name": "DC_Wall_4m",
+  "tris": 109020,
+  "size_cm": [
+   400,
+   200,
+   600
+  ],
+  "slots": [
+   "M_Stone_Megascans"
+  ]
+ },
+ {
+  "name": "DC_Wall_Slit_4m",
+  "tris": 105418,
+  "size_cm": [
+   400,
+   200,
+   600
+  ],
+  "slots": [
+   "M_Stone_Megascans"
+  ]
+ },
+ {
+  "name": "DC_Wall_Postern_4m",
+  "tris": 105834,
+  "size_cm": [
+   401,
+   201,
+   601
+  ],
+  "slots": [
+   "M_Stone_Megascans"
+  ]
+ },
+ {
+  "name": "DC_Wallwalk_4m",
+  "tris": 29324,
+  "size_cm": [
+   400,
+   229,
+   192
+  ],
+  "slots": [
+   "M_Stone_Megascans"
+  ]
+ },
+ {
+  "name": "DC_Tower_Base_6m",
+  "tris": 386464,
+  "size_cm": [
+   660,
+   656,
+   401
+  ],
+  "slots": [
+   "M_Stone_Megascans"
+  ]
+ },
+ {
+  "name": "DC_Tower_Door_6m",
+  "tris": 387534,
+  "size_cm": [
+   660,
+   655,
+   400
+  ],
+  "slots": [
+   "M_Stone_Megascans"
+  ]
+ },
+ {
+  "name": "DC_Tower_Mid_6m",
+  "tris": 241622,
+  "size_cm": [
+   605,
+   605,
+   301
+  ],
+  "slots": [
+   "M_Stone_Megascans"
+  ]
+ },
+ {
+  "name": "DC_Tower_Window_6m",
+  "tris": 242612,
+  "size_cm": [
+   604,
+   605,
+   301
+  ],
+  "slots": [
+   "M_Stone_Megascans"
+  ]
+ },
+ {
+  "name": "DC_Tower_Plain_6m",
+  "tris": 241626,
+  "size_cm": [
+   604,
+   605,
+   301
+  ],
+  "slots": [
+   "M_Stone_Megascans"
+  ]
+ },
+ {
+  "name": "DC_Tower_Top_6m",
+  "tris": 357218,
+  "size_cm": [
+   768,
+   768,
+   431
+  ],
+  "slots": [
+   "M_Stone_Megascans"
+  ]
+ },
+ {
+  "name": "DC_Tower_Roof_6m",
+  "tris": 53448,
+  "size_cm": [
+   790,
+   790,
+   635
+  ],
+  "slots": [
+   "M_Wood_Dark",
+   "M_Shingle",
+   "M_Iron"
+  ]
+ },
+ {
+  "name": "DC_Gate_Lower",
+  "tris": 520926,
+  "size_cm": [
+   1003,
+   675,
+   635
+  ],
+  "slots": [
+   "M_Stone_Megascans"
+  ]
+ },
+ {
+  "name": "DC_Gate_Upper",
+  "tris": 499546,
+  "size_cm": [
+   1087,
+   688,
+   531
+  ],
+  "slots": [
+   "M_Stone_Megascans"
+  ]
+ },
+ {
+  "name": "DC_Portcullis",
+  "tris": 4872,
+  "size_cm": [
+   370,
+   20,
+   401
+  ],
+  "slots": [
+   "M_Wood_Dark",
+   "M_Iron"
+  ]
+ },
+ {
+  "name": "DC_Door_Leaf_Postern",
+  "tris": 880,
+  "size_cm": [
+   130,
+   15,
+   230
+  ],
+  "slots": [
+   "M_Wood_Door",
+   "M_Iron"
+  ]
+ },
+ {
+  "name": "DC_Door_Leaf_Gate",
+  "tris": 2024,
+  "size_cm": [
+   185,
+   21,
+   360
+  ],
+  "slots": [
+   "M_Wood_Door",
+   "M_Iron"
+  ]
+ },
+ {
+  "name": "DC_Keep_Wall_4m",
+  "tris": 47656,
+  "size_cm": [
+   400,
+   226,
+   300
+  ],
+  "slots": [
+   "M_Stone_Megascans"
+  ]
+ },
+ {
+  "name": "DC_Keep_Wall_Slit_4m",
+  "tris": 46962,
+  "size_cm": [
+   400,
+   227,
+   300
+  ],
+  "slots": [
+   "M_Stone_Megascans"
+  ]
+ },
+ {
+  "name": "DC_Keep_Wall_Window_4m",
+  "tris": 42010,
+  "size_cm": [
+   400,
+   228,
+   301
+  ],
+  "slots": [
+   "M_Stone_Megascans"
+  ]
+ },
+ {
+  "name": "DC_Keep_Wall_Door_4m",
+  "tris": 41334,
+  "size_cm": [
+   400,
+   227,
+   300
+  ],
+  "slots": [
+   "M_Stone_Megascans"
+  ]
+ },
+ {
+  "name": "DC_Keep_Corner",
+  "tris": 26496,
+  "size_cm": [
+   202,
+   225,
+   300
+  ],
+  "slots": [
+   "M_Stone_Megascans"
+  ]
+ },
+ {
+  "name": "DC_Keep_Parapet_4m",
+  "tris": 39596,
+  "size_cm": [
+   400,
+   243,
+   280
+  ],
+  "slots": [
+   "M_Stone_Megascans"
+  ]
+ },
+ {
+  "name": "DC_Keep_Roof_4m",
+  "tris": 42404,
+  "size_cm": [
+   418,
+   1292,
+   593
+  ],
+  "slots": [
+   "M_Shingle",
+   "M_Wood_Dark",
+   "M_Iron"
+  ]
+ },
+ {
+  "name": "DC_Keep_Gable_Crowstep",
+  "tris": 154136,
+  "size_cm": [
+   1283,
+   120,
+   600
+  ],
+  "slots": [
+   "M_Stone_Megascans"
+  ]
+ },
+ {
+  "name": "DC_Forestair_3m",
+  "tris": 2816,
+  "size_cm": [
+   481,
+   230,
+   350
+  ],
+  "slots": [
+   "M_Stone_Megascans"
+  ]
+ },
+ {
+  "name": "DC_Stair_Rampart_3m",
+  "tris": 1408,
+  "size_cm": [
+   361,
+   126,
+   303
+  ],
+  "slots": [
+   "M_Stone_Megascans"
+  ]
+ },
+ {
+  "name": "DC_Stair_Landing",
+  "tris": 9700,
+  "size_cm": [
+   201,
+   202,
+   350
+  ],
+  "slots": [
+   "M_Stone_Megascans"
+  ]
+ },
+ {
+  "name": "DC_Rune_Plaque_2m",
+  "tris": 11972,
+  "size_cm": [
+   200,
+   15,
+   60
+  ],
+  "slots": [
+   "M_Stone_Megascans"
+  ]
+ }
+]

@@ -1,0 +1,536 @@
+[
+ {
+  "name": "DCI_Wall_Stone",
+  "tris": 59378,
+  "size_cm": [
+   403,
+   96,
+   302
+  ],
+  "slots": [
+   "M_DwarfCastleInt_Stone"
+  ]
+ },
+ {
+  "name": "DCI_Wall_Door",
+  "tris": 53236,
+  "size_cm": [
+   402,
+   96,
+   305
+  ],
+  "slots": [
+   "M_DwarfCastleInt_Stone"
+  ]
+ },
+ {
+  "name": "DCI_Wall_Window",
+  "tris": 58544,
+  "size_cm": [
+   402,
+   104,
+   302
+  ],
+  "slots": [
+   "M_DwarfCastleInt_Stone",
+   "M_DwarfCastleInt_Metal"
+  ]
+ },
+ {
+  "name": "DCI_Wall_Arch_Wide",
+  "tris": 32224,
+  "size_cm": [
+   402,
+   96,
+   320
+  ],
+  "slots": [
+   "M_DwarfCastleInt_Stone"
+  ]
+ },
+ {
+  "name": "DCI_Wall_Half",
+  "tris": 19496,
+  "size_cm": [
+   402,
+   102,
+   129
+  ],
+  "slots": [
+   "M_DwarfCastleInt_Stone"
+  ]
+ },
+ {
+  "name": "DCI_Pillar_Stout",
+  "tris": 40376,
+  "size_cm": [
+   105,
+   105,
+   300
+  ],
+  "slots": [
+   "M_DwarfCastleInt_Stone"
+  ]
+ },
+ {
+  "name": "DCI_Hall_Pillar_6m",
+  "tris": 90456,
+  "size_cm": [
+   110,
+   110,
+   615
+  ],
+  "slots": [
+   "M_DwarfCastleInt_Stone"
+  ]
+ },
+ {
+  "name": "DCI_Floor_Flagstone_4x4",
+  "tris": 20012,
+  "size_cm": [
+   400,
+   400,
+   35
+  ],
+  "slots": [
+   "M_DwarfCastleInt_Floor"
+  ]
+ },
+ {
+  "name": "DCI_Floor_Plank_4x4",
+  "tris": 792,
+  "size_cm": [
+   400,
+   400,
+   50
+  ],
+  "slots": [
+   "M_DwarfCastleInt_Floor",
+   "M_DwarfCastleInt_Timber"
+  ]
+ },
+ {
+  "name": "DCI_Floor_Plank_Stair_4x4",
+  "tris": 968,
+  "size_cm": [
+   399,
+   420,
+   35
+  ],
+  "slots": [
+   "M_DwarfCastleInt_Floor",
+   "M_DwarfCastleInt_Timber"
+  ]
+ },
+ {
+  "name": "DCI_Gallery_4m",
+  "tris": 2672,
+  "size_cm": [
+   415,
+   204,
+   233
+  ],
+  "slots": [
+   "M_DwarfCastleInt_Floor",
+   "M_DwarfCastleInt_Timber",
+   "M_DwarfCastleInt_Stone",
+   "M_DwarfCastleInt_Trim"
+  ]
+ },
+ {
+  "name": "DCI_Rail_4m",
+  "tris": 2012,
+  "size_cm": [
+   414,
+   14,
+   118
+  ],
+  "slots": [
+   "M_DwarfCastleInt_Timber",
+   "M_DwarfCastleInt_Trim"
+  ]
+ },
+ {
+  "name": "DCI_Ceiling_Beams_4x4",
+  "tris": 48984,
+  "size_cm": [
+   400,
+   422,
+   53
+  ],
+  "slots": [
+   "M_DwarfCastleInt_Timber",
+   "M_DwarfCastleInt_Floor"
+  ]
+ },
+ {
+  "name": "DCI_Ceiling_Vault_4x4",
+  "tris": 61308,
+  "size_cm": [
+   460,
+   430,
+   180
+  ],
+  "slots": [
+   "M_DwarfCastleInt_Stone"
+  ]
+ },
+ {
+  "name": "DCI_Truss_Hammerbeam_8m",
+  "tris": 120900,
+  "size_cm": [
+   870,
+   70,
+   469
+  ],
+  "slots": [
+   "M_DwarfCastleInt_Timber",
+   "M_DwarfCastleInt_Metal",
+   "M_DwarfCastleInt_Stone"
+  ]
+ },
+ {
+  "name": "DCI_Stair_Straight_3m",
+  "tris": 4112,
+  "size_cm": [
+   407,
+   180,
+   403
+  ],
+  "slots": [
+   "M_DwarfCastleInt_Stone",
+   "M_DwarfCastleInt_Timber"
+  ]
+ },
+ {
+  "name": "DCI_Stair_Switchback_3m",
+  "tris": 1300,
+  "size_cm": [
+   399,
+   370,
+   375
+  ],
+  "slots": [
+   "M_DwarfCastleInt_Stone",
+   "M_DwarfCastleInt_Timber"
+  ]
+ },
+ {
+  "name": "DCI_Stair_Spiral_3m",
+  "tris": 18936,
+  "size_cm": [
+   310,
+   310,
+   390
+  ],
+  "slots": [
+   "M_DwarfCastleInt_Stone",
+   "M_DwarfCastleInt_Timber",
+   "M_DwarfCastleInt_Metal"
+  ]
+ },
+ {
+  "name": "DCI_Stair_Grand_3m",
+  "tris": 3344,
+  "size_cm": [
+   550,
+   430,
+   477
+  ],
+  "slots": [
+   "M_DwarfCastleInt_Stone",
+   "M_DwarfCastleInt_Metal",
+   "M_DwarfCastleInt_Trim"
+  ]
+ },
+ {
+  "name": "DCI_Stair_Loft_Timber",
+  "tris": 2032,
+  "size_cm": [
+   258,
+   106,
+   399
+  ],
+  "slots": [
+   "M_DwarfCastleInt_Timber"
+  ]
+ },
+ {
+  "name": "DCI_Hearth_Great",
+  "tris": 26868,
+  "size_cm": [
+   402,
+   137,
+   302
+  ],
+  "slots": [
+   "M_DwarfCastleInt_Stone",
+   "M_DwarfCastleInt_Metal",
+   "M_DwarfCastleInt_Timber",
+   "M_DwarfCastleInt_Glow"
+  ]
+ },
+ {
+  "name": "DCI_Forge",
+  "tris": 5932,
+  "size_cm": [
+   403,
+   180,
+   326
+  ],
+  "slots": [
+   "M_DwarfCastleInt_Stone",
+   "M_DwarfCastleInt_Glow",
+   "M_DwarfCastleInt_Metal",
+   "M_DwarfCastleInt_Timber.001",
+   "M_DwarfCastleInt_Fabric",
+   "M_DwarfCastleInt_Timber"
+  ]
+ },
+ {
+  "name": "DCI_Brazier_Iron",
+  "tris": 404,
+  "size_cm": [
+   73,
+   70,
+   91
+  ],
+  "slots": [
+   "M_DwarfCastleInt_Metal",
+   "M_DwarfCastleInt_Timber",
+   "M_DwarfCastleInt_Glow"
+  ]
+ },
+ {
+  "name": "DCI_Sconce_Iron",
+  "tris": 232,
+  "size_cm": [
+   18,
+   49,
+   84
+  ],
+  "slots": [
+   "M_DwarfCastleInt_Metal",
+   "M_DwarfCastleInt_Timber",
+   "M_DwarfCastleInt_Glow"
+  ]
+ },
+ {
+  "name": "DCI_Chandelier_Iron",
+  "tris": 1936,
+  "size_cm": [
+   170,
+   170,
+   183
+  ],
+  "slots": [
+   "M_DwarfCastleInt_Metal",
+   "M_DwarfCastleInt_Trim",
+   "M_DwarfCastleInt_Glow",
+   "M_DwarfCastleInt_Timber"
+  ]
+ },
+ {
+  "name": "DCI_Table_Long",
+  "tris": 7732,
+  "size_cm": [
+   360,
+   102,
+   81
+  ],
+  "slots": [
+   "M_DwarfCastleInt_Timber",
+   "M_DwarfCastleInt_Metal"
+  ]
+ },
+ {
+  "name": "DCI_Bench",
+  "tris": 272,
+  "size_cm": [
+   340,
+   36,
+   50
+  ],
+  "slots": [
+   "M_DwarfCastleInt_Timber"
+  ]
+ },
+ {
+  "name": "DCI_Stool",
+  "tris": 164,
+  "size_cm": [
+   46,
+   45,
+   50
+  ],
+  "slots": [
+   "M_DwarfCastleInt_Timber"
+  ]
+ },
+ {
+  "name": "DCI_Chair",
+  "tris": 308,
+  "size_cm": [
+   52,
+   52,
+   126
+  ],
+  "slots": [
+   "M_DwarfCastleInt_Timber",
+   "M_DwarfCastleInt_Fabric"
+  ]
+ },
+ {
+  "name": "DCI_Throne",
+  "tris": 15726,
+  "size_cm": [
+   170,
+   130,
+   257
+  ],
+  "slots": [
+   "M_DwarfCastleInt_Stone",
+   "M_DwarfCastleInt_Timber",
+   "M_DwarfCastleInt_Fabric",
+   "M_DwarfCastleInt_Trim"
+  ]
+ },
+ {
+  "name": "DCI_Bed_Box",
+  "tris": 572,
+  "size_cm": [
+   209,
+   112,
+   125
+  ],
+  "slots": [
+   "M_DwarfCastleInt_Timber",
+   "M_DwarfCastleInt_Fur",
+   "M_DwarfCastleInt_Fabric"
+  ]
+ },
+ {
+  "name": "DCI_Chest",
+  "tris": 220,
+  "size_cm": [
+   100,
+   59,
+   63
+  ],
+  "slots": [
+   "M_DwarfCastleInt_Timber",
+   "M_DwarfCastleInt_Metal",
+   "M_DwarfCastleInt_Trim"
+  ]
+ },
+ {
+  "name": "DCI_Shelf_Wall",
+  "tris": 1592,
+  "size_cm": [
+   202,
+   35,
+   221
+  ],
+  "slots": [
+   "M_DwarfCastleInt_Timber",
+   "M_DwarfCastleInt_Pottery",
+   "M_DwarfCastleInt_Fabric",
+   "M_DwarfCastleInt_Trim"
+  ]
+ },
+ {
+  "name": "DCI_Weapon_Rack",
+  "tris": 1316,
+  "size_cm": [
+   206,
+   20,
+   206
+  ],
+  "slots": [
+   "M_DwarfCastleInt_Timber",
+   "M_DwarfCastleInt_Metal"
+  ]
+ },
+ {
+  "name": "DCI_Armor_Stand",
+  "tris": 952,
+  "size_cm": [
+   94,
+   70,
+   193
+  ],
+  "slots": [
+   "M_DwarfCastleInt_Timber",
+   "M_DwarfCastleInt_Metal",
+   "M_DwarfCastleInt_Trim"
+  ]
+ },
+ {
+  "name": "DCI_Barrel",
+  "tris": 428,
+  "size_cm": [
+   81,
+   80,
+   90
+  ],
+  "slots": [
+   "M_DwarfCastleInt_Timber",
+   "M_DwarfCastleInt_Metal"
+  ]
+ },
+ {
+  "name": "DCI_Crates",
+  "tris": 456,
+  "size_cm": [
+   147,
+   82,
+   125
+  ],
+  "slots": [
+   "M_DwarfCastleInt_Timber",
+   "M_DwarfCastleInt_Metal"
+  ]
+ },
+ {
+  "name": "DCI_Banner_Hanging",
+  "tris": 752,
+  "size_cm": [
+   142,
+   10,
+   276
+  ],
+  "slots": [
+   "M_DwarfCastleInt_Metal",
+   "M_DwarfCastleInt_Trim",
+   "M_DwarfCastleInt_Fabric"
+  ]
+ },
+ {
+  "name": "DCI_Rug_Woven",
+  "tris": 16896,
+  "size_cm": [
+   240,
+   160,
+   3
+  ],
+  "slots": [
+   "M_DwarfCastleInt_Fabric"
+  ]
+ },
+ {
+  "name": "DCI_Tableware",
+  "tris": 824,
+  "size_cm": [
+   120,
+   83,
+   26
+  ],
+  "slots": [
+   "M_DwarfCastleInt_Trim",
+   "M_DwarfCastleInt_Fur",
+   "M_DwarfCastleInt_Pottery",
+   "M_DwarfCastleInt_Metal",
+   "M_DwarfCastleInt_Timber.001"
+  ]
+ }
+]
