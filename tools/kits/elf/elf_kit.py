@@ -434,8 +434,8 @@ def frame_matrix(px, py, nx, ny):
 
 
 # ---------------------------------------------------------------- organic: tubes, leaves, bark
-def tube(pc, pts, radii, seg=8, mat=TIM, wobble=0.13, cap=True):
-    """A bark root or branch swept along a path, with uneven radius."""
+def tube(pc, pts, radii, seg=8, mat=TIM, wobble=0.13, cap=True, bark=0.0, ridges=5, twist=0.22):
+    """A bark root or branch swept along a path, with uneven radius. bark > 0 adds twisting bark ridges."""
     if mat == TIM and getattr(pc, "marble", False):  # living marble: the grown wood is white marble
         mat = WALL
     P = [Vector(p) for p in pts]
@@ -453,6 +453,8 @@ def tube(pc, pts, radii, seg=8, mat=TIM, wobble=0.13, cap=True):
             a = TAU * k / seg
             d = nrm * math.cos(a) + b * math.sin(a)
             w = 1 + wobble * noise.noise(P[i] * 0.045 + d * 1.3)
+            if bark:
+                w *= 1 + bark * (0.5 * math.cos(ridges * a + twist * i) + 0.25 * math.cos(2 * ridges * a + 1.7 * twist * i + 1.0))
             row.append(pc.v(P[i] + d * radii[i] * w))
         rings.append(row)
     bm = pc.bm
@@ -803,13 +805,53 @@ def grown_wall(pc, loop, H, T, openings, core_mat=TIM, strand_gap=19.0, periodic
         if isinstance(loop, Line):  # straight walls: keep strands inside the piece so walls butt cleanly
             ss = [min(max(sv, rad0 + 2), L - rad0 - 2) for sv in ss]
         pts, rad = [], []
+        knots = [rng.uniform(0.1, 0.9) * H for _ in range(rng.choice((0, 1, 1, 2)))]
         for j, (sv, z) in enumerate(zip(ss, zs)):
             p, nn = loop.pn(sv)
             r = rad0 * (1 + 0.25 * math.sin(z * 0.03 + k))
+            for zk in knots:  # knotted, swollen nodes like an old root
+                r *= 1 + 0.38 * math.exp(-((z - zk) / 13.0) ** 2)
             off = T / 2 - 4 + r * 0.75 + 2.5 * noise.noise(Vector((k * 0.7, z * 0.02, 0.0)))
             pts.append((p[0] + nn[0] * off, p[1] + nn[1] * off, z))
             rad.append(r)
-        tube(pc, pts, rad, seg=9, wobble=0.18)
+        tube(pc, pts, rad, seg=14, wobble=0.14, bark=0.14, ridges=rng.choice((4, 5, 6)), twist=rng.uniform(0.15, 0.35) * rng.choice((-1, 1)))
+        if rng.random() < 0.42:  # a side root peels off, crosses over its neighbours and tapers to a point
+            j0 = rng.randint(4, rows - 10)
+            ln = rng.randint(7, 13)
+            up = rng.choice((1, 1, -1))
+            ds = rng.uniform(35, 85) * rng.choice((-1, 1))
+            bp, br = [], []
+            for q in range(ln):
+                t = q / (ln - 1)
+                j = min(rows, max(0, j0 + up * q))
+                z = zs[j]
+                sv = clamp(ss[j0] + ds * (t ** 1.3), z, rad0 * 0.5, ss[j0] + ds)
+                if isinstance(loop, Line):
+                    sv = min(max(sv, rad0 + 2), L - rad0 - 2)
+                p, nn = loop.pn(sv)
+                r = rad0 * 0.72 * (1 - t) ** 0.8 + 0.8
+                off = T / 2 - 4 + rad0 * 1.1 + r * 0.6 + 6 * math.sin(math.pi * t)
+                bp.append((p[0] + nn[0] * off, p[1] + nn[1] * off, z))
+                br.append(r)
+            for _ in range(2):  # smooth out kinks where the root steers round an opening
+                bp = [bp[0]] + [tuple((bp[q - 1][c] + 2 * bp[q][c] + bp[q + 1][c]) / 4 for c in range(3)) for q in range(1, len(bp) - 1)] + [bp[-1]]
+            tube(pc, bp, br, seg=10, wobble=0.12, bark=0.12, ridges=4)
+        if rng.random() < 0.14:  # a curling vine tendril with a few leaves
+            j0 = rng.randint(3, rows - 6)
+            p, nn = loop.pn(ss[j0])
+            tg = loop.pn(ss[j0] + 1)[0]
+            tx, ty = tg[0] - p[0], tg[1] - p[1]
+            m = math.hypot(tx, ty) or 1
+            tx, ty = tx / m, ty / m
+            sd = rng.choice((-1, 1))
+            base = Vector((p[0] + nn[0] * (T / 2 + rad0), p[1] + nn[1] * (T / 2 + rad0), zs[j0]))
+            cp = []
+            for q in range(12):
+                a = q * 0.62
+                rr = 22 * (1 - q / 14)
+                cp.append(base + Vector((tx * sd * rr * math.sin(a) + nn[0] * (4 + q * 1.4), ty * sd * rr * math.sin(a) + nn[1] * (4 + q * 1.4), rr * (1 - math.cos(a)) * 0.8 + q * 2.0)))
+            tube(pc, cp, [2.6 * (1 - q / 12) + 0.5 for q in range(12)], seg=6, wobble=0.05)
+            leaf_cluster(pc, cp[4], (nn[0], nn[1], 0.5), count=4, size=10, spread=1.2)
     if top_rope:  # two twisted strands binding the top, the roof sits on them
         for ph in (0.0, math.pi):
             pts, rad = [], []
