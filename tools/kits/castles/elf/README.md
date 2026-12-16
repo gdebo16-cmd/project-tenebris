@@ -48,6 +48,9 @@ and living marble trees: twisted marble strands with spreading roots, sprigs and
 
 - Hexagon towers (Gabe: centred doors, faces curved inward): `Tower_Hex_Door/Base/Mid/Top/Spire`. Six corners R 360, each face hollowed 40 cm over its middle 190 cm, centred pointed door (Door level, faces -y) or lancet window (Mid) on every face, marble tree at each corner, six-lobed spire. Stack every 400. Cornice corbels now only sit on faces that are long enough.
 
+- Star roofs: `Tower_Star_Spire` / `Tower_Hex_Spire` now have a sharp six-pointed star eave (straight point-to-valley edges, upturned points, crisp up the roof) via `star_surface()`.
+- Showcase: `showcase_town.py <castle_fbx> <elf_kit_fbx> <out> [test|final|street|layout]` lays the castle set plus the elf kit (PR 21 FBX, unchanged) out as a walled castle with a street, plaza and town; writes `elf_town_layout.json` (piece, location cm, yaw) for rebuilding in Unreal. Pictures in preview/elf_town_*.jpg. Interiors are not visible in this layout.
+
 ## Known weak spots
 Preview shaders are stand-ins (blotchy marble). Vault is still a shell under the web (not fully open). Palace roof is the plain elf gable roof. Great window glass is flat behind the tracery.
 Spiral stair treads are plain wedges. Contact sheets crop wide rows: use the assembled pictures in preview/. Star tower plan is not on the palace/gate pieces (they stay rectangular).

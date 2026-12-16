@@ -402,20 +402,22 @@ def make_tower_belvedere(name="SM_ElfCastle_Tower_Round_Belvedere"):
     return pc.finish("Towers")
 
 
-def spire(pc, A, Ht, ribs=8, tails=44, kind="bell", lobes=(0, 0.0)):
+def spire(pc, A, Ht, ribs=8, tails=44, kind="bell", lobes=(0, 0.0), surf=None):
     """v15 elf roofs: bell = slender bell spire with up-curled eaves; petal = ogee petal spire with eight lobes. Slate leaf tiles,
     marble ribs spiralling up, gold finial (same profiles as the elf kit's roof_shape)."""
-    if kind == "bell":
+    if surf is not None:
+        P_ = surf
+    elif kind == "bell":
         P_ = dome_surface(A, A, 0, Ht, 58, 2.15, 0.0, lobes=lobes)
     else:
         P_ = dome_surface(A, A, 0, Ht * 1.08, 46, 1.9, 0.34, lobes=lobes if lobes[0] else (8, 0.07))
-    dome_solid(pc, P_, 12, K=96, M=34)
+    dome_solid(pc, P_, 12, K=144 if surf else 96, M=40 if surf else 34)
     dome_tiles(pc, P_, A, A)
     for k in range(ribs):
         c = []
         for i in range(34):
             sv = 0.02 + 0.95 * i / 33
-            c.append(P_(TAU * k / ribs + 1.0 * sv, sv) + Vector((0, 0, 6)))
+            c.append(P_(TAU * k / ribs + (0.0 if surf else 1.0 * sv), sv) + Vector((0, 0, 6)))
         tube(pc, c, [9 - 7 * i / 33 for i in range(34)], seg=7, mat=WALL)
         for sv_i in (8, 16, 24):
             leaf_cluster(pc, c[sv_i], Vector((math.cos(TAU * k / ribs), math.sin(TAU * k / ribs), 0.8)), count=5, size=14)
@@ -487,6 +489,19 @@ def star_trunks(pc, H, roots=False):
         marble_trunk(pc, x, y, 0, H, 32, strands=6, turns=1.0, rfn=lambda u: 1.0, roots=roots, leaves=False, sprig=False, phase=0.7 * k, nroots=3, root_reach=1.4, root_k=0.2)
 
 
+def star_surface(a_in, a_out, H, z0=0.0, flick=50.0, power=1.9, hold=0.45):
+    """Roof surface whose eave is a sharp six-pointed star (straight edges from point to valley), the points staying crisp well up the
+    roof and upturned at the eave, then drawn to one needle."""
+    def P(th, s):
+        w = (th / (TAU / 6) + 0.5) % 1.0 - 0.5
+        tri = 1.0 - 2.0 * abs(w)           # 1 on a point, 0 in a valley
+        rho = (1 - s) ** power
+        r = rho * (a_in + (a_out - a_in) * tri * (1 - s) ** hold)
+        z = z0 + H * s ** 1.12 + flick * max(0.0, 1 - s / 0.11) ** 2 + 110 * tri * max(0.0, 1 - s / 0.22) ** 2
+        return Vector((r * math.cos(th), r * math.sin(th), z))
+    return P
+
+
 def make_tower_star(name, kind):
     pc = Piece(name)
     H = G
@@ -537,7 +552,7 @@ def make_tower_star_spire(name="SM_ElfCastle_Tower_Star_Spire"):
     """A six-lobed bell spire: the eave is a six-pointed star that matches the tower plan, drawn up to a gold finial."""
     pc = Piece(name)
     pc.push(Matrix.Translation((0, 0, 0)))
-    spire(pc, 330.0, 1050.0, ribs=6, tails=0, kind="bell", lobes=(6, 0.30))
+    spire(pc, 470.0, 1100.0, ribs=6, tails=0, surf=star_surface(235.0, 470.0, 1100.0))
     pc.pop()
     pc.hull_pts([(x, y, z) for x, y in star_plan(SR_OUT + 60, SR_IN)[::2] for z in (0, 30)])
     HEIGHT[name] = 1150
@@ -642,7 +657,7 @@ def make_tower_hex_top(name="SM_ElfCastle_Tower_Hex_Top"):
 
 def make_tower_hex_spire(name="SM_ElfCastle_Tower_Hex_Spire"):
     pc = Piece(name)
-    spire(pc, 357.0, 1050.0, ribs=6, tails=0, kind="bell", lobes=(6, 0.12))
+    spire(pc, 450.0, 1100.0, ribs=6, tails=0, surf=star_surface(300.0, 450.0, 1100.0))
     pc.hull_pts([(x, y, z) for x, y in hex_plan(1.2)[0::3] for z in (0, 30)])
     HEIGHT[name] = 1150
     return pc.finish("Towers")

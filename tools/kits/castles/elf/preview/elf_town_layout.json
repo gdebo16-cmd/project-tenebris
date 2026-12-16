@@ -1,0 +1,1107 @@
+{
+ "units": "cm",
+ "axes": "Blender: X east, Y north (gate faces -Y), Z up; yaw about Z, degrees counter-clockwise",
+ "note": "pieces are the exported FBX of the elf castle set and the elf kit; one actor per entry",
+ "pieces": [
+  {
+   "piece": "SM_ElfCastle_Wall_Straight_400x800",
+   "location_cm": [
+    -1600,
+    0,
+    0
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Wall_Window_400x800",
+   "location_cm": [
+    -1200,
+    0,
+    0
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Wall_Window_400x800",
+   "location_cm": [
+    1200,
+    0,
+    0
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Wall_Straight_400x800",
+   "location_cm": [
+    1600,
+    0,
+    0
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Gate_Arch_800x800",
+   "location_cm": [
+    0,
+    0,
+    0
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Gate_Walk_800x400",
+   "location_cm": [
+    0,
+    0,
+    800
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Palace_Wall_Straight_800x1200",
+   "location_cm": [
+    2000,
+    2400,
+    0
+   ],
+   "yaw_deg": 180,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Palace_Wall_GreatWindow_800x1200",
+   "location_cm": [
+    1200,
+    2400,
+    0
+   ],
+   "yaw_deg": 180,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Palace_Wall_GreatWindow_800x1200",
+   "location_cm": [
+    400,
+    2400,
+    0
+   ],
+   "yaw_deg": 180,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Palace_Wall_GreatWindow_800x1200",
+   "location_cm": [
+    -400,
+    2400,
+    0
+   ],
+   "yaw_deg": 180,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Palace_Wall_Straight_800x1200",
+   "location_cm": [
+    -1200,
+    2400,
+    0
+   ],
+   "yaw_deg": 180,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Wall_Straight_400x800",
+   "location_cm": [
+    2000,
+    0,
+    0
+   ],
+   "yaw_deg": 90,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Wall_Straight_400x800",
+   "location_cm": [
+    -2000,
+    2400,
+    0
+   ],
+   "yaw_deg": -90,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Wall_Window_400x800",
+   "location_cm": [
+    2000,
+    400,
+    0
+   ],
+   "yaw_deg": 90,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Wall_Window_400x800",
+   "location_cm": [
+    -2000,
+    2000,
+    0
+   ],
+   "yaw_deg": -90,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Wall_Straight_400x800",
+   "location_cm": [
+    2000,
+    800,
+    0
+   ],
+   "yaw_deg": 90,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Wall_Straight_400x800",
+   "location_cm": [
+    -2000,
+    1600,
+    0
+   ],
+   "yaw_deg": -90,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Wall_Window_400x800",
+   "location_cm": [
+    2000,
+    1200,
+    0
+   ],
+   "yaw_deg": 90,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Wall_Window_400x800",
+   "location_cm": [
+    -2000,
+    1200,
+    0
+   ],
+   "yaw_deg": -90,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Wall_Straight_400x800",
+   "location_cm": [
+    2000,
+    1600,
+    0
+   ],
+   "yaw_deg": 90,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Wall_Straight_400x800",
+   "location_cm": [
+    -2000,
+    800,
+    0
+   ],
+   "yaw_deg": -90,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Wall_Window_400x800",
+   "location_cm": [
+    2000,
+    2000,
+    0
+   ],
+   "yaw_deg": 90,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Wall_Window_400x800",
+   "location_cm": [
+    -2000,
+    400,
+    0
+   ],
+   "yaw_deg": -90,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Tower_Hex_Door",
+   "location_cm": [
+    -800,
+    -40,
+    0
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Tower_Hex_Mid",
+   "location_cm": [
+    -800,
+    -40,
+    400
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Tower_Hex_Mid",
+   "location_cm": [
+    -800,
+    -40,
+    800
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Tower_Hex_Spire",
+   "location_cm": [
+    -800,
+    -40,
+    1200
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Tower_Hex_Door",
+   "location_cm": [
+    800,
+    -40,
+    0
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Tower_Hex_Mid",
+   "location_cm": [
+    800,
+    -40,
+    400
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Tower_Hex_Mid",
+   "location_cm": [
+    800,
+    -40,
+    800
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Tower_Hex_Spire",
+   "location_cm": [
+    800,
+    -40,
+    1200
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Tower_Star_Door",
+   "location_cm": [
+    -2000,
+    0,
+    0
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Tower_Star_Mid",
+   "location_cm": [
+    -2000,
+    0,
+    400
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Tower_Star_Mid",
+   "location_cm": [
+    -2000,
+    0,
+    800
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Tower_Star_Spire",
+   "location_cm": [
+    -2000,
+    0,
+    1200
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Tower_Star_Door",
+   "location_cm": [
+    2000,
+    0,
+    0
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Tower_Star_Mid",
+   "location_cm": [
+    2000,
+    0,
+    400
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Tower_Star_Mid",
+   "location_cm": [
+    2000,
+    0,
+    800
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Tower_Star_Spire",
+   "location_cm": [
+    2000,
+    0,
+    1200
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Tower_Round_Door",
+   "location_cm": [
+    -2000,
+    2400,
+    0
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Tower_Round_Mid",
+   "location_cm": [
+    -2000,
+    2400,
+    400
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Tower_Round_Mid",
+   "location_cm": [
+    -2000,
+    2400,
+    800
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Tower_Round_Belvedere",
+   "location_cm": [
+    -2000,
+    2400,
+    1200
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Tower_Round_Door",
+   "location_cm": [
+    2000,
+    2400,
+    0
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Tower_Round_Mid",
+   "location_cm": [
+    2000,
+    2400,
+    400
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Tower_Round_Mid",
+   "location_cm": [
+    2000,
+    2400,
+    800
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Tower_Round_Spire",
+   "location_cm": [
+    2000,
+    2400,
+    1200
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Palace_Pillar_Tall_1200",
+   "location_cm": [
+    -1200,
+    2120,
+    0
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Palace_Pillar_Tall_1200",
+   "location_cm": [
+    0,
+    2120,
+    0
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Palace_Pillar_Tall_1200",
+   "location_cm": [
+    1200,
+    2120,
+    0
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Fountain_Marble_Tree",
+   "location_cm": [
+    0,
+    1100,
+    0
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Marble_Tree_Base",
+   "location_cm": [
+    -1400,
+    1300,
+    0
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Marble_Tree_Mid",
+   "location_cm": [
+    -1400,
+    1300,
+    400
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Marble_Tree_Mid",
+   "location_cm": [
+    -1400,
+    1300,
+    800
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Marble_Tree_Crown",
+   "location_cm": [
+    -1400,
+    1300,
+    1200
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Marble_Tree_Base",
+   "location_cm": [
+    1400,
+    1300,
+    0
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Marble_Tree_Mid",
+   "location_cm": [
+    1400,
+    1300,
+    400
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Marble_Tree_Mid",
+   "location_cm": [
+    1400,
+    1300,
+    800
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Marble_Tree_Crown",
+   "location_cm": [
+    1400,
+    1300,
+    1200
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Banner_Tall",
+   "location_cm": [
+    -600,
+    220,
+    0
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Brazier_Marble",
+   "location_cm": [
+    -1020.0,
+    520,
+    0
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Banner_Tall",
+   "location_cm": [
+    600,
+    220,
+    0
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Brazier_Marble",
+   "location_cm": [
+    1020.0,
+    520,
+    0
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Hollow_Tree_Door",
+   "location_cm": [
+    -1500,
+    -1500,
+    0
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Hollow_Tree_Mid",
+   "location_cm": [
+    -1500,
+    -1500,
+    400
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Roof_Swept_800x800",
+   "location_cm": [
+    -1500,
+    -1500,
+    400
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Hollow_Tree_Door",
+   "location_cm": [
+    1500,
+    -1800,
+    0
+   ],
+   "yaw_deg": 180,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Hollow_Tree_Mid",
+   "location_cm": [
+    1500,
+    -1800,
+    400
+   ],
+   "yaw_deg": 180,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Roof_LeafGable_800x800",
+   "location_cm": [
+    1500,
+    -1800,
+    400
+   ],
+   "yaw_deg": 180,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Hollow_Tree_Door",
+   "location_cm": [
+    -1500,
+    -2700,
+    0
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Hollow_Tree_Mid",
+   "location_cm": [
+    -1500,
+    -2700,
+    400
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Roof_LeafGable_800x800",
+   "location_cm": [
+    -1500,
+    -2700,
+    400
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Hollow_Tree_Door",
+   "location_cm": [
+    1500,
+    -3000,
+    0
+   ],
+   "yaw_deg": 180,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Hollow_Tree_Mid",
+   "location_cm": [
+    1500,
+    -3000,
+    400
+   ],
+   "yaw_deg": 180,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Roof_Swept_800x800",
+   "location_cm": [
+    1500,
+    -3000,
+    400
+   ],
+   "yaw_deg": 180,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Hollow_Tree_Door",
+   "location_cm": [
+    -1500,
+    -3900,
+    0
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Hollow_Tree_Mid",
+   "location_cm": [
+    -1500,
+    -3900,
+    400
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Roof_Swept_800x800",
+   "location_cm": [
+    -1500,
+    -3900,
+    400
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Hollow_Tree_Door",
+   "location_cm": [
+    1500,
+    -4200,
+    0
+   ],
+   "yaw_deg": 180,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Hollow_Tree_Mid",
+   "location_cm": [
+    1500,
+    -4200,
+    400
+   ],
+   "yaw_deg": 180,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Roof_LeafGable_800x800",
+   "location_cm": [
+    1500,
+    -4200,
+    400
+   ],
+   "yaw_deg": 180,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Pod_House",
+   "location_cm": [
+    -2700,
+    -2000,
+    0
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Pod_House",
+   "location_cm": [
+    2700,
+    -1800,
+    0
+   ],
+   "yaw_deg": 180,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Pod_House",
+   "location_cm": [
+    -2700,
+    -3400,
+    0
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Spire_Tower",
+   "location_cm": [
+    2900,
+    -3300,
+    0
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Spire_Tower",
+   "location_cm": [
+    -3000,
+    -4300,
+    0
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Pavilion_Round",
+   "location_cm": [
+    -1100,
+    -5200,
+    0
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Roof_Swept_800x800",
+   "location_cm": [
+    -1100,
+    -5200,
+    400
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Pavilion_Round",
+   "location_cm": [
+    1100,
+    -5200,
+    0
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Roof_Swept_800x800",
+   "location_cm": [
+    1100,
+    -5200,
+    400
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Star_Hall_Base",
+   "location_cm": [
+    0,
+    -6500,
+    0
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Star_Hall_Mid",
+   "location_cm": [
+    0,
+    -6500,
+    400
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Roof_Star_1200",
+   "location_cm": [
+    0,
+    -6500,
+    400
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_ElfCastle_Fountain_Marble_Tree",
+   "location_cm": [
+    0,
+    -4800,
+    0
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Lamp_Post",
+   "location_cm": [
+    -520,
+    -700,
+    0
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Lamp_Post",
+   "location_cm": [
+    520,
+    -700,
+    0
+   ],
+   "yaw_deg": 180,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Lamp_Post",
+   "location_cm": [
+    -520,
+    -1220,
+    0
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Lamp_Post",
+   "location_cm": [
+    520,
+    -1220,
+    0
+   ],
+   "yaw_deg": 180,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Lamp_Post",
+   "location_cm": [
+    -520,
+    -1740,
+    0
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Lamp_Post",
+   "location_cm": [
+    520,
+    -1740,
+    0
+   ],
+   "yaw_deg": 180,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Lamp_Post",
+   "location_cm": [
+    -520,
+    -2260,
+    0
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Lamp_Post",
+   "location_cm": [
+    520,
+    -2260,
+    0
+   ],
+   "yaw_deg": 180,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Lamp_Post",
+   "location_cm": [
+    -520,
+    -2780,
+    0
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Lamp_Post",
+   "location_cm": [
+    520,
+    -2780,
+    0
+   ],
+   "yaw_deg": 180,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Lamp_Post",
+   "location_cm": [
+    -520,
+    -3300,
+    0
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Lamp_Post",
+   "location_cm": [
+    520,
+    -3300,
+    0
+   ],
+   "yaw_deg": 180,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Lamp_Post",
+   "location_cm": [
+    -520,
+    -3820,
+    0
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Lamp_Post",
+   "location_cm": [
+    520,
+    -3820,
+    0
+   ],
+   "yaw_deg": 180,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Lamp_Post",
+   "location_cm": [
+    -520,
+    -4340,
+    0
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Lamp_Post",
+   "location_cm": [
+    520,
+    -4340,
+    0
+   ],
+   "yaw_deg": 180,
+   "mirror_x": false
+  }
+ ]
+}
