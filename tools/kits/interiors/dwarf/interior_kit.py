@@ -1575,6 +1575,14 @@ def build(name, fn):
         idx = slots.index(sl)
         for p in tmp.polygons: p.material_index = idx
         big.from_mesh(tmp); bpy.data.meshes.remove(tmp)
+    # every shell outward (no inside-out faces, so no holes with backface culling), then 1 UV = 1 m box projection
+    bmesh.ops.recalc_face_normals(big, faces=list(big.faces))
+    uvl = big.loops.layers.uv.new('UVMap')
+    for f in big.faces:
+        n = f.normal; ax = max(range(3), key=lambda i: abs(n[i]))
+        for l in f.loops:
+            c = l.vert.co
+            l[uvl].uv = ((c.y, c.z) if ax == 0 else (c.x, c.z) if ax == 1 else (c.x, c.y))
     big.to_mesh(me); big.free()
     for sl in slots:
         me.materials.append(SLOT_MATS[sl])
