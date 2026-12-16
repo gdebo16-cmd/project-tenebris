@@ -153,7 +153,7 @@ def city():
         put('OC_Roof_Gable_8x8m', 38, y, 10, -90)
     # shops with roof terraces along the west side
     house_row(-32, (-4, -12, -20, -28), 1, ['Wall_Shopfront_8m', 'Wall_Shopfront_8m', 'Wall_Door_8m', 'Wall_Shopfront_8m'],
-              ['Wall_Upper_Window_8m', 'Wall_Wide_Window_8m'], porch=(2,))
+              ['Wall_Upper_Window_8m', 'Wall_Wide_Window_8m'], shop_terrace=True)
     put('OC_Market_Stall_4m', -22, -8, 0, 90)
     put('OC_Market_Stall_4m', -22, -16, 0, 90)
     put('OC_Market_Stall_4m', -22, -24, 0, 90)

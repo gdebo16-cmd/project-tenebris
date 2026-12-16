@@ -1,7 +1,7 @@
 {
  "name": "Olympus model town (white marble castle + Olympus city)",
  "note": "Blender is Z-up, metres, rotation anticlockwise from above. Unreal: X = x*100, Y = -y*100, Z = z*100 (cm), Yaw = -rz (standard FBX import with Convert Scene on). Every piece stays its own actor.",
- "count": 263,
+ "count": 262,
  "pieces": [
   {
    "mesh": "SM_WM_Citadel_Wall_8m",
@@ -4484,8 +4484,8 @@
    }
   },
   {
-   "mesh": "SM_OC_Roof_Gable_8x8m",
-   "fbx": "olympus-city/fbx/roofs/SM_OC_Roof_Gable_8x8m.fbx",
+   "mesh": "SM_OC_Roof_Terrace_8x8m",
+   "fbx": "olympus-city/fbx/roofs/SM_OC_Roof_Terrace_8x8m.fbx",
    "blender": {
     "loc_m": [
      -36.0,
@@ -4544,8 +4544,8 @@
    }
   },
   {
-   "mesh": "SM_OC_Roof_Gable_8x8m",
-   "fbx": "olympus-city/fbx/roofs/SM_OC_Roof_Gable_8x8m.fbx",
+   "mesh": "SM_OC_Roof_Terrace_8x8m",
+   "fbx": "olympus-city/fbx/roofs/SM_OC_Roof_Terrace_8x8m.fbx",
    "blender": {
     "loc_m": [
      -36.0,
@@ -4604,8 +4604,8 @@
    }
   },
   {
-   "mesh": "SM_OC_Roof_Gable_8x8m",
-   "fbx": "olympus-city/fbx/roofs/SM_OC_Roof_Gable_8x8m.fbx",
+   "mesh": "SM_OC_Roof_Terrace_8x8m",
+   "fbx": "olympus-city/fbx/roofs/SM_OC_Roof_Terrace_8x8m.fbx",
    "blender": {
     "loc_m": [
      -36.0,
@@ -4619,26 +4619,6 @@
      -3600.0,
      2000.0,
      1000.0
-    ],
-    "yaw_deg": -90.0
-   }
-  },
-  {
-   "mesh": "SM_OC_Porch_Prostyle_8m",
-   "fbx": "olympus-city/fbx/colonnades/SM_OC_Porch_Prostyle_8m.fbx",
-   "blender": {
-    "loc_m": [
-     -31.7,
-     -20.0,
-     0.0
-    ],
-    "rot_z_deg": 90.0
-   },
-   "unreal": {
-    "loc_cm": [
-     -3170.0,
-     2000.0,
-     0.0
     ],
     "yaw_deg": -90.0
    }
@@ -4684,8 +4664,8 @@
    }
   },
   {
-   "mesh": "SM_OC_Roof_Gable_8x8m",
-   "fbx": "olympus-city/fbx/roofs/SM_OC_Roof_Gable_8x8m.fbx",
+   "mesh": "SM_OC_Roof_Terrace_8x8m",
+   "fbx": "olympus-city/fbx/roofs/SM_OC_Roof_Terrace_8x8m.fbx",
    "blender": {
     "loc_m": [
      -36.0,
