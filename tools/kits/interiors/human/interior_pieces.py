@@ -539,6 +539,126 @@ def post_3m(p):
     p.boxes.append((-0.18, 0.18, -0.18, 0.18, 0, 3))
 
 
+# ---------------------------------------------------------------- vaulted timber ceiling and gallery (reference: great hall)
+def vault_profile(n=12, span=3.0, ratio=0.78):
+    return pointed_arch(0.0, span, 0.0, n, ratio)[0]
+
+
+def vault_bay(p, span=3.0):
+    """One 3 m bay of a pointed timber vault. Plates at z = 0 (x 0..3), ribs on the bay lines (y 0 and 3), boarded between,
+    purlins and carved corbels. Place on top of walls at z = 3, then repeat along Y; use a Beam_Tie low across as collar."""
+    pts = vault_profile(14 if span > 4 else 12, span)
+    for yy, sgn in ((0.05, 1), (2.95, -1)):                                      # half-thickness ribs: two bays butt into one
+        for (xa, za), (xb, zb) in zip(pts, pts[1:]):
+            beam(p, (xa, za), (xb, zb), 0.26 if span < 4 else 0.34, 0.1, y=yy, bevel=0.025, lump=0.005, chips=0.04)
+    for i, ((xa, za), (xb, zb)) in enumerate(zip(pts, pts[1:])):
+        ang = math.atan2(zb - za, xb - xa)
+        L = math.hypot(xb - xa, zb - za)
+        nx, nz = -math.sin(ang), math.cos(ang)
+        inset = 0.13
+        for k in range(14):
+            y = 3.0 * (k + 0.5) / 14
+            box(p, TI, ((xa + xb) / 2 + nx * -inset * -0.0, y, (za + zb) / 2 + 0.0), (L + 0.03, 3.0 / 14 - 0.008, 0.04), rot=(0, -ang, 0),
+                bevel=0.008, lump=0.003, res=0.1, chips=0.015) if False else \
+                box(p, TI, ((xa + xb) / 2 + nx * 0.02, y, (za + zb) / 2 + nz * 0.02), (L + 0.03, 3.0 / 14 - 0.008, 0.04), rot=(0, -ang, 0),
+                    bevel=0.008, lump=0.003, res=0.1, chips=0.015)
+    for yy in (1.0, 2.0):                                                       # intermediate rafters, proud of the boards
+        for (xa, za), (xb, zb) in zip(pts, pts[1:]):
+            beam(p, (xa, za), (xb, zb), 0.15 if span < 4 else 0.2, 0.09, y=yy, bevel=0.02, lump=0.004, chips=0.03)
+    for yy in (0.05, 2.95):                                                     # collar beam and king struts tie the ribs
+        xm = span / 2
+        zc = pts[len(pts) // 2 - 3][1]
+        xc0 = pts[3][0]
+        box(p, TI, (xm, yy, zc), (span - 2 * xc0, 0.1, 0.22), bevel=0.025, lump=0.005, chips=0.04)
+    for j in (3, 6, 9):                                                         # purlins along Y
+        for mirror in (0,):
+            xa, za = pts[j]
+            box(p, TI, (xa, 1.5, za - 0.08), (0.12, 3.0, 0.14), bevel=0.02, lump=0.004, chips=0.03)
+    for xx, sx in ((0.0, 1), (span, -1)):                                        # carved corbel under each rib foot
+        for yy in (0.05, 2.95):
+            box(p, TI, (xx + sx * 0.13, yy, -0.28), (0.3, 0.12, 0.5), bevel=0.03, lump=0.008, chips=0.05)
+            beam(p, (xx + sx * 0.0, -0.05), (xx + sx * 0.3, -0.5), 0.12, 0.12, y=yy)
+            ball(p, TI, (xx + sx * 0.28, yy, -0.52), (0.07, 0.06, 0.07), segs=10, lump=0.004)
+    p.boxes.append((0, span, 0, 3, 0, 0.7 * span))
+
+
+def vault_bay_6m(p):
+    vault_bay(p, 6.0)
+
+
+def balcony(p, corner=False):
+    """Gallery along a wall: deck 1.2 m deep projecting +Y from the wall face, top of deck at z = 0,
+    carved arcaded balustrade, corbelled from below. 3 m along X."""
+    D = 1.2
+    for k in range(10):
+        x = 3.0 * (k + 0.5) / 10
+        box(p, TI, (x, D / 2, -0.03), (0.3 - 0.008, D, 0.06), bevel=0.008, lump=0.003, res=0.1, chips=0.02)
+    for x in (0.1, 1.0, 2.0, 2.9):
+        box(p, TI, (x, D / 2 - 0.05, -0.2), (0.13, D + 0.1, 0.2), bevel=0.02, lump=0.005, chips=0.03)
+    box(p, TI, (1.5, D, -0.16), (3.0, 0.16, 0.28), bevel=0.025, lump=0.005, chips=0.04)           # fascia
+    for x in (0.4, 1.5, 2.6):                                                                    # carved brackets
+        beam(p, (x, -0.28), (x, -0.9), 0.16, 0.2, y=D - 0.05, bevel=0.02)
+        beam(p, (x, -0.28), (x, -0.9), 0.0001, 0.0001, y=0) if False else None
+        beam(p, (x, -0.9), (x, -0.3), 0.01, 0.01) if False else None
+        box(p, TI, (x, D - 0.08, -0.45), (0.14, 0.4, 0.14), rot=(0.9, 0, 0), bevel=0.02, lump=0.004, chips=0.03)
+        ball(p, TI, (x, D - 0.02, -0.82), (0.08, 0.08, 0.1), segs=10, lump=0.005)
+    # arcaded balustrade 1.0 m high, with turned posts and pointed-arch panels
+    for x in [0.08] + [3.0 * i / 6 for i in range(1, 6)] + [2.92]:
+        box(p, TI, (x, D - 0.1, 0.52), (0.1, 0.1, 1.0), bevel=0.02, lump=0.004, chips=0.02)
+        ball(p, TI, (x, D - 0.1, 1.04), (0.06, 0.06, 0.05), segs=10, lump=0.004)
+    for i in range(6):
+        x0, x1 = 3.0 * i / 6 + 0.07, 3.0 * (i + 1) / 6 - 0.07
+        pts, apex = pointed_arch(x0, x1, 0.62, 8, 0.7)
+        for a, b in zip(pts, pts[1:]):
+            beam(p, (a[0], a[1]), (b[0], b[1]), 0.05, 0.06, y=D - 0.1, bevel=0.01, lump=0.002, chips=0.01)
+        for x in (x0, (x0 + x1) / 2, x1):
+            box(p, TI, (x, D - 0.1, 0.34), (0.04, 0.05, 0.56), bevel=0.01, lump=0.002)
+        box(p, TI, ((x0 + x1) / 2, D - 0.1, 0.08), (x1 - x0, 0.07, 0.12), bevel=0.015, lump=0.003)
+        ball(p, TI, ((x0 + x1) / 2, D - 0.1, 0.84), (0.03, 0.03, 0.03), segs=8, lump=0.002)
+    box(p, TI, (1.5, D - 0.1, 1.07), (3.0, 0.16, 0.07), bevel=0.025, lump=0.004, chips=0.02)       # handrail
+    p.boxes += [(0, 3, 0, D, -0.3, 0), (0, 3, D - 0.18, D, 0, 1.08)]
+
+
+def balcony_corner(p):
+    """Inside corner of a gallery (turns from X to Y): 1.2 x 1.2 deck, pivot at the corner of the walls."""
+    D = 1.2
+    for k in range(4):
+        x = D * (k + 0.5) / 4
+        box(p, TI, (x, D / 2, -0.03), (D / 4 - 0.008, D, 0.06), bevel=0.008, lump=0.003, res=0.1, chips=0.02)
+    for x in (0.1, 1.1):
+        box(p, TI, (x, D / 2, -0.2), (0.13, D, 0.2), bevel=0.02, lump=0.005, chips=0.03)
+    box(p, TI, (D - 0.1, D - 0.1, 0.52), (0.14, 0.14, 1.0), bevel=0.03, lump=0.005, chips=0.03)
+    ball(p, TI, (D - 0.1, D - 0.1, 1.08), (0.09, 0.09, 0.08), segs=12, lump=0.004)
+    for side in (0, 1):
+        pass
+    box(p, TI, (D / 2, D - 0.1, 1.07), (D, 0.1, 0.07), bevel=0.02, lump=0.004)
+    box(p, TI, (D - 0.1, D / 2, 1.07), (0.1, D, 0.07), bevel=0.02, lump=0.004)
+    for t in (0.2, 0.5, 0.8):
+        cyl(p, TI, (t * D, D - 0.1, 0.5), 0.022, 0.95, segs=10, bevel=0.004, lump=0.001)
+        cyl(p, TI, (D - 0.1, t * D, 0.5), 0.022, 0.95, segs=10, bevel=0.004, lump=0.001)
+    p.boxes.append((0, D, 0, D, -0.3, 0))
+
+
+def chandelier_grand(p):
+    """A big tiered iron-and-brass chandelier with 2 x 12 candles; pivot at the hanging point, drops 1.6 m."""
+    cyl(p, IR, (0, 0, -0.55), 0.012, 1.1, segs=6, bevel=0, lump=0)
+    for z, r, n in ((-1.1, 0.5, 12), (-1.38, 0.34, 8)):
+        cyl(p, IR, (0, 0, z), r, 0.03, segs=32, bevel=0.006, caps=False)
+        for i in range(n):
+            a = math.tau * i / n
+            x, y = r * math.cos(a), r * math.sin(a)
+            ball(p, IR, (x, y, z + 0.0), (0.03, 0.03, 0.03), segs=8, lump=0)
+            cyl(p, IR, (x, y, z + 0.03), 0.032, 0.02, segs=10, bevel=0.004)
+            cyl(p, CE, (x, y, z + 0.12), 0.021, 0.2, segs=10, bevel=0.004, lump=0.003)
+            ball(p, FI, (x, y, z + 0.24), (0.011, 0.011, 0.03), segs=8)
+        for i in range(n // 2):
+            a = math.tau * i / (n // 2)
+            box(p, IR, (r * math.cos(a) / 2, r * math.sin(a) / 2, z - 0.01), (r, 0.018, 0.018), rot=(0, 0, a), bevel=0.004, lump=0)
+    ball(p, IR, (0, 0, -1.1), (0.08, 0.08, 0.08), segs=10, lump=0)
+    ball(p, IR, (0, 0, -1.58), (0.06, 0.06, 0.1), segs=10, lump=0)
+    p.boxes.append((-0.55, 0.55, -0.55, 0.55, -1.7, -0.9))
+
+
 # ---------------------------------------------------------------- stairs and ladders
 def stair_straight(p):
     """Steep oak stair, 1.2 m wide (x 0..1.2), climbing 3 m over 3 m of +Y."""
@@ -1167,7 +1287,7 @@ PIECES = {
     # walls
     "Wall_Plain": wall_plain, "Wall_Window": wall_window, "Wall_Door": wall_door, "Door_Leaf": door_leaf,
     "Wall_Arch_Stone": wall_arch_stone, "Wall_Panelled": wall_panelled,
-    "Wall_Stone": wall_stone, "Wall_Rubble": wall_rubble, "Wall_Rubble_Window": wall_rubble_window, "Wall_Rubble_Arch": wall_rubble_arch, "Floor_Plank_Worn": floor_worn, "Wall_Stone_Door": wall_stone_door, "Post_Corner": corner_post,
+    "Wall_Stone": wall_stone, "Vault_Bay_3m": vault_bay, "Vault_Bay_6m": vault_bay_6m, "Balcony_3m": balcony, "Balcony_Corner": balcony_corner, "Wall_Rubble": wall_rubble, "Wall_Rubble_Window": wall_rubble_window, "Wall_Rubble_Arch": wall_rubble_arch, "Floor_Plank_Worn": floor_worn, "Wall_Stone_Door": wall_stone_door, "Post_Corner": corner_post,
     # floors, ceilings, beams
     "Floor_Plank": floor_plank, "Floor_Stairwell": floor_stairwell, "Floor_Flagstone": floor_flagstone,
     "Ceiling_Beams": ceiling_beams, "Truss_Open": truss_open, "Beam_Tie": beam_tie, "Post_3m": post_3m,
@@ -1183,5 +1303,5 @@ PIECES = {
     "Barrel": barrel, "Crate": crate, "Sack": sack, "Basket": basket, "Bucket": bucket, "Broom": broom,
     "Cauldron": cauldron, "Tableware_Tray": tableware, "Books_Pile": books_pile,
     "Candle_Stand": candle_stand, "Chandelier_Wheel": chandelier, "Sconce_Wall": sconce, "Lantern_Hanging": lantern,
-    "Tapestry_Wall": tapestry, "Rug_Large": rug_large, "Rug_Round": rug_round, "Pelt_Rug": hearth_rug_pelt, "Shield_Wall": shield_wall, "Banner_Hanging": banner_hanging, "Onion_String": onion_string, "Fruit_Bowl": fruit_bowl, "Candle_Cluster": candle_cluster, "Herb_Bundle": herb_bundle, "Straw_Bale": straw_bale, "Plant_Pot": plant_pot,
+    "Tapestry_Wall": tapestry, "Rug_Large": rug_large, "Rug_Round": rug_round, "Pelt_Rug": hearth_rug_pelt, "Chandelier_Grand": chandelier_grand, "Shield_Wall": shield_wall, "Banner_Hanging": banner_hanging, "Onion_String": onion_string, "Fruit_Bowl": fruit_bowl, "Candle_Cluster": candle_cluster, "Herb_Bundle": herb_bundle, "Straw_Bale": straw_bale, "Plant_Pot": plant_pot,
 }
