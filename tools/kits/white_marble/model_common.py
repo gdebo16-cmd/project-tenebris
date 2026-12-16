@@ -165,3 +165,47 @@ def shoot(path, cam, hide=(), objs=()):
         cam = (tuple(map(float, p[0].split(','))), tuple(map(float, p[1].split(','))), float(p[2]))
     studio.camera(*cam)
     studio.render(path)
+
+
+def dusk(L, lamp_names=('SM_OC_Lamp_Post_Bronze',), sky=(0.10, 0.16, 0.30), sky_strength=0.32):
+    """Dusk 'hero shot' lighting for previews only: deep blue sky, a faint low sun, warm light at every lamp post, glowing
+    window glass, and wet, reflective paving."""
+    import mathutils
+    sc = bpy.context.scene
+    w = sc.world.node_tree.nodes['Background']
+    w.inputs[0].default_value = (*sky, 1)
+    w.inputs[1].default_value = sky_strength
+    for ob in sc.objects:
+        if ob.type == 'LIGHT' and ob.data.type == 'SUN':
+            ob.data.energy = 0.25
+            ob.data.color = (0.55, 0.65, 1.0)
+            ob.rotation_euler = (math.radians(70), 0, math.radians(200))
+    sc.view_settings.exposure = -0.3
+    n = 0
+    for name, x, y, z, r, s, tag in L.items:
+        if name not in lamp_names:
+            continue
+        a = math.radians(r)
+        for side in (-1.0, 1.0):
+            lx, ly = x + side * 1.0 * math.cos(a), y + side * 1.0 * math.sin(a)
+            ld = bpy.data.lights.new('lamp', 'POINT')
+            ld.energy = 140
+            ld.color = (1.0, 0.62, 0.28)
+            ld.shadow_soft_size = 0.15
+            lo = bpy.data.objects.new('lamp', ld)
+            sc.collection.objects.link(lo)
+            lo.location = (lx, ly, z + 3.45)
+            n += 1
+    # warm glowing glass, wet glossy paving
+    for m in bpy.data.materials:
+        if not m.use_nodes:
+            continue
+        b = m.node_tree.nodes.get('Principled BSDF') or next((nd for nd in m.node_tree.nodes if nd.type == 'BSDF_PRINCIPLED'), None)
+        if b is None:
+            continue
+        if 'Glass' in m.name:
+            b.inputs['Emission Color'].default_value = (1.0, 0.55, 0.2, 1)
+            b.inputs['Emission Strength'].default_value = 6.0
+        if 'Floor' in m.name or m.name.startswith('show_Floor'):
+            b.inputs['Roughness'].default_value = 0.04
+    print('dusk: %d lamp lights' % n, flush=True)

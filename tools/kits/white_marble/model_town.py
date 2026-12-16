@@ -17,7 +17,6 @@ import os, sys, math
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from model_common import Layout, build_scene, shoot
-from model_castle import castle
 
 L = Layout('Olympus model town on the plan of Priene (Olympus city set + white marble citadel)')
 put = L.put
@@ -152,40 +151,92 @@ def bouleuterion(bx, by):
     put('OC_Stele_Inscribed', bx + 6, by - 15, z)
 
 
-def temple(bx, by):
-    """Temple of Athena: peripteral Doric temple on a two-step podium, front to the south, over the town."""
-    z = lvl(by)
-    by = by + 4.0                # set back so the lower step stays on the terrace
+def greek_temple(bx, by, z, bays=3):
+    """Peripteral Doric temple on a two-step podium, front to the south: 4 columns across (24 m), `bays` x 8 m deep, cella inside,
+    pediments front and back, marble-tiled roof. bays=3 is the Temple of Athena; bays=5 the Parthenon on the acropolis."""
+    D = 8.0 * bays
     T = z + 2.4
+    rows = [by - D / 2 + 4 + 8 * k for k in range(bays)]
     for x in (-8, 0, 8):
-        for y in (-8, 0, 8):
-            put('Olympus_Terrace_8x8', bx + x, by + y, T)
-        for y in (-12, -8, 0, 8):
-            put('Olympus_Terrace_8x8', bx + x, by + y, T - 1.2)
-    ys = (-11, -3, 5, 11)
+        for y in rows:
+            put('Olympus_Terrace_8x8', bx + x, y, T)
+        for y in [rows[0] - 4] + rows:
+            put('Olympus_Terrace_8x8', bx + x, y, T - 1.2)
+    yf, yb = by - D / 2 + 1, by + D / 2 - 1
     for x in (-12, -4, 4, 12):
-        put('Olympus_Column_Doric_8m', bx + x, by + ys[0], T)
-        put('Olympus_Column_Doric_8m', bx + x, by + ys[-1], T)
-    for y in ys[1:-1]:
+        put('Olympus_Column_Doric_8m', bx + x, yf, T)
+        put('Olympus_Column_Doric_8m', bx + x, yb, T)
+    y = yf + 8
+    while y < yb - 3:
         for sx in (-1, 1):
-            put('Olympus_Column_Doric_8m', bx + sx * 12, by + y, T)
+            put('Olympus_Column_Doric_8m', bx + sx * 12, y, T)
+        y += 8
     for x in (-8, 0, 8):
-        put('Olympus_Entablature_Doric_8m', bx + x, by + ys[0], T + 8)
-        put('Olympus_Entablature_Doric_8m', bx + x, by + ys[-1], T + 8, 180)
+        put('Olympus_Entablature_Doric_8m', bx + x, yf, T + 8)
+        put('Olympus_Entablature_Doric_8m', bx + x, yb, T + 8, 180)
+    segs = [min(yf + 4 + 8 * k, yb - 4) for k in range(bays)]
     for sx in (-1, 1):
-        for y in (-7, 1, 7):
-            put('Olympus_Entablature_Doric_8m', bx + sx * 12, by + y, T + 8, sx * 90)
-    put('Olympus_Pediment_24m', bx, by + ys[0], T + 10.4)
-    put('Olympus_Pediment_24m', bx, by + ys[-1], T + 10.4, 180)
-    for y, dz in ((-7, 0.0), (1, 0.012), (7, 0.024)):
-        put('Palace_Roof_Tiled_8m', bx, by + y, T + 10.4 + dz, 90, scale=(1, 1.42, 1))
+        for y in segs:
+            put('Olympus_Entablature_Doric_8m', bx + sx * 12, y, T + 8, sx * 90)
+    put('Olympus_Pediment_24m', bx, yf, T + 10.4)
+    put('Olympus_Pediment_24m', bx, yb, T + 10.4, 180)
+    for k, y in enumerate(segs):
+        put('Palace_Roof_Tiled_8m', bx, y, T + 10.4 + 0.012 * k, 90, scale=(1, 1.42, 1))
     for x in (-4, 4):
-        put('Olympus_Wall_Cella_8m', bx + x, by - 5.5, T)
+        put('Olympus_Wall_Cella_8m', bx + x, yf + 5.5, T)
+    y = yf + 9.5
+    while y < yb - 4:
+        for sx in (-1, 1):
+            put('Olympus_Wall_Cella_8m', bx + sx * 8, y, T, sx * 90)
+        y += 7
     for sx in (-1, 1):
-        for y in (-1.5, 5.5):
-            put('Olympus_Wall_Cella_8m', bx + sx * 8, by + y, T, sx * 90)
-    for sx in (-1, 1):
-        put('Olympus_Brazier_Gold', bx + sx * 6, by - 18.5, z)
+        put('Olympus_Brazier_Gold', bx + sx * 6, rows[0] - 10.5, z)
+
+
+def temple(bx, by):
+    """Temple of Athena Polias, set back 4 m so its lower step stays on the terrace."""
+    greek_temple(bx, by + 4.0, lvl(by), 3)
+
+
+def acropolis():
+    """Greek acropolis on the cliff (after the Acropolis of Athens): a three-flight stair cut into the rock on the line of the
+    avenue, the Propylaea gate in the south wall, the small Ionic-style temple on the bastion beside it (Athena Nike),
+    a colossal Athena, the great Doric temple (Parthenon), a second temple (Erechtheion) and a stoa, all inside square-towered
+    walls. No palace: the town's citadel is a sanctuary."""
+    Z = 18.0
+    for k, (y, z) in enumerate(((ACRO_Y, 4.0), (ACRO_Y + 13.5, 8.5), (ACRO_Y + 27.0, 13.0))):
+        put('OC_Terrace_Stairs_Grand_16m', -16, y, z)
+    put('OC_Gate_Propylaea_16m', -16, 141, Z)
+    put('Palace_Temple_Prostyle', 4, 120, Z, -90)
+    for x in (-40, -32):
+        put('OC_Brazier_Stone_Pedestal', x, 128, Z)
+    # walls with square towers
+    W = 'Citadel_Wall_8m'
+    for x in (-28, -36, -44):
+        put(W, x, 141, Z)
+    for x in range(-4, 45, 8):
+        put(W, x, 141, Z)
+    for sx, r in ((-1, -90), (1, 90)):
+        for y in (149, 157, 165, 173, 181):
+            put(W, sx * 52, y, Z, r)
+    for x in range(-44, 45, 8):
+        put(W, x, 189, Z, 180)
+    for (x, y, r, top) in ((-52, 141, 0, 'Citadel_Tower_Top_Battlement'), (52, 141, 0, 'Citadel_Tower_Top_Battlement'),
+                           (-52, 189, 180, 'Citadel_Tower_Roof_Gable'), (52, 189, 180, 'Citadel_Tower_Roof_Gable')):
+        put('Citadel_Tower_Base_10m', x, y, Z, r)
+        put('Citadel_Tower_Chamber_6m', x, y, Z + 10, r)
+        put(top, x, y, Z + 16, r)
+    # inside: Athena, the Parthenon, the Erechtheion, a stoa, the great altar, paving
+    put('OC_Statue_Athena_Plinth', -16, 154, Z, 0, scale=(2.2, 2.2, 2.2))
+    greek_temple(20, 166, Z, 5)
+    put('Palace_Temple_Prostyle', -30, 172, Z)
+    for y in (152, 160):
+        put('OC_Stoa_Bay_8m', -50.45 + 6.3, y, Z, 90)
+        put('OC_Stoa_Roof_8m', -50.45 + 6.3 + 0.7, y, Z + 6.84, 90)
+    put('OC_Altar_Horned', -4, 180, Z)
+    for x in (-24, -16, -8):
+        for y in (148, 156):
+            put('OC_Paving_Agora_8x8', x, y, Z)
 
 
 def agora():
@@ -258,7 +309,10 @@ def streets():
             put('OC_Lamp_Post_Bronze', x + 3.4, y - 3.4, lvl(y - 3.4))
     for (x, y) in ((-48, -48), (48, -16), (-48, 48), (16, -48)):
         put('OC_Well_Head_Round', x, y, lvl(y))
-    put('OC_Fountain_Nymphaeum_8m', -16, -40, 0, 90)
+    put('OC_Fountain_Nymphaeum_8m', -48, -60.5, 0, 0)
+    for y in range(-76, 77, 16):                       # the avenue up to the acropolis stair is lamp-lit
+        if (y + 16) % 32:
+            put('OC_Lamp_Post_Bronze', -16 + 3.2 * (1 if (y // 16) % 2 else -1), y, lvl(y), 90)
 
 
 def terrain():
@@ -266,9 +320,13 @@ def terrain():
         top = 2.0 * (i + 1) - 0.06
         y1 = EDGE[i + 1] if i + 1 < len(EDGE) else ACRO_Y
         L.block(-CITY - 2, e, -0.1, CITY + 2, y1, top, 'fill')
-    # acropolis cliff
-    L.block(-54, ACRO_Y, -0.1, 54, 176, 18.0, 'rock')
-    L.block(-44, ACRO_Y - 6, -0.1, -20, ACRO_Y, 9.0, 'rock')
+    # acropolis cliff, with the stair notch on the line of the avenue (x = -16)
+    L.block(-54, ACRO_Y, -0.1, -24.3, 196, 18.0, 'rock')
+    L.block(-7.7, ACRO_Y, -0.1, 54, 196, 18.0, 'rock')
+    L.block(-24.3, ACRO_Y + 40.5, -0.1, -7.7, 196, 18.0, 'rock')
+    for y0, y1, top in ((ACRO_Y, ACRO_Y + 13.5, 3.94), (ACRO_Y + 13.5, ACRO_Y + 27, 8.5), (ACRO_Y + 27, ACRO_Y + 40.5, 13.0)):
+        L.block(-24.3, y0, -0.1, -7.7, y1, top, 'rock')
+    L.block(-54, ACRO_Y - 6, -0.1, -34, ACRO_Y, 9.0, 'rock')
     L.block(30, ACRO_Y - 4, -0.1, 50, ACRO_Y, 12.0, 'rock')
 
 
@@ -294,7 +352,7 @@ def town_walls():
     for (x, y) in ((-CITY, -CITY), (CITY, -CITY), (-CITY, CITY), (CITY, CITY)):
         put('Citadel_Tower_Base_10m', x, y, lvl(y))
         put('Citadel_Tower_Chamber_6m', x, y, lvl(y) + 10)
-        put('Citadel_Tower_Top_Pavilion', x, y, lvl(y) + 16)
+        put('Citadel_Tower_Top_Battlement', x, y, lvl(y) + 16)
     put('OC_Cypress_Tall_6m', -26, -96)
     put('OC_Cypress_Tall_6m', -6, -96)
 
@@ -330,20 +388,22 @@ def town():
     streets()
     town_walls()
     terrain()
-    L.tag = 'acropolis'
-    castle(L, 0, ACRO_Y + 8, 18.0, interior=False)
-    L.tag = ''
+    acropolis()
 
 
 if __name__ == '__main__':
     town()
     outdir = sys.argv[1]
-    shots = sys.argv[2:] or ['hero', 'avenue', 'agora']
+    shots = sys.argv[2:] or ['aerial', 'agora', 'hero']
     os.makedirs(outdir, exist_ok=True)
     L.write(os.path.join(outdir, 'olympus_town_layout.json'))
     objs = build_scene(L, int(os.environ.get('SAMPLES', 48)), sun=(-50, 0, 36))
-    cams = {'hero': ((-150, -205, 125), (2, 12, 6), 36),
-            'avenue': ((-16, -74, 1.8), (-16, 40, 12), 24),
-            'agora': ((24, -3.5, 1.9), (-22, 32, 9), 22)}
-    for s in shots:
-        shoot(os.path.join(outdir, 'olympus_town_%s.jpg' % s), cams[s], (), objs)
+    cams = {'aerial': ((-150, -205, 125), (2, 22, 8), 34),
+            'agora': ((24, -3.5, 1.9), (-22, 32, 9), 22),
+            'hero': ((-16, -30, 1.7), (-16, 140, 20), 32)}
+    for s_ in [x for x in shots if x != 'hero']:
+        shoot(os.path.join(outdir, 'olympus_town_%s.jpg' % s_), cams[s_], (), objs)
+    if 'hero' in shots:                       # the hero shot: dusk, eye level up the lamp-lit avenue to the acropolis
+        from model_common import dusk
+        dusk(L)
+        shoot(os.path.join(outdir, 'olympus_town_hero.jpg'), cams['hero'], (), objs)

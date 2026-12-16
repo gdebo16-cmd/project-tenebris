@@ -210,7 +210,7 @@ def protyron(P):
 @rp('SM_WM_Palace_Vestibule_Rotunda_16m', 'palace')
 def vestibule(P):
     """Vestibule: square outside (16 x 16 m, 13 m to the cornice), round inside (12 m across) with four niches, arched doors on the
-    +y and -y axes (4 m wide, 8 m high), a drum and a ribbed dome with an open oculus. Floor top at z 0."""
+    +y and -y axes (4 m wide, 8 m high), under a Greek tiled pyramid roof. Floor top at z 0."""
     R, S, H = 6.0, 8.0, 13.0
     us = np.linspace(-math.pi, math.pi, 481)
     vs_ = G.dense(0.0, H, 0.06, list(np.arange(0.0, H, 0.75)))
@@ -250,16 +250,11 @@ def vestibule(P):
     # plinth and cornice round the square
     for z0, z1, d, mat in ((0.0, 0.6, 0.18, 'trim'), (12.2, 12.6, 0.2, 'trim'), (12.6, 13.0, 0.38, 'trim')):
         G.sweep_run(P, G.rect_prof(-d, 0.02, z0, z1), [(-S, -S), (S, -S), (S, S), (-S, S)], True, 0.0, mat)
-    P.lathe([(R, H), (R + 1.0, H), (R + 1.0, H + 2.2), (R, H + 2.2)], 'wall', seg=96, loop=True)
-    P.lathe([(R + 0.9, H + 2.2), (R + 1.25, H + 2.2), (R + 1.25, H + 2.55), (R + 0.9, H + 2.55)], 'trim', seg=96, loop=True)
-    ph = np.linspace(0.0, math.pi / 2 - 0.2, 40)
-    Ro, Ri = R + 0.9, R
-    prof = [(Ro * math.cos(p), H + 2.2 + Ro * 0.92 * math.sin(p), 0) for p in ph] + \
-           [(Ri * math.cos(p), H + 2.2 + Ri * 0.9 * math.sin(p), 1) for p in ph[::-1]]
-    P.lathe(prof, 'wall', seg=96, loop=True)
-    zt = H + 2.2 + Ro * 0.92 * math.sin(ph[-1])
-    P.lathe([(Ro * math.cos(ph[-1]) - 0.05, zt - 0.1), (Ro * math.cos(ph[-1]) + 0.25, zt - 0.1), (Ro * math.cos(ph[-1]) + 0.25, zt + 0.25),
-             (Ro * math.cos(ph[-1]) - 0.05, zt + 0.25)], 'gold', seg=48, loop=True)
+    # Greek tiled pyramid roof over the square (no dome), eaves just past the cornice
+    from pieces_round2 import pyramid_roof
+    pyramid_roof(P, S + 0.5, H, 0.42, back=0.3, finial=False)
+    P.lathe([(0.0, H + 0.42 * (S + 0.5) - 0.2), (0.45, H + 0.42 * (S + 0.5) - 0.2), (0.38, H + 0.42 * (S + 0.5) + 0.3),
+             (0.18, H + 0.42 * (S + 0.5) + 0.7), (0.0, H + 0.42 * (S + 0.5) + 0.9)], 'trim', seg=24)
     # floor with a gold ring
     P.lathe([(0.0, -0.1), (R + 0.3, -0.1), (R + 0.3, 0.0), (0.0, 0.0)], 'floor', seg=96)
     P.lathe([(R - 1.4, 0.0), (R - 1.2, 0.0), (R - 1.2, 0.012), (R - 1.4, 0.012)], 'gold', seg=96, loop=True)
@@ -267,7 +262,7 @@ def vestibule(P):
         P.hull_box(-S, s * R if s > 0 else -S, 0, -2.0, S if s > 0 else -R, H)
         P.hull_box(2.0, s * R if s > 0 else -S, 0, S, S if s > 0 else -R, H)
         P.hull_box(s * R if s > 0 else -S, -R, 0, S if s > 0 else -R, R, H)
-    P.hull([((R + 1) * math.cos(a), (R + 1) * math.sin(a), z) for a in np.linspace(0, 2 * math.pi, 13)[:-1] for z in (H, H + 8.0)])
+    P.hull([(x, y, H) for x in (-S - 0.5, S + 0.5) for y in (-S - 0.5, S + 0.5)] + [(0, 0, H + 0.42 * (S + 0.5))])
 
 
 # ================================================================ mausoleum
@@ -335,7 +330,7 @@ def mausoleum(P):
         prof.append((r, z))
     P.lathe([(0.0, zr)] + prof, 'trim', seg=8, theta0=rot8)
     zt = zr + 5.85
-    P.lathe([(0.0, zt - 0.05), (0.32, zt - 0.05), (0.28, zt + 0.2), (0.15, zt + 0.5), (0.24, zt + 0.75), (0.08, zt + 1.4), (0.0, zt + 1.8)], 'gold', seg=24)
+    P.lathe([(0.0, zt - 0.05), (0.32, zt - 0.05), (0.28, zt + 0.2), (0.15, zt + 0.5), (0.24, zt + 0.75), (0.08, zt + 1.4), (0.0, zt + 1.8)], 'trim', seg=24)
     P.hull([(11 * math.cos(a), 11 * math.sin(a), z) for a in np.linspace(0, 2 * math.pi, 9)[:-1] for z in (0, ZP)])
     P.hull([(7.8 * math.cos(a), 7.8 * math.sin(a), z) for a in np.linspace(0, 2 * math.pi, 9)[:-1] for z in (ZP, zc)] + [(0, 0, zc + 5.8)])
     P.hull_box(-4, -17.3, 0, 4, -10.6, ZP)
@@ -393,3 +388,52 @@ def temple(P):
     P.hull_box(-3.6, y0, 0, 3.6, y0 + 4.6, ZP)
     P.hull_box(-hw, yc0, ZP, hw, y1, zt + 1.6)
     P.hull([(x, y, zt) for x in (-hw, hw) for y in (ycol - 0.7, y1)] + [(0, y, zt + 4.0) for y in (ycol - 0.7, y1)])
+
+
+# ================================================================ Greek tholos
+@rp('SM_WM_Olympus_Tholos_Doric', 'olympus')
+def tholos_doric(P):
+    """Greek round temple (after the Tholos at Delphi): three-step base 7.2 m radius, 20 Doric columns, round cella with a door
+    on -y, plain entablature with triglyph blocks, and a conical marble-tiled roof with a carved acroterion. No gold dome."""
+    from pieces_olympus import doric
+    P.lathe([(0.0, 0.0), (7.2, 0.0), (7.2, 0.35), (6.85, 0.35), (6.85, 0.7), (6.5, 0.7), (6.5, 1.05), (0.0, 1.05)], 'wall', seg=120)
+    Rc, Hc = 5.9, 6.0
+    for i in range(20):
+        a = 2 * math.pi * (i + 0.5) / 20
+        with P.at(move=(Rc * math.cos(a), Rc * math.sin(a), 1.05)):
+            doric(P, R=0.42, H=Hc, n=20)
+    z = 1.05 + Hc
+    P.lathe([(5.2, z), (6.45, z), (6.45, z + 0.7), (5.2, z + 0.7)], 'trim', seg=120, loop=True)          # architrave
+    P.lathe([(5.2, z + 0.7), (6.4, z + 0.7), (6.4, z + 1.45), (5.2, z + 1.45)], 'wall', seg=120, loop=True)  # frieze
+    for k in range(40):                                                                                    # triglyphs
+        a = 2 * math.pi * k / 40
+        with P.at(move=(6.42 * math.cos(a), 6.42 * math.sin(a), z + 0.7), rz=a + math.pi / 2):
+            P.box(-0.22, -0.08, 0.0, 0.22, 0.02, 0.75, 'trim', bevel=0.01)
+            for g in (-0.11, 0.0, 0.11):
+                P.box(g - 0.025, -0.1, 0.06, g + 0.025, -0.07, 0.7, 'trim')
+    P.lathe([(5.2, z + 1.45), (6.65, z + 1.45), (6.75, z + 1.55), (6.8, z + 1.75), (5.2, z + 1.75)], 'trim', seg=120, loop=True)
+    # cella
+    P.lathe([(3.7, 1.05), (4.3, 1.05), (4.3, z), (3.7, z)], 'wall', seg=96, loop=True)
+    P.box(-1.0, -4.45, 1.05, 1.0, -4.2, 4.6, 'bronze', bevel=0.02)
+    P.box(-1.3, -4.5, 4.6, 1.3, -4.1, 4.95, 'trim', bevel=0.02)
+    # conical tiled roof: stepped tile courses, cover-tile ridges
+    zr = z + 1.75
+    prof = [(6.95, zr - 0.05)]
+    n = 14
+    for k in range(n + 1):
+        f = k / n
+        r = 6.95 * (1 - f) + 0.4 * f
+        zz = zr + 3.2 * f
+        prof += [(r, zz), (r - 0.06, zz + 0.05)] if k < n else [(r, zz)]
+    P.lathe([(0.0, zr - 0.05)] + prof + [(0.0, zr + 3.2)], 'trim', seg=120,
+            rfn=lambda T, Z, Rr, *a: np.where(Rr < 0.5, Rr, Rr + 0.05 * np.clip(np.cos(T * 48), 0, 1) ** 3))
+    zt = zr + 3.2
+    P.lathe([(0.0, zt - 0.1), (0.45, zt - 0.1), (0.4, zt + 0.25), (0.22, zt + 0.45), (0.36, zt + 0.7), (0.18, zt + 1.1), (0.0, zt + 1.3)], 'trim', seg=32)
+    for k in range(8):
+        a = 2 * math.pi * k / 8
+        E_ = 0.28
+        with P.at(move=(0.0, 0.0, zt + 0.7), rz=a):
+            P.sweep([(-0.04, 0.0), (0.04, 0.0), (0.04, 0.35), (-0.04, 0.35)][::-1], [(0.15, 0.0, 0.0), (0.15 + E_, 0.0, 0.25)], 'trim', up=(0, 1, 0))
+    P.hull([(7.2 * math.cos(a), 7.2 * math.sin(a), zz) for a in np.linspace(0, 2 * math.pi, 17)[:-1] for zz in (0, 1.05)])
+    P.hull([(4.3 * math.cos(a), 4.3 * math.sin(a), zz) for a in np.linspace(0, 2 * math.pi, 13)[:-1] for zz in (1.05, z)])
+    P.hull([(7.0 * math.cos(a), 7.0 * math.sin(a), zr) for a in np.linspace(0, 2 * math.pi, 13)[:-1]] + [(0, 0, zt)])

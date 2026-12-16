@@ -7,12 +7,13 @@ The real plan, followed here (north = +y, the sea to the south):
   (the cryptoporticus, 42 windows) and three projecting loggias over a plain substructure storey;
 * four gates: Golden (north, the main one), Silver (east), Iron (west), Bronze (the small sea gate);
 * two colonnaded streets crossing: the cardo from the Golden Gate south to the peristyle, the decumanus between the east
-  and west gates; the north half held barracks and service blocks;
-* the peristyle (a court with arcades on Corinthian columns), at its south end the protyron and the domed vestibule,
+  and west gates; the north half was military: barracks ranges round drill yards;
+* the peristyle (a court with arcades on Corinthian columns), at its south end the protyron and the vestibule,
   then the imperial apartments along the sea front;
 * the octagonal mausoleum ringed by columns in its walled precinct east of the peristyle, the Temple of Jupiter and two
   round temples west of it.
-Kit deviations: towers are all square (the real gate towers were octagonal; square is the house rule), and the walls are
+Kit deviations: no domes (Gabe: no Taj Mahal look), so the vestibule and the round temples carry Greek tiled roofs and the
+dining hall is a gabled Greek hall; towers are all square (the real gate towers were octagonal; square is the house rule), and the walls are
 the kit's 13 m curtain (real 17-20 m).
 
     python model_split.py <out dir> [complete sea peristyle cutaway]
@@ -62,7 +63,7 @@ def walls():
     put('Citadel_Gate_16m', 0, YN, 0, 180)
     put('Citadel_Gate_Doors_Bronze', 0, YN - 0.3, 0, 180)
     for s in (-1, 1):
-        tower(s * 12, YN, 180, 'Citadel_Tower_Top_Pavilion')
+        tower(s * 12, YN, 180, 'Citadel_Tower_Top_Battlement')
         tower(s * 52, YN, 180)
     for lo, hi in ((16, 48), (56, 84)):
         fill(lo, hi, YN, 'x', 180)
@@ -72,8 +73,8 @@ def walls():
         x = s * XW
         put('Citadel_Gate_16m', x, YD, 0, r)
         put('Citadel_Gate_Doors_Bronze', x - s * 0.3, YD, 0, r)
-        tower(x, YD + 12, r, 'Citadel_Tower_Top_Pavilion')
-        tower(x, YD - 12, r, 'Citadel_Tower_Top_Pavilion')
+        tower(x, YD + 12, r, 'Citadel_Tower_Top_Battlement')
+        tower(x, YD - 12, r, 'Citadel_Tower_Top_Battlement')
         tower(x, 68, r)
         tower(x, -52, r)
         for lo, hi in ((32, 64), (72, 104), (-48, 4), (-104, -56)):
@@ -81,7 +82,7 @@ def walls():
     # ---- corners: landward ones as the curtain, the sea ones a storey taller to stand over the gallery
     for s in (-1, 1):
         tower(s * XW, YN, 180)
-        tower(s * XW, YS, 0, 'Citadel_Tower_Top_Pavilion', storeys=2)
+        tower(s * XW, YS, 0, 'Citadel_Tower_Roof_Gable', storeys=2)
     # ---- sea front: gallery with three loggias; the Bronze (sea) gate under the middle loggia
     for x in range(-80, 81, 8):
         n = 'Citadel_Wall_Sea_Loggia_8m' if x in (-64, 0, 64) else 'Citadel_Wall_Sea_Gallery_8m'
@@ -126,18 +127,40 @@ def streets():
         put('OC_Well_Head_Round', x, YD)
 
 
+def hall(cx, cy, r=0):
+    """Greek hall 24 x 16 m from the palace set: two storeys, cornice, marble-tiled gable roof with pediments at the ends."""
+    def P(n, x, y, z=0.0, rr=0.0):
+        import math as m
+        a = m.radians(r)
+        put(n, cx + x * m.cos(a) - y * m.sin(a), cy + x * m.sin(a) + y * m.cos(a), z, rr + r)
+    for x, n in ((-4, 'Palace_Wall_Loggia_8m'), (4, 'Palace_Wall_Door_8m')):
+        P(n, x, -8)
+        P('Palace_Cornice_8m', x, -8, 12)
+        P('Palace_Wall_8m', x, 8, 0, 180)
+        P('Palace_Cornice_8m', x, 8, 12, 180)
+    for sx in (-1, 1):
+        P('Palace_Wall_8m', sx * 12, 0, 0, sx * 90)
+        P('Palace_Cornice_8m', sx * 12, 0, 12, sx * 90)
+        P('Palace_Pediment_16m', sx * 12.3, 0, 13.8, sx * 90)
+    for (x, y, rr) in ((-12, -8, 0), (12, -8, 90), (12, 8, 180), (-12, 8, -90)):
+        P('Palace_Corner_Out', x, y, 0, rr)
+        P('Palace_Cornice_Corner', x, y, 12, rr)
+    for x in (-8, 0, 8):
+        P('Palace_Roof_Tiled_8m', x, 0, 13.8)
+
+
 def north_quarters():
-    """Barracks and service blocks in the north half, four insulae a side of the cardo."""
-    MT.tenement(-28, 44, 2, 'gable', shops=('E',), seed=1)
-    MT.courtyard_house(-60, 44, 2, 'S', seed=0)
-    MT.tenement(-28, 80, 2, 'mixed', shops=('E',), seed=2)
-    MT.courtyard_house(-60, 80, 1, 'S', seed=2)
-    MT.tenement(28, 44, 2, 'terrace', shops=('W',), seed=0)
-    MT.courtyard_house(60, 44, 1, 'S', seed=1)
-    MT.courtyard_house(28, 80, 2, 'W', shops=('W',), seed=1)
-    MT.tenement(60, 80, 2, 'gable', shops=(), seed=1)
-    for (x, y) in ((-44, 62), (44, 62), (-44, 98), (44, 98)):
-        put('OC_Cypress_Tall_6m', x, y)
+    """The north half was military: barracks ranges facing a drill yard on each side of the cardo."""
+    for s in (-1, 1):
+        for x in (28, 60):
+            hall(s * x, 36)
+            hall(s * x, 92, 180)
+        for x in (24, 32, 40, 48, 56, 64):
+            for y in (56, 64, 72):
+                put('OC_Paving_Agora_8x8', s * x, y)
+        put('OC_Statue_Orator_Plinth', s * 44, 64)
+        for x in (20, 68):
+            put('OC_Brazier_Stone_Pedestal', s * x, 64)
 
 
 def south_half():
@@ -176,8 +199,8 @@ def south_half():
     put('OC_Altar_Horned', 22, -12)
     # Temple of Jupiter (west), front facing east, with two round temples
     put('Palace_Temple_Prostyle', -40, -24, 0, 90)
-    put('Olympus_Tholos', -20, -12)
-    put('Olympus_Tholos', -20, -36)
+    put('Olympus_Tholos_Doric', -20, -12)
+    put('Olympus_Tholos_Doric', -20, -36)
     put('OC_Altar_Horned', -25, -24)
     for x in range(-56, -15, 8):
         for y in (-8, -16, -24, -32, -40):
@@ -194,31 +217,10 @@ def south_half():
     n0 = len(L.items)
     MC.palace(L, -56, -98.0, 0.0, False)       # west wing: private apartments
     L.items[n0:] = [it[:6] + ('',) for it in L.items[n0:]]
-    domed_hall(52, -82)                        # east: the domed dining hall (triclinium)
+    hall(52, -82)                              # east: the dining hall (triclinium)
     baths(76, -82)
     for x in range(-80, 81, 8):                # cryptoporticus floor behind the sea gallery
         put('OlyInt_Floor_8x8', x, -102.5, 0.0, tag='cut_sea' if -24 <= x <= 24 else '')
-
-
-def domed_hall(cx, cy):
-    """Triclinium: a 24 m square hall of tall walls with a drum, dome and lantern over the middle bay."""
-    for k in (-1, 0, 1):
-        put('OC_Wall_Tall_Plain_8x10m', cx + 8 * k, cy - 12, 0, 0)
-        put('OC_Wall_Tall_Plain_8x10m', cx + 8 * k, cy + 12, 0, 180)
-        put('OC_Wall_Tall_Plain_8x10m', cx - 12, cy + 8 * k, 0, -90)
-        put('OC_Wall_Tall_Plain_8x10m' if k else 'OC_Wall_Door_8m', cx + 12, cy + 8 * k, 0, 90)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            put('OC_Corner_Pier_5m', cx + sx * 12, cy + sy * 12)
-            put('OC_Corner_Pier_5m', cx + sx * 12, cy + sy * 12, 5)
-    for dx in (-1, 0, 1):
-        for dy in (-1, 0, 1):
-            if (dx, dy) != (0, 0):
-                put('OC_Roof_Terrace_8x8m', cx + 8 * dx, cy + 8 * dy, 10)
-    put('Dome_Drum_12m', cx, cy, 10)
-    put('Dome_Cap_12m', cx, cy, 15)
-    put('Dome_Lantern', cx, cy, 15 + 6.6)
-    put('OlyInt_Floor_8x8_Sunburst', cx, cy)
 
 
 def baths(cx, cy):
