@@ -1754,6 +1754,83 @@ def plant_pot(p):
 
 
 # ---------------------------------------------------------------- registry
+# ---------------------------------------------------------------- v7 additions
+def wall_rubble_door(p):
+    """Fieldstone wall with a narrow pointed stone doorway (door leaf not included; use Door_Leaf)."""
+    hole = (1.0, 2.0, 0.0, 2.0)
+    rubble(p, hole, 0.55)
+    inner, _ = pointed_arch(hole[0], hole[1], hole[3], 16, 0.6)
+    outer, _ = pointed_arch(hole[0] - 0.2, hole[1] + 0.2, hole[3] - 0.03, 16, 0.6)
+    for a, b, c, d in zip(outer, outer[1:], inner, inner[1:]):
+        cx, cz = (a[0] + b[0] + c[0] + d[0]) / 4, (a[1] + b[1] + c[1] + d[1]) / 4
+        ang = math.atan2(b[1] - a[1], b[0] - a[0])
+        box(p, ST, (cx, 0, cz), (math.hypot(b[0] - a[0], b[1] - a[1]) - 0.012, 0.3, 0.19), rot=(0, -ang, 0),
+            bevel=0.025, lump=0.004, chips=0.03)
+    for x in (hole[0] - 0.1, hole[1] + 0.1):
+        z = 0.0
+        while z < hole[3] - 0.05:
+            h = rnd.choice((0.3, 0.4, 0.5))
+            box(p, ST, (x, 0, z + h / 2), (0.2, 0.3, h - 0.012), bevel=0.025, lump=0.004, chips=0.03)
+            z += h
+    box(p, ST, (1.5, 0, 0.03), (1.0, 0.3, 0.06), bevel=0.02, lump=0.004, chips=0.03)
+    p.boxes += [(0, 1.0, -0.12, 0.12, 0, 3), (2.0, 3, -0.12, 0.12, 0, 3), (1.0, 2.0, -0.12, 0.12, 2.1, 3)]
+
+
+def weapon_rack(p):
+    """Standing oak rack with spears, a sword and a shield; front +Y."""
+    for x in (-0.55, 0.55):
+        box(p, TI, (x, 0, 0.85), (0.1, 0.1, 1.7), bevel=0.02, lump=0.004, chips=0.03)
+        box(p, TI, (x, 0, 0.03), (0.1, 0.5, 0.06), bevel=0.015, lump=0.003)
+    for z in (0.5, 1.3):
+        box(p, TI, (0, 0, z), (1.2, 0.08, 0.08), bevel=0.02, lump=0.004, chips=0.02)
+    for i, x in enumerate((-0.4, -0.2, 0.0)):
+        cyl(p, TI, (x, 0.06, 0.95), 0.016, 1.9, segs=8, bevel=0.004, lump=0.002, rot=(0.05 * (i - 1), 0, 0))
+        ball(p, IR, (x, 0.06, 1.95), (0.025, 0.012, 0.07), segs=8, lump=0)
+    box(p, IR, (0.25, 0.07, 1.0), (0.05, 0.015, 0.8), bevel=0.006, lump=0.001, res=0.05)
+    box(p, IR, (0.25, 0.07, 0.62), (0.22, 0.03, 0.03), bevel=0.006, lump=0.001)
+    cyl(p, TI, (0.42, 0.08, 0.9), 0.24, 0.05, segs=18, bevel=0.01, lump=0.003, rot=(math.pi / 2, 0, 0))
+    ball(p, IR, (0.42, 0.115, 0.9), (0.06, 0.03, 0.06), segs=10, lump=0)
+    p.boxes.append((-0.65, 0.65, -0.25, 0.25, 0, 2.0))
+
+
+def armour_stand(p):
+    """Wooden stand with a mail shirt, iron helm and a belt; front +Y."""
+    box(p, TI, (0, 0, 0.03), (0.6, 0.45, 0.06), bevel=0.015, lump=0.003, chips=0.02)
+    cyl(p, TI, (0, 0, 0.85), 0.03, 1.6, segs=10, bevel=0.005, lump=0.002)
+    box(p, TI, (0, 0, 1.45), (0.62, 0.05, 0.05), bevel=0.012, lump=0.002)
+    ball(p, IR, (0, 0, 1.2), (0.22, 0.13, 0.32), segs=16, lump=0.004, detail_slot=IR)
+    for x in (-0.3, 0.3):
+        ball(p, IR, (x, 0, 1.36), (0.1, 0.1, 0.1), segs=10, lump=0.003)
+    ball(p, IR, (0, 0, 1.62), (0.11, 0.12, 0.13), segs=14, lump=0.003, detail_slot=IR)
+    box(p, CL, (0, 0, 1.0), (0.46, 0.28, 0.05), bevel=0.012, lump=0.003)
+    p.boxes.append((-0.3, 0.3, -0.22, 0.22, 0, 1.8))
+
+
+def lectern(p):
+    """Carved oak reading stand with an open book; front +Y."""
+    box(p, TI, (0, 0, 0.03), (0.5, 0.4, 0.06), bevel=0.015, lump=0.003, chips=0.02)
+    cyl(p, TI, (0, 0, 0.55), 0.06, 1.0, r2=0.045, segs=10, bevel=0.01, lump=0.003)
+    box(p, TI, (0, 0.02, 1.08), (0.5, 0.38, 0.04), bevel=0.012, lump=0.003, rot=(-0.45, 0, 0))
+    box(p, TI, (0, 0.14, 1.02), (0.5, 0.04, 0.05), bevel=0.01, lump=0.002)
+    box(p, CL, (0, 0.03, 1.11), (0.36, 0.26, 0.03), bevel=0.008, lump=0.003, rot=(-0.45, 0, 0))
+    p.boxes.append((-0.25, 0.25, -0.2, 0.2, 0, 1.25))
+
+
+def wine_rack(p):
+    """Wall-standing timber rack with bottles and a small cask on top; front +Y."""
+    for x in (-0.6, 0.6):
+        box(p, TI, (x, 0, 0.7), (0.06, 0.3, 1.4), bevel=0.015, lump=0.003, chips=0.02)
+    for z in (0.02, 0.5, 0.95, 1.4):
+        box(p, TI, (0, 0, z), (1.26, 0.3, 0.05), bevel=0.012, lump=0.003)
+    for r, z in enumerate((0.18, 0.66, 1.1)):
+        for i in range(5):
+            x = -0.48 + 0.24 * i
+            cyl(p, GL, (x, 0.02, z), 0.045, 0.28, segs=10, bevel=0.005, lump=0.002, rot=(math.pi / 2, 0, 0))
+            cyl(p, GL, (x, 0.19, z), 0.02, 0.07, segs=8, bevel=0.003, lump=0, rot=(math.pi / 2, 0, 0))
+    ball(p, TI, (0, 0, 1.64), (0.3, 0.24, 0.2), segs=14, lump=0.004, detail_slot=TI)
+    p.boxes.append((-0.65, 0.65, -0.17, 0.17, 0, 1.85))
+
+
 PIECES = {
     # walls
     "Wall_Plain": wall_plain, "Wall_Window": wall_window, "Wall_Door": wall_door, "Door_Leaf": door_leaf,
@@ -1764,6 +1841,7 @@ PIECES = {
     "Ceiling_Beams": ceiling_beams, "Truss_Open": truss_open, "Beam_Tie": beam_tie, "Post_3m": post_3m,
     # stairs
     "Stair_Straight": stair_straight, "Stair_L_Turn": stair_l_turn, "Stair_Spiral_Stone": stair_spiral_stone, "Stair_Grand": stair_grand, "Stair_Castle": stair_castle, "Floor_Opening_Grand": floor_opening_grand, "Floor_Opening_L": floor_opening_l, "Floor_Spiral_Opening": floor_spiral_opening, "Loft_Half_Floor": loft_half_floor, "Wall_Castle_Thick": wall_castle_thick, "Wall_Castle_Arrow_Slit": wall_castle_arrow_slit, "Wall_Castle_Portcullis": wall_castle_portcullis, "Throne_Dais": throne_dais, "Torch_Sconce": torch_sconce, "Floor_Castle_Slab": floor_castle_slab, "Stair_Landing": stair_landing, "Ladder_3m": ladder, "Banister_3m": banister,
+    "Wall_Rubble_Door": wall_rubble_door, "Weapon_Rack": weapon_rack, "Armour_Stand": armour_stand, "Lectern": lectern, "Wine_Rack": wine_rack,
     # hearths
     "Hearth_Stone": hearth_stone, "Hearth_Cooking": hearth_cooking,
     # furniture

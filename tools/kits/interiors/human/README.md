@@ -2,7 +2,7 @@
 
 Built in the cloud with pip `bpy`: `python build_kit.py fbx` (export), `python preview.py <dir>` (preview renders).
 Files: `interior_lib.py` (bevelled, lumpy solids, cloth, fur), `interior_pieces.py` (every piece), `interior_shade.py`
-(vertex-colour bake, same as the Uron kit), `build_kit.py`, `preview.py`. 91 pieces in `fbx/`, each `SM_HI_<Name>.fbx` with `UCX_` collision.
+(vertex-colour bake, same as the Uron kit), `build_kit.py`, `preview.py`. 96 pieces in `fbx/`, each `SM_HI_<Name>.fbx` with `UCX_` collision.
 
 ## Grid (matches the exterior human kit, 3 m, units exported so 1 m = 100 uu)
 - **Walls**: pivot on the grid corner, run along +X, 3 m long x 3 m tall, centred on the grid line (y = 0). Both faces are finished, so
@@ -64,3 +64,6 @@ balcony fascia and balustrade infill panels, and the hearth mantel. New `Wall_Ru
 - Castle: `Wall_Castle_Thick` (0.7 m ashlar), `Wall_Castle_Arrow_Slit` (splayed), `Wall_Castle_Portcullis`, `Throne_Dais`, `Torch_Sconce`, `Floor_Castle_Slab`.
 - Export safety (coordinator note): `fix_normals()` flips every closed part whose signed volume is negative, so no faces are inside out; every piece
   gets a UV map (1 UV = 1 m box projection), asserted in `build_kit.py`.
+
+## v7
+Added Wall_Rubble_Door, Weapon_Rack, Armour_Stand, Lectern, Wine_Rack (96 pieces). Not yet render-checked beside a reference.
