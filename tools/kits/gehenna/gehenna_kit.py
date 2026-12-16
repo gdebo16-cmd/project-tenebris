@@ -7,7 +7,7 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from glib import *
 from gmats import get_mats
-import pieces_wall as W, pieces_roof as R, pieces_tower as T, pieces_int as I, pieces_props as Pr
+import pieces_wall as W, pieces_roof as R, pieces_tower as T, pieces_int as I, pieces_props as Pr, pieces_castle as C
 
 
 def piece_list():
@@ -18,6 +18,10 @@ def piece_list():
         ('buttress', T.pinnacle_small), ('buttress', T.pinnacle_great),
         ('towers', T.tower_plain), ('towers', T.tower_window), ('towers', T.tower_door), ('towers', T.tower_belfry), ('towers', T.tower_crown),
         ('roofs', lambda: R.roof_gable(False)), ('roofs', lambda: R.roof_gable(True)), ('roofs', R.roof_spire_tower), ('roofs', R.roof_pavilion), ('roofs', R.roof_needle),
+        ('roofs_tex', lambda: R.roof_gable(False, tex=True)), ('roofs_tex', lambda: R.roof_gable(True, tex=True)),
+        ('roofs_tex', lambda: R.roof_spire_tower(True)), ('roofs_tex', lambda: R.roof_pavilion(True)), ('roofs_tex', lambda: R.roof_needle(True)),
+        ('castle', C.wall_walk), ('castle', C.wall_stair), ('castle', C.stair_turret), ('castle', C.stair_turret_upper), ('castle', C.stair_turret_cap),
+        ('castle', C.entrance_steps), ('castle', C.terrace), ('castle', C.ramp), ('castle', C.bridge),
         ('details', T.gargoyle_spout), ('details', T.gargoyle_perched),
         ('floors', I.floor_marble), ('floors', I.floor_opening), ('ceilings', I.vault_ceiling),
         ('structure', I.pier_cluster), ('structure', I.column_round), ('structure', I.arcade_bay),

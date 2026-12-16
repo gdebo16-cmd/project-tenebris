@@ -156,6 +156,43 @@ def sheets(objs, rdir):
         bpy.ops.render.render(write_still=True)
 
 
+def castle(objs, rdir):
+    """Castle access scene: curtain wall with wall walk, wall stair, stair turret, towers with fish-scale spires, bridge,
+    entrance steps onto a terrace, cart ramp. Seen from the bailey in late daylight so the scales read."""
+    scn = bpy.context.scene
+    for _, ob, cols in objs.values():
+        ob.hide_render = True
+    O = lambda n: objs[n][1]
+    p = lambda n, x, y, z=0, r=0: put(O(n), x, y, z, r)
+    for x in (-6, -2, 2, 6):
+        p('SM_Geh_Wall_Portal_4m' if x == 2 else 'SM_Geh_Wall_4m', x, 0, 0)
+        p('SM_Geh_WallWalk_Battlement_4m', x, 0, 5)
+    p('SM_Geh_Stairs_WallWalk_5m', -7.6, 0, 0)
+    for tx, top in ((-11, 'SM_Geh_Roof_Spire_Square_6m'), (11, 'SM_Geh_Roof_Pyramid_8m')):
+        p('SM_Geh_Tower_Shaft_Door_5m' if tx > 0 else 'SM_Geh_Tower_Shaft_Plain_5m', tx, 0, 0, 180)
+        p('SM_Geh_Tower_Shaft_Window_5m', tx, 0, 5, 180)
+        p('SM_Geh_Tower_Belfry_5m', tx, 0, 10, 180)
+        p('SM_Geh_Tower_Crown_Square_2m', tx, 0, 15)
+        p(top, tx, 0, 16.6)
+    p('SM_Geh_Bridge_Arch_8m', 18, 0, 0)
+    p('SM_Geh_StairTurret_Square_5m', 6.0, 2.4, 0, 180)
+    p('SM_Geh_StairTurret_Square_Upper_5m', 6.0, 2.4, 5, 180)
+    p('SM_Geh_StairTurret_Spire_4m', 6.0, 2.4, 10)
+    for x in (-6, -2, 2, 6):
+        p('SM_Geh_Terrace_4x4', x, 14)
+    p('SM_Geh_Steps_Entrance_8m', 3.8, 12, 0)
+    p('SM_Geh_Ramp_Flagstone_8m', -6, 4, 0)
+    setup(scn, 2400, 1500, 40)
+    world_dusk(scn)
+    scn.world.node_tree.nodes['Background'].inputs[1].default_value = 0.08
+    g = ground(0, (0.03, 0.028, 0.03))
+    light('SUN', (0, 0, 40), 2.2, (1.0, 0.97, 0.94), rot=(52, 0, 150), size=0.03)
+    light('SUN', (0, 0, 40), 0.5, (0.5, 0.58, 0.9), rot=(65, 0, 20), size=0.2)
+    cam((30, 44, 19), (0, 2, 6.0), 30)
+    scn.render.filepath = os.path.join(rdir, 'gehenna_castle.png')
+    bpy.ops.render.render(write_still=True)
+
+
 if __name__ == '__main__':
     rdir = sys.argv[1]
     what = sys.argv[2] if len(sys.argv) > 2 else 'all'
@@ -165,5 +202,7 @@ if __name__ == '__main__':
         hero(objs, rdir)
     if what in ('all', 'room'):
         room(objs, rdir)
+    if what in ('all', 'castle'):
+        castle(objs, rdir)
     if what in ('all', 'sheets'):
         sheets(objs, rdir)

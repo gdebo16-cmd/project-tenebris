@@ -1,4 +1,6 @@
-"""Gehenna roofs: steep fish-scale tile (every scale is real geometry), ridges, spires, gable ends, dormers."""
+"""Gehenna roofs: steep fish-scale tile (every scale is real geometry), ridges, spires, gable ends, dormers.
+Every roof also has a _Tex twin: same frame, ridges and hips, but the slopes are a smooth deck with slope-aligned UVs
+(1 UV = 1 m, U along the eave, V up the slope) so a fish-scale texture (with Nanite displacement) can be laid on it."""
 from glib import *
 from pieces_wall import W as BAY
 
@@ -47,6 +49,43 @@ def tile_plane(P, fr, half_w, Ltot, tw_n=17, L=0.34, ds=0.125, lift=0.05, th=0.0
         i += 1
 
 
+def slope_deck(P, fr, half_w, Ltot, cell=0.5, th=0.06, lift=0.012):
+    """Smooth tile deck on a slope frame (same frame as tile_plane), as a grid of quads with slope UVs. half_w: const or f(v)."""
+    hwf = half_w if callable(half_w) else (lambda v: half_w)
+    nv = max(2, int(math.ceil(Ltot / cell)))
+    nu = max(2, int(math.ceil(2 * hwf(0) / cell)))
+    bm = P.bm
+    mi = MAT_ORDER.index('tile')
+    def ring(z):
+        rows = []
+        for j in range(nv + 1):
+            v = Ltot * j / nv
+            hw = hwf(min(v, Ltot - 1e-4)) if j < nv else hwf(Ltot)
+            rows.append([bm.verts.new(fr(-hw + 2 * hw * i / nu, v, z)) for i in range(nu + 1)])
+        return rows
+    top, bot = ring(lift + th), ring(lift)
+    new = []
+    def face(vs):
+        try:
+            f = bm.faces.new(vs)
+        except ValueError:
+            return
+        f[P.lm] = mi; f[P.lk] = 0.9; f[P.la] = P.r.random()
+        new.append(f)
+    for j in range(nv):
+        for i in range(nu):
+            face([top[j][i], top[j][i + 1], top[j + 1][i + 1], top[j + 1][i]])
+            face([bot[j][i], bot[j + 1][i], bot[j + 1][i + 1], bot[j][i + 1]])
+    for j in range(nv):                              # side edges
+        face([top[j][0], top[j + 1][0], bot[j + 1][0], bot[j][0]])
+        face([top[j][nu], bot[j][nu], bot[j + 1][nu], top[j + 1][nu]])
+    for i in range(nu):                              # eave edge and top edge
+        face([top[0][i], bot[0][i], bot[0][i + 1], top[0][i + 1]])
+        face([top[nv][i], top[nv][i + 1], bot[nv][i + 1], bot[nv][i]])
+    bmesh.ops.remove_doubles(bm, verts=[v for row in top + bot for v in row], dist=1e-5)
+    P.uv_sets.append(([f for f in new if f.is_valid], Vector(fr(0, 0, 0)), Vector(fr.ex).normalized(), Vector(fr.ey).normalized()))
+
+
 def ridge_roll(P, a, b, r=0.17, mat='trim', crest=True, step=1.0):
     a, b = Vector(a), Vector(b)
     prof = [(r * math.cos(2 * math.pi * k / 8), r * math.sin(2 * math.pi * k / 8)) for k in range(8)]
@@ -70,15 +109,19 @@ def gable_shell(P, span=9.0, x0=-2.0, x1=2.0, pitch=PITCH, th=0.2):
     return h, hh
 
 
-def roof_gable(end=False, span=9.0, name=None):
+def roof_gable(end=False, span=9.0, name=None, tex=False):
     """Gable roof bay: 4 m along x, span across y; eave line at z = 0, ridge at the middle. end=True adds a marble gable wall on +x."""
-    P = Piece(name or ('SM_Geh_Roof_Gable_End_4m' if end else 'SM_Geh_Roof_Gable_4m'), 31 + end)
+    nm = name or ('SM_Geh_Roof_Gable_End_4m' if end else 'SM_Geh_Roof_Gable_4m')
+    P = Piece(nm + ('_Tex' if tex else ''), 31 + end)
     h, hh = gable_shell(P, span)
     th = PITCH * DEG
     slen = hh / math.cos(th)
     for sgn in (1, -1):
         fr = Frame((0, sgn * hh, 0), (1, 0, 0), (0, -sgn * math.cos(th), math.sin(th)), (0, sgn * math.sin(th), math.cos(th)))
-        tile_plane(P, fr, 2.0, slen, tw_n=17)
+        if tex:
+            slope_deck(P, fr, 2.0, slen)
+        else:
+            tile_plane(P, fr, 2.0, slen, tw_n=11, L=0.5, ds=0.19, lift=0.07, th=0.024)
     ridge_roll(P, (-2, 0, h + 0.02), (2, 0, h + 0.02))
     # eaves fascia
     for sgn in (1, -1):
@@ -104,9 +147,9 @@ def roof_gable(end=False, span=9.0, name=None):
     return P
 
 
-def roof_pyramid(name, base, height, tw_n, seed, crockets=True, finial=2.0, lift=0.05, L=0.34, ds=0.125, hip_r=0.15, flare=True):
+def roof_pyramid(name, base, height, tw_n, seed, crockets=True, finial=2.0, lift=0.07, L=0.5, ds=0.19, hip_r=0.15, flare=True, tex=False):
     """Square pyramid roof / spire. Eave at z = 0, 4 faces tiled with fish-scales, hips rolled, spike finial."""
-    P = Piece(name, seed)
+    P = Piece(name + ('_Tex' if tex else ''), seed)
     hb = base / 2
     slen = math.sqrt(height ** 2 + hb ** 2)
     # solid core (hollow shell 0.2)
@@ -115,7 +158,10 @@ def roof_pyramid(name, base, height, tw_n, seed, crockets=True, finial=2.0, lift
         pitch_ang = math.atan2(height, hb)
         fr0 = Frame((0, -hb, 0), (1, 0, 0), (0, math.cos(pitch_ang), math.sin(pitch_ang)), (0, -math.sin(pitch_ang), math.cos(pitch_ang)))
         fr = fr0.moved(rot)
-        tile_plane(P, fr, lambda v: hb * max(0.0, 1 - v / slen) , slen, tw_n=tw_n, L=L, ds=ds, lift=lift, vmax=slen - 0.3)
+        if tex:
+            slope_deck(P, fr, lambda v: hb * max(0.0, 1 - v / slen), slen - 0.05)
+        else:
+            tile_plane(P, fr, lambda v: hb * max(0.0, 1 - v / slen), slen, tw_n=tw_n, L=L, ds=ds, lift=lift, th=0.024, vmax=slen - 0.3)
         # shell: a thin triangular slab under the tiles
         tri = [(-hb, 0), (hb, 0), (0, slen)]
         fr1 = Frame(fr.o, fr.ex, fr.ey, -fr.ez)
@@ -141,13 +187,13 @@ def roof_pyramid(name, base, height, tw_n, seed, crockets=True, finial=2.0, lift
     return P
 
 
-def roof_spire_tower():
-    return roof_pyramid('SM_Geh_Roof_Spire_Square_6m', 6.6, 11.0, 19, 41)
+def roof_spire_tower(tex=False):
+    return roof_pyramid('SM_Geh_Roof_Spire_Square_6m', 6.6, 11.0, 15, 41, tex=tex)
 
 
-def roof_pavilion():
-    return roof_pyramid('SM_Geh_Roof_Pyramid_8m', 9.0, 7.5, 24, 42, finial=1.6)
+def roof_pavilion(tex=False):
+    return roof_pyramid('SM_Geh_Roof_Pyramid_8m', 9.0, 7.5, 20, 42, finial=1.6, tex=tex)
 
 
-def roof_needle():
-    return roof_pyramid('SM_Geh_Spire_Needle_4m', 4.4, 11.5, 11, 43, finial=2.2, L=0.3, ds=0.11, hip_r=0.12)
+def roof_needle(tex=False):
+    return roof_pyramid('SM_Geh_Spire_Needle_4m', 4.4, 11.5, 10, 43, finial=2.2, L=0.44, ds=0.165, hip_r=0.12, tex=tex)

@@ -24,6 +24,27 @@ Pieces are separate and individually movable. Towers are SQUARE.
   stairs (straight, grand straight, switchback, spiral with newel, open spiral), hellmouth fireplace, braziers, sconce, door, chandelier,
   candelabra, banner, throne on dais, table, chair, canopy bed, bookcase, altar, sarcophagus
 
+## Castle access (round 2)
+
+Preview: `preview/gehenna_castle.jpg` (`python preview.py <dir> castle`).
+
+| Piece | Fit |
+|---|---|
+| SM_Geh_WallWalk_Battlement_4m | on top of a 4 m wall at z = 5; flagstone walk to y = 1.6 on corbels, merlons with slits on the -y weather side |
+| SM_Geh_Stairs_WallWalk_5m | 26 steps along the bailey (+y) face of a wall, foot x = 0, landing x = 9.6 at z = 5 |
+| SM_Geh_StairTurret_Square_5m / _Upper_5m / SM_Geh_StairTurret_Spire_4m | 3.6 m square turret with a spiral stair, stacks every 5 m, door on -y in the bottom piece |
+| SM_Geh_Steps_Entrance_8m | 8 risers to 1.52 m over 3.2 m, foot at y = -3.2, top at y = 0; fire-bowl pedestals |
+| SM_Geh_Terrace_4x4 | landing, top at 1.52 m (meets the entrance steps and the ramp) |
+| SM_Geh_Ramp_Flagstone_8m | 4 m wide cart ramp rising 1.52 m along +y |
+| SM_Geh_Bridge_Arch_8m | pointed-arch bridge along x, deck top at z = 5 (wall-walk height) |
+
+## Fish-scale roofs
+
+Every scale is real geometry (glazed black slate, about 0.36 m wide, 0.5 m long, each scale its own tint via vertex colour A).
+Each roof also has a `_Tex` twin (group `roofs_tex`): same frame, ridges, hips and finials, but the slopes are a smooth
+0.5 m quad deck in the Tile slot with UVs along the slope (1 UV = 1 m, U along the eave, V up the slope), ready for a
+fish-scale texture with Nanite displacement.
+
 ## Material slots (Unreal swaps by slot name)
 `M_Gehenna_Marble` (wall ashlar), `Trim` (mouldings, carved), `Floor` (inlaid floor), `Tile` (fish scale), `Metal`, `Wood`, `Glass`, `Glow` (embers, flames, eyes), `Fabric`.
 Vertex colour `Col`: R soot, G worn edges (convex), B occlusion + cavity, A per-part random (per-scale tint on the tile).

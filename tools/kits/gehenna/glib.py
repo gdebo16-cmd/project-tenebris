@@ -18,7 +18,7 @@ MATS = {
     'marble': ('M_Gehenna_Marble', (0.004, 0.004, 0.006), (0.032, 0.032, 0.04), 3.0, 0.12, 0.25, 0.0),
     'trim':   ('M_Gehenna_Trim',   (0.008, 0.008, 0.01), (0.06, 0.058, 0.062), 4.0, 0.2, 0.3, 0.0),
     'floor':  ('M_Gehenna_Floor',  (0.004, 0.004, 0.006), (0.04, 0.04, 0.05), 2.0, 0.08, 0.1, 0.0),
-    'tile':   ('M_Gehenna_Tile',   (0.09, 0.012, 0.01), (0.03, 0.2, 0.17), 6.0, 0.28, 0.2, 0.25),
+    'tile':   ('M_Gehenna_Tile',   (0.005, 0.005, 0.007), (0.028, 0.02, 0.026), 6.0, 0.18, 0.2, 0.0),   # glazed black slate, faint oxblood
     'metal':  ('M_Gehenna_Metal',  (0.03, 0.025, 0.02), (0.28, 0.14, 0.05), 9.0, 0.38, 0.3, 0.9),
     'wood':   ('M_Gehenna_Wood',   (0.012, 0.007, 0.004), (0.07, 0.035, 0.016), 5.0, 0.55, 0.6, 0.0),
     'glass':  ('M_Gehenna_Glass',  (0.12, 0.004, 0.006), (0.02, 0.02, 0.12), 4.0, 0.05, 0.0, 0.0),
@@ -115,6 +115,7 @@ class Piece:
         s.shade = 1.0
         s.part = 0.5
         s.once = False
+        s.uv_sets = []        # [(faces, origin, ex, ey)]: faces that get UVs laid along a roof slope (1 UV = 1 m)
 
     # -- low level
     def _new_part(s):
@@ -377,6 +378,13 @@ def finish(P, mats, uv_scale=0.5, rays=8, reach=1.4):
             else:
                 uv = (p.y, p.z)
             l[uvl].uv = (uv[0] * uv_scale, uv[1] * uv_scale)
+    for faces, o, ex, ey in P.uv_sets:          # slope decks: U along the eave, V up the slope, 1 UV per metre
+        for f in faces:
+            if not f.is_valid:
+                continue
+            for l in f.loops:
+                d = l.vert.co - o
+                l[uvl].uv = (d.dot(ex), d.dot(ey))
     me = bpy.data.meshes.new(P.name)
     # vertex-colour bake needs vertex indices
     bm.verts.index_update()
