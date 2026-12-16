@@ -21,51 +21,87 @@ for d, pre in ((kitH, "SM_HK_"), (kitC, "SM_HK_Castle_"), (kitX, "SM_HK_")):
 class Frame:
     """A placement frame: local (x, y, turn) to world."""
     def __init__(s, x=0, y=0, turn=0, z=0): s.x, s.y, s.turn, s.z = x, y, turn, z
-    def put(s, name, x, y, z=0, turn=0, mirror=False):
+    def to_world(s, x, y):
         a = math.radians(s.turn); c, sn = math.cos(a), math.sin(a)
-        wx, wy = s.x + x * c - y * sn, s.y + x * sn + y * c
+        return s.x + x * c - y * sn, s.y + x * sn + y * c
+    def sub(s, x, y, turn=0, z=0):
+        wx, wy = s.to_world(x, y)
+        return Frame(wx, wy, s.turn + turn, s.z + z)
+    def put(s, name, x, y, z=0, turn=0, mirror=False):
+        wx, wy = s.to_world(x, y)
         o = ALL[name].copy(); o.location = (wx, wy, s.z + z)
         o.rotation_euler = (0, 0, math.radians(turn + s.turn))
         if mirror: o.scale = (-1, 1, 1)
         scene.collection.objects.link(o)
-        LAYOUT.append({"piece": ALL[name].name, "location": [round(wx, 3), round(wy, 3), round(s.z + z, 3)],
-                       "rotation_z_deg": round(turn + s.turn, 3), "scale": [-1 if mirror else 1, 1, 1]})
+        rz = (turn + s.turn + 180) % 360 - 180
+        LAYOUT.append({"piece": ALL[name].name, "location_m": [round(wx, 3), round(wy, 3), round(s.z + z, 3)],
+                       "rotation_z_deg": round(rz, 3), "mirror_x": mirror,
+                       "unreal_loc_cm": [round(wx * 100, 1), round(-wy * 100, 1), round((s.z + z) * 100, 1)], "unreal_yaw": round(-rz, 3)})
         return o
 
-def house(f, floors=2, door_x=0, stone_top=False, turret=False, dormers=True, win_side=True):
-    """6 x 6 m house, front faces -Y of its frame; ridge runs along X."""
-    P = f.put
-    for i in range(2):
-        P("Stone_Door" if i == door_x // 3 else "Stone_Window", 3 * i, 0, 0)
-        P("Stone_Window" if win_side and i == 0 else "Stone_Wall", 3 * i + 3, 6, 0, 180)
-        P("Stone_Wall" if not win_side or i else "Stone_Window", 6, 3 * i, 0, 90)
-        P("Stone_Window" if win_side and i == 1 else "Stone_Wall", 0, 3 * i + 3, 0, -90)
-    for (cx, cy, t) in ((0, 0, 0), (6, 0, 90), (6, 6, 180), (0, 6, -90)):
-        P("Stone_Corner", cx, cy, 0, t)
-    if door_x == 0: P("Door", 0.8, 0.0, 0, 0)
-    else: P("Door", 3.8, 0.0, 0, 0)
+
+def perimeter(f, W, D, z, pick):
+    """Wall pieces round a W x D (metres, multiples of 3) block; pick(side, i, n) gives the piece name or None."""
+    for i in range(W // 3):
+        n = pick("front", i, W // 3); n and f.put(n, 3 * i, 0, z)
+        n = pick("back", i, W // 3); n and f.put(n, 3 * i + 3, D, z, 180)
+    for j in range(D // 3):
+        n = pick("right", j, D // 3); n and f.put(n, W, 3 * j, z, 90)
+        n = pick("left", j, D // 3); n and f.put(n, 0, 3 * j + 3, z, -90)
+
+
+def corners(f, W, D, z, name):
+    for (cx, cy, t) in ((0, 0, 0), (W, 0, 90), (W, D, 180), (0, D, -90)):
+        f.put(name, cx, cy, z, t)
+
+
+def roof_x(f, L, zr, dormers=()):
+    """Roof over a block L long (local x) and 6 deep, ridge along x, gables at both ends."""
+    for i in range(L // 3):
+        f.put("Roof", 3 * i, 0, zr); f.put("Roof", 3 * i + 3, 6, zr, 180)
+    f.put("Roof_Verge", 0, 0, zr); f.put("Roof_Verge", L, 0, zr, 0, True)
+    f.put("Roof_Verge", L, 6, zr, 180); f.put("Roof_Verge", 0, 6, zr, 180, True)
+    f.put("Gable", L, 0, zr, 90); f.put("Gable", L, 6, zr, 90, True)
+    f.put("Gable", 0, 0, zr, -90, True); f.put("Gable", 0, 6, zr, -90)
+    for x in dormers:
+        f.put("Dormer", x, 0.55, zr + roof_z(0.55) + 0.02)
+
+
+def house(f, W=6, D=6, floors=2, ridge="x", ground="stone", door=0, turret=None, dormers=False, r=None):
+    """A house of W x D metres (multiples of 3). Front faces -Y. ridge "x" needs D == 6 (eaves to the street),
+    ridge "y" needs W == 6 (gable to the street). ground: "stone" or "timber". turret: None, "left" or "right"."""
+    r = r or rng
+    nW = W // 3
+    def g_pick(side, i, n):
+        if ground == "stone":
+            if side == "front": return "Stone_Door" if i == door else "Stone_Window"
+            return "Stone_Window" if r.random() < 0.35 else "Stone_Wall"
+        if side == "front": return "Timber_Door" if i == door else "Timber_Window"
+        return "Timber_Window" if r.random() < 0.35 else "Timber_Wall"
+    perimeter(f, W, D, 0, g_pick)
+    if ground == "stone": corners(f, W, D, 0, "Stone_Corner")
+    f.put("Door", 3 * door + 0.8, 0.0, 0)
     for fl in range(1, floors):
         z = 3 * fl
-        for ix in (0, 3):
-            for iy in (0, 3):
-                P("Floor", ix, iy, z)
-        for i in range(2):
-            P("Jetty_Window", 3 * i, 0, z)
-            P("Jetty_Wall", 3 * i + 3, 6, z, 180)
-            P("Jetty_Window" if win_side else "Jetty_Wall", 6, 3 * i, z, 90)
-            P("Jetty_Wall", 0, 3 * i + 3, z, -90)
-        for (cx, cy, t) in ((0, 0, 0), (6, 0, 90), (6, 6, 180), (0, 6, -90)):
-            P("Jetty_Corner", cx, cy, z, t)
+        for ix in range(nW):
+            for iy in range(D // 3):
+                f.put("Floor", 3 * ix, 3 * iy, z)
+        perimeter(f, W, D, z, lambda side, i, n: "Jetty_Window" if side == "front" or r.random() < 0.4 else "Jetty_Wall")
+        corners(f, W, D, z, "Jetty_Corner")
     zr = 3 * floors
-    for i in range(2):
-        P("Roof", 3 * i, 0, zr)
-        P("Roof", 3 * i + 3, 6, zr, 180)
-    for x, m in ((0, False), (6, True)):
-        P("Roof_Verge", x, 0, zr, 0, m)
-        P("Roof_Verge", 6 - x, 6, zr, 180, m)
-    P("Gable", 6, 0, zr, 90); P("Gable", 6, 6, zr, 90, True)     # right end faces +X
-    P("Gable", 0, 0, zr, -90, True); P("Gable", 0, 6, zr, -90)   # left end faces -X
+    if ridge == "x":
+        roof_x(f, W, zr, dormers=[3 * i + 1.5 for i in range(nW) if dormers and i % 2 == 1])
+    else:
+        roof_x(f.sub(W, 0, 90), D, zr)
+    if turret and floors >= 2:
+        t = f.sub(0, 0) if turret == "left" else f.sub(W, 0, 90)
+        t.put("Turret_Base", 0, 0, 3)
+        for fl in range(1, floors):
+            t.put("Turret_Drum", 0, 0, 3 * fl)
+        t.put("Turret_Drum", 0, 0, zr)          # one storey above the eaves so the spire clears the roof
+        t.put("Turret_Spire", 0, 0, zr + 3)
     return f
+
 
 # ---------------------------------------------------------------- ground and street
 def ground(sx, sy, w, h, name, dark, light, scale, z=-0.01):
@@ -78,8 +114,9 @@ def ground(sx, sy, w, h, name, dark, light, scale, z=-0.01):
 
 if MODE == "house":
     ground(0, 0, 80, 80, "Grass", (0.04, 0.07, 0.025), (0.12, 0.17, 0.06), 1.8)
-    house(Frame(0, 0, 0), floors=2, door_x=3)
-    SHOTS_LIST = [("house", (-14, -14, 8), (3, 3, 5.5), 40)]
+    house(Frame(0, 0, 0), W=9, D=6, floors=3, ridge="x", ground="stone", door=1, turret="left", dormers=True)
+    house(Frame(12, 0, 0), W=6, D=12, floors=2, ridge="y", ground="timber", door=0)
+    SHOTS_LIST = [("house", (-12, -22, 10), (9, 4, 5.0), 34)]
 else:
     exec(open(os.path.join(_here, "town_layout.py")).read())
 
