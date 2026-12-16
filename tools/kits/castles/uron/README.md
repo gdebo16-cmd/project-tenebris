@@ -32,3 +32,7 @@ Interiors of towers are bare walls (floors and stairs are separate pieces). No r
 
 `build_village.py <out>` builds the extra village pieces (log/stone walls, awnings, rune stone, totem, dock, longship) into `pieces_village.blend`.
 `showcase.py <out> <render_dir>` lays the castle, village, palisade, dock and a cut-away mead hall out in one Blender scene (pieces stay separate; kit files unchanged), renders hero / street / hall shots and writes `uron_town_layout.json` (piece, x, y, z, rot_z; Blender cm, +Y north, rot_z in degrees counter-clockwise). Unreal flips Y and rotation direction, so negate y and rot_z when rebuilding as a level.
+
+### Stronghold cutaway (separate model)
+`stronghold.py <out> <render_dir>` assembles ONE complete stronghold from the castle kit (gate, curtain walls with a wall stair, four towers, the jarl's keep with its front wall and near roof slope left off) and fills the keep with the interior kit over three levels: great hall, gallery with grand stair, spiral stair and ladder to the top floor. `SHOTS=hero,cutaway,cutaway2,gate` picks renders. Layout: `uron_stronghold_layout.json` (same format as the town).
+Town reference check: ring forts (Trelleborg/Fyrkat: gates on axes, houses in ordered rows) and trading towns (Hedeby, Kaupang, Birka: plots fenced off a street running to the shore, boats and jetties at the water) were compared from memory, not from photos.

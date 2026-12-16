@@ -1,0 +1,954 @@
+[
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": -800.0,
+"y": 0.0,
+"z": 0.0,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": -400.0,
+"y": 0.0,
+"z": 0.0,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": 400.0,
+"y": 0.0,
+"z": 0.0,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": 800.0,
+"y": 0.0,
+"z": 0.0,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Gate_400",
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Gate_Leaf_L_132",
+"x": -132.0,
+"y": 0.0,
+"z": 0.0,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Gate_Leaf_R_132",
+"x": 132.0,
+"y": 0.0,
+"z": 0.0,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Gatehouse_Chamber_400",
+"x": 0.0,
+"y": 0.0,
+"z": 600,
+"rot_z": 0.0
+},
+{
+"piece": "SM_Uron_tower_roof_400",
+"x": 0.0,
+"y": 0.0,
+"z": 900,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": 1200.0,
+"y": 400.0,
+"z": 0,
+"rot_z": 90
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": -1200.0,
+"y": 400.0,
+"z": 0,
+"rot_z": 270
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": 1200.0,
+"y": 1600.0,
+"z": 0,
+"rot_z": 90
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": -1200.0,
+"y": 1600.0,
+"z": 0,
+"rot_z": 270
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": 1200.0,
+"y": 2000.0,
+"z": 0,
+"rot_z": 90
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": -1200.0,
+"y": 2000.0,
+"z": 0,
+"rot_z": 270
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": 1200.0,
+"y": 800.0,
+"z": 0,
+"rot_z": 90
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": 1200.0,
+"y": 1200.0,
+"z": 0,
+"rot_z": 90
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_Stair_800",
+"x": -1200.0,
+"y": 1000.0,
+"z": 0,
+"rot_z": 270
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": -800.0,
+"y": 2400.0,
+"z": 0,
+"rot_z": 180
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": -400.0,
+"y": 2400.0,
+"z": 0,
+"rot_z": 180
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": 0.0,
+"y": 2400.0,
+"z": 0,
+"rot_z": 180
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": 400.0,
+"y": 2400.0,
+"z": 0,
+"rot_z": 180
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": 800.0,
+"y": 2400.0,
+"z": 0,
+"rot_z": 180
+},
+{
+"piece": "SM_UronCastle_Tower_Base_Door_300",
+"x": -1200.0,
+"y": 0.0,
+"z": 0.0,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Tower_Mid_300",
+"x": -1200.0,
+"y": 0.0,
+"z": 300,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Tower_Mid_Walkdoor_300",
+"x": -1200.0,
+"y": 0.0,
+"z": 600,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Tower_Hoarding_300",
+"x": -1200.0,
+"y": 0.0,
+"z": 900,
+"rot_z": 0.0
+},
+{
+"piece": "SM_Uron_tower_roof_400",
+"x": -1200.0,
+"y": 0.0,
+"z": 1122,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Tower_Base_300",
+"x": 1200.0,
+"y": 0.0,
+"z": 0.0,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Tower_Mid_300",
+"x": 1200.0,
+"y": 0.0,
+"z": 300,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Tower_Mid_Walkdoor_300",
+"x": 1200.0,
+"y": 0.0,
+"z": 600,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Tower_Hoarding_300",
+"x": 1200.0,
+"y": 0.0,
+"z": 900,
+"rot_z": 0.0
+},
+{
+"piece": "SM_Uron_tower_roof_400",
+"x": 1200.0,
+"y": 0.0,
+"z": 1122,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Tower_Base_300",
+"x": -1200.0,
+"y": 2400.0,
+"z": 0.0,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Tower_Mid_300",
+"x": -1200.0,
+"y": 2400.0,
+"z": 300,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Tower_Mid_Walkdoor_300",
+"x": -1200.0,
+"y": 2400.0,
+"z": 600,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Tower_Hoarding_300",
+"x": -1200.0,
+"y": 2400.0,
+"z": 900,
+"rot_z": 0.0
+},
+{
+"piece": "SM_Uron_tower_roof_400",
+"x": -1200.0,
+"y": 2400.0,
+"z": 1122,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Tower_Base_300",
+"x": 1200.0,
+"y": 2400.0,
+"z": 0.0,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Tower_Mid_300",
+"x": 1200.0,
+"y": 2400.0,
+"z": 300,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Tower_Mid_Walkdoor_300",
+"x": 1200.0,
+"y": 2400.0,
+"z": 600,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Tower_Hoarding_300",
+"x": 1200.0,
+"y": 2400.0,
+"z": 900,
+"rot_z": 0.0
+},
+{
+"piece": "SM_Uron_tower_roof_400",
+"x": 1200.0,
+"y": 2400.0,
+"z": 1122,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Brazier_Stand",
+"x": -260.0,
+"y": -130.0,
+"z": 0.0,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Brazier_Stand",
+"x": 260.0,
+"y": -130.0,
+"z": 0.0,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Keep_Wall_300",
+"x": -400.0,
+"y": 1900.0,
+"z": 0,
+"rot_z": 180
+},
+{
+"piece": "SM_UronCastle_Keep_Wall_Window_300",
+"x": 0.0,
+"y": 1900.0,
+"z": 0,
+"rot_z": 180
+},
+{
+"piece": "SM_UronCastle_Keep_Wall_300",
+"x": 400.0,
+"y": 1900.0,
+"z": 0,
+"rot_z": 180
+},
+{
+"piece": "SM_UronCastle_Keep_Wall_Window_300",
+"x": 600.0,
+"y": 1300.0,
+"z": 0,
+"rot_z": 90
+},
+{
+"piece": "SM_UronCastle_Keep_Wall_Window_300",
+"x": -600.0,
+"y": 1300.0,
+"z": 0,
+"rot_z": 270
+},
+{
+"piece": "SM_UronCastle_Keep_Wall_300",
+"x": 600.0,
+"y": 1700.0,
+"z": 0,
+"rot_z": 90
+},
+{
+"piece": "SM_UronCastle_Keep_Wall_300",
+"x": -600.0,
+"y": 1700.0,
+"z": 0,
+"rot_z": 270
+},
+{
+"piece": "SM_UronCastle_Keep_Corner_Pier_300",
+"x": -600.0,
+"y": 1100.0,
+"z": 0,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Keep_Corner_Pier_300",
+"x": -600.0,
+"y": 1900.0,
+"z": 0,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Keep_Corner_Pier_300",
+"x": 600.0,
+"y": 1100.0,
+"z": 0,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Keep_Corner_Pier_300",
+"x": 600.0,
+"y": 1900.0,
+"z": 0,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Keep_Upper_Jetty_300",
+"x": -400.0,
+"y": 1900.0,
+"z": 300,
+"rot_z": 180
+},
+{
+"piece": "SM_UronCastle_Keep_Upper_Jetty_300",
+"x": 0.0,
+"y": 1900.0,
+"z": 300,
+"rot_z": 180
+},
+{
+"piece": "SM_UronCastle_Keep_Upper_Jetty_300",
+"x": 400.0,
+"y": 1900.0,
+"z": 300,
+"rot_z": 180
+},
+{
+"piece": "SM_UronCastle_Keep_Upper_Jetty_Window_300",
+"x": 600.0,
+"y": 1300.0,
+"z": 300,
+"rot_z": 90
+},
+{
+"piece": "SM_UronCastle_Keep_Upper_Jetty_300",
+"x": -600.0,
+"y": 1300.0,
+"z": 300,
+"rot_z": 270
+},
+{
+"piece": "SM_UronCastle_Keep_Upper_Jetty_Window_300",
+"x": 600.0,
+"y": 1700.0,
+"z": 300,
+"rot_z": 90
+},
+{
+"piece": "SM_UronCastle_Keep_Upper_Jetty_300",
+"x": -600.0,
+"y": 1700.0,
+"z": 300,
+"rot_z": 270
+},
+{
+"piece": "SM_Uron_post_corner",
+"x": -600.0,
+"y": 1100.0,
+"z": 300,
+"rot_z": 0.0
+},
+{
+"piece": "SM_Uron_post_corner",
+"x": -600.0,
+"y": 1900.0,
+"z": 300,
+"rot_z": 0.0
+},
+{
+"piece": "SM_Uron_post_corner",
+"x": 600.0,
+"y": 1100.0,
+"z": 300,
+"rot_z": 0.0
+},
+{
+"piece": "SM_Uron_post_corner",
+"x": 600.0,
+"y": 1900.0,
+"z": 300,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Keep_Upper_Jetty_Window_300",
+"x": -400.0,
+"y": 1900.0,
+"z": 600,
+"rot_z": 180
+},
+{
+"piece": "SM_UronCastle_Keep_Upper_Jetty_Window_300",
+"x": 0.0,
+"y": 1900.0,
+"z": 600,
+"rot_z": 180
+},
+{
+"piece": "SM_UronCastle_Keep_Upper_Jetty_Window_300",
+"x": 400.0,
+"y": 1900.0,
+"z": 600,
+"rot_z": 180
+},
+{
+"piece": "SM_UronCastle_Keep_Upper_Jetty_Window_300",
+"x": 600.0,
+"y": 1300.0,
+"z": 600,
+"rot_z": 90
+},
+{
+"piece": "SM_UronCastle_Keep_Upper_Jetty_300",
+"x": -600.0,
+"y": 1300.0,
+"z": 600,
+"rot_z": 270
+},
+{
+"piece": "SM_UronCastle_Keep_Upper_Jetty_Window_300",
+"x": 600.0,
+"y": 1700.0,
+"z": 600,
+"rot_z": 90
+},
+{
+"piece": "SM_UronCastle_Keep_Upper_Jetty_300",
+"x": -600.0,
+"y": 1700.0,
+"z": 600,
+"rot_z": 270
+},
+{
+"piece": "SM_Uron_post_corner",
+"x": -600.0,
+"y": 1100.0,
+"z": 600,
+"rot_z": 0.0
+},
+{
+"piece": "SM_Uron_post_corner",
+"x": -600.0,
+"y": 1900.0,
+"z": 600,
+"rot_z": 0.0
+},
+{
+"piece": "SM_Uron_post_corner",
+"x": 600.0,
+"y": 1100.0,
+"z": 600,
+"rot_z": 0.0
+},
+{
+"piece": "SM_Uron_post_corner",
+"x": 600.0,
+"y": 1900.0,
+"z": 600,
+"rot_z": 0.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": -400.0,
+"y": 1700.0,
+"z": 600,
+"rot_z": 180
+},
+{
+"piece": "SM_Uron_roof_ridge_400",
+"x": -400.0,
+"y": 1500.0,
+"z": 600,
+"rot_z": 0.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": 0.0,
+"y": 1700.0,
+"z": 600,
+"rot_z": 180
+},
+{
+"piece": "SM_Uron_roof_ridge_400",
+"x": 0.0,
+"y": 1500.0,
+"z": 600,
+"rot_z": 0.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": 400.0,
+"y": 1700.0,
+"z": 600,
+"rot_z": 180
+},
+{
+"piece": "SM_Uron_roof_ridge_400",
+"x": 400.0,
+"y": 1500.0,
+"z": 600,
+"rot_z": 0.0
+},
+{
+"piece": "SM_Uron_gable_half_L_400",
+"x": -600.0,
+"y": 1700.0,
+"z": 600,
+"rot_z": 90
+},
+{
+"piece": "SM_Uron_roof_finial_horns",
+"x": -600.0,
+"y": 1500.0,
+"z": 1404.0,
+"rot_z": 0.0
+},
+{
+"piece": "SM_Uron_gable_half_L_400",
+"x": 600.0,
+"y": 1700.0,
+"z": 600,
+"rot_z": 90
+},
+{
+"piece": "SM_Uron_roof_finial_horns",
+"x": 600.0,
+"y": 1500.0,
+"z": 1404.0,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": -400.0,
+"y": 1300.0,
+"z": 0.0,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": -400.0,
+"y": 1700.0,
+"z": 0.0,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Flagstone_400",
+"x": 0.0,
+"y": 1300.0,
+"z": 0.0,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Flagstone_400",
+"x": 0.0,
+"y": 1700.0,
+"z": 0.0,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": 400.0,
+"y": 1300.0,
+"z": 0.0,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": 400.0,
+"y": 1700.0,
+"z": 0.0,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Int_Stairs_Grand_300",
+"x": 200.0,
+"y": 1300.0,
+"z": 0,
+"rot_z": 270
+},
+{
+"piece": "SM_UronCastle_Int_Gallery_Stair_Gap_400",
+"x": 400.0,
+"y": 1300.0,
+"z": 300,
+"rot_z": 270
+},
+{
+"piece": "SM_UronCastle_Int_Gallery_400",
+"x": 400.0,
+"y": 1700.0,
+"z": 300,
+"rot_z": 270
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": 400.0,
+"y": 1300.0,
+"z": 600,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Hatch_400",
+"x": 400.0,
+"y": 1700.0,
+"z": 600,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Int_Ladder_Loft_300",
+"x": 400.0,
+"y": 1620.0,
+"z": 300,
+"rot_z": 180
+},
+{
+"piece": "SM_UronCastle_Int_Stairs_Spiral_Stone_300",
+"x": -400.0,
+"y": 1700.0,
+"z": 300,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Spiral_Opening_400",
+"x": -400.0,
+"y": 1700.0,
+"z": 600,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": -400.0,
+"y": 1300.0,
+"z": 600,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": 0.0,
+"y": 1300.0,
+"z": 600,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": 0.0,
+"y": 1700.0,
+"z": 600,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Int_Hearth_Long_400",
+"x": 0.0,
+"y": 1520.0,
+"z": 0.0,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Int_Dais_400",
+"x": 0.0,
+"y": 1700.0,
+"z": 0.0,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Int_Jarl_Seat",
+"x": 0.0,
+"y": 1835.0,
+"z": 30,
+"rot_z": 180
+},
+{
+"piece": "SM_UronCastle_Int_Table_Long",
+"x": 0.0,
+"y": 1620.0,
+"z": 0.0,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Int_Bench_Long",
+"x": 0.0,
+"y": 1690.0,
+"z": 0.0,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Int_Table_Long",
+"x": -200.0,
+"y": 1370.0,
+"z": 0.0,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Int_Bench_Long",
+"x": -200.0,
+"y": 1300.0,
+"z": 0.0,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Int_Post_Dragon_300",
+"x": -300.0,
+"y": 1440.0,
+"z": 0.0,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Int_Post_Dragon_300",
+"x": -300.0,
+"y": 1800.0,
+"z": 0.0,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Int_Post_Dragon_300",
+"x": 300.0,
+"y": 1800.0,
+"z": 0.0,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Int_Chandelier_Wheel",
+"x": 0.0,
+"y": 1500.0,
+"z": 300,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Int_Banner_Hanging",
+"x": -200.0,
+"y": 1864.0,
+"z": 0,
+"rot_z": 180
+},
+{
+"piece": "SM_UronCastle_Int_Banner_Hanging",
+"x": 0.0,
+"y": 1864.0,
+"z": 0,
+"rot_z": 180
+},
+{
+"piece": "SM_UronCastle_Int_Banner_Hanging",
+"x": 200.0,
+"y": 1864.0,
+"z": 0,
+"rot_z": 180
+},
+{
+"piece": "SM_UronCastle_Int_Weapon_Rack",
+"x": -480.0,
+"y": 1800.0,
+"z": 0,
+"rot_z": 180
+},
+{
+"piece": "SM_UronCastle_Int_Bed_Box",
+"x": 100.0,
+"y": 1800.0,
+"z": 300,
+"rot_z": 180
+},
+{
+"piece": "SM_UronCastle_Int_Chest_Carved",
+"x": -100.0,
+"y": 1800.0,
+"z": 300,
+"rot_z": 180
+},
+{
+"piece": "SM_UronCastle_Int_Truss_800",
+"x": -400.0,
+"y": 1500.0,
+"z": 300,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Int_Truss_800",
+"x": 0.0,
+"y": 1500.0,
+"z": 300,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Int_Truss_800",
+"x": 400.0,
+"y": 1500.0,
+"z": 300,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Int_Sconce_Torch",
+"x": -556.0,
+"y": 1400.0,
+"z": 0,
+"rot_z": 270
+},
+{
+"piece": "SM_UronCastle_Int_Sconce_Torch",
+"x": 556.0,
+"y": 1400.0,
+"z": 0,
+"rot_z": 90
+},
+{
+"piece": "SM_Uron_prop_well_stone",
+"x": 0.0,
+"y": 700.0,
+"z": 0.0,
+"rot_z": 0.0
+},
+{
+"piece": "SM_Uron_prop_barrel",
+"x": -900.0,
+"y": 500.0,
+"z": 0.0,
+"rot_z": 0.0
+},
+{
+"piece": "SM_Uron_prop_crate",
+"x": -840.0,
+"y": 560.0,
+"z": 0.0,
+"rot_z": 0.0
+},
+{
+"piece": "SM_Uron_prop_barrel",
+"x": 900.0,
+"y": 500.0,
+"z": 0.0,
+"rot_z": 0.0
+},
+{
+"piece": "SM_Uron_prop_crate",
+"x": 960.0,
+"y": 560.0,
+"z": 0.0,
+"rot_z": 0.0
+},
+{
+"piece": "SM_Uron_prop_banner_pole",
+"x": -700.0,
+"y": 900.0,
+"z": 0.0,
+"rot_z": 0.0
+},
+{
+"piece": "SM_Uron_prop_banner_pole",
+"x": 700.0,
+"y": 900.0,
+"z": 0.0,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Brazier_Stand",
+"x": -250.0,
+"y": 940.0,
+"z": 0.0,
+"rot_z": 0.0
+},
+{
+"piece": "SM_UronCastle_Brazier_Stand",
+"x": 250.0,
+"y": 940.0,
+"z": 0.0,
+"rot_z": 0.0
+}
+]
