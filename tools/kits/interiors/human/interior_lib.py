@@ -237,9 +237,45 @@ def wall_panel(p, slot, x0, x1, z0, z1, hole=None, y0=-0.055, y1=0.055, lump=0.0
     return apex
 
 
+def fix_normals(bm):
+    """Make every closed part face outward (signed volume must be positive) so nothing shows as a hole in Unreal.
+    Open parts (cloth, relief panels) keep the orientation they were built with. Returns how many parts were flipped."""
+    bm.verts.ensure_lookup_table()
+    seen, flipped = set(), 0
+    for v0 in bm.verts:
+        if v0.index in seen:
+            continue
+        stack, verts, faces = [v0], set(), set()
+        while stack:
+            v = stack.pop()
+            if v.index in verts:
+                continue
+            verts.add(v.index)
+            for e in v.link_edges:
+                stack.append(e.other_vert(v))
+            for f in v.link_faces:
+                faces.add(f)
+        seen |= verts
+        closed = all(len(e.link_faces) == 2 for f in faces for e in f.edges)
+        if not closed or not faces:
+            continue
+        vol = 0.0
+        for f in faces:
+            vs = f.verts
+            a = vs[0].co
+            for i in range(1, len(vs) - 1):
+                vol += a.dot(vs[i].co.cross(vs[i + 1].co)) / 6.0
+        if vol < 0:
+            for f in faces:
+                f.normal_flip()
+            flipped += 1
+    return flipped
+
+
 def finalize(p, name, grime_bias=0.5):
     """Mesh, UVs (1 unit = 1 m), smooth shading, vertex colour 'Col', material slots."""
     bm = p.bm
+    p.flipped = fix_normals(bm)
     bm.normal_update()
     uv = bm.loops.layers.uv.new("UVMap")
     for f in bm.faces:

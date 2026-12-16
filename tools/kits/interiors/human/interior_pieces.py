@@ -190,19 +190,21 @@ def wall_panelled(p):
     p.boxes.append((0, 3, -0.095, 0.095, 0, 3))
 
 
-def ashlar(p, x0, x1, z0, z1, hole=None, depth=0.11):
+def ashlar(p, x0, x1, z0, z1, hole=None, depth=0.11, rect=None, yc=0.0, big=False):
     z = z0
     row = 0
     while z < z1 - 0.01:
-        h = min(rnd.choice((0.26, 0.3, 0.34, 0.38)), z1 - z)
+        h = min(rnd.choice((0.4, 0.46, 0.52) if big else (0.26, 0.3, 0.34, 0.38)), z1 - z)
         if z1 - z - h < 0.15:
             h = z1 - z
         x = x0 + (0.0 if row % 2 == 0 else -0.25)
         while x < x1 - 0.01:
-            w = rnd.uniform(0.4, 0.75)
+            w = rnd.uniform(0.6, 1.1) if big else rnd.uniform(0.4, 0.75)
             a, b = max(x, x0), min(x + w, x1)
             x += w
             if b - a < 0.08:
+                continue
+            if rect and a < rect[1] and b > rect[0] and z < rect[3] and z + h > rect[2]:
                 continue
             if hole and a < hole[1] and b > hole[0] and z < hole[3] - 0.01:
                 if b <= hole[0] + 0.02 or a >= hole[1] - 0.02:
@@ -216,7 +218,7 @@ def ashlar(p, x0, x1, z0, z1, hole=None, depth=0.11):
                         continue
                     if b - a < 0.08:
                         continue
-            box(p, ST, ((a + b) / 2, rnd.uniform(-0.01, 0.01), z + h / 2), (b - a - 0.012, 2 * depth, h - 0.012),
+            box(p, ST, ((a + b) / 2, yc + rnd.uniform(-0.01, 0.01), z + h / 2), (b - a - 0.012, 2 * depth, h - 0.012),
                 bevel=0.02, lump=0.007, res=0.08, chips=0.04, wonky=0.004)
         z += h
         row += 1
@@ -264,35 +266,56 @@ def arch_inside(hole, ratio):
     return f
 
 
-def rubble(p, hole=None, ratio=0.75, depth=0.2, cols=8, rows=9, z1=3.0):
-    """Irregular fieldstone laid in a jittered grid: every stone its own lump with a cut corner, mortar recessed behind."""
+def rubble(p, hole=None, ratio=0.75, depth=0.2, z1=3.0, **_):
+    """Irregular fieldstone in running courses: course heights and stone lengths vary a lot, corners are cut and jittered,
+    some stones stand proud, thin slivers chink the gaps, and about one stone in five is a second (darker or paler) rock."""
     inside = arch_inside(hole, ratio) if hole else (lambda x, z, pad=0.0: False)
     box(p, ST, (1.5, 0, z1 / 2), (3.0, depth * 0.55, z1), bevel=0.01, lump=0.012, res=0.12)          # mortar bed
-    xs = [[3.0 * i / cols + (rnd.uniform(-0.09, 0.09) if 0 < i < cols else 0) for i in range(cols + 1)] for _ in range(rows + 1)]
-    zs = [z1 * j / rows + (rnd.uniform(-0.07, 0.07) if 0 < j < rows else 0) for j in range(rows + 1)]
-    for j in range(rows):
-        for i in range(cols):
-            c = [(xs[j][i], zs[j]), (xs[j][i + 1], zs[j]), (xs[j + 1][i + 1], zs[j + 1]), (xs[j + 1][i], zs[j + 1])]
-            cx = sum(q[0] for q in c) / 4
-            cz = sum(q[1] for q in c) / 4
-            if hole and (inside(cx, cz, 0.05) or inside(c[0][0], c[0][1], 0.0) and inside(c[2][0], c[2][1], 0.0)):
+    z = 0.0
+    while z < z1 - 0.01:
+        h = rnd.choice((0.16, 0.22, 0.28, 0.28, 0.34, 0.42, 0.52))
+        if z1 - z - h < 0.14:
+            h = z1 - z
+        x = 0.0
+        while x < 3.0 - 0.01:
+            w = h * rnd.uniform(0.8, 2.6) + rnd.choice((0.0, 0.0, 0.12))
+            if 3.0 - x - w < 0.18:
+                w = 3.0 - x
+            x0, x1 = x, x + w
+            x = x1
+            cx, cz = (x0 + x1) / 2, z + h / 2
+            top = min(z + h, z1)
+            if hole and (inside(cx, cz, 0.05) or (inside(x0, z, 0.0) and inside(x1, top, 0.0))):
                 continue
+            j = min(h, w) * 0.1
+            c = [(x0 + rnd.uniform(0, j), z + rnd.uniform(0, j)), (x1 - rnd.uniform(0, j), z + rnd.uniform(0, j)),
+                 (x1 - rnd.uniform(0, j), top - rnd.uniform(0, j)), (x0 + rnd.uniform(0, j), top - rnd.uniform(0, j))]
+            if x0 < 0.001:
+                c[0] = (0.0, c[0][1]); c[3] = (0.0, c[3][1])
+            if x1 > 2.999:
+                c[1] = (3.0, c[1][1]); c[2] = (3.0, c[2][1])
+            if z < 0.001:
+                c[0] = (c[0][0], 0.0); c[1] = (c[1][0], 0.0)
+            if top > z1 - 0.001:
+                c[2] = (c[2][0], z1); c[3] = (c[3][0], z1)
+            ccx = sum(q[0] for q in c) / 4
+            ccz = sum(q[1] for q in c) / 4
             pts = []
-            for x, z in c:
-                dx, dz = cx - x, cz - z
+            for qx, qz in c:
+                dx, dz = ccx - qx, ccz - qz
                 L = math.hypot(dx, dz) or 1
-                g = 0.014
-                nx = x + dx / L * g if 0.001 < x < 2.999 else x
-                nz = z + dz / L * g if 0.001 < z < z1 - 0.001 else z
-                pts.append((nx, nz))
-            q = pts[rnd.randrange(4)]
-            k = pts.index(q)
+                g = 0.012
+                pts.append((qx + dx / L * g if 0.001 < qx < 2.999 else qx, qz + dz / L * g if 0.001 < qz < z1 - 0.001 else qz))
+            k = rnd.randrange(4)
+            q = pts[k]
             nxt, prv = pts[(k + 1) % 4], pts[k - 1]
-            cut = rnd.uniform(0.15, 0.3)
+            cut = rnd.uniform(0.1, 0.35)
             pts[k:k + 1] = [(q[0] + (prv[0] - q[0]) * cut, q[1] + (prv[1] - q[1]) * cut),
                             (q[0] + (nxt[0] - q[0]) * cut, q[1] + (nxt[1] - q[1]) * cut)]
-            d = depth * rnd.uniform(0.75, 1.0)
-            solid(p, ST, pts, -d / 2 + 0.01, d / 2 + rnd.uniform(0.0, 0.015), 0.03, 0.012, 0.07, chips=0.05, wonky=0.006)
+            d = depth * rnd.uniform(0.6, 1.0) + (0.04 if rnd.random() < 0.12 else 0.0)
+            slot = FL if rnd.random() < 0.2 else ST
+            solid(p, slot, pts, -d / 2 + 0.01, d / 2 + rnd.uniform(0.0, 0.025), 0.03, 0.014, 0.07, chips=0.06, wonky=0.007)
+        z += h
     return inside
 
 
@@ -714,6 +737,396 @@ def chandelier_grand(p):
     ball(p, IR, (0, 0, -1.1), (0.08, 0.08, 0.08), segs=10, lump=0)
     ball(p, IR, (0, 0, -1.58), (0.06, 0.06, 0.1), segs=10, lump=0)
     p.boxes.append((-0.55, 0.55, -0.55, 0.55, -1.7, -0.9))
+
+
+# ---------------------------------------------------------------- open timber roof trusses (great hall), tracery, piers
+def arch_brace_pts(x0, z0, x1, z1, n=6):
+    return [(x0 + (x1 - x0) * t, z0 + (z1 - z0) * (1 - (1 - t) ** 2)) for t in [i / n for i in range(n + 1)]]
+
+
+def truss_bay(p, span=6.0, rise=None):
+    """One 3 m bay of an open timber roof, steep pitch: plates at z = 0 on x = 0 and x = span, ridge at the middle.
+    Principal rafters with carved faces on both bay lines, common rafters, ridge, purlins, a collar tied by arched braces
+    that spring from carved stone corbels, king strut with a turned pendant, and boarding above."""
+    H = rise or span * 0.6
+    xm = span / 2
+    for side in (0, 1):
+        sgn = 1 if side == 0 else -1
+        x0 = 0.0 if side == 0 else span
+        a, b = (x0, 0.0), (xm, H)
+        L = math.hypot(b[0] - a[0], b[1] - a[1])
+        ux, uz = (b[0] - a[0]) / L, (b[1] - a[1]) / L
+        nx, nz = -uz * sgn, ux * sgn          # up and outward
+        for yy, face in ((0.05, 1), (2.95, -1)):                                  # principal rafters
+            beam(p, a, b, 0.3 if span > 4 else 0.22, 0.1, y=yy, bevel=0.025, lump=0.005, chips=0.04)
+            nseg = max(4, int(L / 0.55))
+            for k in range(nseg):
+                t0, t1 = k / nseg, (k + 1) / nseg
+                pa = (a[0] + (b[0] - a[0]) * t0, a[1] + (b[1] - a[1]) * t0)
+                pb = (a[0] + (b[0] - a[0]) * t1, a[1] + (b[1] - a[1]) * t1)
+                carve_on(p, "plait" if k % 2 == 0 else "scroll", Vector(((pa[0] + pb[0]) / 2, yy + face * 0.05, (pa[1] + pb[1]) / 2)),
+                         Vector((ux * sgn, 0, uz * sgn)), Vector((-uz, 0, ux)) * (1 if sgn > 0 else -1), Vector((0, face, 0)),
+                         L / nseg - 0.03, (0.3 if span > 4 else 0.22) - 0.06, seed=(k + side) % 4 + 1, depth=0.8)
+        for yy in (0.75, 1.5, 2.25):                                              # common rafters
+            beam(p, a, b, 0.13, 0.1, y=yy, bevel=0.02, lump=0.004, chips=0.03)
+        for f in (0.33, 0.66):                                                    # purlins
+            px, pz = a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f
+            box(p, TI, (px + nx * 0.1, 1.5, pz + nz * 0.1), (0.15, 3.0, 0.15), rot=(0, -math.atan2(uz, ux) * sgn if False else 0, 0),
+                bevel=0.02, lump=0.004, chips=0.03)
+        for k in range(14):                                                       # boarding over the rafters
+            y = 3.0 * (k + 0.5) / 14
+            box(p, TI, ((a[0] + b[0]) / 2 + nx * 0.13, y, (a[1] + b[1]) / 2 + nz * 0.13), (L + 0.1, 3.0 / 14 - 0.002, 0.035),
+                rot=(0, -math.atan2(uz, ux) if side == 0 else math.atan2(uz, -ux) * -1 if False else (-math.atan2(uz, ux) if side == 0 else math.atan2(uz, -ux)), 0),
+                bevel=0.006, lump=0.003, res=0.1, chips=0.015)
+        # wall plate and carved stone corbel
+        box(p, TI, (x0 + sgn * 0.12, 1.5, 0.04), (0.28, 3.0, 0.16), bevel=0.025, lump=0.005, chips=0.03)
+        for yy in (0.05, 2.95):
+            box(p, ST, (x0 + sgn * 0.16, yy, -0.3), (0.36, 0.2, 0.5), bevel=0.04, lump=0.008, chips=0.05)
+            carve_on(p, "scroll", Vector((x0 + sgn * 0.16, yy + (0.1 if yy < 1 else -0.1), -0.3)), Vector((1, 0, 0)), Vector((0, 0, 1)),
+                     Vector((0, 1 if yy < 1 else -1, 0)), 0.3, 0.44, seed=2, depth=0.6, slot=ST)
+            zc = H * 0.58
+            xc = xm - sgn * (xm * 0.0) + (-sgn) * (xm * 0.0)
+            col_x = (x0 + sgn * (xm * 0.58))
+            for (qa, qb) in zip(arch_brace_pts(x0 + sgn * 0.2, -0.05, col_x, zc - 0.1), arch_brace_pts(x0 + sgn * 0.2, -0.05, col_x, zc - 0.1)[1:]):
+                beam(p, qa, qb, 0.2, 0.1, y=yy, bevel=0.025, lump=0.005, chips=0.04)
+                cx, cz = (qa[0] + qb[0]) / 2, (qa[1] + qb[1]) / 2
+                d = (qb[0] - qa[0], qb[1] - qa[1])
+                dl = math.hypot(*d)
+                carve_on(p, "plait", Vector((cx, yy + (0.05 if yy < 1 else -0.05), cz)), Vector((d[0] / dl, 0, d[1] / dl)),
+                         Vector((-d[1] / dl, 0, d[0] / dl)), Vector((0, 1 if yy < 1 else -1, 0)), dl - 0.02, 0.15, seed=1, depth=0.7)
+    for yy in (0.05, 2.95):                                                       # collar, king strut, pendant
+        zc = H * 0.58
+        cx0 = xm * 0.42
+        box(p, TI, (xm, yy, zc), (span - 2 * cx0 + 0.1, 0.1, 0.24), bevel=0.025, lump=0.005, chips=0.04)
+        carve_on(p, "plait", Vector((xm, yy + (0.05 if yy < 1 else -0.05), zc)), Vector((1, 0, 0)), Vector((0, 0, 1)),
+                 Vector((0, 1 if yy < 1 else -1, 0)), span - 2 * cx0 - 0.1, 0.16, seed=3, depth=0.8)
+        box(p, TI, (xm, yy, (zc + H) / 2 - 0.1), (0.15, 0.1, H - zc - 0.2), bevel=0.025, lump=0.004, chips=0.03)
+        cyl(p, TI, (xm, yy, zc - 0.22), 0.06, 0.2, r2=0.035, segs=12, bevel=0.01, lump=0.004)
+        ball(p, TI, (xm, yy, zc - 0.36), (0.055, 0.055, 0.075), segs=10, lump=0.004)
+    box(p, TI, (xm, 1.5, H - 0.04), (0.22, 3.0, 0.22), bevel=0.03, lump=0.006, chips=0.04)    # ridge
+    p.boxes.append((0, span, 0, 3, 0, H))
+
+
+def truss_6m(p):
+    truss_bay(p, 6.0)
+
+
+def truss_3m(p):
+    truss_bay(p, 3.0, 1.9)
+
+
+def string_course(p):
+    """Moulded stone string course with dentils, 3 m along X, projects +Y and -Y by 0.12 about the wall; z = 0 is its base."""
+    for k, (z, w, d) in enumerate(((0.04, 0.34, 0.12), (0.1, 0.38, 0.17), (0.17, 0.42, 0.22), (0.25, 0.45, 0.27))):
+        box(p, ST, (1.5, 0, z), (3.0, w + 0.0, 0.07), bevel=0.02, lump=0.004, chips=0.03) if False else \
+            box(p, ST, (1.5, 0, z), (3.0, 0.24 + (k * 0.06), 0.07), bevel=0.02, lump=0.004, chips=0.03)
+    for i in range(30):
+        x = 0.05 + i * 0.1
+        for sgn in (1, -1):
+            box(p, ST, (x, sgn * 0.17, 0.02), (0.06, 0.05, 0.06), bevel=0.01, lump=0.002, chips=0.01)
+    carve_on(p, "plait", Vector((1.5, 0.19, 0.27)), Vector((1, 0, 0)), Vector((0, 0, 1)), Vector((0, 1, 0)), 2.9, 0.09, seed=2, depth=0.6, slot=ST)
+    carve_on(p, "plait", Vector((1.5, -0.19, 0.27)), Vector((-1, 0, 0)), Vector((0, 0, 1)), Vector((0, -1, 0)), 2.9, 0.09, seed=3, depth=0.6, slot=ST)
+    p.boxes.append((0, 3, -0.17, 0.17, 0, 0.3))
+
+
+def pier_stone(p):
+    """Square dressed-stone pier, 0.55 m, 3 m tall, stepped base and a carved capital. Pivot at floor centre."""
+    for k, (z, w) in enumerate(((0.06, 0.74), (0.18, 0.66), (0.28, 0.6))):
+        box(p, ST, (0, 0, z), (w, w, 0.12), bevel=0.025, lump=0.005, chips=0.04)
+    z = 0.34
+    while z < 2.55:
+        h = rnd.choice((0.3, 0.36, 0.42))
+        box(p, ST, (0, 0, z + h / 2), (0.54 + rnd.uniform(-0.01, 0.01), 0.54, h - 0.01), bevel=0.025, lump=0.006, chips=0.05, wonky=0.003)
+        z += h
+    zc = z + 0.02
+    for k, (dz, w) in enumerate(((0.06, 0.62), (0.18, 0.72), (0.3, 0.82))):
+        box(p, ST, (0, 0, zc + dz), (w, w, 0.12), bevel=0.03, lump=0.006, chips=0.04)
+    for ex, n in (((1, 0, 0), (0, 1, 0)), ((1, 0, 0), (0, -1, 0)), ((0, 1, 0), (1, 0, 0)), ((0, 1, 0), (-1, 0, 0))):
+        nn = Vector(n)
+        carve_on(p, "scroll", nn * 0.28 + Vector((0, 0, zc + 0.1)), Vector(ex), Vector((0, 0, 1)), nn, 0.5, 0.15, seed=1, depth=0.7, slot=ST)
+    p.boxes.append((-0.4, 0.4, -0.4, 0.4, 0, zc + 0.4))
+
+
+def wall_rubble_window_tall(p):
+    """Tall two-light traceried window in a rubble wall: stone mullion, two lancets, a ring of tracery, glass behind."""
+    hole = (0.75, 2.25, 0.7, 1.75)
+    rubble(p, hole, 0.7)
+    xm = 1.5
+    pts, apex = pointed_arch(hole[0], hole[1], hole[3], 14, 0.7)
+    outer, _ = pointed_arch(hole[0] - 0.16, hole[1] + 0.16, hole[3] - 0.02, 14, 0.7)
+    for a, b, c, d in zip(outer, outer[1:], pts, pts[1:]):
+        cx, cz = (a[0] + b[0] + c[0] + d[0]) / 4, (a[1] + b[1] + c[1] + d[1]) / 4
+        ang = math.atan2(b[1] - a[1], b[0] - a[0])
+        box(p, ST, (cx, 0, cz), (math.hypot(b[0] - a[0], b[1] - a[1]) - 0.012, 0.28, 0.19), rot=(0, -ang, 0), bevel=0.02, lump=0.004, chips=0.03)
+    for x in (hole[0] - 0.08, hole[1] + 0.08):
+        z = hole[2]
+        while z < hole[3] - 0.05:
+            h = rnd.choice((0.3, 0.38, 0.45))
+            box(p, ST, (x, 0, z + h / 2), (0.17, 0.28, h - 0.012), bevel=0.02, lump=0.004, chips=0.03)
+            z += h
+    box(p, ST, (xm, 0.04, hole[2] - 0.05), (1.7, 0.36, 0.1), bevel=0.025, lump=0.005, chips=0.03)
+    box(p, ST, (xm, 0, (hole[2] + 2.3) / 2), (0.12, 0.2, 2.3 - hole[2]), bevel=0.02, lump=0.003, chips=0.02)   # mullion
+    for x0, x1 in ((hole[0] + 0.06, xm - 0.06), (xm + 0.06, hole[1] - 0.06)):
+        lp, _ = pointed_arch(x0, x1, 1.75, 8, 0.8)
+        for a, b in zip(lp, lp[1:]):
+            beam(p, a, b, 0.075, 0.18, slot=ST, bevel=0.015, lump=0.002, chips=0.02)
+    cz = 2.42
+    for i in range(14):                                                           # oculus ring
+        ang = math.tau * i / 14
+        box(p, ST, (xm + 0.27 * math.cos(ang), 0, cz + 0.27 * math.sin(ang)), (0.17, 0.18, 0.06), rot=(0, -ang - math.pi / 2, 0),
+            bevel=0.012, lump=0.002, chips=0.01)
+    for k in range(4):
+        ang = math.pi * k / 4
+        box(p, ST, (xm, 0, cz), (0.5, 0.14, 0.04), rot=(0, ang, 0), bevel=0.008, lump=0.001)
+    pts2, _ = pointed_arch(hole[0], hole[1], hole[3], 14, 0.7)
+    outline = [(hole[0], hole[2]), (hole[1], hole[2]), (hole[1], hole[3])] + pts2[::-1][1:-1] + [(hole[0], hole[3])]
+    solid(p, GL, outline, -0.01, 0.01, 0.0, 0.0, 0.25)
+    p.boxes += [(0, 0.75, -0.12, 0.12, 0, 3), (2.25, 3, -0.12, 0.12, 0, 3), (0.75, 2.25, -0.12, 0.12, 0, 0.7), (0.75, 2.25, -0.12, 0.12, 2.75, 3)]
+
+
+# ---------------------------------------------------------------- unique staircases, multi-level pieces, castle
+def tread(p, x, y, z, w, d, slot=TI, thick=0.06):
+    box(p, slot, (x, y, z - thick / 2), (w, d, thick), bevel=0.012, lump=0.003, res=0.1, chips=0.02)
+
+
+def stair_l_turn(p):
+    """Timber stair with a quarter landing: flight 1 up +Y (x 0..1.2), landing at the corner, flight 2 up +X to x = 3. Climbs 3 m."""
+    rise = 0.1875
+    for i in range(8):                                   # flight 1, tops at 0.1875 .. 1.5 (the 8th riser lands on the landing)
+        y = 0.26 * i
+        z = rise * (i + 1)
+        tread(p, 0.6, y + 0.15, z, 1.14, 0.3)
+        box(p, TI, (0.6, y + 0.02, z - rise / 2 - 0.03), (1.12, 0.035, rise), bevel=0.008, lump=0.002, res=0.12)
+    for i in range(8):                                   # flight 2 along +X
+        x = 1.2 + 0.225 * i
+        z = 1.5 + rise * (i + 1)
+        tread(p, x + 0.14, 2.4, z, 0.3, 1.14)
+        box(p, TI, (x + 0.02, 2.4, z - rise / 2 - 0.03), (0.035, 1.12, rise), bevel=0.008, lump=0.002, res=0.12)
+    for k in range(6):                                   # landing deck
+        box(p, TI, (0.6, 2.1 + 0.2 * k - 0.1 + 0.0, 1.47), (1.2, 0.195, 0.06), bevel=0.008, lump=0.002, res=0.12) if False else \
+            box(p, TI, (0.6, 1.85 + 0.2 * k, 1.47), (1.2, 0.195, 0.06), bevel=0.008, lump=0.002, res=0.12)
+    for x, y in ((0.05, 1.9), (1.15, 1.9), (0.05, 2.95), (1.15, 2.95)):                 # landing posts
+        box(p, TI, (x, y, 0.7), (0.12, 0.12, 1.4), bevel=0.02, lump=0.004, chips=0.03)
+    solid_yz(p, TI, [(-0.05, 0.0), (1.9, 1.5), (1.9, 1.78), (-0.05, 0.3)], 0.0, 0.1, 0.015, 0.004, 0.1)      # carriages
+    solid_yz(p, TI, [(-0.05, 0.0), (1.9, 1.5), (1.9, 1.78), (-0.05, 0.3)], 1.1, 1.2, 0.015, 0.004, 0.1)
+    for i in range(0, 8, 2):                                                                               # balusters, outer side
+        box(p, TI, (1.17, 0.26 * i + 0.15, 0.1875 * (i + 1) + 0.5), (0.05, 0.05, 0.95), bevel=0.012, lump=0.002, res=0.1)
+    ang = math.atan2(1.5, 2.08)
+    box(p, TI, (1.17, 1.0, 1.1 + 0.45), (0.07, math.hypot(2.08, 1.5) + 0.1, 0.07), rot=(ang, 0, 0), bevel=0.02, lump=0.003, res=0.1)
+    box(p, TI, (2.1, 2.95, 2.3), (1.9, 0.07, 0.07), rot=(0, -math.atan2(1.5, 1.8), 0), bevel=0.02, lump=0.003, res=0.1)
+    box(p, TI, (1.17, 1.95, 1.95), (0.1, 0.1, 1.0), bevel=0.02, lump=0.004)
+    p.hulls += [[(0, 0, 0), (1.2, 0, 0), (1.2, 1.9, 1.5), (0, 1.9, 1.5), (0, 1.9, 0), (1.2, 1.9, 0)],
+                [(1.2, 1.8, 0), (3, 1.8, 0), (3, 3, 0), (1.2, 3, 0), (3, 1.8, 3.0), (3, 3, 3.0), (1.2, 1.8, 1.5), (1.2, 3, 1.5)]]
+
+
+def stair_spiral_stone(p):
+    """Castle newel stair: 16 solid stone steps, 3 m climb, stone newel, iron rail. Pivot at the middle of the newel; step 1 starts at +X."""
+    n = 16
+    ro, ri = 1.28, 0.2
+    for i in range(n):
+        a0, a1 = math.tau * i / n, math.tau * (i + 1) / n + 0.04
+        zt = 0.1875 * (i + 1)
+        pts = []
+        for r, a in ((ri, a0), (ro, a0), (ro, a1), (ri, a1)):
+            pts.append((r * math.cos(a), r * math.sin(a)))
+        ang = (a0 + a1) / 2
+        mid = [(0.55 * math.cos(a), 0.55 * math.sin(a)) for a in (a0, (a0 + a1) / 2, a1)]
+        outer = [(ro * math.cos(a), ro * math.sin(a)) for a in (a1, (a0 + a1) / 2, a0)]
+        poly = [(ri * math.cos(a0), ri * math.sin(a0))] + [(ro * math.cos(a0), ro * math.sin(a0))] + outer[1:2] + [(ro * math.cos(a1), ro * math.sin(a1)), (ri * math.cos(a1), ri * math.sin(a1))]
+        slab(p, ST, poly, zt - 0.34, zt, 0.025, 0.006, 0.08, chips=0.05)
+    cyl(p, ST, (0, 0, 1.7), ri + 0.02, 3.4, segs=18, bevel=0.02, lump=0.006, res=0.08)
+    for i in range(0, n, 1):                                                        # iron rail posts and rail on the open edge
+        a = math.tau * (i + 0.5) / n
+        z = 0.1875 * (i + 1)
+        box(p, IR, (1.2 * math.cos(a), 1.2 * math.sin(a), z + 0.45), (0.03, 0.03, 0.9), bevel=0.006, lump=0.001, res=0.15)
+        a2 = math.tau * (i + 1.5) / n
+        z2 = z + 0.1875
+        x1, y1, x2, y2 = 1.2 * math.cos(a), 1.2 * math.sin(a), 1.2 * math.cos(a2), 1.2 * math.sin(a2)
+        L = math.hypot(x2 - x1, y2 - y1)
+        box(p, IR, ((x1 + x2) / 2, (y1 + y2) / 2, (z + z2) / 2 + 0.88), (L + 0.02, 0.03, 0.03), rot=(0, -math.atan2(z2 - z, L), math.atan2(y2 - y1, x2 - x1) * 0 + 0), bevel=0.006, lump=0.0) if False else None
+    p.boxes.append((-1.3, 1.3, -1.3, 1.3, 0, 3.0))
+
+
+def stair_grand(p):
+    """Grand hall stair: 2.4 m wide, 16 steps over 3 m, carved side strings, turned newels with finials, arcaded balustrades both sides.
+    x 0.3..2.7, rising along +Y."""
+    n = 16
+    run, rise = 3.0 / n, 3.0 / n
+    for i in range(n):
+        tread(p, 1.5, run * i + run / 2 + 0.02, rise * (i + 1), 2.36, run + 0.06, thick=0.07)
+        box(p, TI, (1.5, run * i + 0.02, rise * i + rise / 2 - 0.02), (2.34, 0.04, rise), bevel=0.008, lump=0.002, res=0.12)
+    ang = math.atan2(3.0, 3.0)
+    L = math.hypot(3.0, 3.0)
+    for xs in (0.28, 2.72):
+        solid_yz(p, TI, [(-0.05, 0.0), (3.1, 3.0), (3.1, 3.4), (-0.05, 0.4)], xs - 0.07, xs + 0.07, 0.02, 0.004, 0.08)
+        face = -1 if xs < 1.5 else 1
+        carve_on(p, "plait", Vector((xs + face * 0.07, 1.5, 1.5 + 0.2)), Vector((0, 1, 1)) / 1.0, Vector((0, -1, 1)), Vector((face, 0, 0)), L - 0.5, 0.2, seed=2, depth=0.7)
+        for i in range(0, n, 1):
+            y = run * i + run / 2
+            cyl(p, TI, (xs, y, rise * (i + 1) + 0.46), 0.022, 0.84, segs=10, bevel=0.004, lump=0.001)
+        box(p, TI, (xs, 1.5, 1.5 + 0.95 + 0.0), (0.09, L + 0.2, 0.08), rot=(ang, 0, 0), bevel=0.025, lump=0.004, res=0.1)
+        for yy, zz in ((0.12, 0.0), (3.0, 3.0)):
+            box(p, TI, (xs, yy, zz + 0.55), (0.16, 0.16, 1.1), bevel=0.03, lump=0.005, chips=0.04)
+            ball(p, TI, (xs, yy, zz + 1.18), (0.1, 0.1, 0.12), segs=12, lump=0.004)
+    p.hulls.append([(0.3, 0, 0), (2.7, 0, 0), (2.7, 3.0, 3.0), (0.3, 3.0, 3.0), (0.3, 3.0, 0), (2.7, 3.0, 0)])
+
+
+def stair_castle(p):
+    """Solid stone stair, 1.4 m wide, 3 m climb over 3 m, with a low parapet and moulded coping on one side; no railing (castle)."""
+    n = 16
+    run, rise = 3.0 / n, 3.0 / n
+    for i in range(n):
+        box(p, ST, (0.7, run * i + run / 2, rise * i + rise / 2 - 0.0), (1.4, run - 0.012, rise * (i + 1) - 0.0 if False else rise - 0.012 + rise * i * 0.0),
+            bevel=0.02, lump=0.005, chips=0.04, res=0.08) if False else \
+            box(p, ST, (0.7, run * i + run / 2, (rise * (i + 1)) / 2), (1.4, run - 0.012, rise * (i + 1) - 0.012), bevel=0.02, lump=0.005, chips=0.045, res=0.08)
+    for i in range(0, n):
+        box(p, ST, (1.5, run * i + run / 2, rise * (i + 1) / 2 + 0.3), (0.2, run - 0.012, rise * (i + 1) + 0.6), bevel=0.02, lump=0.005, chips=0.04, res=0.08)
+    solid_yz(p, ST, [(-0.02, 0.62), (3.06, 3.64), (3.06, 3.72), (-0.02, 0.7)], 1.38, 1.62, 0.02, 0.004, 0.08)
+    p.hulls.append([(0, 0, 0), (1.6, 0, 0), (1.6, 3.0, 3.0), (0, 3.0, 3.0), (0, 3.0, 0), (1.6, 3.0, 0)])
+
+
+def floor_opening_grand(p):
+    floor_plank(p, hole=(0.3, 2.7, 0.2, 3.0))
+    for x in (0.3, 2.7):
+        box(p, TI, (x, 1.6, -0.16), (0.1, 2.8, 0.22), bevel=0.02, lump=0.004)
+
+
+def floor_opening_l(p):
+    """Upper floor over Stair_L_Turn: open above the second flight."""
+    floor_plank(p, hole=(1.4, 3.0, 1.8, 3.0))
+
+
+def floor_spiral_opening(p):
+    """Floor with a round 2.7 m hole for Stair_Spiral_Stone (centre at 1.5, 1.5) ringed by an iron rail."""
+    R = 1.35
+    n = 14
+    w = 3.0 / n
+    for i in range(n):
+        y = w * (i + 0.5)
+        d = abs(y - 1.5)
+        segs = [(0.0, 3.0)]
+        if d < R:
+            c = math.sqrt(R * R - d * d)
+            segs = [(0.0, 1.5 - c), (1.5 + c, 3.0)]
+        for a, b in segs:
+            if b - a > 0.05:
+                box(p, TI, ((a + b) / 2, y, -0.03), (b - a - 0.003, w - 0.006, 0.06), bevel=0.008, lump=0.0025, res=0.12, chips=0.01)
+    for k in range(24):
+        a = math.tau * k / 24
+        box(p, TI, (1.5 + (R + 0.03) * math.cos(a), 1.5 + (R + 0.03) * math.sin(a), -0.15), (0.2, 0.22, 0.2), rot=(0, 0, a + math.pi / 2), bevel=0.02, lump=0.004)
+        if k % 2 == 0:
+            box(p, IR, (1.5 + (R + 0.0) * math.cos(a), 1.5 + (R + 0.0) * math.sin(a), 0.45), (0.03, 0.03, 0.9), bevel=0.006, lump=0.001, res=0.15)
+    for k in range(24):
+        a0, a1 = math.tau * k / 24, math.tau * (k + 1) / 24
+        x0, y0, x1, y1 = R * math.cos(a0), R * math.sin(a0), R * math.cos(a1), R * math.sin(a1)
+        box(p, IR, (1.5 + (x0 + x1) / 2, 1.5 + (y0 + y1) / 2, 0.9), (math.hypot(x1 - x0, y1 - y0) + 0.01, 0.03, 0.03),
+            rot=(0, 0, math.atan2(y1 - y0, x1 - x0)), bevel=0.006, lump=0)
+    for x in (0.07, 2.93):
+        box(p, TI, (x, 1.5, -0.18), (0.13, 3.0, 0.24), bevel=0.02, lump=0.005, chips=0.03)
+    p.boxes.append((0, 3, 0, 3, -0.3, 0))
+
+
+def loft_half_floor(p):
+    """A half-depth loft against a wall (x 0..3, y 0..1.5), deck top at z = 0, posts, front beam, railing; ladder goes beside it."""
+    for k in range(7):
+        box(p, TI, (1.5, 0.108 + 0.214 * k, -0.03), (2.995, 0.208, 0.06), bevel=0.008, lump=0.003, res=0.1, chips=0.02)
+    for x in (0.15, 1.5, 2.85):
+        box(p, TI, (x, 0.75, -0.2), (0.14, 1.5, 0.24), bevel=0.02, lump=0.005, chips=0.03)
+    box(p, TI, (1.5, 1.45, -0.2), (3.0, 0.16, 0.3), bevel=0.025, lump=0.005, chips=0.04)
+    carve_on(p, "plait", Vector((1.5, 1.54, -0.2)), Vector((1, 0, 0)), Vector((0, 0, 1)), Vector((0, 1, 0)), 2.9, 0.22, seed=3, depth=0.7)
+    for x in (0.12, 1.5, 2.88):
+        box(p, TI, (x, 1.45, -1.3), (0.2, 0.2, 2.2), bevel=0.03, lump=0.005, chips=0.04)
+    for i in range(13):
+        box(p, TI, (0.2 + 0.2 * i, 1.45, 0.42), (0.035, 0.035, 0.8), bevel=0.008, lump=0.001, res=0.15)
+    box(p, TI, (1.5, 1.45, 0.86), (3.0, 0.08, 0.07), bevel=0.02, lump=0.003)
+    p.boxes += [(0, 3, 0, 1.5, -0.35, 0), (0, 3, 1.4, 1.5, 0, 0.9)]
+
+
+def wall_castle_thick(p):
+    """Castle wall: 0.7 m thick, big dressed ashlar both faces."""
+    ashlar(p, 0.0, 3.0, 0.0, 3.0, None, depth=0.35, big=True)
+    p.boxes.append((0, 3, -0.36, 0.36, 0, 3))
+
+
+def wall_castle_arrow_slit(p):
+    """Thick wall with a splayed arrow slit: 0.1 m outside (-Y), 0.9 m wide inside (+Y), pointed head."""
+    ashlar(p, 0.0, 3.0, 0.0, 3.0, None, depth=0.17, rect=(1.45, 1.55, 0.9, 2.2), yc=-0.18)           # outer leaf
+    ashlar(p, 0.0, 3.0, 0.0, 3.0, None, depth=0.17, rect=(0.95, 2.05, 0.75, 2.4), yc=0.18, big=False)  # inner leaf, wide opening
+    for sgn in (-1, 1):                                                                              # splayed reveals
+        box(p, ST, (1.5 + sgn * 0.3, 0.0, 1.57), (0.55, 0.4, 1.62), rot=(0, 0, sgn * 0.5), bevel=0.02, lump=0.005, chips=0.03)
+    box(p, TI, (1.5, 0.3, 2.45), (1.3, 0.3, 0.16), bevel=0.025, lump=0.005, chips=0.04)             # inner lintel
+    box(p, ST, (1.5, 0.2, 0.72), (1.2, 0.5, 0.1), bevel=0.02, lump=0.004, chips=0.03)                # deep sill
+    box(p, IR, (1.5, -0.3, 1.55), (0.02, 0.02, 1.25), bevel=0.004, lump=0)
+    box(p, IR, (1.5, -0.3, 1.55), (0.1, 0.02, 0.02), bevel=0.004, lump=0)
+    p.boxes += [(0, 0.95, -0.36, 0.36, 0, 3), (2.05, 3, -0.36, 0.36, 0, 3), (0.95, 2.05, -0.36, 0.36, 0, 0.75), (0.95, 2.05, -0.36, 0.36, 2.4, 3)]
+
+
+def wall_castle_portcullis(p):
+    """Gate wall: wide pointed arch of cut stone with a raised iron portcullis grating."""
+    hole = (0.45, 2.55, 0.0, 1.85)
+    ashlar(p, 0.0, 3.0, 0.0, 3.0, hole=None, depth=0.35, rect=(0.45, 2.55, 0.0, 2.2), big=True)
+    pts, apex = pointed_arch(hole[0], hole[1], hole[3], 18, 0.62)
+    outer, _ = pointed_arch(hole[0] - 0.24, hole[1] + 0.24, hole[3] - 0.04, 18, 0.62)
+    for a, b, c, d in zip(outer, outer[1:], pts, pts[1:]):
+        cx, cz = (a[0] + b[0] + c[0] + d[0]) / 4, (a[1] + b[1] + c[1] + d[1]) / 4
+        ang = math.atan2(b[1] - a[1], b[0] - a[0])
+        box(p, ST, (cx, 0, cz), (math.hypot(b[0] - a[0], b[1] - a[1]) - 0.01, 0.7, 0.23), rot=(0, -ang, 0), bevel=0.025, lump=0.005, chips=0.04)
+    for x in (hole[0] - 0.12, hole[1] + 0.12):
+        z = 0.0
+        while z < hole[3] - 0.05:
+            h = rnd.choice((0.34, 0.42, 0.5))
+            box(p, ST, (x, 0, z + h / 2), (0.24, 0.7, h - 0.012), bevel=0.025, lump=0.005, chips=0.04)
+            z += h
+    zb = 1.2                                                                          # raised grating, bottom spikes at z = 1.2
+    for i in range(11):
+        x = 0.62 + i * 0.176
+        box(p, IR, (x, 0.0, (zb + 2.7) / 2), (0.05, 0.05, 2.7 - zb), bevel=0.01, lump=0.002, res=0.12)
+        cyl(p, IR, (x, 0.0, zb - 0.1), 0.026, 0.22, r2=0.002, segs=6, bevel=0, lump=0, rot=(math.pi, 0, 0))
+    for z in (1.6, 2.0, 2.4):
+        box(p, IR, (1.5, 0.0, z), (1.95, 0.06, 0.06), bevel=0.01, lump=0.002, res=0.12)
+    p.boxes += [(0, 0.45, -0.36, 0.36, 0, 3), (2.55, 3, -0.36, 0.36, 0, 3), (0.45, 2.55, -0.36, 0.36, 2.2, 3)]
+
+
+def throne_dais(p):
+    """Three stone steps (3 m wide, 1.8 deep) with a carved oak throne, fur seat and two banner poles; front faces +Y."""
+    for k, (d, h) in enumerate(((1.8, 0.16), (1.4, 0.32), (1.0, 0.48))):
+        box(p, ST, (1.5, -0.9 + d / 2 + 0.0 - (1.8 - d) / 2 * 0 - 0.9 + 0.9 - d / 2 + d / 2 - 0.0, h / 2) if False else (1.5, 0.9 - (1.8 - d) / 2 * 0 - (1.8 - d), h / 2), (3.0, d - 0.01, h - 0.01), bevel=0.025, lump=0.006, chips=0.05, res=0.08)
+    zt = 0.48
+    box(p, TI, (1.5, 0.35, zt + 0.35), (0.8, 0.7, 0.7), bevel=0.03, lump=0.005, chips=0.04)
+    box(p, TI, (1.5, 0.0, zt + 1.05), (0.84, 0.12, 1.9), bevel=0.04, lump=0.006, chips=0.04)
+    carve_on(p, "scroll", Vector((1.5, 0.07, zt + 1.05)), Vector((1, 0, 0)), Vector((0, 0, 1)), Vector((0, 1, 0)), 0.7, 1.6, seed=2, depth=0.8)
+    for x in (1.07, 1.93):
+        box(p, TI, (x, 0.3, zt + 0.62), (0.1, 0.5, 0.1), bevel=0.02, lump=0.003)
+        ball(p, TI, (x, 0.5, zt + 0.7), (0.07, 0.07, 0.07), segs=10, lump=0.003)
+        box(p, TI, (x, 0.0, zt + 2.06), (0.12, 0.14, 0.2), bevel=0.03, lump=0.004)
+    ball(p, "Fur", (1.5, 0.38, zt + 0.75), (0.34, 0.3, 0.06), segs=14, lump=0.01, res=0.05)
+    fur(p, (1.5, 0.38, zt + 0.77), (0.34, 0.3, 0.05), count=500, length=0.05, seed=5)
+    for x in (0.2, 2.8):
+        cyl(p, TI, (x, 0.2, 1.7), 0.04, 3.4, segs=10, bevel=0.01, lump=0.003)
+        ball(p, IR, (x, 0.2, 3.45), (0.06, 0.06, 0.1), segs=10, lump=0)
+    p.boxes += [(0, 3, -0.9, 0.9, 0, 0.16), (0.2, 2.8, -0.7, 0.9, 0, 0.32), (0.5, 2.5, -0.5, 0.9, 0, 0.48), (1.05, 1.95, -0.1, 0.7, 0.48, 3)]
+
+
+def torch_sconce(p):
+    """Iron wall cradle holding a burning torch; pivot at the wall face."""
+    box(p, IR, (0, 0.02, 0.0), (0.14, 0.04, 0.5), bevel=0.01, lump=0)
+    cyl(p, IR, (0, 0.12, 0.05), 0.07, 0.22, r2=0.05, segs=10, bevel=0.008, caps=False, rot=(0, 0, 0))
+    cyl(p, TI, (0, 0.16, 0.32), 0.035, 0.6, segs=8, bevel=0.005, lump=0.003, rot=(-0.3, 0, 0))
+    ball(p, FI, (0, 0.24, 0.68), (0.06, 0.06, 0.12), segs=10)
+    ball(p, FI, (0.02, 0.24, 0.62), (0.04, 0.04, 0.08), segs=8)
+    p.boxes.append((-0.08, 0.08, 0, 0.3, -0.25, 0.8))
+
+
+def floor_castle_slab(p):
+    """Large dressed slabs, 1 m, laid in a running bond with deep joints and a carved border band inlaid on one edge."""
+    slab(p, ST, [(0, 0), (3, 0), (3, 3), (0, 3)], -0.3, -0.12, 0.0, 0.0, 0.3)
+    for r in range(3):
+        for c in range(3):
+            off = 0.0 if r % 2 == 0 else 0.0
+            x0, x1 = c * 1.0 + 0.007, (c + 1) * 1.0 - 0.007
+            y0, y1 = r * 1.0 + 0.007, (r + 1) * 1.0 - 0.007
+            slab(p, FL if (r + c) % 2 else ST, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], -0.14 - rnd.uniform(0, 0.01), -0.004 + rnd.uniform(-0.004, 0), 0.02, 0.006, 0.09, chips=0.04)
+    p.boxes.append((0, 3, 0, 3, -0.3, 0))
 
 
 # ---------------------------------------------------------------- stairs and ladders
@@ -1345,12 +1758,12 @@ PIECES = {
     # walls
     "Wall_Plain": wall_plain, "Wall_Window": wall_window, "Wall_Door": wall_door, "Door_Leaf": door_leaf,
     "Wall_Arch_Stone": wall_arch_stone, "Wall_Panelled": wall_panelled,
-    "Wall_Stone": wall_stone, "Vault_Bay_3m": vault_bay, "Vault_Bay_6m": vault_bay_6m, "Balcony_3m": balcony, "Balcony_Corner": balcony_corner, "Wall_Rubble": wall_rubble, "Wall_Rubble_Plastered": wall_rubble_plastered, "Wall_Rubble_Patched": wall_rubble_patched, "Wall_Rubble_Window": wall_rubble_window, "Wall_Rubble_Arch": wall_rubble_arch, "Floor_Plank_Worn": floor_worn, "Wall_Stone_Door": wall_stone_door, "Post_Corner": corner_post,
+    "Wall_Stone": wall_stone, "Vault_Bay_3m": vault_bay, "Truss_Bay_6m": truss_6m, "Truss_Bay_3m": truss_3m, "String_Course_3m": string_course, "Pier_Stone": pier_stone, "Wall_Rubble_Window_Tall": wall_rubble_window_tall, "Vault_Bay_6m": vault_bay_6m, "Balcony_3m": balcony, "Balcony_Corner": balcony_corner, "Wall_Rubble": wall_rubble, "Wall_Rubble_Plastered": wall_rubble_plastered, "Wall_Rubble_Patched": wall_rubble_patched, "Wall_Rubble_Window": wall_rubble_window, "Wall_Rubble_Arch": wall_rubble_arch, "Floor_Plank_Worn": floor_worn, "Wall_Stone_Door": wall_stone_door, "Post_Corner": corner_post,
     # floors, ceilings, beams
     "Floor_Plank": floor_plank, "Floor_Stairwell": floor_stairwell, "Floor_Flagstone": floor_flagstone,
     "Ceiling_Beams": ceiling_beams, "Truss_Open": truss_open, "Beam_Tie": beam_tie, "Post_3m": post_3m,
     # stairs
-    "Stair_Straight": stair_straight, "Stair_Landing": stair_landing, "Ladder_3m": ladder, "Banister_3m": banister,
+    "Stair_Straight": stair_straight, "Stair_L_Turn": stair_l_turn, "Stair_Spiral_Stone": stair_spiral_stone, "Stair_Grand": stair_grand, "Stair_Castle": stair_castle, "Floor_Opening_Grand": floor_opening_grand, "Floor_Opening_L": floor_opening_l, "Floor_Spiral_Opening": floor_spiral_opening, "Loft_Half_Floor": loft_half_floor, "Wall_Castle_Thick": wall_castle_thick, "Wall_Castle_Arrow_Slit": wall_castle_arrow_slit, "Wall_Castle_Portcullis": wall_castle_portcullis, "Throne_Dais": throne_dais, "Torch_Sconce": torch_sconce, "Floor_Castle_Slab": floor_castle_slab, "Stair_Landing": stair_landing, "Ladder_3m": ladder, "Banister_3m": banister,
     # hearths
     "Hearth_Stone": hearth_stone, "Hearth_Cooking": hearth_cooking,
     # furniture

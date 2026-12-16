@@ -54,9 +54,11 @@ def build(name, fn, out, do_shade=True):
     if not p.boxes and not p.hulls:
         default_collision(p)
     ob = finalize(p, "SM_HI_" + name)
-    stats = {}
+    stats = {"flipped": getattr(p, "flipped", 0)}
+    assert ob.data.uv_layers.active is not None, name + " has no UVs"
     if do_shade:
         stats = shade.shade(ob.data, seed=zlib.crc32(name.encode()) % 97)
+        stats["flipped"] = getattr(p, "flipped", 0)
     if out is None:
         return ob
     colliders = []
