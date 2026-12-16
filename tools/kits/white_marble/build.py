@@ -5,16 +5,13 @@ sys.path.insert(0, HERE)
 import bpy
 from lib import *
 import pieces_ext
-try:
-    import pieces_int
-except ImportError:
-    pieces_int = None
+import pieces_int
+import pieces_olympus
 
 
 def registry():
     reg = list(pieces_ext.REG)
-    if pieces_int:
-        reg += pieces_int.REG
+    reg += pieces_int.REG + pieces_olympus.REG
     return reg
 
 

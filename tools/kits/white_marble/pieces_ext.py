@@ -270,6 +270,10 @@ def entablature(P):
     P.hull_box(-2, -0.9, 0, 2, 0.5, 1.7)
 
 
+def _nosed_alias():
+    return None
+
+
 @piece('SM_WM_Pediment_8m', 'columns')
 def pediment_8(P):
     """Triangular pediment, 8 m wide, 1.9 m high, 0.9 m deep. Gold sunburst in the tympanum. Rests on a 4+4 m run of entablature at z = 6.66."""

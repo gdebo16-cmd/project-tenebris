@@ -60,3 +60,10 @@ furnishings: Gilded door pair with fanlight, Pedestal, Urn, Candelabra, Chandeli
 - Corinthian volutes and leaves are low relief, not undercut. The pediment's raking cornice meets at the apex with a small overlap.
 - Switchback and spiral stairs have simplified collision (hulls per flight and per step). Stair rails are collision-free.
 - Corner treatment of tower walls uses small corner blocks, not a full mitred cornice.
+
+## Olympus set (added after Gabe: "more of an Olympus vibe")
+Colossal Greek-temple architecture on an 8 m bay, open colonnades, no towers or spires (`pieces_olympus.py`, group `olympus`):
+Doric column 8 m (20 sharp flutes, echinus), Ionic column 8 m (volutes, egg-and-dart), Doric entablature 8 m (triglyphs, gold-disc metopes),
+Pediment 24 m, Stylobate 8 m (five steps, 2 m), Colossal stairs 16 m wide, Terrace 8 x 8 (stack for height), plain Cella wall 8 x 8 m, Tholos (round
+temple, 12 columns, gold-ribbed cone roof), Gold brazier. Column top z = 8, entablature at z = 8 (2.4 m), pediment above it.
+Preview: `python preview_hero.py olympus out.jpg`. Weak: Ionic volutes are simple tubes; stylobate corners and terrace sides are not mitred; cella wall is 870k vertices.

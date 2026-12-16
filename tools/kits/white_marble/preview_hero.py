@@ -11,6 +11,7 @@ from lib import *
 which, out = sys.argv[1], sys.argv[2]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 reg = {n: (g, f) for n, g, f in build.registry()}
+import pieces_olympus
 cache = {}
 
 
@@ -36,7 +37,29 @@ def S(n):
     return 'SM_WM_' + n
 
 
-if which == 'exterior':
+if which == 'olympus':
+    studio.setup((1800, 1000), 48, sun=(-40, 0, 32), strength=5.0)
+    studio.ground(600, (0.36, 0.34, 0.3))
+    O = lambda n: 'SM_WM_Olympus_' + n
+    z0 = 4.0
+    for k in range(4):
+        for x in (-16, -8, 0, 8, 16):
+            inst(O('Terrace_8x8'), (x, -9, 1.2 * (k + 1) - 1.2 + 0.0 + 0.0) if False else (x, -9, 4.0 - 1.2 * k))
+    inst(O('Stairs_Colossal_16m'), (0, -23.0, 0))
+    for x in (-8, 0, 8):
+        inst(O('Stylobate_8m'), (x, -1.0 + 0.0, z0))
+        inst(O('Terrace_8x8'), (x, 5.0, z0 + 2.0))
+        inst(O('Wall_Cella_8m'), (x, 4.0, z0 + 2.0))
+        inst(O('Entablature_Doric_8m'), (x, 0.0, z0 + 2.0 + 8.0))
+    for x in (-12, -4, 4, 12):
+        inst(O('Column_Doric_8m'), (x, 0.0, z0 + 2.0))
+    inst(O('Pediment_24m'), (0, 0.0, z0 + 2.0 + 8.0 + 2.4))
+    for sx in (-1, 1):
+        inst(O('Brazier_Gold'), (sx * 10, -12.0, z0))
+        inst(O('Brazier_Gold'), (sx * 18, -12.0, z0))
+    inst(O('Tholos'), (-40, -2, 0))
+    studio.camera((-44, -70, 15), (-12, -2, 11), 32)
+elif which == 'exterior':
     studio.setup((1800, 1000), 56, sun=(-35, 0, 33), strength=5.0)
     g = studio.ground(400, (0.5, 0.47, 0.42))
     z0 = 0.6
