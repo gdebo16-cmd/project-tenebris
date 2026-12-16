@@ -390,7 +390,7 @@ def _():
     s.warp_amp = 0.0
     n = 15
     run = 400.0 / n
-    stair_body(s, "y", -200, run, n, -98, 98, 20.0, seed=15)
+    stair_body(s, "y", -200, run, n, -98, 98, 20.0, seed=15, wood=True)
     for i in range(n):
         ya = -200 + i * run
         top = (i + 1) * 20.0
@@ -725,13 +725,15 @@ def _():
     """Raised dais for the jarl's seat: 30 high, 400 wide, 200 deep (y 0..200, steps at the front y=-0). Board top, stone sides."""
     s = new("Int_Dais_400")
     s.warp_amp = 0.0
-    core(s, -200, 200, 0, 30, 0, 200)
-    rubble(s, -200, 200, 0, 30, 0, -1, (), 12, 9, ch=(14, 15), ln=(40, 80))
+    s.box(-200, 200, 0, 200, 0, 22, TIMB, 1.0, plain=True)
+    for k in range(20):
+        s.box(-200 + k * 20 + 0.4, -200 + (k + 1) * 20 - 0.4, -13, 1, 0, 30, WALL, 1.4, seg=2, chips=0.3, res=100)
     for sx in (-1, 1):
-        def end(sx=sx):
-            rubble(s, 0, 200, 0, 30, 200, +1, (), 12, 10 + sx, ch=(14, 15), ln=(40, 80))
-        rot(s, -90 if sx > 0 else 90, lambda sx=sx: rubble(s, 0, 200, 0, 30, 200, +1, (), 12, 10 + sx, ch=(14, 15), ln=(40, 80)))
+        for k in range(10):
+            xa = 200 if sx > 0 else -213
+            s.box(xa, xa + 13, k * 20 + 0.4, (k + 1) * 20 - 0.4, 0, 30, WALL, 1.4, seg=2, chips=0.3, res=100)
     planks_floor(s, -200, 200, 0, 200, 30, 8, "x", 20, ROOF)
-    s.box(-200, 200, -26, 0, 0, 15, STONE, 2.6, seg=2, chips=0.4, res=100, lump=0.5)
+    s.box(-200, 200, -30, -12, 0, 15, WALL, 1.6, seg=2, chips=0.3, res=100)
+    carved_beam_x(s, -200, 200, -21, 12, 14, 18, seed=29, faces=(-1,))
     s.clamp_x(-200, 200)
     return s.finish()

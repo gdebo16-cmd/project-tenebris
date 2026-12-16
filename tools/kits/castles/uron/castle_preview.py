@@ -96,29 +96,28 @@ for x in (-2600, 2600):
     put(S("palisade_corner"), x, 0)
 for x in (-260, 260):
     put(E("Brazier_Stand"), x, -130)
-# keep
+# keep: stone ground storey only, two timber storeys above
 KY0, KY1 = 1300, 2100
-for z, front in ((0, ("Keep_Wall_Window_300", "Keep_Wall_Door_300", "Keep_Wall_Window_300")), (300, ("Keep_Wall_Window_300",) * 3)):
-    for x, nm in zip((-400, 0, 400), front):
-        put(E(nm), x, KY0, z)
-    for x, nm in zip((-400, 0, 400), ("Keep_Wall_300", "Keep_Wall_Window_300", "Keep_Wall_300")):
-        put(E(nm), x, KY1, z, 180)
-    for y, nm in ((KY0 + 200, "Keep_Wall_Window_300"), (KY0 + 600, "Keep_Wall_300")):
-        put(E(nm), 600, y, z, 90)
-        put(E(nm), -600, y, z, -90)
-    for x in (-600, 600):
-        for y in (KY0, KY1):
-            put(E("Keep_Corner_Pier_300"), x, y, z)
-for x, nm in zip((-400, 0, 400), ("Keep_Upper_Jetty_Window_300",) * 3):
-    put(E(nm), x, KY0, 600)
-for x in (-400, 0, 400):
-    put(E("Keep_Upper_Jetty_300"), x, KY1, 600, 180)
-for y in (KY0 + 200, KY0 + 600):
-    put(E("Keep_Upper_Jetty_Window_300"), 600, y, 600, 90)
-    put(E("Keep_Upper_Jetty_Window_300"), -600, y, 600, -90)
+for x, nm in zip((-400, 0, 400), ("Keep_Wall_Window_300", "Keep_Wall_Door_300", "Keep_Wall_Window_300")):
+    put(E(nm), x, KY0, 0)
+for x, nm in zip((-400, 0, 400), ("Keep_Wall_300", "Keep_Wall_Window_300", "Keep_Wall_300")):
+    put(E(nm), x, KY1, 0, 180)
+for y, nm in ((KY0 + 200, "Keep_Wall_Window_300"), (KY0 + 600, "Keep_Wall_300")):
+    put(E(nm), 600, y, 0, 90)
+    put(E(nm), -600, y, 0, -90)
 for x in (-600, 600):
     for y in (KY0, KY1):
-        put(S("post_corner"), x, y, 600)
+        put(E("Keep_Corner_Pier_300"), x, y, 0)
+for z in (300, 600):
+    for x in (-400, 0, 400):
+        put(E("Keep_Upper_Jetty_Window_300"), x, KY0, z)
+        put(E("Keep_Upper_Jetty_300" if z == 300 else "Keep_Upper_Jetty_Window_300"), x, KY1, z, 180)
+    for y in (KY0 + 200, KY0 + 600):
+        put(E("Keep_Upper_Jetty_Window_300"), 600, y, z, 90)
+        put(E("Keep_Upper_Jetty_300"), -600, y, z, -90)
+    for x in (-600, 600):
+        for y in (KY0, KY1):
+            put(S("post_corner"), x, y, z)
 RY = KY0 + 400
 for x in (-400, 0, 400):
     put(S("roof_slope_shingle_400"), x, RY - 200, 600)
@@ -134,19 +133,19 @@ put(E("Keep_Stair_Outer_400"), 1200, KY0 - 0, 0, 0) if False else None
 X0 = 10000
 for x in (-400, 0, 400):
     for y in (200, 600):
-        put(E("Int_Floor_Flagstone_400"), X0 + x, y)
-for z, wallset in ((0, True), (300, False)):
-    back = ("Int_Wall_Stone_Window_400", "Int_Wall_Stone_400", "Int_Wall_Stone_Window_400") if z == 0 else ("Int_Wall_Timber_Window_400",) * 3
-    for x, nm in zip((-400, 0, 400), back):
-        put(E(nm), X0 + x, 800, z, 180)
-    for y, nm in ((200, "Int_Wall_Stone_Window_400"), (600, "Int_Wall_Stone_400")) if z == 0 else ((200, "Int_Wall_Timber_Window_400"), (600, "Int_Wall_Timber_Window_400")):
+        put(E("Int_Floor_Flagstone_400" if (x == 0) else "Int_Floor_Plank_400"), X0 + x, y)
+for z in (0, 300):
+    for x in (-400, 0, 400):
+        put(E("Int_Wall_Timber_Window_400" if x else "Int_Wall_Timber_400"), X0 + x, 800, z, 180)
+    for y, nm in ((200, "Int_Wall_Timber_Window_400"), (600, "Int_Wall_Timber_400")):
         put(E(nm), X0 + 600, y, z, 90)
-    for y, nm in ((200, "Int_Wall_Timber_Arch_400"), (600, "Int_Wall_Timber_Window_400")) if z == 0 else ((200, "Int_Wall_Timber_Window_400"), (600, "Int_Wall_Timber_400")):
+    for y, nm in ((200, "Int_Wall_Timber_Arch_400" if z == 0 else "Int_Wall_Timber_Window_400"), (600, "Int_Wall_Timber_Window_400")):
         put(E(nm), X0 - 600, y, z, -90)
 put(E("Int_Gallery_Stair_Gap_400"), X0 + 400, 200, 300, -90)
 put(E("Int_Gallery_400"), X0 + 400, 600, 300, -90)
 put(E("Int_Stairs_Grand_300"), X0 + 200, 200, 0, -90)
 put(E("Int_Hearth_Long_400"), X0, 420)
+put(E("Int_Floor_Flagstone_400"), X0, 600) if False else None
 put(E("Int_Dais_400"), X0, 600)
 put(E("Int_Jarl_Seat"), X0, 735, 30, 180)
 put(E("Int_Table_Long"), X0, 520)

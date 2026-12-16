@@ -243,7 +243,7 @@ def rot(s, deg, fn):
         v.co = M @ v.co
 
 
-def stair_body(s, axis, u0, run, n, w0, w1, rise=20.0, seed=3, side_lo=True, side_hi=True, depth=12.0):
+def stair_body(s, axis, u0, run, n, w0, w1, rise=20.0, seed=3, side_lo=True, side_hi=True, depth=12.0, wood=False):
     """Solid stone mass under a stair: a sloped core, a stone riser block under every tread nose, and the two open sides laid
     in rubble that follows the slope (so the sides read as stone walls, not a grid of blocks).
     axis 'y': climbs along +y from y=u0, width between x=w0 and x=w1. axis 'x': climbs along +x, width between y=w0 and y=w1.
@@ -252,22 +252,43 @@ def stair_body(s, axis, u0, run, n, w0, w1, rise=20.0, seed=3, side_lo=True, sid
     u1 = u0 + n * run
     ztop = n * rise
     pts = [(u0 + 18.0 / slope, 0.5), (u1, 0.5), (u1, ztop - 18.0)]
+    bm_ = TIMB if wood else STONE
     if axis == "y":
-        s.prism(pts, w0 + 2, w1 - 2, STONE)
+        s.prism(pts, w0 + 2, w1 - 2, bm_)
     else:
-        xz_prism(s, pts, w0 + 2, w1 - 2, STONE)
+        xz_prism(s, pts, w0 + 2, w1 - 2, bm_)
     r = s.rnd
     for i in range(n):
         ua = u0 + i * run
         top = (i + 1) * rise
         a, b = ua + 0.5, ua + run - 0.5
+        rm = WALL if wood else STONE
         if axis == "y":
-            s.box(w0 + 1, w1 - 1, a, b, top - 46, top - 16, STONE, 2.4, seg=2, chips=0.4, res=100, lump=0.5)
+            s.box(w0 + 1, w1 - 1, a, b, top - 46, top - 16, rm, 2.4 if not wood else 1.4, seg=2, chips=0.4, res=100, lump=0.5)
         else:
-            s.box(a, b, w0 + 1, w1 - 1, top - 46, top - 16, STONE, 2.4, seg=2, chips=0.4, res=100, lump=0.5)
+            s.box(a, b, w0 + 1, w1 - 1, top - 46, top - 16, rm, 2.4 if not wood else 1.4, seg=2, chips=0.4, res=100, lump=0.5)
 
     def umin(nz):
         return (nz + 18.0) / slope + u0
+
+    if wood:
+        # open sides closed with upright staves cut to the slope of the stair
+        k = 0
+        uu = u0
+        while uu < u1 - 1:
+            wd = min(19.0, u1 - uu)
+            top = (uu + wd / 2 - u0) * slope - 18.0
+            if top > 6:
+                for on, plane, sd in ((side_lo, w0, -1), (side_hi, w1, +1)):
+                    if not on:
+                        continue
+                    pa, pb = (plane - 4, plane + 9) if sd > 0 else (plane - 9, plane + 4)
+                    if axis == "y":
+                        s.box(pa, pb, uu + 0.4, uu + wd - 0.4, 0, top, WALL, 1.4, seg=2, chips=0.3, res=100)
+                    else:
+                        s.box(uu + 0.4, uu + wd - 0.4, pa, pb, 0, top, WALL, 1.4, seg=2, chips=0.3, res=100)
+            uu += wd
+        return
 
     if axis == "x":
         for plane, side, on in ((w0, -1, side_lo), (w1, +1, side_hi)):

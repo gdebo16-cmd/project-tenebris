@@ -1,14 +1,14 @@
 # Uron castle kit (TenebrisUE)
 
-Modular Viking stronghold built with pip `bpy` in the cloud: 21 exterior pieces, 37 interior pieces, and 17 village-kit pieces
+Modular Viking stronghold (wood pass 2026-12-16: stone only as a low footing and the keep's ground storey; towers' upper storeys, walls above 190, stairs and the dais are carved timber) built with pip `bpy` in the cloud: 21 exterior pieces, 37 interior pieces, and 17 village-kit pieces
 the castle needs (roofs, palisade, posts). FBX (not in git, about 560 MB): `/mnt/project-files/castles/uron/{exterior,interior,shared_village}/`.
 Rebuild: `python castle_kit.py <out> all` then `python castle_preview.py <out> <render dir>` and `python compose_sheet.py ...`.
 The village scripts `uron_lib.py`, `uron_sculpt.py`, `uron_shade.py`, `uron_pieces.py` are copied here unchanged (so this folder runs alone).
 
 ## Grid
 Units cm. Cell 400, storey 300. Pivot = ground centre. Stackable pieces have local z=0 at their own base.
-- Curtain wall: centre line y=0, outside -y, wall-walk on the inside (+y). Stone to 591, plank deck at 600.
-- Towers: square 400x400, stack every 300. Base_Door(0) + Mid(300) + Mid_Walkdoor(600, doors on the x faces meet the wall-walk) + Hoarding(900) + `tower_roof_400` at +222.
+- Curtain wall: centre line y=0, outside -y, wall-walk on the inside (+y). Stone footing to 190, carved timber staves above to 591, plank deck at 600.
+- Towers: square 400x400, stack every 300. Base_Door (stone, 0) + Mid (timber, 300) + Mid_Walkdoor(600, doors on the x faces meet the wall-walk) + Hoarding(900) + `tower_roof_400` at +222.
 - Gate: Curtain_Gate_400 + Leaf_L at x=-132 + Leaf_R at x=+132; Gatehouse_Chamber_400 at z=600; `tower_roof_400` at z=900.
 - Keep (jarl's hall, 800 wide like the village longhouse): Keep_Wall_300 / Window / Door per storey, Corner_Pier per storey, Upper_Jetty at the top, then village roofs at (top - 300).
 - Interior: room side of a wall is +y, floor top z=0, storey 300; upper floor and gallery tops at z=300.

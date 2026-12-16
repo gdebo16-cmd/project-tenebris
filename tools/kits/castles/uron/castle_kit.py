@@ -87,10 +87,11 @@ def tower_boxes(mn, mx, name):
         hs[3] = [(-60, 60, 9, 229)]
     out = []
     z0, z1 = 0, 300
-    out += wall_boxes((-200, -200, z0), (200, -137, z1), hs[0], 0)
-    out += wall_boxes((-200, 137, z0), (200, 200, z1), hs[2], 0)
-    out += wall_boxes((137, -200, z0), (200, 200, z1), hs[1], 1)
-    out += wall_boxes((-200, -200, z0), (-137, 200, z1), hs[3], 1)
+    d = 137 if name.startswith("Tower_Base") else 172
+    out += wall_boxes((-200, -200, z0), (200, -d, z1), hs[0], 0)
+    out += wall_boxes((-200, d, z0), (200, 200, z1), hs[2], 0)
+    out += wall_boxes((d, -200, z0), (200, 200, z1), hs[1], 1)
+    out += wall_boxes((-200, -200, z0), (-d, 200, z1), hs[3], 1)
     return out
 
 

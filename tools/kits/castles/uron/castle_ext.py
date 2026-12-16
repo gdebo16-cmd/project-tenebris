@@ -42,17 +42,41 @@ def _walk_deck(s, x0, x1):
         s.log((xc + w / 2 - 2, -26, DECK + 96), (xc, -26, DECK + 124), w * 0.38, 3, mat=TIMB, seg=6, noise=0.03)
         for j, zc in enumerate((DECK - 62,)):
             sh = PAINT if (i + j) % 2 else WALL
-            s.log((xc, -39, zc), (xc, -43, zc), 25, mat=sh, seg=18, noise=0, rough=0, bark=0, chamfer=False)
-            s.log((xc, -43, zc), (xc, -46, zc), 7, mat=IRON, seg=10, noise=0, rough=0, bark=0, chamfer=False)
+            s.log((xc, -34, zc), (xc, -38, zc), 25, mat=sh, seg=18, noise=0, rough=0, bark=0, chamfer=False)
+            s.log((xc, -38, zc), (xc, -41, zc), 7, mat=IRON, seg=10, noise=0, rough=0, bark=0, chamfer=False)
     for x in (x0 + 12, x1 - 12):
         s.box(x - 7, x + 7, 124, 136, DECK, DECK + 95, TIMB, 2.4, seg=2, res=100, plain=True)
     for z in (DECK + 55, DECK + 90):
         s.log((x0, 130, z), (x1, 130, z), 5, mat=TIMB, seg=6, spacing=100)
 
 
+STONE_H = 190.0
+
+
+def _timber_upper(s, x0, x1, z0, z1, holes=(), y0=-30.0, y1=28.0):
+    """Upright carved-timber staves between z0 and z1, leaving holes open."""
+    segs = []
+    xs = sorted({x0, x1} | {h[0] for h in holes} | {h[1] for h in holes})
+    for a, b in zip(xs, xs[1:]):
+        hs = [h for h in holes if h[0] <= a + 0.01 and h[1] >= b - 0.01]
+        if not hs:
+            segs.append((a, b, z0, z1))
+        else:
+            h = hs[0]
+            if h[2] > z0 + 1:
+                segs.append((a, b, z0, h[2]))
+            if h[3] < z1 - 1:
+                segs.append((a, b, h[3], z1))
+    for a, b, za, zb in segs:
+        n = max(1, round((b - a) / 19.0))
+        w = (b - a) / n
+        for i in range(n):
+            s.box(a + i * w + 0.4, a + (i + 1) * w - 0.4, y0, y1, za, zb, WALL, 1.5, seg=2, chips=0.3, res=100)
+
+
 def _curtain(s, x0, x1, holes=(), seed=3):
-    stone_wall(s, x0, x1, 0, WALL_H, 24, holes, 13, seed, True, 9)
-    # plinth: a course of big footing stones sticking out a little
+    """Low stone footing (190) with a heavy timber wall above: staves, carved posts and carved rails."""
+    stone_wall(s, x0, x1, 0, STONE_H, 24, holes, 13, seed, True, 9)
     r = s.rnd
     x = x0
     while x < x1 - 1:
@@ -62,6 +86,14 @@ def _curtain(s, x0, x1, holes=(), seed=3):
         if not any(h[0] < x + w and h[1] > x and h[2] < 1 for h in holes):
             s.box(x + 1, x + w - 1, -46, -30, 0, r.uniform(34, 46), STONE, 3.4, seg=2, chips=0.5, res=110, lump=1.0)
         x += w
+    _timber_upper(s, x0, x1, STONE_H - 4, WALL_H, holes)
+    carved_beam_x(s, x0, x1, -34, STONE_H + 6, 24, 26, seed=seed + 3, faces=(-1,))
+    carved_beam_x(s, x0, x1, 30, STONE_H + 6, 24, 18, seed=seed + 4, faces=(1,))
+    carved_beam_x(s, x0, x1, -33, 395, 26, 22, seed=seed + 5, faces=(-1,))
+    carved_beam_x(s, x0, x1, -33, 575, 22, 22, seed=seed + 6, faces=(-1,))
+    for x in np.arange(x0, x1 + 1, 200.0):
+        if not any(h[0] - 20 < x < h[1] + 20 for h in holes):
+            carved_post(s, x, -24, STONE_H, WALL_H, half=16, seed=seed + 20 + int(x // 200), cap=False)
 
 
 @ext("Curtain_Wall_400")
@@ -83,16 +115,16 @@ def _():
     n = 30
     run = 24.0
     x_start = -350.0
-    stair_body(s, "x", x_start, run, n, 36, 160, 20.0, seed=11, side_lo=False, side_hi=True)
+    stair_body(s, "x", x_start, run, n, 36, 160, 20.0, seed=11, side_lo=False, side_hi=True, wood=True)
     for i in range(n):
         xa = x_start + i * run
         top = (i + 1) * 20.0
-        s.box(xa - 1.5, xa + run + 0.5, 34, 164, top - 22, top, STONE, 3.0, seg=2, chips=0.5, res=100, lump=0.5)
+        s.box(xa - 1.5, xa + run + 0.5, 34, 164, top - 22, top, ROOF, 1.6, seg=2, chips=0.3, res=100, lump=0.3)
     # landing and deck
     xl = x_start + n * run
     planks_floor(s, xl - 2, 400, 34, 128, DECK, 9, "x", 19, TIMB)
     planks_floor(s, xl - 2, 400, -22, 34, DECK, 9, "x", 19, TIMB)
-    s.box(xl - 2, 400, 34, 164, DECK - 40, DECK - 9, STONE, 2.0, plain=True)
+    s.box(xl - 2, 400, 34, 164, DECK - 40, DECK - 9, TIMB, 2.0, plain=True)
     planks_floor(s, -400, xl, -22, 34, DECK, 9, "x", 19, TIMB)
     _walk_deck_partial(s, -400, 400)
     # rail up the open side
@@ -277,19 +309,47 @@ def _():
     return _tower("Tower_Base_Door_300", {0: (hole,)}, seed=5, door_frames=[(0, hole)])
 
 
+def _tower_timber(name, holes_by_face, door_frames=(), seed=3):
+    """A timber tower storey: carved corner posts, upright staves, carved rails (stone stays at the foot only)."""
+    s = new(name)
+    s.warp_amp = 0.5
+    for k in range(4):
+        hs = holes_by_face.get(k, ())
+
+        def face(hs=hs, k=k):
+            _timber_upper(s, -186, 186, 0, 300, hs, -200, -172)
+            carved_beam_x(s, -186, 186, -204, 150, 24, 22, seed=seed + k, faces=(-1,))
+            carved_beam_x(s, -186, 186, -204, 284, 24, 22, seed=seed + 7 + k, faces=(-1,))
+            carved_beam_x(s, -186, 186, -204, 10, 20, 22, seed=seed + 11 + k, faces=(-1,))
+        rot(s, k * 90, face)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            carved_post(s, sx * 188, sy * 188, 0, 300, half=22, seed=seed + 30 + sx + 2 * sy, cap=False)
+    for k, hole in door_frames:
+        def fr(hole=hole):
+            x0, x1, z0, z1 = hole
+            jamb = 15
+            s.box(x0 - jamb, x0, -216, -198, z0, z1 + 22, TIMB, 2.4, seg=2, chips=0.3, res=100, plain=True)
+            s.box(x1, x1 + jamb, -216, -198, z0, z1 + 22, TIMB, 2.4, seg=2, chips=0.3, res=100, plain=True)
+            s.box(x0 - jamb, x1 + jamb, -216, -198, z1, z1 + 22, TIMB, 2.6, seg=2, chips=0.3, res=110, plain=True)
+            rel(s, "plait", x0 - jamb + 1, x1 + jamb - 1, z1 + 2, z1 + 20, -216, -1, 123, 1)
+        rot(s, k * 90, fr)
+    return s.finish()
+
+
 @ext("Tower_Mid_300")
 def _():
-    """Tower storey with an arrow slit on every side."""
-    sl = (-7, 7, 120, 236)
-    return _tower("Tower_Mid_300", {k: (sl,) for k in range(4)}, seed=6)
+    """Timber tower storey with an arrow slit on every side."""
+    sl = (-9, 9, 110, 236)
+    return _tower_timber("Tower_Mid_300", {k: (sl,) for k in range(4)}, seed=6)
 
 
 @ext("Tower_Mid_Walkdoor_300")
 def _():
-    """Tower storey with doorways on the two sides that meet the wall-walk (use as the 2nd piece, deck at 600)."""
+    """Timber tower storey with doorways on the two sides that meet the wall-walk (use as the 2nd piece, deck at 600)."""
     hole = (-60, 60, 9, 229)
-    return _tower("Tower_Mid_Walkdoor_300", {1: (hole,), 3: (hole,), 0: ((-7, 7, 120, 236),), 2: ((-7, 7, 120, 236),)}, seed=7,
-                  door_frames=[(1, hole), (3, hole)])
+    return _tower_timber("Tower_Mid_Walkdoor_300", {1: (hole,), 3: (hole,), 0: ((-9, 9, 110, 236),), 2: ((-9, 9, 110, 236),)}, seed=7,
+                         door_frames=[(1, hole), (3, hole)])
 
 
 @ext("Tower_Hoarding_300")
@@ -469,11 +529,11 @@ def _jetty(name, window):
 def _outer_stair(s):
     n = 15
     run = 400.0 / n
-    stair_body(s, "x", -200, run, n, -190, -60, 20.0, seed=13, side_lo=True, side_hi=False)
+    stair_body(s, "x", -200, run, n, -190, -60, 20.0, seed=13, side_lo=True, side_hi=False, wood=True)
     for i in range(n):
         xa = -200 + i * run
         top = (i + 1) * 20.0
-        s.box(xa - 1.0, xa + run + 0.5, -192, -58, top - 22, top, STONE, 3.0, seg=2, chips=0.5, res=100, lump=0.5)
+        s.box(xa - 1.0, xa + run + 0.5, -192, -58, top - 22, top, ROOF, 1.6, seg=2, chips=0.3, res=100, lump=0.3)
 
 
 @ext("Keep_Stair_Outer_400")
