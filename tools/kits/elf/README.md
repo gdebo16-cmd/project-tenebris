@@ -83,3 +83,15 @@ Wall styles: Wall_Grown_Woven (wattle), Wall_Grown_Lattice (open trellis), Wall_
 - Star_Hall_Base and Star_Tower_Base get an entrance bay that fills the front notch: a straight front face in line with the two front points, with the door centred on it (faces -Y).
 - A steep slate hood with a marble gable, trefoil light, braided ridge and gold finial covers the bay.
 - Mid pieces and roofs are unchanged; same 105 pieces and names.
+
+## v20: Grove set (exteriors in the interior kit's style)
+Gabe: less circular, base the buildings on the elf interior kit's roofing and shapes; sculpted, not code-looking;
+no visible difference between levels; better marble. New script `elf_grove.py` (needs `elf_interior.py` from PR 26 at
+tools/kits/interiors/elf/, not committed here). 15 pieces in `grove/fbx/`, showcase in `grove/preview/`:
+- Grove_Wall_Plain / Window / Window_Grand / Window_Pair / Door / Door_Grand / Arcade: 400 x 400 x 44, outside -Y.
+  Sculpted: strands and core melted into one surface (voxel remesh + smoothing + decimate), strands placed by index
+  and cut flat top and bottom so stacked walls join without a seam; no level ropes. Interior kit tracery and frames.
+- Grove_Pillar_Base / Mid / Branch / Branch_Base: branch pillars on the 400 grid corners; Branch grows into the vault.
+- Grove_Roof_Web_400: the interior web vault as a glass roof. Grove_Gable_Web_400 fills the vault's edge arch over an
+  outer wall (with a braided cornice). Grove_Spire_Web_400: lattice glass spire for a tower bay.
+- Shared material preview: veined, slightly translucent marble; clear pale glass.

@@ -49,7 +49,7 @@ def reset_scene():
     return sc
 
 
-def material(name, stops, scale, rough=0.85, bump=0.6, metal=0.0, stretch=(1, 1, 1), detail=9, moss=0.0, glow=0.0, grain=0.0, wear=0.3):
+def material(name, stops, scale, rough=0.85, bump=0.6, metal=0.0, stretch=(1, 1, 1), detail=9, moss=0.0, glow=0.0, grain=0.0, wear=0.3, veins=0.0, sss=0.0):
     """Procedural stand-in. stops = [(position, (r, g, b)), ...] for the colour ramp."""
     m = bpy.data.materials.new(name)
     m.use_nodes = True
@@ -87,6 +87,42 @@ def material(name, stops, scale, rough=0.85, bump=0.6, metal=0.0, stretch=(1, 1,
         link(wave.outputs["Fac"], mixf.inputs[3])
         fac_src = mixf.outputs[0]
     link(fac_src, ramp.inputs["Fac"])
+    base_col = ramp.outputs["Color"]
+    if veins:  # marble veins: thin, branching grey-green lines from a noise-distorted wave
+        vw = n.new("ShaderNodeTexWave")
+        vw.wave_type = "BANDS"
+        vw.bands_direction = "DIAGONAL"
+        vw.inputs["Scale"].default_value = 0.9
+        vw.inputs["Distortion"].default_value = 22.0
+        vw.inputs["Detail"].default_value = 9.0
+        vw.inputs["Detail Scale"].default_value = 1.6
+        link(mapping.outputs["Vector"], vw.inputs["Vector"])
+        vr = n.new("ShaderNodeValToRGB")
+        ve = vr.color_ramp.elements
+        ve[0].position, ve[0].color = 0.0, (1, 1, 1, 1)
+        ve[1].position, ve[1].color = 0.06, (0, 0, 0, 1)
+        link(vw.outputs["Fac"], vr.inputs["Fac"])
+        vn = n.new("ShaderNodeTexNoise")  # veins fade in and out
+        vn.inputs["Scale"].default_value = 1.3
+        link(mapping.outputs["Vector"], vn.inputs["Vector"])
+        vm = n.new("ShaderNodeMath")
+        vm.operation = "MULTIPLY"
+        link(vr.outputs["Color"], vm.inputs[0])
+        link(vn.outputs["Fac"], vm.inputs[1])
+        vm2 = n.new("ShaderNodeMath")
+        vm2.operation = "MULTIPLY"
+        vm2.inputs[1].default_value = veins
+        link(vm.outputs[0], vm2.inputs[0])
+        vmix = n.new("ShaderNodeMix")
+        vmix.data_type = "RGBA"
+        link(vm2.outputs[0], vmix.inputs["Factor"])
+        link(base_col, vmix.inputs[6])
+        vmix.inputs[7].default_value = (0.36, 0.40, 0.38, 1)
+        base_col = vmix.outputs[2]
+    if sss:
+        bsdf.inputs["Subsurface Weight"].default_value = sss
+        bsdf.inputs["Subsurface Radius"].default_value = (1.0, 0.85, 0.7)
+        bsdf.inputs["Subsurface Scale"].default_value = 1.5
     # baked per-vertex shading: R = crevice light (dark in hollows), G = worn edges, B = moss / grime mask
     attr = n.new("ShaderNodeAttribute")
     attr.attribute_name = "Shade"
@@ -109,7 +145,7 @@ def material(name, stops, scale, rough=0.85, bump=0.6, metal=0.0, stretch=(1, 1,
     shaded.data_type = "RGBA"
     shaded.blend_type = "MULTIPLY"
     shaded.inputs["Factor"].default_value = 1.0
-    link(ramp.outputs["Color"], shaded.inputs[6])
+    link(base_col, shaded.inputs[6])
     link(lift.outputs["Result"], shaded.inputs[7])
     col = shaded.outputs[2]
     wearmix = n.new("ShaderNodeMix")  # worn edges a little paler
@@ -159,14 +195,17 @@ def material(name, stops, scale, rough=0.85, bump=0.6, metal=0.0, stretch=(1, 1,
 
 def make_materials():
     # polished white marble with grey-green veins
-    material("M_Elf_Wall", [(0.30, (0.42, 0.47, 0.44)), (0.43, (0.62, 0.64, 0.60)), (0.50, (0.86, 0.84, 0.79)), (0.72, (0.95, 0.93, 0.88))],
-             2.6, 0.3, 0.3, stretch=(1, 1, 0.45), detail=12, moss=0.55)
+    material("M_Elf_Wall", [(0.30, (0.74, 0.74, 0.70)), (0.50, (0.86, 0.85, 0.80)), (0.72, (0.94, 0.92, 0.87))],
+             1.6, 0.24, 0.12, stretch=(1, 1, 0.6), detail=6, moss=0.4, veins=0.75, sss=0.12)
     material("M_Elf_Roof", [(0.30, (0.035, 0.06, 0.075)), (0.55, (0.10, 0.17, 0.19)), (0.75, (0.24, 0.32, 0.33))], 4.0, 0.45, 0.6, moss=0.5, wear=0.12)
     material("M_Elf_Timber", [(0.25, (0.07, 0.05, 0.035)), (0.45, (0.25, 0.19, 0.14)), (0.65, (0.48, 0.41, 0.33)), (0.85, (0.66, 0.60, 0.51))],
              9.0, 0.78, 1.6, stretch=(2.5, 2.5, 0.22), moss=0.7, detail=14)
     material("M_Elf_Metal", [(0.36, (0.20, 0.13, 0.03)), (0.68, (0.78, 0.58, 0.18))], 9.0, 0.3, 0.3, metal=0.9)
     material("M_Elf_Foliage", [(0.36, (0.05, 0.20, 0.04)), (0.68, (0.38, 0.66, 0.14))], 6.0, 0.6, 0.4, wear=0.0)
-    material("M_Elf_Glass", [(0.30, (0.55, 0.22, 0.05)), (0.70, (0.95, 0.62, 0.25))], 3.0, 0.08, 0.1, glow=2.5, wear=0.0)
+    g = material("M_Elf_Glass", [(0.30, (0.62, 0.74, 0.70)), (0.70, (0.86, 0.93, 0.88))], 3.0, 0.04, 0.02, glow=0.15, wear=0.0)
+    gb = g.node_tree.nodes["Principled BSDF"]
+    gb.inputs["Transmission Weight"].default_value = 0.85
+    gb.inputs["IOR"].default_value = 1.45
     material("M_Elf_Banner", [(0.36, (0.45, 0.10, 0.18)), (0.68, (0.85, 0.55, 0.70))], 8.0, 0.9, 0.3)
 
 
@@ -755,16 +794,108 @@ def voussoirs(pc, outline, depth, ring=17.0, res=30.0):
 
 
 # ---------------------------------------------------------------- grown walls: living wood that parts around pointed windows
-def grown_wall(pc, loop, H, T, openings, core_mat=TIM, strand_gap=19.0, periodic=True, top_rope=False, planters=True, portal=False, core=True, back=False):
-    """A wall grown from a tree: a core (wood or marble) covered by flowing bark strands that part around each
-    opening, which is framed by nested grown ribs with tracery. periodic=True: strands meet the next level at z=H."""
+SCULPT = os.environ.get("ELF_SCULPT", "0") != "0"
+SEAM_E = 36.0  # strands and core are grown past the top and bottom, then cut, so stacked levels join seamlessly
+
+
+def face_mark(pc):
+    pc.bm.faces.ensure_lookup_table()
+    return len(pc.bm.faces)
+
+
+def sculpt_fuse(pc, ranges, z0, z1, voxel=2.2, mat=WALL, ratio=0.2, cut_bottom=True):
+    """Melt the faces in ranges (lists of [a, b) face indices) into ONE sculpted surface, the way a sculptor would:
+    voxel remesh (strands fuse into the wall and each other, soft valleys between them), smooth, decimate, then cut
+    flat at z0 and z1 so a level above or below continues the same strands without a seam."""
+    bm = pc.bm
+    bm.faces.ensure_lookup_table()
+    allf = list(bm.faces)
+    faces = [f for a, b in ranges for f in allf[a:b]]
+    if not faces:
+        return
+    nb = bmesh.new()
+    vmap = {}
+    for f in faces:
+        vs = []
+        for v in f.verts:
+            if v not in vmap:
+                vmap[v] = nb.verts.new(v.co)
+            vs.append(vmap[v])
+        try:
+            nb.faces.new(vs)
+        except ValueError:
+            pass
+    bmesh.ops.delete(bm, geom=faces, context="FACES")
+    loose = [v for v in vmap if v.is_valid and not v.link_faces]
+    if loose:
+        bmesh.ops.delete(bm, geom=loose, context="VERTS")
+    me = bpy.data.meshes.new("_fuse")
+    nb.to_mesh(me)
+    nb.free()
+    ob = bpy.data.objects.new("_fuse", me)
+    bpy.context.scene.collection.objects.link(ob)
+    rm = ob.modifiers.new("remesh", "REMESH")
+    rm.mode = "VOXEL"
+    rm.voxel_size = voxel
+    rm.adaptivity = 0.0
+    sm = ob.modifiers.new("smooth", "LAPLACIANSMOOTH")
+    sm.iterations = 3
+    sm.lambda_factor = 0.9
+    sm.use_volume_preserve = True
+    dg = bpy.context.evaluated_depsgraph_get()
+    ev = ob.evaluated_get(dg)
+    sb = bmesh.new()
+    sb.from_mesh(ev.to_mesh())
+    ev.to_mesh_clear()
+    bpy.data.objects.remove(ob)
+    bpy.data.meshes.remove(me)
+    # sculpted surface detail: soft flowing grooves along the growth direction and a fine stone grain
+    for v in sb.verts:
+        c = v.co
+        g = noise.noise(Vector((c.x * 0.09, c.y * 0.09, c.z * 0.012))) * 0.9 + noise.noise(c * 0.35) * 0.18
+        v.co = c + v.normal * g
+    if cut_bottom:
+        bmesh.ops.bisect_plane(sb, geom=list(sb.verts) + list(sb.edges) + list(sb.faces), plane_co=(0, 0, z0), plane_no=(0, 0, 1), clear_inner=True)
+    bmesh.ops.bisect_plane(sb, geom=list(sb.verts) + list(sb.edges) + list(sb.faces), plane_co=(0, 0, z1), plane_no=(0, 0, 1), clear_outer=True)
+    me2 = bpy.data.meshes.new("_fuse2")
+    sb.to_mesh(me2)
+    sb.free()
+    ob2 = bpy.data.objects.new("_fuse2", me2)
+    bpy.context.scene.collection.objects.link(ob2)
+    dc = ob2.modifiers.new("dec", "DECIMATE")
+    dc.ratio = ratio
+    dc.use_collapse_triangulate = False
+    ev = ob2.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    m3 = ev.to_mesh()
+    vm = [bm.verts.new(v.co) for v in m3.vertices]
+    for poly in m3.polygons:
+        try:
+            f = bm.faces.new([vm[i] for i in poly.vertices])
+            f.material_index = mat
+        except ValueError:
+            pass
+    ev.to_mesh_clear()
+    bpy.data.objects.remove(ob2)
+    bpy.data.meshes.remove(me2)
+    pc.mark = None
+
+
+def grown_wall(pc, loop, H, T, openings, core_mat=TIM, strand_gap=19.0, periodic=True, top_rope=False, planters=True, portal=False, core=True, back=False, ref_loop=None, sculpt=None):
+    """A wall grown from a tree: a core (marble) covered by flowing strands that part around each opening, which is
+    framed by nested grown ribs with tracery. All of it is then fused into one sculpted surface (sculpt_fuse).
+    periodic=True: every strand is placed by its index alone (not by the piece), and grown past the top and bottom,
+    so a level stacked on another continues exactly the same strands. ref_loop: place strands as on this plan
+    (by angle), for a piece whose plan differs a little from the levels around it (a star base with an entry bay)."""
     rng = pc.rng
+    sculpt = SCULPT if sculpt is None else sculpt
+    E = SEAM_E if (sculpt and periodic) else 0.0
     opn = make_open(loop, openings)
+    f_start = face_mark(pc)
     N = int(loop.L / 12.0)
     for i in range(N if core else 0):  # core
         s0, s1 = loop.L * i / N, loop.L * (i + 1) / N
         o = opn((s0 + s1) / 2)
-        spans = [(0, H - 1)] if not o else [(0, o[0]), (o[1], H - 1)]
+        spans = [(-E, H - 1 + E)] if not o else [(-E, o[0]), (o[1], H - 1 + E)]
         for za, zb in spans:
             if zb - za > 1:
                 wedge(pc, loop, s0, s1, za, zb, -T / 2, T / 2 - 5, core_mat)
@@ -787,29 +918,41 @@ def grown_wall(pc, loop, H, T, openings, core_mat=TIM, strand_gap=19.0, periodic
                     return o["s"] + side * (o["half"] + clear + min(abs(d), o["half"]) / o["half"] * 10)
         return s
 
-    ns = int(L / strand_gap)
+    RL = ref_loop or loop
+    ns = int(RL.L / strand_gap)
     rows = 36
+    ext = int(round(E / (H / rows))) if E else 0
+    closed = not isinstance(loop, Line) and hasattr(loop, "s_of")
+
+    def place(s_ref):  # a strand's place on this plan, from its place on the reference plan
+        if RL is loop:
+            return s_ref
+        p, _ = RL.pn(s_ref)
+        return loop.s_of(math.degrees(math.atan2(p[1], p[0])))
+
     for k in range(ns):
-        s_base = L * (k + rng.uniform(-0.3, 0.3)) / ns
-        amp, ph = rng.uniform(8, 34), rng.uniform(0, TAU)
-        cyc = rng.choice((1, 1, 2)) if periodic else rng.uniform(0.4, 1.3)
-        rad0 = rng.uniform(5.5, 10.5)
-        zs = [H * j / rows for j in range(rows + 1)]
+        sr = random.Random(k * 7919 + 13)  # each strand's look comes from its index, the same on every level
+        s_base = place(RL.L * (k + sr.uniform(-0.3, 0.3)) / ns)
+        amp, ph = sr.uniform(8, 34), sr.uniform(0, TAU)
+        cyc = sr.choice((1, 1, 2)) if periodic else sr.uniform(0.4, 1.3)
+        rad0 = sr.uniform(5.5, 11.5)
+        zs = [H * j / rows for j in range(-ext, rows + ext + 1)]
         ss = [s_base + amp * math.sin(TAU * cyc * z / H + ph) - amp * math.sin(ph) for z in zs]
+        nz = len(zs)
         for _ in range(3):
             ss = [clamp(sv, z, rad0, s_base) for sv, z in zip(ss, zs)]
-            ss = [ss[0]] + [(ss[j - 1] + 2 * ss[j] + ss[j + 1]) / 4 for j in range(1, rows)] + [ss[-1]]
+            ss = [ss[0]] + [(ss[j - 1] + 2 * ss[j] + ss[j + 1]) / 4 for j in range(1, nz - 1)] + [ss[-1]]
         ss = [clamp(sv, z, rad0 * 0.4, s_base) for sv, z in zip(ss, zs)]
         if isinstance(loop, Line):  # straight walls: keep strands inside the piece so walls butt cleanly
             ss = [min(max(sv, rad0 + 2), L - rad0 - 2) for sv in ss]
         pts, rad = [], []
         for j, (sv, z) in enumerate(zip(ss, zs)):
             p, nn = loop.pn(sv)
-            r = rad0 * (1 + 0.25 * math.sin(z * 0.03 + k))
-            off = T / 2 - 4 + r * 0.75 + 2.5 * noise.noise(Vector((k * 0.7, z * 0.02, 0.0)))
+            r = rad0 * (1 + 0.22 * math.sin(TAU * 2 * z / H + k))
+            off = T / 2 - 4 + r * 0.6 + 2.5 * math.sin(TAU * z / H + k * 0.7)
             pts.append((p[0] + nn[0] * off, p[1] + nn[1] * off, z))
             rad.append(r)
-        tube(pc, pts, rad, seg=9, wobble=0.18)
+        tube(pc, pts, rad, seg=10, wobble=0.0 if sculpt else 0.18)
     if top_rope:  # two twisted strands binding the top, the roof sits on them
         for ph in (0.0, math.pi):
             pts, rad = [], []
@@ -820,10 +963,12 @@ def grown_wall(pc, loop, H, T, openings, core_mat=TIM, strand_gap=19.0, periodic
                 pts.append((p[0] + nn[0] * off, p[1] + nn[1] * off, H - 16 + 7 * math.cos(i * 0.9 + ph)))
                 rad.append(10.0)
             tube(pc, pts, rad, seg=8, wobble=0.12)
+    ranges = [(f_start, face_mark(pc))]
     for o in openings:  # grown rib frames, tracery, doors, window boxes
         p, nn = loop.pn(o["s"])
         pc.push(frame_matrix(p[0], p[1], nn[0], nn[1]))
         half, spring, rk, sill = o["half"], o["spring"], o["rk"], o["sill"]
+        r_start = face_mark(pc)
         if not back:  # a bundle of strands rises from the ground as two pillars and flows round the arch
             braid(pc, [Vector((x, -(T / 2 + 10), z)) for x, z in densify(opening_outline(0, half + 13, spring, 0, rk), 12.0)],
                   7.0, n=4, turns=max(4.0, spring / 40), sr=5.0, phase=rng.uniform(0, TAU))
@@ -840,6 +985,7 @@ def grown_wall(pc, loop, H, T, openings, core_mat=TIM, strand_gap=19.0, periodic
                 cur = [(0, y, apex[1]), (side * 6, y - 2, apex[1] + 26), (side * 20, y - 4, apex[1] + 46),
                        (side * 30, y - 3, apex[1] + 34)]
                 tube(pc, cur, [4.5, 3.8, 3.0, 2.0], seg=6, wobble=0.1)
+        ranges.append((r_start, face_mark(pc)))
         top0 = arch_top(0, half, spring, rk)
         if back:
             pass
@@ -875,6 +1021,9 @@ def grown_wall(pc, loop, H, T, openings, core_mat=TIM, strand_gap=19.0, periodic
                     tree_pillar(pc, x, py, spring + 40, R=9.0, strands=4)
                 grown_arch(pc, -px, px, spring + 40, rise_k=1.25, y=py, R=7.0, inner=False)
         pc.pop()
+    if sculpt:
+        zo = pc.M.translation.z
+        sculpt_fuse(pc, ranges, zo, zo + (H if periodic else H + 400.0))
 
 
 def hull_ring(pc, loop, H, openings, T, skip=None, n=16):
