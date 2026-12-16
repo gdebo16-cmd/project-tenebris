@@ -14,6 +14,7 @@ args = [a for a in (sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else
 OUT = args[0] if args else '/tmp/dcint'
 ONLY = args[1:] or None
 H = 3.0; CELL = 4.0; WT = .9; FACE = .3
+lib.FACET = .016
 
 
 def tn(): return (R.uniform(.75, 1.08),) * 3
@@ -52,7 +53,7 @@ def wall(kind='plain'):
     if kind == 'arch': holes = [arch_hole(0, 1.2, 1.9, rin=1.4)]
     if kind == 'half': wall_shell(-2, 2, 0, 1.15, WT, face=FACE, ch=(.3, .4)); \
         [box('stone', (x, 0, 1.2), (.99, WT + .12, .16), bev=.03, tint=tn()) for x in (-1.5, -.5, .5, 1.5)]; return
-    wall_shell(-2, 2, 0, H, WT, holes, face=FACE, holes_in=hin, ch=(.3, .42), ln=(.6, 1.0), res=.22)
+    wall_shell(-2, 2, 0, H, WT, holes, face=FACE, holes_in=hin, ch=(.3, .42), ln=(.6, 1.0), res=.13)
     if kind == 'door':
         arch(0, 1.75, .85, 1.2, -WT / 2 + FACE / 2, FACE); arch(0, 1.75, .85, 1.2, WT / 2 - FACE / 2, FACE)
         soffit(0, 1.75, .85, -WT / 2 + FACE, WT / 2 - FACE, flat_to=0.0)
@@ -207,7 +208,23 @@ def truss(span=8.0):
     b((-hs + 1.4, zp + 2.0), (-.9, zp + 2.9), .3, .36); b((hs - 1.4, zp + 2.0), (.9, zp + 2.9), .3, .36)   # arch braces
     b((-hs + 1.4, zp + .4), (-hs + .1, zp - .9), .3, .38); b((hs - 1.4, zp + .4), (hs - .1, zp - .9), .3, .38)  # wall braces
     box('timber', (0, 0, zp + 3.45), (.5, .5, .3), bev=.04)           # king post head
-    # carved faces on the hammer beams and braces
+    # carved faces on every main member (plait on rafters and posts, scroll on beams and braces)
+    def carve_member(a, c, w, d, seed, kind='plait'):
+        a, c = Vector((a[0], 0, a[1])), Vector((c[0], 0, c[1])); L = (c - a).length; dv = (c - a) / L
+        perp = Vector((-dv.z, 0, dv.x)); span = L * .84; hw = w * .7
+        hm = plait(span * 100, hw * 100, strands=2, seed=seed) if kind == 'plait' else scroll_panel(span * 100, hw * 100, seed=seed)
+        for sy in (-1, 1):
+            o = (a + c) / 2 - dv * span / 2 - perp * hw / 2 + Vector((0, sy * (d / 2), 0))
+            relief('timber', hm, o, dv, perp, (0, sy, 0), span, hw, scale=.012)
+    carve_member((-hs, zp), (0, zp + 3.6), .42, .34, 81)
+    carve_member((hs, zp), (0, zp + 3.6), .42, .34, 82)
+    carve_member((-hs + 1.4, zp + 2.0), (-.9, zp + 2.9), .36, .3, 83, 'scroll')
+    carve_member((hs - 1.4, zp + 2.0), (.9, zp + 2.9), .36, .3, 84, 'scroll')
+    carve_member((-hs + 1.4, zp + .4), (-hs + .1, zp - .9), .38, .3, 85)
+    carve_member((hs - 1.4, zp + .4), (hs - .1, zp - .9), .38, .3, 86)
+    carve_member((-hs + 1.4, zp + .4), (-hs + 1.4, zp + 2.0), .34, .4, 87, 'scroll')
+    carve_member((hs - 1.4, zp + .4), (hs - 1.4, zp + 2.0), .34, .4, 88, 'scroll')
+    # carved faces on the hammer beams
     for sx in (-1, 1):
         hm = scroll_panel(140, 34, seed=70 + sx)
         x0 = -hs if sx < 0 else hs - 1.4
@@ -291,7 +308,27 @@ def stair_spiral():
         wedge('stone', .0 + .001, .34, a0, a1, rh * i - .02 if i else 0.0, z1, tint=(.9,) * 3) if False else None
     lathe('stone', [(.3, 0), (.3, .5), (.26, .5), (.26, 3.2), (.3, 3.2), (.3, 3.3)], seg=16)
     # carved band round the newel
-    hm = plait(2 * pi * .27 * 100, 24, strands=2, seed=9)
+    def wrap_band(z0, h, kind, seed, r=.265):
+        wcm = 2 * pi * r * 100
+        hm = plait(wcm, h * 100, strands=2, seed=seed) if kind == 'plait' else rune_band(wcm, h * 100, seed)
+        nxs, nzs = 110, max(2, int(h / .014))
+        pts = [[None] * (nxs + 1) for _ in range(nzs + 1)]
+        for jz in range(nzs + 1):
+            for ix in range(nxs + 1):
+                a = 2 * pi * ix / nxs; dd = hm.sample(wcm * ix / nxs, h * 100 * jz / nzs) * .01
+                pts[jz][ix] = ((r + .004 + dd) * cos(a), (r + .004 + dd) * sin(a), z0 + h * jz / nzs)
+        for jz in range(nzs):
+            for ix in range(nxs):
+                k = .6 + .4 * min(1, max(0, (hm.sample(wcm * ix / nxs, h * 100 * jz / nzs) / 1.9)))
+                quad('stone', [pts[jz][ix], pts[jz][ix + 1], pts[jz + 1][ix + 1], pts[jz + 1][ix]][::-1], (k, k, k))
+    wrap_band(.7, .3, 'plait', 9); wrap_band(1.45, .3, 'rune', 10); wrap_band(2.2, .3, 'plait', 11); wrap_band(2.85, .26, 'rune', 12)
+    # a carved rune band across the front (riser) of every step, plus iron-shod nosings
+    for ii in range(n):
+        a0 = ii * da; a1 = (ii + 1) * da; z1 = rh * (ii + 1)
+        hmr = rune_band(26, 12, 40 + ii, depth=1.5)
+        am = (a0 + a1) / 2; ro = 1.55
+        o = Vector((ro * cos(a0 + .02), ro * sin(a0 + .02), z1 - .22))
+        ex = Vector((-sin(a0 + .02), cos(a0 + .02), 0)); relief('stone', hmr, o, ex, (0, 0, 1), (cos(a0), sin(a0), 0), .22 * 1.1 if False else .3, .17, scale=.008) if False else None
     seg = 64
     for k in range(seg):
         a = 2 * pi * k / seg; b = 2 * pi * (k + 1) / seg

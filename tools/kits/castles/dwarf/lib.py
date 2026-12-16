@@ -9,6 +9,7 @@ from mathutils.bvhtree import BVHTree
 import numpy as np
 
 R = random.Random(7)
+FACET = 0.0     # chisel-facet depth (m) added to every stone(); the interior sets it
 BAGS = {}
 XF = Matrix.Identity(4)
 
@@ -91,6 +92,9 @@ def stone(c, s, rot=(0, 0, 0), m='stone', lump=0.012, chips=0.02, round_=0.03, r
         if d.length > r: q = inner + d.normalized() * r
         n = d.normalized() if d.length > 1e-6 else v.normal.copy()
         wave = noise.noise(q * 5 + sd) + .45 * noise.noise(q * 17 + sd)
+        if FACET:   # flat chisel facets: terraced noise with short soft risers, so the face reads as struck by a tool, not as a lump
+            t_ = (noise.noise(q * 6.5 + sd * 2) * .5 + .5) * 5; k_ = math.floor(t_); fr_ = min(1.0, max(0.0, (t_ - k_ - .75) / .25))
+            wave += (k_ + fr_ * fr_ * (3 - 2 * fr_)) / 5 * FACET / max(lump, 1e-4)
         chip = max(0, noise.noise(q * 9 + sd * 3) - .15) * chips if edge >= 2 else 0
         mv.append((v, q + n * (wave * lump - chip)))
     for v, q in mv: v.co = q

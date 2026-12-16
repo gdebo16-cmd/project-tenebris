@@ -20,5 +20,8 @@ Grid as the orc interior kit: 4 m cell, 3 m storey, walls pivot at the middle of
 
 ## Honest notes
 - Preview materials are procedural stand-ins (Megascans are only on the PC); Unreal swaps by slot name. Vertex colour `Col` carries baked occlusion (B), wear (G) and soot (R).
-- UCX_ collision is not generated yet (use Unreal's auto convex or add in the editor). Pieces are Nanite-heavy on purpose (walls 40k tris, gate 480k).
-- Known weak spots: truss timbers are chunky, the spiral stair is plain, no collision, interiors have no lighting set-up, wall pieces were not butt-tested in engine.
+- Collision: every FBX carries UCX_ convex hulls (`collision.py`, at most 80 per piece, openings stay open). Pieces are Nanite-heavy on purpose (walls 40-60k tris, gate 480k).
+- Known weak spots: truss timbers are chunky, the spiral stair is plain, interiors have no lighting set-up, wall pieces were not butt-tested in engine.
+
+## Update: sculpt pass
+Interior stone has real chisel facets (terraced noise, `lib.FACET`), the great-hall truss carries plait and scroll relief on rafters, braces and posts, and the spiral stair newel is wrapped with carved plait and rune bands (Uron height-map relief).
