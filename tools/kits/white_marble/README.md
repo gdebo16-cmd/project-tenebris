@@ -41,7 +41,7 @@ UVs: world metres projected on the dominant axis of each face (1.0 = 1 m); use w
 - Domes are lathes with 16 or 24 raised ribs and gold ribs along each; groin vaults are the maximum of two barrel vaults.
 - Every piece: normals recalculated outward, quads kept, ngons triangulated, UVs on every face, hard edges marked, collision as separate convex `UCX_` hulls.
 
-## Pieces (54)
+## Pieces (56)
 walls: Plain, Door, Window, Window Tall, Arcade, Relief (rosette roundel and two scroll panels), Grand Arch 8 m x 10 m, Corner Pier
 base: Stylobate steps 4 m, Stylobate corner
 columns: Corinthian 5 m, Spiral 5 m, Pilaster 5 m, Entablature 4 m, Pediment 8 m and 12 m
@@ -50,7 +50,7 @@ stairs: Grand 8 m wide (2.5 m rise), 4 m wide (2.5 m and 5 m rise), Switchback (
 domes: Drum 8 m and 12 m, Cap 8 m and 12 m, Lantern
 towers: Base with door, Mid, Belfry, Spire
 floors: Tile, Checker, Medallion, Slab with stair opening
-ceilings: Coffered, Groin vault
+ceilings: Coffered, Groin vault (plain, edge and corner bays with tympanum)
 interior walls: Panelled, Door, Niche, Gallery balcony
 furnishings: Gilded door pair with fanlight, Pedestal, Urn, Candelabra, Chandelier, Bench, Throne, Tiered fountain, Round dais, Obelisk
 
