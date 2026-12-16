@@ -39,6 +39,9 @@ SPEC = {
     "star_plain": ([(106, 45, 40, 170, 1.2)], [], []),
     "star_window": ([], [(106, 36, 100, 190, 1.0)], []),
     "star_door": ([], [(106, 58, 0, 150, 1.0)], []),
+    "hex_door": ([], [(95, 55, 0, 150, 1.0)], []),
+    "hex_window": ([], [(95, 36, 100, 190, 1.0)], []),
+    "hex_plain": ([], [], []),
     "palace": ([(150, 85, 70, 560, 1.0), (650, 85, 70, 560, 1.0)], [], [(400, 36, 24)]),
     "palace_window": ([], [(400, 215, 250, 760, 0.6)], [(60, 34, 22), (740, 34, 22)]),
 }
@@ -62,6 +65,8 @@ def cornice(pc, W, H, T):
             k += 21.0
         for cx in (50, 150, 250, 350):  # corbel table: little pointed arches carried on carved brackets
             for dx in (-40, 40):
+                if not 8 < cx + dx < W - 8:
+                    continue   # short faces (tower panels) only get the corbels that sit on them
                 corbel(pc, cx + dx, sgn * (T / 2 + 4) - 5, sgn * (T / 2 + 4) + 5, H - 118, drop=34, w=15)
 
 
@@ -456,7 +461,7 @@ def star_walls(pc, H, kind_for_edge, plain_h=None):
         (x0, y0), (x1, y1) = P_[i], P_[(i + 1) % n]
         L = math.hypot(x1 - x0, y1 - y0)
         ang = math.atan2(y1 - y0, x1 - x0)
-        ext = 44.0
+        ext = 28.0
         ux, uy = math.cos(ang), math.sin(ang)
         pc.push(Matrix.Translation((x0 - ux * ext, y0 - uy * ext, 0)) @ Matrix.Rotation(ang, 4, "Z"))
         pc.push(Matrix.Translation((ext, 0, 0)))
@@ -535,6 +540,110 @@ def make_tower_star_spire(name="SM_ElfCastle_Tower_Star_Spire"):
     spire(pc, 330.0, 1050.0, ribs=6, tails=0, kind="bell", lobes=(6, 0.30))
     pc.pop()
     pc.hull_pts([(x, y, z) for x, y in star_plan(SR_OUT + 60, SR_IN)[::2] for z in (0, 30)])
+    HEIGHT[name] = 1150
+    return pc.finish("Towers")
+
+
+
+# ---------------------------------------------------------------- hexagon towers with inward-curved faces and a centred door
+HX_R, HX_SAG = 360.0, 40.0
+
+
+def hex_plan(scale=1.0):
+    """Six corners at 0, 60 ... degrees. Each face is pushed in (HX_SAG) over its middle 190 cm and angled back to the corners,
+    so the plan is a hexagon with slightly hollowed faces (a soft six-pointed star). Face k is centred on 30 + 60k degrees."""
+    out = []
+    for k in range(6):
+        v0 = (HX_R * math.cos(TAU * k / 6), HX_R * math.sin(TAU * k / 6))
+        v1 = (HX_R * math.cos(TAU * (k + 1) / 6), HX_R * math.sin(TAU * (k + 1) / 6))
+        mx, my = (v0[0] + v1[0]) / 2, (v0[1] + v1[1]) / 2
+        m = math.hypot(mx, my)
+        inx, iny = -mx / m * HX_SAG, -my / m * HX_SAG
+        a = (v0[0] + (v1[0] - v0[0]) * 0.236 + inx, v0[1] + (v1[1] - v0[1]) * 0.236 + iny)
+        b = (v0[0] + (v1[0] - v0[0]) * 0.764 + inx, v0[1] + (v1[1] - v0[1]) * 0.764 + iny)
+        out += [v0, a, b]
+    return [(x * scale, y * scale) for x, y in out]
+
+
+def hex_walls(pc, H, face_kind):
+    """face_kind(k) -> kind of the centre panel of face k ('hex_door', 'hex_window', 'hex_plain'); flank panels are plain."""
+    P_ = hex_plan()
+    n = len(P_)
+    for i in range(n):
+        (x0, y0), (x1, y1) = P_[i], P_[(i + 1) % n]
+        L = math.hypot(x1 - x0, y1 - y0)
+        ang = math.atan2(y1 - y0, x1 - x0)
+        ext = 28.0
+        pc.push(Matrix.Translation((x0 - math.cos(ang) * ext, y0 - math.sin(ang) * ext, 0)) @ Matrix.Rotation(ang, 4, "Z"))
+        pc.push(Matrix.Translation((ext, 0, 0)))
+        castle_wall(pc, L, H, ST, face_kind(i // 3) if i % 3 == 1 else "hex_plain")
+        pc.pop()
+        pc.pop()
+
+
+def hex_trunks(pc, H, roots=False):
+    for k in range(6):
+        a = TAU * k / 6
+        marble_trunk(pc, (HX_R + 34) * math.cos(a), (HX_R + 34) * math.sin(a), 0, H, 30, strands=6, turns=1.0, rfn=(lambda u: 1.0 + 0.95 * max(0.0, 1 - u / 0.22) ** 2) if roots else (lambda u: 1.0),
+                     roots=roots, leaves=False, sprig=False, phase=0.7 * k, nroots=4, root_reach=1.4, root_k=0.2)
+
+
+def make_tower_hex(name, kind):
+    pc = Piece(name)
+    H = G
+    door_face = 4   # centred on 270 degrees = the -y side
+    if kind == "door":
+        fk = lambda k: "hex_door" if k == door_face else "hex_plain"
+    elif kind == "mid":
+        fk = lambda k: "hex_window"
+    else:
+        fk = lambda k: "hex_plain"
+    hex_walls(pc, H, fk)
+    hex_trunks(pc, H, roots=(kind in ("door", "base")))
+    pc.hull_pts([(x, y, z) for x, y in hex_plan()[0::3] for z in (0, H)])
+    HEIGHT[name] = H
+    return pc.finish("Towers")
+
+
+def make_tower_hex_top(name="SM_ElfCastle_Tower_Hex_Top"):
+    pc = Piece(name)
+    P_ = hex_plan()
+    n = len(P_)
+    for i in range(n):
+        (x0, y0), (x1, y1) = P_[i], P_[(i + 1) % n]
+        L = math.hypot(x1 - x0, y1 - y0)
+        ang = math.atan2(y1 - y0, x1 - x0)
+        pc.push(Matrix.Translation((x0 - math.cos(ang) * 28, y0 - math.sin(ang) * 28, 0)) @ Matrix.Rotation(ang, 4, "Z"))
+        box(pc, (0, -ST / 2 + 10, 0), (L + 56, ST / 2 - 10, 190), WALL)
+        stone_relief(pc, 0, L + 56, 14, 180, -ST / 2, -1, (), res=18.0, depth=12.0, proud=5.0, margin=6.0, fine=False)
+        pc.pop()
+    hex_trunks(pc, 168)
+    for k in range(6):
+        a = TAU * k / 6
+        cap(pc, (HX_R + 34) * math.cos(a), (HX_R + 34) * math.sin(a), 168, 30)
+    ring = hex_plan(1.32)
+    plan_prism(pc, ring, 168, 204, WALL)
+    for i in range(len(ring)):
+        (x0, y0), (x1, y1) = ring[i], ring[(i + 1) % len(ring)]
+        L = math.hypot(x1 - x0, y1 - y0)
+        ang = math.atan2(y1 - y0, x1 - x0)
+        pc.push(Matrix.Translation((x0, y0, 0)) @ Matrix.Rotation(ang, 4, "Z"))
+        block(pc, WALL, (L / 2, -18, 226), (L + 1, 28, 44), bevel=3.0, lump=0.6, res=18, wonky=0.4, chips=1.0)
+        m = max(2, int(L / 46))
+        for j in range(m):
+            pc.push(Matrix.Translation((L * (j + 0.5) / m, -18, 0)))
+            poly_extrude(pc, [(u, 246 + v) for u, v in leaf_poly(L / m * 0.62, 120)], -14, 14, WALL)
+            pc.pop()
+        pc.pop()
+    pc.hull_pts([(x, y, z) for x, y in ring[0::3] for z in (150, 250)])
+    HEIGHT[name] = 330
+    return pc.finish("Towers")
+
+
+def make_tower_hex_spire(name="SM_ElfCastle_Tower_Hex_Spire"):
+    pc = Piece(name)
+    spire(pc, 357.0, 1050.0, ribs=6, tails=0, kind="bell", lobes=(6, 0.12))
+    pc.hull_pts([(x, y, z) for x, y in hex_plan(1.2)[0::3] for z in (0, 30)])
     HEIGHT[name] = 1150
     return pc.finish("Towers")
 
@@ -861,6 +970,9 @@ for _n, _k in (("Tower_Round_Door", "door"), ("Tower_Round_Base", "base"), ("Tow
 for _n, _k in (("Tower_Star_Door", "door"), ("Tower_Star_Base", "base"), ("Tower_Star_Mid", "mid")):
     JOBS.append((P + _n, lambda n=P + _n, k=_k: make_tower_star(n, k)))
 JOBS += [(P + "Tower_Star_Top", make_tower_star_top), (P + "Tower_Star_Spire", make_tower_star_spire)]
+for _n, _k in (("Tower_Hex_Door", "door"), ("Tower_Hex_Base", "base"), ("Tower_Hex_Mid", "mid")):
+    JOBS.append((P + _n, lambda n=P + _n, k=_k: make_tower_hex(n, k)))
+JOBS += [(P + "Tower_Hex_Top", make_tower_hex_top), (P + "Tower_Hex_Spire", make_tower_hex_spire)]
 JOBS += [(P + "Tower_Round_Top", make_tower_top), (P + "Tower_Round_Belvedere", make_tower_belvedere),
          (P + "Tower_Round_Spire", make_tower_spire_round), (P + "Spire_Needle", make_needle),
          (P + "Wall_Walk_400", lambda: make_walk(P + "Wall_Walk_400")), (P + "Stairs_Wall_800", lambda: make_stairs_wall(P + "Stairs_Wall_800"))]
@@ -955,6 +1067,7 @@ def LAYOUT(names):
         [[N("Tower_Round_Door"), N("Tower_Round_Mid"), N("Tower_Round_Top")], [N("Tower_Round_Door"), N("Tower_Round_Mid"), N("Tower_Round_Belvedere")],
          [N("Tower_Round_Base"), N("Tower_Round_Mid"), N("Tower_Round_Spire")], N("Spire_Needle")],
         [[N("Tower_Star_Door"), N("Tower_Star_Mid"), N("Tower_Star_Top")], [N("Tower_Star_Base"), N("Tower_Star_Mid"), N("Tower_Star_Spire")]],
+        [[N("Tower_Hex_Door"), N("Tower_Hex_Mid"), N("Tower_Hex_Top")], [N("Tower_Hex_Base"), N("Tower_Hex_Mid"), N("Tower_Hex_Spire")]],
         [N("Palace_Wall_Straight_800x1200"), N("Palace_Wall_GreatWindow_800x1200"), N("Palace_Arcade_Bay_800"), N("Palace_Pillar_800"), N("Palace_Pillar_Tall_1200"),
          N("Palace_Pillar_Vault_1200"), N("Palace_Buttress_Flying"), N("Palace_Roof_Gable_800")],
         [N("Stairs_Grand_Outer_800"), N("Bridge_Arch_800"), [N("Marble_Tree_Base"), N("Marble_Tree_Mid"), N("Marble_Tree_Crown")], N("Fountain_Marble_Tree"), N("Brazier_Marble"), N("Banner_Tall")],

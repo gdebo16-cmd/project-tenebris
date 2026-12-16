@@ -46,6 +46,8 @@ and living marble trees: twisted marble strands with spreading roots, sprigs and
 - Roots slimmed (root_k 0.34 default, 0.17 on the big trees). Window tracery is two nested layers (`deep_tracery`).
 - Nothing brown: timber slots are marble, door leaves marble, the brown royal bed/chest/wardrobe are gone, chamber walls are marble ashlar (`hall_wall` kinds c_*).
 
+- Hexagon towers (Gabe: centred doors, faces curved inward): `Tower_Hex_Door/Base/Mid/Top/Spire`. Six corners R 360, each face hollowed 40 cm over its middle 190 cm, centred pointed door (Door level, faces -y) or lancet window (Mid) on every face, marble tree at each corner, six-lobed spire. Stack every 400. Cornice corbels now only sit on faces that are long enough.
+
 ## Known weak spots
 Preview shaders are stand-ins (blotchy marble). Vault is still a shell under the web (not fully open). Palace roof is the plain elf gable roof. Great window glass is flat behind the tracery.
 Spiral stair treads are plain wedges. Contact sheets crop wide rows: use the assembled pictures in preview/. Star tower plan is not on the palace/gate pieces (they stay rectangular).
