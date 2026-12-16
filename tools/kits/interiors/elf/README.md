@@ -9,7 +9,7 @@ Themed modular interiors for the elf style (buildings grown from trees). Built w
 It reuses the exterior elf kit (`tools/kits/elf/elf_kit.py`: strands, braids, tubes, pointed arches, tracery), same
 400 grid, same baked vertex colour "Shade" (R crevice, G edge wear, B moss/grime).
 
-## Pieces (63)
+## Pieces (64)
 Architecture is living marble (the Wall slot); floors, planks, furniture and tread inlays use the wood slots.
 - Walls, 400 x 400, 36 thick, centred on x, room side = +Y: Straight, Window, Door, BigWindow, Window_Grand (one huge
   tracery window), Window_Pair, Door_Balcony (wide arch to a balcony), Arch_Tall, Arcade, Niche, Bookshelf,
@@ -21,7 +21,7 @@ Architecture is living marble (the Wall slot); floors, planks, furniture and tre
 - Stairs (all with UCX hulls): Stairs_Floating_200 (marble leaf treads on a living spine, the elven signature), Stairs_Straight_200,
   Stairs_Wide_360, Stairs_Half_200 (rise 200), Stairs_Landing_200 (deck at z = 200), Stairs_Turn_L (rise 400, ends at x 600 / y 400),
   Stairs_Spiral (rise 400, radius 160), Floor_Stairwell_400 (upper floor tile with a 200 x 280 opening and railing), Balustrade_400.
-- Floors (top at z=0): Plank, Marble, Floor_Stairwell. Ceilings (pivot at the underside): Beams, Vault (groined, ribbed).
+- Floors (top at z=0): Plank, Marble, Floor_Stairwell. Ceilings (pivot at the underside): Beams, Vault (groined, ribbed), Vault_Web (open branch web with glowing glass panels; same surface as Vault, so pillars fit both).
 - Door_Leaf (hinge pivot), Archway_Free.
 - Furniture: Table_Long, Table_Round, Chair, Armchair, Daybed, Stool, Bed, Chest, Wardrobe, Rug_Round, Brazier.
 - Lamps: Chandelier_Ring, Lamp_Hanging, Sconce, Lamp_Floor, Banner_Hanging. Planters: Planter_Hanging, Planter_Floor_Large, Vine_Curtain.

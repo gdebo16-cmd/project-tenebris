@@ -375,9 +375,9 @@ def make_pillar_branch(name="SM_Elf_Int_Pillar_Branch", half=False):
         pts, rad = [], []
         for i in range(12):
             t = i / 11
-            r = R * 1.5 + 130 * t
+            r = R * 1.5 + 105 * t
             pts.append((r * math.cos(a + 0.25 * t), r * math.sin(a + 0.25 * t), 46 * (1 - t) ** 2.2 - 2 * t))
-            rad.append(7.5 * (1 - t) ** 0.8 + 2.2)
+            rad.append(4.6 * (1 - t) ** 0.9 + 1.5)
         tube(pc, pts, rad, seg=8, wobble=0.2)
     dirs = [0, 45, 90, 135, 180] if half else [0, 45, 90, 135, 180, 225, 270, 315]
     for ang in dirs:
@@ -598,6 +598,60 @@ def make_ceiling_vault(name="SM_Elf_Int_Ceiling_Vault_400"):
     top = f(0, 0)
     block(pc, METAL, (0, 0, top - 6), (22, 22, 12), bevel=3.0, lump=0.5, res=6)
     leaf_cluster(pc, (0, 0, top - 14), (0, 0, -1), count=10, size=14, spread=1.0)
+    pc.hull_box(-S, S, -S, S, 0, top + 8)
+    return pc.finish("Interior_Ceilings")
+
+
+def make_ceiling_vault_web(name="SM_Elf_Int_Ceiling_Vault_Web_400"):
+    """An OPEN branch-web vault over one 400 x 400 bay, like the reference: no solid shell, a lattice of thin grown ribs
+    (arches, diagonals, ridge ribs and a wavering net of cross ribs) with thin glowing glass panels set into the cells.
+    Same surface and edge ribs as Ceiling_Vault_400, so pillars and walls fit it. Spring line z = 0."""
+    pc = Piece(name)
+    rng = pc.rng
+    S, rk = G / 2, 0.55
+
+    def zx(u):
+        return arch_top(min(abs(u), S - 0.5), S, 0.0, rk)
+
+    f = lambda x, y: max(zx(x), zx(y))
+    for sgn in (-1, 1):  # edge arches
+        braid(pc, [(sgn * S, y, f(sgn * S, y) - 8) for y in [-S + G * i / 24 for i in range(25)]], 6.5, n=3, turns=5, sr=5.2, phase=sgn)
+        braid(pc, [(x, sgn * S, f(x, sgn * S) - 8) for x in [-S + G * i / 24 for i in range(25)]], 6.5, n=3, turns=5, sr=5.2, phase=sgn + 1)
+    for sx in (-1, 1):  # diagonals
+        braid(pc, [(-S + G * i / 24, sx * (-S + G * i / 24), f(-S + G * i / 24, sx * (-S + G * i / 24)) - 8) for i in range(25)], 7.0, n=3, turns=5, sr=5.4, phase=sx * 2)
+    lines = [-100, 0, 100]  # a net of cross ribs, wavering a little so it reads as grown
+    for t, c in enumerate(lines * 2):
+        horiz = t < 3
+        ph = rng.uniform(0, TAU)
+        pts = []
+        for i in range(25):
+            u = -S + G * i / 24
+            w = c + 14 * math.sin(u * 0.035 + ph)
+            x, y = (u, w) if horiz else (w, u)
+            pts.append((x, y, f(x, y) - 7))
+        braid(pc, pts, 3.6, n=2, turns=6, sr=3.2, phase=t)
+    for k in range(4):  # curved secondary ribs sweeping across the cells
+        a0 = TAU * k / 4 + 0.4
+        pts = []
+        for i in range(21):
+            t = i / 20
+            r = 170 * math.sin(t * math.pi) * 0.9 + 10
+            ang = a0 + t * 1.5
+            x, y = r * math.cos(ang) * (1 - 0.15 * t), r * math.sin(ang) * (1 - 0.15 * t)
+            pts.append((x, y, f(x, y) - 7))
+        braid(pc, pts, 3.0, n=2, turns=5, sr=2.8, phase=k)
+    for ix in (-S + G / 8 + G * i / 4 for i in range(4)):  # glass panels set into the cells
+        for iy in (-S + G / 8 + G * j / 4 for j in range(4)):
+            cx, cy = ix, iy
+            og = [[Vector((cx + dx, cy + dy, f(cx + dx, cy + dy) - 2.0)) for dy in (-42, -14, 14, 42)] for dx in (-42, -14, 14, 42)]
+            ig = [[Vector((p.x, p.y, p.z - 2.0)) for p in row] for row in og]
+            shell(pc, og, ig, GLASS)
+    top = f(0, 0)
+    block(pc, METAL, (0, 0, top - 6), (24, 24, 12), bevel=3.0, lump=0.5, res=6)
+    leaf_cluster(pc, (0, 0, top - 14), (0, 0, -1), count=10, size=14, spread=1.0)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            leaf_cluster(pc, (sx * 100, sy * 100, f(sx * 100, sy * 100) - 10), (0, 0, -1), count=4, size=9, spread=1.0)
     pc.hull_box(-S, S, -S, S, 0, top + 8)
     return pc.finish("Interior_Ceilings")
 
@@ -1321,6 +1375,7 @@ def build_all(only=None):
         ("SM_Elf_Int_Floor_Marble_400", make_floor_marble),
         ("SM_Elf_Int_Ceiling_Beams_400", make_ceiling_beams),
         ("SM_Elf_Int_Ceiling_Vault_400", make_ceiling_vault),
+        ("SM_Elf_Int_Ceiling_Vault_Web_400", make_ceiling_vault_web),
         ("SM_Elf_Int_Trunk_Ceiling_Dome", make_trunk_dome),
         ("SM_Elf_Int_Stairs_Straight_200", make_stairs_int),
         ("SM_Elf_Int_Balustrade_400", make_balustrade),
@@ -1376,8 +1431,10 @@ def render_room(path, res=(2400, 1500), samples=48, view="out"):
             put(N("Floor_Plank_400"), x, y)
     put(N("Floor_Marble_400"), 600, -200)
     put(N("Floor_Marble_400"), 600, 200)
-    put(N("Wall_BigWindow"), -200, -400)
-    put(N("Wall_Door"), 200, -400)
+    put(N("Wall_Window_Grand"), -200, -400)
+    put(N("Wall_Door_Balcony"), 200, -400)
+    put(N("Balcony_Outer_400"), 200, -400)
+    put(N("Balcony_Gallery_400"), -400, 200, rz=-90)
     put(N("Armchair"), -330, 120, rz=-90)
     put(N("Daybed"), -200, -330)
     put(N("Wall_Bookshelf"), -400, -200, rz=-90)
@@ -1386,11 +1443,11 @@ def render_room(path, res=(2400, 1500), samples=48, view="out"):
         put(N("Pillar_Branch_Half"), px, -400, 0.0)
         put(N("Pillar_Branch"), px, 0, 0.0)
     if view == "in":
-        put(N("Ceiling_Vault_400"), -200, 200, G)
-        put(N("Ceiling_Vault_400"), 200, 200, G)
+        put(N("Ceiling_Vault_Web_400"), -200, 200, G)
+        put(N("Ceiling_Vault_Web_400"), 200, 200, G)
     put(N("Wall_Niche"), 400, -200, rz=90)
-    put(N("Ceiling_Vault_400"), -200, -200, G)
-    put(N("Ceiling_Vault_400"), 200, -200, G)
+    put(N("Ceiling_Vault_Web_400"), -200, -200, G)
+    put(N("Ceiling_Vault_Web_400"), 200, -200, G)
     put(N("Chandelier_Ring"), -200, -200, G + 190)
     put(N("Table_Long"), 40, -90, rz=0)
     for x in (-40, 40, 120):
@@ -1469,7 +1526,7 @@ def main():
     rename_materials()
     only = os.environ.get("ELF_ONLY")
     if os.environ.get("ELF_ROOM"):  # just the room picture: build only what it uses, no export
-        build_all(["Pillar_Branch", "Floor_", "Wall_Window", "Wall_Door", "Wall_Bookshelf", "Wall_Niche", "Corner_Post", "Ceiling_Vault", "Chandelier",
+        build_all(["Pillar_Branch", "Floor_", "Wall_Window", "Wall_Door", "Wall_Bookshelf", "Wall_Niche", "Corner_Post", "Ceiling_Vault", "Balcony_", "Chandelier",
                    "Table_", "Chair", "Armchair", "Daybed", "Wall_BigWindow", "Rug", "Bed", "Wardrobe", "Chest", "Brazier", "Planter_Floor", "Lamp_Floor", "Stool", "Sconce", "Banner"])
         marble_pass()
         render_room(os.path.join(render_dir, "elf_interior_room.png"), samples=int(os.environ.get("ELF_SAMPLES", 48)))
