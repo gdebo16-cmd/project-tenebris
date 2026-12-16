@@ -92,11 +92,11 @@ def frame(origin, xdir, ydir):
     x = Vector(xdir).normalized(); y = Vector(ydir).normalized(); z = x.cross(y).normalized(); y = z.cross(x)
     M = Matrix((x, y, z)).transposed().to_4x4(); M.translation = Vector(origin); return M
 
-def beam(a, b, w, d, m='wood_dark', bev=0.012, warp=0.006, pin=False):
+def beam(a, b, w, d, m='wood_dark', bev=0.012, warp=0.006, pin=False, seg=2):
     a, b = Vector(a), Vector(b); L = (b - a).length; dirv = (b - a) / L
     up = Vector((0, 0, 1)) if abs(dirv.z) < .9 else Vector((1, 0, 0))
     side = dirv.cross(up).normalized()
-    box(m, None, (L, w, d), frame((a + b) / 2, dirv, side), bev=bev, warp=warp, cuts=max(1, int(L / 0.4)), pin=pin)
+    box(m, None, (L, w, d), frame((a + b) / 2, dirv, side), bev=bev, seg=seg, warp=warp, cuts=max(1, int(L / 0.4)), pin=pin)
 
 
 # ---------------- materials (our own procedural ones) ----------------
@@ -219,14 +219,16 @@ def masonry(u0, u1, z0, z1, yc, depth, holes=(), ch=(.26, .38), ln=(.4, .85), m=
             u += step
         for a, b in free:
             b = min(b, u1); x = a
+            if rot_ax == 'x': box(m, ((a + b) / 2, yc, z + h / 2), (b - a, depth * .8, h), bev=0, tint=(.28, .27, .26))   # mortar core: no see-through gaps
+            else: box(m, (yc, (a + b) / 2, z + h / 2), (depth * .8, b - a, h), bev=0, tint=(.28, .27, .26))
             while x < b - .03:
                 L = min(R.uniform(*ln), b - x)
                 if b - (x + L) < .18: L = b - x
                 c = (x + L / 2, yc + R.uniform(-.012, .012), z + h / 2)
-                s = (L - .014, depth, h - .014)
-                if rot_ax == 'y': c = (yc + R.uniform(-.012, .012), x + L / 2, z + h / 2); s = (depth, L - .014, h - .014)
+                s = (L - .004, depth, h - .004)
+                if rot_ax == 'y': c = (yc + R.uniform(-.012, .012), x + L / 2, z + h / 2); s = (depth, L - .004, h - .004)
                 bm = bag(m); nf = len(bm.faces)
-                stone(c, s, m=m, lump=lump, rot=(0, 0, R.uniform(-.015, .015)), res=res)
+                stone(c, s, m=m, lump=lump, chips=.032, round_=.02, rot=(0, 0, R.uniform(-.015, .015)), res=res)
                 if tide is not None and z + h / 2 < tide:
                     bm.faces.ensure_lookup_table(); lay = bm.loops.layers.color['Col']
                     k = min(1.0, (tide - z - h / 2) / 1.2)
@@ -264,6 +266,125 @@ def lining(u0, u1, z0, ztop, y=.24, holes=()):
 flat = lambda z: (lambda u: z)
 hole = lambda a, b, lo, hi: (a, b, flat(lo), flat(hi))
 
+
+
+# ---------------- fitted fieldstone: irregular polygon stones that touch each other ----------------
+def _clip(poly, nx, nz, c):
+    """Keep the part of a polygon where nx*u + nz*v <= c (Sutherland-Hodgman)."""
+    out = []
+    for i, p in enumerate(poly):
+        q = poly[(i + 1) % len(poly)]
+        dp = nx * p[0] + nz * p[1] - c; dq = nx * q[0] + nz * q[1] - c
+        if dp <= 0: out.append(p)
+        if (dp < 0 < dq) or (dq < 0 < dp):
+            t = dp / (dp - dq); out.append((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t))
+    return out
+
+def _area_centroid(poly):
+    a = cx_ = cy_ = 0.0
+    for i, p in enumerate(poly):
+        q = poly[(i + 1) % len(poly)]; w = p[0] * q[1] - q[0] * p[1]
+        a += w; cx_ += (p[0] + q[0]) * w; cy_ += (p[1] + q[1]) * w
+    if abs(a) < 1e-9: return 0.0, (sum(p[0] for p in poly) / len(poly), sum(p[1] for p in poly) / len(poly))
+    return abs(a) / 2, (cx_ / (3 * a), cy_ / (3 * a))
+
+def _inside_convex(poly, p):
+    s = 0
+    for i, a in enumerate(poly):
+        b = poly[(i + 1) % len(poly)]
+        cr = (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
+        if cr != 0:
+            if s and (cr > 0) != (s > 0): return False
+            s = cr
+    return True
+
+def _edge_dist(poly, p):
+    best = 9.0
+    for i, a in enumerate(poly):
+        b = poly[(i + 1) % len(poly)]
+        ex, ey = b[0] - a[0], b[1] - a[1]; L2 = ex * ex + ey * ey or 1e-9
+        t = max(0.0, min(1.0, ((p[0] - a[0]) * ex + (p[1] - a[1]) * ey) / L2))
+        best = min(best, math.hypot(p[0] - a[0] - t * ex, p[1] - a[1] - t * ey))
+    return best
+
+def fieldstone(m, to_world, u0, u1, v0, v1, depth, hole=None, sx=.42, sv=.32, gap=.006, dome=.035, faces=(1, 1), jit=.36, cuts=3, tone=(.7, 1.1)):
+    """Fill the rectangle u0..u1 x v0..v1 with irregular fitted stones (cells of a jittered grid, like real fieldstone walling).
+    Each stone is a prism `depth` thick whose faces are domed and rounded over toward the joints, so the joints are narrow and the wall
+    has real relief. `to_world(u, v, w)` places the wall in the piece; `hole` is a convex polygon [(u, v), ...] left open;
+    `faces` = (front, back) says which faces are domed (a floor only domes its top)."""
+    seeds = []
+    nu = max(1, round((u1 - u0) / sx)); nv = max(1, round((v1 - v0) / sv)); du = (u1 - u0) / nu; dv = (v1 - v0) / nv
+    for j in range(nv):
+        for i in range(nu):
+            off = (R.uniform(-.5, .5) * du * .5) if j % 2 else 0
+            seeds.append((u0 + (i + .5) * du + off + R.uniform(-jit, jit) * du, v0 + (j + .5) * dv + R.uniform(-jit, jit) * dv * .9))
+    bm = bag(m); lay = bm.loops.layers.color['Col']
+    sd = Vector((R.uniform(0, 99), R.uniform(0, 99), R.uniform(0, 99)))
+    for s in seeds:
+        poly = [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
+        for o in seeds:
+            if o is s or (o[0] - s[0]) ** 2 + (o[1] - s[1]) ** 2 > (2.2 * max(du, dv)) ** 2: continue
+            mx, mz = (s[0] + o[0]) / 2, (s[1] + o[1]) / 2; nx, nz = o[0] - s[0], o[1] - s[1]
+            poly = _clip(poly, nx, nz, nx * mx + nz * mz)
+            if len(poly) < 3: break
+        if len(poly) < 3: continue
+        area, cen = _area_centroid(poly)
+        if area < .006: continue
+        if hole:
+            if _inside_convex(hole, cen): continue
+            if any(_inside_convex(hole, p) for p in poly):   # clip against the hole edge that the stone's middle is furthest outside of
+                best = None
+                for i, a in enumerate(hole):
+                    b = hole[(i + 1) % len(hole)]; nx, nz = b[1] - a[1], -(b[0] - a[0]); l = math.hypot(nx, nz) or 1; nx /= l; nz /= l
+                    sgn = 1 if _inside_convex(hole, (hole[0][0] * .5 + hole[2][0] * .5, hole[0][1] * .5 + hole[2][1] * .5)) is False else 1
+                    d = nx * (cen[0] - a[0]) + nz * (cen[1] - a[1])
+                    c0 = nx * a[0] + nz * a[1]
+                    if best is None or abs(d) > best[0]: best = (abs(d), nx, nz, c0, d)
+                _, nx, nz, c0, d = best
+                if d < 0: nx, nz, c0 = -nx, -nz, -c0
+                poly = _clip(poly, -nx, -nz, -c0)
+                if len(poly) < 3: continue
+                area, cen = _area_centroid(poly)
+                if area < .006: continue
+        # leave a joint: pull inner corners toward the middle (corners on the outside rim stay flush)
+        small = []
+        for p in poly:
+            rim = abs(p[0] - u0) < 1e-6 or abs(p[0] - u1) < 1e-6 or abs(p[1] - v0) < 1e-6 or abs(p[1] - v1) < 1e-6
+            dx, dz = cen[0] - p[0], cen[1] - p[1]; l = math.hypot(dx, dz) or 1
+            k = 0 if False else gap / l
+            small.append(p if rim and False else (p[0] + dx * min(k, .3), p[1] + dz * min(k, .3)))
+        poly = small
+        # prism
+        t = bmesh.new(); n = len(poly)
+        lo = [t.verts.new((p[0], p[1], -depth / 2)) for p in poly]; hi = [t.verts.new((p[0], p[1], depth / 2)) for p in poly]
+        t.faces.new(hi); t.faces.new(lo[::-1])
+        for i in range(n): t.faces.new((lo[i], lo[(i + 1) % n], hi[(i + 1) % n], hi[i]))
+        bmesh.ops.triangulate(t, faces=t.faces[:])
+        bmesh.ops.subdivide_edges(t, edges=t.edges[:], cuts=cuts, use_grid_fill=False)
+        dm = dome * R.uniform(.7, 1.25); sizeterm = min(1.0, math.sqrt(area) / .35)
+        for v in t.verts:
+            if abs(abs(v.co.z) - depth / 2) < 1e-6:
+                e = _edge_dist(poly, (v.co.x, v.co.y)); k = min(1.0, e / (.055 + .03 * sizeterm)); k = k * k * (3 - 2 * k)
+                nz_ = .6 + .5 * noise.noise(Vector((v.co.x * 9, v.co.y * 9, v.co.z * 3)) + sd) + .15 * noise.noise(Vector((v.co.x * 31, v.co.y * 31, 0)) + sd)
+                side = 1 if v.co.z > 0 else -1
+                if faces[0 if side > 0 else 1]: v.co.z += side * dm * k * nz_
+        tn = R.uniform(*tone); tint = (tn * R.uniform(.96, 1.04), tn * R.uniform(.96, 1.03), tn * R.uniform(.92, 1.0))
+        vm = {}
+        for v in t.verts:
+            vm[v] = bm.verts.new(to_world(v.co.x, v.co.y, v.co.z))
+        fs = []
+        for f in t.faces:
+            try: nf = bm.faces.new([vm[v] for v in f.verts])
+            except ValueError: continue
+            fs.append(nf)
+            for l in nf.loops: l[lay] = (*tint, 1.0)
+        bmesh.ops.recalc_face_normals(bm, faces=fs)
+        t.free()
+
+def wall_frame(yc):   # wall piece: u -> x, v -> z (up), w -> y
+    return lambda u, v, w: (u, yc + w, v)
+def floor_frame(zc):  # floor tile: u -> x, v -> y, w -> z
+    return lambda u, v, w: (u, v, zc + w)
 
 # ---------------- interior kit sizes (m) ----------------
 # Same grid as the harbour house: 2 m module, ground storey 0 to 3.2 m, upper storey 3.2 to 5.6 m.
@@ -366,14 +487,15 @@ def p_door_leaf():
     box('wood_dark', (.55, .03, 1.05), (1.08, .03, .08), bev=.006, pin=True)
 
 def p_stone_wall(kind):
-    """Coursed stone partition, 2 m, 45 cm thick, with timber head plate. plain / window / door / arch."""
+    """Fitted fieldstone partition, 2 m, 45 cm thick (irregular stones that touch, domed faces, narrow joints), timber head plate.
+    plain / window / door / arch."""
     cx = MOD / 2; T = .45; top = H - .16
-    holes = []
-    if kind == 'window': holes = [hole(cx - .38, cx + .38, 1.15, 2.05)]
-    if kind == 'door': holes = [hole(cx - .57, cx + .57, 0, 2.1)]
-    if kind == 'arch': holes = [(cx - .8, cx + .8, flat(0), lambda u: 1.7 + sqrt(max(.8 ** 2 - (u - cx) ** 2, 0)) * .9)]
-    sh = [(h[0] - .03, h[1] + .03, (lambda f: (lambda u: f(u) - .02))(h[2]), (lambda f: (lambda u: f(u) + .02 if kind != 'window' else f(u) + .02))(h[3])) for h in holes]
-    masonry(0, MOD, 0, top, 0, T, holes=sh, ch=(.24, .34), ln=(.4, .75), res=.28, lump=.012)
+    hole_poly = None
+    if kind == 'window': hole_poly = [(cx - .5, 1.03), (cx + .5, 1.03), (cx + .5, 2.25), (cx - .5, 2.25)]
+    if kind == 'door': hole_poly = [(cx - .83, -.1), (cx + .83, -.1), (cx + .83, 2.34), (cx - .83, 2.34)]
+    if kind == 'arch': hole_poly = [(cx - 1.07, -.1), (cx + 1.07, -.1)] + [(cx + 1.07 * cos(a_), 1.7 + 1.07 * .9 * sin(a_)) for a_ in [k_ * pi / 12 for k_ in range(0, 13)]]
+    box('stone', (cx, 0, top / 2), (MOD, T * .7, top), bev=0, tint=(.2, .2, .2)) if kind == 'plain' else None   # dark core: nothing can be seen through a joint
+    fieldstone('stone', wall_frame(0), 0, MOD, 0, top, T, hole=hole_poly, sx=.46, sv=.34, dome=.045, cuts=4)
     beam((0, 0, H - .08), (MOD, 0, H - .08), T + .06, .16, pin=True)
     if kind == 'window':
         stone((cx, 0, 2.05 + .1), (1.1, T + .04, .2), lump=.006, round_=.03)
@@ -441,17 +563,9 @@ def p_floor_plank():
     box('wood_dark', (1, 1, -.34), (MOD, MOD, .02), bev=0, tint=(.35, .35, .35))   # dark underside, hides the gap to the ground
 
 def p_floor_flag():
-    """2 x 2 m flagstone floor, top at z = 0. Hand-cut slabs of several sizes, no repeat. Pivot: -X -Y corner."""
-    x = 0.0; row = 0
-    ys = [0, .62, 1.18, 2.0]
-    for y0, y1 in zip(ys, ys[1:]):
-        x = 0.0
-        while x < MOD - .02:
-            L = min(R.uniform(.5, .9), MOD - x)
-            if MOD - (x + L) < .3: L = MOD - x
-            stone((x + L / 2, (y0 + y1) / 2, -.08), (L - .018, y1 - y0 - .018, .16), m='flag', lump=.009, chips=.012, round_=.02, res=.2)
-            x += L
-    box('flag', (1, 1, -.2), (MOD - .04, MOD - .04, .12), bev=0, tint=(.4, .4, .4))
+    """2 x 2 m flagstone floor, top at z = 0: irregular slabs fitted together, tops slightly domed, narrow joints. Pivot: -X -Y corner."""
+    box('flag', (1, 1, -.09), (MOD - .01, MOD - .01, .16), bev=0, tint=(.25, .25, .25))   # mortar bed under the slabs
+    fieldstone('flag', floor_frame(-.07), 0, MOD, 0, MOD, .14, sx=.62, sv=.55, dome=.022, faces=(1, 0), gap=.008)
 
 def p_ceiling(kind='plain'):
     """2 x 2 m ceiling that is also the floor of the storey above: plank top at z = 0 (place at z = 320 or 560),
@@ -510,24 +624,27 @@ def p_ladder():
 # ---------- hearth and stove ----------
 def hood_course(z, h, w, d, y0=0):
     """One course of the chimney breast: front row along x, side rows along y. Stones are boxes worked like the rest of the kit."""
+    box('stone', (1, y0 + d - .12, z + h / 2), (w - .1, .2, h), bev=0, tint=(.28, .27, .26))
+    for s_ in (-1, 1): box('stone', (1 + s_ * (w / 2 - .12), y0 + d / 2 - .1, z + h / 2), (.2, d - .3, h), bev=0, tint=(.28, .27, .26))
     x = -w / 2
     while x < w / 2 - .02:
         L = min(R.uniform(.35, .6), w / 2 - x)
         if w / 2 - (x + L) < .18: L = w / 2 - x
-        stone((x + L / 2 + 1, y0 + d - .12, z + h / 2), (L - .014, .26, h - .014), lump=.01, res=.25)
+        stone((x + L / 2 + 1, y0 + d - .12, z + h / 2), (L - .004, .26, h - .004), lump=.016, round_=.02, chips=.03, res=.2)
         x += L
     for s in (-1, 1):
         y = y0 + .02
         while y < y0 + d - .22:
             L = min(R.uniform(.35, .55), y0 + d - .22 - y)
             if y0 + d - .22 - (y + L) < .15: L = y0 + d - .22 - y
-            stone((1 + s * (w / 2 - .12), y + L / 2, z + h / 2), (.26, L - .014, h - .014), lump=.01, res=.25)
+            stone((1 + s * (w / 2 - .12), y + L / 2, z + h / 2), (.26, L - .004, h - .004), lump=.016, round_=.02, chips=.03, res=.2)
             y += L
 
 def p_hearth():
     """Open stone fireplace set into a wall: 2 m wide, projects 0.9 m, firebox 0.9 x 0.95 m with logs and embers, oak mantel beam,
     tapering hood to the ceiling, iron crane with a hanging pot. Pivot: left end, on the wall line (y = 0), floor."""
     W, D = 2.0, .9
+    for x0, x1 in ((0, .5), (1.5, 2.0)): box('stone', ((x0 + x1) / 2, D / 2, .62), (x1 - x0, D * .8, 1.25), bev=0, tint=(.28, .27, .26))
     z = 0
     while z < 1.25:      # lower breast: cheeks either side of the firebox
         h = R.uniform(.24, .33)
@@ -536,7 +653,7 @@ def p_hearth():
             while x < x1 - .02:
                 L = min(R.uniform(.3, .5), x1 - x)
                 if x1 - (x + L) < .15: L = x1 - x
-                stone((x + L / 2, D / 2 + .0, z + h / 2), (L - .014, D, h - .014), lump=.012, res=.25)
+                stone((x + L / 2, D / 2 + .0, z + h / 2), (L - .004, D, h - .004), lump=.016, round_=.02, chips=.03, res=.2)
                 x += L
         z += h
     for k in range(3):   # back wall of the firebox, sooty
@@ -600,6 +717,15 @@ def p_table(L=2.0, w=.85, h=.78, name=''):
     box('wood_dark', (0, 0, .26), (L * .64 + .1, .06, .09), bev=.012, cuts=3, warp=.002, pin=True)
     for x in (-L * .32, L * .32): box('iron', (x, .0, .26), (.02, .02, .13), bev=.003)
 
+def p_table_round():
+    """Round table with a turned pedestal and three scrolled feet. 1.1 m across. Pivot: middle, floor."""
+    lathe('wood_door', [(0, .72), (.55, .72), (.57, .735), (.56, .765), (.5, .78), (0, .78)], seg=36, wob=.004, tint=rnd(.85, 1.05))
+    lathe('wood_dark', [(.0, .1), (.09, .1), (.07, .2), (.12, .28), (.06, .36), (.1, .46), (.05, .55), (.08, .66), (.16, .7), (.0, .72)], seg=14, tint=rnd(.8, 1.05))
+    for k in range(3):
+        a = k * 2.094 + .3
+        beam((0, 0, .12), (.34 * cos(a), .34 * sin(a), .08), .09, .07, bev=.02, seg=2)
+        box('wood_dark', (.34 * cos(a), .34 * sin(a), .05), (.12, .12, .1), bev=.03, seg=2, M=Matrix.Translation((.34 * cos(a), .34 * sin(a), .05)) @ Euler((0, 0, a)).to_matrix().to_4x4())
+
 def p_table_map():
     p_table(2.0, .95, .8)
     # sea chart pinned flat, a brass compass-like iron ring, a candle, a tankard
@@ -619,11 +745,23 @@ def p_bench(L=1.8):
         box('wood_dark', (s * (L / 2 - .15), 0, .38), (.05, .26, .05), bev=.008)
     box('wood_dark', (0, 0, .2), (L - .3, .04, .05), bev=.008, pin=True, cuts=3)
 
+def turned(x, y, z0, z1, r=.03, m='wood_dark', beads=3):
+    """Lathe-turned leg or spindle: round bobbin profile with beads and a slim neck, like the carpenter's lathe would leave it."""
+    h = z1 - z0; prof = [(r * .8, 0), (r * 1.1, h * .04), (r * .9, h * .08)]
+    for k in range(beads):
+        c = h * (.2 + .6 * (k + .5) / beads)
+        prof += [(r * .6, c - h * .07), (r * 1.15, c - h * .02), (r * 1.2, c), (r * 1.15, c + h * .02), (r * .6, c + h * .07)]
+    prof += [(r * .95, h * .92), (r * 1.05, h * .96), (r * .8, h)]
+    lathe(m, prof, seg=10, M=Matrix.Translation((x, y, z0)), wob=.01, tint=rnd(.8, 1.1))
+
+def finial(x, y, z, r=.035, m='wood_dark'):
+    lathe(m, [(r * .5, 0), (r * 1.1, .015), (r * 1.2, .04), (r * .9, .07), (r * .3, .09), (0, .1)], seg=10, M=Matrix.Translation((x, y, z)))
+
 def p_stool():
     lathe('wood_deck', [(.0, .44), (.15, .44), (.17, .43), (.17, .4), (.14, .39)], seg=16, wob=.01)
     for k in range(3):
         a = 2.1 * k + .4
-        beam((.2 * cos(a), .2 * sin(a), 0), (.1 * cos(a), .1 * sin(a), .4), .05, .05, bev=.008)
+        turned(.17 * cos(a), .17 * sin(a), 0, .4, r=.03, beads=2)
     torus('wood_dark', (0, 0, .2), .13, .012, seg=16, sseg=5)
 
 def p_chair():
@@ -631,11 +769,12 @@ def p_chair():
     box('wood_door', (0, 0, .46), (.52, .5, .05), bev=.012, cuts=3, warp=.002)
     for sx in (-1, 1):
         for sy in (-1, 1):
-            post(sx * .22, sy * .21, 0, .44, w=.06, m='wood_dark')
-        post(sx * .22, .21, .44, 1.28, w=.06, m='wood_dark')
+            turned(sx * .22, sy * .21, 0, .44, r=.03, beads=2)
+        post(sx * .22, .21, .44, 1.28, w=.06, m='wood_dark'); finial(sx * .22, .21, 1.28)
         box('wood_dark', (sx * .22, -.0, .72), (.05, .5, .04), bev=.008)                    # arm
         post(sx * .22, -.19, .46, .72, w=.045, m='wood_dark')
-    for z in (.7, .96, 1.2): box('wood_door', (0, .21, z), (.44, .035, .12 if z < 1.1 else .15), bev=.01, warp=.002)
+    for k in range(7): turned(-.18 + k * .06, .21, .78, 1.24, r=.012, beads=1)    # spindle back
+    box('wood_door', (0, .21, .74), (.44, .04, .06), bev=.012)
     box('wood_dark', (0, .21, 1.3), (.58, .06, .08), bev=.014)
     for s in (-1, 0, 1): box('iron', (s * .18, .185, 1.3), (.02, .012, .02), bev=.002)
     box('cloth', (0, -.02, .5), (.46, .44, .05), bev=.02, seg=2, tint=(.5, .12, .1))       # seat cushion
@@ -646,12 +785,11 @@ def p_chest():
     box('wood_door', (0, 0, Hh / 2 + .02), (W, D, Hh), bev=.015, cuts=3, warp=.002)
     for k in range(8):
         a0 = pi * k / 8; a1 = pi * (k + 1) / 8
-    for k in range(5):
-        y = -D / 2 + (k + .5) * D / 5
-        box('wood_door', (0, y, Hh + .05 + .06 * sin(pi * (k + .5) / 5)), (W, D / 5 - .004, .05), bev=.006, warp=.002)
+    lathe('wood_door', [(D / 2, -W / 2), (D / 2, W / 2)], seg=24, M=Matrix.Translation((0, 0, Hh + .02)) @ Euler((0, 1.5708, 0)).to_matrix().to_4x4() @ Matrix.Diagonal((.4, 1, 1, 1)), tint=rnd(.8, 1))   # domed lid
+    for sx_ in (-1, 1): lathe('iron', [(D / 2 + .005, sx_ * W / 2), (D / 2 + .005, sx_ * W / 2 + sx_ * .02)], seg=24, M=Matrix.Translation((0, 0, Hh + .02)) @ Euler((0, 1.5708, 0)).to_matrix().to_4x4() @ Matrix.Diagonal((.4, 1, 1, 1)))
     for x in (-.32, .32):
         box('iron', (x, 0, Hh / 2 + .02), (.06, D + .02, Hh + .03), bev=.006)
-        box('iron', (x, 0, Hh + .08), (.06, D + .02, .02), bev=.006)
+        torus('iron', (0, 0, 0), D / 2 + .008, .008, M=Matrix.Translation((x, 0, Hh + .02)) @ Euler((0, 1.5708, 0)).to_matrix().to_4x4() @ Matrix.Diagonal((.4, 1, 1, 1)), seg=24, sseg=5)
     for sx in (-1, 1):
         box('iron', (sx * (W / 2 + .01), 0, Hh / 2 + .02), (.02, D * .8, .05), bev=.004)
         box('iron', (sx * .46, 0, Hh + .0), (.02, .06, .08), bev=.004)
@@ -874,6 +1012,7 @@ PIECES = [
     ('HI_Table_Long', lambda: p_table(2.0, .85, .78)),
     ('HI_Table_Small', lambda: p_table(1.2, .7, .76)),
     ('HI_Table_Chart', p_table_map),
+    ('HI_Table_Round', p_table_round),
     ('HI_Bench_Long', lambda: p_bench(1.8)),
     ('HI_Bench_Short', lambda: p_bench(1.0)),
     ('HI_Stool', p_stool),
@@ -1137,7 +1276,7 @@ def room():
     put('HI_Stool', 2.55, 2.8); put('HI_Stool', 2.9, 3.2, rot=40); put('HI_Rope_Coil', 1.5, .5)
     put('HI_Crates_Stack', .6, .6, rot=10); put('HI_Anchor', .6, 1.55, rot=60)
     put('HI_Lamp_Hanging', 4.0, 1.6, H - .0)
-    put('HI_Candlestick', 2.5, 3.9)
+    put('HI_Candlestick', 2.5, 3.9); put('HI_Table_Round', 1.7, 1.0); put('HI_Tableware', 1.7, 1.0, .78)
     light('POINT', (1.0, 3.2, .7), 120, (1, .5, .2), .25)          # the fire
     light('POINT', (4.0, 1.6, 2.45), 70, (1, .72, .4), .2)         # hanging lamp
     light('POINT', (3.0, .6, 2.7), 90, (1, .8, .6), .6); light('POINT', (5.0, 3.2, 2.6), 50, (1, .8, .6), .6)
