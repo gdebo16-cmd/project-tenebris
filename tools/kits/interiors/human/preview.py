@@ -215,6 +215,13 @@ def sheet(order, path, cols, cell, fast=False, spacing=4.5, el=35):
     bpy.ops.render.render(write_still=True)
 
 
+V8 = ["Wardrobe_Carved", "Chest_Carved", "Dresser_Carved", "Bed_Four_Poster", "Nightstand", "Washstand", "Mirror_Standing", "Cradle",
+      "Bookcase_Ladder", "Reading_Table", "Globe", "Scroll_Rack", "Kitchen_Table", "Pot_Rack", "Cupboard_Dish", "Butter_Churn",
+      "Spit_Roast", "Bar_Counter", "Barstool", "Keg_Rack", "Tavern_Sign", "Shop_Counter", "Scales_Balance", "Cloth_Bolts", "Display_Table"]
+if "--v8-only" in sys.argv:
+    room()
+    sheet(V8, os.path.join(OUT, "sheet_sets.png"), 5, 3.4, "--fast" in sys.argv, spacing=3.4, el=40)
+    sys.exit(0)
 room()
 if "--sheets-only" not in sys.argv:
     render_room(os.path.join(OUT, "room.png"))

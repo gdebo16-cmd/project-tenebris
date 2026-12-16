@@ -1831,6 +1831,294 @@ def wine_rack(p):
     p.boxes.append((-0.65, 0.65, -0.17, 0.17, 0, 1.85))
 
 
+# ---------------------------------------------------------------- v8 sets: carved, bedroom, library, kitchen, tavern, shop
+V = Vector
+def _folds(folds, amp, seed):
+    ph = seed * 1.7
+    return lambda u, v: amp * (math.sin(u * folds * 3.1 + ph) * 0.6 + math.sin(v * folds * 2.3 + ph * 2) * 0.4)
+
+def _carve_front(p, kind, c, w, h, seed, depth=0.8):
+    carve_on(p, kind, V(c), V((1, 0, 0)), V((0, 0, 1)), V((0, 1, 0)), w, h, seed=seed, depth=depth)
+
+
+def wardrobe_carved(p):
+    wardrobe(p)
+    for x in (-1, 1):
+        _carve_front(p, "scroll", (x * 0.27, 0.325, 0.95), 0.3, 1.1, 5 + x)
+    _carve_front(p, "plait", (0, 0.65, 1.91), 1.1, 0.07, 9, 0.6)
+
+
+def chest_carved(p):
+    chest(p)
+    _carve_front(p, "scroll", (0, 0.27, 0.22), 0.55, 0.28, 4)
+
+
+def dresser_carved(p):
+    dresser(p)
+    _carve_front(p, "plait", (0, 0.24, 1.88), 1.3, 0.07, 3, 0.6)
+
+
+def bed_four_poster(p):
+    """Carved four-poster with canopy rails, curtains, straw tick, sheet, wool blanket and pillows; foot +Y."""
+    for x in (-0.6, 0.6):
+        for y in (-1.0, 1.0):
+            cyl(p, TI, (x, y, 1.1), 0.05, 2.2, segs=10, bevel=0.01, lump=0.003)
+            ball(p, TI, (x, y, 2.25), (0.06, 0.06, 0.07), segs=10, lump=0.002)
+    box(p, TI, (0, 0, 0.35), (1.3, 2.1, 0.12), bevel=0.02, lump=0.004, chips=0.03)
+    box(p, TI, (0, -1.02, 1.0), (1.3, 0.09, 1.7), bevel=0.02, lump=0.004, chips=0.03)
+    box(p, TI, (0, 1.02, 0.55), (1.3, 0.08, 0.4), bevel=0.02, lump=0.004, chips=0.03)
+    carve_on(p, "scroll", V((0, -0.96, 1.15)), V((1, 0, 0)), V((0, 0, 1)), V((0, 1, 0)), 1.0, 1.0, seed=2, depth=0.9)
+    for y in (-1.0, 1.0):
+        box(p, TI, (0, y, 2.15), (1.3, 0.06, 0.06), bevel=0.012, lump=0.002)
+    for x in (-0.6, 0.6):
+        box(p, TI, (x, 0, 2.15), (0.06, 2.1, 0.06), bevel=0.012, lump=0.002)
+    for x in (-0.62, 0.62):
+        for k in range(9):
+            cyl(p, CL, (x, -0.85 + 0.21 * k, 1.35), 0.055, 1.7 - 0.1 * (k % 3), segs=8, bevel=0.01, lump=0.006)
+    box(p, CL, (0, 0.05, 0.48), (1.2, 1.9, 0.1), bevel=0.04, lump=0.01)
+    cloth(p, CL, (0, 0.35, 0.56), (1.25, 1.3), _folds(5, 0.035, 8), 0.04)
+    for x in (-0.3, 0.3):
+        ball(p, CL, (x, -0.7, 0.62), (0.28, 0.2, 0.09), segs=12, lump=0.01)
+    p.boxes.append((-0.7, 0.7, -1.1, 1.1, 0, 2.3))
+
+
+def nightstand(p):
+    box(p, TI, (0, 0, 0.3), (0.45, 0.38, 0.6), bevel=0.02, lump=0.004, chips=0.03)
+    box(p, TI, (0, 0.2, 0.42), (0.36, 0.03, 0.2), bevel=0.01, lump=0.002)
+    box(p, IR, (0, 0.23, 0.42), (0.05, 0.02, 0.03), bevel=0.008, lump=0)
+    cyl(p, CE, (0, 0, 0.66), 0.045, 0.1, segs=10, bevel=0.005, lump=0.002)
+    ball(p, FI, (0, 0, 0.77), (0.02, 0.02, 0.04), segs=8)
+    p.boxes.append((-0.23, 0.23, -0.2, 0.2, 0, 0.8))
+
+
+def washstand(p):
+    box(p, TI, (0, 0, 0.8), (0.7, 0.45, 0.05), bevel=0.01, lump=0.003)
+    for x in (-0.3, 0.3):
+        for y in (-0.18, 0.18):
+            box(p, TI, (x, y, 0.4), (0.05, 0.05, 0.8), bevel=0.01, lump=0.003)
+    box(p, TI, (0, 0, 0.2), (0.62, 0.38, 0.04), bevel=0.01, lump=0.002)
+    cyl(p, CE, (-0.12, 0, 0.88), 0.17, 0.12, r2=0.2, segs=18, bevel=0.01, lump=0.003)
+    ball(p, CE, (0.22, 0.05, 0.93), (0.07, 0.07, 0.1), segs=12, lump=0.003)
+    p.boxes.append((-0.36, 0.36, -0.24, 0.24, 0, 1.0))
+
+
+def mirror_standing(p):
+    box(p, TI, (0, 0, 0.9), (0.62, 0.05, 1.5), bevel=0.02, lump=0.004, chips=0.02)
+    box(p, GL, (0, 0.03, 0.9), (0.48, 0.01, 1.36), bevel=0.003, lump=0)
+    for x in (-0.28, 0.28):
+        box(p, TI, (x, 0, 0.1), (0.06, 0.45, 0.2), bevel=0.015, lump=0.003)
+    p.boxes.append((-0.33, 0.33, -0.23, 0.23, 0, 1.65))
+
+
+def cradle(p):
+    box(p, TI, (0, 0, 0.16), (0.55, 0.9, 0.22), bevel=0.03, lump=0.004, chips=0.02)
+    cloth(p, CL, (0, 0, 0.27), (0.46, 0.8), _folds(4, 0.03, 2), 0.04)
+    for y in (-0.4, 0.4):
+        box(p, TI, (0, y, 0.35), (0.55, 0.04, 0.4), bevel=0.012, lump=0.003)
+    for x in (-0.28, 0.28):
+        box(p, TI, (x, 0, 0.03), (0.04, 1.0, 0.06), bevel=0.02, lump=0.003)
+    p.boxes.append((-0.3, 0.3, -0.5, 0.5, 0, 0.55))
+
+
+def bookcase_ladder(p):
+    """Floor-to-ceiling oak bookcase, 3 m wide, full of books, with a rolling ladder; front +Y."""
+    box(p, TI, (0, -0.05, 1.45), (3.0, 0.06, 2.9), bevel=0.01, lump=0.003)
+    for x in (-1.5, -0.5, 0.5, 1.5):
+        box(p, TI, (x if abs(x) < 1.5 else x * 0.99, 0.15, 1.45), (0.06, 0.4, 2.9), bevel=0.012, lump=0.003, chips=0.02)
+    for z in (0.02, 0.5, 0.98, 1.46, 1.94, 2.42, 2.9):
+        box(p, TI, (0, 0.15, z), (3.0, 0.4, 0.05), bevel=0.012, lump=0.003)
+    for z in (0.5, 0.98, 1.46, 1.94, 2.42):
+        x = -1.44
+        while x < 1.35:
+            w = rnd.uniform(0.03, 0.07); h = rnd.uniform(0.28, 0.42)
+            box(p, CL if rnd.random() < 0.7 else RG, (x + w / 2, 0.16, z - 0.025 + h / 2 + 0.0), (w, 0.26, h), bevel=0.006, lump=0.003, res=0.05)
+            x += w + rnd.uniform(0, 0.012)
+            if rnd.random() < 0.05:
+                x += 0.25
+    _carve_front(p, "plait", (0, 0.36, 2.96), 2.9, 0.07, 6, 0.6)
+    for x in (0.9, 1.1):
+        box(p, TI, (x, 0.5, 1.3), (0.04, 0.05, 2.6), bevel=0.01, lump=0.002, rot=(0.12, 0, 0))
+    for z in (0.5, 1.0, 1.5, 2.0):
+        box(p, TI, (1.0, 0.5 - (z - 1.3) * 0.12, z), (0.22, 0.07, 0.03), bevel=0.006, lump=0.001)
+    p.boxes.append((-1.5, 1.5, -0.1, 0.4, 0, 3.0))
+
+
+def reading_table(p):
+    box(p, TI, (0, 0, 0.78), (1.3, 0.7, 0.06), bevel=0.015, lump=0.003, chips=0.02)
+    for x in (-0.55, 0.55):
+        box(p, TI, (x, 0, 0.38), (0.08, 0.6, 0.76), bevel=0.02, lump=0.004, chips=0.03)
+    box(p, TI, (0, 0, 0.2), (1.1, 0.06, 0.06), bevel=0.012, lump=0.002)
+    box(p, CL, (0.2, 0.05, 0.83), (0.3, 0.22, 0.04), bevel=0.008, lump=0.003)
+    box(p, CL, (0.2, 0.05, 0.87), (0.28, 0.2, 0.04), bevel=0.008, lump=0.003, rot=(0, 0, 0.2))
+    cyl(p, IR, (-0.4, 0.1, 0.83), 0.03, 0.12, segs=8, bevel=0.004, lump=0.001)
+    ball(p, FI, (-0.4, 0.1, 0.92), (0.014, 0.014, 0.03), segs=8)
+    p.boxes.append((-0.65, 0.65, -0.35, 0.35, 0, 0.82))
+
+
+def globe(p):
+    cyl(p, TI, (0, 0, 0.55), 0.04, 1.1, segs=10, bevel=0.008, lump=0.002)
+    for a in (0, 2.1, 4.2):
+        box(p, TI, (0.16 * math.cos(a), 0.16 * math.sin(a), 0.04), (0.3, 0.05, 0.08), rot=(0, 0, a), bevel=0.012, lump=0.002)
+    ball(p, CL, (0, 0, 1.3), (0.3, 0.3, 0.3), segs=20, lump=0.01, detail_slot=CL)
+    cyl(p, IR, (0, 0, 1.3), 0.31, 0.012, segs=28, bevel=0.003, lump=0, rot=(math.pi / 2, 0, 0))
+    p.boxes.append((-0.32, 0.32, -0.32, 0.32, 0, 1.62))
+
+
+def scroll_rack(p):
+    box(p, TI, (0, 0, 0.55), (0.9, 0.3, 1.1), bevel=0.02, lump=0.004, chips=0.03)
+    for r in range(4):
+        for c in range(5):
+            cyl(p, CL, (-0.34 + 0.17 * c, 0.15, 0.2 + 0.24 * r), 0.045, 0.28, segs=10, bevel=0.004, lump=0.002, rot=(math.pi / 2, 0, 0))
+    p.boxes.append((-0.46, 0.46, -0.16, 0.2, 0, 1.12))
+
+
+def kitchen_table(p):
+    box(p, TI, (0, 0, 0.8), (1.8, 0.9, 0.07), bevel=0.02, lump=0.004, chips=0.04)
+    for x in (-0.8, 0.8):
+        for y in (-0.38, 0.38):
+            box(p, TI, (x, y, 0.38), (0.1, 0.1, 0.76), bevel=0.02, lump=0.004, chips=0.03)
+    box(p, TI, (0, 0, 0.25), (1.6, 0.06, 0.06), bevel=0.012, lump=0.002)
+    ball(p, CL, (-0.4, 0.1, 0.88), (0.2, 0.17, 0.05), segs=12, lump=0.01)
+    cyl(p, TI, (0.1, -0.1, 0.87), 0.025, 0.4, segs=8, bevel=0.004, lump=0.002, rot=(0, math.pi / 2, 0.2))
+    for i in range(4):
+        ball(p, CL, (0.5 + 0.06 * i, 0.15, 0.86), (0.04, 0.04, 0.04), segs=8, lump=0.003)
+    p.boxes.append((-0.95, 0.95, -0.48, 0.48, 0, 0.85))
+
+
+def pot_rack(p):
+    """Hanging iron ring with pots and ladles; pivot at ceiling hook, drops 1.0 m."""
+    cyl(p, IR, (0, 0, -0.5), 0.015, 1.0, segs=6, bevel=0.002, lump=0)
+    cyl(p, IR, (0, 0, -1.0), 0.42, 0.025, segs=28, bevel=0.004, lump=0, rot=(0, 0, 0))
+    for i in range(6):
+        a = math.tau * i / 6
+        x, y = 0.4 * math.cos(a), 0.4 * math.sin(a)
+        cyl(p, IR, (x, y, -1.12), 0.07, 0.14, r2=0.09, segs=12, bevel=0.006, lump=0.002)
+        cyl(p, IR, (x, y, -1.03), 0.01, 0.08, segs=6, bevel=0.002, lump=0)
+    p.boxes.append((-0.5, 0.5, -0.5, 0.5, -1.25, 0))
+
+
+def cupboard_dish(p):
+    box(p, TI, (0, 0, 0.9), (1.2, 0.45, 1.8), bevel=0.02, lump=0.004, chips=0.03)
+    for z in (0.5, 1.0, 1.5):
+        box(p, TI, (0, 0.05, z), (1.12, 0.36, 0.03), bevel=0.008, lump=0.002)
+    for z in (0.58, 1.08, 1.58):
+        for i in range(5):
+            cyl(p, CE, (-0.4 + 0.2 * i, 0.2, z), 0.08, 0.02, segs=14, bevel=0.003, lump=0.001, rot=(math.pi / 2 - 0.2, 0, 0))
+    box(p, TI, (0, 0.24, 0.25), (1.12, 0.03, 0.46), bevel=0.01, lump=0.002)
+    p.boxes.append((-0.62, 0.62, -0.24, 0.26, 0, 1.85))
+
+
+def butter_churn(p):
+    cyl(p, TI, (0, 0, 0.35), 0.19, 0.7, r2=0.14, segs=16, bevel=0.01, lump=0.003)
+    for z in (0.1, 0.4, 0.6):
+        cyl(p, IR, (0, 0, z), 0.19 - z * 0.07, 0.03, segs=16, bevel=0.005, lump=0.001)
+    cyl(p, TI, (0, 0, 0.9), 0.02, 0.8, segs=8, bevel=0.004, lump=0.002)
+    cyl(p, TI, (0, 0, 1.28), 0.04, 0.12, segs=8, rot=(0, math.pi / 2, 0))
+    p.boxes.append((-0.2, 0.2, -0.2, 0.2, 0, 1.3))
+
+
+def spit_roast(p):
+    """Iron spit with a roast on it, for Hearth_Cooking; pivot at floor centre, spans x -0.6..0.6."""
+    for x in (-0.6, 0.6):
+        box(p, IR, (x, 0, 0.4), (0.04, 0.04, 0.8), bevel=0.008, lump=0.001)
+        box(p, IR, (x, 0, 0.02), (0.04, 0.3, 0.04), bevel=0.008, lump=0.001)
+    cyl(p, IR, (0, 0, 0.7), 0.015, 1.3, segs=8, bevel=0.002, lump=0, rot=(0, math.pi / 2, 0))
+    ball(p, CL, (0, 0, 0.7), (0.3, 0.14, 0.13), segs=14, lump=0.012, detail_slot=CL)
+    cyl(p, IR, (0.6, 0.1, 0.7), 0.02, 0.18, segs=6, rot=(0, 0, 0))
+    p.boxes.append((-0.65, 0.65, -0.16, 0.16, 0, 0.85))
+
+
+def bar_counter(p):
+    """Tavern bar, 3 m long, 1.1 m high, carved front and a brass foot rail; customers on +Y."""
+    box(p, TI, (0, -0.1, 0.55), (3.0, 0.7, 1.1), bevel=0.025, lump=0.005, chips=0.04)
+    box(p, TI, (0, -0.1, 1.12), (3.1, 0.85, 0.07), bevel=0.02, lump=0.004, chips=0.03)
+    for x in (-0.75, 0.75):
+        _carve_front(p, "scroll", (x, 0.26, 0.58), 1.3, 0.8, 7 + int(x * 2), 0.9)
+    cyl(p, IR, (0, 0.4, 0.15), 0.03, 3.0, segs=10, bevel=0.004, lump=0.001, rot=(0, math.pi / 2, 0))
+    for x in (-1.4, 1.4):
+        box(p, IR, (x, 0.35, 0.1), (0.04, 0.12, 0.2), bevel=0.006, lump=0)
+    for i in range(5):
+        cyl(p, CE, (-1.0 + 0.5 * i, -0.2, 1.2), 0.04, 0.1, segs=10, bevel=0.004, lump=0.001)
+    p.boxes.append((-1.55, 1.55, -0.55, 0.38, 0, 1.17))
+
+
+def barstool(p):
+    cyl(p, TI, (0, 0, 0.62), 0.17, 0.06, segs=16, bevel=0.012, lump=0.003)
+    for a in (0.3, 2.4, 4.5):
+        cyl(p, TI, (0.1 * math.cos(a), 0.1 * math.sin(a), 0.3), 0.022, 0.62, segs=8, bevel=0.004, lump=0.002)
+    cyl(p, IR, (0, 0, 0.22), 0.14, 0.015, segs=16, bevel=0.003, lump=0)
+    p.boxes.append((-0.18, 0.18, -0.18, 0.18, 0, 0.67))
+
+
+def keg_rack(p):
+    """Timber rack stacking four casks with taps; front +Y."""
+    for x in (-0.5, 0.5):
+        box(p, TI, (x, 0, 0.7), (0.08, 0.7, 1.4), bevel=0.02, lump=0.004, chips=0.03)
+    for z in (0.02, 0.7, 1.4):
+        box(p, TI, (0, 0, z), (1.1, 0.7, 0.06), bevel=0.012, lump=0.003)
+    for r, z in enumerate((0.33, 1.05)):
+        for x in (-0.25, 0.25):
+            ball(p, TI, (x, 0, z + 0.05), (0.2, 0.3, 0.21), segs=16, lump=0.004, detail_slot=TI)
+            cyl(p, IR, (x, 0.2, z), 0.02, 0.1, segs=8, bevel=0.003, lump=0, rot=(math.pi / 2, 0, 0))
+            for yy in (-0.14, 0.14):
+                cyl(p, IR, (x, yy, z + 0.05), 0.205 - abs(yy) * 0.1, 0.02, segs=14, bevel=0.003, lump=0, rot=(math.pi / 2, 0, 0))
+    p.boxes.append((-0.56, 0.56, -0.36, 0.36, 0, 1.45))
+
+
+def tavern_sign(p):
+    """Painted board on an iron bracket; pivot at the wall face."""
+    box(p, IR, (0, 0.45, 0.0), (0.04, 0.9, 0.04), bevel=0.008, lump=0.001)
+    box(p, IR, (0, 0.2, -0.2), (0.03, 0.03, 0.4), bevel=0.006, lump=0, rot=(0.6, 0, 0))
+    for y in (0.25, 0.75):
+        cyl(p, IR, (0, y, -0.04), 0.012, 0.1, segs=6, bevel=0.002, lump=0)
+    box(p, TI, (0, 0.5, -0.38), (0.05, 0.6, 0.45), bevel=0.012, lump=0.003, chips=0.02)
+    ball(p, GL, (0, 0.54, -0.38), (0.03, 0.2, 0.2), segs=14, lump=0.003)
+    p.boxes.append((-0.05, 0.05, 0, 0.85, -0.65, 0.05))
+
+
+def shop_counter(p):
+    """Shop counter, 2 m wide, 1 m high, with a shelf behind and a hatch; customers on +Y."""
+    box(p, TI, (0, 0, 0.5), (2.0, 0.6, 1.0), bevel=0.02, lump=0.004, chips=0.04)
+    box(p, TI, (0, 0.02, 1.03), (2.1, 0.7, 0.06), bevel=0.015, lump=0.003, chips=0.03)
+    _carve_front(p, "plait", (0, 0.31, 0.9), 1.9, 0.08, 4, 0.6)
+    for x in (-0.5, 0.5):
+        box(p, TI, (x, 0.31, 0.45), (0.8, 0.03, 0.6), bevel=0.01, lump=0.002)
+    p.boxes.append((-1.05, 1.05, -0.33, 0.35, 0, 1.07))
+
+
+def scales_balance(p):
+    cyl(p, IR, (0, 0, 0.16), 0.02, 0.32, segs=8, bevel=0.003, lump=0)
+    box(p, IR, (0, 0, 0.32), (0.4, 0.015, 0.015), bevel=0.003, lump=0)
+    for x in (-0.2, 0.2):
+        cyl(p, IR, (x, 0, 0.2), 0.08, 0.012, segs=14, r2=0.1, bevel=0.002, lump=0, rot=(0, 0, 0))
+        cyl(p, IR, (x, 0, 0.26), 0.002, 0.12, segs=4, bevel=0, lump=0)
+    box(p, IR, (0, 0, 0.01), (0.14, 0.1, 0.02), bevel=0.004, lump=0)
+    p.boxes.append((-0.25, 0.25, -0.1, 0.1, 0, 0.35))
+
+
+def cloth_bolts(p):
+    """Rack of fabric rolls on a stand; front +Y."""
+    for x in (-0.45, 0.45):
+        box(p, TI, (x, 0, 0.7), (0.06, 0.4, 1.4), bevel=0.012, lump=0.003)
+    for r in range(3):
+        for c in range(3):
+            cyl(p, CL if (r + c) % 2 else RG, (-0.28 + 0.28 * c, 0.0, 0.25 + 0.4 * r), 0.1, 0.8, segs=14, bevel=0.01, lump=0.004, rot=(0, math.pi / 2, 0)) if False else \
+            cyl(p, CL if (r + c) % 2 else RG, (-0.28 + 0.28 * c, 0.0, 0.3 + 0.38 * r), 0.1, 0.18, segs=14, bevel=0.01, lump=0.004, rot=(math.pi / 2, 0, 0))
+    p.boxes.append((-0.5, 0.5, -0.22, 0.22, 0, 1.45))
+
+
+def display_table(p):
+    box(p, TI, (0, 0, 0.72), (1.2, 0.8, 0.05), bevel=0.012, lump=0.003, chips=0.02)
+    box(p, TI, (0, 0, 0.84), (1.2, 0.8, 0.02), bevel=0.01, lump=0.002, rot=(0, 0, 0)) if False else None
+    for x in (-0.55, 0.55):
+        for y in (-0.33, 0.33):
+            box(p, TI, (x, y, 0.35), (0.06, 0.06, 0.7), bevel=0.012, lump=0.003)
+    for i in range(5):
+        ball(p, CE, (-0.4 + 0.2 * i, 0.0, 0.8), (0.07, 0.07, 0.1), segs=10, lump=0.004)
+    cyl(p, IR, (0.0, 0.25, 0.77), 0.1, 0.03, segs=12, bevel=0.004, lump=0.001)
+    p.boxes.append((-0.62, 0.62, -0.42, 0.42, 0, 0.8))
+
+
 PIECES = {
     # walls
     "Wall_Plain": wall_plain, "Wall_Window": wall_window, "Wall_Door": wall_door, "Door_Leaf": door_leaf,
@@ -1842,6 +2130,7 @@ PIECES = {
     # stairs
     "Stair_Straight": stair_straight, "Stair_L_Turn": stair_l_turn, "Stair_Spiral_Stone": stair_spiral_stone, "Stair_Grand": stair_grand, "Stair_Castle": stair_castle, "Floor_Opening_Grand": floor_opening_grand, "Floor_Opening_L": floor_opening_l, "Floor_Spiral_Opening": floor_spiral_opening, "Loft_Half_Floor": loft_half_floor, "Wall_Castle_Thick": wall_castle_thick, "Wall_Castle_Arrow_Slit": wall_castle_arrow_slit, "Wall_Castle_Portcullis": wall_castle_portcullis, "Throne_Dais": throne_dais, "Torch_Sconce": torch_sconce, "Floor_Castle_Slab": floor_castle_slab, "Stair_Landing": stair_landing, "Ladder_3m": ladder, "Banister_3m": banister,
     "Wall_Rubble_Door": wall_rubble_door, "Weapon_Rack": weapon_rack, "Armour_Stand": armour_stand, "Lectern": lectern, "Wine_Rack": wine_rack,
+    "Wardrobe_Carved": wardrobe_carved, "Chest_Carved": chest_carved, "Dresser_Carved": dresser_carved, "Bed_Four_Poster": bed_four_poster, "Nightstand": nightstand, "Washstand": washstand, "Mirror_Standing": mirror_standing, "Cradle": cradle, "Bookcase_Ladder": bookcase_ladder, "Reading_Table": reading_table, "Globe": globe, "Scroll_Rack": scroll_rack, "Kitchen_Table": kitchen_table, "Pot_Rack": pot_rack, "Cupboard_Dish": cupboard_dish, "Butter_Churn": butter_churn, "Spit_Roast": spit_roast, "Bar_Counter": bar_counter, "Barstool": barstool, "Keg_Rack": keg_rack, "Tavern_Sign": tavern_sign, "Shop_Counter": shop_counter, "Scales_Balance": scales_balance, "Cloth_Bolts": cloth_bolts, "Display_Table": display_table,
     # hearths
     "Hearth_Stone": hearth_stone, "Hearth_Cooking": hearth_cooking,
     # furniture
