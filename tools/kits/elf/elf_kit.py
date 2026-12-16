@@ -755,7 +755,7 @@ def voussoirs(pc, outline, depth, ring=17.0, res=30.0):
 
 
 # ---------------------------------------------------------------- grown walls: living wood that parts around pointed windows
-def grown_wall(pc, loop, H, T, openings, core_mat=TIM, strand_gap=19.0, periodic=True, top_rope=False, planters=True, portal=True, core=True, back=False):
+def grown_wall(pc, loop, H, T, openings, core_mat=TIM, strand_gap=19.0, periodic=True, top_rope=False, planters=True, portal=False, core=True, back=False):
     """A wall grown from a tree: a core (wood or marble) covered by flowing bark strands that part around each
     opening, which is framed by nested grown ribs with tracery. periodic=True: strands meet the next level at z=H."""
     rng = pc.rng
@@ -774,15 +774,17 @@ def grown_wall(pc, loop, H, T, openings, core_mat=TIM, strand_gap=19.0, periodic
         d = (s - c) % L
         return d - L if d > L / 2 else d
 
-    def clamp(s, z, rad):
+    def clamp(s, z, rad, sb=None):
         for o in openings:
             d = signed(s, o["s"])
             clear = rad + 24
             if abs(d) < o["half"] + clear:
                 top = arch_top(min(abs(d), o["half"] - 0.01), o["half"], o["spring"], o["rk"])
                 if o["sill"] - clear < z < top + clear:
-                    side = 1 if d >= 0 else -1
-                    return o["s"] + side * (o["half"] + clear + abs(d) / o["half"] * 10)
+                    # the side comes from where the strand grows from, so it never jumps across the opening
+                    ref = signed(sb, o["s"]) if sb is not None else d
+                    side = 1 if ref >= 0 else -1
+                    return o["s"] + side * (o["half"] + clear + min(abs(d), o["half"]) / o["half"] * 10)
         return s
 
     ns = int(L / strand_gap)
@@ -795,9 +797,9 @@ def grown_wall(pc, loop, H, T, openings, core_mat=TIM, strand_gap=19.0, periodic
         zs = [H * j / rows for j in range(rows + 1)]
         ss = [s_base + amp * math.sin(TAU * cyc * z / H + ph) - amp * math.sin(ph) for z in zs]
         for _ in range(3):
-            ss = [clamp(sv, z, rad0) for sv, z in zip(ss, zs)]
+            ss = [clamp(sv, z, rad0, s_base) for sv, z in zip(ss, zs)]
             ss = [ss[0]] + [(ss[j - 1] + 2 * ss[j] + ss[j + 1]) / 4 for j in range(1, rows)] + [ss[-1]]
-        ss = [clamp(sv, z, rad0 * 0.4) for sv, z in zip(ss, zs)]
+        ss = [clamp(sv, z, rad0 * 0.4, s_base) for sv, z in zip(ss, zs)]
         if isinstance(loop, Line):  # straight walls: keep strands inside the piece so walls butt cleanly
             ss = [min(max(sv, rad0 + 2), L - rad0 - 2) for sv in ss]
         pts, rad = [], []
@@ -832,7 +834,7 @@ def grown_wall(pc, loop, H, T, openings, core_mat=TIM, strand_gap=19.0, periodic
             if sill > 0:
                 pts.append(pts[0])
             tube(pc, pts, [rr + rng.uniform(-0.8, 0.8) for _ in pts], seg=7, wobble=0.1)
-            if gi == 2:  # the outer rib runs on above the apex and curls
+            if gi == 2 and arch_top(0, half + grow, spring, rk) + 60 < H - 10:  # the outer rib runs on above the apex and curls
                 apex = max(ol, key=lambda q: q[1])
                 side = rng.choice((-1, 1))
                 cur = [(0, y, apex[1]), (side * 6, y - 2, apex[1] + 26), (side * 20, y - 4, apex[1] + 46),
@@ -2196,7 +2198,7 @@ def make_hollow_tree(name, kind, a=HR, b=HR):
     else:
         win = (-90, -30, 10, 60, 120, 160, 210) if big else (-90, -10, 70, 150, 220)
         openings = [dict(lancet, s=loop.s_of(d)) for d in win]
-    grown_wall(pc, loop, H, HT, openings, core_mat=TIM, strand_gap=17.0, periodic=True, planters=False, portal=(kind == "base"))
+    grown_wall(pc, loop, H, HT, openings, core_mat=TIM, strand_gap=17.0, periodic=True, planters=False)
     trunk_ribs(pc, loop, H, openings, base=(kind == "base"))
     inner_fibres(pc, HT, H, openings, loop)
     hollow_floor(pc, H, a - HT / 2 + 2, b - HT / 2 + 2)
@@ -2270,7 +2272,7 @@ def make_giant_tree(name, kind):
         openings = [dict(s=loop.s_of(-90), half=90, spring=260, rk=1.45, sill=0)] + [dict(lancet, s=loop.s_of(d)) for d in (-40, 0, 40, 90, 140, 180, 220)]
     else:
         openings = [dict(lancet, s=loop.s_of(d)) for d in range(-90, 270, 36)]
-    grown_wall(pc, loop, H, HT, openings, core_mat=TIM, strand_gap=17.0, periodic=True, planters=True, portal=(kind == "base"))
+    grown_wall(pc, loop, H, HT, openings, core_mat=TIM, strand_gap=17.0, periodic=True, planters=True)
     trunk_ribs(pc, loop, H, openings, base=(kind == "base"))
     inner_fibres(pc, HT, H, openings, loop)
     hollow_floor(pc, H, GR - HT / 2 + 2)
@@ -2691,14 +2693,15 @@ def star_pts(R, rot=0.0, k=0.52):
 
 
 def star_face_mids(loop, R, rot):
-    """Arc positions of the middle of each of the 12 straight faces."""
+    """Arc positions of the middle of each of the 12 straight faces: half-way along the outline between the
+    corner (tip or notch) before it and the one after it, so every opening sits centred on its face."""
+    vs = [loop.s_of(math.degrees(rot + TAU * i / 12)) for i in range(12)]
     out = []
     for i in range(12):
-        a0, a1 = rot + TAU * i / 12, rot + TAU * (i + 1) / 12
-        r0 = R if i % 2 == 0 else R * 0.52
-        r1 = R if (i + 1) % 2 == 0 else R * 0.52
-        mx, my = (r0 * math.cos(a0) + r1 * math.cos(a1)) / 2, (r0 * math.sin(a0) + r1 * math.sin(a1)) / 2
-        out.append(loop.s_of(math.degrees(math.atan2(my, mx))))
+        s0, s1 = vs[i], vs[(i + 1) % 12]
+        if s1 < s0:
+            s1 += loop.L
+        out.append(((s0 + s1) / 2) % loop.L)
     return out
 
 
@@ -2763,7 +2766,7 @@ def make_star_building(name, R, kind, H=G):
         elif kind != "plain" or i % 2 == 0:
             openings.append(dict(lancet, s=sm))
     T = 60.0 if big else 44.0
-    grown_wall(pc, loop, H, T, openings, core_mat=WALL, strand_gap=17.0, periodic=True, planters=big, portal=(kind == "base"))
+    grown_wall(pc, loop, H, T, openings, core_mat=WALL, strand_gap=17.0, periodic=True, planters=big)
     for i in range(6):  # tip buttresses: twisted marble ribs up every point
         a = STAR_ROT + TAU * i / 6
         r = loop.radius_at(a) + T / 2 - 2

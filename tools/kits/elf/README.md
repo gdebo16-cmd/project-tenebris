@@ -72,3 +72,9 @@ Wall styles: Wall_Grown_Woven (wattle), Wall_Grown_Lattice (open trellis), Wall_
 ## v16 (2026-12-16): six-pointed star buildings
 - Star_Hall_Base/Mid (tips at R=600, 12 m point to point), Star_Tower_Base/Mid (R=320), Roof_Star_1200 / Roof_Star_640 (six ridged points sweeping into a needle). Tips at 0,60,... deg; a notch faces -Y; doorway in a front face. Stack every 400; wood floor at each top.
 - Helpers: PolyLoop (any polygon plan with the Loop interface, corners rounded), star_pts(), poly_slab(), star roof via a star-shaped scale on dome_surface. hull_ring(n=).
+
+## v17: clear, centred doors and windows
+- Grown-wall strands take their side from where the strand starts, so none jump across a door or window (the old bars are gone).
+- No tree-pillar portals in front of doors; the curl above an opening is only drawn when the wall has room for it.
+- On star buildings every door and window sits centred between two corners.
+- Same 105 pieces and names as v16.
