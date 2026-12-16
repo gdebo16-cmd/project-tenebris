@@ -27,7 +27,7 @@ def tower(kind, x, y, yaw, levels=3):
     for lv in range(1, levels):
         S.add(X(f"Tower_{kind}_Mid"), x, y, 400 * lv, yaw)
     S.add(X(f"Tower_{kind}_Top"), x, y, 400 * levels, yaw)
-    S.add("SM_Elf_Grove_Spire_Web_400", x, y, 400 * levels + 380, yaw)
+    S.web_roof(x, y, 400 * levels + 380, yaw, 800, 800)
 
 
 # ---- river (water ring with open west end) and its banks

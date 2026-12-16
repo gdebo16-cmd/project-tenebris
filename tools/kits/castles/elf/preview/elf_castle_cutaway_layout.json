@@ -964,13 +964,53 @@
    "mirror_x": false
   },
   {
+   "piece": "SM_Elf_Grove_Roof_Web_400",
+   "location_cm": [
+    -1250.0,
+    -820.0,
+    4780
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Grove_Roof_Web_400",
+   "location_cm": [
+    -1250.0,
+    -420.0,
+    4780
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Grove_Roof_Web_400",
+   "location_cm": [
+    -850.0,
+    -820.0,
+    4780
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Grove_Roof_Web_400",
+   "location_cm": [
+    -850.0,
+    -420.0,
+    4780
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
    "piece": "SM_Elf_Grove_Spire_Web_400",
    "location_cm": [
     -1050,
     -620,
-    4780
+    4980
    ],
-   "yaw_deg": 0.0,
+   "yaw_deg": 0,
    "mirror_x": false
   },
   {
@@ -1034,13 +1074,53 @@
    "mirror_x": false
   },
   {
+   "piece": "SM_Elf_Grove_Roof_Web_400",
+   "location_cm": [
+    -1200.0,
+    680.0,
+    2380
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Grove_Roof_Web_400",
+   "location_cm": [
+    -1200.0,
+    1080.0,
+    2380
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Grove_Roof_Web_400",
+   "location_cm": [
+    -800.0,
+    680.0,
+    2380
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Grove_Roof_Web_400",
+   "location_cm": [
+    -800.0,
+    1080.0,
+    2380
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
    "piece": "SM_Elf_Grove_Spire_Web_400",
    "location_cm": [
     -1000,
     880,
-    2380
+    2580
    ],
-   "yaw_deg": 0.0,
+   "yaw_deg": 0,
    "mirror_x": false
   },
   {
@@ -1164,13 +1244,53 @@
    "mirror_x": false
   },
   {
+   "piece": "SM_Elf_Grove_Roof_Web_400",
+   "location_cm": [
+    5450.0,
+    850.0,
+    1980
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Grove_Roof_Web_400",
+   "location_cm": [
+    5450.0,
+    1250.0,
+    1980
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Grove_Roof_Web_400",
+   "location_cm": [
+    5850.0,
+    850.0,
+    1980
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Grove_Roof_Web_400",
+   "location_cm": [
+    5850.0,
+    1250.0,
+    1980
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
    "piece": "SM_Elf_Grove_Spire_Web_400",
    "location_cm": [
     5650,
     1050,
-    1980
+    2180
    ],
-   "yaw_deg": 0.0,
+   "yaw_deg": 0,
    "mirror_x": false
   },
   {
@@ -1464,13 +1584,53 @@
    "mirror_x": false
   },
   {
+   "piece": "SM_Elf_Grove_Roof_Web_400",
+   "location_cm": [
+    2300.0,
+    -900.0,
+    3580
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Grove_Roof_Web_400",
+   "location_cm": [
+    2300.0,
+    -500.0,
+    3580
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Grove_Roof_Web_400",
+   "location_cm": [
+    2700.0,
+    -900.0,
+    3580
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
+   "piece": "SM_Elf_Grove_Roof_Web_400",
+   "location_cm": [
+    2700.0,
+    -500.0,
+    3580
+   ],
+   "yaw_deg": 0,
+   "mirror_x": false
+  },
+  {
    "piece": "SM_Elf_Grove_Spire_Web_400",
    "location_cm": [
     2500,
     -700,
-    3580
+    3780
    ],
-   "yaw_deg": 0.0,
+   "yaw_deg": 0,
    "mirror_x": false
   },
   {

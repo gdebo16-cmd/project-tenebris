@@ -126,12 +126,12 @@ for k in range(1, 11):
     a(X("Tower_Star_Mid"), -1050, -620, 400 * k)
 a(X("Tower_Star_Top"), -1050, -620, 4400)
 a(X("Tower_Star_Top"), -1050, -620, 4400)
-S.add("SM_Elf_Grove_Spire_Web_400", -1050, -620, 4400 + 380)
+S.web_roof(-1050, -620, 4400 + 380, 0, 800, 800)
 a(X("Tower_Hex_Door"), -1000, 880, 0)
 for k in range(1, 5):
     a(X("Tower_Hex_Mid"), -1000, 880, 400 * k)
 a(X("Tower_Hex_Top"), -1000, 880, 2000)
-S.add("SM_Elf_Grove_Spire_Web_400", -1000, 880, 2000 + 380)
+S.web_roof(-1000, 880, 2000 + 380, 0, 800, 800)
 # gatehouse at the east end: arch flanked by two hex stair towers and a crow-stepped gable
 a(X("Gate_Arch_800x800"), 5650, 450, 0, 90)
 a(X("Gate_Walk_800x400"), 5650, 450, 800, 90)
@@ -140,7 +140,7 @@ for (tx, ty) in ((5650, -150), (5650, 1050)):
     for k in range(1, 4):
         a(X("Tower_Hex_Mid"), tx, ty, 400 * k)
     a(X("Tower_Hex_Top"), tx, ty, 1600)
-S.add("SM_Elf_Grove_Spire_Web_400", tx, ty, 1600 + 380)
+S.web_roof(tx, ty, 1600 + 380, 0, 800, 800)
 # lower courtyard: curtain wall on the north, the tall rectangular tower, Knights' House, gallery, Bower
 for i in range(10):
     a(X("Wall_Window_400x800" if i % 4 == 2 else "Wall_Straight_400x800"), 1700 + 400 * i, -950, 0, 0)
@@ -149,7 +149,7 @@ a(X("Tower_Hex_Door"), 2500, -700, 0)
 for k in range(1, 8):
     a(X("Tower_Hex_Mid"), 2500, -700, 400 * k)
 a(X("Tower_Hex_Top"), 2500, -700, 3200)
-S.add("SM_Elf_Grove_Spire_Web_400", 2500, -700, 3200 + 380)
+S.web_roof(2500, -700, 3200 + 380, 0, 800, 800)
 a(K("Star_Hall_Base"), 4100, -500, 0, 0)
 a(K("Star_Hall_Mid"), 4100, -500, 400, 0)
 S.web_roof(4100, -500, 830, 0, 1200, 800)
