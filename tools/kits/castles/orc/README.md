@@ -46,8 +46,8 @@ The orc interior kit (PR 25) props (fire pit, braziers, furniture, trophies) sha
 Pieces are built from loose quads, so Blender had nothing to orient normals against and some solids came out inside-out (holes in Unreal).
 Now: each solid is welded on its exact corners, normals are recalculated outward, open sheets (carved relief, flagstone tops) keep the
 winding they were built with, and the flagstone floor has a skirt and an up-facing top. Every mesh has UVs and a `Col` layer; `orc_castle.py`
-fails loudly otherwise. `preview.py ... check` renders everything with back faces in red: the only red left is hairline slivers at relief
-panel edges, and the inside of hoarding boards seen through firing slits (correct: that is the back of a one-sided board).
+fails loudly otherwise. `preview.py ... check` renders everything with back faces in red: the only red left is the inside of hoarding boards (relief edges are closed now; see below), and
+one-sided boards seen through firing slits (correct: that is the back of a one-sided board).
 
 ## Known weak spots
 Heavy meshes (gatehouse base 170k, keep shells about 130k faces, 2.2 M faces for the whole set): import with Nanite. Stairs are solid stone with
