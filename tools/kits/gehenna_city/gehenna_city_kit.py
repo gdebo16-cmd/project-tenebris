@@ -6,7 +6,7 @@ import sys, os, traceback
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from glib import *
 from gmats import get_mats
-import city_sky as CS2, city_homey as CH, city_walls as CW, city_roofs as CR, city_street as CS, city_int as CI, city_props as CP
+import city_gate as CG, city_sky as CS2, city_homey as CH, city_walls as CW, city_roofs as CR, city_street as CS, city_int as CI, city_props as CP
 import pieces_tower as T, pieces_props as Pr
 
 
@@ -29,6 +29,7 @@ def piece_list():
         ('sky', CS2.viaduct_span), ('sky', CS2.terrace_arcade), ('sky', CS2.hedge_4m), ('sky', CS2.gothic_wall_tall),
         ('sky', reuse(__import__("pieces_roof").roof_needle, 'SM_GehC_Spire_Needle_4m')), ('sky', reuse(T.pinnacle_small, 'SM_GehC_Pinnacle_Small_3m')),
         ('sky', reuse(T.pinnacle_great, 'SM_GehC_Pinnacle_Great_5m')), ('sky', reuse(T.flying_buttress, 'SM_GehC_Flying_Buttress')),
+        ('gate', CG.gate_tower), ('gate', CG.gate_tower_roof),
         ('corners', CW.corner_pier), ('corners', CW.bartizan),
         ('lanes', CW.lane_arch), ('lanes', CW.alley_arch),
         ('chapel', CW.chapel_facade), ('chapel', CW.chapel_bay), ('chapel', CW.chapel_buttress),

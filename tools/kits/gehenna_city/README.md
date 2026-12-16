@@ -1,6 +1,6 @@
 # Gehenna CITY kit (TenebrisUE)
 
-89 modular pieces for a black-marble gothic town, the street-level partner of the Gehenna castle kit (`tools/kits/gehenna/`, same grid, pivots, slots).
+91 modular pieces for a black-marble gothic town, the street-level partner of the Gehenna castle kit (`tools/kits/gehenna/`, same grid, pivots, slots).
 Every roof is **real fish-scale tile geometry** (one solid per scale). Built with pip `bpy` + `shapely`; no outside content.
 
 Rebuild: `pip install bpy shapely numpy pillow`, then `python gehenna_city_kit.py <fbx dir> [name filter]`.
@@ -30,3 +30,7 @@ the foot, weather side -y, room side +y. Floors 4 x 4 m with the top at z = 0; t
 - Dormer and chimney bases are buried (below z = 0) so they sit through a roof slope; set them on the tile plane.
 - Curved stair rises into the neighbouring cell (top at x = -2, y = +0.9 from its corner centre); Floor_StairOpening matches the dogleg and steep stairs.
 - Known gaps: not imported or walk-tested in Unreal; no real gothic photo reference could be fetched from the cloud, so it was compared with the castle kit.
+
+## Gate tower (`gate/`)
+- `SM_GehC_Gate_Tower_6m`: 6 x 6 m, 12 m high (3 storeys), black marble. A 4 m wide pointed passage runs through along Y (street direction), centred on x = 0. Pivot at the middle of the foot. Lit windows on all four sides, lanterns and portcullis teeth at the arch.
+- `SM_GehC_Gate_Tower_Roof_6m`: pointed dragon-scale pyramid roof; place at z = 12 (eave) on the tower. Nanite recommended (about 48k triangles).
