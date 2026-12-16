@@ -18,4 +18,4 @@ Material slots (names only, in this order): M_UronInt_Wall, Floor, Timber, Stone
 Vertex colour `Col` is the same as the exterior kit: R grime, G worn edges, B baked AO + cavity, A random per part (per hair tuft, board, stone).
 
 Fur (rugs, bed blankets, high seat) is real geometry: a lumpy skin plus thousands of closed, bent hair tufts, longer at the rim.
-FBX are not in git; they are in the project files under `interiors/uron/`. `manifest.json` there lists bounds and triangle counts. Meshes are heavy (50k-180k triangles), meant for Nanite.
+FBX are not in git; they are in the project files under `interiors/uron/fbx_v2/`. `manifest.json` there lists bounds and triangle counts. Meshes are heavy (50k-180k triangles), meant for Nanite.

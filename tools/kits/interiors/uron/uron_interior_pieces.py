@@ -40,14 +40,22 @@ def _relief_in(s, hm, x_right, y, z0, w, h, mat=TIMB):
 
 
 def _stone_course_in(s, z0, z1, xa, xb, y0=Y0, th=12.0):
+    """One course of rough rubble: every stone has its own width, height, depth and lean, set in a dark recessed bed
+    so the gaps read as shadowed mortar. Big bevels, heavy lumps and chipped edges."""
     rr = s.rnd
     x = xa
     while x < xb - 1:
-        w = rr.uniform(34, 66)
-        if xb - (x + w) < 26:
+        w = rr.uniform(28, 84)
+        if xb - (x + w) < 24:
             w = xb - x
-        s.box(x + 0.8, x + w - 0.8, y0 + rr.uniform(-0.5, 0.5), y0 + th + rr.uniform(-1, 1), z0 + 0.8, z1 - 0.8 + rr.uniform(-1.5, 1.5),
-              STONE, 3.2, seg=2, chips=0.5, res=100, lump=0.9)
+        ztop = z1 - 0.8 + rr.uniform(-4.5, 2.0)
+        zbot = z0 + 0.8 + rr.uniform(-1.5, 3.0)
+        d = rr.uniform(-2.2, 2.6)
+        s.box(x + 1.0, x + w - 1.0, y0 + d, y0 + th + d * 0.5, zbot, ztop, STONE, 4.8, seg=2, chips=1.1, res=70, lump=2.0)
+        if rr.random() < 0.45 and ztop < z1 - 3:      # a small chinking stone in the gap above
+            cw = rr.uniform(10, 22)
+            cx = x + rr.uniform(4, max(5, w - cw - 4))
+            s.box(cx, cx + cw, y0 + 1, y0 + th - 3, ztop - 1, z1 - 0.5, STONE, 2.6, seg=2, chips=0.8, res=50, lump=1.4)
         x += w
 
 
@@ -56,7 +64,7 @@ def _lining(name, opening=None, stone=False):
     rr = s.rnd
     xo = opening
     ZF0, ZF1 = 258.0, 294.0
-    s.box(-200, 200, Y0 - 2, Y0 + 2, 0, 300, WALL, 0, plain=True)     # backing so no daylight shows
+    s.box(-200, 200, Y0 - 2, Y0 + (1 if stone else 2), 0, 300, STONE if stone else WALL, 0, plain=True)     # backing: a dark bed behind the rubble
     if stone:
         hs, zc = [], 6.0
         while zc < 256:
@@ -192,7 +200,7 @@ def _():
         if xs[-1] - xs[-2] < 34:
             xs.pop(-2)
         for a, b in zip(xs[:-1], xs[1:]):
-            s.box(a + 1.8, b - 1.8, ys[r] + 1.8, ys[r + 1] - 1.8, -12, rr.uniform(-1.2, 0.8), STONE, 3.6, seg=2, res=70, chips=0.5, lump=1.1)
+            s.box(a + 1.8, b - 1.8, ys[r] + 1.8, ys[r + 1] - 1.8, -12, rr.uniform(-1.8, 1.0), STONE, 4.2, seg=2, res=60, chips=0.9, lump=1.8)
     return s.finish()
 
 
@@ -217,17 +225,22 @@ def _hearth(name, posts):
                 w = min(xb - x, rr.uniform(55, 100))
                 if xb - (x + w) < 34 and xb - x < 130:
                     w = xb - x
-                s.box(x + 1.8, x + w - 1.8, y + 1.8, hy - 1.8, -12, rr.uniform(-1.2, 0.8), STONE, 3.4, seg=2, res=70, chips=0.5, lump=1.0)
+                s.box(x + 1.8, x + w - 1.8, y + 1.8, hy - 1.8, -12, rr.uniform(-1.8, 1.0), STONE, 4.0, seg=2, res=60, chips=0.9, lump=1.7)
                 x += w
             y = hy
-    # rough stone kerb round the pit
-    x = -178
-    while x < 178:
-        w = rr.uniform(46, 62)
-        s.blob((x + w / 2, PY - 8, 6), (w / 2, rr.uniform(14, 18), rr.uniform(15, 20)), STONE, sub=2, noise=0.2)
-        x += w * 0.9
-    for xx in (-186, 186):
-        s.blob((xx, PY + 30, 6), (rr.uniform(14, 18), 34, 18), STONE, sub=2, noise=0.2)
+    # rough rubble kerb round the pit: two staggered rows of lumpy fieldstones of every size
+    x = -180
+    while x < 180:
+        w = rr.uniform(26, 58)
+        for row, yy in enumerate((PY - 8, PY - 22)):
+            if row and rr.random() < 0.4:
+                continue
+            s.blob((x + w / 2 + rr.uniform(-4, 4), yy + rr.uniform(-3, 3), 4 + row * 2), (w / 2 * (0.8 if row else 1.0), rr.uniform(10, 17), rr.uniform(10, 21)),
+                   STONE, sub=3, noise=rr.uniform(0.3, 0.45))
+        x += w * 0.8
+    for xx in (-188, 188):
+        for k in range(3):
+            s.blob((xx + rr.uniform(-3, 3), PY + 14 + k * 24, 5), (rr.uniform(12, 18), rr.uniform(13, 18), rr.uniform(10, 20)), STONE, sub=3, noise=0.4)
     # ash bed with glowing coals (Paint slot = ember colour) and half-burnt logs
     s.box(-172, 172, PY + 2, 200, -14, -2, STONE, 0, plain=True)
     for i in range(20):

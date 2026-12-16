@@ -32,7 +32,7 @@ def make_slot_materials():
            "Fabric": "M_Uron_Cloth", "Trim": "M_Uron_Paint"}
     for nm, sname in src.items():
         m = bpy.data.materials[sname].copy(); m.name = "M_UronInt_" + nm
-    uron_shade.flat("M_UronInt_Fur", (0.09, 0.05, 0.03, 1), (0.36, 0.22, 0.12, 1), rough=0.9, scale=0.35, edge_col=(0.62, 0.46, 0.28, 1), edge_amt=0.5, var=(0.04, 0.2, 0.3))
+    uron_shade.flat("M_UronInt_Fur", (0.12, 0.07, 0.04, 1), (0.52, 0.36, 0.2, 1), rough=0.9, scale=0.35, edge_col=(0.7, 0.55, 0.36, 1), edge_amt=0.5, var=(0.05, 0.3, 0.5))
     uron_shade.flat("M_UronInt_Pottery", (0.18, 0.07, 0.04, 1), (0.42, 0.2, 0.1, 1), rough=0.55, scale=0.2)
     uron_shade.flat("M_UronInt_Foliage", (0.06, 0.12, 0.03, 1), (0.22, 0.3, 0.08, 1), rough=0.8, scale=0.3)
     uron_shade.flat("M_UronInt_Straw", (0.35, 0.25, 0.08, 1), (0.8, 0.62, 0.25, 1), rough=0.85, scale=0.3)
@@ -140,18 +140,18 @@ for x in (-400, 400):
 
 # ---- light and cameras
 world = bpy.data.worlds.new("w"); sc.world = world; world.use_nodes = True
-bg = world.node_tree.nodes["Background"]; bg.inputs["Color"].default_value = (0.5, 0.58, 0.72, 1); bg.inputs["Strength"].default_value = 0.2
+bg = world.node_tree.nodes["Background"]; bg.inputs["Color"].default_value = (0.6, 0.68, 0.8, 1); bg.inputs["Strength"].default_value = 0.3
 def light(kind, loc, energy, col, size=0):
     l = bpy.data.lights.new("l", kind); l.energy = energy; l.color = col
     if kind == "POINT": l.shadow_soft_size = size
     o = bpy.data.objects.new("l", l); o.location = loc; sc.collection.objects.link(o); return o
-light("POINT", (0, 0, 60), 6e6, (1.0, 0.42, 0.12), 14)          # hearth fire
+light("POINT", (0, 0, 60), 2.5e6, (1.0, 0.55, 0.25), 14)          # hearth fire
 for x in (-400, 0, 400):
     for y in (-200, 200):
-        light("POINT", (x, y, 280), 0.8e6, (1.0, 0.55, 0.28), 20)
+        light("POINT", (x, y, 280), 1.7e6, (0.97, 0.95, 0.92), 20)
 for x in (-400, 400):
-    light("POINT", (x, 70, 200), 8e5, (1.0, 0.7, 0.4), 6)
-    light("POINT", (x, -340, 180), 1.4e6, (0.7, 0.8, 1.0), 25)      # light from the south windows
+    light("POINT", (x, 70, 200), 9e5, (1.0, 0.93, 0.85), 6)
+    light("POINT", (x, -340, 180), 2.0e6, (0.72, 0.82, 1.0), 25)      # light from the south windows
 sun = bpy.data.lights.new("sun", "SUN"); sun.energy = 3.0; sun.angle = math.radians(4)
 so = bpy.data.objects.new("sun", sun); so.rotation_euler = (math.radians(58), 0, math.radians(-25)); sc.collection.objects.link(so)
 cam = bpy.data.cameras.new("cam"); cam.clip_start = 1; cam.clip_end = 40000
