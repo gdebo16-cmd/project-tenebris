@@ -27,3 +27,8 @@ interior `M_UronCastleInt_{Wall,Floor,Timber,Stone,Metal,Paint,Fabric,Glow}` (Gl
 ## Weak spots
 Heavy (curtain wall 520k tris, tower 450k, stair wall 745k): import with Nanite. Preview shaders are stand-ins. Dragon heads are the village ones (long necks).
 Interiors of towers are bare walls (floors and stairs are separate pieces). No roof for the gate chamber other than `tower_roof_400`.
+
+## Model town showcase
+
+`build_village.py <out>` builds the extra village pieces (log/stone walls, awnings, rune stone, totem, dock, longship) into `pieces_village.blend`.
+`showcase.py <out> <render_dir>` lays the castle, village, palisade, dock and a cut-away mead hall out in one Blender scene (pieces stay separate; kit files unchanged), renders hero / street / hall shots and writes `uron_town_layout.json` (piece, x, y, z, rot_z; Blender cm, +Y north, rot_z in degrees counter-clockwise). Unreal flips Y and rotation direction, so negate y and rot_z when rebuilding as a level.
