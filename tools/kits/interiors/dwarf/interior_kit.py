@@ -307,28 +307,149 @@ def _edge_dist(poly, p):
         best = min(best, math.hypot(p[0] - a[0] - t * ex, p[1] - a[1] - t * ey))
     return best
 
-def fieldstone(m, to_world, u0, u1, v0, v1, depth, hole=None, outer=None, sx=.42, sv=.32, gap=.006, dome=.035, faces=(1, 1), jit=.36, cuts=3, tone=(.7, 1.1)):
-    """Fill the rectangle u0..u1 x v0..v1 with irregular fitted stones (cells of a jittered grid, like real fieldstone walling).
-    Each stone is a prism `depth` thick whose faces are domed and rounded over toward the joints, so the joints are narrow and the wall
-    has real relief. `to_world(u, v, w)` places the wall in the piece; `hole` is a convex polygon [(u, v), ...] left open;
-    `faces` = (front, back) says which faces are domed (a floor only domes its top)."""
+def _inside_poly(poly, p):
+    inside = False; n = len(poly)
+    for i in range(n):
+        a = poly[i]; b = poly[(i + 1) % n]
+        if (a[1] > p[1]) != (b[1] > p[1]) and p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]: inside = not inside
+    return inside
+
+def _stone_prism(poly, depth, step=.045, ring=.02, rings=5):
+    """Prism of a polygon whose big faces are built as concentric rings (inset faces) with dense, even quads near the joints, where the
+    surface curves. A plain triangle fan has no points inside, so a domed face would show crease lines along its diagonals."""
+    pts = []
+    for i, p in enumerate(poly):
+        q = poly[(i + 1) % len(poly)]; L = math.hypot(q[0] - p[0], q[1] - p[1]); n = max(1, int(L / step))
+        for k in range(n): pts.append((p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n))
+    t = bmesh.new(); n = len(pts)
+    lo = [t.verts.new((p[0], p[1], -depth / 2)) for p in pts]; hi = [t.verts.new((p[0], p[1], depth / 2)) for p in pts]
+    top = t.faces.new(hi); bot = t.faces.new(lo[::-1])
+    for i in range(n): t.faces.new((lo[i], lo[(i + 1) % n], hi[(i + 1) % n], hi[i]))
+    inr = min(_edge_dist(poly, _area_centroid(poly)[1]), .4)
+    th = min(ring, inr / (rings + 1))
+    for f in (top, bot):
+        cur = f
+        for _ in range(rings):
+            if th < .004: break
+            r = bmesh.ops.inset_region(t, faces=[cur], thickness=th, depth=0, use_even_offset=True, use_boundary=True)
+            cur = r['faces'][0]
+    cen = _area_centroid(poly)[1]
+    for v in t.verts:    # an inset can overshoot on a thin stone: pull any point that left the outline back inside
+        p = (v.co.x, v.co.y)
+        if not _inside_poly(poly, p) and _edge_dist(poly, p) > 1e-4:
+            for _ in range(12):
+                p = (cen[0] + (p[0] - cen[0]) * .85, cen[1] + (p[1] - cen[1]) * .85)
+                if _inside_poly(poly, p): break
+            v.co.x, v.co.y = p
+    bmesh.ops.triangulate(t, faces=t.faces[:])
+    return t
+
+
+def _smooth_faces(t, depth, passes=2):
+    """Relax the heights of a stone's big faces so the dome is smooth (triangle fans would otherwise leave crease lines)."""
+    big = [v for v in t.verts if abs(v.co.z) > depth / 2 - .5 * depth * .5]
+    bset = set(big)
+    for _ in range(passes):
+        new = {}
+        for v in big:
+            nb = [e.other_vert(v) for e in v.link_edges if e.other_vert(v) in bset]
+            if nb and any(e for e in v.link_edges if len(e.link_faces) == 2):
+                new[v] = sum(n.co.z for n in nb) / len(nb)
+        for v, z in new.items():
+            if len([e for e in v.link_edges if e.other_vert(v) in bset]) >= 3: v.co.z = v.co.z * .4 + z * .6
+
+def _chaikin(poly, k=1, keep=.25):
+    """Cut the corners of a polygon k times so stones are rounded rocks, not faceted cells."""
+    for _ in range(k):
+        out = []
+        for i, p in enumerate(poly):
+            q = poly[(i + 1) % len(poly)]
+            out.append((p[0] * (1 - keep) + q[0] * keep, p[1] * (1 - keep) + q[1] * keep)); out.append((p[0] * keep + q[0] * (1 - keep), p[1] * keep + q[1] * (1 - keep)))
+        poly = out
+    return poly
+
+def _softedge(poly, p, pw=3.0):
+    """Smooth distance to the polygon's edges (a soft minimum: no creases along the stone's middle, unlike the plain minimum)."""
+    tot = 0.0
+    for i, a in enumerate(poly):
+        b = poly[(i + 1) % len(poly)]
+        ex, ey = b[0] - a[0], b[1] - a[1]; L2 = ex * ex + ey * ey or 1e-9
+        t = max(0.0, min(1.0, ((p[0] - a[0]) * ex + (p[1] - a[1]) * ey) / L2))
+        d = math.hypot(p[0] - a[0] - t * ex, p[1] - a[1] - t * ey)
+        tot += 1.0 / (d + 1e-4) ** pw
+    return tot ** (-1.0 / pw)
+
+def rubble_cells(u0, u1, v0, v1, ch=(.26, .48), ln=(.34, .9), wander=.035):
+    """Hand-laid rubble: courses of different heights that wander up and down, stones of different lengths (a few long throughs),
+    every joint shared between neighbours so stones touch. Returns polygons (lists of (u, v))."""
+    cells = []; z = v0; k = 0
+    def bound(zb, x, ph):   # a course boundary wanders smoothly along its length
+        return zb + wander * (math.sin(x * 3.1 + ph) * .7 + math.sin(x * 7.3 + ph * 2) * .3)
+    phases = {}
+    rows = []
+    while z < v1 - 1e-6:
+        h = min(R.uniform(*ch), v1 - z)
+        if v1 - (z + h) < .2: h = v1 - z
+        rows.append((z, z + h)); z += h
+    for (za, zb) in rows:
+        pa = phases.setdefault(za, R.uniform(0, 6.3)); pb = phases.setdefault(zb, R.uniform(0, 6.3))
+        x = u0; xs = [u0]
+        while x < u1 - 1e-6:
+            L = R.uniform(*ln) if R.random() > .12 else R.uniform(1.0, 1.4)
+            x = min(x + L, u1)
+            if u1 - x < .28: x = u1
+            xs.append(x)
+        tl = [R.uniform(-.045, .045) for _ in xs]   # each vertical joint leans a little
+        for i in range(len(xs) - 1):
+            xa, xb = xs[i], xs[i + 1]
+            def lo(x): return v0 if abs(za - v0) < 1e-6 else bound(za, x, pa)
+            def hi(x): return v1 if abs(zb - v1) < 1e-6 else bound(zb, x, pb)
+            xa_t = xa + (tl[i] if 0 < i else 0); xb_t = xb + (tl[i + 1] if i + 1 < len(xs) - 1 else 0)
+            bot = [(xa + (xa_t - xa) * 0, lo(xa))] + [(xa + (xb - xa) * f, lo(xa + (xb - xa) * f)) for f in (.5,)] + [(xb, lo(xb))]
+            top = [(xb_t, hi(xb))] + [(xa_t + (xb_t - xa_t) * .5, hi((xa + xb) / 2))] + [(xa_t, hi(xa))]
+            cells.append(bot + top)
+    return cells
+
+def voronoi_cells(u0, u1, v0, v1, sx, sv, jit=.36, power=True, periodic=False):
+    """Irregular flagstones: cells of a jittered grid with random sizes (a power diagram: big and small stones mixed).
+    periodic=True repeats the seeds around the rectangle so tiles that butt together continue each other's joints."""
     seeds = []
     nu = max(1, round((u1 - u0) / sx)); nv = max(1, round((v1 - v0) / sv)); du = (u1 - u0) / nu; dv = (v1 - v0) / nv
     for j in range(nv):
         for i in range(nu):
             off = (R.uniform(-.5, .5) * du * .5) if j % 2 else 0
-            seeds.append((u0 + (i + .5) * du + off + R.uniform(-jit, jit) * du, v0 + (j + .5) * dv + R.uniform(-jit, jit) * dv * .9))
-    bm = bag(m); lay = bm.loops.layers.color['Col']
-    sd = Vector((R.uniform(0, 99), R.uniform(0, 99), R.uniform(0, 99)))
+            r = R.uniform(.7, 1.3) * min(du, dv) * .5
+            seeds.append((u0 + (i + .5) * du + off + R.uniform(-jit, jit) * du, v0 + (j + .5) * dv + R.uniform(-jit, jit) * dv * .9, r * r))
+    allseeds = list(seeds)
+    if periodic:
+        for ox in (-1, 0, 1):
+            for oy in (-1, 0, 1):
+                if ox or oy: allseeds += [(x + ox * (u1 - u0), y + oy * (v1 - v0), w) for x, y, w in seeds]
+    cells = []
     for s in seeds:
         poly = [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
-        for o in seeds:
-            if o is s or (o[0] - s[0]) ** 2 + (o[1] - s[1]) ** 2 > (2.2 * max(du, dv)) ** 2: continue
-            mx, mz = (s[0] + o[0]) / 2, (s[1] + o[1]) / 2; nx, nz = o[0] - s[0], o[1] - s[1]
-            poly = _clip(poly, nx, nz, nx * mx + nz * mz)
+        for o in allseeds:
+            if o is s or (o[0] - s[0]) ** 2 + (o[1] - s[1]) ** 2 > (2.4 * max(du, dv)) ** 2: continue
+            nx, nz = o[0] - s[0], o[1] - s[1]
+            c = ((o[0] ** 2 + o[1] ** 2 - s[0] ** 2 - s[1] ** 2) + (s[2] - o[2] if power else 0)) / 2
+            poly = _clip(poly, nx, nz, c)
             if len(poly) < 3: break
-        if len(poly) < 3: continue
-        if outer:   # clip to a convex outline (a trapezoid, say)
+        if len(poly) >= 3: cells.append(poly)
+    return cells
+
+def fieldstone(m, to_world, u0, u1, v0, v1, depth, hole=None, outer=None, style='rubble', sx=.42, sv=.32, gap=.008, dome=.035, faces=(1, 1),
+               cuts=5, tone=(.7, 1.1), tilt=0.0, periodic=False, rim_flush=True):
+    """Fill the rectangle u0..u1 x v0..v1 with fitted stones. style 'rubble' = hand-laid wandering courses of rounded stones;
+    'flag' = irregular flagstones (power-diagram cells). Each stone is a prism `depth` thick, corners rounded, faces domed with a soft
+    falloff to the joints, optionally tilted (floors), so joints are narrow and deep and the wall has real relief.
+    `to_world(u, v, w)` places the wall in the piece; `hole` is a convex polygon left open; `outer` clips to a convex outline;
+    `faces` = (front, back) says which faces are domed."""
+    cells = rubble_cells(u0, u1, v0, v1) if style == 'rubble' else voronoi_cells(u0, u1, v0, v1, sx, sv, periodic=periodic)
+    bm = bag(m); lay = bm.loops.layers.color['Col']
+    sd = Vector((R.uniform(0, 99), R.uniform(0, 99), R.uniform(0, 99)))
+    final = []
+    for poly in cells:
+        if outer:
             for i, a in enumerate(outer):
                 b = outer[(i + 1) % len(outer)]; nx, nz = b[1] - a[1], -(b[0] - a[0]); c0 = nx * a[0] + nz * a[1]
                 ox = sum(p[0] for p in outer) / len(outer); oz = sum(p[1] for p in outer) / len(outer)
@@ -336,48 +457,41 @@ def fieldstone(m, to_world, u0, u1, v0, v1, depth, hole=None, outer=None, sx=.42
                 poly = _clip(poly, nx, nz, c0)
                 if len(poly) < 3: break
             if len(poly) < 3: continue
+        if hole and any(_inside_convex(hole, p) for p in poly):
+            # polygon minus a convex hole: peel off the part outside each hole edge in turn (every piece is kept, none overlap)
+            hcx = sum(p[0] for p in hole) / len(hole); hcz = sum(p[1] for p in hole) / len(hole); rem = poly
+            for i, a in enumerate(hole):
+                if len(rem) < 3: break
+                b = hole[(i + 1) % len(hole)]; nx, nz = b[1] - a[1], -(b[0] - a[0]); c0 = nx * a[0] + nz * a[1]
+                if nx * hcx + nz * hcz > c0: nx, nz, c0 = -nx, -nz, -c0      # outward normal of the hole edge
+                piece = _clip(rem, -nx, -nz, -c0)                               # outside this edge
+                if len(piece) >= 3: final.append(piece)
+                rem = _clip(rem, nx, nz, c0)                                    # inside this edge: keep peeling
+        else:
+            final.append(poly)
+    for poly in final:
         area, cen = _area_centroid(poly)
-        if area < .006: continue
-        if hole:
-            if _inside_convex(hole, cen): continue
-            if any(_inside_convex(hole, p) for p in poly):   # keep the biggest piece of the stone that lies outside the hole
-                best = None
-                for i, a in enumerate(hole):
-                    b = hole[(i + 1) % len(hole)]; nx, nz = b[1] - a[1], -(b[0] - a[0]); c0 = nx * a[0] + nz * a[1]
-                    ccx = sum(p[0] for p in hole) / len(hole); ccz = sum(p[1] for p in hole) / len(hole)
-                    if nx * ccx + nz * ccz > c0: nx, nz, c0 = -nx, -nz, -c0          # outward normal of this hole edge
-                    piece = _clip(poly, -nx, -nz, -c0)                                  # side of the edge away from the hole
-                    if len(piece) >= 3:
-                        pa, _pc = _area_centroid(piece)
-                        if best is None or pa > best[0]: best = (pa, piece)
-                if best is None: continue
-                poly = best[1]; area, cen = _area_centroid(poly)
-                if area < .006: continue
-        # leave a joint: pull inner corners toward the middle (corners on the outside rim stay flush)
+        if area < .005: continue
+        if hole and _inside_convex(hole, cen): continue
+        # leave a joint: pull corners toward the middle, then round the corners
         small = []
         for p in poly:
             dx, dz = cen[0] - p[0], cen[1] - p[1]; l = math.hypot(dx, dz) or 1
-            k = gap / l
-            small.append((p[0] + dx * min(k, .3), p[1] + dz * min(k, .3)))
-        poly = small
-        # prism
-        t = bmesh.new(); n = len(poly)
-        lo = [t.verts.new((p[0], p[1], -depth / 2)) for p in poly]; hi = [t.verts.new((p[0], p[1], depth / 2)) for p in poly]
-        t.faces.new(hi); t.faces.new(lo[::-1])
-        for i in range(n): t.faces.new((lo[i], lo[(i + 1) % n], hi[(i + 1) % n], hi[i]))
-        bmesh.ops.triangulate(t, faces=t.faces[:])
-        bmesh.ops.subdivide_edges(t, edges=t.edges[:], cuts=cuts, use_grid_fill=False)
-        dm = dome * R.uniform(.7, 1.25); sizeterm = min(1.0, math.sqrt(area) / .35)
+            small.append((p[0] + dx * min(gap / l, .3), p[1] + dz * min(gap / l, .3)))
+        poly = _chaikin(small, 1 if len(small) > 5 else 2, keep=.22)
+        t = _stone_prism(poly, depth)
+        dm = dome * R.uniform(.7, 1.3); sz = min(1.0, math.sqrt(area) / .35)
+        td = (R.uniform(-1, 1), R.uniform(-1, 1)); ta = tilt * R.uniform(-1, 1)
         for v in t.verts:
             if abs(abs(v.co.z) - depth / 2) < 1e-6:
-                e = _edge_dist(poly, (v.co.x, v.co.y)); k = min(1.0, e / (.055 + .03 * sizeterm)); k = k * k * (3 - 2 * k)
-                nz_ = .6 + .5 * noise.noise(Vector((v.co.x * 9, v.co.y * 9, v.co.z * 3)) + sd) + .15 * noise.noise(Vector((v.co.x * 31, v.co.y * 31, 0)) + sd)
+                e = _softedge(poly, (v.co.x, v.co.y)); k = min(1.0, e / (.06 + .035 * sz)); k = k * k * (3 - 2 * k)
+                nz_ = .65 + .45 * noise.noise(Vector((v.co.x * 7, v.co.y * 7, v.co.z * 3)) + sd) + .12 * noise.noise(Vector((v.co.x * 29, v.co.y * 29, 0)) + sd)
                 side = 1 if v.co.z > 0 else -1
                 if faces[0 if side > 0 else 1]: v.co.z += side * dm * k * nz_
+                v.co.z += (td[0] * (v.co.x - cen[0]) + td[1] * (v.co.y - cen[1])) * ta * (1 if side > 0 else 0)
+        _smooth_faces(t, depth)
         tn = R.uniform(*tone); tint = (tn * R.uniform(.96, 1.04), tn * R.uniform(.96, 1.03), tn * R.uniform(.92, 1.0))
-        vm = {}
-        for v in t.verts:
-            vm[v] = bm.verts.new(to_world(v.co.x, v.co.y, v.co.z))
+        vm = {v: bm.verts.new(to_world(v.co.x, v.co.y, v.co.z)) for v in t.verts}
         fs = []
         for f in t.faces:
             try: nf = bm.faces.new([vm[v] for v in f.verts])
@@ -386,6 +500,34 @@ def fieldstone(m, to_world, u0, u1, v0, v1, depth, hole=None, outer=None, sx=.42
             for l in nf.loops: l[lay] = (*tint, 1.0)
         bmesh.ops.recalc_face_normals(bm, faces=fs)
         t.free()
+
+def cut_stone(m, to_world, poly, depth, dome=.025, gap=.007, tone=(.75, 1.05), cuts=4):
+    """One hand-cut stone (voussoir, jamb stone, lintel) from a quad or polygon in wall coordinates: rounded, domed, touching neighbours."""
+    fieldstone_poly(m, to_world, poly, depth, dome, gap, tone, cuts)
+
+def fieldstone_poly(m, to_world, poly, depth, dome, gap, tone, cuts):
+    bm = bag(m); lay = bm.loops.layers.color['Col']; sd = Vector((R.uniform(0, 99), R.uniform(0, 99), R.uniform(0, 99)))
+    area, cen = _area_centroid(poly)
+    small = []
+    for p in poly:
+        dx, dz = cen[0] - p[0], cen[1] - p[1]; l = math.hypot(dx, dz) or 1
+        small.append((p[0] + dx * min(gap / l, .3), p[1] + dz * min(gap / l, .3)))
+    poly = _chaikin(small, 1, keep=.18)
+    t = _stone_prism(poly, depth)
+    for v in t.verts:
+        if abs(abs(v.co.z) - depth / 2) < 1e-6:
+            e = _softedge(poly, (v.co.x, v.co.y)); k = min(1.0, e / .07); k = k * k * (3 - 2 * k)
+            nz_ = .7 + .4 * noise.noise(Vector((v.co.x * 8, v.co.y * 8, v.co.z * 3)) + sd)
+            v.co.z += (1 if v.co.z > 0 else -1) * dome * k * nz_
+    _smooth_faces(t, depth)
+    tn = R.uniform(*tone); tint = (tn * R.uniform(.96, 1.04), tn * R.uniform(.96, 1.03), tn * R.uniform(.92, 1.0))
+    vm = {v: bm.verts.new(to_world(v.co.x, v.co.y, v.co.z)) for v in t.verts}; fs = []
+    for f in t.faces:
+        try: nf = bm.faces.new([vm[v] for v in f.verts])
+        except ValueError: continue
+        fs.append(nf)
+        for l in nf.loops: l[lay] = (*tint, 1.0)
+    bmesh.ops.recalc_face_normals(bm, faces=fs); t.free()
 
 def plane_frame(O, eU, eV, away):
     """Frame for a stone panel on any flat plane: origin O, in-plane axes eU, eV (unit), thickness along the normal (pointing away from `away`)."""
@@ -496,9 +638,9 @@ def curved_brace(p0, p1, bulge, w, d, m='wood_dark'):
     sweep(m, pts, w, w * .65, d)
     box(m, tuple(p0), (w * 1.25, d * 1.15, .06), bev=.014, seg=2); box(m, tuple(p1), (w * .85, d * 1.15, .05), bev=.012, seg=2)
 
-def p_partition(kind):
+def p_partition(kind, hh=H):
     """Timber partition, 2 m: vertical boards on both faces over a frame, battens, window with sill / door frame."""
-    cx = MOD / 2; holes = []; top = H - .14
+    cx = MOD / 2; holes = []; top = hh - .14
     if kind == 'window': holes = [hole(cx - .42, cx + .42, 1.05, 2.0)]
     if kind == 'door': holes = [hole(cx - .55, cx + .55, 0, 2.1)]
     board_run(0, MOD, 0, flat(top), y=-TH / 2, holes=holes, bw=.2, out=-1, m='wood_v')
@@ -506,8 +648,8 @@ def p_partition(kind):
     box('wood_dark', (cx, 0, .05), (MOD, TH + .04, .1), bev=.012, warp=.003, cuts=4, pin=True)                  # skirting rail
     for y, s in ((-TH / 2 - .02, -1), (TH / 2 + .02, 1)):
         box('wood_dark', (cx, y, 1.05 if kind != 'door' else 1.3), (MOD, .035, .09), bev=.008, cuts=4, warp=.003, pin=True) if kind == 'plain' else None
-    beam((0, 0, H - .07), (MOD, 0, H - .07), TH + .08, .14, pin=True)                                           # top plate
-    for x in (.04, MOD - .04): post(x, 0, 0, H - .14, w=.08, m='wood_dark')
+    beam((0, 0, hh - .07), (MOD, 0, hh - .07), TH + .08, .14, pin=True)                                           # top plate
+    for x in (.04, MOD - .04): post(x, 0, 0, hh - .14, w=.08, m='wood_dark')
     if kind == 'window':
         for z, d in ((1.05 - .03, 1), (2.0 + .03, 1)):
             box('wood_dark', (cx, 0, z), (.84 + .12, TH + .08, .06), bev=.01)                                   # sill and head
@@ -538,21 +680,22 @@ def p_door_leaf():
     box('iron', (.95, -.04, 1.0), (.05, .035, .2), bev=.01); box('iron', (.92, -.065, 1.0), (.08, .012, .03), bev=.004)
     box('wood_dark', (.55, .03, 1.05), (1.08, .03, .08), bev=.006, pin=True)
 
-def p_stone_wall(kind):
+def p_stone_wall(kind, hh=H):
     """Fitted fieldstone partition, 2 m, 45 cm thick (irregular stones that touch, domed faces, narrow joints), timber head plate.
     plain / window / door / arch."""
-    cx = MOD / 2; T = .45; top = H - .16
+    cx = MOD / 2; T = .45; top = hh - .16
     hole_poly = None
     if kind == 'window': hole_poly = [(cx - .44, 1.09), (cx + .44, 1.09), (cx + .44, 2.19), (cx - .44, 2.19)]   # the dressed frame sits proud over the stones' edges
-    if kind == 'door': hole_poly = [(cx - .77, -.1), (cx + .77, -.1), (cx + .77, 2.28), (cx - .77, 2.28)]
-    if kind == 'arch': hole_poly = [(cx - 1.07, -.1), (cx + 1.07, -.1)] + [(cx + 1.07 * cos(a_), 1.7 + 1.07 * .9 * sin(a_)) for a_ in [k_ * pi / 12 for k_ in range(0, 13)]]
+    if kind == 'door': hole_poly = [(cx - .8, -.1), (cx + .8, -.1), (cx + .8, 2.3), (cx - .8, 2.3)]
+    if kind == 'arch': hole_poly = [(cx - .95, -.1), (cx + .95, -.1)] + [(cx + .95 * cos(a_), 1.7 + .95 * .9 * sin(a_)) for a_ in [k_ * pi / 12 for k_ in range(0, 13)]]
     if hole_poly:
         hx0 = min(p[0] for p in hole_poly); hx1 = max(p[0] for p in hole_poly); hz0 = max(0, min(p[1] for p in hole_poly)); hz1 = max(p[1] for p in hole_poly)
         for (bx0, bx1, bz0, bz1) in ((0, MOD, hz1 - .08, top), (0, max(hx0 + .08, 0), 0, top), (min(hx1 - .08, MOD), MOD, 0, top), (0, MOD, 0, hz0 + .08)):
             if bx1 - bx0 > .01 and bz1 - bz0 > .01: box('stone', ((bx0 + bx1) / 2, 0, (bz0 + bz1) / 2), (bx1 - bx0, T * .7, bz1 - bz0), bev=0, tint=(.42, .4, .38))   # mortar core around the opening
     else: box('stone', (cx, 0, top / 2), (MOD, T * .7, top), bev=0, tint=(.2, .2, .2))   # dark mortar core: nothing can be seen through a joint
-    fieldstone('stone', wall_frame(0), 0, MOD, 0, top, T, hole=hole_poly, sx=.46, sv=.34, dome=.045, cuts=4)
-    beam((0, 0, H - .08), (MOD, 0, H - .08), T + .06, .16, pin=True)
+    fieldstone('stone', wall_frame(0), 0, MOD, 0, top, T, hole=hole_poly, dome=.04)
+    beam((0, 0, hh - .08), (MOD, 0, hh - .08), T + .06, .16, pin=True)
+    W_ = wall_frame(0)
     if kind == 'window':
         stone((cx, 0, 2.05 + .1), (1.1, T + .04, .2), lump=.006, round_=.03)
         stone((cx, 0, 1.15 - .06), (1.0, T + .07, .12), lump=.006, round_=.025)
@@ -560,23 +703,34 @@ def p_stone_wall(kind):
         box('glow', (cx, .0, 1.6), (.76, .012, .9), bev=0)
         for s in (-1, 0, 1): box('iron', (cx + s * .19, 0, 1.6), (.02, .02, .9), bev=.003)
     if kind == 'door':
-        for s in (-1, 1):
-            z = 0
-            while z < 2.1:
-                h = min(R.uniform(.28, .4), 2.1 - z) + (0 if z + .3 < 2.1 else 0)
-                stone((cx + s * (.57 + .13), 0, z + h / 2), (.26 + (.06 if int(z * 10) % 2 else 0), T + .04, h - .012), lump=.006)
-                z += h
-        stone((cx, 0, 2.1 + .12), (1.5, T + .05, .24), lump=.006, round_=.03)     # dressed lintel
-        stone((cx, 0, .02), (1.14, T + .02, .04), lump=.004)
+        for s in (-1, 1):   # jamb stones stacked tight, alternating long and short through-stones
+            z = 0.0; k = 0
+            while z < 2.1 - .05:
+                h = min(R.uniform(.26, .4), 2.1 - z)
+                if 2.1 - (z + h) < .15: h = 2.1 - z
+                w0 = .5 + s * .0; wd = .26 + (.1 if k % 2 else 0)
+                xa, xb = (cx + s * .57, cx + s * (.57 + wd))
+                cut_stone('stone', W_, [(min(xa, xb), z), (max(xa, xb), z), (max(xa, xb), z + h), (min(xa, xb), z + h)], T + .04, dome=.02)
+                z += h; k += 1
+        cut_stone('stone', W_, [(cx - .88, 2.1), (cx + .88, 2.1), (cx + .84, 2.34), (cx - .84, 2.34)], T + .05, dome=.025)     # dressed lintel
+        box('stone', (cx, 0, .02), (1.14, T + .02, .04), bev=.01, tint=rnd(.7, .9))
     if kind == 'arch':
-        for k in range(9):
-            a0 = pi * k / 9; a1 = pi * (k + 1) / 9; am = (a0 + a1) / 2; r = .8
-            ox = cx + r * cos(am); oz = 1.7 + r * sin(am) * .9
-            stone((ox, 0, oz + .05), (.24, T + .04, r * (a1 - a0) * .95), rot=(0, -(am - pi / 2) * .9, 0), lump=.006)
-        for s in (-1, 1):
-            z = 0
-            while z < 1.7:
-                h = min(R.uniform(.26, .36), 1.7 - z); stone((cx + s * (.8 + .13), 0, z + h / 2), (.26, T + .04, h - .012), lump=.006); z += h
+        r_in, r_out, sq, zc = .74, .97, .9, 1.7     # the ring: elliptical (a little flattened), voussoirs cut as true wedges that touch
+        n = 11
+        for k in range(n):
+            a0 = pi * k / n; a1 = pi * (k + 1) / n; ro = r_out + R.uniform(-.03, .02) + (.04 if k == n // 2 else 0)
+            def pt(a, r): return (cx + r * cos(a), zc + r * sin(a) * sq)
+            am = (a0 + a1) / 2
+            poly = [pt(a0, r_in), pt(am, r_in), pt(a1, r_in), pt(a1, ro), pt(am, ro), pt(a0, ro)]
+            cut_stone('stone', W_, poly, T + .05, dome=.022, gap=.009)
+        for s in (-1, 1):   # jambs up to the springing
+            z = 0.0; k = 0
+            while z < zc - .02:
+                h = min(R.uniform(.27, .4), zc - z)
+                if zc - (z + h) < .15: h = zc - z
+                wd = .22 + (.04 if k % 2 else 0); xa, xb = cx + s * r_in, cx + s * (r_in + wd)
+                cut_stone('stone', W_, [(min(xa, xb), z), (max(xa, xb), z), (max(xa, xb), z + h), (min(xa, xb), z + h)], T + .04, dome=.02)
+                z += h; k += 1
 
 def p_wainscot():
     """Panelled wainscot 1.1 m high for the inside of an outer wall: stiles, rails and raised, bevelled panels with a bead moulding.
@@ -630,7 +784,7 @@ def p_floor_plank():
 def p_floor_flag():
     """2 x 2 m flagstone floor, top at z = 0: irregular slabs fitted together, tops slightly domed, narrow joints. Pivot: -X -Y corner."""
     box('flag', (1, 1, -.09), (MOD - .01, MOD - .01, .16), bev=0, tint=(.25, .25, .25))   # mortar bed under the slabs
-    fieldstone('flag', floor_frame(-.07), 0, MOD, 0, MOD, .14, sx=.62, sv=.55, dome=.022, faces=(1, 0), gap=.008)
+    fieldstone('flag', floor_frame(-.07), 0, MOD, 0, MOD, .14, style='flag', sx=.62, sv=.55, dome=.025, faces=(1, 0), gap=.014, tilt=.05, periodic=True)
 
 def p_ceiling(kind='plain'):
     """2 x 2 m ceiling that is also the floor of the storey above: plank top at z = 0 (place at z = 320 or 560),
@@ -710,17 +864,11 @@ def p_hearth():
     tapering hood to the ceiling, iron crane with a hanging pot. Pivot: left end, on the wall line (y = 0), floor."""
     W, D = 2.0, .9
     for x0, x1 in ((0, .5), (1.5, 2.0)): box('stone', ((x0 + x1) / 2, D / 2, .62), (x1 - x0, D * .8, 1.25), bev=0, tint=(.28, .27, .26))
-    z = 0
-    while z < 1.25:      # lower breast: cheeks either side of the firebox
-        h = R.uniform(.24, .33)
-        for x0, x1 in ((0, .5), (1.5, 2.0)):
-            x = x0
-            while x < x1 - .02:
-                L = min(R.uniform(.3, .5), x1 - x)
-                if x1 - (x + L) < .15: L = x1 - x
-                stone((x + L / 2, D / 2 + .0, z + h / 2), (L - .004, D, h - .004), lump=.016, round_=.02, chips=.03, res=.2)
-                x += L
-        z += h
+    inside_ = (1.0, .4, .6)
+    for x0, x1, outer_x in ((0, .5, 0), (1.5, 2.0, 2.0)):   # the two cheeks beside the firebox: front, outside and inside faces in fitted stone
+        fieldstone('stone', plane_frame((x0, D, 0), (1, 0, 0), (0, 0, 1), inside_), 0, x1 - x0, 0, 1.25, .2, dome=.04)
+        fieldstone('stone', plane_frame((outer_x, 0, 0), (0, 1, 0), (0, 0, 1), inside_), 0, D, 0, 1.25, .2, dome=.04)
+        fieldstone('stone', plane_frame((.5 if x0 == 0 else 1.5, 0, 0), (0, 1, 0), (0, 0, 1), (1, .4, .6)), 0, D, 0, 1.25, .2, dome=.04)
     for k in range(3):   # back wall of the firebox, sooty
         box('stone', (1, .08, .48 + k * .0), (1.0, .14, .96), bev=.01, tint=(.18, .17, .16)) if k == 0 else None
     box('stone', (1, D / 2 - .1, .0), (1.0, D - .2, .1), bev=.012, tint=(.4, .38, .36))   # hearth slab base
@@ -1213,6 +1361,142 @@ PIECES += [
 ]
 
 
+
+# ---------- multi-level: stairs of four kinds, galleries, rails, upper-storey walls ----------
+def newel(x, y, z0, h=1.1, m='wood_dark'):
+    """Carved newel post: square foot, turned neck, a ball cap."""
+    box(m, (x, y, z0 + .15), (.14, .14, .3), bev=.015, seg=2, tint=rnd(.85, 1.05))
+    lathe(m, [(.045, .3), (.06, .38), (.04, .5), (.06, .62), (.04, .75), (.07, .84), (.075, .92), (.05, 1.0), (.0, 1.04)], seg=10, M=Matrix.Translation((x, y, z0)) @ Matrix.Scale(h / 1.04, 4, Vector((0, 0, 1))), tint=rnd(.85, 1.05))
+
+def balustrade(x0, y0, x1, y1, z, h=.95, pitch=.13, m='wood_dark', slope_to=None):
+    """Handrail on turned balusters between two floor points. slope_to = z at the far end for a rail along a stair."""
+    z1 = z if slope_to is None else slope_to
+    a = Vector((x0, y0, z + h)); b = Vector((x1, y1, z1 + h)); L = (b - a).length
+    sweep(m, [a + (b - a) * (k / 6) for k in range(7)], .07, .07, .08)
+    sweep(m, [Vector((x0, y0, z + .1)) + (Vector((x1, y1, z1 + .1)) - Vector((x0, y0, z + .1))) * (k / 6) for k in range(7)], .05, .05, .06)
+    n = max(2, int(L / pitch))
+    for i in range(1, n):
+        t = i / n; turned(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, z + (z1 - z) * t + .1, z + (z1 - z) * t + h - .02, r=.016, beads=2)
+
+def p_stairs_spiral():
+    """Stone spiral stair around a turned timber newel: 16 solid wedge steps (20 cm rise) turn once through 3.2 m. Climbs counter-clockwise.
+    Pivot: middle of the newel, floor; outer radius 1.15 m."""
+    n = 16; ri, ro = .2, 1.15; step_a = 2 * pi / n
+    lathe('wood_dark', [(.16, 0), (.17, .1), (.12, .2), (.14, 1.0), (.1, 1.4), (.15, 1.8), (.1, 2.4), (.15, 3.0), (.17, 3.4), (.0, 3.45)], seg=14, tint=rnd(.8, 1))
+    for k in range(n):
+        a0 = k * step_a; am = a0 + step_a / 2; a1 = a0 + step_a; top = .2 * (k + 1)
+        pt = lambda a, r: (r * cos(a), r * sin(a))
+        poly = [pt(a0 - .01, ri), pt(am, ri), pt(a1 + .02, ri), pt(a1 + .02, ro), pt(am, ro + R.uniform(-.02, .02)), pt(a0 - .01, ro)]
+        cut_stone('stone', floor_frame(top - .16), poly, .32, dome=.022, gap=.008)
+    for k in range(0, n + 1, 2):   # outer rope rail on iron posts, following the steps
+        a = k * step_a; z = .2 * k
+        box('iron', (1.08 * cos(a), 1.08 * sin(a), z + .5), (.025, .025, .9), bev=.004)
+    sweep('rope', [Vector((1.08 * cos(k * step_a / 2), 1.08 * sin(k * step_a / 2), .2 * k / 2 + .98)) for k in range(0, 2 * n + 1)], .035, .035, .035)
+
+def p_stairs_ship():
+    """Ship's companionway: steep (about 55 degrees), 0.8 m wide, open risers, rope rails on iron posts. Rise 3.2 m. Climbs toward +Y.
+    Pivot: left edge, front of the lowest tread, floor."""
+    n = 14; ri = H / n; ru = .17; W = .8
+    for sx in (0, W - .07):
+        a = Vector((sx + .035, -.05, 0)); b = Vector((sx + .035, n * ru + .1, H))
+        M = Matrix.Translation((a + b) / 2) @ Euler((-math.atan2(H, n * ru + .15), 0, 0)).to_matrix().to_4x4()
+        box('wood_dark', None, (.07, (b - a).length + .25, .26), M, bev=.014, seg=2, cuts=6, warp=.003)
+    for i in range(n):
+        z = ri * (i + 1)
+        box('wood_deck', (W / 2, i * ru + .12, z - .02), (W - .02, .26, .045), bev=.01, seg=2, warp=.002, cuts=1, tint=rnd(.7, 1.1))
+        for sx in (.04, W - .04): box('iron', (sx, i * ru + .12, z + .004), (.02, .02, .006), bev=.002)
+    for sx in (.0, W):
+        for i in range(0, n + 1, 3): box('iron', (sx, i * ru + .1, ri * i + .55), (.025, .025, 1.0), bev=.004)
+        sweep('rope', [Vector((sx, k * ru * n / 10 + .05, ri * n * k / 10 + 1.05)) - Vector((0, 0, .06 * sin(pi * k / 10))) for k in range(11)], .03, .03, .03)
+
+def p_stairs_switchback():
+    """Switchback stair with a landing: a solid stone lower flight (8 steps), a stone landing, a timber upper flight on posts going back
+    the other way. 2 m wide, 3.3 m long, rise 3.2 m. Pivot: -X -Y corner, floor. Upper flight arrives at y = 0 at z = 3.2."""
+    ri = .2; ru = .28
+    for i in range(8):   # lower flight, stone blocks from the floor up
+        top = ri * (i + 1)
+        stone((.5, i * ru + ru / 2, top / 2), (1.0 - .01, ru - .006, top), lump=.012, round_=.03, res=.2)
+    stone((1.0, 8 * ru + .5, .8), (2.0 - .01, 1.0 - .01, 1.6), lump=.014, round_=.035, res=.25)      # landing block
+    box('wood_deck', (1.0, 8 * ru + .5, 1.6 - .02), (1.98, .98, .045), bev=.01, cuts=4, warp=.002, tint=rnd(.8, 1))
+    for i in range(8):   # upper flight: timber treads on stringers, climbing back toward y = 0
+        top = 1.6 + ri * (i + 1); y = 8 * ru - i * ru
+        box('wood_deck', (1.5, y - ru / 2 + .12, top - .02), (.96, ru + .03, .045), bev=.008, seg=2, warp=.002, tint=rnd(.7, 1.1))
+        box('wood_dark', (1.5, y - ru / 2 + .12, top - .12), (.9, .04, ri - .02), bev=.004, tint=rnd(.6, .9))
+    for sx in (1.03, 1.97):
+        a = Vector((sx, 8 * ru + .05, 1.6)); b = Vector((sx, -.05, 3.2 - .0))
+        sweep('wood_dark', [a + (b - a) * (k / 6) + Vector((0, 0, -.12)) for k in range(7)], .08, .08, .28)
+    for sx in (1.03, 1.97):
+        for k in (0, 4, 8):
+            y = 8 * ru - k * ru; z = 1.6 + ri * (k + 1)
+            post(sx, y + .1, 0 if k == 0 else 1.6, z - .02, w=.1)
+    balustrade(0.03, 0.1, 0.03, 8 * ru, 0.0, slope_to=1.6)
+    balustrade(1.97, 8 * ru + .1, 1.97, .1, 1.6, slope_to=3.2)
+    balustrade(0.03, 8 * ru, 0.03, 8 * ru + .98, 1.6)
+    balustrade(0.03, 8 * ru + .98, 1.97, 8 * ru + .98, 1.6)
+    newel(.03, .1, 0); newel(.03, 8 * ru + .98, 1.6); newel(1.97, 8 * ru + .98, 1.6); newel(1.97, .1, 3.2 - .02)
+
+def p_stairs_cellar():
+    """Straight stone stair, 1.2 m wide, 16 solid stone steps (20 x 28 cm) between a heavy stone wall (left) and a timber rail on iron posts (right).
+    Pivot: left edge, front of first step, floor. Climbs toward +Y."""
+    n = 16; ri = H / n; ru = .28; W = 1.2
+    for i in range(n):
+        top = ri * (i + 1)
+        stone((W / 2, i * ru + ru / 2, top / 2), (W - .006, ru - .004, top), lump=.012, round_=.03, res=.2)
+    for sy in range(n):   # side wall: stepped stone, one block per step, wall edge higher than the treads
+        top = ri * (sy + 1) + .5
+        stone((-.15, sy * ru + ru / 2, top / 2), (.3, ru - .004, top), lump=.012, round_=.03, res=.2)
+    for i in range(0, n + 1, 4): box('iron', (W - .03, i * ru + .05, ri * i + .55), (.03, .03, 1.0), bev=.004)
+    sweep('wood_dark', [Vector((W - .03, k * n * ru / 8 + .05, ri * n * k / 8 + 1.05)) for k in range(9)], .07, .07, .07)
+    box('stone', (W / 2, n * ru + .3, H - .05), (W, .6, .1), bev=.02, tint=rnd(.6, .9))
+
+def p_gallery():
+    """Gallery: a 2 m wide, 1.2 m deep plank balcony fixed to a wall (wall at y = 0) with carved brackets underneath, a fascia and a
+    railing on turned balusters along its open edge. Top of the floor at z = 0; set it at z = 320. Pivot: -X -Y corner (at the wall)."""
+    planks_x(0, MOD, 0, 1.2, 0, t=.045)
+    for x in (.25, 1.0, 1.75): joist_y(x, 0, 1.2, -.045, d=.24, w=.14)
+    box('wood_dark', (1, 1.18, -.15), (MOD, .1, .3), bev=.02, seg=2, pin=True, cuts=4, tint=rnd(.85, 1.1))
+    bead_run((.05, 1.24, -.05), (1.95, 1.24, -.05), r=.013); bead_run((.05, 1.24, -.25), (1.95, 1.24, -.25), r=.013)
+    for x in (.35, 1.65): curved_brace((x, .06, -.9), (x, 1.12, -.3), .12, .12, .14)
+    balustrade(0.05, 1.12, 1.95, 1.12, 0.0)
+    for x in (.05, 1.95): newel(x, 1.12, 0)
+    balustrade(0.05, 0.06, .05, 1.12, 0.0); balustrade(1.95, 0.06, 1.95, 1.12, 0.0)
+
+def p_rail():
+    """Straight 2 m balustrade for stairwell openings and landings: top rail, bottom rail, turned balusters, newel at each end. Pivot: left end, centre, floor (place at z = 320)."""
+    balustrade(0.12, 0, 1.88, 0, 0.0); newel(0.07, 0, 0); newel(1.93, 0, 0)
+
+def p_floor_rim():
+    """Fascia that closes the edge of an upper floor (where it overlooks a lower room or the outside): carved band with bead mouldings. 2 m. Pivot: left end, floor edge line (y = 0), z = 0 at the top of the floor."""
+    box('wood_dark', (1, .06, -.18), (MOD, .12, .36), bev=.02, seg=2, pin=True, cuts=4, tint=rnd(.85, 1.1))
+    box('wood_dark', (1, .1, -.01), (MOD, .2, .04), bev=.008, pin=True)
+    bead_run((.05, .13, -.08), (1.95, .13, -.08), r=.014); bead_run((.05, .13, -.3), (1.95, .13, -.3), r=.014)
+    for x in (.0, 1.0, 2.0): box('wood_dark', (x, .06, -.18), (.12, .16, .4), bev=.02, seg=2)
+
+def p_floor_trapdoor():
+    """Plank floor tile with a cross-battened trap door (1 x 1 m, iron ring and strap hinges), closed. Top at z = 0. Pivot: -X -Y corner."""
+    p_floor_plank()
+    box('wood_door', (1, 1, .012), (.96, .96, .03), bev=.008, seg=2, cuts=3, tint=rnd(.8, 1))
+    for z_ in (.3, .7): box('wood_dark', (1, 1 - .48 + z_ * .96 - .0, .035), (.9, .09, .02), bev=.006)
+    box('wood_dark', (1, 1, .035), (.09, .9, .02), bev=.006)
+    for sx in (-.32, .32): box('iron', (1 + sx, .54, .03), (.12, .16, .012), bev=.003)
+    torus('iron', (1, 1.3, .035), .06, .008, seg=18, sseg=5)
+    box('iron', (1, 1.3, .03), (.04, .04, .014), bev=.004)
+
+PIECES += [
+    ('HI_Partition_Timber_Upper_2m', lambda: p_partition('plain', 2.4)),
+    ('HI_Partition_Timber_Window_Upper_2m', lambda: p_partition('window', 2.4)),
+    ('HI_Wall_Stone_Upper_2m', lambda: p_stone_wall('plain', 2.4)),
+    ('HI_Wall_Stone_Window_Upper_2m', lambda: p_stone_wall('window', 2.4)),
+    ('HI_Stairs_Spiral_Stone', p_stairs_spiral),
+    ('HI_Stairs_Ship_Companionway', p_stairs_ship),
+    ('HI_Stairs_Switchback_Landing', p_stairs_switchback),
+    ('HI_Stairs_Cellar_Stone', p_stairs_cellar),
+    ('HI_Gallery_2m', p_gallery),
+    ('HI_Rail_Balustrade_2m', p_rail),
+    ('HI_Floor_Rim_2m', p_floor_rim),
+    ('HI_Floor_Trapdoor_2m', p_floor_trapdoor),
+]
+
 # ---------------- materials (slot names match Unreal's Kits/Dwarf/Harbour/Materials) ----------------
 MATS = {
     'stone': ms_mat('M_Stone_Megascans', 'te0kfe0g', .9),
@@ -1362,10 +1646,10 @@ def room():
     sc.render.resolution_x, sc.render.resolution_y = 1800, 1200
     sc.render.filepath = OUTDIR + '/interior_room.png'
 
-def sheet(names, cols, path, cell=4.2):
+def sheet(names, cols, path, cell=4.2, rot=0):
     for k, n in enumerate(names):
         x, y = (k % cols) * cell, -(k // cols) * cell
-        o = put(n, x, y); 
+        o = put(n, x + (2.0 if rot else 0), y, 0, rot); 
     rows = (len(names) + cols - 1) // cols
     cx = (cols - 1) * cell / 2; cy = -(rows - 1) * cell / 2
     light('SUN', (0, 0, 10), 2.6, (1, .93, .85), rot=(radians(40), radians(10), radians(-30)))
@@ -1377,8 +1661,9 @@ def sheet(names, cols, path, cell=4.2):
 which = os.environ.get('SHOT', 'room')
 if which == 'room': room()
 elif which == 'A': sheet([n for n, _ in PIECES[:17]], 6, OUTDIR + '/interior_sheet_structure.png')
-elif which == 'B': sheet([n for n, _ in PIECES[17:]], 8, OUTDIR + '/interior_sheet_furniture.png')
+elif which == 'B': sheet([n for n, _ in PIECES[17:-12]], 8, OUTDIR + '/interior_sheet_furniture.png')
+elif which == 'D': sheet([n for n, _ in PIECES[-12:]], 4, OUTDIR + '/interior_sheet_levels.png', cell=5.0)
 elif which == 'C':   # close-up of the carved and fitted pieces
-    sheet(['HI_Hearth_Stone_2m', 'HI_Wall_Stone_Window_2m', 'HI_Wainscot_2m', 'HI_Beam_Carved_2m', 'HI_Pillar_Post'], 5, OUTDIR + '/interior_closeup.png', cell=2.4)
-    sc.camera.location = (5.0, -6.2, 3.0); sc.camera.rotation_euler = (Vector((4.6, 0, 1.5)) - sc.camera.location).to_track_quat('-Z', 'Y').to_euler()
+    sheet(['HI_Hearth_Stone_2m', 'HI_Wall_Stone_Window_2m', 'HI_Wainscot_2m', 'HI_Beam_Carved_2m', 'HI_Pillar_Post'], 5, OUTDIR + '/interior_closeup.png', cell=2.6, rot=180)
+    sc.camera.location = (5.3, -6.5, 2.4); sc.camera.rotation_euler = (Vector((5.3, 0, 1.4)) - sc.camera.location).to_track_quat('-Z', 'Y').to_euler()
 bpy.ops.render.render(write_still=True)
