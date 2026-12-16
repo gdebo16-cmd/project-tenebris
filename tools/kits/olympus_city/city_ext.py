@@ -143,7 +143,9 @@ def roof_hip(P):
 @ex('SM_OC_Roof_Terrace_8x8m', 'roofs')
 def roof_terrace(P):
     """Flat roof terrace slab 8 x 8 m with a balustrade on the front edge (-y) and a gold edge line. Top z = 0."""
-    P.box(-4, -4, -0.7, 4, 4, 0, 'wall', bevel=0.012)
+    # the paving top is a finely subdivided sheet (0.25 m grid) so the baked ambient occlusion has vertices all over it, not only at the corners
+    us = samples(-4, 4, 0.25)
+    sheet(P, us, us, lambda U, V: np.stack([U, V, 0 * U], -1), back=lambda U, V: np.stack([U, V, -0.7 + 0 * U], -1), mat='wall')
     P.box(-4.1, -4.12, -0.32, 4.1, 4.1, 0.0, 'trim', bevel=0.03, segs=3)
     P.box(-4.105, -4.125, -0.1, 4.105, -4.12 + 0.03, -0.06, 'gold')
     E.balustrade(P, 8.0, y=-3.9, z0=0.0)
