@@ -38,6 +38,7 @@ SPEC = {
     "gate": ([], [(400, 215, 0, 300, 0.7)], [(46, 40, 26), (754, 40, 26)]),
     "star_plain": ([(106, 45, 40, 170, 1.2)], [], []),
     "star_window": ([], [(106, 36, 100, 190, 1.0)], []),
+    "star_gate": ([], [(208, 58, 0, 150, 1.0)], []),
     "star_door": ([], [(106, 58, 0, 150, 1.0)], []),
     "hex_door": ([], [(95, 55, 0, 150, 1.0)], []),
     "hex_window": ([], [(95, 36, 100, 190, 1.0)], []),
@@ -110,8 +111,10 @@ def castle_wall(pc, W, H, T, kind):
             xe = W
         a = x + (1.0 if x > 0 else 0.6)
         b = xe - (1.0 if xe < W else 0.6)
+        in_door = any(wb == 0 and a < wcx + wh and b > wcx - wh for (wcx, wh, wb, _s, _r) in windows)   # no footing stone across a doorway
         for sgn in (-1, 1):
-            block(pc, WALL, ((a + b) / 2, sgn * (T / 2 + 2), 14), (b - a, 18, 28), bevel=3.6, lump=0.8, res=14, wonky=0.4, chips=1.8)
+            if not in_door:
+                block(pc, WALL, ((a + b) / 2, sgn * (T / 2 + 2), 14), (b - a, 18, 28), bevel=3.6, lump=0.8, res=14, wonky=0.4, chips=1.8)
         x = xe
     cornice(pc, W, H, T)
     for cx, h, b, sp, rk in arches:
@@ -455,11 +458,13 @@ def plan_prism(pc, pts, z0, z1, mat):
     pc.fix_since_mark()
 
 
-def star_walls(pc, H, kind_for_edge, plain_h=None):
+def star_walls(pc, H, kind_for_edge, plain_h=None, skip=()):
     """Twelve marble wall faces round the star, each a castle_wall (arches, windows or the door), outside facing out."""
     P_ = star_plan()
     n = len(P_)
     for i in range(n):
+        if i in skip:
+            continue
         (x0, y0), (x1, y1) = P_[i], P_[(i + 1) % n]
         L = math.hypot(x1 - x0, y1 - y0)
         ang = math.atan2(y1 - y0, x1 - x0)
@@ -502,19 +507,31 @@ def star_surface(a_in, a_out, H, z0=0.0, flick=50.0, power=1.9, hold=0.45):
     return P
 
 
+def star_turn():
+    """Yaw (rad) that turns the star so edge 5 (the door edge) faces -y exactly: every level uses it so they stack."""
+    P_ = star_plan()
+    return 0.0   # the door is a flat gate-front across the -y valley, so no turn is needed
+
+
 def make_tower_star(name, kind):
     pc = Piece(name)
     H = G
+    pc.push(Matrix.Rotation(star_turn(), 4, "Z"))
     def edge(i):
         if kind == "door":
-            return "star_door" if i == 5 else "star_plain"
+            return "star_plain"
         if kind == "mid":
             return "star_window" if i % 2 == 1 else "star_plain"
         return "star_plain"
-    star_walls(pc, H, edge)
+    star_walls(pc, H, edge, skip=(8, 9) if kind == "door" else ())
+    if kind == "door":   # the valley facing -y is opened up and closed by a flat gate-front between its two points, door centred on the tower axis
+        px, py = star_plan()[8]
+        pc.push(Matrix.Translation((px - 28, py, 0)))
+        castle_wall(pc, -2 * px + 56, H, ST, "star_gate")
+        pc.pop()
     star_trunks(pc, H, roots=(kind in ("door", "base")))
-    plan = star_plan(SR_OUT + 30, SR_IN + 10)
-    pc.hull_pts([(x, y, z) for x, y in star_plan()[::2] for z in (0, H)])
+    pc.pop()
+    pc.hull_pts([(x * math.cos(star_turn()) - y * math.sin(star_turn()), x * math.sin(star_turn()) + y * math.cos(star_turn()), z) for x, y in star_plan()[::2] for z in (0, H)])
     HEIGHT[name] = H
     return pc.finish("Towers")
 
@@ -522,6 +539,7 @@ def make_tower_star(name, kind):
 def make_tower_star_top(name="SM_ElfCastle_Tower_Star_Top"):
     """Battlement for the star tower: the wall goes on 190 more, then a corbelled star ring with leaf merlons on every face."""
     pc = Piece(name)
+    pc.push(Matrix.Rotation(star_turn(), 4, "Z"))
     star_walls(pc, 0, lambda i: "star_plain", plain_h=190.0)
     star_trunks(pc, 168)
     for k in range(6):
@@ -543,6 +561,7 @@ def make_tower_star_top(name="SM_ElfCastle_Tower_Star_Top"):
             poly_extrude(pc, [(u, 246 + v) for u, v in leaf_poly(L / m * 0.62, 120)], -14, 14, WALL)
             pc.pop()
         pc.pop()
+    pc.pop()
     pc.hull_pts([(x, y, z) for x, y in ring[::2] for z in (150, 250)])
     HEIGHT[name] = 330
     return pc.finish("Towers")
@@ -551,8 +570,11 @@ def make_tower_star_top(name="SM_ElfCastle_Tower_Star_Top"):
 def make_tower_star_spire(name="SM_ElfCastle_Tower_Star_Spire"):
     """A six-lobed bell spire: the eave is a six-pointed star that matches the tower plan, drawn up to a gold finial."""
     pc = Piece(name)
-    pc.push(Matrix.Translation((0, 0, 0)))
+    pc.push(Matrix.Rotation(star_turn(), 4, "Z"))
+    plan_prism(pc, star_plan(SR_OUT + 10, SR_IN + 5), -70, 40, WALL)      # the roof sits on a stone cap, flush with the tower top
+    pc.push(Matrix.Translation((0, 0, -45)))
     spire(pc, 470.0, 1100.0, ribs=6, tails=0, surf=star_surface(235.0, 470.0, 1100.0))
+    pc.pop()
     pc.pop()
     pc.hull_pts([(x, y, z) for x, y in star_plan(SR_OUT + 60, SR_IN)[::2] for z in (0, 30)])
     HEIGHT[name] = 1150
@@ -657,7 +679,10 @@ def make_tower_hex_top(name="SM_ElfCastle_Tower_Hex_Top"):
 
 def make_tower_hex_spire(name="SM_ElfCastle_Tower_Hex_Spire"):
     pc = Piece(name)
+    plan_prism(pc, hex_plan(1.04), -70, 40, WALL)      # stone cap, flush with the tower top
+    pc.push(Matrix.Translation((0, 0, -45)))
     spire(pc, 450.0, 1100.0, ribs=6, tails=0, surf=star_surface(300.0, 450.0, 1100.0))
+    pc.pop()
     pc.hull_pts([(x, y, z) for x, y in hex_plan(1.2)[0::3] for z in (0, 30)])
     HEIGHT[name] = 1150
     return pc.finish("Towers")
