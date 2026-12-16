@@ -12,9 +12,9 @@ def tile_plane(P, fr, half_w, Ltot, tw_n=17, L=0.34, ds=0.125, lift=0.05, th=0.0
     hw0 = hwf(0)
     tw = 2 * hw0 / tw_n
     rr = tw / 2
-    arc = [(rr * math.cos(a * math.pi / 5.0), -(L - rr) - rr * math.sin(a * math.pi / 5.0)) for a in range(6)]       # right side round the bottom to the left
-    outline = [(-rr, 0), (rr, 0)] + arc[::-1] if False else [(-rr, 0), (rr, 0)] + arc + []
-    base = Polygon([(-rr, 0), (rr, 0)] + arc + [(-rr, -(L - rr))]).buffer(0)
+    # pointed dragon scale: straight flanks down to 40% of the length, then curved flanks meeting in a sharp tip
+    flank = [(rr * (1 - t ** 1.8), -(0.4 * L + 0.6 * L * t)) for t in np.linspace(0.0, 1.0, 7)]
+    base = Polygon([(-rr, 0), (rr, 0)] + flank + [(-x, y) for x, y in flank[::-1][1:]]).buffer(0)
     vtop = v0 + L
     i = 0
     vmax = vmax if vmax is not None else Ltot
