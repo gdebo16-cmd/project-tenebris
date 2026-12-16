@@ -889,6 +889,18 @@ MATS = {
     'glow': mat('M_Glow', (.9, .55, .25), .4, emit=(1.0, .55, .22)),
 }
 
+def box_uv(me):
+    """Box-projected UVs in metres (1 UV unit = 1 m), so tiling Megascans materials in Unreal map at real size."""
+    uv = me.uv_layers.new(name='UVMap')
+    for p in me.polygons:
+        n = p.normal; ax = max(range(3), key=lambda i: abs(n[i]))
+        a, b = [(1, 2), (0, 2), (0, 1)][ax]
+        sgn = 1 if n[ax] >= 0 else -1
+        for li in p.loop_indices:
+            co = me.vertices[me.loops[li].vertex_index].co
+            u = co[a] * (sgn if ax != 2 else 1); v = co[b] if ax != 2 else co[b] * sgn
+            uv.data[li].uv = (u, v)
+
 def build(name, fn):
     """Run a piece builder into fresh bags and make ONE object with a material slot per bag."""
     BAGS.clear(); seed(name); fn()
@@ -902,6 +914,7 @@ def build(name, fn):
     big.to_mesh(me); big.free()
     for m in slots: me.materials.append(MATS[m])
     for p in me.polygons: p.use_smooth = True
+    box_uv(me)
     o = bpy.data.objects.new(name, me); sc.collection.objects.link(o)
     o.modifiers.new('wn', 'WEIGHTED_NORMAL')
     if 'Snow' in name:   # give the snow sheet thickness and a soft surface
