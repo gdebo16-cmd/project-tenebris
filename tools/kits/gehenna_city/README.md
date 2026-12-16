@@ -1,6 +1,6 @@
 # Gehenna CITY kit (TenebrisUE)
 
-81 modular pieces for a black-marble gothic town, the street-level partner of the Gehenna castle kit (`tools/kits/gehenna/`, same grid, pivots, slots).
+89 modular pieces for a black-marble gothic town, the street-level partner of the Gehenna castle kit (`tools/kits/gehenna/`, same grid, pivots, slots).
 Every roof is **real fish-scale tile geometry** (one solid per scale). Built with pip `bpy` + `shapely`; no outside content.
 
 Rebuild: `pip install bpy shapely numpy pillow`, then `python gehenna_city_kit.py <fbx dir> [name filter]`.
@@ -19,6 +19,8 @@ the foot, weather side -y, room side +y. Floors 4 x 4 m with the top at z = 0; t
 - **street (6)**: setts paving, paving with a runnel, kerb + raised pavement, climbing lane steps (8 steps, 1.2 m), plaza inlay, drain grate
 - **props (12)**: lamp post, wall lantern, plaza fountain, roofed well, bench, barrel, crates, market stall (tiled roof), bollard, two gargoyles
 - **homey (12)**: the lived-in alternative to cold marble. Timber-frame plaster walls (plain, casement, twin casement) for upper storeys, cottage door and cottage window with a marble plinth, striped shop awning, porch canopy with tiled roof, shutters, flower boxes, planter, picket fence, plaster-and-timber front gable. Windows have a warm lit pane. New slots `M_Gehenna_Plaster` and `M_Gehenna_Foliage`. Stack them on the marble ground floor pieces (same 4 m bay and pivots).
+- **sky (8)**: the tall terraced look. `Viaduct_Span_8m` (8 m long, deck top z = 7.4, pointed arch, pierced parapets, lamps), `Terrace_Arcade_4m` (6 m retaining wall with blind arches and a planted top), `Hedge_Clipped_4m`, `Wall_Gothic_Tall_4m` (8 m lit traceried window), `Spire_Needle_4m` (dragon-scale spire for a 4 x 4 tower), small and great pinnacles, flying buttress. Marble windows now carry a warm lit pane.
+  A 4 x 4 m tower is four walls at (x, y-2), (x, y+2) rot 180, (x+2, y) rot 90, (x-2, y) rot -90 plus `Corner_Pier_4m` at the corners; set the spire on top. Terraces: stack rows 6 m higher, retaining wall in front.
 - **interior**: plank floor, floor with stairwell, beamed ceiling, three partitions (plain, door, arch), cottage hearth, shop counter, wall shelf, stool, table, chair, bed, bookcase, altar, brazier, candelabra, chandelier, banner, sconce
 - **stairs (6, all different)**: timber dogleg with landing, spiral stone around a carved newel, steep stone flight between walls, sweeping curved quarter-turn, iron-and-oak ladder to a hatch, entry stoop for a raised ground floor (door sill at z = 0.9)
 

@@ -49,6 +49,14 @@ def door_fill(P, O, inset=0.0):
     P.cyl((ring_c[0], ring_c[1]), 0.06, ring_c[2] - 0.06, ring_c[2] + 0.06, 'metal', n=8)
 
 
+def lit_fill(P, O, lights, lit=True):
+    """window_fill plus a warm lit pane a little behind the glass (people are home)."""
+    window_fill(P, O, lights)
+    if lit:
+        for q in polys_of(lights.buffer(0.0), 1e-4):
+            P.prism(rings(q.simplify(0.003)), Frame((0, 0.12, 0), (1, 0, 0), (0, 0, 1), (0, 1, 0)), 0, 0.02, 'glow', shade=0.55)
+
+
 def hall_wall(P, Wd, Ht, openings, **kw):
     return shell(P, openings, Wd=Wd, Ht=Ht, **kw)
 
@@ -82,7 +90,7 @@ def wall_window_twin():
     P = Piece('SM_GehC_Wall_Window_Twin_4m', 203)
     O, lights = lancet_window(P, 0, 0.8, 2, 0.45, 0.2, zs=1.6)
     shell(P, [O], Wd=4.0, Ht=HC)
-    window_fill(P, O, lights)
+    lit_fill(P, O, lights)
     P.box(-0.95, -0.55, 0.7, 0.95, -0.38, 0.8, 'trim', bevel=0.02)
     for s in (-1, 1):                                              # little corbels under the sill
         P.spike((s * 0.7, -0.4, 0.7), (s * 0.7, -0.52, 0.5), 0.07, 'trim', 0.03, n=4)
@@ -94,7 +102,7 @@ def wall_window_tall():
     P = Piece('SM_GehC_Wall_Window_Tall_4m', 204)
     O, lights = lancet_window(P, 0, 0.5, 1, 0.8, 0.0, zs=1.8)
     shell(P, [O], Wd=4.0, Ht=HC)
-    window_fill(P, O, lights)
+    lit_fill(P, O, lights)
     for s in (-1, 1):                                              # iron shutter hooks and a folded timber shutter each side
         P.box(s * 0.78 - 0.02, -0.46, 0.6, s * 0.78 + 0.02, -0.4, 2.0, 'metal', bevel=0.005)
         P.box(s * 0.92 - 0.05, -0.5, 0.5, s * 0.92 + 0.05, -0.4, 2.2, 'wood', bevel=0.01)
@@ -342,7 +350,7 @@ def chapel_bay():
     P = Piece('SM_GehC_Chapel_Bay_4m', 232)
     O, lights = lancet_window(P, 0, 1.8, 2, 0.6, 0.25, zs=3.3, quatrefoil=True)
     shell(P, [O], Wd=4.0, Ht=7.5)
-    window_fill(P, O, lights)
+    lit_fill(P, O, lights)
     P.col_box(-2, -0.5, 0, 2, 0.4, 7.5)
     return P
 

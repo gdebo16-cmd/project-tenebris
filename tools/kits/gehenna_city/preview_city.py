@@ -158,6 +158,70 @@ def homey(objs, rdir):
         bpy.data.objects.remove(o)
 
 
+def skyline(objs, rdir):
+    """Dense terraced hill city at dusk: terrace walls, stacked rows of marble houses, spire towers, a viaduct, lit windows."""
+    import random
+    r = random.Random(7)
+    scn = bpy.context.scene
+    for _, ob, cols in objs.values():
+        ob.hide_render = True
+    O = lambda n: objs['SM_GehC_' + n][1]
+    p = lambda n, x, y, z=0.0, rot=0: put(O(n), x, y, z, rot)
+    houses = ['Wall_Portal_4m', 'Wall_Window_Twin_4m', 'Wall_Window_Tall_4m', 'Wall_Shopfront_4m', 'Wall_Window_Twin_4m', 'Wall_Balcony_4m', 'Wall_Oriel_4m']
+    for t in range(4):
+        gz = 6.0 * t
+        y0 = 24.0 * t
+        for x in range(-24, 28, 4):
+            p('Terrace_Arcade_4m', x, y0 - 3.0, gz - 6.0) if t > 0 else None
+            if t > 0:
+                p('Hedge_Clipped_4m', x, y0 - 3.0 + 1.5, gz) if r.random() < 0.7 else None
+            floors = r.choice((2, 3, 3, 4))
+            for f in range(floors):
+                nm = houses[(f * 3 + x // 4 + t) % len(houses)] if f > 0 else ('Wall_Portal_4m' if (x // 4 + t) % 3 == 0 else 'Wall_Shopfront_4m' if (x // 4 + t) % 3 == 1 else 'Wall_Window_Tall_4m')
+                if f > 0 and nm in ('Wall_Portal_4m', 'Wall_Shopfront_4m'):
+                    nm = 'Wall_Window_Twin_4m'
+                p(nm, x, y0, gz + 4.0 * f)
+            rz = gz + 4.0 * floors
+            p('Roof_Gable_Front_4m' if r.random() < 0.6 else 'Roof_Gable_Front_Stepped_4m', x, y0, rz)
+            p('Roof_Gable_Run_4m', x, y0 + 5.7, rz, 90)
+            if r.random() < 0.4:
+                p('Chimney_Stack', x, y0 + 5.0, rz + 2.7)
+        # spire towers at both ends and one in the middle
+        for tx in (-22, 2 + 4 * (t % 2), 24):
+            ty = y0 + 6
+            fl = 4 + t % 2
+            for f in range(fl):
+                z = gz + 4.0 * f
+                nm = 'Wall_Window_Tall_4m' if f else 'Wall_Portal_4m'
+                p(nm, tx, ty - 2, z); p('Wall_Window_Tall_4m', tx, ty + 2, z, 180)
+                p('Wall_Window_Twin_4m', tx + 2, ty, z, 90); p('Wall_Window_Twin_4m', tx - 2, ty, z, -90)
+            for cx, cy in ((-2, -2), (2, -2), (-2, 2), (2, 2)):
+                for f in range(fl):
+                    p('Corner_Pier_4m', tx + cx, ty + cy, gz + 4.0 * f)
+            p('Spire_Needle_4m', tx, ty, gz + 4.0 * fl)
+    for t in (1, 2):
+        for x in (-16, -8, 0, 8, 16):
+            p('Viaduct_Span_8m', x, 15.0 * t + 8, 6.0 * (t - 1) + 0.0) if False else None
+    for x in (-12, -4, 4, 12):
+        p('Viaduct_Span_8m', x, -9.0, 0.0)
+    setup(scn, 2600, 1700, 36)
+    world_dusk(scn)
+    for sun in [o for o in bpy.data.objects if o.type == 'LIGHT']:
+        bpy.data.objects.remove(sun)
+    g = ground(-0.05, (0.03, 0.03, 0.035), size=900)
+    light('SUN', (0, 0, 40), 2.0, (0.9, 0.55, 0.4), rot=(76, 0, 20), size=0.05)
+    light('SUN', (0, 0, 40), 0.8, (0.35, 0.45, 0.8), rot=(60, 0, 200), size=0.2)
+    gm = bpy.data.materials.get('M_Gehenna_Glass')
+    if gm:
+        b = gm.node_tree.nodes['Principled BSDF']
+        b.inputs['Emission Color'].default_value = (1.0, 0.62, 0.25, 1); b.inputs['Emission Strength'].default_value = 2.5
+        b.inputs['Base Color'].default_value = (0.3, 0.2, 0.1, 1)
+    light('SUN', (0, 0, 40), 1.4, (0.8, 0.85, 1.0), rot=(50, 0, -10), size=0.3)
+    cam((6, -100, 64), (2, 32, 14), 30)
+    scn.render.filepath = os.path.join(rdir, 'gehenna_city_skyline.png')
+    bpy.ops.render.render(write_still=True)
+
+
 def room(objs, rdir):
     scn = bpy.context.scene
     for _, ob, cols in objs.values():
@@ -253,6 +317,8 @@ if __name__ == '__main__':
     objs = build_all()
     if what in ('all', 'hero'):
         hero(objs, rdir)
+    if what in ('all', 'skyline'):
+        skyline(objs, rdir)
     if what in ('all', 'homey'):
         homey(objs, rdir)
     if what in ('all', 'room'):
