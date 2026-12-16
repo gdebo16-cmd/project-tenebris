@@ -1,4 +1,4 @@
-# Dwarf harbour INTERIOR kit (48 pieces)
+# Dwarf harbour INTERIOR kit (47 pieces)
 
 Built with pip `bpy`: `python interior_kit.py <outdir> [samples] [--no-render]`; `SHOT=room|A|B` picks the preview (room, structure sheet, furniture sheet).
 Same 2 m grid and look as the harbour house kit (`tools/kits/dwarf/harbour_kit/`). Metres; FBX imports at true size.
