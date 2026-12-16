@@ -875,9 +875,8 @@ def grown_wall(pc, loop, H, T, openings, core_mat=TIM, strand_gap=19.0, periodic
         pc.pop()
 
 
-def hull_ring(pc, loop, H, openings, T, skip=None):
+def hull_ring(pc, loop, H, openings, T, skip=None, n=16):
     """Collision for a round wall: one hull per sector, left open where there is a doorway."""
-    n = 16
     for i in range(n):
         s0, s1 = loop.L * i / n, loop.L * (i + 1) / n
         sm = (s0 + s1) / 2
@@ -2619,6 +2618,215 @@ def make_crescent_wing(name="SM_Elf_Crescent_Wing_45"):
 
 
 
+# ---------------------------------------------------------------- six-pointed star buildings
+class PolyLoop:
+    """A closed plan from a polygon (counter-clockwise), corners rounded, with the Loop interface (arc length s)."""
+
+    def __init__(self, pts, n=1440, smooth=1):
+        P = [tuple(p) for p in pts]
+        for _ in range(smooth):  # Chaikin rounding of the corners
+            Q = []
+            for i in range(len(P)):
+                a, b = P[i], P[(i + 1) % len(P)]
+                Q.append((0.75 * a[0] + 0.25 * b[0], 0.75 * a[1] + 0.25 * b[1]))
+                Q.append((0.25 * a[0] + 0.75 * b[0], 0.25 * a[1] + 0.75 * b[1]))
+            P = Q
+        cum = [0.0]
+        for i in range(len(P)):
+            a, b = P[i], P[(i + 1) % len(P)]
+            cum.append(cum[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
+        self.L = cum[-1]
+        self.n = n
+        self.pts = []
+        j = 0
+        for k in range(n):  # resample evenly by arc length
+            sv = self.L * k / n
+            while cum[j + 1] < sv:
+                j += 1
+            a, b = P[j], P[(j + 1) % len(P)]
+            t = (sv - cum[j]) / max(1e-9, cum[j + 1] - cum[j])
+            self.pts.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
+        self.nrm = []
+        for k in range(n):
+            a, b = self.pts[(k - 2) % n], self.pts[(k + 2) % n]
+            tx, ty = b[0] - a[0], b[1] - a[1]
+            m = math.hypot(tx, ty) or 1.0
+            self.nrm.append((ty / m, -tx / m))
+        self.ang = [math.atan2(p[1], p[0]) for p in self.pts]
+        self.rad = [math.hypot(*p) for p in self.pts]
+
+    def pn(self, s):
+        f = (s % self.L) / self.L * self.n
+        k = int(f) % self.n
+        t = f - int(f)
+        a, b = self.pts[k], self.pts[(k + 1) % self.n]
+        na, nb = self.nrm[k], self.nrm[(k + 1) % self.n]
+        nx, ny = na[0] + (nb[0] - na[0]) * t, na[1] + (nb[1] - na[1]) * t
+        m = math.hypot(nx, ny) or 1.0
+        return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t), (nx / m, ny / m)
+
+    def dist(self, s0, s1):
+        d = abs(s0 - s1) % self.L
+        return min(d, self.L - d)
+
+    def s_of(self, deg):
+        t = math.radians(deg)
+        k = min(range(self.n), key=lambda i: abs((self.ang[i] - t + math.pi) % TAU - math.pi))
+        return self.L * k / self.n
+
+    def radius_at(self, th):
+        """Distance from the centre to the outline along angle th (the star is star-shaped round its centre)."""
+        k = min(range(0, self.n, 4), key=lambda i: abs((self.ang[i] - th + math.pi) % TAU - math.pi))
+        return self.rad[k]
+
+
+def star_pts(R, rot=0.0, k=0.52):
+    """Hexagram outline: 6 tips at radius R (first tip at angle rot), notches at R*k (k=1/sqrt3 for a true star)."""
+    pts = []
+    for i in range(12):
+        a = rot + TAU * i / 12
+        r = R if i % 2 == 0 else R * k
+        pts.append((r * math.cos(a), r * math.sin(a)))
+    return pts
+
+
+def star_face_mids(loop, R, rot):
+    """Arc positions of the middle of each of the 12 straight faces."""
+    out = []
+    for i in range(12):
+        a0, a1 = rot + TAU * i / 12, rot + TAU * (i + 1) / 12
+        r0 = R if i % 2 == 0 else R * 0.52
+        r1 = R if (i + 1) % 2 == 0 else R * 0.52
+        mx, my = (r0 * math.cos(a0) + r1 * math.cos(a1)) / 2, (r0 * math.sin(a0) + r1 * math.sin(a1)) / 2
+        out.append(loop.s_of(math.degrees(math.atan2(my, mx))))
+    return out
+
+
+def poly_slab(pc, loop, z0, z1, inset, mat, hole=0.0):
+    """A floor slab following the plan (inset from the outline), as a fan round the centre (or a ring round a hole)."""
+    N = 240
+    rim = []
+    for i in range(N):
+        p, nn = loop.pn(loop.L * i / N)
+        rim.append((p[0] - nn[0] * inset, p[1] - nn[1] * inset))
+    bm = pc.bm
+    for z in (z0, z1):
+        pass
+    top = [pc.v((x, y, z1)) for x, y in rim]
+    bot = [pc.v((x, y, z0)) for x, y in rim]
+    if hole > 0:
+        it = [pc.v((hole * math.cos(TAU * i / N), hole * math.sin(TAU * i / N), z1)) for i in range(N)]
+        ib = [pc.v((hole * math.cos(TAU * i / N), hole * math.sin(TAU * i / N), z0)) for i in range(N)]
+    else:
+        ct, cb = pc.v((0, 0, z1)), pc.v((0, 0, z0))
+    for i in range(N):
+        j = (i + 1) % N
+        quads = [(bot[i], bot[j], top[j], top[i])]
+        if hole > 0:
+            quads += [(top[i], top[j], it[j], it[i]), (bot[j], bot[i], ib[i], ib[j]), (it[i], it[j], ib[j], ib[i])]
+        else:
+            quads += [(ct, top[i], top[j]), (cb, bot[j], bot[i])]
+        for q in quads:
+            try:
+                fc = bm.faces.new(q)
+                fc.material_index = mat
+            except ValueError:
+                pass
+    pc.fix_since_mark()
+
+
+def star_hulls(pc, R, z0, z1, rot):
+    for i in range(12):
+        a0, a1 = rot + TAU * i / 12, rot + TAU * (i + 1) / 12
+        r0 = (R if i % 2 == 0 else R * 0.52) - 30
+        r1 = (R if (i + 1) % 2 == 0 else R * 0.52) - 30
+        pc.hull_pts([(0, 0, z0), (0, 0, z1)] + [(r * math.cos(a), r * math.sin(a), z) for r, a in ((r0, a0), (r1, a1)) for z in (z0, z1)])
+
+
+STAR_ROT = 0.0  # tips at 0, 60, ... degrees; a notch faces the front (-Y)
+
+
+def make_star_building(name, R, kind, H=G):
+    """A six-pointed star building of living marble (tips at radius R), stacking every 400. kind: base (doorway in
+    a front face, roots at the tips), mid (a window in every face), plain. Wood floor at the top with a stair well.
+    Roof_Star_* of the same size sits on top."""
+    pc = Piece(name)
+    loop = PolyLoop(star_pts(R, STAR_ROT))
+    mids = star_face_mids(loop, R, STAR_ROT)
+    big = R > 450
+    lancet = dict(half=40 if big else 26, spring=250 if big else 220, rk=1.8, sill=120)
+    front = min(range(12), key=lambda i: abs((loop.ang[int(mids[i] / loop.L * loop.n) % loop.n] + math.pi / 2 + math.pi) % TAU - math.pi))
+    openings = []
+    for i, sm in enumerate(mids):
+        if kind == "base" and i == front:
+            openings.append(dict(s=sm, half=70 if big else 52, spring=230 if big else 180, rk=1.45, sill=0))
+        elif kind != "plain" or i % 2 == 0:
+            openings.append(dict(lancet, s=sm))
+    T = 60.0 if big else 44.0
+    grown_wall(pc, loop, H, T, openings, core_mat=WALL, strand_gap=17.0, periodic=True, planters=big, portal=(kind == "base"))
+    for i in range(6):  # tip buttresses: twisted marble ribs up every point
+        a = STAR_ROT + TAU * i / 6
+        r = loop.radius_at(a) + T / 2 - 2
+        c = [(r * math.cos(a), r * math.sin(a), z) for z in [H * j / 20 for j in range(21)]]
+        braid(pc, c, 9.0 if big else 6.0, n=3, turns=1.0, sr=8.0 if big else 6.0, phase=i)
+        if kind == "base":
+            rr = []
+            for j in range(10):
+                t = j / 9
+                rr.append(((r + 140 * t) * math.cos(a + 0.1 * math.sin(t * 3)), (r + 140 * t) * math.sin(a + 0.1 * math.sin(t * 3)), 70 * (1 - t) ** 2 - 4 * t))
+            tube(pc, rr, [16 * (1 - t) + 3 for t in [j / 9 for j in range(10)]], seg=8)
+    if kind == "base":
+        poly_slab(pc, loop, 0, 14, T / 2 - 2, TIM)
+    poly_slab(pc, loop, H - 14, H, T / 2 - 2, TIM, hole=150.0 if big else 0.0)
+    hull_ring(pc, loop, H, openings, T, n=48)
+    star_hulls(pc, R - T / 2, H - 14, H, STAR_ROT)
+    return pc.finish("Houses" if big else "Towers")
+
+
+def make_star_roof(name, R, z0=G):
+    """A star spire roof for the star buildings: six ridged points sweeping up to a slender needle, slate leaves,
+    marble ridge ribs on the points and in the notches, gold finial. Carries its own 400 lift like the other roofs."""
+    pc = Piece(name)
+    loop = PolyLoop(star_pts(R + 40, STAR_ROT))
+    Ro = R + 40
+    hk = max(1.0, (Ro / 462.0) ** 0.8)
+    table = [loop.radius_at(TAU * i / 360) / Ro for i in range(360)]
+
+    def sf(th):
+        f = (th % TAU) / TAU * 360
+        i = int(f) % 360
+        t = f - int(f)
+        return table[i] * (1 - t) + table[(i + 1) % 360] * t
+
+    base = dome_surface(Ro, Ro, z0, 900 * hk, 52, 2.0, 0.08)
+
+    def P(th, sv):
+        q = base(th, sv)
+        k = sf(th) ** (1 - sv)  # the star shape fades into a round needle near the tip
+        return Vector((q.x * k, q.y * k, q.z))
+
+    dome_solid(pc, P, 12, K=240, M=40)
+    dome_tiles(pc, P, Ro, Ro, cols=22.0)
+    for i in range(12):  # ridge ribs up every point and every notch
+        th = STAR_ROT + TAU * i / 12
+        prev = None
+        for j in range(0, 15):
+            sv = min(0.985, j / 14)
+            p = P(th, sv) + Vector((0, 0, 3))
+            if prev is not None:
+                seg_block(pc, WALL, prev, p, 11 if i % 2 == 0 else 7, 9, bevel=2.2, lump=0.4, res=40, chips=0.8)
+            prev = p
+        if i % 2 == 0:  # an up-curled leaf tip at each point
+            p0 = P(th, 0.0)
+            d = Vector((math.cos(th), math.sin(th), 0))
+            tube(pc, [p0, p0 + d * 30 + Vector((0, 0, 20)), p0 + d * 44 + Vector((0, 0, 60))], [10, 7, 2], seg=8, mat=WALL)
+            finial(pc, (p0 + d * 44).z + 50, 6, 60)
+    finial(pc, P(0, 0.995).z - 6, 16, 240)
+    pc.hull_box(-Ro * 0.6, Ro * 0.6, -Ro * 0.6, Ro * 0.6, z0, z0 + 30)
+    return pc.finish("Roofs")
+
+
+
 def make_hollow_platform(name="SM_Elf_Hollow_Tree_Platform"):
     """Top of a hollow tree that flares out into a big round deck (R=700) at +400, held by braided branches.
     House_Hall_Shell (1200x800) or House_Small_Shell sit on the deck; a railing runs round its edge."""
@@ -3678,6 +3886,12 @@ def build_all(only=None):
         ("SM_Elf_Spire_Tower", make_spire_tower),
         ("SM_Elf_Pod_House", make_pod_house),
         ("SM_Elf_Crescent_Wing_45", make_crescent_wing),
+        ("SM_Elf_Star_Hall_Base", lambda: make_star_building("SM_Elf_Star_Hall_Base", 600.0, "base")),
+        ("SM_Elf_Star_Hall_Mid", lambda: make_star_building("SM_Elf_Star_Hall_Mid", 600.0, "mid")),
+        ("SM_Elf_Star_Tower_Base", lambda: make_star_building("SM_Elf_Star_Tower_Base", 320.0, "base")),
+        ("SM_Elf_Star_Tower_Mid", lambda: make_star_building("SM_Elf_Star_Tower_Mid", 320.0, "mid")),
+        ("SM_Elf_Roof_Star_1200", lambda: make_star_roof("SM_Elf_Roof_Star_1200", 600.0)),
+        ("SM_Elf_Roof_Star_640", lambda: make_star_roof("SM_Elf_Roof_Star_640", 320.0)),
         ("SM_Elf_Roof_Swept_1600", lambda: make_dome_roof("SM_Elf_Roof_Swept_1600", GR, GR, "swept")),
         ("SM_Elf_Roof_LeafGable_1600", lambda: make_dome_roof("SM_Elf_Roof_LeafGable_1600", GR, GR, "lotus")),
     ]
@@ -3857,6 +4071,7 @@ def main():
          [N("Hollow_Tree_Base"), N("Hollow_Tree_Door"), N("Hollow_Tree_Platform"), N("House_Hall_Shell"), N("Roof_LeafGable_1200x800")],
          [N("Hollow_Tree_Base"), N("Hollow_Tree_Mid"), N("Hollow_Tree_Mid"), N("Roof_LeafGable_800x800")], [N("Hollow_Tree_Base"), N("Hollow_Tree_Branch_Deck")]],
         [[N("Hollow_Tree_Hall_Base"), N("Hollow_Tree_Hall_Mid"), N("Roof_Swept_1200x800")], [N("Hollow_Tree_Hall_Base"), N("Hollow_Tree_Hall_Door"), N("House_Hall_Shell"), N("Roof_LeafGable_1200x800")], [N("Hollow_Tree_Base"), N("Hollow_Tree_Door"), N("Roof_Canopy_800x800")]],
+        [[N("Star_Hall_Base"), N("Star_Hall_Mid"), N("Roof_Star_1200")], [N("Star_Hall_Base"), N("Roof_Star_1200")], [N("Star_Tower_Base"), N("Star_Tower_Mid"), N("Star_Tower_Mid"), N("Roof_Star_640")], [N("Star_Tower_Base"), N("Roof_Star_640")]],
         [N("Spire_Tower"), N("Pod_House"), N("Crescent_Wing_45"), [N("House_Small_Shell"), N("Roof_Swept_800x800")], [N("House_Small_Shell"), N("Roof_LeafGable_800x800")], [N("Tower_Base"), N("Tower_Mid"), N("Tower_Spire")]],
         [N("Nave_High_800"), N("Nave_High_800"), N("Arcade_High_400"), N("Arcade_High_400"), N("Wall_High_Window"), [N("Pavilion_Round"), N("Roof_LeafGable_800x800")], N("Grand_Arch_800")],
         [[N("Giant_Tree_Base"), N("Giant_Tree_Mid"), N("Giant_Tree_Door"), N("Roof_LeafGable_1600")], [N("Giant_Tree_Base"), N("Giant_Tree_Door"), N("Roof_Swept_1600")]],

@@ -68,3 +68,7 @@ Wall styles: Wall_Grown_Woven (wattle), Wall_Grown_Lattice (open trellis), Wall_
 - Roofs: Swept = slender bell spire with up-curled eaves; LeafGable = ogee petal spire with 8 lobes; marble ribs, tall gold finials, blue-green slate preview. Tower_Spire and Tower_Top reshaped to match. Code: roof_shape()/roof_body().
 - Living marble is now the default for every piece (Piece.marble/marble_all); doors, floors, planters and plank decks stay wood (box(..., wood=True), block()).
 - New shapes: Spire_Tower (swelling tower, ring balcony at 800, spire to ~2300), Pod_House (teardrop pod on a twisted stem, door/landing at +420), Crescent_Wing_45 (45 deg of a R=1000 ring, 800 high; pivot at ring centre, 8 copies close a courtyard). Helpers: lathe_house(), Arc.
+
+## v16 (2026-12-16): six-pointed star buildings
+- Star_Hall_Base/Mid (tips at R=600, 12 m point to point), Star_Tower_Base/Mid (R=320), Roof_Star_1200 / Roof_Star_640 (six ridged points sweeping into a needle). Tips at 0,60,... deg; a notch faces -Y; doorway in a front face. Stack every 400; wood floor at each top.
+- Helpers: PolyLoop (any polygon plan with the Loop interface, corners rounded), star_pts(), poly_slab(), star roof via a star-shaped scale on dome_surface. hull_ring(n=).
