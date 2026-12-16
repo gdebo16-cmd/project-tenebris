@@ -37,6 +37,127 @@ def S(n):
     return 'SM_WM_' + n
 
 
+def rock(x0, y0, z0, x1, y1, z1, col=(0.46, 0.43, 0.39)):
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2))
+    ob = bpy.context.active_object
+    ob.scale = (x1 - x0, y1 - y0, z1 - z0)
+    m = bpy.data.materials.new('rock')
+    m.use_nodes = True
+    b = m.node_tree.nodes['Principled BSDF']
+    b.inputs['Base Color'].default_value = (*col, 1)
+    b.inputs['Roughness'].default_value = 0.9
+    ob.data.materials.append(m)
+    return ob
+
+
+if which == 'citadel2':
+    pi = math.pi
+    Z = 14.0
+    studio.setup((1800, 1000), 56, sun=(-38, 0, 30), strength=5.0)
+    studio.ground(800, (0.34, 0.33, 0.3))
+    rock(-60, -4.6, 0, 60, 60, Z)
+    rock(-60, -90, 0, 60, -20.2, Z)
+    inst(S('Citadel_Tower_Gatehouse_10m'), (0, 0, Z))
+    inst(S('Citadel_Tower_Chamber_6m'), (0, 0, Z + 10))
+    inst(S('Citadel_Tower_Top_Pavilion'), (0, 0, Z + 16))
+    inst(S('Citadel_Bridge_Arch_16m'), (0, -12.0, Z), pi / 2)
+    inst(S('Citadel_Wall_8m'), (-8, 0, Z))
+    inst(S('Citadel_Wall_Postern_8m'), (-16, 0, Z))
+    inst(S('Citadel_Wall_4m'), (-22, 0, Z))
+    inst(S('Citadel_Tower_Stair_10m'), (-28, 0, Z))
+    inst(S('Citadel_Tower_Chamber_6m'), (-28, 0, Z + 10))
+    inst(S('Citadel_Tower_Top_Battlement'), (-28, 0, Z + 16))
+    inst(S('Citadel_Wall_8m'), (-36, 0, Z))
+    inst(S('Citadel_Wall_8m'), (8, 0, Z))
+    inst(S('Citadel_Wall_8m'), (16, 0, Z))
+    inst(S('Citadel_Tower_Base_10m'), (24, 0, Z))
+    inst(S('Citadel_Tower_Chamber_6m'), (24, 0, Z + 10))
+    inst(S('Citadel_Tower_Top_Pavilion'), (24, 0, Z + 16))
+    inst(S('Citadel_Wall_8m'), (32, 0, Z))
+    for x in (-10, 10, -20, 18):
+        inst(S('Citadel_Banner_Gold'), (x, 0.4, Z + 10))
+    cam = os.environ.get('CAM', '-30,-62,26;0,0,22;30').split(';')
+    studio.camera(tuple(map(float, cam[0].split(','))), tuple(map(float, cam[1].split(','))), float(cam[2]))
+    studio.render(out)
+    sys.exit(0)
+
+if which == 'palace2':
+    pi = math.pi
+    studio.setup((1800, 1000), 56, sun=(-38, 0, 30), strength=5.0)
+    studio.ground(400, (0.42, 0.4, 0.36))
+    for x, n in ((-16, 'Palace_Wall_8m'), (-8, 'Palace_Wall_8m'), (0, 'Palace_Wall_Balcony_8m')):
+        inst(S(n), (x, 0, 0))
+        inst(S('Palace_Cornice_8m'), (x, 0, 12))
+        inst(S('Palace_Roof_Terrace_8m'), (x, 8, 13.8))
+    inst(S('Palace_Corner_In'), (8, 0, 0), -pi / 2)
+    inst(S('Palace_Cornice_Corner_In'), (8, 0, 12), -pi / 2)
+    inst(S('Palace_Wall_Balcony_8m'), (8, -8, 0), -pi / 2)
+    inst(S('Palace_Cornice_8m'), (8, -8, 12), -pi / 2)
+    inst(S('Palace_Wall_8m'), (8, -16, 0), -pi / 2)
+    inst(S('Palace_Cornice_8m'), (8, -16, 12), -pi / 2)
+    for x in (-16, -8):
+        inst(S('Palace_Stoa_8m'), (x, -5.6, 0))
+    cam = os.environ.get('CAM', '-6,-46,9;-4,-4,8;30').split(';')
+    studio.camera(tuple(map(float, cam[0].split(','))), tuple(map(float, cam[1].split(','))), float(cam[2]))
+    studio.render(out)
+    sys.exit(0)
+
+if which == 'olyint2':
+    pi = math.pi
+    studio.setup((1800, 1000), 56, sun=(30, 0, 40), strength=1.2)
+    studio.ground(200, (0.5, 0.47, 0.42))
+    for x in (-8, 0, 8):
+        for y in (-8, 0, 8, 16):
+            n = 'OlyInt_Floor_8x8'
+            if x == 0 and y == 0:
+                n = 'OlyInt_Pool_8x8'
+            elif x == 0 and y == 16:
+                n = 'OlyInt_Floor_8x8_Sunburst'
+            elif x == 0:
+                n = 'OlyInt_Floor_8x8_KeyBorder'
+            inst(S(n), (x, y, 0))
+    for sx in (-1, 1):
+        for y in (-8, 0, 8, 16):
+            inst(S('OlyInt_Colonnade_TwoTier_8m'), (sx * 8, y, 0), -sx * pi / 2)
+            lower = 'OlyInt_Wall_8m'
+            if y == 0:
+                lower = 'OlyInt_Wall_Door_8m'
+            elif y == 8:
+                lower = 'OlyInt_Archway_8m'
+            inst(S(lower), (sx * 12.8, y, 0), sx * pi / 2)
+            inst(S('OlyInt_Wall_Window_8m'), (sx * 12.8, y, 6), sx * pi / 2)
+        inst(S('OlyInt_Balcony_Overlook'), (sx * 7.4, 4.0, 6.0), -sx * pi / 2)
+        inst(S('OlyInt_Drape_Swag_8m'), (sx * 8, 12.0, -0.3), pi / 2)
+        inst(S('OlyInt_Table_Banquet_6m'), (sx * 10.2, -4.0, 0), pi / 2)
+    for x, n in ((-12, 'OlyInt_Wall_8m'), (-4, 'OlyInt_Wall_Niche_8m'), (4, 'OlyInt_Wall_8m'), (12, 'OlyInt_Wall_8m')):
+        inst(S(n), (x, 20.4, 0))
+        inst(S('OlyInt_Wall_Window_8m' if abs(x) == 4 else 'OlyInt_Wall_8m'), (x, 20.4, 6))
+    inst(S('OlyInt_Stairs_Cantilever_6m'), (12.4, 20.0, 0), pi)
+    for x in (-4, 4):
+        for y in (-8, 8, 16):
+            inst(S('OlyInt_Ceiling_Coffered_8x8'), (x, y, 12))
+    inst(S('OlyInt_Ceiling_Oculus_8x8'), (0, 0, 12))
+    for sx in (-1, 1):
+        inst(S('OlyInt_Ceiling_Coffered_8x8'), (sx * 8, 0, 12))
+        for y in (-8, 0, 8, 16):
+            inst(S('OlyInt_Ceiling_Coffered_8x8'), (sx * 10.2, y, 12.4))
+    inst(S('OlyInt_Throne_Olympian'), (0, 16.5, 0))
+    inst(S('OlyInt_Throne_Canopy'), (0, 16.5, 0))
+    for sx in (-1, 1):
+        inst(S('OlyInt_Lampstand_Gold'), (sx * 5.0, 6.0, 0))
+    for (x, y, z, e) in ((0, 14, 10, 700), (0, 2, 10, 500), (0, -8, 10, 400)):
+        ld = bpy.data.lights.new('area', 'AREA')
+        ld.energy = e
+        ld.size = 10
+        ld.color = (1.0, 0.92, 0.8)
+        lo = bpy.data.objects.new('area', ld)
+        bpy.context.scene.collection.objects.link(lo)
+        lo.location = (x, y, z)
+    cam = os.environ.get('CAM', '0,-11.5,4.2;0,18,5.2;20').split(';')
+    studio.camera(tuple(map(float, cam[0].split(','))), tuple(map(float, cam[1].split(','))), float(cam[2]))
+    studio.render(out)
+    sys.exit(0)
+
 if which == 'stairs':
     pi = math.pi
     studio.setup((1800, 1000), 48, sun=(-30, -20, 35), strength=4.5)
@@ -68,7 +189,6 @@ if which == 'olyint':
             inst(S('OlyInt_Colonnade_TwoTier_8m'), (sx * 8, y, 0), -sx * pi / 2)
             for z in (0, 6):
                 inst(S('OlyInt_Wall_8m' if (y != 0 or z) else 'OlyInt_Wall_Door_8m'), (sx * 12.8, y, z), sx * pi / 2)
-        inst(S('OlyInt_Colonnade_TwoTier_8m'), (sx * 8, 20 - 4 + 8, 0), -sx * pi / 2) if False else None
     for x, n in ((-12, 'OlyInt_Wall_8m'), (-4, 'OlyInt_Wall_Niche_8m'), (4, 'OlyInt_Wall_Niche_8m'), (12, 'OlyInt_Wall_8m')):
         inst(S(n), (x, 20.4, 0))
         inst(S('OlyInt_Wall_8m'), (x, 20.4, 6))

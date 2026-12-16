@@ -96,3 +96,19 @@ Preview: `python preview_hero.py olyint out.jpg`.
 
 Weak spots of the castle/interior sets: heavy (fortress and palace walls 170k - 620k vertices; Nanite), marble is still the stand-in shader,
 the tiled roofs are height fields (cover tiles are not separate pieces), throne carving is shallow, stair collision is hulls per few steps.
+
+## Round 2 (`pieces_round2.py`, same groups), after Gabe: "Perfect. Expand on it"
+Citadel (`citadel`): Wall_4m (half bay), Wall_Postern_8m (side door, bronze leaf), Tower_Gatehouse_10m (3.6 m passage straight through the tower,
+voussoirs both faces, key frieze), Tower_Stair_10m (square-newel stair inside the tower: 8 flights with corner landings, two turns to the deck,
+balustraded deck opening), Tower_Top_Pavilion (eight Ionic columns, balustrade, key entablature, tiled pyramid roof, gold finial; sits at z 16),
+Bridge_Arch_16m (deck z 0, 14 m arch springing at z -8, half piers to z -14; two end to end make a full pier), Banner_Gold (8 m pole, swallow-tail
+banner, gold border and sun; fabric slot).
+Palace (`palace`): Corner_In + Cornice_Corner_In (mitred re-entrant corner, legs 4 m along -y and +x, outside faces +x and -y), Wall_Balcony_8m
+(glazed upper door, balcony on two scrolled consoles), Stoa_8m (courtyard colonnade bay: Ionic column on the pivot, coffered ceiling, lean-to tiled
+roof back to a wall at y = 5), Roof_Terrace_8m (flat paved roof over the 16 m span, balustrades and urns on the cornices), Approach_Stair_16m
+(10 m wide, rises 2.4 m = two Olympus terraces, sloping cheeks, pedestals with gold fire bowls).
+Interiors (`olympus_int`): Wall_Window_8m, Archway_8m (4 m round arch, walk-through), Ceiling_Oculus_8x8 (4 m open oculus), Pool_8x8 (sunken
+impluvium, water on the glass slot, steps, key border, fountain), Throne_Canopy (baldachin over the throne dais: four Ionic columns, sagging
+cloth, scalloped valances with gold fringe), Balcony_Overlook (half-round balcony on a corbel for the gallery front), Stairs_Cantilever_6m (floating
+treads out of a wall, gold rods and rail), Table_Banquet_6m, Drape_Swag_8m (swag and tails between two columns, gold rod and tassels).
+Previews: `python preview_hero.py citadel2|palace2|olyint2 out.jpg`.

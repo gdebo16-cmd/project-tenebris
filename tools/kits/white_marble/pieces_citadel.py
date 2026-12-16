@@ -200,7 +200,7 @@ def wall_stair(P):
 GATE_HOLE = dict(cx=8.0, w=5.0, vb=0.0, vs=5.0)
 
 
-def voussoirs(P, cx, vs, r0, r1, yface, sign, n=15, proud=0.07, depth=0.5, gold_key=True):
+def voussoirs(P, cx, vs, r0, r1, yface, sign, n=15, proud=0.07, depth=0.5, gold_key=True, keystone=True):
     rot = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]]) if sign < 0 else np.array([[1, 0, 0], [0, 0, 1], [0, 1, 0]])
     P.push(rot=rot, move=(cx, yface - sign * depth, vs))
     gap = 0.012 / r1
@@ -211,6 +211,8 @@ def voussoirs(P, cx, vs, r0, r1, yface, sign, n=15, proud=0.07, depth=0.5, gold_
         a1 = math.pi * (k + 1) / n - gap
         P.lathe([(r0, 0.0), (r1, 0.0), (r1, depth + proud), (r0, depth + proud)], 'trim', seg=6, theta0=a0, theta1=a1, loop=True)
     P.pop()
+    if not keystone:
+        return
     # keystone, standing proud and taller, with a gold rosette
     keystone_block(P, cx, vs + r1 - 0.05, yface, sign, w=0.62, h=1.15)
 
