@@ -28,6 +28,8 @@ from elf_kit import (G, TAU, WALL, ROOF, TIM, METAL, FOLI, BAN, GLASS, Piece, Li
                      dome_tiles, dome_ribs, dome_tails, big_tracery, curved_wall)
 from hmap import plait, scroll_panel, HMap  # noqa: E402
 
+TIM = WALL  # nothing brown in the castle set: timber slots become living marble
+
 HEIGHT = {}  # piece name -> height used to stack it in preview sheets (default 400)
 
 
@@ -76,7 +78,7 @@ def marble_strand_radius(R, u, flare=1.0):
     return 1.0 + 0.9 * flare * max(0.0, 1 - u / 0.14) ** 2 + 0.28 * max(0.0, (u - 0.86) / 0.14) ** 2
 
 
-def marble_trunk(pc, x, y, z0, z1, R, strands=6, turns=1.0, flare=1.0, roots=True, leaves=True, rfn=None, mat=WALL, sprig=True, phase=None, nroots=6, root_reach=3.6, root_k=0.62):
+def marble_trunk(pc, x, y, z0, z1, R, strands=6, turns=1.0, flare=1.0, roots=True, leaves=True, rfn=None, mat=WALL, sprig=True, phase=None, nroots=6, root_reach=3.6, root_k=0.34):
     """A living marble tree trunk: polished marble strands twisted round a marble core, spreading marble roots at the foot, gold-green
     leaves at the top. Reads as a tree carved from one block of veined marble that is still growing."""
     rng = pc.rng
@@ -226,3 +228,10 @@ def render_scene(path, placements, cam_loc, cam_target, lens=28, res=(2400, 1500
     sc.render.filepath = path
     sc.render.image_settings.file_format = "PNG"
     bpy.ops.render.render(write_still=True)
+
+
+def deep_tracery(pc, half, sill, spring, rk, lights, y_off):
+    """Tracery with depth: the elf kit's main glass layer (y=0) plus a second, finer layer of lancets standing proud of it
+    (y_off, twice the lights), so the window reads as two nested frames with a shadowed gap between them."""
+    big_tracery(pc, half, sill, spring, rk, y=0.0, lights=lights)
+    big_tracery(pc, half - 6, sill + 6, spring, rk, y=y_off, lights=lights * 2)

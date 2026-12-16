@@ -39,6 +39,13 @@ and living marble trees: twisted marble strands with spreading roots, sprigs and
 `finalize_meshes()` recalculates normals outward on every mesh and asserts UVs exist before export. Each FBX carries `UCX_` collision hulls and the baked vertex colour `Shade`
 (R crevice light, G edge wear, B moss/dust). Preview materials are stand-ins: Unreal swaps by slot name.
 
+## Update 2026-12-16 (v15 style pass)
+- Tree crowns are now v15 petal-spire roofs on a short marble drum (no branch crowns); tower spires are the v15 bell spire / petal spire with gold finials.
+- Six-pointed star towers (Gabe: "still all cylinders"): `Tower_Star_Door/Base/Mid/Top/Spire` (plan R 360 / 205, 12 faces, marble tree at every point, six-lobed spire). Stack every 400 like the round ones.
+- Vault bay: each pillar capital sends a fan of limbs that fork twice into twigs (branching web) under the marble shell.
+- Roots slimmed (root_k 0.34 default, 0.17 on the big trees). Window tracery is two nested layers (`deep_tracery`).
+- Nothing brown: timber slots are marble, door leaves marble, the brown royal bed/chest/wardrobe are gone, chamber walls are marble ashlar (`hall_wall` kinds c_*).
+
 ## Known weak spots
-Marble tree crown is sparse (few limbs); roots on the biggest trees still read thick. Preview shaders are stand-ins (blotchy marble). Palace roof is the plain elf gable roof.
-Great hall window uses flat glass panes behind the tracery. Spiral stair treads are plain wedges (no carved edges yet).
+Preview shaders are stand-ins (blotchy marble). Vault is still a shell under the web (not fully open). Palace roof is the plain elf gable roof. Great window glass is flat behind the tracery.
+Spiral stair treads are plain wedges. Contact sheets crop wide rows: use the assembled pictures in preview/. Star tower plan is not on the palace/gate pieces (they stay rectangular).

@@ -36,6 +36,9 @@ SPEC = {
     "window": ([], [(100, 48, 250, 520, 1.75), (300, 48, 250, 520, 1.75)], [(200, 26, 18)]),
     "postern": ([], [(200, 62, 0, 250, 1.5)], [(50, 22, 15), (350, 22, 15)]),
     "gate": ([], [(400, 215, 0, 300, 0.7)], [(46, 40, 26), (754, 40, 26)]),
+    "star_plain": ([(106, 45, 40, 170, 1.2)], [], []),
+    "star_window": ([], [(106, 36, 100, 190, 1.0)], []),
+    "star_door": ([], [(106, 58, 0, 150, 1.0)], []),
     "palace": ([(150, 85, 70, 560, 1.0), (650, 85, 70, 560, 1.0)], [], [(400, 36, 24)]),
     "palace_window": ([], [(400, 215, 250, 760, 0.6)], [(60, 34, 22), (740, 34, 22)]),
 }
@@ -117,7 +120,7 @@ def castle_wall(pc, W, H, T, kind):
                 braid(pc, [Vector((x_, sgn * (T / 2 + 10), z_)) for x_, z_ in densify(opening_outline(cx, h + 16, sp, b - 10, rk), 14.0)], 9.0, n=3,
                       turns=12.0, sr=6.0, phase=cx, mat=WALL, core=False)
             pc.push(Matrix.Translation((cx, 0, 0)))
-            big_tracery(pc, h, b, sp, rk, y=0.0, lights=3)
+            deep_tracery(pc, h, b, sp, rk, 3, -10.0)
             pc.pop()
         elif kind == "gate":  # a gold portcullis, raised a little, and braided ribs framing the passage
             for sgn in (-1, 1):
@@ -394,25 +397,152 @@ def make_tower_belvedere(name="SM_ElfCastle_Tower_Round_Belvedere"):
     return pc.finish("Towers")
 
 
-def spire(pc, A, Ht, ribs=8, tails=44, flick=30, power=1.25):
-    P_ = dome_surface(A, A, 0, Ht, flick, power, 0.0)
-    dome_solid(pc, P_, 12, K=80, M=34)
+def spire(pc, A, Ht, ribs=8, tails=44, kind="bell", lobes=(0, 0.0)):
+    """v15 elf roofs: bell = slender bell spire with up-curled eaves; petal = ogee petal spire with eight lobes. Slate leaf tiles,
+    marble ribs spiralling up, gold finial (same profiles as the elf kit's roof_shape)."""
+    if kind == "bell":
+        P_ = dome_surface(A, A, 0, Ht, 58, 2.15, 0.0, lobes=lobes)
+    else:
+        P_ = dome_surface(A, A, 0, Ht * 1.08, 46, 1.9, 0.34, lobes=lobes if lobes[0] else (8, 0.07))
+    dome_solid(pc, P_, 12, K=96, M=34)
     dome_tiles(pc, P_, A, A)
     for k in range(ribs):
         c = []
         for i in range(34):
             sv = 0.02 + 0.95 * i / 33
-            c.append(P_(TAU * k / ribs + 1.2 * sv, sv) + Vector((0, 0, 6)))
+            c.append(P_(TAU * k / ribs + 1.0 * sv, sv) + Vector((0, 0, 6)))
         tube(pc, c, [9 - 7 * i / 33 for i in range(34)], seg=7, mat=WALL)
         for sv_i in (8, 16, 24):
             leaf_cluster(pc, c[sv_i], Vector((math.cos(TAU * k / ribs), math.sin(TAU * k / ribs), 0.8)), count=5, size=14)
     dome_tails(pc, P_, tails)
-    finial(pc, P_(0, 0.995).z - 6, 14, 160)
+    finial(pc, P_(0, 0.995).z - 6, 16, 220)
+
+
+# ---------------------------------------------------------------- six-pointed star towers (plan = 6 outer points, 6 inner corners)
+SR_OUT, SR_IN, ST = 360.0, 205.0, 60.0
+
+
+def star_plan(ro=SR_OUT, ri=SR_IN, k=6):
+    return [((ro if i % 2 == 0 else ri) * math.cos(math.pi * i / k), (ro if i % 2 == 0 else ri) * math.sin(math.pi * i / k)) for i in range(2 * k)]
+
+
+def plan_prism(pc, pts, z0, z1, mat):
+    """A closed slab whose plan is the polygon `pts` (works for the concave star)."""
+    bm = pc.bm
+    lo = [pc.v((x, y, z0)) for x, y in pts]
+    hi = [pc.v((x, y, z1)) for x, y in pts]
+    n = len(pts)
+    for vs in (hi, lo[::-1]):
+        try:
+            f = bm.faces.new(vs)
+            f.material_index = mat
+        except ValueError:
+            pass
+    for i in range(n):
+        j = (i + 1) % n
+        try:
+            f = bm.faces.new((lo[i], lo[j], hi[j], hi[i]))
+            f.material_index = mat
+        except ValueError:
+            pass
+    pc.fix_since_mark()
+
+
+def star_walls(pc, H, kind_for_edge, plain_h=None):
+    """Twelve marble wall faces round the star, each a castle_wall (arches, windows or the door), outside facing out."""
+    P_ = star_plan()
+    n = len(P_)
+    for i in range(n):
+        (x0, y0), (x1, y1) = P_[i], P_[(i + 1) % n]
+        L = math.hypot(x1 - x0, y1 - y0)
+        ang = math.atan2(y1 - y0, x1 - x0)
+        ext = 44.0
+        ux, uy = math.cos(ang), math.sin(ang)
+        pc.push(Matrix.Translation((x0 - ux * ext, y0 - uy * ext, 0)) @ Matrix.Rotation(ang, 4, "Z"))
+        pc.push(Matrix.Translation((ext, 0, 0)))
+        spec = kind_for_edge(i)
+        if plain_h:
+            box(pc, (-ext, -ST / 2 + 10, 0), (L + ext, ST / 2 - 10, plain_h), WALL)
+            stone_relief(pc, -ext, L + ext, 14, plain_h - 10, -ST / 2, -1, (), res=18.0, depth=12.0, proud=5.0, margin=6.0, fine=False)
+        else:
+            SPEC_KEY = spec
+            castle_wall_star(pc, L, H, ST, SPEC_KEY)
+        pc.pop()
+        pc.pop()
+
+
+def castle_wall_star(pc, L, H, T, kind):
+    castle_wall(pc, L, H, T, kind)
+
+
+def star_trunks(pc, H, roots=False):
+    for k in range(6):
+        a = TAU * k / 6
+        x, y = (SR_OUT + 40) * math.cos(a), (SR_OUT + 40) * math.sin(a)
+        marble_trunk(pc, x, y, 0, H, 32, strands=6, turns=1.0, rfn=lambda u: 1.0, roots=roots, leaves=False, sprig=False, phase=0.7 * k, nroots=3, root_reach=1.4, root_k=0.2)
+
+
+def make_tower_star(name, kind):
+    pc = Piece(name)
+    H = G
+    def edge(i):
+        if kind == "door":
+            return "star_door" if i == 5 else "star_plain"
+        if kind == "mid":
+            return "star_window" if i % 2 == 1 else "star_plain"
+        return "star_plain"
+    star_walls(pc, H, edge)
+    star_trunks(pc, H, roots=(kind in ("door", "base")))
+    plan = star_plan(SR_OUT + 30, SR_IN + 10)
+    pc.hull_pts([(x, y, z) for x, y in star_plan()[::2] for z in (0, H)])
+    HEIGHT[name] = H
+    return pc.finish("Towers")
+
+
+def make_tower_star_top(name="SM_ElfCastle_Tower_Star_Top"):
+    """Battlement for the star tower: the wall goes on 190 more, then a corbelled star ring with leaf merlons on every face."""
+    pc = Piece(name)
+    star_walls(pc, 0, lambda i: "star_plain", plain_h=190.0)
+    star_trunks(pc, 168)
+    for k in range(6):
+        a = TAU * k / 6
+        cap(pc, (SR_OUT + 40) * math.cos(a), (SR_OUT + 40) * math.sin(a), 168, 32)
+    ring = star_plan(SR_OUT + 130, SR_IN + 80)
+    plan_prism(pc, ring, 168, 204, WALL)
+    n = len(ring)
+    for i in range(n):  # parapet: a low wall and leaf merlons along every face of the ring
+        (x0, y0), (x1, y1) = ring[i], ring[(i + 1) % n]
+        L = math.hypot(x1 - x0, y1 - y0)
+        ang = math.atan2(y1 - y0, x1 - x0)
+        pc.push(Matrix.Translation((x0, y0, 0)) @ Matrix.Rotation(ang, 4, "Z"))
+        block(pc, WALL, (L / 2, -18, 226), (L + 1, 28, 44), bevel=3.0, lump=0.6, res=18, wonky=0.4, chips=1.0)
+        m = max(2, int(L / 46))
+        for j in range(m):
+            cx = L * (j + 0.5) / m
+            pc.push(Matrix.Translation((cx, -18, 0)))
+            poly_extrude(pc, [(u, 246 + v) for u, v in leaf_poly(L / m * 0.62, 120)], -14, 14, WALL)
+            pc.pop()
+        pc.pop()
+    pc.hull_pts([(x, y, z) for x, y in ring[::2] for z in (150, 250)])
+    HEIGHT[name] = 330
+    return pc.finish("Towers")
+
+
+def make_tower_star_spire(name="SM_ElfCastle_Tower_Star_Spire"):
+    """A six-lobed bell spire: the eave is a six-pointed star that matches the tower plan, drawn up to a gold finial."""
+    pc = Piece(name)
+    pc.push(Matrix.Translation((0, 0, 0)))
+    spire(pc, 330.0, 1050.0, ribs=6, tails=0, kind="bell", lobes=(6, 0.30))
+    pc.pop()
+    pc.hull_pts([(x, y, z) for x, y in star_plan(SR_OUT + 60, SR_IN)[::2] for z in (0, 30)])
+    HEIGHT[name] = 1150
+    return pc.finish("Towers")
+
 
 
 def make_tower_spire_round(name="SM_ElfCastle_Tower_Round_Spire"):
     pc = Piece(name)
-    spire(pc, TR + 70, 1000.0)
+    spire(pc, TR + 70, 1000.0, kind="bell")
     pc.hull_box(-TR, TR, -TR, TR, 0, 30)
     HEIGHT[name] = 1100
     return pc.finish("Towers")
@@ -421,7 +551,7 @@ def make_tower_spire_round(name="SM_ElfCastle_Tower_Round_Spire"):
 def make_needle(name="SM_ElfCastle_Spire_Needle"):
     """A slender needle spire (R 130) for pinnacles on the keep and gatehouse."""
     pc = Piece(name)
-    spire(pc, 150.0, 900.0, ribs=6, tails=26, flick=18, power=1.7)
+    spire(pc, 170.0, 900.0, ribs=8, tails=30, kind="petal")
     pc.hull_box(-130, 130, -130, 130, 0, 30)
     HEIGHT[name] = 1000
     return pc.finish("Towers")
@@ -630,31 +760,20 @@ def make_marble_tree(name, kind):
     pc = Piece(name)
     R = 190.0
     if kind == "base":
-        marble_trunk(pc, 0, 0, 0, G, R, strands=18, turns=2 / 18, rfn=lambda u: 1.0 + 0.75 * max(0.0, 1 - u / 0.3) ** 2, roots=True, leaves=False, sprig=True, phase=0.0, nroots=9, root_reach=1.7, root_k=0.3)
+        marble_trunk(pc, 0, 0, 0, G, R, strands=18, turns=2 / 18, rfn=lambda u: 1.0 + 0.75 * max(0.0, 1 - u / 0.3) ** 2, roots=True, leaves=False, sprig=True, phase=0.0, nroots=9, root_reach=1.7, root_k=0.17)
     elif kind == "mid":
         marble_trunk(pc, 0, 0, 0, G, R, strands=18, turns=2 / 18, rfn=lambda u: 1.0, roots=False, leaves=False, sprig=True, phase=0.0)
-    else:
-        marble_trunk(pc, 0, 0, 0, 120, R, strands=18, turns=2 / 18, rfn=lambda u: 1.0, roots=False, leaves=False, sprig=False, phase=0.0)
+    else:  # crown = a petal-spire roof (v15) on a short marble drum: no branch crown
+        marble_trunk(pc, 0, 0, 0, 110, R, strands=18, turns=2 / 18, rfn=lambda u: 1.0, roots=False, leaves=False, sprig=False, phase=0.0)
+        pc.push(Matrix.Translation((0, 0, 100)))
+        spire(pc, R + 70, 900.0, ribs=8, tails=44, kind="petal")
+        pc.pop()
         rng = pc.rng
-        for k in range(7):
-            a = TAU * (k + rng.uniform(-0.2, 0.2)) / 7
-            d = Vector((math.cos(a), math.sin(a), 0))
-            L = rng.uniform(380, 520)
-            pts = []
-            for i in range(22):
-                t = i / 21
-                pts.append(Vector((0, 0, 100)) + d * (R * 0.6 + L * t ** 0.9) + Vector((0, 0, 60 * t + 280 * math.sin(t * 1.7) ** 1.5 * (0.6 + 0.4 * rng.random() * 0 + 0.4))))
-            braid(pc, pts, 42.0, n=4, turns=3.0, sr=22.0, mat=WALL, phase=a, rfn=lambda u: 1.0 - 0.55 * u)
-            for u in (0.3, 0.45, 0.6, 0.72, 0.85, 1.0):
-                p = pts[min(21, int(u * 21))]
-                leaf_cluster(pc, p, d + Vector((0, 0, 0.6)), count=26, size=32, spread=1.1)
-                for s_ in range(3):
-                    tw = [p, p + d * 40 + Vector((rng.uniform(-30, 30), rng.uniform(-30, 30), 40)), p + d * 90 + Vector((rng.uniform(-50, 50), rng.uniform(-50, 50), 70))]
-                    tube(pc, tw, [10, 7, 4], seg=6, mat=WALL, wobble=0.1)
-                    leaf_cluster(pc, tw[-1], d + Vector((0, 0, 0.8)), count=12, size=26, spread=1.2)
-        leaf_cluster(pc, (0, 0, 380), (0, 0, 1), count=40, size=36, spread=1.3)
+        for k in range(8):  # a collar of leaves where the roof meets the trunk
+            a_ = TAU * k / 8
+            leaf_cluster(pc, (R * 1.05 * math.cos(a_), R * 1.05 * math.sin(a_), 108), (math.cos(a_), math.sin(a_), 0.6), count=8, size=22, spread=1.0)
     pc.hull_box(-R, R, -R, R, 0, G if kind != "crown" else 120)
-    HEIGHT[name] = G
+    HEIGHT[name] = G if kind != "crown" else 1100
     return pc.finish("Trees")
 
 
@@ -739,6 +858,9 @@ for _k, _n in (("straight", "Wall_Straight_400x800"), ("window", "Wall_Window_40
 
 for _n, _k in (("Tower_Round_Door", "door"), ("Tower_Round_Base", "base"), ("Tower_Round_Mid", "mid")):
     JOBS.append((P + _n, lambda n=P + _n, k=_k: make_tower_round(n, k)))
+for _n, _k in (("Tower_Star_Door", "door"), ("Tower_Star_Base", "base"), ("Tower_Star_Mid", "mid")):
+    JOBS.append((P + _n, lambda n=P + _n, k=_k: make_tower_star(n, k)))
+JOBS += [(P + "Tower_Star_Top", make_tower_star_top), (P + "Tower_Star_Spire", make_tower_star_spire)]
 JOBS += [(P + "Tower_Round_Top", make_tower_top), (P + "Tower_Round_Belvedere", make_tower_belvedere),
          (P + "Tower_Round_Spire", make_tower_spire_round), (P + "Spire_Needle", make_needle),
          (P + "Wall_Walk_400", lambda: make_walk(P + "Wall_Walk_400")), (P + "Stairs_Wall_800", lambda: make_stairs_wall(P + "Stairs_Wall_800"))]
@@ -832,6 +954,7 @@ def LAYOUT(names):
         [N("Wall_Straight_400x800"), N("Wall_Window_400x800"), N("Wall_Postern_400x800"), N("Wall_Walk_400"), N("Stairs_Wall_800"), N("Gate_Arch_800x800"), N("Gate_Walk_800x400")],
         [[N("Tower_Round_Door"), N("Tower_Round_Mid"), N("Tower_Round_Top")], [N("Tower_Round_Door"), N("Tower_Round_Mid"), N("Tower_Round_Belvedere")],
          [N("Tower_Round_Base"), N("Tower_Round_Mid"), N("Tower_Round_Spire")], N("Spire_Needle")],
+        [[N("Tower_Star_Door"), N("Tower_Star_Mid"), N("Tower_Star_Top")], [N("Tower_Star_Base"), N("Tower_Star_Mid"), N("Tower_Star_Spire")]],
         [N("Palace_Wall_Straight_800x1200"), N("Palace_Wall_GreatWindow_800x1200"), N("Palace_Arcade_Bay_800"), N("Palace_Pillar_800"), N("Palace_Pillar_Tall_1200"),
          N("Palace_Pillar_Vault_1200"), N("Palace_Buttress_Flying"), N("Palace_Roof_Gable_800")],
         [N("Stairs_Grand_Outer_800"), N("Bridge_Arch_800"), [N("Marble_Tree_Base"), N("Marble_Tree_Mid"), N("Marble_Tree_Crown")], N("Fountain_Marble_Tree"), N("Brazier_Marble"), N("Banner_Tall")],

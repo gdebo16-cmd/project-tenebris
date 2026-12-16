@@ -60,6 +60,15 @@ def hall_wall(pc, W, H, T, kind):
     elif kind == "great":
         windows = [(W * 0.5, 330, 140, 580, 0.42)]
         trunks = [34.0, W - 34.0]
+    elif kind == "c_straight":   # chamber walls: 400 high marble, same carving as the hall walls
+        arches = [(W * 0.25, 50, 40, 170, 1.0), (W * 0.75, 50, 40, 170, 1.0)]
+        trunks = [W * 0.5]
+    elif kind == "c_window":
+        windows = [(W * 0.5, 55, 90, 175, 1.0)]
+        trunks = [26.0, W - 26.0]
+    elif kind == "c_door":
+        windows = [(W * 0.5, 60, 0, 150, 1.0)]
+        trunks = [30.0, W - 30.0]
     elif kind == "gallery":   # open arcade at the gallery level: a wide archway through the wall at z 400
         arches = [(W * 0.25, 60, 60, 280, 1.5), (W * 0.75, 60, 60, 280, 1.5)]
         trunks = [W * 0.5]
@@ -97,7 +106,8 @@ def hall_wall(pc, W, H, T, kind):
     if kind not in ("door", "window") or True:
         carve_face(pc, "plait", (W / 2, ci, 56), (1, 0, 0), (0, 0, 1), (0, 1, 0), W, 56, seed=int(W) + 5, strands=2, scale=1.3)
     X.cornice(pc, W, H, T)
-    carve_face(pc, "scroll", (W / 2, T / 2 + 4, H - 116), (1, 0, 0), (0, 0, 1), (0, 1, 0), W - 8, 44, seed=int(W) + 11, scale=1.4)
+    if H >= 600:
+      carve_face(pc, "scroll", (W / 2, T / 2 + 4, H - 116), (1, 0, 0), (0, 0, 1), (0, 1, 0), W - 8, 44, seed=int(W) + 11, scale=1.4)
     for cx, h, b, sp, rk in arches:
         blind_arch(pc, cx, ci, 1, h, b, sp, rk, seed=int(cx) + 3)
     for (cx, h, b, sp, rk), o in zip(windows, wouts):
@@ -106,12 +116,12 @@ def hall_wall(pc, W, H, T, kind):
               phase=cx, mat=WALL, core=False)
         if kind == "great":
             pc.push(Matrix.Translation((cx, 0, 0)))
-            big_tracery(pc, h, b, sp, rk, y=0.0, lights=4)
+            deep_tracery(pc, h, b, sp, rk, 4, 12.0)
             pc.pop()
             block(pc, WALL, (cx, 0, b - 7), (2 * h + 40, T + 16, 18), bevel=3.0, lump=0.5, res=16, wonky=0.4, chips=1.4)
-        elif kind == "window":
+        elif kind in ("window", "c_window"):
             pc.push(Matrix.Translation((cx, 0, 0)))
-            big_tracery(pc, h, b, sp, rk, y=0.0, lights=2)
+            deep_tracery(pc, h, b, sp, rk, 2 if kind == "window" else 1, 10.0)
             pc.pop()
             block(pc, WALL, (cx, 0, b - 7), (2 * h + 30, T + 16, 16), bevel=3.0, lump=0.5, res=14, wonky=0.4, chips=1.4)
     for tx in trunks:
@@ -143,10 +153,13 @@ def make_hall_wall(name, kind, W=400.0, H=HH, T=80.0):
 
 
 def make_chamber_wall(name, kind):
-    """A 400 x 400 chamber wall: reuse the interior kit's grown lining, new name and the castle slots."""
-    ob = I.make_wall(name, kind)
+    """A 400 x 400 marble chamber wall: the hall wall's carved ashlar, scaled down (no brown bark lining)."""
+    pc = Piece(name)
+    pc.push(Matrix.Translation((-200, 0, 0)))
+    hall_wall(pc, 400.0, 400.0, 60.0, {"plain": "c_straight", "window": "c_window", "door": "c_door"}[kind])
+    pc.pop()
     X.HEIGHT[name] = 400
-    return ob
+    return pc.finish("Chamber_Walls")
 
 
 # ---------------------------------------------------------------- pillars, vaults, gallery
@@ -202,15 +215,43 @@ def make_vault_bay(name="SM_ElfCastleInt_Vault_Bay_800"):
     for t in range(2):
         pts = [Vector(((-S + 2 * S * i / m) if t == 0 else 0.0, 0.0 if t == 0 else (-S + 2 * S * i / m), 0)) for i in range(m + 1)]
         braid(pc, [Vector((p.x, p.y, f(p.x, p.y) - 2)) for p in pts], 8.0, n=2, turns=8, sr=6.0, mat=WALL, phase=t)
-    for sx in (-1, 1):
-        for tx, ty in ((0, sx * S * 0.55), (sx * S * 0.55, 0)):
-            for cx_, cy_ in ((-S, -S), (S, S), (-S, S), (S, -S)):
-                pts = []
-                for i in range(21):
-                    u = i / 20
-                    x, y = cx_ + (tx - cx_) * u, cy_ + (ty - cy_) * u
-                    pts.append((x, y, f(x, y) - 2 + 14 * math.sin(math.pi * u)))
-                tube(pc, pts, [4.6 - 1.4 * (i / 20) for i in range(21)], seg=6, mat=WALL, wobble=0.08)
+    # branching web: every pillar capital sends a fan of limbs up over the vault; each limb forks twice into thinner twigs
+    # that end in leaf sprigs, so the ceiling reads as the crowns of the four marble trees grown together.
+    rng = pc.rng
+
+    def surf(x, y, drop=5.0):
+        return Vector((x, y, f(x, y) - drop))
+
+    def limb(p0, p1, r0, depth, seed):
+        d = p1 - p0
+        L = math.hypot(d.x, d.y)
+        side = Vector((-d.y, d.x, 0)) / max(L, 1e-6)
+        k = max(8, int(L / 22))
+        pts, rad = [], []
+        for i in range(k + 1):
+            u = i / k
+            q = p0 + d * u + side * (14 * math.sin(u * math.pi * 2 + seed) * min(1.0, L / 300))
+            pts.append(surf(max(-S + 4, min(S - 4, q.x)), max(-S + 4, min(S - 4, q.y)), 3.0 + r0 * 0.7))
+            rad.append(max(2.0, r0 * (1 - 0.6 * u)))
+        if depth == 0 or r0 > 8:
+            braid(pc, pts, r0, n=3, turns=max(2.0, L / 70), sr=r0 * 0.62, mat=WALL, phase=seed)
+        else:
+            tube(pc, pts, rad, seg=6, mat=WALL, wobble=0.06)
+        if depth < 2:
+            for u, ang, sc in ((0.42, 0.55, 0.62), (0.72, -0.5, 0.55)):
+                base = pts[int(u * k)]
+                dd = d.normalized()
+                ca, sa = math.cos(ang), math.sin(ang)
+                dv = Vector((dd.x * ca - dd.y * sa, dd.x * sa + dd.y * ca, 0))
+                tip = base + dv * (L * sc)
+                limb(Vector((base.x, base.y, 0)), Vector((tip.x, tip.y, 0)), r0 * 0.55, depth + 1, seed + 1.7)
+        else:
+            tip = pts[-1]
+            leaf_cluster(pc, tip + Vector((0, 0, -6)), (0, 0, -1), count=5, size=13, spread=1.0)
+
+    for cx_, cy_ in ((-S, -S), (S, S), (-S, S), (S, -S)):
+        for tgt, r0 in (((0, 0), 11.0), ((cx_ * 0.08, cy_ * 0.62), 9.0), ((cx_ * 0.62, cy_ * 0.08), 9.0)):
+            limb(Vector((cx_ * 0.96, cy_ * 0.96, 0)), Vector((tgt[0], tgt[1], 0)), r0, 0, rng.uniform(0, 6))
     top = f(0, 0)
     block(pc, METAL, (0, 0, top - 8), (34, 34, 16), bevel=4.0, lump=0.6, res=6)
     leaf_cluster(pc, (0, 0, top - 20), (0, 0, -1), count=14, size=18, spread=1.0)
@@ -736,9 +777,6 @@ JOBS = [
     (P + "Wall_Chamber_Straight_400", lambda: make_chamber_wall(P + "Wall_Chamber_Straight_400", "plain")),
     (P + "Wall_Chamber_Window_400", lambda: make_chamber_wall(P + "Wall_Chamber_Window_400", "window")),
     (P + "Wall_Chamber_Door_400", lambda: make_chamber_wall(P + "Wall_Chamber_Door_400", "door")),
-    (P + "Bed_Royal", reuse(P + "Bed_Royal", I.make_bed, 200)),
-    (P + "Chest_Royal", reuse(P + "Chest_Royal", I.make_chest, 80)),
-    (P + "Wardrobe_Royal", reuse(P + "Wardrobe_Royal", I.make_wardrobe, 220)),
 ]
 
 
@@ -820,7 +858,7 @@ def SHEETS(names):
         [N("Floor_Marble_Slab_400"), N("Floor_Marble_Inlay_400"), N("Floor_Dais_Steps_800"), N("Carpet_Runner_400"), N("Gallery_Floor_400"), N("Gallery_Balustrade_400"),
          N("Stairs_Grand_Straight_400"), [N("Stairs_Spiral_Tree"), N("Stairs_Spiral_Tree")], N("Stairs_Sweep_Curved_180")],
         [N("Throne_Living_Tree"), N("Throne_Backdrop_Arch_800"), N("Table_Banquet_800"), N("Table_Council_Round"), N("Chair_High"), N("Bench_Hall_400"), N("Candelabra_Tall"),
-         N("Brazier_Stand_Tall"), N("Door_Grand_Double"), N("Bed_Royal"), N("Chest_Royal"), N("Wardrobe_Royal")],
+         N("Brazier_Stand_Tall"), N("Door_Grand_Double")],
         [N("Wall_Chamber_Straight_400"), N("Wall_Chamber_Window_400"), N("Wall_Chamber_Door_400")],
     ]
 
