@@ -53,3 +53,9 @@ Wall styles: Wall_Grown_Woven (wattle), Wall_Grown_Lattice (open trellis), Wall_
 - Inside: plank floor at each 400 top with a 175 stair well for Stairs_Grown_Spiral. Base has a ground floor, big doorway with portal, and spreading roots.
 - Platform: flares into a 700-radius deck at +400 (fits House_Hall_Shell). Branch_Deck: pivot at trunk centre, a limb carrying a 420-radius deck centred 880 out on +X, top at +400; turn it round the trunk.
 - Door: doorway at floor level to step out onto walkways/bridges/Branch_Deck.
+
+## v13 (2026-12-16): bigger trees, roofs on top
+- Hollow_Tree_Hall_Base/Mid/Door: oval 1200x800 hollow trees = House_Hall_Shell plan; the hall shell, Floor_1200x800 and 1200x800 roofs stack on top.
+- Giant_Tree_Base/Mid/Door (R=800, 1600 across): the tree is the house. Plank floor per level with a stair well, six slim tree pillars inside branching under the ceiling, tall windows with planters, grand doorway; Door level has a grown balcony.
+- Crowns removed (Gabe: tree tops should be roofs). New Roof_Swept_1600 and Roof_LeafGable_1600 for the giant tree; the 800 and 1200 roofs cap the other trees.
+- Roots and strands kept clear of front doorways (hollow trees, Tower_Base, house pods).
