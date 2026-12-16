@@ -43,6 +43,62 @@ def make_slot_materials():
 
 
 make_slot_materials()
+# Stone for the preview: grey like the approved orc and Uron exteriors (no warm grime, no moss)
+def _grey_stone():
+    old = bpy.data.materials["M_UronInt_Stone"]; bpy.data.materials.remove(old)
+    m = uron_shade.stone("M_UronInt_Stone", (0.17, 0.17, 0.18, 1), (0.46, 0.46, 0.47, 1))
+    for nd in m.node_tree.nodes:
+        if nd.bl_idname == "ShaderNodeMix" and nd.data_type == "RGBA":
+            for sock in ("A", "B"):
+                c = tuple(nd.inputs[sock].default_value)
+                if abs(c[0] - 0.50) < 0.01 and abs(c[1] - 0.42) < 0.01:
+                    nd.inputs[sock].default_value = (0.56, 0.56, 0.55, 1)       # grime colour -> neutral grey
+                if abs(c[0] - 0.70) < 0.01:
+                    nd.inputs[sock].default_value = (0.62, 0.62, 0.62, 1)       # worn edge colour -> light grey
+                if abs(c[0] - 0.14) < 0.01 and abs(c[1] - 0.17) < 0.01:
+                    nd.inputs[sock].default_value = (0.20, 0.21, 0.2, 1)        # moss colour -> dark grey-green
+    return m
+_grey_stone()
+
+
+def repair(me):
+    """Export hygiene: (1) every closed solid must face outward (flip any island with negative volume);
+    (2) every face gets UVs (some faces lose theirs when Blender's own tools reuse the face tag), planar by dominant axis."""
+    import bmesh
+    bm = bmesh.new(); bm.from_mesh(me)
+    uvl = bm.loops.layers.uv.verify()
+    fixed_uv = 0
+    for f in bm.faces:
+        if all(abs(lp[uvl].uv[0]) + abs(lp[uvl].uv[1]) < 1e-9 for lp in f.loops):
+            n = f.normal
+            ax = max(range(3), key=lambda i: abs(n[i]))
+            for lp in f.loops:
+                p = lp.vert.co / 100.0
+                lp[uvl].uv = (p.y, p.z) if ax == 0 else ((p.x, p.z) if ax == 1 else (p.x, p.y))
+            fixed_uv += 1
+    seen = set(); flipped = 0
+    for f0 in bm.faces:
+        if f0.index in seen:
+            continue
+        stack = [f0]; seen.add(f0.index); isl = []
+        while stack:
+            x = stack.pop(); isl.append(x)
+            for e in x.edges:
+                for y in e.link_faces:
+                    if y.index not in seen:
+                        seen.add(y.index); stack.append(y)
+        if all(len(e.link_faces) == 2 for x in isl for e in x.edges):
+            vol = 0.0
+            for x in isl:
+                vs = [v.co for v in x.verts]
+                for i in range(1, len(vs) - 1):
+                    vol += vs[0].dot(vs[i].cross(vs[i + 1])) / 6.0
+            if vol < 0:
+                for x in isl:
+                    x.normal_flip()
+                flipped += 1
+    bm.to_mesh(me); bm.free()
+    return fixed_uv, flipped
 
 
 def remap_slots(me, name):
@@ -53,10 +109,11 @@ def remap_slots(me, name):
         if "plank" in name:
             lut[2] = 1
     out = np.array([lut.get(int(i), 0) for i in idx], np.int32)
-    me.polygons.foreach_set("material_index", out)
+    # NOTE: set the slots first. Clearing the material list afterwards resets every face to slot 0.
     me.materials.clear()
     for sname in SLOTS:
         me.materials.append(bpy.data.materials["M_UronInt_" + sname])
+    me.polygons.foreach_set("material_index", out)
 
 
 meshes, manifest = {}, {}
@@ -65,6 +122,8 @@ for i, (name, fn) in enumerate(IP.PIECES.items()):
     me.name = "SM_UronInt_" + name[4:]
     uron_shade.shade(me, seed=i * 0.37)
     remap_slots(me, name)
+    fu, fl = repair(me)
+    print('repair', name, 'uv faces fixed', fu, 'islands flipped', fl, flush=True)
     meshes[name] = me
     xs = [v.co for v in me.vertices]
     mn = [min(c[k] for c in xs) for k in range(3)]; mx = [max(c[k] for c in xs) for k in range(3)]
@@ -138,17 +197,53 @@ for x in (-400, 400):
 for x in (-400, 400):
     place("int_loft_rail_400", x, 0, 0) if False else None
 
+# ---- two-level annexes, built south of the hall (cut open on the front so the stairs can be seen)
+Y0A = -2200
+for x, nm in ((-400, "int_wall_plank_400"), (0, "int_wall_plank_window_400"), (400, "int_wall_plank_400")):
+    place(nm, x, Y0A + 200, rz=180); place(nm, x, Y0A + 200, 300, rz=180)
+place("int_wall_plank_400", -600, Y0A, rz=-90); place("int_wall_plank_400", -600, Y0A, 300, rz=-90)
+for x in (-400, 0, 400):
+    place("int_floor_flagstone_400", x, Y0A)
+place("int_stair_straight_400", -400, Y0A)
+place("int_floor_loft_stairwell_400", -400, Y0A)
+place("int_floor_loft_400", 0, Y0A); place("int_floor_loft_400", 400, Y0A)
+place("int_pillar_carved", 200, Y0A - 190); place("int_pillar_carved", 600, Y0A - 190)
+place("int_chandelier_iron", 0, Y0A, 60) if False else None
+place("int_bed_furs_220", 20, Y0A + 150, 300); place("int_rug_woven_200", 400, Y0A, 301, 0)
+place("int_cupboard_tall_100", 400, Y0A + 166, 300)
+place("int_table_trestle_400", 100, Y0A + 20)
+# annex B: dog-leg stair up to a loft, plus a wall gallery
+XB = 1500
+place("int_floor_flagstone_400", XB, Y0A); place("int_floor_flagstone_400", XB, Y0A + 400)
+place("int_stair_turn_400", XB, Y0A)
+place("int_floor_loft_400", XB, Y0A + 400, 0) if False else None
+place("int_floor_loft_400", XB, Y0A + 400)
+for dz in (0, 300):
+    place("int_wall_stone_400", XB, Y0A + 600, dz, 180)
+    place("int_wall_plank_400", XB - 400, Y0A + 200, dz, rz=180) if False else None
+place("int_wall_plank_400", XB - 200, Y0A, rz=-90); place("int_wall_plank_400", XB - 200, Y0A + 400, rz=-90)
+place("int_wall_plank_400", XB - 200, Y0A, 300, rz=-90); place("int_wall_plank_400", XB - 200, Y0A + 400, 300, rz=-90)
+place("int_wall_plank_400", XB, Y0A - 200, 0, rz=0) if False else None
+place("int_floor_flagstone_400", XB + 400, Y0A + 400); place("int_gallery_400", XB + 400, Y0A + 600, 0, 180)
+place("int_wall_stone_400", XB + 400, Y0A + 600, 0, 180)
+place("int_high_seat", XB + 400, Y0A + 560, 0, 180) if False else None
+place("int_wall_plank_400", XB + 400, Y0A + 600, 300, rz=180) if False else None
+place("int_tapestry_200", XB + 400, Y0A + 590, 0, 180)
+
 # ---- light and cameras
 world = bpy.data.worlds.new("w"); sc.world = world; world.use_nodes = True
-bg = world.node_tree.nodes["Background"]; bg.inputs["Color"].default_value = (0.6, 0.68, 0.8, 1); bg.inputs["Strength"].default_value = 0.3
+bg = world.node_tree.nodes["Background"]; bg.inputs["Color"].default_value = (0.8, 0.82, 0.86, 1); bg.inputs["Strength"].default_value = 0.4
 def light(kind, loc, energy, col, size=0):
     l = bpy.data.lights.new("l", kind); l.energy = energy; l.color = col
     if kind == "POINT": l.shadow_soft_size = size
     o = bpy.data.objects.new("l", l); o.location = loc; sc.collection.objects.link(o); return o
-light("POINT", (0, 0, 60), 2.5e6, (1.0, 0.55, 0.25), 14)          # hearth fire
+for (lx, ly, lz) in ((-400, Y0A - 40, 250), (200, Y0A - 40, 250), (-100, Y0A, 560), (500, Y0A, 560),
+                     (XB, Y0A + 150, 250), (XB, Y0A + 450, 560), (XB + 400, Y0A + 400, 250), (XB + 400, Y0A + 400, 520)):
+    light("POINT", (lx, ly, lz), 3e6, (0.97, 0.96, 0.94), 20)
+light("POINT", (0, 0, 60), 9e5, (1.0, 0.6, 0.3), 14)          # hearth fire
 for x in (-400, 0, 400):
     for y in (-200, 200):
-        light("POINT", (x, y, 280), 1.7e6, (0.97, 0.95, 0.92), 20)
+        light("POINT", (x, y, 280), 2.6e6, (0.95, 0.95, 0.95), 20)
 for x in (-400, 400):
     light("POINT", (x, 70, 200), 9e5, (1.0, 0.93, 0.85), 6)
     light("POINT", (x, -340, 180), 2.0e6, (0.72, 0.82, 1.0), 25)      # light from the south windows
@@ -177,13 +272,17 @@ SH = [("a_cutaway", (-300, -1650, 900), (60, 0, 270), 26, True, True),
       ("b_down_hall", (-560, -90, 170), (548, -20, 150), 20, False, False),
       ("c_hearth", (-330, -340, 130), (-60, -60, 40), 26, False, False),
       ("d_bed", (240, -90, 115), (470, -335, 50), 30, False, False),
-      ("e_wall", (60, -120, 150), (330, 380, 190), 28, False, False)]
+      ("e_wall", (60, -120, 150), (330, 380, 190), 28, False, False),
+      ("f_stairs", (-120, Y0A - 1050, 520), (-60, Y0A, 220), 26, False, True),
+      ("g_turn_gallery", (XB + 500, Y0A - 1000, 560), (XB + 150, Y0A + 380, 230), 26, False, True)]
 for nm, loc, tgt, lens, cut, sn in SH:
     shot(os.path.join(REN_DIR, nm + ".png"), loc, tgt, lens, cut, sn)
 from PIL import Image
-sheet = Image.new("RGB", (2400, 2400))
-for i, (nm, *_r) in enumerate(SH):
-    sheet.paste(Image.open(os.path.join(REN_DIR, nm + ".png")), ((i % 2) * 1200, (i // 2) * 800))
+sheet = Image.new("RGB", (2400, 3200))
+order = [0, 1, 2, 3, 4, None, 5, 6]
+for pos, k in enumerate(order):
+    if k is not None:
+        sheet.paste(Image.open(os.path.join(REN_DIR, SH[k][0] + ".png")), ((pos % 2) * 1200, (pos // 2) * 800))
 ext = "/mnt/project-files/uron/uron_preview_v6.png"     # the approved exterior, for comparison
 if os.path.exists(ext):
     sheet.paste(Image.open(ext).crop((1200, 0, 2400, 800)).resize((1200, 800)), (1200, 1600))

@@ -18,4 +18,6 @@ Material slots (names only, in this order): M_UronInt_Wall, Floor, Timber, Stone
 Vertex colour `Col` is the same as the exterior kit: R grime, G worn edges, B baked AO + cavity, A random per part (per hair tuft, board, stone).
 
 Fur (rugs, bed blankets, high seat) is real geometry: a lumpy skin plus thousands of closed, bent hair tufts, longer at the rim.
-FBX are not in git; they are in the project files under `interiors/uron/fbx_v2/`. `manifest.json` there lists bounds and triangle counts. Meshes are heavy (50k-180k triangles), meant for Nanite.
+FBX are not in git; they are in the project files under `interiors/uron/fbx_v3/`. `manifest.json` there lists bounds and triangle counts. Meshes are heavy (50k-180k triangles), meant for Nanite.
+
+Export checks: `uron_interior_kit.py` repairs every mesh before export (closed solids face outward, every face has UVs, material slots set before faces are assigned). `python check_fbx.py <fbx_dir>` re-imports the FBX and reports UV coverage and any inside-out solid. Stairs and upper levels: `int_stair_straight_400` (z 0 to 300 across one cell, lands on a loft cell), `int_stair_turn_400` (dog-leg with landing), `int_floor_loft_400`, `int_floor_loft_stairwell_400` (opening plus balustrade) and `int_gallery_400`.

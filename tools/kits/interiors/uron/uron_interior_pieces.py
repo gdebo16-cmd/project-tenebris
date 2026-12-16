@@ -228,19 +228,21 @@ def _hearth(name, posts):
                 s.box(x + 1.8, x + w - 1.8, y + 1.8, hy - 1.8, -12, rr.uniform(-1.8, 1.0), STONE, 4.0, seg=2, res=60, chips=0.9, lump=1.7)
                 x += w
             y = hy
-    # rough rubble kerb round the pit: two staggered rows of lumpy fieldstones of every size
-    x = -180
-    while x < 180:
-        w = rr.uniform(26, 58)
-        for row, yy in enumerate((PY - 8, PY - 22)):
-            if row and rr.random() < 0.4:
-                continue
-            s.blob((x + w / 2 + rr.uniform(-4, 4), yy + rr.uniform(-3, 3), 4 + row * 2), (w / 2 * (0.8 if row else 1.0), rr.uniform(10, 17), rr.uniform(10, 21)),
-                   STONE, sub=3, noise=rr.uniform(0.3, 0.45))
-        x += w * 0.8
-    for xx in (-188, 188):
-        for k in range(3):
-            s.blob((xx + rr.uniform(-3, 3), PY + 14 + k * 24, 5), (rr.uniform(12, 18), rr.uniform(13, 18), rr.uniform(10, 20)), STONE, sub=3, noise=0.4)
+    # kerb of hand-cut blocks round the pit: squared faces, crisp bevels, chipped corners, each turned a few degrees
+    def block(cx, cy, w, d, h, yaw):
+        ex = V((math.cos(yaw), math.sin(yaw), 0)); ey = V((-math.sin(yaw), math.cos(yaw), 0))
+        s.obox((cx, cy, h / 2 - 3), (w, d, h + 6), (ex, ey, V((0, 0, 1))), STONE, 2.4, seg=2, chips=0.7, res=36, lump=0.7)
+    x = -182
+    while x < 178:
+        w = rr.uniform(30, 52)
+        block(x + w / 2, PY - 12 + rr.uniform(-1.5, 1.5), w - 1.5, rr.uniform(22, 28), rr.uniform(16, 24), rr.uniform(-0.1, 0.1))
+        x += w
+    for xx in (-190, 190):
+        y = PY + 4
+        while y < 196:
+            d = rr.uniform(28, 44)
+            block(xx + rr.uniform(-1, 1), min(196, y + d / 2), rr.uniform(22, 28), d - 1.5, rr.uniform(16, 24), rr.uniform(-0.08, 0.08))
+            y += d
     # ash bed with glowing coals (Paint slot = ember colour) and half-burnt logs
     s.box(-172, 172, PY + 2, 200, -14, -2, STONE, 0, plain=True)
     for i in range(20):
@@ -909,4 +911,167 @@ def _():
         s.tube([V((cx, 14, z + 4)), V((cx, 14, z + 5 + r * 0.3)), V((cx, 14, z + 4 + r * 0.6))], [r * 0.5, r, r * 0.9], POT_, 12, 0.0, (True, True))
     for k in range(5):
         s.box(-36 + k * 5, -32 + k * 5, 8, 24, 176, 176 + 176 + 18 + (k % 3) * 2, PAINT if k % 2 else TIMB, 0.4, res=20)
+    return s.finish()
+
+
+# ======================= STAIRS AND UPPER LEVELS =======================
+def _flight(s, start, d2, n, run, rise, w):
+    """One flight of timber stairs from `start` along the 2D direction d2: plank treads with painted nosings, risers, two carved
+    stringers (plait relief on the outer faces), plaited newel posts with dragon heads at the foot, a log handrail on each side
+    with turned balusters, and legs under the middle."""
+    start = V(start)
+    d = V((d2[0], d2[1], 0)).normalized()
+    perp = V((-d.y, d.x, 0))
+    zz = V((0, 0, 1))
+    ang = math.atan2(rise, run)
+    d3 = d * math.cos(ang) + zz * math.sin(ang)
+    ez3 = -d * math.sin(ang) + zz * math.cos(ang)
+    for i in range(n):
+        top = start.z + (i + 1) * rise
+        p0 = start + d * (i * run)
+        c = p0 + d * (run / 2 - 1.0)
+        s.obox((c.x, c.y, top - 2.8), (run + 3.5, w, 5.6), (d, perp, zz), TIMB, 1.6, seg=2, chips=0.3, res=60)
+        r = p0 + d * 1.6
+        s.obox((r.x, r.y, top - 5.6 - (rise - 5.6) / 2), (2.6, w - 2, rise - 5.6), (d, perp, zz), WALL, 0.8, seg=1, res=60)
+        nb = p0 + d * (run + 0.6)
+        s.obox((nb.x, nb.y, top - 2.2), (1.2, w - 8, 3.4), (d, perp, zz), PAINT, 0.4, seg=1, res=40)
+    Ls = n * run / math.cos(ang) + 24
+    for sg in (-1, 1):
+        off = perp * sg * (w / 2 + 4)
+        c = start + d * (n * run / 2) + zz * (n * rise / 2 - 17) + off
+        s.obox(c, (Ls, 8, 38), (d3, perp, ez3), TIMB, 2.4, seg=2, chips=0.3, plain=True)
+        hm = SC.plait(Ls - 30, 24, 2, seed=int(200 + n + sg * 7 + start.x))
+        o = c - d3 * (Ls / 2 - 15) - ez3 * 12 + perp * sg * 4.2
+        ex_ = d3
+        SC.relief(s, hm, o, ex_, ez3, perp * sg, Ls - 30, 24, TIMB)
+        # newel posts
+        for k, (pos, z0, z1) in enumerate(((start, start.z - 2, start.z + 118), (start + d * (n * run - 4) + zz * (n * rise), start.z + n * rise - 90, start.z + n * rise + 112))):
+            q = pos + off
+            s.box(q.x - 7.5, q.x + 7.5, q.y - 7.5, q.y + 7.5, z0, z1, TIMB, 2.4, seg=2, chips=0.3, res=60, plain=True)
+            if k == 0:
+                _dragon(s, (q.x, q.y, z1), math.degrees(math.atan2(-d.y, -d.x)), 0.34)
+            else:
+                s.blob((q.x, q.y, z1 + 5), (9, 9, 11), TIMB, sub=2, noise=0.05)
+        # handrail with balusters
+        a0 = start + off + zz * 98
+        a1 = start + d * (n * run) + off + zz * (98 + n * rise)
+        s.log(a0, a1, 3.8, mat=TIMB, seg=10, noise=0.02, spacing=60, chamfer=False)
+        m = max(2, int(n / 2))
+        for k in range(1, n, 2):
+            bp = start + d * (k * run + run / 2) + off + zz * (k * rise + rise / 2)
+            s.tube([bp + zz * 17, bp + zz * 38, bp + zz * 56, bp + zz * 76, bp + zz * 94], [2.0, 3.2, 2.2, 3.2, 2.0], TIMB, 8, 0.02, (True, True))
+    # legs under the flight
+    for f in (0.35, 0.7):
+        for sg in (-1, 1):
+            q = start + d * (n * run * f) + perp * sg * (w / 2 + 4)
+            zt = start.z + n * rise * f - 12
+            if zt > 20:
+                s.log((q.x, q.y, 0), (q.x, q.y, zt), 6, mat=TIMB, seg=8, spacing=60)
+
+
+@piece("int_stair_straight_400")
+def _():
+    """A full storey of stairs in one cell: runs +x from x=-200 (z=0) to x=200 (z=300) where it meets a loft floor
+    (z=300) in the next cell. 16 steps of 25 x 18.75, 120 wide."""
+    s = new("int_stair_straight_400")
+    s.warp_amp = 0.0
+    _flight(s, V((-200, 0, 0)), (1, 0), 16, 25.0, 18.75, 120)
+    return s.finish()
+
+
+@piece("int_stair_turn_400")
+def _():
+    """A dog-leg stair in one cell: 8 steps along +x, a square landing at z=150 in the corner, then 10 steps turning to +y,
+    arriving at z=300 on the cell's +y edge (y=200), where a loft floor continues."""
+    s = new("int_stair_turn_400")
+    s.warp_amp = 0.0
+    _flight(s, V((-200, -140, 0)), (1, 0), 8, 25.0, 18.75, 110)
+    s.box(0, 130, -200, -78, 140, 150, TIMB, 2.4, seg=2, chips=0.3, res=60)
+    for k in range(5):
+        s.box(0 + 1, 130 - 1, -200 + k * 24.4 + 0.5, -200 + (k + 1) * 24.4 - 0.5, 148, 150.5, TIMB, 0.8, res=70)
+    for qx, qy in ((6, -194), (124, -194), (124, -84), (6, -84)):
+        s.log((qx, qy, 0), (qx, qy, 140), 6, mat=TIMB, seg=8, spacing=60)
+    _flight(s, V((65, -78, 150)), (0, 1), 8, 34.75, 18.75, 110)
+    s.blob((130, -197, 190), (8, 8, 10), TIMB, sub=2, noise=0.05)
+    return s.finish()
+
+
+@piece("int_floor_loft_400")
+def _():
+    """Upper floor: plank boards on carved joists. Top at z=300; the joists show underneath, so it is also the ceiling of the room below."""
+    s = new("int_floor_loft_400")
+    rr = s.rnd
+    for k in range(4):
+        y = -150 + k * 100
+        s.box(-200, 200, y - 11, y + 11, 252, 294, TIMB, 3.0, seg=2, chips=0.4, res=100, plain=True)
+        hm = SC.plait(396, 22, 2, seed=230 + k)
+        SC.relief(s, hm, (-198, y - 11.8, 258), (1, 0, 0), (0, 0, 1), (0, -1, 0), 396, 22, TIMB)
+        SC.relief(s, hm, (198, y + 11.8, 258), (-1, 0, 0), (0, 0, 1), (0, 1, 0), 396, 22, TIMB)
+    for i in range(10):
+        y0 = -200 + i * 40
+        s.box(-200, 200, y0 + 0.5, y0 + 39.5, 292 + rr.uniform(-0.2, 0.2), 300, FLOOR_, 1.3, seg=2, res=120, chips=0.2)
+    return s.finish()
+
+
+@piece("int_floor_loft_stairwell_400")
+def _():
+    """Loft floor with a stairwell opening for int_stair_straight_400 below it: boards only from x=-200 to x=-60 across the
+    cell and in two side strips (|y|>66) beyond; the opening runs to the +x edge, where the stair lands. Balustrade round the opening."""
+    s = new("int_floor_loft_stairwell_400")
+    rr = s.rnd
+    def boards(xa, xb, ya, yb):
+        y = ya
+        while y < yb - 0.5:
+            h = min(40, yb - y)
+            s.box(xa, xb, y + 0.5, y + h - 0.5, 292 + rr.uniform(-0.2, 0.2), 300, FLOOR_, 1.3, seg=2, res=120, chips=0.2)
+            y += h
+    boards(-200, -60, -200, 200)
+    boards(-60, 200, -200, -66)
+    boards(-60, 200, 66, 200)
+    for y in (-150, 150):
+        s.box(-200, 200, y - 11, y + 11, 252, 294, TIMB, 3.0, seg=2, chips=0.4, res=100, plain=True)
+    for y in (-66, 66):
+        s.box(-60, 200, y - 6 if y < 0 else y, y if y < 0 else y + 6, 252, 294, TIMB, 3.0, seg=2, chips=0.4, res=100, plain=True)
+    s.box(-66, -54, -66, 66, 252, 294, TIMB, 3.0, seg=2, chips=0.4, res=100, plain=True)
+    # balustrade on the three open edges
+    for y in (-61, 61):
+        s.box(-60, 196, y - 4, y + 4, 380, 390, TIMB, 2.0, seg=2, chips=0.3, res=100)
+        for xp in (-56, 60, 196):
+            s.box(xp - 6, xp + 6, y - 6, y + 6, 296, 398, TIMB, 2.4, seg=2, chips=0.3, res=60, plain=True)
+            s.blob((xp, y, 402), (8, 8, 9), TIMB, sub=2, noise=0.05)
+        for k in range(8):
+            x = -40 + k * 28
+            s.tube([V((x, y, 300)), V((x, y, 322)), V((x, y, 340)), V((x, y, 358)), V((x, y, 381))], [2.2, 3.6, 2.4, 3.6, 2.2], TIMB, 8, 0.02, (True, True))
+    s.box(-62, -54, -61, 61, 380, 390, TIMB, 2.0, seg=2, chips=0.3, res=100)
+    for k in range(5):
+        y = -48 + k * 24
+        s.tube([V((-58, y, 300)), V((-58, y, 322)), V((-58, y, 340)), V((-58, y, 358)), V((-58, y, 381))], [2.2, 3.6, 2.4, 3.6, 2.2], TIMB, 8, 0.02, (True, True))
+    return s.finish()
+
+
+@piece("int_gallery_400")
+def _():
+    """A hall gallery along a wall: a 140 deep walkway at z=300 held by carved bracket beams ending in dragon heads, a
+    carved fascia and a balustrade. Wall line y=0, juts into the room (+y). One bay = 400."""
+    s = new("int_gallery_400")
+    s.warp_amp = 0.0
+    rr = s.rnd
+    for i in range(7):
+        y0 = 20 + i * 20
+        s.box(-200, 200, y0 + 0.5, y0 + 19.5, 292 + rr.uniform(-0.2, 0.2), 300, FLOOR_, 1.3, seg=2, res=120, chips=0.2)
+    s.box(-200, 200, 150, 162, 262, 300, TIMB, 3.0, seg=2, chips=0.4, res=100, plain=True)
+    hm = SC.scroll_panel(396, 34, seed=241)
+    SC.relief(s, hm, (198, 162.8, 264), (-1, 0, 0), (0, 0, 1), (0, 1, 0), 396, 34, TIMB)
+    for bx in (-150, 0, 150):
+        s.box(bx - 9, bx + 9, 20, 156, 258, 292, TIMB, 3.0, seg=2, chips=0.4, res=80, plain=True)
+        s.log((bx, 24, 200), (bx, 140, 258), 7, mat=TIMB, seg=8, spacing=50)
+        _dragon(s, (bx, 158, 262), 90, 0.36)
+    s.box(-200, 200, 154, 166, 380, 392, TIMB, 2.0, seg=2, chips=0.3, res=100)
+    for xp in (-190, -64, 64, 190):
+        s.box(xp - 6, xp + 6, 152, 164, 300, 402, TIMB, 2.4, seg=2, chips=0.3, res=60, plain=True)
+        s.blob((xp, 158, 406), (8, 8, 9), TIMB, sub=2, noise=0.05)
+    for k in range(13):
+        x = -165 + k * 27.5
+        s.tube([V((x, 158, 300)), V((x, 158, 322)), V((x, 158, 340)), V((x, 158, 358)), V((x, 158, 381))], [2.2, 3.6, 2.4, 3.6, 2.2], TIMB, 8, 0.02, (True, True))
+    s.clamp_x(-200, 200)
     return s.finish()
