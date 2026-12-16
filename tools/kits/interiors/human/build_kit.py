@@ -22,7 +22,7 @@ def make_materials():
     """Preview stand-ins. Unreal swaps by slot name, so only the names matter there."""
     shade.wood("M_HumanInt_Timber", (0.07, 0.035, 0.014, 1), (0.30, 0.17, 0.07, 1), rough=0.7)
     shade.stone("M_HumanInt_Stone", (0.17, 0.165, 0.15, 1), (0.42, 0.40, 0.35, 1))
-    shade.flat("M_HumanInt_Wall", (0.66, 0.60, 0.47, 1), (0.90, 0.85, 0.72, 1), rough=0.92, scale=0.9,
+    shade.flat("M_HumanInt_Wall", (0.76, 0.70, 0.57, 1), (0.90, 0.85, 0.72, 1), rough=0.92, scale=1.6,
                edge_col=(0.78, 0.70, 0.55, 1), edge_amt=0.3, var=(0.01, 0.1, 0.12))
     shade.stone("M_HumanInt_Floor", (0.13, 0.13, 0.135, 1), (0.36, 0.35, 0.33, 1))
     shade.flat("M_HumanInt_Metal", (0.025, 0.025, 0.028, 1), (0.09, 0.085, 0.085, 1), rough=0.5, metal=0.85, scale=0.25,

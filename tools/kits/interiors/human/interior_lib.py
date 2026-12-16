@@ -60,7 +60,48 @@ def _refine(bm, res):
         bmesh.ops.subdivide_edges(bm, edges=long_edges, cuts=1, use_grid_fill=True)
 
 
-def _finish(tmp, bevel, lump, res, seed, chips=0.0, wonky=0.0, bevel_ok=True):
+DETAIL = True
+DETAIL_RES = 0.04
+
+
+def detail(tmp, slot, dims, seed):
+    """Fine sculpt pass: wood grain and cracks, chiselled stone with pits, trowelled plaster with hairline cracks.
+    Real geometry (the piece is imported with Nanite), done in the block's own frame so grain follows its long axis."""
+    if slot not in ("Timber", "Stone", "Plaster"):
+        return
+    for _ in range(4):
+        long_edges = [e for e in tmp.edges if e.calc_length() > DETAIL_RES * 1.45]
+        if not long_edges:
+            break
+        bmesh.ops.subdivide_edges(tmp, edges=long_edges, cuts=1, use_grid_fill=True)
+    tmp.normal_update()
+    sd = Vector((seed * 5.3 % 91, seed * 2.9 % 77, seed * 8.1 % 63))
+    ax = 0
+    if dims:
+        ax = max(range(3), key=lambda i: dims[i])
+    mv = []
+    for v in tmp.verts:
+        p = v.co
+        if slot == "Timber":
+            q = Vector((p[0] * (4 if ax == 0 else 70), p[1] * (4 if ax == 1 else 70), p[2] * (4 if ax == 2 else 70))) + sd
+            g = noise.noise(q)
+            groove = -abs(g) ** 0.6 * 0.0016                       # grain lines
+            crack = -max(0.0, 0.5 - abs(noise.noise(q * Vector((0.5, 0.5, 0.5)) + Vector((9, 9, 9))))) * 0.004 if abs(noise.noise(p * 3.0 + sd)) > 0.62 else 0.0
+            d = groove + 0.0012 * noise.noise(p * 22 + sd) + crack
+        elif slot == "Stone":
+            n1 = noise.noise(p * 30 + sd)
+            pit = noise.noise(p * 13 + sd * 2)
+            d = 0.0018 * n1 - (max(0.0, pit - 0.35) * 0.012) + 0.0008 * noise.noise(p * 80 + sd)
+        else:
+            tr = noise.noise(p * 5 + sd)
+            hair = abs(noise.noise(p * 4.5 + sd * 3))
+            d = 0.003 * tr + 0.0009 * noise.noise(p * 34 + sd) - (max(0.0, 0.035 - hair) * 0.08)
+        mv.append((v, p + v.normal * d))
+    for v, c in mv:
+        v.co = c
+
+
+def _finish(tmp, bevel, lump, res, seed, chips=0.0, wonky=0.0, bevel_ok=True, slot=None, dims=None):
     """bevel, refine, displace. Called on a fresh solid."""
     if wonky:
         for v in tmp.verts:
@@ -87,10 +128,12 @@ def _finish(tmp, bevel, lump, res, seed, chips=0.0, wonky=0.0, bevel_ok=True):
             mv.append((v, v.co + v.normal * (wave * lump - chip)))
         for v, c in mv:
             v.co = c
+    if DETAIL and slot:
+        detail(tmp, slot, dims, seed)
     bmesh.ops.triangulate(tmp, faces=list(tmp.faces))
 
 
-def solid(p, slot, outline, y0, y1, bevel=0.012, lump=0.004, res=0.09, chips=0.0, wonky=0.0, xform=None):
+def solid(p, slot, outline, y0, y1, bevel=0.012, lump=0.004, res=0.09, chips=0.0, wonky=0.0, xform=None, dims=None):
     """Extrude an (x, z) outline from y0 to y1. Outline must be convex-ish simple polygon."""
     tmp = bmesh.new()
     pts = [tmp.verts.new((x, y0, z)) for x, z in outline]
@@ -106,7 +149,7 @@ def solid(p, slot, outline, y0, y1, bevel=0.012, lump=0.004, res=0.09, chips=0.0
     bmesh.ops.recalc_face_normals(tmp, faces=list(tmp.faces))
     thick = abs(y1 - y0)
     b = min(bevel, thick * 0.4)
-    _finish(tmp, b, lump, res, len(p.bm.verts) + 1, chips, wonky)
+    _finish(tmp, b, lump, res, len(p.bm.verts) + 1, chips, wonky, slot=slot, dims=dims)
     if xform is not None:
         tmp.transform(xform)
     p.absorb(tmp, slot)
@@ -122,13 +165,13 @@ def box(p, slot, center, size, rot=(0, 0, 0), bevel=0.012, lump=0.004, res=0.09,
     outline = [(-sx / 2, -sz / 2), (sx / 2, -sz / 2), (sx / 2, sz / 2), (-sx / 2, sz / 2)]
     b = min(bevel, min(size) * 0.42)
     x = Matrix.Translation(center) @ _rot(rot)
-    solid(p, slot, outline, -sy / 2, sy / 2, b, lump, res, chips, wonky, xform=x)
+    solid(p, slot, outline, -sy / 2, sy / 2, b, lump, res, chips, wonky, xform=x, dims=(sx, sy, sz))
 
 
 def cyl(p, slot, center, r, h, r2=None, segs=18, rot=(0, 0, 0), bevel=0.01, lump=0.003, res=0.1, caps=True):
     tmp = bmesh.new()
     bmesh.ops.create_cone(tmp, cap_ends=caps, segments=segs, radius1=r, radius2=r if r2 is None else r2, depth=h)
-    _finish(tmp, min(bevel, r * 0.4, h * 0.4), lump, res, len(p.bm.verts) + 3)
+    _finish(tmp, min(bevel, r * 0.4, h * 0.4), lump, res, len(p.bm.verts) + 3, slot=slot, dims=(r, r, h))
     tmp.transform(Matrix.Translation(center) @ _rot(rot))
     p.absorb(tmp, slot)
     tmp.free()

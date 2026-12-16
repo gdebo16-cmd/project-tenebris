@@ -2,7 +2,7 @@
 
 Built in the cloud with pip `bpy`: `python build_kit.py fbx` (export), `python preview.py <dir>` (preview renders).
 Files: `interior_lib.py` (bevelled, lumpy solids, cloth, fur), `interior_pieces.py` (every piece), `interior_shade.py`
-(vertex-colour bake, same as the Uron kit), `build_kit.py`, `preview.py`. 56 pieces in `fbx/`, each `SM_HI_<Name>.fbx` with `UCX_` collision.
+(vertex-colour bake, same as the Uron kit), `build_kit.py`, `preview.py`. 65 pieces in `fbx/`, each `SM_HI_<Name>.fbx` with `UCX_` collision.
 
 ## Grid (matches the exterior human kit, 3 m, units exported so 1 m = 100 uu)
 - **Walls**: pivot on the grid corner, run along +X, 3 m long x 3 m tall, centred on the grid line (y = 0). Both faces are finished, so
@@ -35,4 +35,9 @@ Files: `interior_lib.py` (bevelled, lumpy solids, cloth, fur), `interior_pieces.
 R grime, G worn edges, B AO + cavity, A one random value per board / stone / hair clump.
 
 ## Weights
-Pieces are 1k to 35k triangles (walls ~15-20k). Import with Nanite on; none of this is skinned.
+Pieces are 1k to 66k triangles (fieldstone walls and worn floor ~60k, walls ~45k, props 1-20k). Import with Nanite on; none of this is skinned.
+
+## v2 (2026-12-16, after feedback)
+Fine sculpt pass on timber (grain, splits), stone (chiselled faces, pits) and plaster (trowel waves, hairline cracks), done as
+real geometry. New: `Wall_Rubble`, `Wall_Rubble_Window`, `Wall_Rubble_Arch` (irregular fieldstone, dressed arch stones),
+`Floor_Plank_Worn` (warped planks, nails, grass in gaps), `Shield_Wall`, `Banner_Hanging`, `Onion_String`, `Fruit_Bowl`, `Candle_Cluster`.

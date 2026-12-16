@@ -240,6 +240,182 @@ def corner_post(p):
     p.boxes.append((-0.17, 0.17, -0.17, 0.17, 0, 3))
 
 
+# ---------------------------------------------------------------- rubble (fieldstone) walls, like the references
+def arch_inside(hole, ratio):
+    hx0, hx1, sill, spring = hole
+    pts, _ = pointed_arch(hx0, hx1, spring, 30, ratio)
+
+    def f(x, z, pad=0.0):
+        if x < hx0 - pad or x > hx1 + pad or z < sill - pad:
+            return False
+        if z <= spring:
+            return True
+        for (xa, za), (xb, zb) in zip(pts, pts[1:]):
+            if xa <= x <= xb:
+                t = (x - xa) / max(xb - xa, 1e-6)
+                return z <= za + t * (zb - za) + pad
+        return False
+    return f
+
+
+def rubble(p, hole=None, ratio=0.75, depth=0.2, cols=8, rows=9, z1=3.0):
+    """Irregular fieldstone laid in a jittered grid: every stone its own lump with a cut corner, mortar recessed behind."""
+    inside = arch_inside(hole, ratio) if hole else (lambda x, z, pad=0.0: False)
+    box(p, ST, (1.5, 0, z1 / 2), (3.0, depth * 0.55, z1), bevel=0.01, lump=0.012, res=0.12)          # mortar bed
+    xs = [[3.0 * i / cols + (rnd.uniform(-0.09, 0.09) if 0 < i < cols else 0) for i in range(cols + 1)] for _ in range(rows + 1)]
+    zs = [z1 * j / rows + (rnd.uniform(-0.07, 0.07) if 0 < j < rows else 0) for j in range(rows + 1)]
+    for j in range(rows):
+        for i in range(cols):
+            c = [(xs[j][i], zs[j]), (xs[j][i + 1], zs[j]), (xs[j + 1][i + 1], zs[j + 1]), (xs[j + 1][i], zs[j + 1])]
+            cx = sum(q[0] for q in c) / 4
+            cz = sum(q[1] for q in c) / 4
+            if hole and (inside(cx, cz, 0.05) or inside(c[0][0], c[0][1], 0.0) and inside(c[2][0], c[2][1], 0.0)):
+                continue
+            pts = []
+            for x, z in c:
+                dx, dz = cx - x, cz - z
+                L = math.hypot(dx, dz) or 1
+                g = 0.014
+                nx = x + dx / L * g if 0.001 < x < 2.999 else x
+                nz = z + dz / L * g if 0.001 < z < z1 - 0.001 else z
+                pts.append((nx, nz))
+            q = pts[rnd.randrange(4)]
+            k = pts.index(q)
+            nxt, prv = pts[(k + 1) % 4], pts[k - 1]
+            cut = rnd.uniform(0.15, 0.3)
+            pts[k:k + 1] = [(q[0] + (prv[0] - q[0]) * cut, q[1] + (prv[1] - q[1]) * cut),
+                            (q[0] + (nxt[0] - q[0]) * cut, q[1] + (nxt[1] - q[1]) * cut)]
+            d = depth * rnd.uniform(0.75, 1.0)
+            solid(p, ST, pts, -d / 2 + 0.01, d / 2 + rnd.uniform(0.0, 0.015), 0.03, 0.012, 0.07, chips=0.05, wonky=0.006)
+    return inside
+
+
+def wall_rubble(p):
+    rubble(p)
+    box(p, TI, (1.5, 0, 2.95), (3.0, 0.3, 0.1), bevel=0.02, lump=0.005, chips=0.03)      # wall plate
+    p.boxes.append((0, 3, -0.12, 0.12, 0, 3))
+
+
+def wall_rubble_window(p):
+    hole = (1.05, 1.95, 1.0, 1.75)
+    rubble(p, hole, 0.75)
+    pts, apex = pointed_arch(hole[0], hole[1], hole[3], 12)
+    outer, _ = pointed_arch(hole[0] - 0.14, hole[1] + 0.14, hole[3] - 0.02, 12)
+    for a, b, c, d in zip(outer, outer[1:], pts, pts[1:]):                        # dressed arch stones
+        cx, cz = (a[0] + b[0] + c[0] + d[0]) / 4, (a[1] + b[1] + c[1] + d[1]) / 4
+        ang = math.atan2(b[1] - a[1], b[0] - a[0])
+        box(p, ST, (cx, 0, cz), (math.hypot(b[0] - a[0], b[1] - a[1]) - 0.012, 0.26, 0.17), rot=(0, -ang, 0),
+            bevel=0.02, lump=0.004, chips=0.03)
+    for x in (hole[0] - 0.07, hole[1] + 0.07):
+        box(p, ST, (x, 0, (hole[2] + hole[3]) / 2), (0.14, 0.26, hole[3] - hole[2]), bevel=0.02, lump=0.005, chips=0.03)
+    box(p, ST, (1.5, 0.04, hole[2] - 0.05), (1.3, 0.34, 0.1), bevel=0.025, lump=0.005, chips=0.03)       # deep sill
+    window_fill(p, hole)
+    p.boxes += [(0, 1.05, -0.12, 0.12, 0, 3), (1.95, 3, -0.12, 0.12, 0, 3), (1.05, 1.95, -0.12, 0.12, 0, 1.0), (1.05, 1.95, -0.12, 0.12, 2.5, 3)]
+
+
+def wall_rubble_arch(p):
+    """Wide round-headed arch of cut stone in a rubble wall, to open one room into the next."""
+    hole = (0.5, 2.5, 0.0, 1.55)
+    rubble(p, hole, 0.55)
+    inner, apex = pointed_arch(hole[0], hole[1], hole[3], 18, 0.55)
+    outer, _ = pointed_arch(hole[0] - 0.22, hole[1] + 0.22, hole[3] - 0.03, 18, 0.55)
+    for a, b, c, d in zip(outer, outer[1:], inner, inner[1:]):
+        cx, cz = (a[0] + b[0] + c[0] + d[0]) / 4, (a[1] + b[1] + c[1] + d[1]) / 4
+        ang = math.atan2(b[1] - a[1], b[0] - a[0])
+        box(p, ST, (cx, 0, cz), (math.hypot(b[0] - a[0], b[1] - a[1]) - 0.012, 0.3, 0.21), rot=(0, -ang, 0),
+            bevel=0.025, lump=0.004, chips=0.03)
+    for x in (hole[0] - 0.11, hole[1] + 0.11):
+        z = 0.0
+        while z < hole[3] - 0.05:
+            h = rnd.choice((0.3, 0.38, 0.45))
+            box(p, ST, (x, 0, z + h / 2), (0.22, 0.3, h - 0.012), bevel=0.025, lump=0.004, chips=0.03)
+            z += h
+    box(p, ST, (1.5, 0, 0.03), (2.1, 0.3, 0.06), bevel=0.02, lump=0.004, chips=0.03)
+    p.boxes += [(0, 0.5, -0.12, 0.12, 0, 3), (2.5, 3, -0.12, 0.12, 0, 3), (0.5, 2.5, -0.12, 0.12, 2.4, 3)]
+
+
+def floor_worn(p):
+    """Old warped planks: uneven heights, gaps, split ends, nails, and grass pushing up through the gaps."""
+    y = 0.0
+    while y < 3.0 - 0.02:
+        w = min(rnd.uniform(0.17, 0.28), 3.0 - y)
+        if 3.0 - y - w < 0.12:
+            w = 3.0 - y
+        cut = rnd.uniform(0.9, 2.1) if rnd.random() < 0.7 else None
+        segs = [(0.0, cut), (cut, 3.0)] if cut else [(0.0, 3.0)]
+        for a, b in segs:
+            h = rnd.uniform(-0.009, 0.004)
+            box(p, TI, ((a + b) / 2, y + w / 2, -0.03 + h), (b - a - 0.012, w - 0.012, 0.06), bevel=0.012, lump=0.004,
+                res=0.1, chips=0.03, wonky=0.0025, rot=(rnd.uniform(-0.012, 0.012), rnd.uniform(-0.006, 0.006), 0))
+            for nx in (a + 0.12, b - 0.12):
+                box(p, IR, (nx, y + w / 2 + rnd.uniform(-0.04, 0.04), 0.0 + h), (0.014, 0.014, 0.01), bevel=0.003, lump=0, res=0.1)
+        y += w
+        if rnd.random() < 0.6 and y < 2.95:
+            for k in range(3):
+                x = rnd.uniform(0.1, 2.9)
+                for _ in range(5):
+                    cyl(p, "Leaf", (x + rnd.uniform(-0.03, 0.03), y, 0.045), 0.004, rnd.uniform(0.07, 0.14), r2=0.001, segs=4,
+                        rot=(rnd.uniform(-0.5, 0.5), rnd.uniform(-0.5, 0.5), 0), bevel=0, lump=0)
+    for x in (0.07, 0.8, 1.5, 2.2, 2.93):
+        box(p, TI, (x, 1.5, -0.18), (0.13, 3.0, 0.24), bevel=0.02, lump=0.005, chips=0.03)
+    p.boxes.append((0, 3, 0, 3, -0.3, 0))
+
+
+def shield_wall(p):
+    """Round shield hung on the wall; pivot at the wall face, centre."""
+    cyl(p, TI, (0, 0.04, 0), 0.4, 0.05, segs=28, rot=(math.pi / 2, 0, 0), bevel=0.015, lump=0.004, res=0.05)
+    ball(p, IR, (0, 0.09, 0), (0.09, 0.05, 0.09), segs=12, lump=0.003)
+    cyl(p, IR, (0, 0.07, 0), 0.4, 0.02, segs=28, rot=(math.pi / 2, 0, 0), bevel=0.006, lump=0.001) if False else None
+    for k in range(8):
+        a = math.tau * k / 8
+        box(p, IR, (0.2 * math.cos(a), 0.075, 0.2 * math.sin(a)), (0.2, 0.012, 0.03), rot=(0, -a, 0), bevel=0.004, lump=0)
+    cyl(p, IR, (0, 0.075, 0), 0.4, 0.012, r2=0.395, segs=28, rot=(math.pi / 2, 0, 0), bevel=0.003, lump=0, caps=False)
+    cyl(p, RG, (0, 0.065, 0), 0.31, 0.008, segs=28, rot=(math.pi / 2, 0, 0), bevel=0.002, lump=0.001)
+    p.boxes.append((-0.41, 0.41, 0, 0.12, -0.41, 0.41))
+
+
+def banner_hanging(p):
+    """Long red banner on a rod; pivot at the wall face, top centre. Hangs 1.4 m."""
+    box(p, TI, (0, 0.04, 0.0), (0.7, 0.04, 0.04), bevel=0.01, lump=0.002)
+    for s in (-1, 1):
+        ball(p, IR, (s * 0.36, 0.04, 0.0), (0.03, 0.03, 0.03), segs=8, lump=0)
+    cloth(p, RG, (0, 0.06, -0.72), (0.62, 1.4), lambda u, v: 0.02 * math.sin(u * 14 + v * 2) * (0.4 + 0.6 * (0.5 - v)) + 0.03, 0.012, 0.05,
+          rot=(math.pi / 2, 0, 0))
+    cloth(p, CL, (0, 0.075, -0.8), (0.34, 0.9), lambda u, v: 0.012 * math.sin(u * 12 + v * 2) + 0.02, 0.008, 0.05, rot=(math.pi / 2, 0, 0))
+    for i in range(7):
+        cyl(p, CL, (-0.27 + i * 0.09, 0.06, -1.46), 0.012, 0.1, r2=0.006, segs=6, bevel=0, lump=0)
+    p.boxes.append((-0.36, 0.36, 0, 0.12, -1.45, 0.03))
+
+
+def onion_string(p):
+    """A braid of onions and garlic hung to dry; pivot at the hanging point."""
+    cyl(p, CL, (0, 0, -0.5), 0.012, 1.0, segs=6, bevel=0, lump=0)
+    for i in range(9):
+        z = -0.18 - i * 0.1
+        a = i * 2.4
+        ball(p, "Straw", (math.cos(a) * 0.05, math.sin(a) * 0.05, z), (0.055, 0.055, 0.06), segs=10, lump=0.006)
+        cyl(p, "Leaf", (math.cos(a) * 0.04, math.sin(a) * 0.04, z + 0.08), 0.006, 0.08, r2=0.002, segs=5, bevel=0, lump=0)
+    p.boxes.append((-0.12, 0.12, -0.12, 0.12, -1.0, 0.0))
+
+
+def fruit_bowl(p):
+    ball(p, CE, (0, 0, 0.1), (0.2, 0.2, 0.1), cut_z=0.05, segs=18, lump=0.002)
+    cyl(p, CE, (0, 0, 0.02), 0.08, 0.04, r2=0.1, segs=14, bevel=0.005)
+    for i in range(7):
+        a = i * 0.9
+        r = 0.09 if i else 0.0
+        ball(p, "Fur" if i % 2 else "Straw", (r * math.cos(a), r * math.sin(a), 0.17 + (0.04 if i == 0 else 0.0)), (0.04, 0.04, 0.04), segs=10, lump=0.004)
+    p.boxes.append((-0.21, 0.21, -0.21, 0.21, 0, 0.24))
+
+
+def candle_cluster(p):
+    for x, y, h in ((0, 0, 0.18), (0.07, 0.03, 0.1), (-0.06, 0.05, 0.13), (0.02, -0.07, 0.08)):
+        cyl(p, CE, (x, y, h / 2), 0.022, h, segs=10, bevel=0.004, lump=0.004)
+        ball(p, FI, (x, y, h + 0.02), (0.011, 0.011, 0.03), segs=8)
+    ball(p, CE, (0, 0, 0.012), (0.14, 0.12, 0.012), segs=12, lump=0.006)
+    p.boxes.append((-0.12, 0.12, -0.12, 0.12, 0, 0.25))
+
+
 # ---------------------------------------------------------------- floors, ceilings, beams
 def floor_plank(p, hole=None):
     n = 14
@@ -991,7 +1167,7 @@ PIECES = {
     # walls
     "Wall_Plain": wall_plain, "Wall_Window": wall_window, "Wall_Door": wall_door, "Door_Leaf": door_leaf,
     "Wall_Arch_Stone": wall_arch_stone, "Wall_Panelled": wall_panelled,
-    "Wall_Stone": wall_stone, "Wall_Stone_Door": wall_stone_door, "Post_Corner": corner_post,
+    "Wall_Stone": wall_stone, "Wall_Rubble": wall_rubble, "Wall_Rubble_Window": wall_rubble_window, "Wall_Rubble_Arch": wall_rubble_arch, "Floor_Plank_Worn": floor_worn, "Wall_Stone_Door": wall_stone_door, "Post_Corner": corner_post,
     # floors, ceilings, beams
     "Floor_Plank": floor_plank, "Floor_Stairwell": floor_stairwell, "Floor_Flagstone": floor_flagstone,
     "Ceiling_Beams": ceiling_beams, "Truss_Open": truss_open, "Beam_Tie": beam_tie, "Post_3m": post_3m,
@@ -1007,5 +1183,5 @@ PIECES = {
     "Barrel": barrel, "Crate": crate, "Sack": sack, "Basket": basket, "Bucket": bucket, "Broom": broom,
     "Cauldron": cauldron, "Tableware_Tray": tableware, "Books_Pile": books_pile,
     "Candle_Stand": candle_stand, "Chandelier_Wheel": chandelier, "Sconce_Wall": sconce, "Lantern_Hanging": lantern,
-    "Tapestry_Wall": tapestry, "Rug_Large": rug_large, "Rug_Round": rug_round, "Pelt_Rug": hearth_rug_pelt, "Herb_Bundle": herb_bundle, "Straw_Bale": straw_bale, "Plant_Pot": plant_pot,
+    "Tapestry_Wall": tapestry, "Rug_Large": rug_large, "Rug_Round": rug_round, "Pelt_Rug": hearth_rug_pelt, "Shield_Wall": shield_wall, "Banner_Hanging": banner_hanging, "Onion_String": onion_string, "Fruit_Bowl": fruit_bowl, "Candle_Cluster": candle_cluster, "Herb_Bundle": herb_bundle, "Straw_Bale": straw_bale, "Plant_Pot": plant_pot,
 }
