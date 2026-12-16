@@ -37,6 +37,8 @@ class Scene:
         self.items = []     # (name, x, y, z, yaw, mirror)
 
     def path(self, name):
+        if name.startswith("SM_Elf_Grove_"):
+            return os.path.join(os.environ.get("ELF_GROVE_KIT", "/mnt/project-files/elf-kit/grove"), name + ".fbx")
         if name.startswith("SM_Elf_Int_"):
             return os.path.join(os.environ.get("ELF_INT_KIT", "/mnt/project-files/interiors/elf/fbx"), name + ".fbx")
         if name.startswith("SM_ElfCastleInt_"):
@@ -88,6 +90,17 @@ class Scene:
         bpy.context.scene.collection.objects.link(ob)
         E.PIECES.append(("Showcase", name, ob, 1))
         self.placed.append((name, 0, 0, 0, 0, False))
+
+    def web_roof(self, x, y, z, yaw, w, d, spire=True):
+        """Grove web-vault roof over a w x d plan (multiples of 400): glass-web tiles plus a lattice spire in the middle."""
+        c, sn = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+        nx, ny = max(1, round(w / 400)), max(1, round(d / 400))
+        for i in range(nx):
+            for j in range(ny):
+                lx, ly = (i - (nx - 1) / 2) * 400, (j - (ny - 1) / 2) * 400
+                self.add("SM_Elf_Grove_Roof_Web_400", x + lx * c - ly * sn, y + lx * sn + ly * c, z, yaw)
+        if spire:
+            self.add("SM_Elf_Grove_Spire_Web_400", x, y, z + 200, yaw)
 
     def resolve(self):
         """Import what is used; returns the placement list for render_scene."""

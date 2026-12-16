@@ -26,7 +26,8 @@ def tower(kind, x, y, yaw, levels=3):
     S.add(X(f"Tower_{kind}_Door"), x, y, 0, yaw)
     for lv in range(1, levels):
         S.add(X(f"Tower_{kind}_Mid"), x, y, 400 * lv, yaw)
-    S.add(X(f"Tower_{kind}_Spire" if kind != "Round" else "Tower_Round_Belvedere"), x, y, 400 * levels, yaw)
+    S.add(X(f"Tower_{kind}_Top"), x, y, 400 * levels, yaw)
+    S.add("SM_Elf_Grove_Spire_Web_400", x, y, 400 * levels + 380, yaw)
 
 
 # ---- river (water ring with open west end) and its banks
@@ -181,17 +182,17 @@ def put(kind, r, x, y, yaw):
         S.add(K("Hollow_Tree_Door"), x, y, 0, yaw)
         for l in range(1, lv):
             S.add(K("Hollow_Tree_Mid"), x, y, 400 * l, yaw)
-        S.add(K(rng.choice(ROOFS)), x, y, 400 * (lv - 1), yaw)
+        S.web_roof(x, y, 400 * lv + 30, yaw, 800, 800)
     elif kind == "hall2":
         S.add(K("Hollow_Tree_Hall_Door"), x, y, 0, yaw)
         S.add(K("Hollow_Tree_Hall_Mid"), x, y, 400, yaw)
-        S.add(K(rng.choice(["Roof_Swept_1200x800", "Roof_LeafGable_1200x800"])), x, y, 400, yaw)
+        S.web_roof(x, y, 830, yaw, 1200, 800)
     elif kind == "nave":
         S.add(K("Nave_High_800"), x, y, 0, yaw)
     elif kind == "star":
         S.add(K("Star_Hall_Base"), x, y, 0, yaw)
         S.add(K("Star_Hall_Mid"), x, y, 400, yaw)
-        S.add(K("Roof_Star_1200"), x, y, 400, yaw)
+        S.web_roof(x, y, 830, yaw, 1200, 800)
     elif kind == "arch":
         S.add(K("Grand_Arch_800"), x, y, 0, yaw)
         S.add(K("Wall_High_Window"), x, y + 40, 0, yaw)
@@ -201,7 +202,7 @@ def put(kind, r, x, y, yaw):
         S.add(K("Spire_Tower"), x, y, 0, yaw)
     else:
         S.add(K("Pavilion_Round"), x, y, 0, yaw)
-        S.add(K("Roof_Swept_800x800"), x, y, 400, yaw)
+        S.web_roof(x, y, 430, yaw, 800, 800)
     TAKEN.append((x, y, r))
     placed += 1
 
