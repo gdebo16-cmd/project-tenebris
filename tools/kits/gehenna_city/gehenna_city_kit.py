@@ -6,7 +6,7 @@ import sys, os, traceback
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from glib import *
 from gmats import get_mats
-import city_walls as CW, city_roofs as CR, city_street as CS, city_int as CI, city_props as CP
+import city_homey as CH, city_walls as CW, city_roofs as CR, city_street as CS, city_int as CI, city_props as CP
 import pieces_tower as T, pieces_props as Pr
 
 
@@ -23,6 +23,9 @@ def piece_list():
         ('walls', CW.wall_plain), ('walls', CW.wall_portal), ('walls', CW.wall_window_twin), ('walls', CW.wall_window_tall),
         ('walls', CW.wall_shopfront), ('walls', CW.wall_oriel), ('walls', CW.wall_balcony),
         ('walls', reuse(T.parapet, 'SM_GehC_Wall_Parapet_Pierced_4m')),
+        ('homey', CH.timber_wall_plain), ('homey', CH.timber_wall_window), ('homey', CH.timber_wall_window_twin), ('homey', CH.cottage_door),
+        ('homey', CH.cottage_window), ('homey', CH.awning), ('homey', CH.flower_box_piece), ('homey', CH.shutters), ('homey', CH.porch_canopy),
+        ('homey', CH.fence_picket), ('homey', CH.roof_gable_front_timber), ('homey', CH.planter_pot),
         ('corners', CW.corner_pier), ('corners', CW.bartizan),
         ('lanes', CW.lane_arch), ('lanes', CW.alley_arch),
         ('chapel', CW.chapel_facade), ('chapel', CW.chapel_bay), ('chapel', CW.chapel_buttress),

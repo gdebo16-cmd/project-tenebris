@@ -113,6 +113,51 @@ def hero(objs, rdir):
         bpy.data.objects.remove(o)
 
 
+def homey(objs, rdir):
+    """The same street, but lived in: cottage doors and shopfronts below, timber-frame upper storeys, awnings, flower boxes, plaster gables."""
+    scn = bpy.context.scene
+    for _, ob, cols in objs.values():
+        ob.hide_render = True
+    O = lambda n: objs['SM_GehC_' + n][1]
+    p = lambda n, x, y, z=0.0, r=0: put(O(n), x, y, z, r)
+    for x in range(-12, 24, 4):
+        p('Street_Curb_4x4', x, -2.3); p('Street_Paving_4x4', x, -6.3); p('Street_Paving_4x4', x, -10.3)
+    gs = ['Wall_Cottage_Door_4m', 'Wall_Shopfront_4m', 'Wall_Cottage_Window_4m', 'Wall_Cottage_Door_4m', 'Wall_Cottage_Window_4m', 'Wall_Shopfront_4m', 'Wall_Cottage_Door_4m', 'Wall_Cottage_Window_4m']
+    ups = [('Wall_Timber_Window_4m', 'Wall_Timber_Window_Twin_4m'), ('Wall_Timber_Window_Twin_4m', 'Wall_Timber_Window_4m'), ('Wall_Timber_Window_4m', 'Wall_Timber_Plain_4m'),
+           ('Wall_Timber_Window_Twin_4m', 'Wall_Timber_Window_4m'), ('Wall_Timber_Window_4m', 'Wall_Timber_Window_Twin_4m'), ('Wall_Timber_Window_Twin_4m', 'Wall_Timber_Window_4m'),
+           ('Wall_Timber_Window_4m', 'Wall_Timber_Window_Twin_4m'), ('Wall_Timber_Window_Twin_4m', 'Wall_Timber_Window_4m')]
+    for i, x in enumerate(range(-12, 20, 4)):
+        p(gs[i], x, 0, 0)
+        p(ups[i][0], x, 0, 4.0); p(ups[i][1], x, 0, 8.0)
+        p('Roof_Gable_Front_Timber_4m' if i % 3 != 1 else 'Roof_Gable_Front_Stepped_4m', x, 0, 12.0)
+        p('Roof_Gable_Run_4m', x, 5.7, 12.0, 90)
+        if gs[i] == 'Wall_Shopfront_4m':
+            p('Awning_Shop_4m', x, 0, 0)
+        if gs[i] == 'Wall_Cottage_Door_4m':
+            p('Porch_Canopy_2m', x, 0, 0)
+    p('Chimney_Stack', -12, 5.0, 14.7); p('Chimney_Twin', -4, 4.0, 14.7, 90); p('Chimney_Stack', 8, 5.0, 14.7); p('Chimney_Twin', 16, 4.0, 14.7, 90)
+    for x in (-10, 2, 14):
+        p('Lamp_Post_Iron', x, -2.5, 0.16)
+    p('Barrel_Iron_Bound', -9.4, -1.0, 0.16); p('Crates_Stack', -4.2, -1.3, 0.16, 8); p('Bench_Stone', 10.0, -1.6, 0.16)
+    for x in (-6.0, 6.0):
+        p('Planter_Pot', x, -1.2, 0.16)
+    p('Fence_Picket_4m', 22, -0.4, 0)
+    setup(scn, 2600, 1500, 40)
+    world_dusk(scn)
+    g = ground(-0.02, (0.03, 0.028, 0.03))
+    light('SUN', (0, 0, 40), 4.0, (1.0, 0.62, 0.38), rot=(62, 0, 28), size=0.03)
+    light('SUN', (0, 0, 40), 0.7, (0.4, 0.5, 0.9), rot=(70, 0, 205), size=0.2)
+    cam((4, -34, 7.5), (4, 0, 6.5), 28)
+    scn.render.filepath = os.path.join(rdir, 'gehenna_city_homey.png')
+    bpy.ops.render.render(write_still=True)
+    bpy.data.objects.remove(g)
+    for o in list(bpy.data.objects):
+        if o.type in ('LIGHT', 'CAMERA'):
+            bpy.data.objects.remove(o)
+    for o in [o for o in bpy.data.objects if o.type == 'MESH' and o.name not in {v[1].name for v in objs.values()} and not o.name.startswith('UCX')]:
+        bpy.data.objects.remove(o)
+
+
 def room(objs, rdir):
     scn = bpy.context.scene
     for _, ob, cols in objs.values():
@@ -172,7 +217,7 @@ def room(objs, rdir):
 def sheets(objs, rdir):
     scn = bpy.context.scene
     g = ground(-0.45, (0.05, 0.045, 0.05))
-    sets = (('walls', ('walls', 'corners', 'lanes', 'chapel'), 40, 10.0), ('roofs', ('roofs',), 60, 12.0), ('street', ('street', 'props'), 36, 6.5),
+    sets = (('homey', ('homey',), 36, 6.5), ('walls', ('walls', 'corners', 'lanes', 'chapel'), 40, 10.0), ('roofs', ('roofs',), 60, 12.0), ('street', ('street', 'props'), 36, 6.5),
             ('interior', ('floors', 'walls_int', 'stairs'), 36, 8.0), ('furnishing', ('furniture', 'fittings'), 36, 5.5))
     for tag, groups, wrap, pitch in sets:
         names = [n for n, (gr, o, c) in objs.items() if gr in groups]
@@ -208,6 +253,8 @@ if __name__ == '__main__':
     objs = build_all()
     if what in ('all', 'hero'):
         hero(objs, rdir)
+    if what in ('all', 'homey'):
+        homey(objs, rdir)
     if what in ('all', 'room'):
         room(objs, rdir)
     if what in ('all', 'sheets'):

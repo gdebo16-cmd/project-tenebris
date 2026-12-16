@@ -1,6 +1,6 @@
 # Gehenna CITY kit (TenebrisUE)
 
-69 modular pieces for a black-marble gothic town, the street-level partner of the Gehenna castle kit (`tools/kits/gehenna/`, same grid, pivots, slots).
+81 modular pieces for a black-marble gothic town, the street-level partner of the Gehenna castle kit (`tools/kits/gehenna/`, same grid, pivots, slots).
 Every roof is **real fish-scale tile geometry** (one solid per scale). Built with pip `bpy` + `shapely`; no outside content.
 
 Rebuild: `pip install bpy shapely numpy pillow`, then `python gehenna_city_kit.py <fbx dir> [name filter]`.
@@ -18,6 +18,7 @@ the foot, weather side -y, room side +y. Floors 4 x 4 m with the top at z = 0; t
 - **roofs (10)**: front gable (street-facing, 4 m deep), crow-stepped front gable, gable run 4 m (join behind a front gable), wide gable (ridge along the street), hip turret, square hip, lean-to, dormer, chapel nave roof, two chimneys
 - **street (6)**: setts paving, paving with a runnel, kerb + raised pavement, climbing lane steps (8 steps, 1.2 m), plaza inlay, drain grate
 - **props (12)**: lamp post, wall lantern, plaza fountain, roofed well, bench, barrel, crates, market stall (tiled roof), bollard, two gargoyles
+- **homey (12)**: the lived-in alternative to cold marble. Timber-frame plaster walls (plain, casement, twin casement) for upper storeys, cottage door and cottage window with a marble plinth, striped shop awning, porch canopy with tiled roof, shutters, flower boxes, planter, picket fence, plaster-and-timber front gable. Windows have a warm lit pane. New slots `M_Gehenna_Plaster` and `M_Gehenna_Foliage`. Stack them on the marble ground floor pieces (same 4 m bay and pivots).
 - **interior**: plank floor, floor with stairwell, beamed ceiling, three partitions (plain, door, arch), cottage hearth, shop counter, wall shelf, stool, table, chair, bed, bookcase, altar, brazier, candelabra, chandelier, banner, sconce
 - **stairs (6, all different)**: timber dogleg with landing, spiral stone around a carved newel, steep stone flight between walls, sweeping curved quarter-turn, iron-and-oak ladder to a hatch, entry stoop for a raised ground floor (door sill at z = 0.9)
 
