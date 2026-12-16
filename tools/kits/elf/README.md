@@ -59,3 +59,7 @@ Wall styles: Wall_Grown_Woven (wattle), Wall_Grown_Lattice (open trellis), Wall_
 - Giant_Tree_Base/Mid/Door (R=800, 1600 across): the tree is the house. Plank floor per level with a stair well, six slim tree pillars inside branching under the ceiling, tall windows with planters, grand doorway; Door level has a grown balcony.
 - Crowns removed (Gabe: tree tops should be roofs). New Roof_Swept_1600 and Roof_LeafGable_1600 for the giant tree; the 800 and 1200 roofs cap the other trees.
 - Roots and strands kept clear of front doorways (hollow trees, Tower_Base, house pods).
+
+## v14 (2026-12-16): living marble trees, high arches
+- All tree pieces (Trunk_*, Trunk_Platform, Hollow_Tree_*, Giant_Tree_*) are now living marble: grown strands use slot 0 (M_Elf_Wall, marble) instead of timber; floors and doors stay wood; leafy shoots break out of the marble. Code: Piece.marble / Piece.marble_all remap TIM to WALL in tube/wedge/box.
+- New: Nave_High_800 (pillars branch into a pointed vault; line up along Y), Arcade_High_400 (800 tall open bay with marble band on top), Pavilion_Round (R=400, 8 pillars, 800 tall; 800 roofs go at +400), Grand_Arch_800 (apex ~1500), Wall_High_Window (400x800 tracery window).

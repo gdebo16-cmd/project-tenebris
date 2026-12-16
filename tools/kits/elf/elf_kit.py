@@ -285,6 +285,8 @@ def block(pc, mat, center, size, bevel=1.2, lump=0.4, res=8.0, rot=(0, 0, 0), wo
 
 def box(pc, mn, mx, mat):
     """Plain hidden filler (cores, floors). Visible work uses block()."""
+    if mat == TIM and getattr(pc, "marble_all", False):
+        mat = WALL
     x0, y0, z0 = mn
     x1, y1, z1 = mx
     vs = [pc.v(p) for p in ((x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0),
@@ -432,6 +434,8 @@ def frame_matrix(px, py, nx, ny):
 # ---------------------------------------------------------------- organic: tubes, leaves, bark
 def tube(pc, pts, radii, seg=8, mat=TIM, wobble=0.13, cap=True):
     """A bark root or branch swept along a path, with uneven radius."""
+    if mat == TIM and getattr(pc, "marble", False):  # living marble: the grown wood is white marble
+        mat = WALL
     P = [Vector(p) for p in pts]
     n = len(P)
     t0 = (P[1] - P[0]).normalized()
@@ -590,6 +594,8 @@ class Loop:
 
 
 def wedge(pc, loop, s0, s1, za, zb, r_in, r_out, mat):
+    if mat == TIM and getattr(pc, "marble", False):
+        mat = WALL
     (p0, n0), (p1, n1) = loop.pn(s0), loop.pn(s1)
     vs = []
     for (p, n) in ((p0, n0), (p1, n1)):
@@ -2049,6 +2055,7 @@ def make_trunk_platform(name="SM_Elf_Trunk_Platform"):
     """A trunk (400) of twisted fused strands that flares out into a round floor (R=420) at its top, held by braided
     branches. Sits on Trunk_Base/Trunk_Mid (strands line up); a house shell sits on its floor at +400."""
     pc = Piece(name)
+    pc.marble = True
     rng = pc.rng
     R0, Rf = 170.0, 420.0
     strand_trunk(pc, 0, G - 14, lambda u: 1.0 + 0.75 * max(0.0, (u - 0.55) / 0.45) ** 2)
@@ -2147,6 +2154,13 @@ def trunk_ribs(pc, loop, H, openings, count=None, base=False, taper=False):
             pts.append((p[0] + nn[0] * off, p[1] + nn[1] * off, zz))
             rad.append(rr)
         tube(pc, pts, rad, seg=12, wobble=0.16)
+        if k % 3 == 1:  # it is still alive: small leafy shoots break out of the marble
+            j = 6 + (k * 5) % 12
+            p = Vector(pts[j])
+            out = Vector((p.x, p.y, 0)).normalized()
+            tip = p + out * 55 + Vector((0, 0, 30))
+            tube(pc, [p, p + out * 22, tip], [rad[j] * 0.3, rad[j] * 0.2, 2.5], seg=6)
+            leaf_cluster(pc, tip, out * 0.6 + Vector((0, 0, 0.8)), count=14, size=24)
 
 
 def make_hollow_tree(name, kind, a=HR, b=HR):
@@ -2154,6 +2168,7 @@ def make_hollow_tree(name, kind, a=HR, b=HR):
     with a stair well for Stairs_Grown_Spiral. Its plan matches a house shell (a x b), so that shell, its floor and its
     roofs sit straight on top: 400x400 = House_Small_Shell, 600x400 = House_Hall_Shell. Towers (R=200) fit inside."""
     pc = Piece(name)
+    pc.marble = True
     H = float(G)
     loop = Loop(a, b, 1440)
     lancet = dict(half=34, spring=235, rk=1.8, sill=130)
@@ -2231,6 +2246,7 @@ def make_giant_tree(name, kind):
     its top (stair well in the middle for Stairs_Grown_Spiral), slim tree pillars inside branching under the ceiling,
     tall pointed windows, and room inside for the interior kit."""
     pc = Piece(name)
+    pc.marble = True
     H = float(G)
     loop = Loop(GR, GR, 2160)
     lancet = dict(half=46, spring=280, rk=1.8, sill=100)
@@ -2260,10 +2276,145 @@ def make_giant_tree(name, kind):
 
 
 
+# ---------------------------------------------------------------- high arches and living marble pillars
+def marble_tree_pillar(pc, x, y, H, R=24.0):
+    """A living marble pillar: a twisted marble trunk with a flared, rooted foot and a few leafy shoots."""
+    rng = pc.rng
+    tree_pillar(pc, x, y, H, R=R, strands=6, turns=1.0)
+    for k in range(3):
+        z = H * rng.uniform(0.3, 0.8)
+        a = rng.uniform(0, TAU)
+        d = Vector((math.cos(a), math.sin(a), 0))
+        p = Vector((x, y, z)) + d * R * 1.1
+        tip = p + d * 45 + Vector((0, 0, 35))
+        tube(pc, [p, p + d * 18, tip], [5, 3.5, 1.5], seg=6)
+        leaf_cluster(pc, tip, d * 0.5 + Vector((0, 0, 0.8)), count=10, size=20)
+
+
+def branch_vault(pc, x, y, top, targets, R=8.0):
+    """Ribs that branch out of a pillar's top and rise as pointed-arch quarters to the given (x, y, z) points."""
+    rng = pc.rng
+    for tx, ty, tz in targets:
+        p0 = Vector((x, y, top))
+        d = Vector((tx - x, ty - y, 0))
+        L = d.length
+        d.normalize()
+        c = []
+        for i in range(15):
+            t = i / 14
+            phi = t * math.pi / 2
+            c.append(p0 + d * (L * (1 - math.cos(phi))) + Vector((0, 0, (tz - top) * math.sin(phi))))
+        braid(pc, c, R, n=3, turns=1.5, sr=R * 0.75, phase=rng.uniform(0, TAU))
+        for u in (0.35, 0.7):  # fine twigs lacing between the ribs, like the branching vault in the reference
+            q = c[int(u * 14)]
+            side = Vector((-d.y, d.x, 0)) * rng.choice((-1, 1))
+            tube(pc, [q, q + side * 40 + Vector((0, 0, 30)), q + side * 80 + d * 30 + Vector((0, 0, 50))], [3.5, 2.5, 1.2], seg=6)
+
+
+def make_nave(name="SM_Elf_Nave_High_800"):
+    """A section of a high grown hall: two living marble pillars (x = +-360) rise 700 and branch into a pointed vault
+    across the nave and halfway to the next section. 800 wide, 400 deep (+-200 along Y): line them up along Y for a
+    long hall. Ridge at about 1330."""
+    pc = Piece(name)
+    pc.marble = True
+    H, xs = 700.0, 360.0
+    for x in (-xs, xs):
+        marble_tree_pillar(pc, x, 0, H, R=28.0)
+        pc.hull_box(x - 30, x + 30, -30, 30, 0, H)
+    grown_arch(pc, -xs, xs, H, rise_k=1.0, R=16.0)
+    apex = H + xs * math.sqrt(3) * 1.0 - 10
+    for x in (-xs, xs):
+        sgn = 1 if x < 0 else -1
+        branch_vault(pc, x, 0, H - 30, [(x, -200, H + 230), (x, 200, H + 230), (0, -200, apex - 20), (0, 200, apex - 20)], R=8.0)
+        for yy in (-200, 200):  # wall ribs along the sides meet the neighbour's
+            tube(pc, [(x, yy, H + 230), (x + sgn * 30, yy, H + 300)], [7, 5], seg=7)
+    braid(pc, line_pts((0, -200, apex - 18), (0, 200, apex - 18), 16), 7.0, n=3, turns=3, sr=6.0)  # ridge rib
+    return pc.finish("Arches")
+
+
+def make_arcade_high(name="SM_Elf_Arcade_High_400"):
+    """One tall open bay, 400 wide along X, 800 high: slim living marble pillars at each side carry a high pointed
+    arch with tracery, under a marble band at 760-800 that upper floors and walls stack on. Bays butt along X."""
+    pc = Piece(name)
+    pc.marble = True
+    pc.marble_all = True
+    H, x = 560.0, 182.0
+    for xx in (-x, x):
+        marble_tree_pillar(pc, xx, 0, H, R=17.0)
+        pc.hull_box(xx - 18, xx + 18, -18, 18, 0, H)
+    grown_arch(pc, -x, x, H, rise_k=0.62, R=11.0)
+    for xx in (-x, x):  # spandrels: strands flowing from the pillar tops up into the band
+        for k in range(3):
+            c = [Vector((xx, 0, H - 20)), Vector((xx * (0.9 - 0.08 * k), 0, H + 60 + 30 * k)), Vector((xx * (0.75 - 0.15 * k), 0, 760))]
+            bz = [c[0] * (1 - t) ** 2 + c[1] * 2 * t * (1 - t) + c[2] * t * t for t in [i / 10 for i in range(11)]]
+            tube(pc, bz, [6.0 - k] * 11, seg=7)
+    box(pc, (-200, -26, 760), (200, 26, 800), WALL)
+    tube(pc, [(-200, -28, 765), (200, -28, 765)], [7, 7], seg=8, mat=WALL, wobble=0)
+    pc.hull_box(-200, 200, -26, 26, 760, 800)
+    return pc.finish("Arches")
+
+
+def make_pavilion(name="SM_Elf_Pavilion_Round"):
+    """A round open pavilion, R=400: eight living marble pillars carry high pointed arches to a marble ring at 760-800.
+    The 800x800 roofs sit on it when placed at +400 (they carry their own 400 lift). Marble floor with a step."""
+    pc = Piece(name)
+    pc.marble = True
+    pc.marble_all = True
+    R, H = 370.0, 520.0
+    n = 8
+    lathe(pc, [(0.1, 0), (R + 60, 0), (R + 60, 12), (R + 30, 12), (R + 30, 24), (0.1, 24)], 64, WALL)
+    for k in range(n):
+        a = TAU * k / n
+        marble_tree_pillar(pc, R * math.cos(a), R * math.sin(a), H, R=18.0)
+        pc.hull_box(R * math.cos(a) - 20, R * math.cos(a) + 20, R * math.sin(a) - 20, R * math.sin(a) + 20, 0, H)
+    for k in range(n):  # arches between neighbouring pillars (chord ~283)
+        a0, a1 = TAU * k / n, TAU * (k + 1) / n
+        p0 = Vector((R * math.cos(a0), R * math.sin(a0), 0))
+        p1 = Vector((R * math.cos(a1), R * math.sin(a1), 0))
+        mid = (p0 + p1) / 2
+        d = (p1 - p0)
+        half = d.length / 2
+        d.normalize()
+        pts = [mid + d * (xx - 0) + Vector((0, 0, zz)) for xx, zz in pointed_arch(0, H, half, 1.15, 12)]
+        braid(pc, pts, 9.0, n=3, turns=3.0, sr=6.0, phase=k)
+        apex = max(pts, key=lambda p: p.z)
+        tube(pc, [apex, apex + Vector((0, 0, 760 - apex.z))], [6, 4], seg=7)
+    lathe(pc, [(R - 30, 760), (R + 40, 760), (R + 40, 800), (R - 30, 800)], 64, WALL)
+    tube(pc, [((R + 42) * math.cos(TAU * i / 64), (R + 42) * math.sin(TAU * i / 64), 768) for i in range(65)], [7] * 65, seg=8, mat=WALL, wobble=0)
+    return pc.finish("Arches")
+
+
+def make_grand_arch(name="SM_Elf_Grand_Arch_800"):
+    """A grand high gateway: two great living marble trees 800 apart rise 900 and meet in a tall pointed arch with
+    tracery (apex about 1500)."""
+    pc = Piece(name)
+    pc.marble = True
+    H = 900.0
+    for x in (-400, 400):
+        marble_tree_pillar(pc, x, 0, H, R=40.0)
+        pc.hull_box(x - 44, x + 44, -44, 44, 0, H)
+    grown_arch(pc, -400, 400, H, rise_k=1.0, R=22.0)
+    return pc.finish("Arches")
+
+
+def make_wall_high_window(name="SM_Elf_Wall_High_Window"):
+    """A 400 x 800 living marble wall with a tall pointed tracery window (two levels high)."""
+    pc = Piece(name)
+    pc.marble = True
+    pc.marble_all = True
+    W = float(G)
+    grown_facade(pc, W, lambda x: 2 * G, dict(half=110, sill=60, spring=560, rk=0.9))
+    pc.hull_box(-W / 2, -112, -20, 20, 0, 2 * G)
+    pc.hull_box(112, W / 2, -20, 20, 0, 2 * G)
+    return pc.finish("Walls")
+
+
+
 def make_hollow_platform(name="SM_Elf_Hollow_Tree_Platform"):
     """Top of a hollow tree that flares out into a big round deck (R=700) at +400, held by braided branches.
     House_Hall_Shell (1200x800) or House_Small_Shell sit on the deck; a railing runs round its edge."""
     pc = Piece(name)
+    pc.marble = True
     rng = pc.rng
     H = float(G)
     Rf = 700.0
@@ -2332,6 +2483,7 @@ def make_hollow_branch_deck(name="SM_Elf_Hollow_Tree_Branch_Deck"):
     a 400 level: drop it on any Hollow_Tree piece and turn it; the deck top is at +400, centred 880 out along +X.
     House_Small_Shell, Floor_800x800 and the 800x800 roofs fit on the deck (shell centre = deck centre)."""
     pc = Piece(name)
+    pc.marble = True
     rng = pc.rng
     H = float(G)
     cx, Rd = 880.0, 420.0
@@ -2897,6 +3049,7 @@ def ground_roots(pc, R, count=9, h0=120.0, reach=(190, 320), start=0.6, thick=(0
 
 def make_trunk(name, kind):
     pc = Piece(name)
+    pc.marble = True
     rng = pc.rng
     R0 = 170.0
     if kind == "base":
@@ -3308,6 +3461,11 @@ def build_all(only=None):
         ("SM_Elf_Giant_Tree_Base", lambda: make_giant_tree("SM_Elf_Giant_Tree_Base", "base")),
         ("SM_Elf_Giant_Tree_Mid", lambda: make_giant_tree("SM_Elf_Giant_Tree_Mid", "mid")),
         ("SM_Elf_Giant_Tree_Door", lambda: make_giant_tree("SM_Elf_Giant_Tree_Door", "door")),
+        ("SM_Elf_Nave_High_800", make_nave),
+        ("SM_Elf_Arcade_High_400", make_arcade_high),
+        ("SM_Elf_Pavilion_Round", make_pavilion),
+        ("SM_Elf_Grand_Arch_800", make_grand_arch),
+        ("SM_Elf_Wall_High_Window", make_wall_high_window),
         ("SM_Elf_Roof_Swept_1600", lambda: make_dome_roof("SM_Elf_Roof_Swept_1600", GR, GR, "swept")),
         ("SM_Elf_Roof_LeafGable_1600", lambda: make_dome_roof("SM_Elf_Roof_LeafGable_1600", GR, GR, "lotus")),
     ]
@@ -3401,6 +3559,8 @@ def render_layout(path, layout, res=(2600, 2000), tilt=58, samples=32):
                     cp.location = (x, rowy, z)
                 if "Roof" in src.name and "Roof_Gable" not in src.name:  # dome/canopy/terrace roofs carry their own 400 lift
                     cp.location.z = max(0, G * (k - 1))
+                    if "Pavilion" in names[0]:  # the pavilion is 800 tall
+                        cp.location.z += G
             x += wdt / 2
         sc_w = max(sc_w, x)
     rowy += max(1250, (prev_deep or 0) / 2 + 400)
@@ -3485,6 +3645,7 @@ def main():
          [N("Hollow_Tree_Base"), N("Hollow_Tree_Door"), N("Hollow_Tree_Platform"), N("House_Hall_Shell"), N("Roof_LeafGable_1200x800")],
          [N("Hollow_Tree_Base"), N("Hollow_Tree_Mid"), N("Hollow_Tree_Mid"), N("Roof_LeafGable_800x800")], [N("Hollow_Tree_Base"), N("Hollow_Tree_Branch_Deck")]],
         [[N("Hollow_Tree_Hall_Base"), N("Hollow_Tree_Hall_Mid"), N("Roof_Swept_1200x800")], [N("Hollow_Tree_Hall_Base"), N("Hollow_Tree_Hall_Door"), N("House_Hall_Shell"), N("Roof_LeafGable_1200x800")], [N("Hollow_Tree_Base"), N("Hollow_Tree_Door"), N("Roof_Canopy_800x800")]],
+        [N("Nave_High_800"), N("Nave_High_800"), N("Arcade_High_400"), N("Arcade_High_400"), N("Wall_High_Window"), [N("Pavilion_Round"), N("Roof_LeafGable_800x800")], N("Grand_Arch_800")],
         [[N("Giant_Tree_Base"), N("Giant_Tree_Mid"), N("Giant_Tree_Door"), N("Roof_LeafGable_1600")], [N("Giant_Tree_Base"), N("Giant_Tree_Door"), N("Roof_Swept_1600")]],
     ]
     render_layout(os.path.join(render_dir, os.environ.get("ELF_OUT", "elf_kit_sheet.png")), layout,
