@@ -3,7 +3,7 @@
 51 modular interior pieces in the tribal-timber and rough-stone orc style, built with pip `bpy` in the cloud.
 Needs the orc kit (draft PR 19, `tools/kits/orc/`) next to it for the shared Piece/carving helpers.
 Rebuild: `python orc_interior.py <fbx dir> <render dir>`; previews: `python preview.py <render dir>`.
-FBX (42 MB, not in git): `/mnt/project-files/interiors/orc/fbx/<group>/`.
+FBX (61 MB, not in git): `/mnt/project-files/interiors/orc/fbx/<group>/`.
 
 ## Grid and orientation
 1 BU = 1 m. 4 m cell, 3 m storey (same bays as `SM_OrcT_Wall_Lap_*`). Walls run along X, pivot at the middle of the foot.
@@ -23,6 +23,9 @@ soot/wear/AO in the Unreal material.
 - hearth: War hearth, Hall fire pit, Brazier, Torch sconce, Bone chandelier
 - furniture: Long table and bench, Stool, Chieftain chair, Fur bed, Fur bunk, Chest, Shelf, Water barrel, Barrel table, High stool, Table clutter, Bear-fur rug (sculpted combed pelt), Sacks, Crates
 - trophies: Boar skull, Horns rack, Shield, Crossed axes, Banner, Stretched hide, Skull pile, Tusk pair, Herbs
+
+## Sculpt detail
+Carved relief (knotwork plait and scrollwork height maps from the Uron kit method, `hmap.py`, `carving.py`) on the heavy post, pillar, corner post, carved beams, ceiling beams, truss tie beams and the hearth mantel. The stone floor is a seamless sculpted flagstone tile (periodic Voronoi: every stone tilted, rounded, deep joints; tiles butt flush). Walls in stone use hand-laid rubble. Rugs and bedding are combed fur surfaces.
 
 ## Known weak spots
 Preview shaders are stand-ins (the blocky colour patches on big flat faces are the stand-in noise, not geometry). Fur is real tufts

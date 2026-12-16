@@ -9,6 +9,7 @@ import sys, os
 from lib import *
 import pieces_shell as S
 import pieces_props as R
+from carving import CARVE, flagstone_floor
 
 
 def mk_interior_material(name, dark, light, scale, rough, bump, metal):
@@ -78,7 +79,7 @@ def piece_list():
         ('walls', S.wall_plain()), ('walls', S.wall_door()), ('walls', S.wall_window()), ('walls', S.wall_arch()),
         ('walls', S.wall_stone_plain()), ('walls', S.wall_stone_door()), ('walls', S.wall_stone_window()),
         ('walls', S.half_wall()), ('walls', S.lattice_screen()), ('walls', S.corner_post()), ('walls', S.pillar_carved()), ('walls', S.post_braced_heavy()),
-        ('floors', S.floor_plank()), ('floors', S.floor_stone()), ('floors', S.floor_stair_cutout()), ('floors', S.loft_rail()),
+        ('floors', S.floor_plank()), ('floors', flagstone_floor()), ('floors', S.floor_stair_cutout()), ('floors', S.loft_rail()),
         ('ceilings', S.ceiling_beamed()), ('ceilings', S.beam_carved()), ('ceilings', S.truss(8.0, 'SM_OrcI_Truss_Open_8m')),
         ('ceilings', S.truss(6.0, 'SM_OrcI_Truss_Open_6m')),
         ('stairs', S.stair_straight()), ('stairs', S.ladder()),
@@ -101,6 +102,8 @@ def build_all(only=None):
     for grp, P in piece_list():
         if only and only not in P.name:
             continue
+        if P.name in CARVE:
+            CARVE[P.name](P)
         ob = P.build(mats)
         bake_shade(ob, soot_at=SOOT.get(P.name))
         objs[P.name] = (grp, ob)

@@ -17,7 +17,7 @@ def main(out, frags):
         x += w + 0.8
     ground = bpy.data.materials.new('g'); ground.use_nodes = True
     ground.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.13, 0.12, 0.1, 1)
-    bpy.ops.mesh.primitive_plane_add(size=100, location=(x / 2, 0, -0.01)); bpy.context.object.data.materials.append(ground)
+    bpy.ops.mesh.primitive_plane_add(size=100, location=(x / 2, 0, -0.5)); bpy.context.object.data.materials.append(ground)
     setup(scn, 1800, 1000, 40)
     light('SUN', (0, 0, 20), 3.2, (1, 0.93, 0.85), rot=(50, 0, -30))
     light('POINT', (x / 2, -4, 2.5), 400, (1, 0.7, 0.4), size=0.5)
