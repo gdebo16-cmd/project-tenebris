@@ -161,7 +161,7 @@ def make_materials():
     # polished white marble with grey-green veins
     material("M_Elf_Wall", [(0.30, (0.42, 0.47, 0.44)), (0.43, (0.62, 0.64, 0.60)), (0.50, (0.86, 0.84, 0.79)), (0.72, (0.95, 0.93, 0.88))],
              2.6, 0.3, 0.3, stretch=(1, 1, 0.45), detail=12, moss=0.55)
-    material("M_Elf_Roof", [(0.30, (0.03, 0.035, 0.045)), (0.55, (0.11, 0.12, 0.14)), (0.75, (0.22, 0.22, 0.24))], 4.0, 0.6, 0.7, moss=0.8, wear=0.12)
+    material("M_Elf_Roof", [(0.30, (0.035, 0.06, 0.075)), (0.55, (0.10, 0.17, 0.19)), (0.75, (0.24, 0.32, 0.33))], 4.0, 0.45, 0.6, moss=0.5, wear=0.12)
     material("M_Elf_Timber", [(0.25, (0.07, 0.05, 0.035)), (0.45, (0.25, 0.19, 0.14)), (0.65, (0.48, 0.41, 0.33)), (0.85, (0.66, 0.60, 0.51))],
              9.0, 0.78, 1.6, stretch=(2.5, 2.5, 0.22), moss=0.7, detail=14)
     material("M_Elf_Metal", [(0.36, (0.20, 0.13, 0.03)), (0.68, (0.78, 0.58, 0.18))], 9.0, 0.3, 0.3, metal=0.9)
@@ -180,6 +180,8 @@ class Piece:
         self.M = Matrix.Identity(4)
         self.stack = []
         self.rng = random.Random(name)
+        self.marble = True      # elf style: grown strands are living white marble
+        self.marble_all = True  # wall cores too; doors, floors and planters pass wood=True
         self.mark = None
         self.hulls = []
 
@@ -283,9 +285,9 @@ def block(pc, mat, center, size, bevel=1.2, lump=0.4, res=8.0, rot=(0, 0, 0), wo
     bm.free()
 
 
-def box(pc, mn, mx, mat):
+def box(pc, mn, mx, mat, wood=False):
     """Plain hidden filler (cores, floors). Visible work uses block()."""
-    if mat == TIM and getattr(pc, "marble_all", False):
+    if mat == TIM and not wood and getattr(pc, "marble_all", False):
         mat = WALL
     x0, y0, z0 = mn
     x1, y1, z1 = mx
@@ -849,7 +851,7 @@ def grown_wall(pc, loop, H, T, openings, core_mat=TIM, strand_gap=19.0, periodic
             tube(pc, [(er * math.cos(TAU * i / 16), 0, ez + er * math.sin(TAU * i / 16)) for i in range(17)], [1.8] * 17, seg=6, mat=WALL, wobble=0.0)
             tube(pc, [(-half, 0, sill + (spring - sill) * 0.45), (half, 0, sill + (spring - sill) * 0.45)], [2.0, 2.0], seg=6, mat=WALL, wobble=0.0)
             if planters:  # window box with leaves and a few blooms
-                box(pc, (-half - 8, -(T / 2 + 30), sill - 16), (half + 8, -(T / 2 + 2), sill - 2), TIM)
+                box(pc, (-half - 8, -(T / 2 + 30), sill - 16), (half + 8, -(T / 2 + 2), sill - 2), TIM, wood=True)
                 for kx in (-half * 0.6, 0, half * 0.6):
                     leaf_cluster(pc, (kx, -(T / 2 + 16), sill), (0, -0.4, 1), count=7, size=12, spread=1.3)
                     for _ in range(3):
@@ -861,7 +863,7 @@ def grown_wall(pc, loop, H, T, openings, core_mat=TIM, strand_gap=19.0, periodic
                 x1 = min(half, x + 13.5)
                 xc = (x + x1) / 2
                 t = arch_top(xc, half, spring, rk) or spring
-                box(pc, (x + 0.6, -4, 0), (x1 - 0.6, 4, t - 2), TIM)
+                box(pc, (x + 0.6, -4, 0), (x1 - 0.6, 4, t - 2), TIM, wood=True)
                 x = x1
             for bz in (40, 140):
                 box(pc, (-half + 4, -6, bz), (half - 4, -4, bz + 7), METAL)
@@ -1154,9 +1156,11 @@ def make_rampart_walk(name="SM_Elf_Wall_Walk"):
 
 
 # ---------------------------------------------------------------- domes (leaf-tiled petal roofs)
-def dome_surface(a, b, z0, H, flick, power, bulge):
+def dome_surface(a, b, z0, H, flick, power, bulge, lobes=(0, 0.0)):
     def P(th, s):
         rho = (1 - s) ** power * (1 + bulge * math.sin(math.pi * s))
+        if lobes[0]:  # petal lobes round the eave, fading toward the tip
+            rho *= 1 + lobes[1] * math.cos(lobes[0] * th) * (1 - s) ** 0.6
         z = z0 + H * s ** 1.12 + flick * max(0.0, 1 - s / 0.11) ** 2
         return Vector((a * rho * math.cos(th), b * rho * math.sin(th), z))
     return P
@@ -1256,7 +1260,7 @@ def dome_ribs(pc, P, count, a, b):
             s = min(0.985, j / 12)
             p = P(th, s) + Vector((0, 0, 2.2))
             if prev is not None:
-                seg_block(pc, TIM, prev, p, 9, 8, bevel=2.2, lump=0.4, res=40, chips=0.8)
+                seg_block(pc, WALL, prev, p, 9, 8, bevel=2.2, lump=0.4, res=40, chips=0.8)
             prev = p
 
 
@@ -1265,7 +1269,7 @@ def dome_tails(pc, P, count):
         th = TAU * (k + 0.5) / count
         p0 = P(th, 0.02)
         rot = Matrix.Rotation(th, 4, "Z")
-        block(pc, TIM, (p0.x, p0.y, p0.z - 17), (40, 8, 9), bevel=1.6, lump=0.3, res=20, rotm=rot)
+        block(pc, WALL, (p0.x, p0.y, p0.z - 17), (40, 8, 9), bevel=1.6, lump=0.3, res=20, rotm=rot)
 
 
 def finial(pc, z, r=14, tall=100):
@@ -1276,24 +1280,35 @@ def make_dome_roof(name, a, b, kind, z0=G):
     pc = Piece(name)
     over = 62
     A, B = a + over, b + over
-    hk = max(1.0, (A / 462.0) ** 0.8)  # bigger roofs (giant trees) rise taller so they keep the same shape
-    if kind == "swept":
-        P = dome_surface(A, B, z0, 420 * hk, 30, 1.05, 0.04)
-    else:  # lotus: a taller, more pointed petal dome
-        P = dome_surface(A, B, z0, 620 * hk, 30, 1.25, 0.0)
-    dome_solid(pc, P, 12)
-    dome_tiles(pc, P, A, B)
-    dome_ribs(pc, P, 8 if A < 520 else 10, A, B)
-    dome_tails(pc, P, 44 if A < 520 else 58)
+    roof_body(pc, A, B, z0, kind)
     rng = pc.rng
+    P = roof_shape(A, B, z0, kind)
     for _ in range(40 if A < 520 else 60):  # moss and small plants creeping over the slates
         th, sv = rng.uniform(0, TAU), rng.uniform(0.05, 0.75)
         q = P(th, sv)
         leaf_cluster(pc, q + Vector((0, 0, 3)), Vector((math.cos(th) * 0.5, math.sin(th) * 0.5, 1)), count=6, size=11, spread=1.4)
     top = P(0, 0.995).z
-    finial(pc, top - 6, 15, 110)
+    finial(pc, top - 6, 16, 220)
     pc.hull_box(-A, A, -B, B, z0, z0 + 30)
     return pc.finish("Roofs")
+
+
+def roof_shape(A, B, z0, kind):
+    """Elegant elf roofs. swept: a slender bell spire with up-curled eaves. lotus: an ogee petal spire (swelling, then
+    drawn to a needle) with eight petal lobes round the eave."""
+    hk = max(1.0, (max(A, B) / 462.0) ** 0.8)
+    if kind == "swept":
+        return dome_surface(A, B, z0, 820 * hk, 58, 2.15, 0.0)
+    return dome_surface(A, B, z0, 980 * hk, 46, 1.9, 0.34, lobes=(8, 0.07))
+
+
+def roof_body(pc, A, B, z0, kind):
+    P = roof_shape(A, B, z0, kind)
+    dome_solid(pc, P, 12)
+    dome_tiles(pc, P, A, B)
+    dome_ribs(pc, P, 8 if A < 520 else 12, A, B)
+    dome_tails(pc, P, 44 if A < 520 else 58)
+    return P
 
 
 def make_canopy(name, a, b, z0=G):
@@ -1529,7 +1544,7 @@ def make_tower_spire(name="SM_Elf_Tower_Spire"):
     """A tall slender slate needle on a tower drum, with grown ribs spiralling up to a gold finial."""
     pc = Piece(name)
     A = 200 + 46
-    P = dome_surface(A, A, 0, 760, 30, 1.25, 0.0)
+    P = dome_surface(A, A, 0, 1000, 52, 2.1, 0.0)
     dome_solid(pc, P, 12, K=72, M=30)
     dome_tiles(pc, P, A, A)
     for k in range(4):
@@ -1632,7 +1647,7 @@ def make_balcony_straight(name="SM_Elf_Balcony_Grown_400", W=400.0, D=160.0):
         root_bracket(pc, 0.0, -D + 10, x)
     railing(pc, [(-W / 2 + 4, -4), (-W / 2 + 4, -D + 4), (W / 2 - 4, -D + 4), (W / 2 - 4, -4)])
     for x in (-W / 2 + 60, W / 2 - 60):  # planters on the deck
-        box(pc, (x - 30, -D + 14, 0), (x + 30, -D + 44, 26), TIM)
+        box(pc, (x - 30, -D + 14, 0), (x + 30, -D + 44, 26), TIM, wood=True)
         leaf_cluster(pc, (x, -D + 29, 26), (0, 0, 1), count=10, size=16, spread=1.3)
     pc.hull_box(-W / 2, W / 2, -D, 0, -10, 0)
     pc.hull_box(-W / 2, W / 2, -D, -D + 6, 0, 106)
@@ -1930,7 +1945,7 @@ def grown_facade(pc, W, top_fn, win, T=40.0, rake=False, style="big"):
         while x < half - 1:
             x1 = min(half, x + 14)
             t = arch_top((x + x1) / 2, half, spring, rk) or spring
-            box(pc, (x + 0.6, -4, 0), (x1 - 0.6, 4, min(t - 2, spring)), TIM)
+            box(pc, (x + 0.6, -4, 0), (x1 - 0.6, 4, min(t - 2, spring)), TIM, wood=True)
             x = x1
         for bz in (50, 160):
             box(pc, (-half + 4, -6, bz), (half - 4, -4, bz + 7), METAL)
@@ -2103,7 +2118,7 @@ def hollow_floor(pc, z, a_in, b_in=None, hole=175.0):
                 spans = [(-hx, -hh), (hh, hx)]
             for x0, x1 in spans:
                 if x1 - x0 > 4:
-                    box(pc, (x0, y, z - 14 + rng.uniform(-0.6, 0.6)), (x1, y1, z), TIM)
+                    box(pc, (x0, y, z - 14 + rng.uniform(-0.6, 0.6)), (x1, y1, z), TIM, wood=True)
         y += w
     if hole > 0:
         ring = [((hole + 6) * math.cos(TAU * i / 40), (hole + 6) * math.sin(TAU * i / 40), z + 2) for i in range(41)]
@@ -2231,7 +2246,7 @@ def entry_balcony(pc, R, z=0.0, depth=230.0, half=260.0):
         xc = (x + x1) / 2
         d = depth * math.sqrt(max(0.0, 1 - (max(abs(x), abs(x1)) / half) ** 2))
         if d > 8:
-            box(pc, (x, y0 - d, z - 14), (x1, y0 + 20, z), TIM)
+            box(pc, (x, y0 - d, z - 14), (x1, y0 + 20, z), TIM, wood=True)
         x += w
     path = [(half * math.cos(t), y0 - depth * math.sin(t)) for t in [math.pi * i / 16 for i in range(17)]]
     railing(pc, [(px * 0.96, y0 + (py - y0) * 0.96) for px, py in path], z0=z)
@@ -2406,6 +2421,200 @@ def make_wall_high_window(name="SM_Elf_Wall_High_Window"):
     grown_facade(pc, W, lambda x: 2 * G, dict(half=110, sill=60, spring=560, rk=0.9))
     pc.hull_box(-W / 2, -112, -20, 20, 0, 2 * G)
     pc.hull_box(112, W / 2, -20, 20, 0, 2 * G)
+    return pc.finish("Walls")
+
+
+
+# ---------------------------------------------------------------- more shapes: spire tower, pod house, crescent wing
+class Arc(Line):
+    """A curved wall plan (part of a circle of radius R round the origin), centred on angle mid (degrees), spanning
+    span degrees. Same interface as Line/Loop; the outside faces away from the centre."""
+
+    def __init__(self, R, mid_deg, span_deg):
+        self.R = R
+        self.a0 = math.radians(mid_deg - span_deg / 2)
+        self.L = R * math.radians(span_deg)
+        self.W, self.side = self.L, -1
+
+    def pn(self, s):
+        a = self.a0 + s / self.R
+        return (self.R * math.cos(a), self.R * math.sin(a)), (math.cos(a), math.sin(a))
+
+
+def lathe_house(pc, prof, z0, z1, windows=(), doors=(), ns=60, twist=0.35):
+    """A round building whose radius follows prof(z): a marble core covered in living marble strands that part round
+    pointed windows (glass) and doors (wood). windows/doors: dicts a (angle rad), sill, spring, half."""
+    rng = pc.rng
+    zs = [z0 + (z1 - z0) * j / 48 for j in range(49)]
+    lathe(pc, [(max(1.0, prof(z) - 9), z) for z in zs], 72, WALL)
+    holes = list(windows) + list(doors)
+
+    def top_of(o):
+        return o["spring"] + o["half"] * 0.95
+
+    def inside(a, z, m):
+        for o in holes:
+            R = max(prof(min(max(z, z0), z1)), 1.0)
+            d = abs((a - o["a"] + math.pi) % TAU - math.pi) * R
+            if d < o["half"] + m and o["sill"] - m < z < top_of(o) + m:
+                return True
+        return False
+
+    for k in range(ns):  # strands
+        a0 = TAU * (k + rng.uniform(-0.3, 0.3)) / ns
+        amp, ph = rng.uniform(0.01, 0.04), rng.uniform(0, TAU)
+        rad0 = rng.uniform(6.0, 10.0)
+        run = []
+        for j in range(41):
+            z = z0 + (z1 - z0) * j / 40
+            a = a0 + twist * (z - z0) / (z1 - z0) + amp * math.sin(z * 0.012 + ph)
+            R = prof(z)
+            if R < 25 or inside(a, z, rad0 + 14):
+                if len(run) > 2:
+                    tube(pc, [p for p, _ in run], [r for _, r in run], seg=8, wobble=0.16)
+                run = []
+                continue
+            r = rad0 * (0.6 + 0.4 * min(1.0, R / 200))
+            run.append(((math.cos(a) * (R + r * 0.6), math.sin(a) * (R + r * 0.6), z), r))
+        if len(run) > 2:
+            tube(pc, [p for p, _ in run], [r for _, r in run], seg=8, wobble=0.16)
+    for o in holes:  # frames and fills, laid onto the curved surface
+        is_door = o in doors
+        ol = opening_outline(0, o["half"], o["spring"], o["sill"], 1.5 if is_door else 1.8)
+
+        def on(x, z, off):
+            R = prof(min(max(z, z0), z1))
+            a = o["a"] + x / max(R, 1.0)
+            return ((R + off) * math.cos(a), (R + off) * math.sin(a), z)
+
+        for g, (grow, off, rr) in enumerate(((0, 4, 6.0), (12, 9, 4.5), (24, 6, 3.5))):
+            ol2 = opening_outline(0, o["half"] + grow, o["spring"], max(z0, o["sill"] - grow * 0.6), 1.5 if is_door else 1.8)
+            pts = [on(x, z, off) for x, z in ol2]
+            if not is_door:
+                pts.append(pts[0])
+            tube(pc, pts, [rr] * len(pts), seg=7, wobble=0.08, mat=WALL)
+        cx, cz = 0.0, (o["sill"] + o["spring"]) / 2
+        c = pc.v(on(cx, cz, -3))
+        ring = [pc.v(on(x, z, -3)) for x, z in ol]
+        for i in range(len(ring) - 1):
+            try:
+                fc = pc.bm.faces.new((c, ring[i], ring[i + 1]))
+                fc.material_index = TIM if is_door else GLASS
+            except ValueError:
+                pass
+        pc.fix_since_mark()
+        if not is_door:
+            tube(pc, [on(0, o["sill"], 0), on(0, o["spring"], 0)], [2.6, 2.6], seg=6, mat=WALL, wobble=0)
+
+
+def octo_hulls(pc, prof, z0, z1, step=200.0):
+    z = z0
+    while z < z1 - 1:
+        za, zb = z, min(z1, z + step)
+        R = min(prof(za), prof(zb)) - 6
+        if R > 30:
+            for i in range(8):
+                a0, a1 = TAU * i / 8, TAU * (i + 1) / 8
+                pc.hull_pts([(r * math.cos(a), r * math.sin(a), zz) for r in (1, R) for a in (a0, a1) for zz in (za, zb)])
+        z = zb
+
+
+def make_spire_tower(name="SM_Elf_Spire_Tower"):
+    """A slender swelling tower of living marble, 1300 to the eaves, with a ring balcony at 800 and a bell spire roof
+    (about 2300 high). One piece; door at the front (-Y)."""
+    pc = Piece(name)
+    zt = 1300.0
+
+    def prof(z):
+        return 185 + 85 * math.sin(math.pi * z / 1500) + (60 * (1 - z / 160) ** 2 if z < 160 else 0)
+
+    front = -math.pi / 2
+    doors = [dict(a=front, sill=0, spring=170, half=52)]
+    wins = [dict(a=front + d, sill=470, spring=640, half=26) for d in (0.0, 1.6, 3.14, -1.6)]
+    wins += [dict(a=front + d, sill=900, spring=1080, half=24) for d in (0.8, 2.4, -0.8, -2.4)]
+    lathe_house(pc, prof, 0, zt, wins, doors, ns=56, twist=0.5)
+    Rb = prof(800)
+    bl = Loop(Rb + 130, Rb + 130, 720)
+    for i in range(72):
+        wedge(pc, bl, bl.L * i / 72 + 0.4, bl.L * (i + 1) / 72 - 0.4, 786, 800, -150, 0, TIM)
+    railing(pc, [((Rb + 120) * math.cos(TAU * i / 40), (Rb + 120) * math.sin(TAU * i / 40)) for i in range(41)], z0=800)
+    for k in range(8):  # grown brackets under the balcony
+        a = TAU * (k + 0.5) / 8
+        c = [Vector(((Rb + 4 + 120 * t) * math.cos(a), (Rb + 4 + 120 * t) * math.sin(a), 640 + 150 * math.sin(t * math.pi / 2))) for t in [i / 10 for i in range(11)]]
+        braid(pc, c, 6.0, n=3, turns=1.0, sr=5.0, phase=a)
+    lathe(pc, [(prof(zt) - 9, zt - 4), (prof(zt) + 16, zt - 4), (prof(zt) + 16, zt + 14), (0.1, zt + 14)], 72, WALL)
+    P = roof_body(pc, prof(zt) + 50, prof(zt) + 50, zt + 10, "swept")
+    finial(pc, P(0, 0.995).z - 6, 16, 240)
+    ground_roots(pc, prof(0), count=8, h0=110, reach=(160, 280), start=0.95, thick=(0.08, 0.11), clear=[(front, 0.3)])
+    octo_hulls(pc, prof, 0, zt)
+    return pc.finish("Towers")
+
+
+def make_pod_house(name="SM_Elf_Pod_House"):
+    """A teardrop pod house of living marble on a twisted stem: door and landing at +420 (a walkway or the bridge
+    meets it there), a ring of windows, and a long drawn-out tip to about 1500."""
+    pc = Piece(name)
+    zb, zt = 420.0, 1450.0
+
+    def prof(z):
+        t = (z - zb) / (zt - zb)
+        if t < 0.3:
+            return 380 * math.sin(math.pi / 2 * (0.42 + 0.58 * t / 0.3))
+        return max(0.0, 380 * (1 - (t - 0.3) / 0.7) ** 1.6)
+
+    front = -math.pi / 2
+    doors = [dict(a=front, sill=zb + 14, spring=zb + 190, half=50)]
+    wins = [dict(a=front + d, sill=zb + 110, spring=zb + 250, half=24) for d in (1.0, 2.1, 3.14, -1.0, -2.1)]
+    wins += [dict(a=front + d, sill=zb + 380, spring=zb + 480, half=16) for d in (0.5, 2.6, -0.5, -2.6)]
+    lathe_house(pc, prof, zb, zt - 20, wins, doors, ns=50, twist=0.6)
+    r0 = prof(zb)
+    lathe(pc, [(0.1, zb - 130), (r0 * 0.25, zb - 120), (r0 * 0.6, zb - 80), (r0 * 0.9, zb - 30), (r0 - 9, zb)], 72, WALL)  # keel
+    braid(pc, line_pts((0, 0, -40), (0, 0, zb - 90), 30), 46.0, n=6, turns=0.8, sr=26.0,
+          rfn=lambda u: 1.0 + 0.9 * max(0.0, 1 - u / 0.25) ** 2 + 0.5 * max(0.0, (u - 0.8) / 0.2) ** 2)
+    for k in range(10):  # strands from the stem spread up under the keel
+        a = TAU * k / 10
+        c = [Vector(((40 + (r0 * 0.85) * t) * math.cos(a), (40 + (r0 * 0.85) * t) * math.sin(a), zb - 160 + 150 * t ** 0.7)) for t in [i / 10 for i in range(11)]]
+        tube(pc, c, [12 * (1 - t) + 5 for t in [i / 10 for i in range(11)]], seg=8)
+    ground_roots(pc, 90.0, count=7, h0=90, reach=(150, 260), start=0.8, thick=(0.3, 0.4))
+    tube(pc, [(0, 0, zt - 40), (0, 0, zt + 60)], [10, 2], seg=8, mat=WALL)  # drawn-out tip
+    finial(pc, zt + 40, 10, 120)
+    leaf_cluster(pc, (0, 0, zt - 60), (0, 0, 1), count=16, size=26)
+    for x0, x1 in ((-90, 90),):  # landing in front of the door
+        for i in range(8):
+            y0 = -(r0 + 4) - i * 22
+            block(pc, TIM, ((x0 + x1) / 2, y0 - 10, zb - 7), (x1 - x0, 20, 14), bevel=1.2, lump=0.3, res=30)
+    octo_hulls(pc, prof, zb, zt - 200)
+    pc.hull_box(-90, 90, -(r0 + 180), -r0, zb - 14, zb)
+    pc.hull_box(-50, 50, -50, 50, 0, zb - 90)
+    return pc.finish("Houses")
+
+
+def make_crescent_wing(name="SM_Elf_Crescent_Wing_45"):
+    """A curved wing: 45 degrees of a ring of radius 1000, 800 high, tall pointed windows and a marble band on top.
+    Pivot at the ring's centre (the wing sits 1000 out along -Y): place copies at the same point turned 45 degrees
+    apart to close a courtyard, or use a few for a curved terrace."""
+    pc = Piece(name)
+    R, H, T = 1000.0, 800.0, 60.0
+    arc = Arc(R, -90, 45)
+    L = arc.L
+    openings = [dict(s=L * f, half=50, spring=560, rk=1.8, sill=90) for f in (1 / 6, 1 / 2, 5 / 6)]
+    grown_wall(pc, arc, H - 40, T, openings, core_mat=WALL, periodic=True, planters=True, portal=False)
+    band = Loop(R, R, 2880)
+    s0 = band.s_of(-112.5)
+    n = 24
+    for i in range(n):
+        wedge(pc, band, s0 + L * i / n, s0 + L * (i + 1) / n + 0.5, H - 40, H, -T / 2 - 8, T / 2 + 10, WALL)
+    tube(pc, [((R + T / 2 + 12) * math.cos(math.radians(-112.5 + 45 * i / 30)), (R + T / 2 + 12) * math.sin(math.radians(-112.5 + 45 * i / 30)), H - 30)
+              for i in range(31)], [7] * 31, seg=8, mat=WALL, wobble=0)
+    for i in range(6):
+        s_a, s_b = L * i / 6, L * (i + 1) / 6
+        pts = []
+        for sv in (s_a, s_b):
+            p, nn = arc.pn(sv)
+            for off in (-T / 2, T / 2):
+                for z in (0, H):
+                    pts.append((p[0] + nn[0] * off, p[1] + nn[1] * off, z))
+        pc.hull_pts(pts)
     return pc.finish("Walls")
 
 
@@ -2983,7 +3192,7 @@ def make_tower_top(name="SM_Elf_Tower_Top"):
         Rm = Matrix.Rotation(math.atan2(nn[1], nn[0]) + math.pi / 2, 4, "Z")
         block(pc, WALL, (p[0] * (R - 24) / R, p[1] * (R - 24) / R, 262), (loop.L / 40 - 1.2, 36, 26), bevel=3.0, lump=0.4, res=22, rotm=Rm, wonky=0.3, chips=0.8)
     z0 = 276.0
-    P = dome_surface(R + 52, R + 52, z0, 190, 22, 0.85, 0.12)
+    P = dome_surface(R + 52, R + 52, z0, 560, 44, 1.9, 0.3, lobes=(8, 0.07))
     dome_solid(pc, P, 12, K=72, M=28)
     dome_tiles(pc, P, R + 52, R + 52)
     dome_ribs(pc, P, 8, R + 52, R + 52)
@@ -3466,6 +3675,9 @@ def build_all(only=None):
         ("SM_Elf_Pavilion_Round", make_pavilion),
         ("SM_Elf_Grand_Arch_800", make_grand_arch),
         ("SM_Elf_Wall_High_Window", make_wall_high_window),
+        ("SM_Elf_Spire_Tower", make_spire_tower),
+        ("SM_Elf_Pod_House", make_pod_house),
+        ("SM_Elf_Crescent_Wing_45", make_crescent_wing),
         ("SM_Elf_Roof_Swept_1600", lambda: make_dome_roof("SM_Elf_Roof_Swept_1600", GR, GR, "swept")),
         ("SM_Elf_Roof_LeafGable_1600", lambda: make_dome_roof("SM_Elf_Roof_LeafGable_1600", GR, GR, "lotus")),
     ]
@@ -3645,6 +3857,7 @@ def main():
          [N("Hollow_Tree_Base"), N("Hollow_Tree_Door"), N("Hollow_Tree_Platform"), N("House_Hall_Shell"), N("Roof_LeafGable_1200x800")],
          [N("Hollow_Tree_Base"), N("Hollow_Tree_Mid"), N("Hollow_Tree_Mid"), N("Roof_LeafGable_800x800")], [N("Hollow_Tree_Base"), N("Hollow_Tree_Branch_Deck")]],
         [[N("Hollow_Tree_Hall_Base"), N("Hollow_Tree_Hall_Mid"), N("Roof_Swept_1200x800")], [N("Hollow_Tree_Hall_Base"), N("Hollow_Tree_Hall_Door"), N("House_Hall_Shell"), N("Roof_LeafGable_1200x800")], [N("Hollow_Tree_Base"), N("Hollow_Tree_Door"), N("Roof_Canopy_800x800")]],
+        [N("Spire_Tower"), N("Pod_House"), N("Crescent_Wing_45"), [N("House_Small_Shell"), N("Roof_Swept_800x800")], [N("House_Small_Shell"), N("Roof_LeafGable_800x800")], [N("Tower_Base"), N("Tower_Mid"), N("Tower_Spire")]],
         [N("Nave_High_800"), N("Nave_High_800"), N("Arcade_High_400"), N("Arcade_High_400"), N("Wall_High_Window"), [N("Pavilion_Round"), N("Roof_LeafGable_800x800")], N("Grand_Arch_800")],
         [[N("Giant_Tree_Base"), N("Giant_Tree_Mid"), N("Giant_Tree_Door"), N("Roof_LeafGable_1600")], [N("Giant_Tree_Base"), N("Giant_Tree_Door"), N("Roof_Swept_1600")]],
     ]

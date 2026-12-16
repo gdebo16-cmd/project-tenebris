@@ -63,3 +63,8 @@ Wall styles: Wall_Grown_Woven (wattle), Wall_Grown_Lattice (open trellis), Wall_
 ## v14 (2026-12-16): living marble trees, high arches
 - All tree pieces (Trunk_*, Trunk_Platform, Hollow_Tree_*, Giant_Tree_*) are now living marble: grown strands use slot 0 (M_Elf_Wall, marble) instead of timber; floors and doors stay wood; leafy shoots break out of the marble. Code: Piece.marble / Piece.marble_all remap TIM to WALL in tube/wedge/box.
 - New: Nave_High_800 (pillars branch into a pointed vault; line up along Y), Arcade_High_400 (800 tall open bay with marble band on top), Pavilion_Round (R=400, 8 pillars, 800 tall; 800 roofs go at +400), Grand_Arch_800 (apex ~1500), Wall_High_Window (400x800 tracery window).
+
+## v15 (2026-12-16): elegant roofs, all living marble, new shapes
+- Roofs: Swept = slender bell spire with up-curled eaves; LeafGable = ogee petal spire with 8 lobes; marble ribs, tall gold finials, blue-green slate preview. Tower_Spire and Tower_Top reshaped to match. Code: roof_shape()/roof_body().
+- Living marble is now the default for every piece (Piece.marble/marble_all); doors, floors, planters and plank decks stay wood (box(..., wood=True), block()).
+- New shapes: Spire_Tower (swelling tower, ring balcony at 800, spire to ~2300), Pod_House (teardrop pod on a twisted stem, door/landing at +420), Crescent_Wing_45 (45 deg of a R=1000 ring, 800 high; pivot at ring centre, 8 copies close a courtyard). Helpers: lathe_house(), Arc.
