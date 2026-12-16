@@ -184,14 +184,14 @@ ORDER_STRUCT = [
 ORDER_FURN = [n for n in PIECES if n not in ORDER_STRUCT]
 
 
-def sheet(order, path, cols, cell, fast=False, spacing=4.5, el=35):
+def sheet(order, path, cols, cell, fast=False, spacing=4.5, el=35, turn=0.0):
     clear()
     for o in list(bpy.data.objects):
         if o.type in {"LIGHT", "CAMERA"}:
             bpy.data.objects.remove(o)
     for i, n in enumerate(order):
         r, c = divmod(i, cols)
-        place(n, c * cell, -r * spacing, 0.0)
+        place(n, c * cell, -r * spacing, 0.0, turn)
     lights_and_world(sun_energy=3.2, fill=0.9)
     rows = (len(order) + cols - 1) // cols
     cam = bpy.data.cameras.new("cam")
@@ -220,7 +220,7 @@ V8 = ["Wardrobe_Carved", "Chest_Carved", "Dresser_Carved", "Bed_Four_Poster", "N
       "Spit_Roast", "Bar_Counter", "Barstool", "Keg_Rack", "Tavern_Sign", "Shop_Counter", "Scales_Balance", "Cloth_Bolts", "Display_Table"]
 if "--v8-only" in sys.argv:
     room()
-    sheet(V8, os.path.join(OUT, "sheet_sets.png"), 5, 3.4, "--fast" in sys.argv, spacing=3.4, el=40)
+    sheet(V8, os.path.join(OUT, "sheet_sets.png"), 5, 3.4, "--fast" in sys.argv, spacing=3.4, el=30, turn=180)
     sys.exit(0)
 room()
 if "--sheets-only" not in sys.argv:
