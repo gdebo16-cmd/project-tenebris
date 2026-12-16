@@ -1245,6 +1245,41 @@ def marble_pass():
                     p.material_index = WALL
 
 
+def fix_normals_and_uvs():
+    """Before export: make every CLOSED piece of a mesh face outwards (open shells such as trunk linings keep the
+    side they were built to show), and make sure each mesh has UVs. Prints what it changed."""
+    flipped = 0
+    for cat, nm, ob, _h in E.PIECES:
+        me = ob.data
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        seen, closed = set(), []
+        for f in bm.faces:
+            if f.index in seen:
+                continue
+            island, stack = [], [f]
+            seen.add(f.index)
+            while stack:
+                cur = stack.pop()
+                island.append(cur)
+                for e in cur.edges:
+                    for nf in e.link_faces:
+                        if nf.index not in seen:
+                            seen.add(nf.index)
+                            stack.append(nf)
+            if all(len(e.link_faces) == 2 for fc in island for e in fc.edges):
+                closed.append(island)
+        for isl in closed:
+            before = [tuple(fc.normal) for fc in isl]
+            bmesh.ops.recalc_face_normals(bm, faces=isl)
+            flipped += sum(1 for fc, b in zip(isl, before) if sum(x * y for x, y in zip(fc.normal, b)) < 0)
+        bm.to_mesh(me)
+        bm.free()
+        if not me.uv_layers:
+            print("NO UVS on", nm, flush=True)
+    print("NORMALS: flipped %d faces on closed islands" % flipped, flush=True)
+
+
 def build_all(only=None):
     jobs = [
         ("SM_Elf_Int_Wall_Straight", lambda: make_wall("SM_Elf_Int_Wall_Straight", "plain")),
@@ -1445,6 +1480,7 @@ def main():
         return
     build_all(only.split(",") if only else None)
     marble_pass()
+    fix_normals_and_uvs()
     E.export_all(fbx_dir)
     if len(args) > 2 and args[2] == "norender":
         return
@@ -1466,7 +1502,7 @@ def main():
     tilt, samples = float(os.environ.get("ELF_TILT", 58)), int(os.environ.get("ELF_SAMPLES", 32))
     orig = {ob.name for _, _, ob, _h in E.PIECES}
     bands = ((0, 1), (2,), (3, 5), (4, 6))
-    zooms = (1.3, 1.25, 1.1, 1.0)
+    zooms = (0.95, 1.0, 0.8, 0.75)
     if only:  # quick test: every piece built, in one row
         layout = [[nm for _, nm, _o, _h in E.PIECES]]
         bands = ((0,),)
@@ -1487,6 +1523,8 @@ def main():
     for cat, nm, ob, _h in E.PIECES:  # the room is built from the walls as exported (room side +y)
         if nm.startswith(("SM_Elf_Int_Wall_", "SM_Elf_Int_Partition_")):
             ob.data.transform(Matrix.Rotation(math.pi, 4, "Z"))
+    if os.environ.get("ELF_NOROOM"):
+        return
     render_room(os.path.join(render_dir, "elf_interior_room.png"), samples=samples * 2)
 
 
