@@ -222,6 +222,129 @@ def skyline(objs, rdir):
     bpy.ops.render.render(write_still=True)
 
 
+def organic(objs, rdir):
+    """A grown hill city: blocks of varied width, height, rotation and spacing, with lanes, open squares, spires, a viaduct and a chapel."""
+    import random
+    r = random.Random(11)
+    scn = bpy.context.scene
+    for _, ob, cols in objs.values():
+        ob.hide_render = True
+    O = lambda n: objs['SM_GehC_' + n][1]
+    def put_rot(n, lx, ly, lz, lrot, bx, by, bz, brot):
+        a = math.radians(brot)
+        wx = bx + lx * math.cos(a) - ly * math.sin(a)
+        wy = by + lx * math.sin(a) + ly * math.cos(a)
+        return put(O(n), wx, wy, bz + lz, lrot + brot)
+    slope = 0.34
+    hill = lambda y: max(0.0, (y + 6) * slope)
+    walls_low = ['Wall_Portal_4m', 'Wall_Shopfront_4m', 'Wall_Window_Tall_4m', 'Wall_Window_Twin_4m']
+    walls_up = ['Wall_Window_Twin_4m', 'Wall_Window_Tall_4m', 'Wall_Balcony_4m', 'Wall_Oriel_4m', 'Wall_Window_Twin_4m']
+    def block(bx, by, bz, brot, bays, floors, depth_roof=True, spire=False, tall=False):
+        for i in range(bays):
+            lx = (i - (bays - 1) / 2.0) * 4.0
+            fl = max(2, floors + r.choice((-1, 0, 0, 1)))
+            for f in range(fl):
+                nm = r.choice(walls_low) if f == 0 else r.choice(walls_up)
+                put_rot(nm, lx, 0, 4.0 * f, 0, bx, by, bz, brot)
+                put_rot('Wall_Plain_4m', lx, 8.0, 4.0 * f, 180, bx, by, bz, brot)
+                for sy in (2.0, 6.0):
+                    if i == 0:
+                        put_rot('Wall_Plain_4m', lx - 2.0, sy, 4.0 * f, -90, bx, by, bz, brot)
+                    if i == bays - 1:
+                        put_rot('Wall_Plain_4m', lx + 2.0, sy, 4.0 * f, 90, bx, by, bz, brot)
+            rz = 4.0 * fl
+            kind = r.random()
+            if bays >= 3 and kind < 0.5:
+                pass
+            elif kind < 0.55:
+                put_rot('Roof_Gable_Front_4m', lx, 0, rz, 0, bx, by, bz, brot); put_rot('Roof_Gable_Run_4m', lx, 5.7, rz, 90, bx, by, bz, brot)
+            else:
+                put_rot('Roof_Gable_Front_Stepped_4m', lx, 0, rz, 0, bx, by, bz, brot); put_rot('Roof_Gable_Run_4m', lx, 5.7, rz, 90, bx, by, bz, brot)
+            if r.random() < 0.35:
+                put_rot('Chimney_Stack', lx, 5.0, rz + 2.7, 0, bx, by, bz, brot)
+        if bays >= 3:                                       # long houses get a wide ridge roof instead of gables sometimes
+            pass
+        if spire:
+            tx = (bays / 2.0 + 0.0) * 4.0 + 2.0
+            fl = floors + 2
+            for f in range(fl):
+                z = 4.0 * f
+                put_rot('Wall_Window_Tall_4m', tx, -2, z, 0, bx, by, bz, brot); put_rot('Wall_Window_Tall_4m', tx, 2, z, 180, bx, by, bz, brot)
+                put_rot('Wall_Window_Twin_4m', tx + 2, 0, z, 90, bx, by, bz, brot); put_rot('Wall_Window_Twin_4m', tx - 2, 0, z, -90, bx, by, bz, brot)
+                for cx, cy in ((-2, -2), (2, -2), (-2, 2), (2, 2)):
+                    put_rot('Corner_Pier_4m', tx + cx, cy, z, 0, bx, by, bz, brot)
+            put_rot('Spire_Needle_4m', tx, 0, 4.0 * fl, 0, bx, by, bz, brot)
+        # retaining wall under the front where the ground is high
+        if bz > 5.0:
+            for i in range(bays + (2 if spire else 0)):
+                lx = (i - (bays - 1) / 2.0) * 4.0
+                put_rot('Terrace_Arcade_4m', lx, -3.0, -6.0, 0, bx, by, bz, brot)
+                if r.random() < 0.6:
+                    put_rot('Hedge_Clipped_4m', lx, -1.4, 0, 0, bx, by, bz, brot)
+    y = -4.0
+    row = 0
+    chapel_done = False
+    while y < 120:
+        x = -52 + r.uniform(0, 10)
+        rowdrift = math.sin(row * 0.9) * 8
+        while x < 52:
+            bays = r.choice((1, 1, 2, 2, 3, 4))
+            w = bays * 4.0
+            gap = r.choice((2, 3, 4, 4, 6, 8, 12)) if r.random() < 0.88 else 22
+            by = y + r.uniform(-4.5, 4.5) + math.sin(x * 0.05 + row) * 4
+            bx = x + w / 2 + rowdrift * 0.2
+            bz = hill(by)
+            brot = r.uniform(-16, 16) + math.sin(x * 0.04) * 8
+            fl = r.choice((2, 3, 3, 4, 5, 6))
+            if r.random() < 0.07 and gap > 6:
+                gap = 0
+                # open square with a fountain or well and hedges
+                put(O('Fountain_Plaza'), bx, by - 4, bz); 
+                for k in range(4):
+                    put(O('Lamp_Post_Iron'), bx - 6 + k * 4, by - 9, bz)
+                x += 18
+                continue
+            if not chapel_done and row == 2 and abs(x) < 20:
+                put_rot('Chapel_Facade_8m', 0, 0, 0, 0, bx, by, bz, brot)
+                for k in (-1, 1):
+                    put_rot('Chapel_Buttress_8m', k * 4.0, 0, 0, 0, bx, by, bz, brot)
+                for yy in (1.8, 5.8):
+                    put_rot('Chapel_Roof_Run_4m', 0, yy, 7.5, 90, bx, by, bz, brot)
+                chapel_done = True
+                x += 12 + gap
+                continue
+            block(bx, by, bz, brot, bays, fl, spire=(r.random() < 0.16))
+            x += w + gap
+        y += r.uniform(12, 15)
+        row += 1
+    # viaduct and a few lamps down in the front lane
+    for k in range(3):
+        put(O('Viaduct_Span_8m'), -12 + 8 * k + 3, -10, 0, 0)
+    setup(scn, 2800, 1800, 36)
+    world_dusk(scn)
+    for sun in [o for o in bpy.data.objects if o.type == 'LIGHT']:
+        bpy.data.objects.remove(sun)
+    # a sloped hill instead of a flat plane
+    bpy.ops.mesh.primitive_grid_add(x_subdivisions=60, y_subdivisions=60, size=400, location=(0, 40, 0))
+    g = bpy.context.object
+    for v in g.data.vertices:
+        v.co.z = hill(v.co.y + 40) - 0.2 + 0.0
+    gm = bpy.data.materials.new('hill'); gm.use_nodes = True
+    gm.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.09, 0.075, 0.06, 1)
+    gm.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 0.9
+    g.data.materials.append(gm)
+    gl = bpy.data.materials.get('M_Gehenna_Glass')
+    if gl:
+        b = gl.node_tree.nodes['Principled BSDF']
+        b.inputs['Emission Color'].default_value = (1.0, 0.62, 0.25, 1); b.inputs['Emission Strength'].default_value = 2.5
+        b.inputs['Base Color'].default_value = (0.3, 0.2, 0.1, 1)
+    light('SUN', (0, 0, 40), 3.4, (0.95, 0.65, 0.45), rot=(62, 0, 25), size=0.05)
+    light('SUN', (0, 0, 40), 1.2, (0.5, 0.6, 0.95), rot=(55, 0, -25), size=0.3)
+    cam((-10, -92, 52), (4, 40, 22), 32)
+    scn.render.filepath = os.path.join(rdir, 'gehenna_city_organic.png')
+    bpy.ops.render.render(write_still=True)
+
+
 def room(objs, rdir):
     scn = bpy.context.scene
     for _, ob, cols in objs.values():
@@ -317,6 +440,8 @@ if __name__ == '__main__':
     objs = build_all()
     if what in ('all', 'hero'):
         hero(objs, rdir)
+    if what in ('all', 'organic'):
+        organic(objs, rdir)
     if what in ('all', 'skyline'):
         skyline(objs, rdir)
     if what in ('all', 'homey'):
