@@ -84,9 +84,9 @@
 | Towers | SM_Elf_Spire_Tower | 944 x 868 x 2366 | 104920 | 56 |
 | Houses | SM_Elf_Pod_House | 786 x 803 x 1680 | 31311 | 42 |
 | Walls | SM_Elf_Crescent_Wing_45 | 803 x 174 x 807 | 39163 | 6 |
-| Houses | SM_Elf_Star_Hall_Base | 1376 x 1203 x 471 | 148533 | 57 |
+| Houses | SM_Elf_Star_Hall_Base | 1376 x 1231 x 793 | 189049 | 61 |
 | Houses | SM_Elf_Star_Hall_Mid | 1131 x 1031 x 454 | 149778 | 60 |
-| Towers | SM_Elf_Star_Tower_Base | 876 x 767 x 418 | 85461 | 57 |
+| Towers | SM_Elf_Star_Tower_Base | 876 x 790 x 723 | 104725 | 59 |
 | Towers | SM_Elf_Star_Tower_Mid | 629 x 573 x 415 | 84858 | 60 |
 | Roofs | SM_Elf_Roof_Star_1200 | 1196 x 1036 x 1358 | 101957 | 1 |
 | Roofs | SM_Elf_Roof_Star_640 | 713 x 618 x 1097 | 67847 | 1 |

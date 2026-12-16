@@ -78,3 +78,8 @@ Wall styles: Wall_Grown_Woven (wattle), Wall_Grown_Lattice (open trellis), Wall_
 - No tree-pillar portals in front of doors; the curl above an opening is only drawn when the wall has room for it.
 - On star buildings every door and window sits centred between two corners.
 - Same 105 pieces and names as v16.
+
+## v18: star door bay
+- Star_Hall_Base and Star_Tower_Base get an entrance bay that fills the front notch: a straight front face in line with the two front points, with the door centred on it (faces -Y).
+- A steep slate hood with a marble gable, trefoil light, braided ridge and gold finial covers the bay.
+- Mid pieces and roofs are unchanged; same 105 pieces and names.

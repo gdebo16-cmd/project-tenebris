@@ -2692,6 +2692,93 @@ def star_pts(R, rot=0.0, k=0.52):
     return pts
 
 
+def star_pts_bay(R, rot=0.0, k=0.52, w=170.0, front=0.87):
+    """Star outline with an entrance bay filling the front notch (-Y): the notch is replaced by a straight front
+    face of half-width w at y = -front*R (in line with the two tips), joined to the star faces by short side walls.
+    The front corners are doubled so the face stays straight (no rounding), so a door sits centred between the points."""
+    pts = star_pts(R, rot, k)
+    i = 9  # the notch at 270 degrees (tips at 0, 60, ...)
+    t0, n0, t1 = pts[8], pts[9], pts[10]
+
+    def on_face(a, b, x):
+        u = (x - a[0]) / (b[0] - a[0])
+        return (x, a[1] + (b[1] - a[1]) * u)
+
+    yf = -front * R
+    bay = [on_face(t0, n0, -w), (-w, yf), (-w, yf), (w, yf), (w, yf), on_face(n0, t1, w)]
+    return pts[:i] + bay + pts[i + 1:]
+
+
+def bay_hood(pc, w, yf, yb, z0, rise):
+    """A steep slate hood over an entrance bay: ridge along y from the front gable (y = yf) back into the wall above
+    (y = yb), marble gable end with a pointed trefoil light, braided marble ridge and a gold finial on the point."""
+    rng = pc.rng
+    over = 30.0
+    half = w + over
+    ang = math.atan2(rise, half)
+    ey = Vector((0, 1, 0))
+    y0, y1 = yf - over, yb
+    for side in (-1, 1):
+        d = Vector((side * math.cos(ang), 0, -math.sin(ang)))  # down the slope
+        nrm = ey.cross(d) * side
+        if nrm.z < 0:
+            nrm = -nrm
+        ridge = Vector((0, 0, z0 + rise))
+        Ls = math.hypot(half, rise) + 8
+        a0, a1 = ridge + Vector((0, y0, 0)), ridge + Vector((0, y1, 0))
+        b0, b1 = a0 + d * Ls, a1 + d * Ls
+        vs = [pc.v(p) for p in (a0, a1, b1, b0)] + [pc.v(p - nrm * 6) for p in (a0, a1, b1, b0)]
+        for idx in ((0, 1, 2, 3), (7, 6, 5, 4), (0, 3, 7, 4), (1, 5, 6, 2), (0, 4, 5, 1), (3, 2, 6, 7)):
+            try:
+                pc.bm.faces.new([vs[i] for i in idx]).material_index = ROOF
+            except ValueError:
+                pass
+        pc.fix_since_mark()
+        rot = Matrix((ey, d, nrm)).transposed().to_4x4()
+        rows = int(Ls / 27)
+        for r in range(rows):
+            u = Ls - (r + 0.5) * 27 - 4
+            y = y0 + (12 if r % 2 else 0)
+            while y < y1 - 6:
+                wdt = rng.uniform(20, 27)
+                yy = min(y1, y + wdt)
+                c = ridge + d * u + Vector((0, (y + yy) / 2, 0)) + nrm * (2.2 + rng.uniform(-0.4, 0.6))
+                block(pc, ROOF, c, (yy - y - 1.4, 32, 3.2), bevel=1.0, lump=0.25, res=40, rotm=rot @ Matrix.Rotation(rng.uniform(-0.04, 0.04), 4, "Z"), chips=0.6)
+                y = yy
+        for _ in range(6):  # a little moss
+            c = ridge + d * rng.uniform(30, Ls - 20) + Vector((0, rng.uniform(y0 + 20, y1 - 20), 0)) + nrm * 5
+            leaf_cluster(pc, c, nrm + Vector((0, 0, 0.6)), count=5, size=10, spread=1.4)
+        pc.hull_pts([tuple(p) for p in (a0, a1, b0, b1, a0 - nrm * 8, a1 - nrm * 8, b0 - nrm * 8, b1 - nrm * 8)])
+    # marble gable end, set just behind the eave, with a pointed light cut as a recess frame
+    gy = yf + 4
+    tri = [(-w - 6, z0 - 2), (w + 6, z0 - 2), (0, z0 + rise * (w + 6) / half - 2)]
+    fv = [pc.v((x, gy - 14, z)) for x, z in tri] + [pc.v((x, gy + 30, z)) for x, z in tri]
+    for idx in ((0, 1, 2), (5, 4, 3), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)):
+        try:
+            pc.bm.faces.new([fv[i] for i in idx]).material_index = WALL
+        except ValueError:
+            pass
+    pc.fix_since_mark()
+    lr = min(36.0, rise * 0.22)
+    lc = z0 + rise * 0.36
+    ring = [(lr * math.sin(TAU * j / 24), gy - 18, lc + lr * math.cos(TAU * j / 24)) for j in range(25)]
+    tube(pc, ring, [5.0] * 25, seg=8, mat=WALL)
+    for j in range(3):  # trefoil inside the round light
+        a = TAU * j / 3
+        c = (lr * 0.42 * math.sin(a), gy - 18, lc + lr * 0.42 * math.cos(a))
+        tube(pc, [(c[0] + lr * 0.4 * math.sin(TAU * q / 16), c[1], c[2] + lr * 0.4 * math.cos(TAU * q / 16)) for q in range(17)], [2.6] * 17, seg=6, mat=WALL)
+    braid(pc, line_pts((0, y0 - 6, z0 + rise + 5), (0, y1, z0 + rise + 5), 24), 7.0, n=3, turns=3, sr=5.0)  # ridge
+    for side in (-1, 1):  # marble bargeboards down the gable edges, curling at the eaves
+        e = Vector((side * half, y0 - 2, z0 - 2 - over * rise / half * 0))
+        tip = Vector((0, y0 - 4, z0 + rise + 2))
+        pts = [tip.lerp(e, t) for t in [j / 12 for j in range(13)]]
+        pts.append(e + Vector((side * 14, -6, 10)))
+        tube(pc, pts, [8.0] * 13 + [3.0], seg=8, mat=WALL)
+    pc.push(Matrix.Translation((0, y0 - 6, 0)))
+    finial(pc, z0 + rise + 2, 9, 130)
+    pc.pop()
+
+
 def star_face_mids(loop, R, rot):
     """Arc positions of the middle of each of the 12 straight faces: half-way along the outline between the
     corner (tip or notch) before it and the one after it, so every opening sits centred on its face."""
@@ -2754,16 +2841,19 @@ def make_star_building(name, R, kind, H=G):
     a front face, roots at the tips), mid (a window in every face), plain. Wood floor at the top with a stair well.
     Roof_Star_* of the same size sits on top."""
     pc = Piece(name)
-    loop = PolyLoop(star_pts(R, STAR_ROT))
-    mids = star_face_mids(loop, R, STAR_ROT)
     big = R > 450
+    bw, bf = (170.0, 0.87) if big else (115.0, 0.92)
+    bay = kind == "base"
+    loop = PolyLoop(star_pts_bay(R, STAR_ROT, w=bw, front=bf) if bay else star_pts(R, STAR_ROT))
+    mids = star_face_mids(loop, R, STAR_ROT)
     lancet = dict(half=40 if big else 26, spring=250 if big else 220, rk=1.8, sill=120)
-    front = min(range(12), key=lambda i: abs((loop.ang[int(mids[i] / loop.L * loop.n) % loop.n] + math.pi / 2 + math.pi) % TAU - math.pi))
     openings = []
+    if bay:  # the door, centred on the entrance bay between the two front points
+        openings.append(dict(s=loop.s_of(-90.0), half=70 if big else 52, spring=230 if big else 180, rk=1.45, sill=0))
     for i, sm in enumerate(mids):
-        if kind == "base" and i == front:
-            openings.append(dict(s=sm, half=70 if big else 52, spring=230 if big else 180, rk=1.45, sill=0))
-        elif kind != "plain" or i % 2 == 0:
+        if bay and i in (8, 9):  # the two faces the bay cuts into
+            continue
+        if kind != "plain" or i % 2 == 0:
             openings.append(dict(lancet, s=sm))
     T = 60.0 if big else 44.0
     grown_wall(pc, loop, H, T, openings, core_mat=WALL, strand_gap=17.0, periodic=True, planters=big)
@@ -2783,6 +2873,10 @@ def make_star_building(name, R, kind, H=G):
     poly_slab(pc, loop, H - 14, H, T / 2 - 2, TIM, hole=150.0 if big else 0.0)
     hull_ring(pc, loop, H, openings, T, n=48)
     star_hulls(pc, R - T / 2, H - 14, H, STAR_ROT)
+    if bay:
+        yf = -bf * R
+        pc.hull_box(-bw, bw, yf, -R * 0.4, H - 14, H)
+        bay_hood(pc, bw, yf, -R * 0.52 + 20, H, (bw + 30) * 1.25)
     return pc.finish("Houses" if big else "Towers")
 
 
