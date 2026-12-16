@@ -5,6 +5,8 @@ _here = os.environ.get("SHOWCASE_DIR", os.path.dirname(os.path.abspath(__file__)
 OUTDIR = os.environ.get("KIT_OUT", "/tmp/hk_fbx")
 sys.argv = [sys.argv[0], "--", OUTDIR, "/tmp/hk_shots"]
 _house = open(os.path.join(_here, "ref", "house_kit.py")).read().split("kit = {name: build")[0]
+if os.environ.get("KEEP_SCENE"):
+    _house = _house.replace("bpy.ops.wm.read_factory_settings(use_empty=True)", "pass", 1)
 exec(_house)
 _HB = dict(BUILDERS)
 kitH = {}

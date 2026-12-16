@@ -8,3 +8,10 @@ A walled human town laid out from the unchanged human reference kits (`ref/` = r
 - `preview/human_town_layout.json`: every piece (SM_HK_* FBX name), location, Z rotation, mirror flag, plus unreal_loc_cm / unreal_yaw (X=x*100, Y=-y*100, yaw=-rz).
 - House assembly rule: walls run +X from the grid corner, outside faces -Y; gables go on the roof ends turned +-90 degrees (mirror for the other half).
 - Not included: castle interior pieces (not visible from outside), terrain beyond a flat ground, textures (preview shaders only; Unreal swaps in textured materials by slot name).
+
+## Castle model: after the Château de Vincennes (`castle_vincennes.py`)
+
+- Real plan (published sizes): enceinte 330 x 175 m, six towers and three gate towers, a stone-lined moat, a ~50 m walled enclosure (11.5 m high, corner turrets) round a 50 m keep 16.5 m square with full-height corner towers, the Sainte-Chapelle, two pavilions at the south end.
+- Model at about half scale: enceinte 78 x 144 m, keep enclosure 36 m square with a twin-towered gate, keep of five 6 m storeys built from the castle INTERIOR kit (stores, great hall, king's chamber, council/library, oratory) shown as a cutaway, chapel from interior-kit hall walls and vaults, pavilions from the house kit. 1,750 pieces; 57 cutaway pieces listed in the layout but not rendered.
+- Corner towers are square (kit rule), where the real keep's are round.
+- `plan_compare_sheet.py` draws the real plan schematic beside the model's top view.
