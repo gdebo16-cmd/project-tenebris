@@ -1,5 +1,6 @@
 """Small render helpers (from the interior kit's preview.py): put a built piece in the scene, set up Cycles, lights, camera."""
 from castle_lib import *
+CHECK_RAW = False
 
 
 def put(objs, name, x, y, z=0.0, rot=0.0, sx=1.0):
@@ -19,7 +20,7 @@ def setup(w, h, samples=32, sky=(0.5, 0.58, 0.7), strength=0.6):
     scn.render.engine = 'CYCLES'
     scn.cycles.samples = samples
     scn.cycles.device = 'CPU'
-    scn.cycles.use_denoising = True
+    scn.cycles.use_denoising = not CHECK_RAW
     scn.render.resolution_x, scn.render.resolution_y = w, h
     scn.view_settings.view_transform = 'Standard'
     scn.world = bpy.data.worlds.new('w')

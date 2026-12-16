@@ -15,6 +15,8 @@ def relief(P, hm, origin, ex, ey, n, w, h, mat='timber', res=0.012, scale=0.012)
         row = []
         for i in range(nx + 1):
             d = hm.sample(w * 100 * i / nx, h * 100 * j / ny) * scale
+            e = min(w * i / nx, w - w * i / nx, h * j / ny, h - h * j / ny) / 0.03      # fade to the surface over the last 3 cm: no steep lip at the sheet edge
+            e = max(0.0, min(1.0, e)); e = e * e * (3 - 2 * e); d = d * e - 0.02 * (1 - e)      # border sinks 2 cm into the body, so no lip shows
             row.append(origin + ex * (w * i / nx) + ey * (h * j / ny) + n * (0.004 + d))
         rows.append(row)
     P._keep = True                       # an open sheet: keep the outward winding it is built with
@@ -154,7 +156,7 @@ def flagstone_floor(name='SM_OrcI_Floor_Stone_4x4', seed=4, res=0.02, cells=6):
     # skirt: close the gap between the stones' edge and the slab below, so no back of the top sheet shows from the side
     def skirt(a, b, n):
         a, b = Vector(a), Vector(b)
-        q = [a, b, Vector((b.x, b.y, -0.11)), Vector((a.x, a.y, -0.11))]
+        q = [a, b, Vector((b.x, b.y, -0.32)), Vector((a.x, a.y, -0.32))]
         nrm = (q[1] - q[0]).cross(q[3] - q[0])
         P.shade = (0.45, 0.45, 0.45)
         P.quad(q if nrm.dot(Vector(n)) > 0 else q[::-1], 'stone')

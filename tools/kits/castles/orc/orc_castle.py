@@ -2,6 +2,7 @@
     python orc_castle.py <fbx dir> [only-substring]
 Units: 1 BU = 1 m (100 Unreal units). Pieces are separate meshes with their own FBX, pivot as documented in README.md.
 Every mesh is welded, its normals recalculated outward, and checked for UVs before it is written (see check())."""
+from collision import make_ucx
 import sys, os, json, time
 from castle_lib import *
 import ext_walls as W
@@ -52,6 +53,10 @@ def build_group(kind, only=None):
         bake(ob, kind, rays=8 if big else 12, big=big, rough=not is_floor, flush_ends='xy' if is_floor else 'x')
         if is_floor:
             fix_up(ob)
+        else:
+            nf = orient_open_sheets(ob)
+            if nf:
+                print('   flipped %d open sheet(s)' % nf)
         objs[P.name] = (grp, ob)
         print('%-40s %7d tris-ish  %.1fs' % (P.name, len(ob.data.polygons), time.time() - t), flush=True)
     return objs
@@ -89,16 +94,21 @@ def export(objs, fbxdir):
         probs = check(ob)
         if probs:
             print('PROBLEM', name, probs)
+        ucx = make_ucx(ob)
         bpy.ops.object.select_all(action='DESELECT')
         ob.select_set(True)
+        for u in ucx:
+            u.select_set(True)
         bpy.context.view_layer.objects.active = ob
         d = os.path.join(fbxdir, grp)
         os.makedirs(d, exist_ok=True)
         bpy.ops.export_scene.fbx(filepath=os.path.join(d, name + '.fbx'), use_selection=True, axis_forward='-Y', axis_up='Z',
                                  mesh_smooth_type='FACE', add_leaf_bones=False, bake_space_transform=False)
+        for u in ucx:
+            bpy.data.objects.remove(u)
         bb = [ob.matrix_world @ Vector(c) for c in ob.bound_box]
         report[name] = {'group': grp, 'faces': len(ob.data.polygons), 'size_m': [round(max(c[i] for c in bb) - min(c[i] for c in bb), 2) for i in range(3)],
-                        'slots': [m.name for m in ob.data.materials], 'problems': probs}
+                        'slots': [m.name for m in ob.data.materials], 'problems': probs, 'ucx_boxes': len(ucx)}
     return report
 
 

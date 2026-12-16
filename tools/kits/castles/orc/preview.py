@@ -16,7 +16,7 @@ def load_all(fbxdir):
         before = set(bpy.data.objects)
         bpy.ops.import_scene.fbx(filepath=f)
         for ob in set(bpy.data.objects) - before:
-            if ob.type != 'MESH':
+            if ob.type != 'MESH' or ob.name.startswith('UCX_'):
                 bpy.data.objects.remove(ob); continue
             for i, slot in enumerate(ob.material_slots):
                 nm = slot.material.name.split('.')[0] if slot.material else ''
@@ -122,6 +122,7 @@ def main(fbxdir, rdir, mode):
     X = extras()
     ALL = {**O, **X}
     if mode == 'check':           # any red in these renders = an inside-out face (Unreal would show a hole)
+        import render_util; render_util.CHECK_RAW = True      # no denoiser, it smears thin red lines
         chk = backface_material()
         for ob in ALL.values():
             for s in ob.material_slots:

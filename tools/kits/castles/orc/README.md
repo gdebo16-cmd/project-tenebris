@@ -52,3 +52,15 @@ panel edges, and the inside of hoarding boards seen through firing slits (correc
 ## Known weak spots
 Heavy meshes (gatehouse base 170k, keep shells about 130k faces, 2.2 M faces for the whole set): import with Nanite. Stairs are solid stone with
 timber caps; the tower and newel stairs are cantilevered treads on a newel, as real newel stairs are. Preview shaders are stand-ins.
+
+
+## Collision (added 2026-12-16)
+Every FBX carries `UCX_<piece>_NN` boxes (Unreal picks them up on import as the piece's custom collision). They are
+made by `collision.py`: the baked mesh is voxelised at 0.5 m (surface voxels) and merged greedily into boxes, so doorways,
+passages and stair openings stay open. 3,570 boxes over 55 pieces (largest piece 386). Hollow shells collide on their
+walls only; stairs collide on their treads. The count is in `manifest.json` (`ucx_boxes`).
+
+## Relief edges
+Carved panels fade to the surface over their last 3 cm and the border sinks 2 cm into the body, so no lip or back face
+shows at a panel edge. The flagstone skirt reaches down inside the slab. `check_*.jpg` are rendered without a denoiser
+(it smears thin red lines): the only red left is the inside of one-sided hoarding boards and a few specks.

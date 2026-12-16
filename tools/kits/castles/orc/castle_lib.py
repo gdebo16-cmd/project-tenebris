@@ -244,3 +244,55 @@ def stud_row(P, x0, x1, y, z, step=0.4):
     while x <= x1 + 1e-6:
         P.blk((x, y, z), (0.07, 0.06, 0.07), 'iron', bevel=0.015, res=0.5)
         x += step
+
+
+def orient_open_sheets(ob, reach=0.08):
+    """Open relief sheets (`keep` faces) lie just above a solid body. Per sheet (connected island), vote with rays:
+    the body must be behind the sheet (-normal) and free in front (+normal); flip the island if most faces say otherwise."""
+    from mathutils.bvhtree import BVHTree
+    me = ob.data
+    bm = bmesh.new(); bm.from_mesh(me)
+    keep = bm.faces.layers.int.get('keep')
+    if keep is None:
+        bm.free(); return 0
+    solid = [f for f in bm.faces if not f[keep]]
+    if not solid:
+        bm.free(); return 0
+    bm.verts.ensure_lookup_table()
+    sv = {}
+    for f in solid:
+        for v in f.verts:
+            sv.setdefault(v.index, len(sv))
+    verts = [None] * len(sv)
+    for i, j in sv.items():
+        verts[j] = bm.verts[i].co.copy()
+    tris = []
+    for f in solid:
+        ids = [sv[v.index] for v in f.verts]
+        for k in range(1, len(ids) - 1):
+            tris.append((ids[0], ids[k], ids[k + 1]))
+    tree = BVHTree.FromPolygons(verts, tris)
+    seen, flipped = set(), 0
+    for f0 in bm.faces:
+        if not f0[keep] or f0.index in seen:
+            continue
+        isl, stack = [], [f0]
+        seen.add(f0.index)
+        while stack:
+            f = stack.pop(); isl.append(f)
+            for e in f.edges:
+                for g in e.link_faces:
+                    if g[keep] and g.index not in seen:
+                        seen.add(g.index); stack.append(g)
+        good = bad = 0
+        for f in isl[::max(1, len(isl) // 400)]:
+            c, n = f.calc_center_median(), f.normal
+            back = tree.ray_cast(c - n * 1e-4, -n, reach)[0] is not None
+            front = tree.ray_cast(c + n * 1e-4, n, reach)[0] is not None
+            if back and not front: good += 1
+            elif front and not back: bad += 1
+        if bad > good:
+            for f in isl: f.normal_flip()
+            flipped += 1
+    bm.to_mesh(me); bm.free(); me.update()
+    return flipped
