@@ -1,0 +1,3950 @@
+{
+ "name": "Gehenna castle model",
+ "units": "Blender metres; ue_* in Unreal cm/yaw",
+ "pieces": [
+  {
+   "piece": "SM_Geh_Tower_Shaft_Door_5m",
+   "kit": "castle",
+   "fbx": "towers/SM_Geh_Tower_Shaft_Door_5m.fbx",
+   "loc_m": [
+    -16.0,
+    -16.0,
+    0
+   ],
+   "rot_z_deg": 180,
+   "ue_loc_cm": [
+    -1600.0,
+    1600.0,
+    0
+   ],
+   "ue_yaw_deg": 180
+  },
+  {
+   "piece": "SM_Geh_Tower_Shaft_Window_5m",
+   "kit": "castle",
+   "fbx": "towers/SM_Geh_Tower_Shaft_Window_5m.fbx",
+   "loc_m": [
+    -16.0,
+    -16.0,
+    5
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -1600.0,
+    1600.0,
+    500
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Tower_Belfry_5m",
+   "kit": "castle",
+   "fbx": "towers/SM_Geh_Tower_Belfry_5m.fbx",
+   "loc_m": [
+    -16.0,
+    -16.0,
+    10
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -1600.0,
+    1600.0,
+    1000
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Tower_Crown_Square_2m",
+   "kit": "castle",
+   "fbx": "towers/SM_Geh_Tower_Crown_Square_2m.fbx",
+   "loc_m": [
+    -16.0,
+    -16.0,
+    15
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -1600.0,
+    1600.0,
+    1500
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Roof_Spire_Square_6m",
+   "kit": "castle",
+   "fbx": "roofs/SM_Geh_Roof_Spire_Square_6m.fbx",
+   "loc_m": [
+    -16.0,
+    -16.0,
+    16.6
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -1600.0,
+    1600.0,
+    1660.0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Tower_Shaft_Door_5m",
+   "kit": "castle",
+   "fbx": "towers/SM_Geh_Tower_Shaft_Door_5m.fbx",
+   "loc_m": [
+    16.0,
+    -16.0,
+    0
+   ],
+   "rot_z_deg": 180,
+   "ue_loc_cm": [
+    1600.0,
+    1600.0,
+    0
+   ],
+   "ue_yaw_deg": 180
+  },
+  {
+   "piece": "SM_Geh_Tower_Shaft_Window_5m",
+   "kit": "castle",
+   "fbx": "towers/SM_Geh_Tower_Shaft_Window_5m.fbx",
+   "loc_m": [
+    16.0,
+    -16.0,
+    5
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    1600.0,
+    1600.0,
+    500
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Tower_Belfry_5m",
+   "kit": "castle",
+   "fbx": "towers/SM_Geh_Tower_Belfry_5m.fbx",
+   "loc_m": [
+    16.0,
+    -16.0,
+    10
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    1600.0,
+    1600.0,
+    1000
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Tower_Crown_Square_2m",
+   "kit": "castle",
+   "fbx": "towers/SM_Geh_Tower_Crown_Square_2m.fbx",
+   "loc_m": [
+    16.0,
+    -16.0,
+    15
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    1600.0,
+    1600.0,
+    1500
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Roof_Pyramid_8m",
+   "kit": "castle",
+   "fbx": "roofs/SM_Geh_Roof_Pyramid_8m.fbx",
+   "loc_m": [
+    16.0,
+    -16.0,
+    16.6
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    1600.0,
+    1600.0,
+    1660.0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Tower_Shaft_Plain_5m",
+   "kit": "castle",
+   "fbx": "towers/SM_Geh_Tower_Shaft_Plain_5m.fbx",
+   "loc_m": [
+    16.0,
+    16.0,
+    0
+   ],
+   "rot_z_deg": 0,
+   "ue_loc_cm": [
+    1600.0,
+    -1600.0,
+    0
+   ],
+   "ue_yaw_deg": 0
+  },
+  {
+   "piece": "SM_Geh_Tower_Shaft_Window_5m",
+   "kit": "castle",
+   "fbx": "towers/SM_Geh_Tower_Shaft_Window_5m.fbx",
+   "loc_m": [
+    16.0,
+    16.0,
+    5
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    1600.0,
+    -1600.0,
+    500
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Tower_Belfry_5m",
+   "kit": "castle",
+   "fbx": "towers/SM_Geh_Tower_Belfry_5m.fbx",
+   "loc_m": [
+    16.0,
+    16.0,
+    10
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    1600.0,
+    -1600.0,
+    1000
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Tower_Crown_Square_2m",
+   "kit": "castle",
+   "fbx": "towers/SM_Geh_Tower_Crown_Square_2m.fbx",
+   "loc_m": [
+    16.0,
+    16.0,
+    15
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    1600.0,
+    -1600.0,
+    1500
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Roof_Spire_Square_6m",
+   "kit": "castle",
+   "fbx": "roofs/SM_Geh_Roof_Spire_Square_6m.fbx",
+   "loc_m": [
+    16.0,
+    16.0,
+    16.6
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    1600.0,
+    -1600.0,
+    1660.0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Tower_Shaft_Plain_5m",
+   "kit": "castle",
+   "fbx": "towers/SM_Geh_Tower_Shaft_Plain_5m.fbx",
+   "loc_m": [
+    -16.0,
+    16.0,
+    0
+   ],
+   "rot_z_deg": 0,
+   "ue_loc_cm": [
+    -1600.0,
+    -1600.0,
+    0
+   ],
+   "ue_yaw_deg": 0
+  },
+  {
+   "piece": "SM_Geh_Tower_Shaft_Window_5m",
+   "kit": "castle",
+   "fbx": "towers/SM_Geh_Tower_Shaft_Window_5m.fbx",
+   "loc_m": [
+    -16.0,
+    16.0,
+    5
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -1600.0,
+    -1600.0,
+    500
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Tower_Belfry_5m",
+   "kit": "castle",
+   "fbx": "towers/SM_Geh_Tower_Belfry_5m.fbx",
+   "loc_m": [
+    -16.0,
+    16.0,
+    10
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -1600.0,
+    -1600.0,
+    1000
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Tower_Crown_Square_2m",
+   "kit": "castle",
+   "fbx": "towers/SM_Geh_Tower_Crown_Square_2m.fbx",
+   "loc_m": [
+    -16.0,
+    16.0,
+    15
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -1600.0,
+    -1600.0,
+    1500
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Roof_Pyramid_8m",
+   "kit": "castle",
+   "fbx": "roofs/SM_Geh_Roof_Pyramid_8m.fbx",
+   "loc_m": [
+    -16.0,
+    16.0,
+    16.6
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -1600.0,
+    -1600.0,
+    1660.0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Gate_Arch_6m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Gate_Arch_6m.fbx",
+   "loc_m": [
+    0.0,
+    -16.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    0.0,
+    1600.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Parapet_Pierced_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Parapet_Pierced_4m.fbx",
+   "loc_m": [
+    -1.0,
+    -16.0,
+    5
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -100.0,
+    1600.0,
+    500
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Parapet_Pierced_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Parapet_Pierced_4m.fbx",
+   "loc_m": [
+    1.0,
+    -16.0,
+    5
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    100.0,
+    1600.0,
+    500
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Wall_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_4m.fbx",
+   "loc_m": [
+    -13.0,
+    -16.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -1300.0,
+    1600.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_WallWalk_Battlement_4m",
+   "kit": "castle",
+   "fbx": "castle/SM_Geh_WallWalk_Battlement_4m.fbx",
+   "loc_m": [
+    -13.0,
+    -16.0,
+    5
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -1300.0,
+    1600.0,
+    500
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Wall_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_4m.fbx",
+   "loc_m": [
+    -9.0,
+    -16.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -900.0,
+    1600.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_WallWalk_Battlement_4m",
+   "kit": "castle",
+   "fbx": "castle/SM_Geh_WallWalk_Battlement_4m.fbx",
+   "loc_m": [
+    -9.0,
+    -16.0,
+    5
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -900.0,
+    1600.0,
+    500
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Wall_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_4m.fbx",
+   "loc_m": [
+    -5.0,
+    -16.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -500.0,
+    1600.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_WallWalk_Battlement_4m",
+   "kit": "castle",
+   "fbx": "castle/SM_Geh_WallWalk_Battlement_4m.fbx",
+   "loc_m": [
+    -5.0,
+    -16.0,
+    5
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -500.0,
+    1600.0,
+    500
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Wall_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_4m.fbx",
+   "loc_m": [
+    5.0,
+    -16.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    500.0,
+    1600.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_WallWalk_Battlement_4m",
+   "kit": "castle",
+   "fbx": "castle/SM_Geh_WallWalk_Battlement_4m.fbx",
+   "loc_m": [
+    5.0,
+    -16.0,
+    5
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    500.0,
+    1600.0,
+    500
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Wall_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_4m.fbx",
+   "loc_m": [
+    9.0,
+    -16.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    900.0,
+    1600.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_WallWalk_Battlement_4m",
+   "kit": "castle",
+   "fbx": "castle/SM_Geh_WallWalk_Battlement_4m.fbx",
+   "loc_m": [
+    9.0,
+    -16.0,
+    5
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    900.0,
+    1600.0,
+    500
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Wall_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_4m.fbx",
+   "loc_m": [
+    13.0,
+    -16.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    1300.0,
+    1600.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_WallWalk_Battlement_4m",
+   "kit": "castle",
+   "fbx": "castle/SM_Geh_WallWalk_Battlement_4m.fbx",
+   "loc_m": [
+    13.0,
+    -16.0,
+    5
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    1300.0,
+    1600.0,
+    500
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Wall_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_4m.fbx",
+   "loc_m": [
+    -12.0,
+    16.0,
+    0
+   ],
+   "rot_z_deg": 180,
+   "ue_loc_cm": [
+    -1200.0,
+    -1600.0,
+    0
+   ],
+   "ue_yaw_deg": 180
+  },
+  {
+   "piece": "SM_Geh_WallWalk_Battlement_4m",
+   "kit": "castle",
+   "fbx": "castle/SM_Geh_WallWalk_Battlement_4m.fbx",
+   "loc_m": [
+    -12.0,
+    16.0,
+    5
+   ],
+   "rot_z_deg": 180,
+   "ue_loc_cm": [
+    -1200.0,
+    -1600.0,
+    500
+   ],
+   "ue_yaw_deg": 180
+  },
+  {
+   "piece": "SM_Geh_Wall_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_4m.fbx",
+   "loc_m": [
+    -16.0,
+    -12.0,
+    0
+   ],
+   "rot_z_deg": 270,
+   "ue_loc_cm": [
+    -1600.0,
+    1200.0,
+    0
+   ],
+   "ue_yaw_deg": 90
+  },
+  {
+   "piece": "SM_Geh_WallWalk_Battlement_4m",
+   "kit": "castle",
+   "fbx": "castle/SM_Geh_WallWalk_Battlement_4m.fbx",
+   "loc_m": [
+    -16.0,
+    -12.0,
+    5
+   ],
+   "rot_z_deg": 270,
+   "ue_loc_cm": [
+    -1600.0,
+    1200.0,
+    500
+   ],
+   "ue_yaw_deg": 90
+  },
+  {
+   "piece": "SM_Geh_Wall_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_4m.fbx",
+   "loc_m": [
+    16.0,
+    -12.0,
+    0
+   ],
+   "rot_z_deg": 90,
+   "ue_loc_cm": [
+    1600.0,
+    1200.0,
+    0
+   ],
+   "ue_yaw_deg": 270
+  },
+  {
+   "piece": "SM_Geh_WallWalk_Battlement_4m",
+   "kit": "castle",
+   "fbx": "castle/SM_Geh_WallWalk_Battlement_4m.fbx",
+   "loc_m": [
+    16.0,
+    -12.0,
+    5
+   ],
+   "rot_z_deg": 90,
+   "ue_loc_cm": [
+    1600.0,
+    1200.0,
+    500
+   ],
+   "ue_yaw_deg": 270
+  },
+  {
+   "piece": "SM_Geh_Wall_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_4m.fbx",
+   "loc_m": [
+    -8.0,
+    16.0,
+    0
+   ],
+   "rot_z_deg": 180,
+   "ue_loc_cm": [
+    -800.0,
+    -1600.0,
+    0
+   ],
+   "ue_yaw_deg": 180
+  },
+  {
+   "piece": "SM_Geh_WallWalk_Battlement_4m",
+   "kit": "castle",
+   "fbx": "castle/SM_Geh_WallWalk_Battlement_4m.fbx",
+   "loc_m": [
+    -8.0,
+    16.0,
+    5
+   ],
+   "rot_z_deg": 180,
+   "ue_loc_cm": [
+    -800.0,
+    -1600.0,
+    500
+   ],
+   "ue_yaw_deg": 180
+  },
+  {
+   "piece": "SM_Geh_Wall_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_4m.fbx",
+   "loc_m": [
+    -16.0,
+    -8.0,
+    0
+   ],
+   "rot_z_deg": 270,
+   "ue_loc_cm": [
+    -1600.0,
+    800.0,
+    0
+   ],
+   "ue_yaw_deg": 90
+  },
+  {
+   "piece": "SM_Geh_WallWalk_Battlement_4m",
+   "kit": "castle",
+   "fbx": "castle/SM_Geh_WallWalk_Battlement_4m.fbx",
+   "loc_m": [
+    -16.0,
+    -8.0,
+    5
+   ],
+   "rot_z_deg": 270,
+   "ue_loc_cm": [
+    -1600.0,
+    800.0,
+    500
+   ],
+   "ue_yaw_deg": 90
+  },
+  {
+   "piece": "SM_Geh_Wall_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_4m.fbx",
+   "loc_m": [
+    16.0,
+    -8.0,
+    0
+   ],
+   "rot_z_deg": 90,
+   "ue_loc_cm": [
+    1600.0,
+    800.0,
+    0
+   ],
+   "ue_yaw_deg": 270
+  },
+  {
+   "piece": "SM_Geh_WallWalk_Battlement_4m",
+   "kit": "castle",
+   "fbx": "castle/SM_Geh_WallWalk_Battlement_4m.fbx",
+   "loc_m": [
+    16.0,
+    -8.0,
+    5
+   ],
+   "rot_z_deg": 90,
+   "ue_loc_cm": [
+    1600.0,
+    800.0,
+    500
+   ],
+   "ue_yaw_deg": 270
+  },
+  {
+   "piece": "SM_Geh_Wall_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_4m.fbx",
+   "loc_m": [
+    -4.0,
+    16.0,
+    0
+   ],
+   "rot_z_deg": 180,
+   "ue_loc_cm": [
+    -400.0,
+    -1600.0,
+    0
+   ],
+   "ue_yaw_deg": 180
+  },
+  {
+   "piece": "SM_Geh_WallWalk_Battlement_4m",
+   "kit": "castle",
+   "fbx": "castle/SM_Geh_WallWalk_Battlement_4m.fbx",
+   "loc_m": [
+    -4.0,
+    16.0,
+    5
+   ],
+   "rot_z_deg": 180,
+   "ue_loc_cm": [
+    -400.0,
+    -1600.0,
+    500
+   ],
+   "ue_yaw_deg": 180
+  },
+  {
+   "piece": "SM_Geh_Wall_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_4m.fbx",
+   "loc_m": [
+    -16.0,
+    -4.0,
+    0
+   ],
+   "rot_z_deg": 270,
+   "ue_loc_cm": [
+    -1600.0,
+    400.0,
+    0
+   ],
+   "ue_yaw_deg": 90
+  },
+  {
+   "piece": "SM_Geh_WallWalk_Battlement_4m",
+   "kit": "castle",
+   "fbx": "castle/SM_Geh_WallWalk_Battlement_4m.fbx",
+   "loc_m": [
+    -16.0,
+    -4.0,
+    5
+   ],
+   "rot_z_deg": 270,
+   "ue_loc_cm": [
+    -1600.0,
+    400.0,
+    500
+   ],
+   "ue_yaw_deg": 90
+  },
+  {
+   "piece": "SM_Geh_Wall_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_4m.fbx",
+   "loc_m": [
+    16.0,
+    -4.0,
+    0
+   ],
+   "rot_z_deg": 90,
+   "ue_loc_cm": [
+    1600.0,
+    400.0,
+    0
+   ],
+   "ue_yaw_deg": 270
+  },
+  {
+   "piece": "SM_Geh_WallWalk_Battlement_4m",
+   "kit": "castle",
+   "fbx": "castle/SM_Geh_WallWalk_Battlement_4m.fbx",
+   "loc_m": [
+    16.0,
+    -4.0,
+    5
+   ],
+   "rot_z_deg": 90,
+   "ue_loc_cm": [
+    1600.0,
+    400.0,
+    500
+   ],
+   "ue_yaw_deg": 270
+  },
+  {
+   "piece": "SM_Geh_Wall_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_4m.fbx",
+   "loc_m": [
+    0.0,
+    16.0,
+    0
+   ],
+   "rot_z_deg": 180,
+   "ue_loc_cm": [
+    0.0,
+    -1600.0,
+    0
+   ],
+   "ue_yaw_deg": 180
+  },
+  {
+   "piece": "SM_Geh_WallWalk_Battlement_4m",
+   "kit": "castle",
+   "fbx": "castle/SM_Geh_WallWalk_Battlement_4m.fbx",
+   "loc_m": [
+    0.0,
+    16.0,
+    5
+   ],
+   "rot_z_deg": 180,
+   "ue_loc_cm": [
+    0.0,
+    -1600.0,
+    500
+   ],
+   "ue_yaw_deg": 180
+  },
+  {
+   "piece": "SM_Geh_Wall_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_4m.fbx",
+   "loc_m": [
+    -16.0,
+    0.0,
+    0
+   ],
+   "rot_z_deg": 270,
+   "ue_loc_cm": [
+    -1600.0,
+    -0.0,
+    0
+   ],
+   "ue_yaw_deg": 90
+  },
+  {
+   "piece": "SM_Geh_WallWalk_Battlement_4m",
+   "kit": "castle",
+   "fbx": "castle/SM_Geh_WallWalk_Battlement_4m.fbx",
+   "loc_m": [
+    -16.0,
+    0.0,
+    5
+   ],
+   "rot_z_deg": 270,
+   "ue_loc_cm": [
+    -1600.0,
+    -0.0,
+    500
+   ],
+   "ue_yaw_deg": 90
+  },
+  {
+   "piece": "SM_Geh_Wall_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_4m.fbx",
+   "loc_m": [
+    16.0,
+    0.0,
+    0
+   ],
+   "rot_z_deg": 90,
+   "ue_loc_cm": [
+    1600.0,
+    -0.0,
+    0
+   ],
+   "ue_yaw_deg": 270
+  },
+  {
+   "piece": "SM_Geh_WallWalk_Battlement_4m",
+   "kit": "castle",
+   "fbx": "castle/SM_Geh_WallWalk_Battlement_4m.fbx",
+   "loc_m": [
+    16.0,
+    0.0,
+    5
+   ],
+   "rot_z_deg": 90,
+   "ue_loc_cm": [
+    1600.0,
+    -0.0,
+    500
+   ],
+   "ue_yaw_deg": 270
+  },
+  {
+   "piece": "SM_Geh_Wall_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_4m.fbx",
+   "loc_m": [
+    4.0,
+    16.0,
+    0
+   ],
+   "rot_z_deg": 180,
+   "ue_loc_cm": [
+    400.0,
+    -1600.0,
+    0
+   ],
+   "ue_yaw_deg": 180
+  },
+  {
+   "piece": "SM_Geh_WallWalk_Battlement_4m",
+   "kit": "castle",
+   "fbx": "castle/SM_Geh_WallWalk_Battlement_4m.fbx",
+   "loc_m": [
+    4.0,
+    16.0,
+    5
+   ],
+   "rot_z_deg": 180,
+   "ue_loc_cm": [
+    400.0,
+    -1600.0,
+    500
+   ],
+   "ue_yaw_deg": 180
+  },
+  {
+   "piece": "SM_Geh_Wall_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_4m.fbx",
+   "loc_m": [
+    -16.0,
+    4.0,
+    0
+   ],
+   "rot_z_deg": 270,
+   "ue_loc_cm": [
+    -1600.0,
+    -400.0,
+    0
+   ],
+   "ue_yaw_deg": 90
+  },
+  {
+   "piece": "SM_Geh_WallWalk_Battlement_4m",
+   "kit": "castle",
+   "fbx": "castle/SM_Geh_WallWalk_Battlement_4m.fbx",
+   "loc_m": [
+    -16.0,
+    4.0,
+    5
+   ],
+   "rot_z_deg": 270,
+   "ue_loc_cm": [
+    -1600.0,
+    -400.0,
+    500
+   ],
+   "ue_yaw_deg": 90
+  },
+  {
+   "piece": "SM_Geh_Wall_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_4m.fbx",
+   "loc_m": [
+    16.0,
+    4.0,
+    0
+   ],
+   "rot_z_deg": 90,
+   "ue_loc_cm": [
+    1600.0,
+    -400.0,
+    0
+   ],
+   "ue_yaw_deg": 270
+  },
+  {
+   "piece": "SM_Geh_WallWalk_Battlement_4m",
+   "kit": "castle",
+   "fbx": "castle/SM_Geh_WallWalk_Battlement_4m.fbx",
+   "loc_m": [
+    16.0,
+    4.0,
+    5
+   ],
+   "rot_z_deg": 90,
+   "ue_loc_cm": [
+    1600.0,
+    -400.0,
+    500
+   ],
+   "ue_yaw_deg": 270
+  },
+  {
+   "piece": "SM_Geh_Wall_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_4m.fbx",
+   "loc_m": [
+    8.0,
+    16.0,
+    0
+   ],
+   "rot_z_deg": 180,
+   "ue_loc_cm": [
+    800.0,
+    -1600.0,
+    0
+   ],
+   "ue_yaw_deg": 180
+  },
+  {
+   "piece": "SM_Geh_WallWalk_Battlement_4m",
+   "kit": "castle",
+   "fbx": "castle/SM_Geh_WallWalk_Battlement_4m.fbx",
+   "loc_m": [
+    8.0,
+    16.0,
+    5
+   ],
+   "rot_z_deg": 180,
+   "ue_loc_cm": [
+    800.0,
+    -1600.0,
+    500
+   ],
+   "ue_yaw_deg": 180
+  },
+  {
+   "piece": "SM_Geh_Wall_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_4m.fbx",
+   "loc_m": [
+    -16.0,
+    8.0,
+    0
+   ],
+   "rot_z_deg": 270,
+   "ue_loc_cm": [
+    -1600.0,
+    -800.0,
+    0
+   ],
+   "ue_yaw_deg": 90
+  },
+  {
+   "piece": "SM_Geh_WallWalk_Battlement_4m",
+   "kit": "castle",
+   "fbx": "castle/SM_Geh_WallWalk_Battlement_4m.fbx",
+   "loc_m": [
+    -16.0,
+    8.0,
+    5
+   ],
+   "rot_z_deg": 270,
+   "ue_loc_cm": [
+    -1600.0,
+    -800.0,
+    500
+   ],
+   "ue_yaw_deg": 90
+  },
+  {
+   "piece": "SM_Geh_Wall_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_4m.fbx",
+   "loc_m": [
+    16.0,
+    8.0,
+    0
+   ],
+   "rot_z_deg": 90,
+   "ue_loc_cm": [
+    1600.0,
+    -800.0,
+    0
+   ],
+   "ue_yaw_deg": 270
+  },
+  {
+   "piece": "SM_Geh_WallWalk_Battlement_4m",
+   "kit": "castle",
+   "fbx": "castle/SM_Geh_WallWalk_Battlement_4m.fbx",
+   "loc_m": [
+    16.0,
+    8.0,
+    5
+   ],
+   "rot_z_deg": 90,
+   "ue_loc_cm": [
+    1600.0,
+    -800.0,
+    500
+   ],
+   "ue_yaw_deg": 270
+  },
+  {
+   "piece": "SM_Geh_Wall_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_4m.fbx",
+   "loc_m": [
+    12.0,
+    16.0,
+    0
+   ],
+   "rot_z_deg": 180,
+   "ue_loc_cm": [
+    1200.0,
+    -1600.0,
+    0
+   ],
+   "ue_yaw_deg": 180
+  },
+  {
+   "piece": "SM_Geh_WallWalk_Battlement_4m",
+   "kit": "castle",
+   "fbx": "castle/SM_Geh_WallWalk_Battlement_4m.fbx",
+   "loc_m": [
+    12.0,
+    16.0,
+    5
+   ],
+   "rot_z_deg": 180,
+   "ue_loc_cm": [
+    1200.0,
+    -1600.0,
+    500
+   ],
+   "ue_yaw_deg": 180
+  },
+  {
+   "piece": "SM_Geh_Wall_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_4m.fbx",
+   "loc_m": [
+    -16.0,
+    12.0,
+    0
+   ],
+   "rot_z_deg": 270,
+   "ue_loc_cm": [
+    -1600.0,
+    -1200.0,
+    0
+   ],
+   "ue_yaw_deg": 90
+  },
+  {
+   "piece": "SM_Geh_WallWalk_Battlement_4m",
+   "kit": "castle",
+   "fbx": "castle/SM_Geh_WallWalk_Battlement_4m.fbx",
+   "loc_m": [
+    -16.0,
+    12.0,
+    5
+   ],
+   "rot_z_deg": 270,
+   "ue_loc_cm": [
+    -1600.0,
+    -1200.0,
+    500
+   ],
+   "ue_yaw_deg": 90
+  },
+  {
+   "piece": "SM_Geh_Wall_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_4m.fbx",
+   "loc_m": [
+    16.0,
+    12.0,
+    0
+   ],
+   "rot_z_deg": 90,
+   "ue_loc_cm": [
+    1600.0,
+    -1200.0,
+    0
+   ],
+   "ue_yaw_deg": 270
+  },
+  {
+   "piece": "SM_Geh_WallWalk_Battlement_4m",
+   "kit": "castle",
+   "fbx": "castle/SM_Geh_WallWalk_Battlement_4m.fbx",
+   "loc_m": [
+    16.0,
+    12.0,
+    5
+   ],
+   "rot_z_deg": 90,
+   "ue_loc_cm": [
+    1600.0,
+    -1200.0,
+    500
+   ],
+   "ue_yaw_deg": 270
+  },
+  {
+   "piece": "SM_Geh_Stairs_WallWalk_5m",
+   "kit": "castle",
+   "fbx": "castle/SM_Geh_Stairs_WallWalk_5m.fbx",
+   "loc_m": [
+    -13.0,
+    -16.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -1300.0,
+    1600.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Stairs_WallWalk_5m",
+   "kit": "castle",
+   "fbx": "castle/SM_Geh_Stairs_WallWalk_5m.fbx",
+   "loc_m": [
+    16.0,
+    -12.6,
+    0
+   ],
+   "rot_z_deg": 90,
+   "ue_loc_cm": [
+    1600.0,
+    1260.0,
+    0
+   ],
+   "ue_yaw_deg": 270
+  },
+  {
+   "piece": "SM_GehC_Street_Paving_4x4",
+   "kit": "city",
+   "fbx": "street/SM_GehC_Street_Paving_4x4.fbx",
+   "loc_m": [
+    -12.0,
+    -12.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -1200.0,
+    1200.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehC_Street_Paving_4x4",
+   "kit": "city",
+   "fbx": "street/SM_GehC_Street_Paving_4x4.fbx",
+   "loc_m": [
+    -12.0,
+    -8.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -1200.0,
+    800.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehC_Street_Paving_4x4",
+   "kit": "city",
+   "fbx": "street/SM_GehC_Street_Paving_4x4.fbx",
+   "loc_m": [
+    -12.0,
+    -4.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -1200.0,
+    400.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehC_Street_Paving_4x4",
+   "kit": "city",
+   "fbx": "street/SM_GehC_Street_Paving_4x4.fbx",
+   "loc_m": [
+    -12.0,
+    0.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -1200.0,
+    -0.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehC_Street_Paving_4x4",
+   "kit": "city",
+   "fbx": "street/SM_GehC_Street_Paving_4x4.fbx",
+   "loc_m": [
+    -8.0,
+    -12.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -800.0,
+    1200.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehC_Street_Paving_4x4",
+   "kit": "city",
+   "fbx": "street/SM_GehC_Street_Paving_4x4.fbx",
+   "loc_m": [
+    -8.0,
+    -8.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -800.0,
+    800.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehC_Street_Paving_4x4",
+   "kit": "city",
+   "fbx": "street/SM_GehC_Street_Paving_4x4.fbx",
+   "loc_m": [
+    -8.0,
+    -4.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -800.0,
+    400.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehC_Street_Paving_4x4",
+   "kit": "city",
+   "fbx": "street/SM_GehC_Street_Paving_4x4.fbx",
+   "loc_m": [
+    -8.0,
+    0.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -800.0,
+    -0.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehC_Street_Paving_4x4",
+   "kit": "city",
+   "fbx": "street/SM_GehC_Street_Paving_4x4.fbx",
+   "loc_m": [
+    -4.0,
+    -12.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -400.0,
+    1200.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehC_Street_Paving_4x4",
+   "kit": "city",
+   "fbx": "street/SM_GehC_Street_Paving_4x4.fbx",
+   "loc_m": [
+    -4.0,
+    -8.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -400.0,
+    800.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehC_Street_Paving_4x4",
+   "kit": "city",
+   "fbx": "street/SM_GehC_Street_Paving_4x4.fbx",
+   "loc_m": [
+    -4.0,
+    -4.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -400.0,
+    400.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehC_Street_Paving_4x4",
+   "kit": "city",
+   "fbx": "street/SM_GehC_Street_Paving_4x4.fbx",
+   "loc_m": [
+    -4.0,
+    0.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -400.0,
+    -0.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehC_Street_Paving_4x4",
+   "kit": "city",
+   "fbx": "street/SM_GehC_Street_Paving_4x4.fbx",
+   "loc_m": [
+    0.0,
+    -12.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    0.0,
+    1200.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehC_Street_Paving_4x4",
+   "kit": "city",
+   "fbx": "street/SM_GehC_Street_Paving_4x4.fbx",
+   "loc_m": [
+    0.0,
+    -8.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    0.0,
+    800.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehC_Street_Paving_4x4",
+   "kit": "city",
+   "fbx": "street/SM_GehC_Street_Paving_4x4.fbx",
+   "loc_m": [
+    0.0,
+    -4.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    0.0,
+    400.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehC_Street_Paving_4x4",
+   "kit": "city",
+   "fbx": "street/SM_GehC_Street_Paving_4x4.fbx",
+   "loc_m": [
+    0.0,
+    0.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    0.0,
+    -0.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehC_Street_Paving_4x4",
+   "kit": "city",
+   "fbx": "street/SM_GehC_Street_Paving_4x4.fbx",
+   "loc_m": [
+    4.0,
+    -12.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    400.0,
+    1200.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehC_Street_Paving_4x4",
+   "kit": "city",
+   "fbx": "street/SM_GehC_Street_Paving_4x4.fbx",
+   "loc_m": [
+    4.0,
+    -8.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    400.0,
+    800.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehC_Street_Paving_4x4",
+   "kit": "city",
+   "fbx": "street/SM_GehC_Street_Paving_4x4.fbx",
+   "loc_m": [
+    4.0,
+    -4.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    400.0,
+    400.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehC_Street_Paving_4x4",
+   "kit": "city",
+   "fbx": "street/SM_GehC_Street_Paving_4x4.fbx",
+   "loc_m": [
+    4.0,
+    0.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    400.0,
+    -0.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehC_Street_Paving_4x4",
+   "kit": "city",
+   "fbx": "street/SM_GehC_Street_Paving_4x4.fbx",
+   "loc_m": [
+    8.0,
+    -12.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    800.0,
+    1200.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehC_Street_Paving_4x4",
+   "kit": "city",
+   "fbx": "street/SM_GehC_Street_Paving_4x4.fbx",
+   "loc_m": [
+    8.0,
+    -8.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    800.0,
+    800.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehC_Street_Paving_4x4",
+   "kit": "city",
+   "fbx": "street/SM_GehC_Street_Paving_4x4.fbx",
+   "loc_m": [
+    8.0,
+    -4.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    800.0,
+    400.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehC_Street_Paving_4x4",
+   "kit": "city",
+   "fbx": "street/SM_GehC_Street_Paving_4x4.fbx",
+   "loc_m": [
+    8.0,
+    0.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    800.0,
+    -0.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehC_Street_Paving_4x4",
+   "kit": "city",
+   "fbx": "street/SM_GehC_Street_Paving_4x4.fbx",
+   "loc_m": [
+    12.0,
+    -12.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    1200.0,
+    1200.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehC_Street_Paving_4x4",
+   "kit": "city",
+   "fbx": "street/SM_GehC_Street_Paving_4x4.fbx",
+   "loc_m": [
+    12.0,
+    -8.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    1200.0,
+    800.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehC_Street_Paving_4x4",
+   "kit": "city",
+   "fbx": "street/SM_GehC_Street_Paving_4x4.fbx",
+   "loc_m": [
+    12.0,
+    -4.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    1200.0,
+    400.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehC_Street_Paving_4x4",
+   "kit": "city",
+   "fbx": "street/SM_GehC_Street_Paving_4x4.fbx",
+   "loc_m": [
+    12.0,
+    0.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    1200.0,
+    -0.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Wall_Portal_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_Portal_4m.fbx",
+   "loc_m": [
+    2.0,
+    4.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    200.0,
+    -400.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Wall_Window_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_Window_4m.fbx",
+   "loc_m": [
+    6.0,
+    4.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    600.0,
+    -400.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Wall_Window_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_Window_4m.fbx",
+   "loc_m": [
+    -6.0,
+    12.0,
+    0
+   ],
+   "rot_z_deg": 180,
+   "ue_loc_cm": [
+    -600.0,
+    -1200.0,
+    0
+   ],
+   "ue_yaw_deg": 180
+  },
+  {
+   "piece": "SM_Geh_Wall_Window_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_Window_4m.fbx",
+   "loc_m": [
+    -2.0,
+    12.0,
+    0
+   ],
+   "rot_z_deg": 180,
+   "ue_loc_cm": [
+    -200.0,
+    -1200.0,
+    0
+   ],
+   "ue_yaw_deg": 180
+  },
+  {
+   "piece": "SM_Geh_Wall_Window_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_Window_4m.fbx",
+   "loc_m": [
+    2.0,
+    12.0,
+    0
+   ],
+   "rot_z_deg": 180,
+   "ue_loc_cm": [
+    200.0,
+    -1200.0,
+    0
+   ],
+   "ue_yaw_deg": 180
+  },
+  {
+   "piece": "SM_Geh_Wall_Window_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_Window_4m.fbx",
+   "loc_m": [
+    6.0,
+    12.0,
+    0
+   ],
+   "rot_z_deg": 180,
+   "ue_loc_cm": [
+    600.0,
+    -1200.0,
+    0
+   ],
+   "ue_yaw_deg": 180
+  },
+  {
+   "piece": "SM_Geh_Wall_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_4m.fbx",
+   "loc_m": [
+    8.0,
+    6.0,
+    0
+   ],
+   "rot_z_deg": 90,
+   "ue_loc_cm": [
+    800.0,
+    -600.0,
+    0
+   ],
+   "ue_yaw_deg": 270
+  },
+  {
+   "piece": "SM_Geh_Wall_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_4m.fbx",
+   "loc_m": [
+    8.0,
+    10.0,
+    0
+   ],
+   "rot_z_deg": 90,
+   "ue_loc_cm": [
+    800.0,
+    -1000.0,
+    0
+   ],
+   "ue_yaw_deg": 270
+  },
+  {
+   "piece": "SM_Geh_Pier_Corner_5m",
+   "kit": "castle",
+   "fbx": "buttress/SM_Geh_Pier_Corner_5m.fbx",
+   "loc_m": [
+    -8.0,
+    12.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -800.0,
+    -1200.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Pier_Corner_5m",
+   "kit": "castle",
+   "fbx": "buttress/SM_Geh_Pier_Corner_5m.fbx",
+   "loc_m": [
+    8.0,
+    4.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    800.0,
+    -400.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Pier_Corner_5m",
+   "kit": "castle",
+   "fbx": "buttress/SM_Geh_Pier_Corner_5m.fbx",
+   "loc_m": [
+    8.0,
+    12.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    800.0,
+    -1200.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Wall_Window_Great_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_Window_Great_4m.fbx",
+   "loc_m": [
+    2.0,
+    4.0,
+    5
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    200.0,
+    -400.0,
+    500
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Wall_Arcade_Blind_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_Arcade_Blind_4m.fbx",
+   "loc_m": [
+    6.0,
+    4.0,
+    5
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    600.0,
+    -400.0,
+    500
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Wall_Window_Great_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_Window_Great_4m.fbx",
+   "loc_m": [
+    -6.0,
+    12.0,
+    5
+   ],
+   "rot_z_deg": 180,
+   "ue_loc_cm": [
+    -600.0,
+    -1200.0,
+    500
+   ],
+   "ue_yaw_deg": 180
+  },
+  {
+   "piece": "SM_Geh_Wall_Window_Great_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_Window_Great_4m.fbx",
+   "loc_m": [
+    -2.0,
+    12.0,
+    5
+   ],
+   "rot_z_deg": 180,
+   "ue_loc_cm": [
+    -200.0,
+    -1200.0,
+    500
+   ],
+   "ue_yaw_deg": 180
+  },
+  {
+   "piece": "SM_Geh_Wall_Window_Great_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_Window_Great_4m.fbx",
+   "loc_m": [
+    2.0,
+    12.0,
+    5
+   ],
+   "rot_z_deg": 180,
+   "ue_loc_cm": [
+    200.0,
+    -1200.0,
+    500
+   ],
+   "ue_yaw_deg": 180
+  },
+  {
+   "piece": "SM_Geh_Wall_Window_Great_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_Window_Great_4m.fbx",
+   "loc_m": [
+    6.0,
+    12.0,
+    5
+   ],
+   "rot_z_deg": 180,
+   "ue_loc_cm": [
+    600.0,
+    -1200.0,
+    500
+   ],
+   "ue_yaw_deg": 180
+  },
+  {
+   "piece": "SM_Geh_Wall_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_4m.fbx",
+   "loc_m": [
+    8.0,
+    6.0,
+    5
+   ],
+   "rot_z_deg": 90,
+   "ue_loc_cm": [
+    800.0,
+    -600.0,
+    500
+   ],
+   "ue_yaw_deg": 270
+  },
+  {
+   "piece": "SM_Geh_Wall_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_4m.fbx",
+   "loc_m": [
+    8.0,
+    10.0,
+    5
+   ],
+   "rot_z_deg": 90,
+   "ue_loc_cm": [
+    800.0,
+    -1000.0,
+    500
+   ],
+   "ue_yaw_deg": 270
+  },
+  {
+   "piece": "SM_Geh_Pier_Corner_5m",
+   "kit": "castle",
+   "fbx": "buttress/SM_Geh_Pier_Corner_5m.fbx",
+   "loc_m": [
+    -8.0,
+    12.0,
+    5
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -800.0,
+    -1200.0,
+    500
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Pier_Corner_5m",
+   "kit": "castle",
+   "fbx": "buttress/SM_Geh_Pier_Corner_5m.fbx",
+   "loc_m": [
+    8.0,
+    4.0,
+    5
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    800.0,
+    -400.0,
+    500
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Pier_Corner_5m",
+   "kit": "castle",
+   "fbx": "buttress/SM_Geh_Pier_Corner_5m.fbx",
+   "loc_m": [
+    8.0,
+    12.0,
+    5
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    800.0,
+    -1200.0,
+    500
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Wall_Window_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_Window_4m.fbx",
+   "loc_m": [
+    2.0,
+    4.0,
+    10
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    200.0,
+    -400.0,
+    1000
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Wall_Window_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_Window_4m.fbx",
+   "loc_m": [
+    6.0,
+    4.0,
+    10
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    600.0,
+    -400.0,
+    1000
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Wall_Window_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_Window_4m.fbx",
+   "loc_m": [
+    -6.0,
+    12.0,
+    10
+   ],
+   "rot_z_deg": 180,
+   "ue_loc_cm": [
+    -600.0,
+    -1200.0,
+    1000
+   ],
+   "ue_yaw_deg": 180
+  },
+  {
+   "piece": "SM_Geh_Wall_Window_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_Window_4m.fbx",
+   "loc_m": [
+    -2.0,
+    12.0,
+    10
+   ],
+   "rot_z_deg": 180,
+   "ue_loc_cm": [
+    -200.0,
+    -1200.0,
+    1000
+   ],
+   "ue_yaw_deg": 180
+  },
+  {
+   "piece": "SM_Geh_Wall_Window_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_Window_4m.fbx",
+   "loc_m": [
+    2.0,
+    12.0,
+    10
+   ],
+   "rot_z_deg": 180,
+   "ue_loc_cm": [
+    200.0,
+    -1200.0,
+    1000
+   ],
+   "ue_yaw_deg": 180
+  },
+  {
+   "piece": "SM_Geh_Wall_Window_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_Window_4m.fbx",
+   "loc_m": [
+    6.0,
+    12.0,
+    10
+   ],
+   "rot_z_deg": 180,
+   "ue_loc_cm": [
+    600.0,
+    -1200.0,
+    1000
+   ],
+   "ue_yaw_deg": 180
+  },
+  {
+   "piece": "SM_Geh_Wall_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_4m.fbx",
+   "loc_m": [
+    8.0,
+    6.0,
+    10
+   ],
+   "rot_z_deg": 90,
+   "ue_loc_cm": [
+    800.0,
+    -600.0,
+    1000
+   ],
+   "ue_yaw_deg": 270
+  },
+  {
+   "piece": "SM_Geh_Wall_4m",
+   "kit": "castle",
+   "fbx": "walls/SM_Geh_Wall_4m.fbx",
+   "loc_m": [
+    8.0,
+    10.0,
+    10
+   ],
+   "rot_z_deg": 90,
+   "ue_loc_cm": [
+    800.0,
+    -1000.0,
+    1000
+   ],
+   "ue_yaw_deg": 270
+  },
+  {
+   "piece": "SM_Geh_Pier_Corner_5m",
+   "kit": "castle",
+   "fbx": "buttress/SM_Geh_Pier_Corner_5m.fbx",
+   "loc_m": [
+    -8.0,
+    12.0,
+    10
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -800.0,
+    -1200.0,
+    1000
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Pier_Corner_5m",
+   "kit": "castle",
+   "fbx": "buttress/SM_Geh_Pier_Corner_5m.fbx",
+   "loc_m": [
+    8.0,
+    4.0,
+    10
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    800.0,
+    -400.0,
+    1000
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Pier_Corner_5m",
+   "kit": "castle",
+   "fbx": "buttress/SM_Geh_Pier_Corner_5m.fbx",
+   "loc_m": [
+    8.0,
+    12.0,
+    10
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    800.0,
+    -1200.0,
+    1000
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Pinnacle_Great_5m",
+   "kit": "castle",
+   "fbx": "buttress/SM_Geh_Pinnacle_Great_5m.fbx",
+   "loc_m": [
+    -8.0,
+    12.0,
+    15
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -800.0,
+    -1200.0,
+    1500
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Pinnacle_Great_5m",
+   "kit": "castle",
+   "fbx": "buttress/SM_Geh_Pinnacle_Great_5m.fbx",
+   "loc_m": [
+    8.0,
+    4.0,
+    15
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    800.0,
+    -400.0,
+    1500
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Pinnacle_Great_5m",
+   "kit": "castle",
+   "fbx": "buttress/SM_Geh_Pinnacle_Great_5m.fbx",
+   "loc_m": [
+    8.0,
+    12.0,
+    15
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    800.0,
+    -1200.0,
+    1500
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Buttress_Pier_5m",
+   "kit": "castle",
+   "fbx": "buttress/SM_Geh_Buttress_Pier_5m.fbx",
+   "loc_m": [
+    4.0,
+    4.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    400.0,
+    -400.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Pinnacle_Small_3m",
+   "kit": "castle",
+   "fbx": "buttress/SM_Geh_Pinnacle_Small_3m.fbx",
+   "loc_m": [
+    4.0,
+    2.75,
+    5.0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    400.0,
+    -275.0,
+    500.0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Gargoyle_Spout_Demon",
+   "kit": "castle",
+   "fbx": "details/SM_Geh_Gargoyle_Spout_Demon.fbx",
+   "loc_m": [
+    4.0,
+    4.0,
+    7.3
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    400.0,
+    -400.0,
+    730.0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Roof_Gable_4m",
+   "kit": "castle",
+   "fbx": "roofs/SM_Geh_Roof_Gable_4m.fbx",
+   "loc_m": [
+    2.0,
+    8.0,
+    15
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    200.0,
+    -800.0,
+    1500
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_Geh_Roof_Gable_End_4m",
+   "kit": "castle",
+   "fbx": "roofs/SM_Geh_Roof_Gable_End_4m.fbx",
+   "loc_m": [
+    6.0,
+    8.0,
+    15
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    600.0,
+    -800.0,
+    1500
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehI_Floor_Marble_4x4",
+   "kit": "castle",
+   "fbx": "floors/SM_GehI_Floor_Marble_4x4.fbx",
+   "loc_m": [
+    -6.0,
+    6.0,
+    0
+   ],
+   "rot_z_deg": 0,
+   "ue_loc_cm": [
+    -600.0,
+    -600.0,
+    0
+   ],
+   "ue_yaw_deg": 0
+  },
+  {
+   "piece": "SM_GehI_Floor_Marble_4x4",
+   "kit": "castle",
+   "fbx": "floors/SM_GehI_Floor_Marble_4x4.fbx",
+   "loc_m": [
+    -6.0,
+    10.0,
+    0
+   ],
+   "rot_z_deg": 0,
+   "ue_loc_cm": [
+    -600.0,
+    -1000.0,
+    0
+   ],
+   "ue_yaw_deg": 0
+  },
+  {
+   "piece": "SM_GehI_Floor_Marble_4x4",
+   "kit": "castle",
+   "fbx": "floors/SM_GehI_Floor_Marble_4x4.fbx",
+   "loc_m": [
+    -2.0,
+    6.0,
+    0
+   ],
+   "rot_z_deg": 0,
+   "ue_loc_cm": [
+    -200.0,
+    -600.0,
+    0
+   ],
+   "ue_yaw_deg": 0
+  },
+  {
+   "piece": "SM_GehI_Floor_Marble_4x4",
+   "kit": "castle",
+   "fbx": "floors/SM_GehI_Floor_Marble_4x4.fbx",
+   "loc_m": [
+    -2.0,
+    10.0,
+    0
+   ],
+   "rot_z_deg": 0,
+   "ue_loc_cm": [
+    -200.0,
+    -1000.0,
+    0
+   ],
+   "ue_yaw_deg": 0
+  },
+  {
+   "piece": "SM_GehI_Floor_Marble_4x4",
+   "kit": "castle",
+   "fbx": "floors/SM_GehI_Floor_Marble_4x4.fbx",
+   "loc_m": [
+    2.0,
+    6.0,
+    0
+   ],
+   "rot_z_deg": 0,
+   "ue_loc_cm": [
+    200.0,
+    -600.0,
+    0
+   ],
+   "ue_yaw_deg": 0
+  },
+  {
+   "piece": "SM_GehI_Floor_Marble_4x4",
+   "kit": "castle",
+   "fbx": "floors/SM_GehI_Floor_Marble_4x4.fbx",
+   "loc_m": [
+    2.0,
+    10.0,
+    0
+   ],
+   "rot_z_deg": 0,
+   "ue_loc_cm": [
+    200.0,
+    -1000.0,
+    0
+   ],
+   "ue_yaw_deg": 0
+  },
+  {
+   "piece": "SM_GehI_Floor_Marble_4x4",
+   "kit": "castle",
+   "fbx": "floors/SM_GehI_Floor_Marble_4x4.fbx",
+   "loc_m": [
+    6.0,
+    6.0,
+    0
+   ],
+   "rot_z_deg": 0,
+   "ue_loc_cm": [
+    600.0,
+    -600.0,
+    0
+   ],
+   "ue_yaw_deg": 0
+  },
+  {
+   "piece": "SM_GehI_Floor_Marble_4x4",
+   "kit": "castle",
+   "fbx": "floors/SM_GehI_Floor_Marble_4x4.fbx",
+   "loc_m": [
+    6.0,
+    10.0,
+    0
+   ],
+   "rot_z_deg": 0,
+   "ue_loc_cm": [
+    600.0,
+    -1000.0,
+    0
+   ],
+   "ue_yaw_deg": 0
+  },
+  {
+   "piece": "SM_GehI_Floor_Marble_4x4",
+   "kit": "castle",
+   "fbx": "floors/SM_GehI_Floor_Marble_4x4.fbx",
+   "loc_m": [
+    -6.0,
+    6.0,
+    5
+   ],
+   "rot_z_deg": 0,
+   "ue_loc_cm": [
+    -600.0,
+    -600.0,
+    500
+   ],
+   "ue_yaw_deg": 0
+  },
+  {
+   "piece": "SM_GehI_Floor_Marble_4x4",
+   "kit": "castle",
+   "fbx": "floors/SM_GehI_Floor_Marble_4x4.fbx",
+   "loc_m": [
+    -6.0,
+    10.0,
+    5
+   ],
+   "rot_z_deg": 0,
+   "ue_loc_cm": [
+    -600.0,
+    -1000.0,
+    500
+   ],
+   "ue_yaw_deg": 0
+  },
+  {
+   "piece": "SM_GehI_Floor_Marble_4x4",
+   "kit": "castle",
+   "fbx": "floors/SM_GehI_Floor_Marble_4x4.fbx",
+   "loc_m": [
+    -2.0,
+    6.0,
+    5
+   ],
+   "rot_z_deg": 0,
+   "ue_loc_cm": [
+    -200.0,
+    -600.0,
+    500
+   ],
+   "ue_yaw_deg": 0
+  },
+  {
+   "piece": "SM_GehI_Floor_Marble_4x4",
+   "kit": "castle",
+   "fbx": "floors/SM_GehI_Floor_Marble_4x4.fbx",
+   "loc_m": [
+    -2.0,
+    10.0,
+    5
+   ],
+   "rot_z_deg": 0,
+   "ue_loc_cm": [
+    -200.0,
+    -1000.0,
+    500
+   ],
+   "ue_yaw_deg": 0
+  },
+  {
+   "piece": "SM_GehI_Floor_Marble_4x4",
+   "kit": "castle",
+   "fbx": "floors/SM_GehI_Floor_Marble_4x4.fbx",
+   "loc_m": [
+    2.0,
+    6.0,
+    5
+   ],
+   "rot_z_deg": 0,
+   "ue_loc_cm": [
+    200.0,
+    -600.0,
+    500
+   ],
+   "ue_yaw_deg": 0
+  },
+  {
+   "piece": "SM_GehI_Floor_Marble_4x4",
+   "kit": "castle",
+   "fbx": "floors/SM_GehI_Floor_Marble_4x4.fbx",
+   "loc_m": [
+    2.0,
+    10.0,
+    5
+   ],
+   "rot_z_deg": 0,
+   "ue_loc_cm": [
+    200.0,
+    -1000.0,
+    500
+   ],
+   "ue_yaw_deg": 0
+  },
+  {
+   "piece": "SM_GehI_Floor_Marble_4x4",
+   "kit": "castle",
+   "fbx": "floors/SM_GehI_Floor_Marble_4x4.fbx",
+   "loc_m": [
+    6.0,
+    6.0,
+    5
+   ],
+   "rot_z_deg": 0,
+   "ue_loc_cm": [
+    600.0,
+    -600.0,
+    500
+   ],
+   "ue_yaw_deg": 0
+  },
+  {
+   "piece": "SM_GehI_Floor_Marble_Opening_4x4",
+   "kit": "castle",
+   "fbx": "floors/SM_GehI_Floor_Marble_Opening_4x4.fbx",
+   "loc_m": [
+    6.0,
+    10.0,
+    5
+   ],
+   "rot_z_deg": 180,
+   "ue_loc_cm": [
+    600.0,
+    -1000.0,
+    500
+   ],
+   "ue_yaw_deg": 180
+  },
+  {
+   "piece": "SM_GehI_Floor_Marble_4x4",
+   "kit": "castle",
+   "fbx": "floors/SM_GehI_Floor_Marble_4x4.fbx",
+   "loc_m": [
+    -6.0,
+    6.0,
+    10
+   ],
+   "rot_z_deg": 0,
+   "ue_loc_cm": [
+    -600.0,
+    -600.0,
+    1000
+   ],
+   "ue_yaw_deg": 0
+  },
+  {
+   "piece": "SM_GehI_Floor_Marble_4x4",
+   "kit": "castle",
+   "fbx": "floors/SM_GehI_Floor_Marble_4x4.fbx",
+   "loc_m": [
+    -6.0,
+    10.0,
+    10
+   ],
+   "rot_z_deg": 0,
+   "ue_loc_cm": [
+    -600.0,
+    -1000.0,
+    1000
+   ],
+   "ue_yaw_deg": 0
+  },
+  {
+   "piece": "SM_GehI_Floor_Marble_4x4",
+   "kit": "castle",
+   "fbx": "floors/SM_GehI_Floor_Marble_4x4.fbx",
+   "loc_m": [
+    -2.0,
+    6.0,
+    10
+   ],
+   "rot_z_deg": 0,
+   "ue_loc_cm": [
+    -200.0,
+    -600.0,
+    1000
+   ],
+   "ue_yaw_deg": 0
+  },
+  {
+   "piece": "SM_GehI_Floor_Marble_4x4",
+   "kit": "castle",
+   "fbx": "floors/SM_GehI_Floor_Marble_4x4.fbx",
+   "loc_m": [
+    -2.0,
+    10.0,
+    10
+   ],
+   "rot_z_deg": 0,
+   "ue_loc_cm": [
+    -200.0,
+    -1000.0,
+    1000
+   ],
+   "ue_yaw_deg": 0
+  },
+  {
+   "piece": "SM_GehI_Floor_Marble_4x4",
+   "kit": "castle",
+   "fbx": "floors/SM_GehI_Floor_Marble_4x4.fbx",
+   "loc_m": [
+    2.0,
+    6.0,
+    10
+   ],
+   "rot_z_deg": 0,
+   "ue_loc_cm": [
+    200.0,
+    -600.0,
+    1000
+   ],
+   "ue_yaw_deg": 0
+  },
+  {
+   "piece": "SM_GehI_Floor_Marble_4x4",
+   "kit": "castle",
+   "fbx": "floors/SM_GehI_Floor_Marble_4x4.fbx",
+   "loc_m": [
+    2.0,
+    10.0,
+    10
+   ],
+   "rot_z_deg": 0,
+   "ue_loc_cm": [
+    200.0,
+    -1000.0,
+    1000
+   ],
+   "ue_yaw_deg": 0
+  },
+  {
+   "piece": "SM_GehI_Floor_Marble_4x4",
+   "kit": "castle",
+   "fbx": "floors/SM_GehI_Floor_Marble_4x4.fbx",
+   "loc_m": [
+    6.0,
+    6.0,
+    10
+   ],
+   "rot_z_deg": 0,
+   "ue_loc_cm": [
+    600.0,
+    -600.0,
+    1000
+   ],
+   "ue_yaw_deg": 0
+  },
+  {
+   "piece": "SM_GehI_Floor_Marble_Opening_4x4",
+   "kit": "castle",
+   "fbx": "floors/SM_GehI_Floor_Marble_Opening_4x4.fbx",
+   "loc_m": [
+    6.0,
+    10.0,
+    10
+   ],
+   "rot_z_deg": 180,
+   "ue_loc_cm": [
+    600.0,
+    -1000.0,
+    1000
+   ],
+   "ue_yaw_deg": 180
+  },
+  {
+   "piece": "SM_GehI_Stairs_Spiral_Newel_5m",
+   "kit": "castle",
+   "fbx": "stairs/SM_GehI_Stairs_Spiral_Newel_5m.fbx",
+   "loc_m": [
+    6.0,
+    10.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    600.0,
+    -1000.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehI_Stairs_Spiral_Newel_5m",
+   "kit": "castle",
+   "fbx": "stairs/SM_GehI_Stairs_Spiral_Newel_5m.fbx",
+   "loc_m": [
+    6.0,
+    10.0,
+    5
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    600.0,
+    -1000.0,
+    500
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehI_Pier_Cluster_5m",
+   "kit": "castle",
+   "fbx": "structure/SM_GehI_Pier_Cluster_5m.fbx",
+   "loc_m": [
+    -4.0,
+    8.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -400.0,
+    -800.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehI_Pier_Cluster_5m",
+   "kit": "castle",
+   "fbx": "structure/SM_GehI_Pier_Cluster_5m.fbx",
+   "loc_m": [
+    0.0,
+    8.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    0.0,
+    -800.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehI_Pier_Cluster_5m",
+   "kit": "castle",
+   "fbx": "structure/SM_GehI_Pier_Cluster_5m.fbx",
+   "loc_m": [
+    4.0,
+    8.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    400.0,
+    -800.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehI_Ceiling_RibVault_4x4",
+   "kit": "castle",
+   "fbx": "ceilings/SM_GehI_Ceiling_RibVault_4x4.fbx",
+   "loc_m": [
+    -6.0,
+    6.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -600.0,
+    -600.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehI_Ceiling_RibVault_4x4",
+   "kit": "castle",
+   "fbx": "ceilings/SM_GehI_Ceiling_RibVault_4x4.fbx",
+   "loc_m": [
+    -6.0,
+    10.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -600.0,
+    -1000.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehI_Ceiling_RibVault_4x4",
+   "kit": "castle",
+   "fbx": "ceilings/SM_GehI_Ceiling_RibVault_4x4.fbx",
+   "loc_m": [
+    -2.0,
+    6.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -200.0,
+    -600.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehI_Ceiling_RibVault_4x4",
+   "kit": "castle",
+   "fbx": "ceilings/SM_GehI_Ceiling_RibVault_4x4.fbx",
+   "loc_m": [
+    -2.0,
+    10.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -200.0,
+    -1000.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehI_Ceiling_RibVault_4x4",
+   "kit": "castle",
+   "fbx": "ceilings/SM_GehI_Ceiling_RibVault_4x4.fbx",
+   "loc_m": [
+    2.0,
+    6.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    200.0,
+    -600.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehI_Ceiling_RibVault_4x4",
+   "kit": "castle",
+   "fbx": "ceilings/SM_GehI_Ceiling_RibVault_4x4.fbx",
+   "loc_m": [
+    2.0,
+    10.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    200.0,
+    -1000.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehI_Ceiling_RibVault_4x4",
+   "kit": "castle",
+   "fbx": "ceilings/SM_GehI_Ceiling_RibVault_4x4.fbx",
+   "loc_m": [
+    6.0,
+    6.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    600.0,
+    -600.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehI_Throne_Spired_Dais",
+   "kit": "castle",
+   "fbx": "furniture/SM_GehI_Throne_Spired_Dais.fbx",
+   "loc_m": [
+    -6.0,
+    9.6,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -600.0,
+    -960.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehI_Banner_Wall_Long",
+   "kit": "castle",
+   "fbx": "fittings/SM_GehI_Banner_Wall_Long.fbx",
+   "loc_m": [
+    -7.6,
+    7.0,
+    0.9
+   ],
+   "rot_z_deg": 90,
+   "ue_loc_cm": [
+    -760.0,
+    -700.0,
+    90.0
+   ],
+   "ue_yaw_deg": 270
+  },
+  {
+   "piece": "SM_GehI_Banner_Wall_Long",
+   "kit": "castle",
+   "fbx": "fittings/SM_GehI_Banner_Wall_Long.fbx",
+   "loc_m": [
+    -4.5,
+    11.55,
+    0.9
+   ],
+   "rot_z_deg": 180,
+   "ue_loc_cm": [
+    -450.0,
+    -1155.0,
+    90.0
+   ],
+   "ue_yaw_deg": 180
+  },
+  {
+   "piece": "SM_GehI_Candelabra_Standing_Iron",
+   "kit": "castle",
+   "fbx": "fittings/SM_GehI_Candelabra_Standing_Iron.fbx",
+   "loc_m": [
+    -7.6,
+    5.2,
+    0.0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -760.0,
+    -520.0,
+    0.0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehI_Candelabra_Standing_Iron",
+   "kit": "castle",
+   "fbx": "fittings/SM_GehI_Candelabra_Standing_Iron.fbx",
+   "loc_m": [
+    -4.3,
+    10.8,
+    0.0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -430.0,
+    -1080.0,
+    0.0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehI_Table_Long_Carved_3m",
+   "kit": "castle",
+   "fbx": "furniture/SM_GehI_Table_Long_Carved_3m.fbx",
+   "loc_m": [
+    -1.0,
+    6.2,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -100.0,
+    -620.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehI_Chair_Tall_Carved",
+   "kit": "castle",
+   "fbx": "furniture/SM_GehI_Chair_Tall_Carved.fbx",
+   "loc_m": [
+    -2.0,
+    5.4,
+    0
+   ],
+   "rot_z_deg": 0,
+   "ue_loc_cm": [
+    -200.0,
+    -540.0,
+    0
+   ],
+   "ue_yaw_deg": 0
+  },
+  {
+   "piece": "SM_GehI_Chair_Tall_Carved",
+   "kit": "castle",
+   "fbx": "furniture/SM_GehI_Chair_Tall_Carved.fbx",
+   "loc_m": [
+    -2.0,
+    7.0,
+    0
+   ],
+   "rot_z_deg": 180,
+   "ue_loc_cm": [
+    -200.0,
+    -700.0,
+    0
+   ],
+   "ue_yaw_deg": 180
+  },
+  {
+   "piece": "SM_GehI_Chair_Tall_Carved",
+   "kit": "castle",
+   "fbx": "furniture/SM_GehI_Chair_Tall_Carved.fbx",
+   "loc_m": [
+    -1.0,
+    5.4,
+    0
+   ],
+   "rot_z_deg": 0,
+   "ue_loc_cm": [
+    -100.0,
+    -540.0,
+    0
+   ],
+   "ue_yaw_deg": 0
+  },
+  {
+   "piece": "SM_GehI_Chair_Tall_Carved",
+   "kit": "castle",
+   "fbx": "furniture/SM_GehI_Chair_Tall_Carved.fbx",
+   "loc_m": [
+    -1.0,
+    7.0,
+    0
+   ],
+   "rot_z_deg": 180,
+   "ue_loc_cm": [
+    -100.0,
+    -700.0,
+    0
+   ],
+   "ue_yaw_deg": 180
+  },
+  {
+   "piece": "SM_GehI_Chair_Tall_Carved",
+   "kit": "castle",
+   "fbx": "furniture/SM_GehI_Chair_Tall_Carved.fbx",
+   "loc_m": [
+    0.0,
+    5.4,
+    0
+   ],
+   "rot_z_deg": 0,
+   "ue_loc_cm": [
+    0.0,
+    -540.0,
+    0
+   ],
+   "ue_yaw_deg": 0
+  },
+  {
+   "piece": "SM_GehI_Chair_Tall_Carved",
+   "kit": "castle",
+   "fbx": "furniture/SM_GehI_Chair_Tall_Carved.fbx",
+   "loc_m": [
+    0.0,
+    7.0,
+    0
+   ],
+   "rot_z_deg": 180,
+   "ue_loc_cm": [
+    0.0,
+    -700.0,
+    0
+   ],
+   "ue_yaw_deg": 180
+  },
+  {
+   "piece": "SM_GehI_Fireplace_Hellmouth_4m",
+   "kit": "castle",
+   "fbx": "hearth/SM_GehI_Fireplace_Hellmouth_4m.fbx",
+   "loc_m": [
+    -1.0,
+    10.7,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -100.0,
+    -1070.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehI_Chandelier_Iron_Wheel",
+   "kit": "castle",
+   "fbx": "fittings/SM_GehI_Chandelier_Iron_Wheel.fbx",
+   "loc_m": [
+    -2.0,
+    6.0,
+    4.6
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -200.0,
+    -600.0,
+    460.0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehI_Chandelier_Iron_Wheel",
+   "kit": "castle",
+   "fbx": "fittings/SM_GehI_Chandelier_Iron_Wheel.fbx",
+   "loc_m": [
+    -6.0,
+    6.0,
+    4.6
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -600.0,
+    -600.0,
+    460.0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehI_Brazier_Hellfire",
+   "kit": "castle",
+   "fbx": "hearth/SM_GehI_Brazier_Hellfire.fbx",
+   "loc_m": [
+    2.4,
+    6.2,
+    0.0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    240.0,
+    -620.0,
+    0.0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehI_Bookcase_Gothic_2m",
+   "kit": "castle",
+   "fbx": "furniture/SM_GehI_Bookcase_Gothic_2m.fbx",
+   "loc_m": [
+    -6.0,
+    11.58,
+    5
+   ],
+   "rot_z_deg": 180,
+   "ue_loc_cm": [
+    -600.0,
+    -1158.0,
+    500
+   ],
+   "ue_yaw_deg": 180
+  },
+  {
+   "piece": "SM_GehI_Bookcase_Gothic_2m",
+   "kit": "castle",
+   "fbx": "furniture/SM_GehI_Bookcase_Gothic_2m.fbx",
+   "loc_m": [
+    -4.0,
+    11.58,
+    5
+   ],
+   "rot_z_deg": 180,
+   "ue_loc_cm": [
+    -400.0,
+    -1158.0,
+    500
+   ],
+   "ue_yaw_deg": 180
+  },
+  {
+   "piece": "SM_GehI_Bookcase_Gothic_2m",
+   "kit": "castle",
+   "fbx": "furniture/SM_GehI_Bookcase_Gothic_2m.fbx",
+   "loc_m": [
+    -2.0,
+    11.58,
+    5
+   ],
+   "rot_z_deg": 180,
+   "ue_loc_cm": [
+    -200.0,
+    -1158.0,
+    500
+   ],
+   "ue_yaw_deg": 180
+  },
+  {
+   "piece": "SM_GehI_Bookcase_Gothic_2m",
+   "kit": "castle",
+   "fbx": "furniture/SM_GehI_Bookcase_Gothic_2m.fbx",
+   "loc_m": [
+    -7.58,
+    9.5,
+    5
+   ],
+   "rot_z_deg": 270,
+   "ue_loc_cm": [
+    -758.0,
+    -950.0,
+    500
+   ],
+   "ue_yaw_deg": 90
+  },
+  {
+   "piece": "SM_GehI_Table_Long_Carved_3m",
+   "kit": "castle",
+   "fbx": "furniture/SM_GehI_Table_Long_Carved_3m.fbx",
+   "loc_m": [
+    -3.5,
+    7.2,
+    5
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -350.0,
+    -720.0,
+    500
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehI_Chair_Tall_Carved",
+   "kit": "castle",
+   "fbx": "furniture/SM_GehI_Chair_Tall_Carved.fbx",
+   "loc_m": [
+    -4.5,
+    6.4,
+    5
+   ],
+   "rot_z_deg": 0,
+   "ue_loc_cm": [
+    -450.0,
+    -640.0,
+    500
+   ],
+   "ue_yaw_deg": 0
+  },
+  {
+   "piece": "SM_GehI_Chair_Tall_Carved",
+   "kit": "castle",
+   "fbx": "furniture/SM_GehI_Chair_Tall_Carved.fbx",
+   "loc_m": [
+    -2.5,
+    6.4,
+    5
+   ],
+   "rot_z_deg": 0,
+   "ue_loc_cm": [
+    -250.0,
+    -640.0,
+    500
+   ],
+   "ue_yaw_deg": 0
+  },
+  {
+   "piece": "SM_GehI_Candelabra_Standing_Iron",
+   "kit": "castle",
+   "fbx": "fittings/SM_GehI_Candelabra_Standing_Iron.fbx",
+   "loc_m": [
+    -0.8,
+    8.5,
+    5
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -80.0,
+    -850.0,
+    500
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehI_Candelabra_Standing_Iron",
+   "kit": "castle",
+   "fbx": "fittings/SM_GehI_Candelabra_Standing_Iron.fbx",
+   "loc_m": [
+    -6.5,
+    6.0,
+    5
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -650.0,
+    -600.0,
+    500
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehI_Sarcophagus_Carved",
+   "kit": "castle",
+   "fbx": "furniture/SM_GehI_Sarcophagus_Carved.fbx",
+   "loc_m": [
+    2.0,
+    6.5,
+    5
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    200.0,
+    -650.0,
+    500
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehI_Bed_Canopy_Gothic",
+   "kit": "castle",
+   "fbx": "furniture/SM_GehI_Bed_Canopy_Gothic.fbx",
+   "loc_m": [
+    -5.6,
+    9.6,
+    10
+   ],
+   "rot_z_deg": 180,
+   "ue_loc_cm": [
+    -560.0,
+    -960.0,
+    1000
+   ],
+   "ue_yaw_deg": 180
+  },
+  {
+   "piece": "SM_GehI_Brazier_Hellfire",
+   "kit": "castle",
+   "fbx": "hearth/SM_GehI_Brazier_Hellfire.fbx",
+   "loc_m": [
+    -2.6,
+    7.2,
+    10
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -260.0,
+    -720.0,
+    1000
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehI_Altar_Block_Carved",
+   "kit": "castle",
+   "fbx": "furniture/SM_GehI_Altar_Block_Carved.fbx",
+   "loc_m": [
+    1.5,
+    10.6,
+    10
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    150.0,
+    -1060.0,
+    1000
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehI_Candelabra_Standing_Iron",
+   "kit": "castle",
+   "fbx": "fittings/SM_GehI_Candelabra_Standing_Iron.fbx",
+   "loc_m": [
+    -0.2,
+    11.0,
+    10
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -20.0,
+    -1100.0,
+    1000
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehI_Candelabra_Standing_Iron",
+   "kit": "castle",
+   "fbx": "fittings/SM_GehI_Candelabra_Standing_Iron.fbx",
+   "loc_m": [
+    3.2,
+    11.0,
+    10
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    320.0,
+    -1100.0,
+    1000
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehI_Banner_Wall_Long",
+   "kit": "castle",
+   "fbx": "fittings/SM_GehI_Banner_Wall_Long.fbx",
+   "loc_m": [
+    -7.6,
+    7.0,
+    10.6
+   ],
+   "rot_z_deg": 90,
+   "ue_loc_cm": [
+    -760.0,
+    -700.0,
+    1060.0
+   ],
+   "ue_yaw_deg": 270
+  },
+  {
+   "piece": "SM_GehI_Chair_Tall_Carved",
+   "kit": "castle",
+   "fbx": "furniture/SM_GehI_Chair_Tall_Carved.fbx",
+   "loc_m": [
+    -3.8,
+    10.6,
+    10
+   ],
+   "rot_z_deg": 180,
+   "ue_loc_cm": [
+    -380.0,
+    -1060.0,
+    1000
+   ],
+   "ue_yaw_deg": 180
+  },
+  {
+   "piece": "SM_Geh_StairTurret_Square_5m",
+   "kit": "castle",
+   "fbx": "castle/SM_Geh_StairTurret_Square_5m.fbx",
+   "loc_m": [
+    10.4,
+    3.4,
+    0
+   ],
+   "rot_z_deg": 180,
+   "ue_loc_cm": [
+    1040.0,
+    -340.0,
+    0
+   ],
+   "ue_yaw_deg": 180
+  },
+  {
+   "piece": "SM_Geh_StairTurret_Square_Upper_5m",
+   "kit": "castle",
+   "fbx": "castle/SM_Geh_StairTurret_Square_Upper_5m.fbx",
+   "loc_m": [
+    10.4,
+    3.4,
+    5
+   ],
+   "rot_z_deg": 180,
+   "ue_loc_cm": [
+    1040.0,
+    -340.0,
+    500
+   ],
+   "ue_yaw_deg": 180
+  },
+  {
+   "piece": "SM_Geh_StairTurret_Square_Upper_5m",
+   "kit": "castle",
+   "fbx": "castle/SM_Geh_StairTurret_Square_Upper_5m.fbx",
+   "loc_m": [
+    10.4,
+    3.4,
+    10
+   ],
+   "rot_z_deg": 180,
+   "ue_loc_cm": [
+    1040.0,
+    -340.0,
+    1000
+   ],
+   "ue_yaw_deg": 180
+  },
+  {
+   "piece": "SM_Geh_StairTurret_Spire_4m",
+   "kit": "castle",
+   "fbx": "castle/SM_Geh_StairTurret_Spire_4m.fbx",
+   "loc_m": [
+    10.4,
+    3.4,
+    15
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    1040.0,
+    -340.0,
+    1500
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehC_Well_Roofed",
+   "kit": "city",
+   "fbx": "props/SM_GehC_Well_Roofed.fbx",
+   "loc_m": [
+    8.0,
+    -6.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    800.0,
+    600.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehI_Brazier_Hellfire",
+   "kit": "castle",
+   "fbx": "hearth/SM_GehI_Brazier_Hellfire.fbx",
+   "loc_m": [
+    -3.5,
+    -13.4,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -350.0,
+    1340.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehI_Brazier_Hellfire",
+   "kit": "castle",
+   "fbx": "hearth/SM_GehI_Brazier_Hellfire.fbx",
+   "loc_m": [
+    3.5,
+    -13.4,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    350.0,
+    1340.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehC_Barrel_Iron_Bound",
+   "kit": "city",
+   "fbx": "props/SM_GehC_Barrel_Iron_Bound.fbx",
+   "loc_m": [
+    -9.5,
+    -9.0,
+    0.0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -950.0,
+    900.0,
+    0.0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehC_Crates_Stack",
+   "kit": "city",
+   "fbx": "props/SM_GehC_Crates_Stack.fbx",
+   "loc_m": [
+    -10.5,
+    -6.0,
+    0
+   ],
+   "rot_z_deg": 80,
+   "ue_loc_cm": [
+    -1050.0,
+    600.0,
+    0
+   ],
+   "ue_yaw_deg": 280
+  },
+  {
+   "piece": "SM_GehC_Street_Paving_4x4",
+   "kit": "city",
+   "fbx": "street/SM_GehC_Street_Paving_4x4.fbx",
+   "loc_m": [
+    -2.0,
+    -24.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -200.0,
+    2400.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehC_Street_Paving_4x4",
+   "kit": "city",
+   "fbx": "street/SM_GehC_Street_Paving_4x4.fbx",
+   "loc_m": [
+    2.0,
+    -24.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    200.0,
+    2400.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehC_Street_Paving_4x4",
+   "kit": "city",
+   "fbx": "street/SM_GehC_Street_Paving_4x4.fbx",
+   "loc_m": [
+    -2.0,
+    -20.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -200.0,
+    2000.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehC_Street_Paving_4x4",
+   "kit": "city",
+   "fbx": "street/SM_GehC_Street_Paving_4x4.fbx",
+   "loc_m": [
+    2.0,
+    -20.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    200.0,
+    2000.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehC_Street_Paving_4x4",
+   "kit": "city",
+   "fbx": "street/SM_GehC_Street_Paving_4x4.fbx",
+   "loc_m": [
+    -2.0,
+    -16.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    -200.0,
+    1600.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  },
+  {
+   "piece": "SM_GehC_Street_Paving_4x4",
+   "kit": "city",
+   "fbx": "street/SM_GehC_Street_Paving_4x4.fbx",
+   "loc_m": [
+    2.0,
+    -16.0,
+    0
+   ],
+   "rot_z_deg": 0.0,
+   "ue_loc_cm": [
+    200.0,
+    1600.0,
+    0
+   ],
+   "ue_yaw_deg": 0.0
+  }
+ ]
+}

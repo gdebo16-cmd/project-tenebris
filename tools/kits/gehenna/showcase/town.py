@@ -54,7 +54,14 @@ def load(castle_dir, city_dir):
 TOWN = None
 
 
+XF = None        # optional (ox, oy, rot): places a whole group (e.g. the castle) turned and moved
+
+
 def put(name, x, y, z=0.0, rot=0.0):
+    if XF:
+        ox, oy, xr = XF
+        c, s = math.cos(math.radians(xr)), math.sin(math.radians(xr))
+        x, y, rot = ox + c * x - s * y, oy + s * x + c * y, rot + xr
     o, kit, rel = SRC[name]
     n = o.copy()
     n.hide_render = False; n.hide_viewport = False
@@ -72,7 +79,7 @@ def tf(ox, oy, rot):
 
 
 # ------------------------------------------------------------------ castle
-def castle(cx, cy):
+def castle(cx, cy, hall=True):
     """Square ward 32 x 32 m: four corner towers with spires, curtain walls with battlement walks, gatehouse on the south,
     great hall with fish-scale roof and stair turret, wall stairs up to the walks."""
     H = 16
@@ -97,30 +104,31 @@ def castle(cx, cy):
     # wall stairs on the inner face of the south wall, both sides of the gate
     put('SM_Geh_Stairs_WallWalk_5m', cx - 13.0, cy - H, 0)
     put('SM_Geh_Stairs_WallWalk_5m', cx + H, cy - 12.6, 0, 90)
-    # great hall 16 x 8 m, two storeys, front at y = cy + 4
-    fy, by = cy + 4, cy + 12
-    for i, x in enumerate((-6, -2, 2, 6)):
-        put(['SM_Geh_Wall_Window_4m', 'SM_Geh_Wall_Window_4m', 'SM_Geh_Wall_Portal_4m', 'SM_Geh_Wall_Window_4m'][i], cx + x, fy, 0)
-        put(['SM_Geh_Wall_Window_Great_4m', 'SM_Geh_Wall_Arcade_Blind_4m', 'SM_Geh_Wall_Window_Great_4m', 'SM_Geh_Wall_Window_Great_4m'][i], cx + x, fy, 5)
-        put('SM_Geh_Wall_Window_4m', cx + x, by, 0, 180); put('SM_Geh_Wall_Window_Great_4m', cx + x, by, 5, 180)
-    for y in (2, 6):
-        for z in (0, 5):
-            put('SM_Geh_Wall_4m', cx - 8, fy + y, z, -90); put('SM_Geh_Wall_4m', cx + 8, fy + y, z, 90)
-    for x in (-8, 8):
-        for yy in (fy, by):
-            put('SM_Geh_Pier_Corner_5m', cx + x, yy, 0); put('SM_Geh_Pier_Corner_5m', cx + x, yy, 5)
-            put('SM_Geh_Pinnacle_Great_5m', cx + x, yy, 10)
-    for x in (-4, 0):
-        put('SM_Geh_Buttress_Pier_5m', cx + x, fy, 0)
-        put('SM_Geh_Pinnacle_Small_3m', cx + x, fy - 1.25, 5.0)
-        put('SM_Geh_Gargoyle_Spout_Demon', cx + x, fy, 7.3)
-    put('SM_Geh_Roof_Gable_End_4m', cx - 6, fy + 4, 10, 180)
-    put('SM_Geh_Roof_Gable_4m', cx - 2, fy + 4, 10); put('SM_Geh_Roof_Gable_4m', cx + 2, fy + 4, 10)
-    put('SM_Geh_Roof_Gable_End_4m', cx + 6, fy + 4, 10)
-    # stair turret at the hall's front-east corner
-    put('SM_Geh_StairTurret_Square_5m', cx + 10.4, fy - 0.6, 0, 180)
-    put('SM_Geh_StairTurret_Square_Upper_5m', cx + 10.4, fy - 0.6, 5, 180)
-    put('SM_Geh_StairTurret_Spire_4m', cx + 10.4, fy - 0.6, 10)
+    if hall:
+        # great hall 16 x 8 m, two storeys, front at y = cy + 4
+        fy, by = cy + 4, cy + 12
+        for i, x in enumerate((-6, -2, 2, 6)):
+            put(['SM_Geh_Wall_Window_4m', 'SM_Geh_Wall_Window_4m', 'SM_Geh_Wall_Portal_4m', 'SM_Geh_Wall_Window_4m'][i], cx + x, fy, 0)
+            put(['SM_Geh_Wall_Window_Great_4m', 'SM_Geh_Wall_Arcade_Blind_4m', 'SM_Geh_Wall_Window_Great_4m', 'SM_Geh_Wall_Window_Great_4m'][i], cx + x, fy, 5)
+            put('SM_Geh_Wall_Window_4m', cx + x, by, 0, 180); put('SM_Geh_Wall_Window_Great_4m', cx + x, by, 5, 180)
+        for y in (2, 6):
+            for z in (0, 5):
+                put('SM_Geh_Wall_4m', cx - 8, fy + y, z, -90); put('SM_Geh_Wall_4m', cx + 8, fy + y, z, 90)
+        for x in (-8, 8):
+            for yy in (fy, by):
+                put('SM_Geh_Pier_Corner_5m', cx + x, yy, 0); put('SM_Geh_Pier_Corner_5m', cx + x, yy, 5)
+                put('SM_Geh_Pinnacle_Great_5m', cx + x, yy, 10)
+        for x in (-4, 0):
+            put('SM_Geh_Buttress_Pier_5m', cx + x, fy, 0)
+            put('SM_Geh_Pinnacle_Small_3m', cx + x, fy - 1.25, 5.0)
+            put('SM_Geh_Gargoyle_Spout_Demon', cx + x, fy, 7.3)
+        put('SM_Geh_Roof_Gable_End_4m', cx - 6, fy + 4, 10, 180)
+        put('SM_Geh_Roof_Gable_4m', cx - 2, fy + 4, 10); put('SM_Geh_Roof_Gable_4m', cx + 2, fy + 4, 10)
+        put('SM_Geh_Roof_Gable_End_4m', cx + 6, fy + 4, 10)
+        # stair turret at the hall's front-east corner
+        put('SM_Geh_StairTurret_Square_5m', cx + 10.4, fy - 0.6, 0, 180)
+        put('SM_Geh_StairTurret_Square_Upper_5m', cx + 10.4, fy - 0.6, 5, 180)
+        put('SM_Geh_StairTurret_Spire_4m', cx + 10.4, fy - 0.6, 10)
     # courtyard paving (city setts) inside the ward
     for x in range(-12, 13, 4):
         for y in range(-12, 4, 4):
