@@ -1,0 +1,3909 @@
+{
+ "note": "Castle model from the castle interior kit. location_m in Blender metres (Z up); unreal_loc_cm uses X=x*100, Y=-y*100, Z=z*100 and yaw = -rotation. cutaway pieces were hidden in the render; place them to close the castle.",
+ "pieces": [
+  {
+   "piece": "SM_CastleI_Floor_Flagstone_4x4",
+   "location_m": [
+    -2,
+    2,
+    0.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -200,
+    -200,
+    0.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Floor_Flagstone_4x4",
+   "location_m": [
+    -2,
+    6,
+    0.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -200,
+    -600,
+    0.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Floor_Flagstone_4x4",
+   "location_m": [
+    -2,
+    10,
+    0.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -200,
+    -1000,
+    0.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Floor_Marble_Checker_4x4",
+   "location_m": [
+    -2,
+    14,
+    0.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -200,
+    -1400,
+    0.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Floor_Flagstone_4x4",
+   "location_m": [
+    2,
+    2,
+    0.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    200,
+    -200,
+    0.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Floor_Flagstone_4x4",
+   "location_m": [
+    2,
+    6,
+    0.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    200,
+    -600,
+    0.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Floor_Flagstone_4x4",
+   "location_m": [
+    2,
+    10,
+    0.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    200,
+    -1000,
+    0.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Floor_Marble_Checker_4x4",
+   "location_m": [
+    2,
+    14,
+    0.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    200,
+    -1400,
+    0.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Wall_Hall_Window_Tracery_6m",
+   "location_m": [
+    -4.4,
+    2,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -440.0,
+    -200,
+    0
+   ],
+   "unreal_yaw": 90
+  },
+  {
+   "piece": "SM_CastleI_Wall_Hall_GreatDoor_6m",
+   "location_m": [
+    4.4,
+    2,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    440.0,
+    -200,
+    0
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_WallShaft_Triple_6m",
+   "location_m": [
+    -4.0,
+    0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -400.0,
+    0,
+    0
+   ],
+   "unreal_yaw": 90
+  },
+  {
+   "piece": "SM_CastleI_WallShaft_Triple_6m",
+   "location_m": [
+    4.0,
+    0,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    400.0,
+    0,
+    0
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Wall_Hall_Window_Tracery_6m",
+   "location_m": [
+    -4.4,
+    6,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -440.0,
+    -600,
+    0
+   ],
+   "unreal_yaw": 90
+  },
+  {
+   "piece": "SM_CastleI_Wall_Hall_Arcade_Clerestory_6m",
+   "location_m": [
+    4.4,
+    6,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    440.0,
+    -600,
+    0
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_WallShaft_Triple_6m",
+   "location_m": [
+    -4.0,
+    4,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -400.0,
+    -400,
+    0
+   ],
+   "unreal_yaw": 90
+  },
+  {
+   "piece": "SM_CastleI_WallShaft_Triple_6m",
+   "location_m": [
+    4.0,
+    4,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    400.0,
+    -400,
+    0
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Wall_Hall_Window_Tracery_6m",
+   "location_m": [
+    -4.4,
+    10,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -440.0,
+    -1000,
+    0
+   ],
+   "unreal_yaw": 90
+  },
+  {
+   "piece": "SM_CastleI_Wall_Hall_Arcade_Clerestory_6m",
+   "location_m": [
+    4.4,
+    10,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    440.0,
+    -1000,
+    0
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_WallShaft_Triple_6m",
+   "location_m": [
+    -4.0,
+    8,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -400.0,
+    -800,
+    0
+   ],
+   "unreal_yaw": 90
+  },
+  {
+   "piece": "SM_CastleI_WallShaft_Triple_6m",
+   "location_m": [
+    4.0,
+    8,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    400.0,
+    -800,
+    0
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Wall_Hall_Window_Tracery_6m",
+   "location_m": [
+    -4.4,
+    14,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -440.0,
+    -1400,
+    0
+   ],
+   "unreal_yaw": 90
+  },
+  {
+   "piece": "SM_CastleI_Wall_Hall_Plain_6m",
+   "location_m": [
+    4.4,
+    14,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    440.0,
+    -1400,
+    0
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_WallShaft_Triple_6m",
+   "location_m": [
+    -4.0,
+    12,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -400.0,
+    -1200,
+    0
+   ],
+   "unreal_yaw": 90
+  },
+  {
+   "piece": "SM_CastleI_WallShaft_Triple_6m",
+   "location_m": [
+    4.0,
+    12,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    400.0,
+    -1200,
+    0
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_WallShaft_Triple_6m",
+   "location_m": [
+    -4.0,
+    16,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -400.0,
+    -1600,
+    0
+   ],
+   "unreal_yaw": 90
+  },
+  {
+   "piece": "SM_CastleI_WallShaft_Triple_6m",
+   "location_m": [
+    4.0,
+    16,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    400.0,
+    -1600,
+    0
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Wall_Hall_Fireplace_6m",
+   "location_m": [
+    -2,
+    16.4,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -200,
+    -1640.0,
+    0
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Wall_Hall_GreatDoor_6m",
+   "location_m": [
+    2,
+    16.4,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    200,
+    -1640.0,
+    0
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Wall_Hall_GreatDoor_6m",
+   "location_m": [
+    -2,
+    -0.4,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "cutaway": true,
+   "unreal_loc_cm": [
+    -200,
+    40.0,
+    0
+   ],
+   "unreal_yaw": 0
+  },
+  {
+   "piece": "SM_CastleI_Wall_Hall_Window_Tracery_6m",
+   "location_m": [
+    2,
+    -0.4,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "cutaway": true,
+   "unreal_loc_cm": [
+    200,
+    40.0,
+    0
+   ],
+   "unreal_yaw": 0
+  },
+  {
+   "piece": "SM_CastleI_Truss_Hammerbeam_8m",
+   "location_m": [
+    0,
+    2,
+    6.0
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    0,
+    -200,
+    600.0
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Truss_Hammerbeam_8m",
+   "location_m": [
+    0,
+    6,
+    6.0
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    0,
+    -600,
+    600.0
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Truss_Hammerbeam_8m",
+   "location_m": [
+    0,
+    10,
+    6.0
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    0,
+    -1000,
+    600.0
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Ceiling_Vault_Groin_Pointed_4x4",
+   "location_m": [
+    -2,
+    14,
+    6.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -200,
+    -1400,
+    600.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Ceiling_Vault_Groin_Pointed_4x4",
+   "location_m": [
+    2,
+    14,
+    6.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    200,
+    -1400,
+    600.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Dais_Steps_6m",
+   "location_m": [
+    0,
+    12.9,
+    0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    0,
+    -1290.0,
+    0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Throne_Carved_Oak",
+   "location_m": [
+    0,
+    14.9,
+    0.6
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    0,
+    -1490.0,
+    60.0
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Table_High_Carved_3m6",
+   "location_m": [
+    0,
+    13.6,
+    0.6
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    0,
+    -1360.0,
+    60.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Table_Setting_Feast",
+   "location_m": [
+    0,
+    13.6,
+    0.69
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    0,
+    -1360.0,
+    69.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Chair_Armed_Oak",
+   "location_m": [
+    -1.0,
+    14.25,
+    0.6
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -100.0,
+    -1425.0,
+    60.0
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Chair_Armed_Oak",
+   "location_m": [
+    1.0,
+    14.25,
+    0.6
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    100.0,
+    -1425.0,
+    60.0
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Table_High_Carved_3m6",
+   "location_m": [
+    -2.0,
+    4.6,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -200.0,
+    -460.0,
+    0
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Table_Setting_Feast",
+   "location_m": [
+    -2.0,
+    4.6,
+    0.83
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -200.0,
+    -460.0,
+    83.0
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Bench_Long_Oak_3m6",
+   "location_m": [
+    -2.85,
+    4.6,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -285.0,
+    -460.0,
+    0
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Bench_Long_Oak_3m6",
+   "location_m": [
+    -1.15,
+    4.6,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -115.0,
+    -460.0,
+    0
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Table_High_Carved_3m6",
+   "location_m": [
+    -2.0,
+    8.6,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -200.0,
+    -860.0,
+    0
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Table_Setting_Feast",
+   "location_m": [
+    -2.0,
+    8.6,
+    0.83
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -200.0,
+    -860.0,
+    83.0
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Bench_Long_Oak_3m6",
+   "location_m": [
+    -2.85,
+    8.6,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -285.0,
+    -860.0,
+    0
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Bench_Long_Oak_3m6",
+   "location_m": [
+    -1.15,
+    8.6,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -115.0,
+    -860.0,
+    0
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Table_High_Carved_3m6",
+   "location_m": [
+    2.0,
+    4.6,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    200.0,
+    -460.0,
+    0
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Table_Setting_Feast",
+   "location_m": [
+    2.0,
+    4.6,
+    0.83
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    200.0,
+    -460.0,
+    83.0
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Bench_Long_Oak_3m6",
+   "location_m": [
+    1.15,
+    4.6,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    115.0,
+    -460.0,
+    0
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Bench_Long_Oak_3m6",
+   "location_m": [
+    2.85,
+    4.6,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    285.0,
+    -460.0,
+    0
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Table_High_Carved_3m6",
+   "location_m": [
+    2.0,
+    8.6,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    200.0,
+    -860.0,
+    0
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Table_Setting_Feast",
+   "location_m": [
+    2.0,
+    8.6,
+    0.83
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    200.0,
+    -860.0,
+    83.0
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Bench_Long_Oak_3m6",
+   "location_m": [
+    1.15,
+    8.6,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    115.0,
+    -860.0,
+    0
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Bench_Long_Oak_3m6",
+   "location_m": [
+    2.85,
+    8.6,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    285.0,
+    -860.0,
+    0
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Rug_Long_Woven_1x3",
+   "location_m": [
+    0,
+    6.5,
+    0.01
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    0,
+    -650.0,
+    1.0
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Brazier_Iron_Standing",
+   "location_m": [
+    -3.1,
+    12.0,
+    0.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -310.0,
+    -1200.0,
+    0.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Brazier_Iron_Standing",
+   "location_m": [
+    3.1,
+    12.0,
+    0.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    310.0,
+    -1200.0,
+    0.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Chandelier_Iron_Ring",
+   "location_m": [
+    0,
+    4,
+    5.6
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    0,
+    -400,
+    560.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Chandelier_Iron_Ring",
+   "location_m": [
+    0,
+    10,
+    5.6
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    0,
+    -1000,
+    560.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Sconce_Torch_Wall",
+   "location_m": [
+    -3.98,
+    3.9,
+    0.6
+   ],
+   "rotation_z_deg": -90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -398.0,
+    -390.0,
+    60.0
+   ],
+   "unreal_yaw": 90
+  },
+  {
+   "piece": "SM_CastleI_Sconce_Torch_Wall",
+   "location_m": [
+    -3.98,
+    8.0,
+    0.6
+   ],
+   "rotation_z_deg": -90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -398.0,
+    -800.0,
+    60.0
+   ],
+   "unreal_yaw": 90
+  },
+  {
+   "piece": "SM_CastleI_Sconce_Torch_Wall",
+   "location_m": [
+    -3.98,
+    12.0,
+    0.6
+   ],
+   "rotation_z_deg": -90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -398.0,
+    -1200.0,
+    60.0
+   ],
+   "unreal_yaw": 90
+  },
+  {
+   "piece": "SM_CastleI_Banner_Heraldic_Long",
+   "location_m": [
+    -3.2,
+    15.98,
+    2.6
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -320.0,
+    -1598.0,
+    260.0
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Banner_Heraldic_Long",
+   "location_m": [
+    0.1,
+    15.98,
+    2.8
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    10.0,
+    -1598.0,
+    280.0
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Shield_Heater_Wall",
+   "location_m": [
+    3.0,
+    15.98,
+    3.6
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    300.0,
+    -1598.0,
+    360.0
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Tapestry_Wall_2x3",
+   "location_m": [
+    3.98,
+    14.0,
+    1.4
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    398.0,
+    -1400.0,
+    140.0
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Floor_Flagstone_4x4",
+   "location_m": [
+    -2,
+    18.8,
+    0.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -200,
+    -1880.0,
+    0.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Floor_Flagstone_4x4",
+   "location_m": [
+    -2,
+    22.8,
+    0.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -200,
+    -2280.0,
+    0.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Floor_Flagstone_4x4",
+   "location_m": [
+    2,
+    18.8,
+    0.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    200,
+    -1880.0,
+    0.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Floor_Flagstone_4x4",
+   "location_m": [
+    2,
+    22.8,
+    0.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    200,
+    -2280.0,
+    0.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Stair_Grand_Imperial_8x7",
+   "location_m": [
+    0,
+    19.8,
+    0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    0,
+    -1980.0,
+    0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Wall_Ashlar_Window_4m",
+   "location_m": [
+    -4.4,
+    18.8,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -440.0,
+    -1880.0,
+    0
+   ],
+   "unreal_yaw": 90
+  },
+  {
+   "piece": "SM_CastleI_Wall_Ashlar_Window_4m",
+   "location_m": [
+    4.4,
+    18.8,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    440.0,
+    -1880.0,
+    0
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Wall_Ashlar_Window_4m",
+   "location_m": [
+    -4.4,
+    22.8,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -440.0,
+    -2280.0,
+    0
+   ],
+   "unreal_yaw": 90
+  },
+  {
+   "piece": "SM_CastleI_Wall_Ashlar_Window_4m",
+   "location_m": [
+    4.4,
+    22.8,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    440.0,
+    -2280.0,
+    0
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Wall_Ashlar_Plain_4m",
+   "location_m": [
+    -2,
+    25.2,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -200,
+    -2520.0,
+    0
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Wall_Ashlar_Plain_4m",
+   "location_m": [
+    2,
+    25.2,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    200,
+    -2520.0,
+    0
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Wall_Ashlar_Arcade_4m",
+   "location_m": [
+    -4.4,
+    18.8,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -440.0,
+    -1880.0,
+    300
+   ],
+   "unreal_yaw": 90
+  },
+  {
+   "piece": "SM_CastleI_Wall_Ashlar_Arcade_4m",
+   "location_m": [
+    4.4,
+    18.8,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    440.0,
+    -1880.0,
+    300
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Wall_Ashlar_Arcade_4m",
+   "location_m": [
+    -4.4,
+    22.8,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -440.0,
+    -2280.0,
+    300
+   ],
+   "unreal_yaw": 90
+  },
+  {
+   "piece": "SM_CastleI_Wall_Ashlar_Arcade_4m",
+   "location_m": [
+    4.4,
+    22.8,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    440.0,
+    -2280.0,
+    300
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Wall_Ashlar_Arch_4m",
+   "location_m": [
+    -2,
+    25.2,
+    3
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -200,
+    -2520.0,
+    300
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Wall_Ashlar_Arch_4m",
+   "location_m": [
+    2,
+    25.2,
+    3
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    200,
+    -2520.0,
+    300
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Banner_Heraldic_Long",
+   "location_m": [
+    -2.0,
+    24.78,
+    0.2
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -200.0,
+    -2478.0,
+    20.0
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Banner_Heraldic_Long",
+   "location_m": [
+    2.0,
+    24.78,
+    0.2
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    200.0,
+    -2478.0,
+    20.0
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Chandelier_Iron_Ring",
+   "location_m": [
+    0,
+    21.0,
+    5.8
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    0,
+    -2100.0,
+    580.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Candelabra_Standing_Iron",
+   "location_m": [
+    -3.4,
+    18.0,
+    0.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -340.0,
+    -1800.0,
+    0.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Candelabra_Standing_Iron",
+   "location_m": [
+    3.4,
+    18.0,
+    0.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    340.0,
+    -1800.0,
+    0.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Ceiling_Beamed_Oak_4x4",
+   "location_m": [
+    -2,
+    18.8,
+    6.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -200,
+    -1880.0,
+    600.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Ceiling_Beamed_Oak_4x4",
+   "location_m": [
+    -2,
+    22.8,
+    6.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -200,
+    -2280.0,
+    600.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Ceiling_Beamed_Oak_4x4",
+   "location_m": [
+    2,
+    18.8,
+    6.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    200,
+    -1880.0,
+    600.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Ceiling_Beamed_Oak_4x4",
+   "location_m": [
+    2,
+    22.8,
+    6.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    200,
+    -2280.0,
+    600.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Floor_Flagstone_4x4",
+   "location_m": [
+    6.8,
+    2,
+    0.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    680.0,
+    -200,
+    0.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Floor_Joisted_Oak_4x4",
+   "location_m": [
+    6.8,
+    2,
+    3.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    680.0,
+    -200,
+    300.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Floor_Joisted_Oak_4x4",
+   "location_m": [
+    6.8,
+    2,
+    6.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    680.0,
+    -200,
+    600.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Ceiling_Beamed_Oak_4x4",
+   "location_m": [
+    6.8,
+    2,
+    9.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    680.0,
+    -200,
+    900.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Floor_Flagstone_4x4",
+   "location_m": [
+    6.8,
+    6,
+    0.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    680.0,
+    -600,
+    0.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Floor_Joisted_Oak_4x4",
+   "location_m": [
+    6.8,
+    6,
+    3.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    680.0,
+    -600,
+    300.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Floor_Joisted_Oak_4x4",
+   "location_m": [
+    6.8,
+    6,
+    6.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    680.0,
+    -600,
+    600.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Ceiling_Beamed_Oak_4x4",
+   "location_m": [
+    6.8,
+    6,
+    9.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    680.0,
+    -600,
+    900.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Floor_Flagstone_4x4",
+   "location_m": [
+    10.8,
+    2,
+    0.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    1080.0,
+    -200,
+    0.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Floor_Joisted_Oak_4x4",
+   "location_m": [
+    10.8,
+    2,
+    3.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    1080.0,
+    -200,
+    300.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Floor_Joisted_Oak_4x4",
+   "location_m": [
+    10.8,
+    2,
+    6.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    1080.0,
+    -200,
+    600.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Ceiling_Beamed_Oak_4x4",
+   "location_m": [
+    10.8,
+    2,
+    9.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    1080.0,
+    -200,
+    900.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Floor_Flagstone_4x4",
+   "location_m": [
+    10.8,
+    6,
+    0.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    1080.0,
+    -600,
+    0.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Floor_Joisted_Oak_4x4",
+   "location_m": [
+    10.8,
+    6,
+    3.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    1080.0,
+    -600,
+    300.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Floor_Joisted_Oak_4x4",
+   "location_m": [
+    10.8,
+    6,
+    6.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    1080.0,
+    -600,
+    600.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Ceiling_Beamed_Oak_4x4",
+   "location_m": [
+    10.8,
+    6,
+    9.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    1080.0,
+    -600,
+    900.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Wall_Ashlar_Window_4m",
+   "location_m": [
+    13.2,
+    2,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    1320.0,
+    -200,
+    0
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Wall_Ashlar_Plain_4m",
+   "location_m": [
+    13.2,
+    6,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    1320.0,
+    -600,
+    0
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Wall_Ashlar_Plain_4m",
+   "location_m": [
+    6.8,
+    8.4,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    680.0,
+    -840.0,
+    0
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Wall_Ashlar_Window_4m",
+   "location_m": [
+    6.8,
+    -0.4,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "cutaway": true,
+   "unreal_loc_cm": [
+    680.0,
+    40.0,
+    0
+   ],
+   "unreal_yaw": 0
+  },
+  {
+   "piece": "SM_CastleI_Wall_Ashlar_Plain_4m",
+   "location_m": [
+    10.8,
+    8.4,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    1080.0,
+    -840.0,
+    0
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Wall_Ashlar_Window_4m",
+   "location_m": [
+    10.8,
+    -0.4,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "cutaway": true,
+   "unreal_loc_cm": [
+    1080.0,
+    40.0,
+    0
+   ],
+   "unreal_yaw": 0
+  },
+  {
+   "piece": "SM_CastleI_Wall_Panelled_Window_4m",
+   "location_m": [
+    13.2,
+    2,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    1320.0,
+    -200,
+    300
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Wall_Panelled_Plain_4m",
+   "location_m": [
+    13.2,
+    6,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    1320.0,
+    -600,
+    300
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Wall_Panelled_Plain_4m",
+   "location_m": [
+    6.8,
+    8.4,
+    3
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    680.0,
+    -840.0,
+    300
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Wall_Panelled_Window_4m",
+   "location_m": [
+    6.8,
+    -0.4,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "cutaway": true,
+   "unreal_loc_cm": [
+    680.0,
+    40.0,
+    300
+   ],
+   "unreal_yaw": 0
+  },
+  {
+   "piece": "SM_CastleI_Wall_Panelled_Plain_4m",
+   "location_m": [
+    10.8,
+    8.4,
+    3
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    1080.0,
+    -840.0,
+    300
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Wall_Panelled_Window_4m",
+   "location_m": [
+    10.8,
+    -0.4,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "cutaway": true,
+   "unreal_loc_cm": [
+    1080.0,
+    40.0,
+    300
+   ],
+   "unreal_yaw": 0
+  },
+  {
+   "piece": "SM_CastleI_Wall_Panelled_Plain_4m",
+   "location_m": [
+    5.2,
+    2,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    520.0,
+    -200,
+    300
+   ],
+   "unreal_yaw": 90
+  },
+  {
+   "piece": "SM_CastleI_Wall_Panelled_Door_4m",
+   "location_m": [
+    5.2,
+    6,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    520.0,
+    -600,
+    300
+   ],
+   "unreal_yaw": 90
+  },
+  {
+   "piece": "SM_CastleI_Wall_Panelled_Window_4m",
+   "location_m": [
+    13.2,
+    2,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    1320.0,
+    -200,
+    600
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Wall_Panelled_Plain_4m",
+   "location_m": [
+    13.2,
+    6,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    1320.0,
+    -600,
+    600
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Wall_Panelled_Plain_4m",
+   "location_m": [
+    6.8,
+    8.4,
+    6
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    680.0,
+    -840.0,
+    600
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Wall_Panelled_Window_4m",
+   "location_m": [
+    6.8,
+    -0.4,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "cutaway": true,
+   "unreal_loc_cm": [
+    680.0,
+    40.0,
+    600
+   ],
+   "unreal_yaw": 0
+  },
+  {
+   "piece": "SM_CastleI_Wall_Panelled_Plain_4m",
+   "location_m": [
+    10.8,
+    8.4,
+    6
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    1080.0,
+    -840.0,
+    600
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Wall_Panelled_Window_4m",
+   "location_m": [
+    10.8,
+    -0.4,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "cutaway": true,
+   "unreal_loc_cm": [
+    1080.0,
+    40.0,
+    600
+   ],
+   "unreal_yaw": 0
+  },
+  {
+   "piece": "SM_CastleI_Wall_Panelled_Plain_4m",
+   "location_m": [
+    5.2,
+    2,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    520.0,
+    -200,
+    600
+   ],
+   "unreal_yaw": 90
+  },
+  {
+   "piece": "SM_CastleI_Wall_Panelled_Door_4m",
+   "location_m": [
+    5.2,
+    6,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    520.0,
+    -600,
+    600
+   ],
+   "unreal_yaw": 90
+  },
+  {
+   "piece": "SM_CastleI_Kitchen_Hearth_Spit_3m",
+   "location_m": [
+    10.8,
+    7.95,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    1080.0,
+    -795.0,
+    0
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Cauldron_Hanging_Iron",
+   "location_m": [
+    10.8,
+    7.0,
+    0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    1080.0,
+    -700.0,
+    0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Kitchen_Table_Butcher",
+   "location_m": [
+    8.6,
+    3.6,
+    0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    860.0,
+    -360.0,
+    0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Kitchen_Shelf_Pots",
+   "location_m": [
+    6.8,
+    7.95,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    680.0,
+    -795.0,
+    0
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Kitchen_Hanging_Hams_Rack",
+   "location_m": [
+    8.6,
+    5.2,
+    0.6
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    860.0,
+    -520.0,
+    60.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Sacks_Grain_Pile",
+   "location_m": [
+    12.2,
+    1.2,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    1220.0,
+    -120.0,
+    0
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Barrel_Oak_Hooped",
+   "location_m": [
+    12.2,
+    3.0,
+    0.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    1220.0,
+    -300.0,
+    0.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Barrel_Oak_Hooped",
+   "location_m": [
+    11.5,
+    3.4,
+    0.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    1150.0,
+    -340.0,
+    0.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Stool_Turned",
+   "location_m": [
+    9.2,
+    2.7,
+    0.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    920.0,
+    -270.0,
+    0.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Bed_FourPoster",
+   "location_m": [
+    10.6,
+    6.6,
+    3.0
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    1060.0,
+    -660.0,
+    300.0
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Chest_IronBound",
+   "location_m": [
+    10.6,
+    4.9,
+    3.0
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    1060.0,
+    -490.0,
+    300.0
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Rug_Long_Woven_1x3",
+   "location_m": [
+    8.6,
+    4.0,
+    3.01
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    860.0,
+    -400.0,
+    301.0
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Table_Round_1m4",
+   "location_m": [
+    7.4,
+    2.4,
+    3.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    740.0,
+    -240.0,
+    300.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Chair_Armed_Oak",
+   "location_m": [
+    6.6,
+    2.4,
+    3.0
+   ],
+   "rotation_z_deg": -90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    660.0,
+    -240.0,
+    300.0
+   ],
+   "unreal_yaw": 90
+  },
+  {
+   "piece": "SM_CastleI_Chair_Armed_Oak",
+   "location_m": [
+    8.2,
+    2.4,
+    3.0
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    820.0,
+    -240.0,
+    300.0
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Tapestry_Wall_2x3",
+   "location_m": [
+    8.0,
+    8.0,
+    3.2
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    800.0,
+    -800.0,
+    320.0
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Candelabra_Standing_Iron",
+   "location_m": [
+    12.3,
+    7.4,
+    3.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    1230.0,
+    -740.0,
+    300.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Library_Bookcase_Wall_4m",
+   "location_m": [
+    6.8,
+    7.98,
+    6.0
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    680.0,
+    -798.0,
+    600.0
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Library_Bookcase_Wall_4m",
+   "location_m": [
+    10.8,
+    7.98,
+    6.0
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    1080.0,
+    -798.0,
+    600.0
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Library_Desk_Scholar",
+   "location_m": [
+    9.0,
+    3.2,
+    6.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    900.0,
+    -320.0,
+    600.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Chair_Armed_Oak",
+   "location_m": [
+    9.0,
+    3.9,
+    6.0
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    900.0,
+    -390.0,
+    600.0
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Library_Globe_Stand",
+   "location_m": [
+    11.6,
+    2.0,
+    6.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    1160.0,
+    -200.0,
+    600.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Library_Scroll_Rack",
+   "location_m": [
+    12.6,
+    5.0,
+    6.0
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    1260.0,
+    -500.0,
+    600.0
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Lectern_Book",
+   "location_m": [
+    6.8,
+    3.0,
+    6.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    680.0,
+    -300.0,
+    600.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Candelabra_Standing_Iron",
+   "location_m": [
+    7.6,
+    5.6,
+    6.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    760.0,
+    -560.0,
+    600.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Floor_Marble_Checker_4x4",
+   "location_m": [
+    6.8,
+    10.8,
+    0.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    680.0,
+    -1080.0,
+    0.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Ceiling_Vault_Groin_Pointed_4x4",
+   "location_m": [
+    6.8,
+    10.8,
+    3.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    680.0,
+    -1080.0,
+    300.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Floor_Marble_Checker_4x4",
+   "location_m": [
+    6.8,
+    14.8,
+    0.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    680.0,
+    -1480.0,
+    0.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Ceiling_Vault_Groin_Pointed_4x4",
+   "location_m": [
+    6.8,
+    14.8,
+    3.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    680.0,
+    -1480.0,
+    300.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Floor_Marble_Checker_4x4",
+   "location_m": [
+    10.8,
+    10.8,
+    0.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    1080.0,
+    -1080.0,
+    0.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Ceiling_Vault_Groin_Pointed_4x4",
+   "location_m": [
+    10.8,
+    10.8,
+    3.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    1080.0,
+    -1080.0,
+    300.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Floor_Marble_Checker_4x4",
+   "location_m": [
+    10.8,
+    14.8,
+    0.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    1080.0,
+    -1480.0,
+    0.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Ceiling_Vault_Groin_Pointed_4x4",
+   "location_m": [
+    10.8,
+    14.8,
+    3.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    1080.0,
+    -1480.0,
+    300.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Wall_Ashlar_Window_4m",
+   "location_m": [
+    13.2,
+    10.8,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    1320.0,
+    -1080.0,
+    0
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Wall_Ashlar_Window_4m",
+   "location_m": [
+    13.2,
+    14.8,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    1320.0,
+    -1480.0,
+    0
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Wall_Niche_Saint",
+   "location_m": [
+    6.8,
+    17.2,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    680.0,
+    -1720.0,
+    0
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Wall_Ashlar_Window_4m",
+   "location_m": [
+    10.8,
+    17.2,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    1080.0,
+    -1720.0,
+    0
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Chapel_Altar_Stone",
+   "location_m": [
+    10.8,
+    16.25,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    1080.0,
+    -1625.0,
+    0
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Chapel_Pulpit_Stone",
+   "location_m": [
+    7.6,
+    14.6,
+    0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    760.0,
+    -1460.0,
+    0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Chapel_Pew_Oak_2m",
+   "location_m": [
+    8.2,
+    10.6,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    820.0,
+    -1060.0,
+    0
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Chapel_Pew_Oak_2m",
+   "location_m": [
+    11.1,
+    10.6,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    1110.0,
+    -1060.0,
+    0
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Chapel_Pew_Oak_2m",
+   "location_m": [
+    8.2,
+    12.2,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    820.0,
+    -1220.0,
+    0
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Chapel_Pew_Oak_2m",
+   "location_m": [
+    11.1,
+    12.2,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    1110.0,
+    -1220.0,
+    0
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Chapel_Font_Baptismal",
+   "location_m": [
+    9.7,
+    9.6,
+    0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    970.0,
+    -960.0,
+    0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Chapel_Tomb_Effigy",
+   "location_m": [
+    12.0,
+    14.6,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    1200.0,
+    -1460.0,
+    0
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Candelabra_Standing_Iron",
+   "location_m": [
+    9.4,
+    16.0,
+    0.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    940.0,
+    -1600.0,
+    0.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Candelabra_Standing_Iron",
+   "location_m": [
+    12.2,
+    16.0,
+    0.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    1220.0,
+    -1600.0,
+    0.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Tower_Floor_Flagstone_4m6",
+   "location_m": [
+    -7.9,
+    2.6,
+    0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -790.0,
+    -260.0,
+    0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Tower_Wall_Door_4m6",
+   "location_m": [
+    -7.9,
+    5.2,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -790.0,
+    -520.0,
+    0
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Tower_Wall_Door_4m6",
+   "location_m": [
+    -5.300000000000001,
+    2.6,
+    0
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -530.0,
+    -260.0,
+    0
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Tower_Wall_Plain_4m6",
+   "location_m": [
+    -10.5,
+    2.6,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "cutaway": true,
+   "unreal_loc_cm": [
+    -1050.0,
+    -260.0,
+    0
+   ],
+   "unreal_yaw": 90
+  },
+  {
+   "piece": "SM_CastleI_Tower_Wall_Plain_4m6",
+   "location_m": [
+    -7.9,
+    0.0,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "cutaway": true,
+   "unreal_loc_cm": [
+    -790.0,
+    -0.0,
+    0
+   ],
+   "unreal_yaw": 0
+  },
+  {
+   "piece": "SM_CastleI_Stair_Spiral_Newel_3m",
+   "location_m": [
+    -7.9,
+    2.6,
+    0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -790.0,
+    -260.0,
+    0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Tower_Wall_Plain_4m6",
+   "location_m": [
+    -7.9,
+    5.2,
+    3
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -790.0,
+    -520.0,
+    300
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Tower_Wall_Door_4m6",
+   "location_m": [
+    -5.300000000000001,
+    2.6,
+    3
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -530.0,
+    -260.0,
+    300
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Tower_Wall_Plain_4m6",
+   "location_m": [
+    -10.5,
+    2.6,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "cutaway": true,
+   "unreal_loc_cm": [
+    -1050.0,
+    -260.0,
+    300
+   ],
+   "unreal_yaw": 90
+  },
+  {
+   "piece": "SM_CastleI_Tower_Wall_Plain_4m6",
+   "location_m": [
+    -7.9,
+    0.0,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "cutaway": true,
+   "unreal_loc_cm": [
+    -790.0,
+    -0.0,
+    300
+   ],
+   "unreal_yaw": 0
+  },
+  {
+   "piece": "SM_CastleI_Stair_Spiral_Newel_3m_Left",
+   "location_m": [
+    -7.9,
+    2.6,
+    3
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -790.0,
+    -260.0,
+    300
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Tower_Floor_StairHole_4m6",
+   "location_m": [
+    -7.9,
+    2.6,
+    3
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -790.0,
+    -260.0,
+    300
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Tower_Wall_Plain_4m6",
+   "location_m": [
+    -7.9,
+    5.2,
+    6
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -790.0,
+    -520.0,
+    600
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Tower_Wall_Plain_4m6",
+   "location_m": [
+    -5.300000000000001,
+    2.6,
+    6
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -530.0,
+    -260.0,
+    600
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Tower_Wall_Plain_4m6",
+   "location_m": [
+    -10.5,
+    2.6,
+    6
+   ],
+   "rotation_z_deg": -90,
+   "cutaway": true,
+   "unreal_loc_cm": [
+    -1050.0,
+    -260.0,
+    600
+   ],
+   "unreal_yaw": 90
+  },
+  {
+   "piece": "SM_CastleI_Tower_Wall_Plain_4m6",
+   "location_m": [
+    -7.9,
+    0.0,
+    6
+   ],
+   "rotation_z_deg": 0,
+   "cutaway": true,
+   "unreal_loc_cm": [
+    -790.0,
+    -0.0,
+    600
+   ],
+   "unreal_yaw": 0
+  },
+  {
+   "piece": "SM_CastleI_Stair_Spiral_Newel_3m",
+   "location_m": [
+    -7.9,
+    2.6,
+    6
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -790.0,
+    -260.0,
+    600
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Tower_Floor_StairHole_4m6",
+   "location_m": [
+    -7.9,
+    2.6,
+    6
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -790.0,
+    -260.0,
+    600
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Tower_Wall_Plain_4m6",
+   "location_m": [
+    -7.9,
+    5.2,
+    9
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -790.0,
+    -520.0,
+    900
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Tower_Wall_Plain_4m6",
+   "location_m": [
+    -5.300000000000001,
+    2.6,
+    9
+   ],
+   "rotation_z_deg": 90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -530.0,
+    -260.0,
+    900
+   ],
+   "unreal_yaw": -90
+  },
+  {
+   "piece": "SM_CastleI_Tower_Wall_Plain_4m6",
+   "location_m": [
+    -10.5,
+    2.6,
+    9
+   ],
+   "rotation_z_deg": -90,
+   "cutaway": true,
+   "unreal_loc_cm": [
+    -1050.0,
+    -260.0,
+    900
+   ],
+   "unreal_yaw": 90
+  },
+  {
+   "piece": "SM_CastleI_Tower_Wall_Plain_4m6",
+   "location_m": [
+    -7.9,
+    0.0,
+    9
+   ],
+   "rotation_z_deg": 0,
+   "cutaway": true,
+   "unreal_loc_cm": [
+    -790.0,
+    -0.0,
+    900
+   ],
+   "unreal_yaw": 0
+  },
+  {
+   "piece": "SM_CastleI_Tower_Floor_StairLanding_4m6",
+   "location_m": [
+    -7.9,
+    2.6,
+    9
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -790.0,
+    -260.0,
+    900
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Tower_Ceiling_Vault_4m6",
+   "location_m": [
+    -7.9,
+    2.6,
+    12.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -790.0,
+    -260.0,
+    1200.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Brazier_Iron_Standing",
+   "location_m": [
+    -6.4,
+    1.1,
+    9.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -640.0,
+    -110.0,
+    900.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Chest_IronBound",
+   "location_m": [
+    -6.5,
+    4.3,
+    9.0
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -650.0,
+    -430.0,
+    900.0
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Banner_Heraldic_Long",
+   "location_m": [
+    -7.0,
+    4.82,
+    9.2
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -700.0,
+    -482.0,
+    920.0
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Floor_Flagstone_4x4",
+   "location_m": [
+    -10.8,
+    7.9,
+    0.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -1080.0,
+    -790.0,
+    0.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Floor_Joisted_Oak_4x4",
+   "location_m": [
+    -10.8,
+    7.9,
+    3.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -1080.0,
+    -790.0,
+    300.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Ceiling_Beamed_Oak_4x4",
+   "location_m": [
+    -10.8,
+    7.9,
+    6.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -1080.0,
+    -790.0,
+    600.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Floor_Flagstone_4x4",
+   "location_m": [
+    -10.8,
+    11.9,
+    0.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -1080.0,
+    -1190.0,
+    0.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Floor_Joisted_Oak_4x4",
+   "location_m": [
+    -10.8,
+    11.9,
+    3.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -1080.0,
+    -1190.0,
+    300.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Ceiling_Beamed_Oak_4x4",
+   "location_m": [
+    -10.8,
+    11.9,
+    6.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -1080.0,
+    -1190.0,
+    600.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Floor_Flagstone_4x4",
+   "location_m": [
+    -6.8,
+    7.9,
+    0.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -680.0,
+    -790.0,
+    0.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Floor_Joisted_Oak_4x4",
+   "location_m": [
+    -6.8,
+    7.9,
+    3.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -680.0,
+    -790.0,
+    300.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Ceiling_Beamed_Oak_4x4",
+   "location_m": [
+    -6.8,
+    7.9,
+    6.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -680.0,
+    -790.0,
+    600.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Floor_Flagstone_4x4",
+   "location_m": [
+    -6.8,
+    11.9,
+    0.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -680.0,
+    -1190.0,
+    0.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Floor_Joisted_Oak_4x4",
+   "location_m": [
+    -6.8,
+    11.9,
+    3.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -680.0,
+    -1190.0,
+    300.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Ceiling_Beamed_Oak_4x4",
+   "location_m": [
+    -6.8,
+    11.9,
+    6.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -680.0,
+    -1190.0,
+    600.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Wall_Dungeon_BarredSlit_4m",
+   "location_m": [
+    -13.2,
+    7.9,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -1320.0,
+    -790.0,
+    0
+   ],
+   "unreal_yaw": 90
+  },
+  {
+   "piece": "SM_CastleI_Wall_Ashlar_ArrowSlit_4m",
+   "location_m": [
+    -13.2,
+    7.9,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -1320.0,
+    -790.0,
+    300
+   ],
+   "unreal_yaw": 90
+  },
+  {
+   "piece": "SM_CastleI_Wall_Dungeon_Rough_4m",
+   "location_m": [
+    -13.2,
+    11.9,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -1320.0,
+    -1190.0,
+    0
+   ],
+   "unreal_yaw": 90
+  },
+  {
+   "piece": "SM_CastleI_Wall_Ashlar_ArrowSlit_4m",
+   "location_m": [
+    -13.2,
+    11.9,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -1320.0,
+    -1190.0,
+    300
+   ],
+   "unreal_yaw": 90
+  },
+  {
+   "piece": "SM_CastleI_Wall_Dungeon_CellDoor_4m",
+   "location_m": [
+    -10.8,
+    14.3,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -1080.0,
+    -1430.0,
+    0
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Wall_Ashlar_Plain_4m",
+   "location_m": [
+    -10.8,
+    14.3,
+    3
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -1080.0,
+    -1430.0,
+    300
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Wall_Dungeon_Rough_4m",
+   "location_m": [
+    -10.8,
+    5.5,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "cutaway": true,
+   "unreal_loc_cm": [
+    -1080.0,
+    -550.0,
+    0
+   ],
+   "unreal_yaw": 0
+  },
+  {
+   "piece": "SM_CastleI_Wall_Ashlar_Window_4m",
+   "location_m": [
+    -10.8,
+    5.5,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "cutaway": true,
+   "unreal_loc_cm": [
+    -1080.0,
+    -550.0,
+    300
+   ],
+   "unreal_yaw": 0
+  },
+  {
+   "piece": "SM_CastleI_Wall_Dungeon_CellDoor_4m",
+   "location_m": [
+    -6.8,
+    14.3,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -680.0,
+    -1430.0,
+    0
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Wall_Ashlar_Plain_4m",
+   "location_m": [
+    -6.8,
+    14.3,
+    3
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -680.0,
+    -1430.0,
+    300
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Wall_Dungeon_Rough_4m",
+   "location_m": [
+    -6.8,
+    5.5,
+    0
+   ],
+   "rotation_z_deg": 0,
+   "cutaway": true,
+   "unreal_loc_cm": [
+    -680.0,
+    -550.0,
+    0
+   ],
+   "unreal_yaw": 0
+  },
+  {
+   "piece": "SM_CastleI_Wall_Ashlar_Window_4m",
+   "location_m": [
+    -6.8,
+    5.5,
+    3
+   ],
+   "rotation_z_deg": 0,
+   "cutaway": true,
+   "unreal_loc_cm": [
+    -680.0,
+    -550.0,
+    300
+   ],
+   "unreal_yaw": 0
+  },
+  {
+   "piece": "SM_CastleI_Dungeon_Cot_Stone_Straw",
+   "location_m": [
+    -11.8,
+    13.4,
+    0
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -1180.0,
+    -1340.0,
+    0
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Wall_Shackles_Chains",
+   "location_m": [
+    -12.75,
+    10.0,
+    0
+   ],
+   "rotation_z_deg": -90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -1275.0,
+    -1000.0,
+    0
+   ],
+   "unreal_yaw": 90
+  },
+  {
+   "piece": "SM_CastleI_Stocks_Oak",
+   "location_m": [
+    -8.0,
+    9.5,
+    0.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -800.0,
+    -950.0,
+    0.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Bucket_Wood_Hooped",
+   "location_m": [
+    -10.0,
+    12.9,
+    0.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -1000.0,
+    -1290.0,
+    0.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Floor_DrainGrate_1m",
+   "location_m": [
+    -9.0,
+    11.0,
+    0.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -900.0,
+    -1100.0,
+    0.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Brazier_Iron_Standing",
+   "location_m": [
+    -6.2,
+    12.6,
+    0.0
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -620.0,
+    -1260.0,
+    0.0
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Smithy_Forge_Stone",
+   "location_m": [
+    -11.9,
+    13.2,
+    3
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -1190.0,
+    -1320.0,
+    300
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Smithy_Anvil_Stump",
+   "location_m": [
+    -10.2,
+    11.6,
+    3
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -1020.0,
+    -1160.0,
+    300
+   ],
+   "unreal_yaw": -0.0
+  },
+  {
+   "piece": "SM_CastleI_Armour_Stand_Plate",
+   "location_m": [
+    -7.0,
+    13.2,
+    3
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -700.0,
+    -1320.0,
+    300
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Armour_Stand_Plate",
+   "location_m": [
+    -8.3,
+    13.2,
+    3
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -830.0,
+    -1320.0,
+    300
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Armoury_Shield_Rack",
+   "location_m": [
+    -12.75,
+    8.4,
+    3
+   ],
+   "rotation_z_deg": -90,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -1275.0,
+    -840.0,
+    300
+   ],
+   "unreal_yaw": 90
+  },
+  {
+   "piece": "SM_CastleI_WeaponRack_Wall_Swords_Spears",
+   "location_m": [
+    -5.8,
+    13.85,
+    3.0
+   ],
+   "rotation_z_deg": 180,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -580.0,
+    -1385.0,
+    300.0
+   ],
+   "unreal_yaw": -180
+  },
+  {
+   "piece": "SM_CastleI_Barrel_Oak_Hooped",
+   "location_m": [
+    -6.0,
+    7.0,
+    3
+   ],
+   "rotation_z_deg": 0.0,
+   "cutaway": false,
+   "unreal_loc_cm": [
+    -600.0,
+    -700.0,
+    300
+   ],
+   "unreal_yaw": -0.0
+  }
+ ]
+}
