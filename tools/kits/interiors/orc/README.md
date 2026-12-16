@@ -1,6 +1,6 @@
 # Orc interior kit (TenebrisUE)
 
-51 modular interior pieces in the tribal-timber and rough-stone orc style, built with pip `bpy` in the cloud.
+60 modular interior pieces (51 approved + 9 multi-level pieces) in the tribal-timber and rough-stone orc style, built with pip `bpy` in the cloud.
 Needs the orc kit (draft PR 19, `tools/kits/orc/`) next to it for the shared Piece/carving helpers.
 Rebuild: `python orc_interior.py <fbx dir> <render dir>`; previews: `python preview.py <render dir>`.
 FBX (61 MB, not in git): `/mnt/project-files/interiors/orc/fbx/<group>/`.
@@ -31,3 +31,15 @@ Carved relief (knotwork plait and scrollwork height maps from the Uron kit metho
 Preview shaders are stand-ins (the blocky colour patches on big flat faces are the stand-in noise, not geometry). Fur is real tufts
 (about 4,000 on the bear rug) but reads best with a fur material in Unreal. Trusses are plain. No interior reference picture exists,
 so the preview is set beside the cliff-village exterior reference for material and carving language.
+
+
+## Multi-level pieces (added 2026-12-16, `pieces_levels.py`)
+Build only these: `python orc_interior.py <fbx dir> <render dir> levels`. Preview: `preview/orc_levels_a.jpg`, `orc_levels_b.jpg`. Upper floors sit at z = 3.
+- `SM_OrcI_Stair_Spiral_Totem_3m`: skull-banded totem post, 15 wedge treads. Pair with `Floor_Spiral_Cutout_4x4`.
+- `SM_OrcI_Stair_Switchback_3m`: U-shaped with landing. Pair with `Floor_Stairwell_Open_4x4`.
+- `SM_OrcI_Stair_Log_Steep_3m`: half-log treads, rope-lashed rails. Pair with `Floor_Hatch_4x4`.
+- `SM_OrcI_Stair_Dais_Hall_1m2`: stone steps to a dais.
+- `SM_OrcI_Floor_Stairwell_Open_4x4`, `Floor_Spiral_Cutout_4x4`, `Floor_Mezzanine_Half_4x4`, `Floor_Hatch_4x4`, `SM_OrcI_Gallery_Bracket_4m`.
+
+## Normals
+The exporter now recalculates normals outward on every mesh and asserts UVs exist. `fbx_fixed/` holds all 60 pieces built this way; `fbx/` keeps the original 51 untouched.

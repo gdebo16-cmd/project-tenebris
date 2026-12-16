@@ -9,6 +9,7 @@ import sys, os
 from lib import *
 import pieces_shell as S
 import pieces_props as R
+import pieces_levels as V_
 from carving import CARVE, flagstone_floor
 
 
@@ -92,19 +93,38 @@ def piece_list():
     ]
 
 
+def piece_list_levels():
+    return [
+        ('stairs', V_.stair_spiral_totem()), ('stairs', V_.stair_switchback()), ('stairs', V_.stair_log_steep()), ('stairs', V_.stair_dais_hall()),
+        ('floors', V_.floor_stairwell_open()), ('floors', V_.floor_spiral_cutout()), ('floors', V_.floor_mezzanine_half()), ('floors', V_.floor_hatch()),
+        ('walls', V_.gallery_bracket()),
+    ]
+
+
 SOOT = {'SM_OrcI_War_Hearth_Wall_3m': (0, 0.8, 2.6), 'SM_OrcI_Hall_Fire_Pit': (0, 0, 2.2), 'SM_OrcI_Brazier_Standing': (0, 0, 1.2)}
+
+
+def fix_normals(ob):
+    """Recalculate normals outward on the whole mesh (some pieces had faces wound inside-out, which showed as holes in Unreal)."""
+    import bmesh
+    bm = bmesh.new(); bm.from_mesh(ob.data)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(ob.data); bm.free()
+    ob.data.update()
+    assert ob.data.uv_layers, ob.name + ' has no UVs'
 
 
 def build_all(only=None):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     mats = get_mats()
     objs = {}
-    for grp, P in piece_list():
-        if only and only not in P.name:
+    for grp, P in (piece_list_levels() if only == 'levels' else piece_list()):
+        if only and only != 'levels' and only not in P.name:
             continue
         if P.name in CARVE:
             CARVE[P.name](P)
         ob = P.build(mats)
+        fix_normals(ob)
         bake_shade(ob, soot_at=SOOT.get(P.name))
         objs[P.name] = (grp, ob)
         print('%-36s %7d faces' % (P.name, len(ob.data.polygons)), flush=True)
