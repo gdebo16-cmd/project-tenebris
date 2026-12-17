@@ -95,3 +95,5 @@ tools/kits/interiors/elf/, not committed here). 15 pieces in `grove/fbx/`, showc
 - Grove_Roof_Web_400: the interior web vault as a glass roof. Grove_Gable_Web_400 fills the vault's edge arch over an
   outer wall (with a braided cornice). Grove_Spire_Web_400: lattice glass spire for a tower bay.
 - Shared material preview: veined, slightly translucent marble; clear pale glass.
+- v21: no branch sprouts (Gabe): pillars end in a clean capital under the roof's own ribs, no twigs or outward
+  branches, no leaf tufts on the roof, no curls on the spire, no sprout above doors.

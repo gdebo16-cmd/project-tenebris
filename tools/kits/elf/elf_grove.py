@@ -108,14 +108,15 @@ def grove_wall(pc, W, H, T, ops, out_ops=None, gap=24.0):
     rng_ = [(f0, E.face_mark(pc))]
     E.sculpt_fuse(pc, rng_, 0.0, H, voxel=VOXEL, ratio=0.22)
     for o in ops:
-        EI.frame(pc, inner, o, T, rng)
+        EI.frame(pc, inner, dict(o, kind="outer") if o["kind"] == "door" else o, T, rng)
+        if o["kind"] == "door":  # threshold stone (the interior frame's sprout above the door is left out)
+            p, nn = inner.pn(o["s"])
+            block(pc, WALL, (p[0], 0, 3), (o["half"] * 2 + 8, T + 8, 6), bevel=2.0, lump=0.4, res=20, chips=0.5)
     for o in o_out:
         EI.frame(pc, outer, o, T, rng)
         if o["kind"] == "outer" and o["sill"] > 0:  # outside: a deep marble sill with trailing leaves
             p, nn = outer.pn(o["s"])
             block(pc, WALL, (p[0], -(T / 2 + 6), o["sill"] - 5), (o["half"] * 2 + 30, 24, 9), bevel=2.5, lump=0.4, res=20, chips=0.5)
-            for kx in (-0.5, 0.5):
-                leaf_cluster(pc, (p[0] + kx * o["half"], -(T / 2 + 12), o["sill"]), (0, -0.6, 0.4), count=5, size=11, spread=1.3)
     EI.straight_hulls(pc, ops, W, H, T)
 
 
@@ -136,7 +137,7 @@ def make_wall(kind):
     ops = WALL_KINDS[kind]
     out = []
     for o in ops:  # tracery is drawn from the inside; the outside gets the grown frame (and the door its threshold)
-        out.append(dict(o, kind="door" if o["kind"] == "door" else "outer"))
+        out.append(dict(o, kind="outer"))
     grove_wall(pc, float(G), float(G), 44.0, [dict(o, kind="tracery") if o["kind"] == "bigwindow" else o for o in ops], out)
     for o in ops:
         if o["kind"] == "bigwindow":
@@ -179,29 +180,15 @@ def make_pillar(kind):
         pc.hull_box(-30, 30, -30, 30, 0, H)
         return pc.finish("Grove_Pillars")
     trunk(pc, H, R, roots=(kind == "Branch_Base"), flare_top=True, rng=rng)
-    for ang in range(0, 360, 45):  # eight ribs: four along the vault arches, four on the diagonals (Ceiling/Roof web)
+    for ang in range(0, 360, 45):  # a capital: eight strands peel from the trunk and rise to carry the roof's ribs
         th = math.radians(ang)
         d = Vector((math.cos(th), math.sin(th), 0))
-        diag = ang % 90 != 0
         pts, rad = [], []
-        for i in range(-4, 0):
-            u = (i + 5) / 5
-            pts.append(d * (R * (0.95 - 0.35 * u)) + Vector((0, 0, H - 120 + 108 * u)))
-            rad.append(10.5 + 3.0 * (1 - u))
-        N = 26
-        for i in range(N + 1):
-            t = S * i / N
-            pts.append(d * (t * (math.sqrt(2) if diag else 1.0) + 6.0) + Vector((0, 0, H + EI.rib_z(t) - 8)))
-            rad.append(9.5 - 4.6 * i / N)
-        tube(pc, pts, rad, seg=8, wobble=0.1)
-        for ti, side in ((8, 1), (13, -1), (18, 1)):  # a few forks curling off with leaves
-            p = Vector(pts[4 + ti])
-            tg = (Vector(pts[5 + ti]) - Vector(pts[3 + ti])).normalized()
-            sd = Vector((-d.y, d.x, 0)) * side
-            tw = [p, p + tg * 22 + sd * 16 + Vector((0, 0, -4)), p + tg * 40 + sd * 40 + Vector((0, 0, -8)), p + tg * 46 + sd * 62 + Vector((0, 0, -16))]
-            tube(pc, tw, [4.2, 3.2, 2.2, 1.2], seg=6, wobble=0.1)
-            leaf_cluster(pc, tw[-1], (sd.x, sd.y, -0.5), count=7, size=12, spread=1.3)
-            leaf_cluster(pc, tw[2], (sd.x, sd.y, 0.3), count=4, size=10, spread=1.2)
+        for i in range(9):
+            u = i / 8
+            pts.append(d * (R * (0.9 + 0.55 * u ** 1.6)) + Vector((0, 0, H - 110 + 108 * u)))
+            rad.append(10.0 - 2.0 * u)
+        tube(pc, pts, rad, seg=8, wobble=0.0)
     pc.hull_box(-30, 30, -30, 30, 0, H)
     return pc.finish("Grove_Pillars")
 
@@ -250,9 +237,6 @@ def make_roof_web():
     top = f(0, 0)
     block(pc, METAL, (0, 0, top + 4), (22, 22, 10), bevel=3.0, lump=0.5, res=6)
     finial(pc, top + 6, 8, 70)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            leaf_cluster(pc, (sx * 100, sy * 100, f(sx * 100, sy * 100) + 6), (0, 0, 1), count=5, size=11, spread=1.2)
     pc.hull_box(-S, S, -S, S, 0, top + 8)
     return pc.finish("Grove_Roofs")
 
@@ -365,11 +349,6 @@ def make_spire_web():
     outer = [[P(4 * i / 64, 0.9 * j / 24, -3) for i in range(65)] for j in range(25)]  # glass skin just inside the ribs
     inner = [[P(4 * i / 64, 0.9 * j / 24, -5) for i in range(65)] for j in range(25)]
     EI.shell(pc, outer, inner, GLASS)
-    for c in range(4):  # leaves and curls at the eaves
-        p = P(c, 0.0)
-        d = Vector((p.x, p.y, 0)).normalized()
-        tube(pc, [p, p + d * 30 + Vector((0, 0, 16)), p + d * 50 + Vector((0, 0, 50))], [8, 5, 2], seg=7, mat=WALL)
-        leaf_cluster(pc, p + d * 40 + Vector((0, 0, 20)), (d.x, d.y, 0.6), count=6, size=12)
     finial(pc, Ht * 0.97, 12, 200)
     pc.hull_box(-S, S, -S, S, 0, 40)
     return pc.finish("Grove_Roofs")
