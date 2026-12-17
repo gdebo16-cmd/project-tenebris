@@ -56,8 +56,27 @@ def in_court(x, y):
     return COURT[0] < x < COURT[2] and COURT[1] < y < COURT[3]
 
 
+G = lambda n: "SM_Elf_Grove_" + n
+TILE_ROWS = (   # three 400 rows per 800x1200 bay, bottom to top: high arcade arches, grand windows, paired lancets
+    ("Wall_Arcade", "Wall_Window_Grand", "Wall_Window_Pair"),
+    ("Wall_Window_Grand", "Wall_Window_Grand", "Wall_Window_Pair"),
+    ("Wall_Door_Grand", "Wall_Window_Grand", "Wall_Window_Grand"),
+)
+
+
 def wall(i, x, y, z, yaw):
-    a(X("Palace_Wall_GreatWindow_800x1200" if i % 2 == 0 else "Palace_Wall_Straight_800x1200"), x, y, z, yaw)
+    # a less regular rhythm than strict alternation, and about two in five bays are built from the Grove tracery walls (high arches, big windows)
+    h = (int(x // 800) * 7 + int(y // 800) * 13 + int(z // 1200) * 5 + i) % 5
+    c_, s_ = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    if h in (0, 3) and z >= SH:
+        rows = TILE_ROWS[(int(x // 800) + int(y // 800)) % 3]
+        for r_, nm in enumerate(rows):
+            for cc in range(2):
+                lx, ly = 200 + 400 * cc, -120
+                a(G(nm), x + lx * c_ - ly * s_, y + lx * s_ + ly * c_, z + 400 * r_, yaw)
+        return
+    win = (0, 1, 0, 0, 1, 0, 1, 1)[(i * 3 + (round(z) // 1200) * 5 + (round(x // 800) + round(y // 800)) % 3) % 8] == 0
+    a(X("Palace_Wall_GreatWindow_800x1200" if win else "Palace_Wall_Straight_800x1200"), x, y, z, yaw)
 
 
 for name, (x0, y0, x1, y1, ns) in WINGS.items():
@@ -145,10 +164,11 @@ for (tx, ty, lv) in ((800, -4000, 17), (4000, -4000, 15), (3200, 3200, 12)):
         hex_tower(tx, ty, lv)
 
 # ---- the rock base
-rock = E.material("RockC", [(0.2, (0.10, 0.09, 0.085)), (0.5, (0.20, 0.18, 0.16)), (0.9, (0.34, 0.31, 0.27))], 1.2, 0.95, 2.2, detail=12, wear=0.6)
+from showcase_common import rock_real
+rock = rock_real("RockC")
 PX0, PX1, PY0, PY1 = -5400, 5300, -5400, 4700
 PLATS = [(PX0, PX1, PY0, PY1), (6200, 9000, -1800, 1800), (-8800, -6200, -2400, 800)]
-STEP = 150
+STEP = 110
 gx = np.arange(-14000, 14000 + STEP, STEP)
 gy = np.arange(-10500, 10500 + STEP, STEP)
 rr = np.random.RandomState(7)
