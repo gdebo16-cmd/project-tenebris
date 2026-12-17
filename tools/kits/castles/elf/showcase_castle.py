@@ -1,188 +1,261 @@
-"""Elf castle cutaway model after Neuschwanstein (Palas, tall stair tower, gatehouse, courtyard, rectangular tower, Knights House, Bower). Walls stand
-as outside; the front and right sides are cut away so the great hall, gallery level, vault, stairs and throne show.
-  python3 showcase_castle.py <castle_ext_fbx> <castle_int_fbx> <elf_kit_fbx> <out_dir> [test|final]"""
+"""Elf castle: ONE massive joined building after Chateau de Chambord / Neuschwanstein: four wings round an enclosed courtyard on a vaulted
+undercroft (dungeon), 3 storeys of palace walls, corner and side towers, one Grove web-vault roofline, a great hall, a throne room, a chapel,
+staircases. The cutaway opens the front wing (great hall over the dungeon), the back wing (throne room) and the west wing (chapel).
+  python3 showcase_castle.py <castle_ext_fbx> <castle_int_fbx> <elf_kit_fbx> <out_dir> [test|hero|herotest|cutaway|layout]"""
+import math
 import os
 import sys
+import numpy as np
 from showcase_common import Scene, C, E
+import bpy
+import bmesh
 
 EXT, INT, KIT, OUT = sys.argv[1:5]
 MODE = sys.argv[5] if len(sys.argv) > 5 else "test"
+CUT = MODE in ("cutaway", "cutawayb", "test", "layout")   # "hero" and "herotest" are the intact castle
 S = Scene(EXT, INT, KIT)
 X = lambda n: "SM_ElfCastle_" + n
 K = lambda n: "SM_Elf_" + n
 I = lambda n: "SM_ElfCastleInt_" + n
 a = S.add
 
-# ---- great hall (ground floor, gallery at 400, vault from 800)
-for x in (-600, -200, 200, 600):
-    for y in (-200, 200):
-        a(I("Floor_Marble_Inlay_400" if (x in (-200, 200) and y == 200) else "Floor_Marble_Slab_400"), x, y, 0)
-for x, k in ((-600, "Wall_Hall_Straight_400x800"), (-200, "Wall_Hall_Window_400x800"), (200, "Wall_Hall_Window_400x800"), (600, "Wall_Hall_Straight_400x800")):
-    a(I(k), x, -440, 0)
-for y, k in ((-200, "Wall_Hall_Window_400x800"), (200, "Wall_Hall_Gallery_400x800")):
-    a(I(k), -840, y, 0, -90)
-for x in (-800, 0, 800):
-    for y in (-400, 400):
-        a(I("Pillar_Tree_800"), x, y, 0)
-a(I("Vault_Bay_800"), -400, 0, 800)      # the right vault bay is left off: the cutaway
-a(I("Chandelier_Grand"), -400, 0, 1130)
-a(I("Chandelier_Grand"), 400, 0, 1130)
-a(I("Floor_Dais_Steps_800"), 0, -200, 0, 180)
-a(I("Throne_Backdrop_Arch_800"), 0, -398)
-a(I("Throne_Living_Tree"), 0, -300, 180)
-for x in (-380, 380):
-    a(I("Brazier_Stand_Tall"), x, -120)
-a(I("Carpet_Runner_400"), 0, 200, 1)
-a(I("Carpet_Runner_400"), 0, 600, 1)
-for x in (-430, 430):
-    a(I("Table_Banquet_800"), x, 150, 0, 90)
-for y in (-40, 150, 340):
-    a(I("Chair_High"), -330, y, 0, 90)
-    a(I("Chair_High"), 330, y, 0, -90)
-for x in (-600, 600):
-    a(I("Banner_Hall_Long"), x, -396, 800)
-a(I("Gallery_Floor_Edge_400"), -600, -200, 400, -90)
-a(I("Gallery_Floor_Edge_400"), -600, 200, 400, -90)
-for y in (-200, 200):
-    a(I("Gallery_Balustrade_400"), -400, y, 400, 90)
-# a stair up to the gallery and a spiral tree stair in the front corner
-a(I("Stairs_Grand_Straight_400"), -600, 1204, 0, 180)
-a(I("Stairs_Spiral_Tree"), 640, 330, 0)
 
-# ---- the castle round it, after Neuschwanstein: a long asymmetric ridge-top complex. West end: the Palas (this hall under tall
-# gabled palace walls and a very tall stair tower); east end: gatehouse; between them a lower courtyard with the tall rectangular tower,
-# the Knights' House on the north and the Bower on the south. Front and right of the Palas are cut away.
-import math
-import bmesh
-import bpy
+
+
+# ================= the castle =================
+OX, OY, IX, IY = 4800, 3600, 2400, 1200     # outer half-sizes and courtyard half-sizes (800 modules)
+SH = 1200                                   # storey height; z 0..1200 is the undercroft (dungeon), storeys 1..3 above
+
+
+def pw(i, x, y, z, yaw):
+    a(X("Palace_Wall_GreatWindow_800x1200" if i % 2 == 0 else "Palace_Wall_Straight_800x1200"), x, y, z, yaw)
+
+
+def front_cut(x):
+    return CUT and abs(x - 400) <= 4000          # the front (+y) outer wall is cut away between the corner bays
+
+
+# outer ring: s = 0 undercroft .. 3
+for s in range(4):
+    z = SH * s
+    for k in range(12):                                   # front, +y, faces +y, travels -x
+        x = OX - 800 * k
+        if front_cut(x):
+            continue
+        if s == 0 and k in (5, 6):
+            continue
+        pw(k + s, x, OY, z, 180)
+    for k in range(12):                                   # back, -y
+        pw(k + s, -OX + 800 * k, -OY, z, 0)
+    for k in range(9):                                    # east, +x, travels +y
+        pw(k + s, OX, -OY + 800 * k, z, 90)
+    for k in range(9):                                    # west, -x, travels -y
+        pw(k + s, -OX, OY - 800 * k, z, 270)
+# courtyard faces: storeys 1..3
+for s in range(1, 4):
+    z = SH * s
+    for k in range(6):
+        x0 = -IX + 800 * k
+        pw(k + s, x0, IY, z, 0)                                   # front wing, faces -y
+        x1 = IX - 800 * k
+        if not (CUT and s < 3 and abs(x1 - 400) <= 1200):
+            pw(k + s, x1, -IY, z, 180)                            # back wing, faces +y (cut: throne room)
+    for k in range(3):
+        if not (CUT and s < 3):
+            pw(k + s, -IX, -IY + 800 * k, z, 90)                  # west wing, faces +x (cut: chapel)
+        pw(k + s, IX, IY - 800 * k, z, 270)                       # east wing, faces -x
+# the gate in the undercroft front, with a solid wall each side of it
+a(X("Wall_Straight_400x800"), 800, OY, 0, 180)
+a(X("Wall_Straight_400x800"), -400, OY, 0, 180)
+if not CUT:
+    a(X("Gate_Arch_800x800"), 0, OY, 0, 180)
+    a(X("Gate_Walk_800x400"), 0, OY, 800, 180)
+
+# roofline: Grove web roof over the four wings (cut over front, back and west wings), a lattice spire on every second bay
+TOP = SH * 4
+for ix in range(-12, 12):
+    for iy in range(-9, 9):
+        cx, cy = 200 + 400 * ix, 200 + 400 * iy
+        if abs(cx) < IX and abs(cy) < IY:
+            continue
+        if CUT and (cy > IY or cy < -IY or cx < -IX):
+            continue
+        a("SM_Elf_Grove_Roof_Web_400", cx, cy, TOP)
+for sx in range(-5, 6):
+    for sy in (-4, 3):
+        if not CUT or sx > 2:
+            a("SM_Elf_Grove_Spire_Web_400", 400 + 800 * sx, 400 + 800 * sy + (0 if sy > 0 else 0), TOP + 200)
+for sy in range(-1, 1):
+    a("SM_Elf_Grove_Spire_Web_400", 4400, 400 + 800 * sy, TOP + 200)
+    if not CUT:
+        a("SM_Elf_Grove_Spire_Web_400", -4400, 400 + 800 * sy, TOP + 200)
+
+
+def hex_tower(x, y, levels):
+    a(X("Tower_Hex_Door"), x, y, 0)
+    for k in range(1, levels):
+        a(X("Tower_Hex_Mid"), x, y, 400 * k)
+    a(X("Tower_Hex_Top"), x, y, 400 * levels)
+    S.web_roof(x, y, 400 * levels + 380, 0, 800, 800)
+
+
+for (x, y) in ((-OX, -OY), (OX, -OY), (OX, OY), (-OX, OY)):
+    if CUT and y > 0 and x < 0:
+        continue
+    hex_tower(x, y, 15)
+for (x, y, lv) in ((-IX, -OY, 12), (IX, -OY, 12), (OX, 0, 12), (-OX, 0, 12), (IX, OY, 12), (-IX, OY, 12), (0, -OY, 14)):
+    if CUT and y > 0 and x < 0:
+        continue
+    hex_tower(x, y, lv)
+
+# ---- the rock base
 rock = E.material("RockC", [(0.2, (0.10, 0.09, 0.085)), (0.5, (0.20, 0.18, 0.16)), (0.9, (0.34, 0.31, 0.27))], 1.2, 0.95, 2.2, detail=12, wear=0.6)
+PX0, PX1, PY0, PY1 = -6900, 6900, -5700, 5700
+STEP = 150
+gx = np.arange(-12000, 12000 + STEP, STEP)
+gy = np.arange(-10500, 10500 + STEP, STEP)
+rr = np.random.RandomState(7)
+ph = rr.uniform(0, 6.28, 12)
 
 
-def box(name, x0, x1, y0, y1, z0, z1, rot=0.0):
-    me = bpy.data.meshes.new(name)
-    bm = bmesh.new()
-    bmesh.ops.create_cube(bm, size=1.0)
-    for v in bm.verts:
-        v.co.x = x0 + (v.co.x + 0.5) * (x1 - x0)
-        v.co.y = y0 + (v.co.y + 0.5) * (y1 - y0)
-        v.co.z = z0 + (v.co.z + 0.5) * (z1 - z0)
-    lay = bm.loops.layers.color.new("Shade")
-    for fc in bm.faces:
-        for lp in fc.loops:
-            lp[lay] = (1.0, 0.0, 0.0, 1.0)
-    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-    c, sn = math.cos(math.radians(rot)), math.sin(math.radians(rot))
-    for v in bm.verts:
-        dx, dy = v.co.x - cx, v.co.y - cy
-        v.co.x, v.co.y = cx + dx * c - dy * sn, cy + dx * sn + dy * c
-    bm.to_mesh(me)
-    me.materials.append(rock)
-    ob = bpy.data.objects.new(name, me)
-    bpy.context.scene.collection.objects.link(ob)
-    E.PIECES.append(("Showcase", name, ob, 1))
-    S.placed.append((name, 0, 0, 0, 0, False))
+def noise(x, y):
+    v = 0
+    for k in range(6):
+        f = 0.0006 * (1.9 ** k)
+        v += math.sin(x * f + ph[k]) * math.cos(y * f * 1.3 + ph[k + 6]) / (1.7 ** k)
+    return v
 
 
-# the cliff: stepped rock under the whole ridge
-box("CLIFF_PALAS", -1500, 1500, -1100, 1500, -2600, -26, 4)
-box("CLIFF_PALAS_UP", -1250, 1250, -900, 1300, -1500, -26, -3)
-box("CLIFF_COURT", 1300, 5800, -1100, 2300, -2000, -26, -2)
-box("CLIFF_COURT_UP", 1600, 5400, -900, 2000, -1100, -26, 5)
-box("CLIFF_FOOT", -2600, 1500, -1900, 2600, -2600, -1800, 8)
-import random as _r
-_g = _r.Random(5)
-for _i in range(16):
-    _a = _g.uniform(0, 6.283)
-    _cx, _cy = 1900 + 3400 * math.cos(_a) * 1.0, 400 + 1900 * math.sin(_a)
-    _w = _g.uniform(500, 900)
-    box(f"CRAG_{_i}", _cx - _w, _cx + _w, _cy - _w, _cy + _w, -2600, _g.uniform(-1500, -200), _g.uniform(0, 80))
+me = bpy.data.meshes.new("CLIFF")
+bm = bmesh.new()
+grid = []
+for yv in gy:
+    row = []
+    for xv in gx:
+        dx = max(PX0 - xv, 0, xv - PX1)
+        dy = max(PY0 - yv, 0, yv - PY1)
+        d = math.hypot(dx, dy)
+        n = noise(xv, yv)
+        z = -26.0
+        if d > 0:
+            z = -26 - min(2900.0, (d * 3.0 + 1400 * abs(n) * min(1.0, d / 500.0) + 150 * math.sin(d / 90.0 + n * 3)))
+        z += 90 * n if d > 0 else 0
+        z = max(z, -2900)
+        row.append(bm.verts.new((xv, yv, z)))
+    grid.append(row)
+for r in range(len(gy) - 1):
+    for c in range(len(gx) - 1):
+        bm.faces.new((grid[r][c], grid[r][c + 1], grid[r + 1][c + 1], grid[r + 1][c]))
+lay = bm.loops.layers.color.new("Shade")
+for fc in bm.faces:
+    for lp in fc.loops:
+        lp[lay] = (1.0, 0.0, 0.0, 1.0)
+bm.to_mesh(me)
+me.materials.append(rock)
+ob = bpy.data.objects.new("CLIFF", me)
+bpy.context.scene.collection.objects.link(ob)
+E.PIECES.append(("Showcase", "CLIFF", ob, 1))
+S.placed.append(("CLIFF", 0, 0, 0, 0, False))
 
-# Palas outer skin: tall palace walls (1200) with great windows, along the back and the left side
-for k, x in enumerate((-1200, -400, 400)):
-    a(X("Palace_Wall_GreatWindow_800x1200" if k == 1 else "Palace_Wall_Straight_800x1200"), x, -550, 0, 0)
-for k, y in enumerate((800, 0)):
-    a(X("Palace_Wall_GreatWindow_800x1200" if k == 1 else "Palace_Wall_Straight_800x1200"), -910, y, 0, -90)
-for k, x in enumerate((-1200, -400, 400)):
-    a(X("Palace_Wall_GreatWindow_800x1200" if k != 1 else "Palace_Wall_Straight_800x1200"), x, -550, 1200, 0)
-for k, y in enumerate((800, 0)):
-    a(X("Palace_Wall_GreatWindow_800x1200" if k == 0 else "Palace_Wall_Straight_800x1200"), -910, y, 1200, -90)
-# the roof is the elf interior kit's open branch-web vault: tree pillars flaring into rib webs with glass panels (no slate cones)
-J = lambda n: "SM_Elf_Int_" + n
-for x in (-800, 0, 800):
-    for y in (-500, -50):
-        a(J("Pillar_Branch"), x, y, 2400)
-for x in (-800, -400, 0, 400, 800):
-    for y in (-350, -50, 250):
-        a(J("Ceiling_Vault_Web_400"), x, y, 2820)
-for x in (-1100, 1100):
-    a(J("Pillar_Branch"), x, -500, 2400)
-for x in (-1100, 1000):
-    a(X("Spire_Needle"), x, -520, 2400)
-a(X("Palace_Pillar_Tall_1200"), 1100, -520, 0)
-a(X("Palace_Buttress_Flying"), 600, -500, 0, 180)
-# the very tall stair tower (65 m on the original) at the north-west corner, a second slim one at the south-west
-a(X("Tower_Star_Door"), -1050, -620, 0)
-for k in range(1, 11):
-    a(X("Tower_Star_Mid"), -1050, -620, 400 * k)
-a(X("Tower_Star_Top"), -1050, -620, 4400)
-a(X("Tower_Star_Top"), -1050, -620, 4400)
-S.web_roof(-1050, -620, 4400 + 380, 0, 800, 800)
-a(X("Tower_Hex_Door"), -1000, 880, 0)
-for k in range(1, 5):
-    a(X("Tower_Hex_Mid"), -1000, 880, 400 * k)
-a(X("Tower_Hex_Top"), -1000, 880, 2000)
-S.web_roof(-1000, 880, 2000 + 380, 0, 800, 800)
-# gatehouse at the east end: arch flanked by two hex stair towers and a crow-stepped gable
-a(X("Gate_Arch_800x800"), 5650, 450, 0, 90)
-a(X("Gate_Walk_800x400"), 5650, 450, 800, 90)
-for (tx, ty) in ((5650, -150), (5650, 1050)):
-    a(X("Tower_Hex_Door"), tx, ty, 0)
-    for k in range(1, 4):
-        a(X("Tower_Hex_Mid"), tx, ty, 400 * k)
-    a(X("Tower_Hex_Top"), tx, ty, 1600)
-S.web_roof(tx, ty, 1600 + 380, 0, 800, 800)
-# lower courtyard: curtain wall on the north, the tall rectangular tower, Knights' House, gallery, Bower
-for i in range(10):
-    a(X("Wall_Window_400x800" if i % 4 == 2 else "Wall_Straight_400x800"), 1700 + 400 * i, -950, 0, 0)
-    a(X("Wall_Walk_400"), 1700 + 400 * i, -950, 800, 0)
-a(X("Tower_Hex_Door"), 2500, -700, 0)
-for k in range(1, 8):
-    a(X("Tower_Hex_Mid"), 2500, -700, 400 * k)
-a(X("Tower_Hex_Top"), 2500, -700, 3200)
-S.web_roof(2500, -700, 3200 + 380, 0, 800, 800)
-a(K("Star_Hall_Base"), 4100, -500, 0, 0)
-a(K("Star_Hall_Mid"), 4100, -500, 400, 0)
-S.web_roof(4100, -500, 830, 0, 1200, 800)
-for x in (3100, 3500):
-    a(K("Arcade_High_400"), x, -500, 0, 0)
-a(K("Star_Hall_Base"), 3600, 1750, 0, 180)
-a(K("Star_Hall_Mid"), 3600, 1750, 400, 180)
-S.web_roof(3600, 1750, 830, 180, 1200, 800)
-a(X("Stairs_Grand_Outer_800"), 1500, 400, 0, 90)
-a(X("Fountain_Marble_Tree"), 3300, 500)
-a(X("Banner_Tall"), 4500, 150)
-a(X("Brazier_Marble"), 4500, 850)
-a(X("Brazier_Marble"), 1650, -50)
-for y in (0, 200, 400, 600, 800):
-    pass
+
+
+# ---- floors, courtyard, furniture, rooms
+mar = E.material("MarbleFloorC", [(0.30, (0.55, 0.52, 0.47)), (0.60, (0.78, 0.75, 0.69)), (0.85, (0.92, 0.90, 0.85))], 3.0, 0.32, 0.4, detail=11, wear=0.2)
+pav = E.material("PavingC", [(0.30, (0.30, 0.29, 0.27)), (0.60, (0.52, 0.50, 0.46)), (0.85, (0.70, 0.68, 0.62))], 3.0, 0.85, 0.7, detail=10, wear=0.2)
+dark = E.material("DungeonFloor", [(0.30, (0.10, 0.10, 0.10)), (0.60, (0.20, 0.19, 0.18)), (0.85, (0.30, 0.29, 0.27))], 3.0, 0.9, 0.8, detail=10, wear=0.5)
+S.plane("COURT", [(-IX, -IY), (IX, -IY), (IX, IY), (-IX, IY)], SH - 6, pav)
+S.plane("FLOOR_FRONT_1", [(-OX, IY), (OX, IY), (OX, OY), (-OX, OY)], SH - 6, mar)
+S.plane("FLOOR_BACK_1", [(-OX, -OY), (OX, -OY), (OX, -IY), (-OX, -IY)], SH - 6, mar)
+S.plane("FLOOR_WEST_1", [(-OX, -IY), (-IX, -IY), (-IX, IY), (-OX, IY)], SH - 6, mar)
+S.plane("FLOOR_EAST_1", [(IX, -IY), (OX, -IY), (OX, IY), (IX, IY)], SH - 6, mar)
+S.plane("DUNGEON_FLOOR", [(-OX, IY), (OX, IY), (OX, OY), (-OX, OY)], 6.0, dark)
+def hall(cx, cy, z0, throne=True):
+    """Hall bay set (floor, walls, pillars, vault, gallery, stair). Back wall at -y, open at +y."""
+    def hh(name, x, y, z=0.0, yaw=0.0):
+        S.add(name, x + cx, y + cy, z + z0, yaw)
+    for x in (-600, -200, 200, 600):
+        for y in (-200, 200):
+            hh(I("Floor_Marble_Inlay_400" if (x in (-200, 200) and y == 200) else "Floor_Marble_Slab_400"), x, y, 0)
+    for x, k in ((-600, "Wall_Hall_Straight_400x800"), (-200, "Wall_Hall_Window_400x800"), (200, "Wall_Hall_Window_400x800"), (600, "Wall_Hall_Straight_400x800")):
+        hh(I(k), x, -440, 0)
+    for y, k in ((-200, "Wall_Hall_Window_400x800"), (200, "Wall_Hall_Gallery_400x800")):
+        hh(I(k), -840, y, 0, -90)
+    for x in (-800, 0, 800):
+        for y in (-400, 400):
+            hh(I("Pillar_Tree_800"), x, y, 0)
+    hh(I("Vault_Bay_800"), -400, 0, 800)      # the right vault bay is left off: the cutaway
+    hh(I("Chandelier_Grand"), -400, 0, 1130)
+    hh(I("Chandelier_Grand"), 400, 0, 1130)
+    if throne: hh(I("Floor_Dais_Steps_800"), 0, -200, 0, 180)
+    if throne: hh(I("Throne_Backdrop_Arch_800"), 0, -398)
+    if throne: hh(I("Throne_Living_Tree"), 0, -300, 180)
+    for x in (-380, 380):
+        hh(I("Brazier_Stand_Tall"), x, -120)
+    hh(I("Carpet_Runner_400"), 0, 200, 1)
+    hh(I("Carpet_Runner_400"), 0, 600, 1)
+    for x in (-430, 430):
+        hh(I("Table_Banquet_800"), x, 150, 0, 90)
+    for y in (-40, 150, 340):
+        hh(I("Chair_High"), -330, y, 0, 90)
+        hh(I("Chair_High"), 330, y, 0, -90)
+    for x in (-600, 600):
+        hh(I("Banner_Hall_Long"), x, -396, 800)
+    hh(I("Gallery_Floor_Edge_400"), -600, -200, 400, -90)
+    hh(I("Gallery_Floor_Edge_400"), -600, 200, 400, -90)
+    for y in (-200, 200):
+        hh(I("Gallery_Balustrade_400"), -400, y, 400, 90)
+    hh(I("Stairs_Grand_Straight_400"), -600, 1204, 0, 180)
+    hh(I("Stairs_Spiral_Tree"), 640, 330, 0)
+
+
+hall(0, 2000, SH, throne=False)          # great hall in the front wing
+hall(0, -2860, SH, throne=True)          # throne room in the back wing
+# chapel in the west wing: nave along y, altar arch at the north end, pews, banners
+for y in (-800, 0, 800):
+    a(K("Nave_High_800"), -3600, y, SH, 90)
+a(K("Grand_Arch_800"), -3600, -1250, SH, 90)
+for k in range(4):
+    for sx in (-3250, -3950):
+        a(I("Bench_Long") if False else I("Table_Banquet_800"), sx, -600 + 400 * k, SH, 0)
+for y in (-900, 900):
+    a(X("Banner_Tall"), -3000, y, SH)
+# dungeon cells in the front undercroft: partitions, braziers, a stair down from the great hall (spiral in the corner)
+for x in (-3200, -1600, 0, 1600, 3200):
+    for y in (1700, 2100, 2500, 2900):
+        a(X("Wall_Straight_400x800"), x, y, 0, 90)
+for x in (-2400, -800, 800, 2400, 4000):
+    a(X("Brazier_Marble"), x, 3200, 0)
+a(I("Stairs_Spiral_Tree"), -4100, 2300, 0)
+# the courtyard
+a(X("Fountain_Marble_Tree"), 0, 0, SH)
+for x, y in ((-1700, -700), (1700, -700), (-1700, 700), (1700, 700)):
+    a(X("Banner_Tall"), x, y, SH)
+for x in range(-2000, 2400, 800):
+    a(K("Lamp_Post"), x, 0, SH)
+a(X("Stairs_Grand_Outer_800"), 1750, 0, SH, 270)
+for x in (-1600, -800, 800, 1600):
+    a(K("Arcade_High_400"), x, IY - 220, SH)
 
 
 def main():
     pl = S.resolve()
     os.makedirs(OUT, exist_ok=True)
-    S.write_layout(os.path.join(OUT, "elf_castle_cutaway_layout.json"), "Cutaway castle model. Exterior = castle exterior FBX, interior = castle interior FBX; pieces are separate actors.")
-    pav = E.material("PavingC", [(0.30, (0.30, 0.29, 0.27)), (0.60, (0.52, 0.50, 0.46)), (0.85, (0.70, 0.68, 0.62))], 3.0, 0.85, 0.7, detail=10, wear=0.2)
-    S.plane("PAVE_COURT", [(1300, -900), (5700, -900), (5700, 2000), (1300, 2000)], -24.0, pav)
-    S.plane("PAVE_TERRACE", [(-900, -500), (1300, -500), (1300, 1500), (-900, 1500)], -22.0, pav)
-    pl = S.resolve()
+    S.write_layout(os.path.join(OUT, "elf_castle_cutaway_layout.json" if CUT else "elf_castle_hero_layout.json"),
+                   "Elf castle: one joined building round a courtyard. Pieces are the exported castle/kit FBX, one actor per entry (CLIFF is the rock height field).")
     if MODE == "layout":
         return
-    big = MODE == "final"
+    big = MODE in ("hero", "cutaway", "cutawayb")
     res, smp = ((2600, 1500), 48) if big else ((1500, 860), 16)
-    lights = (((0, 0, 700), 900000), ((-400, 300, 500), 500000), ((400, 300, 500), 500000), ((0, -250, 400), 400000), ((-700, 0, 600), 300000),
-              ((700, 300, 500), 400000), ((300, 900, 300), 300000))
-    C.render_scene(os.path.join(OUT, "elf_castle_cutaway.png"), pl, (10500, 7600, 3600), (1500, 100, 1500), lens=26, res=res, samples=smp, lights=lights,
-                   sun=(2.5, (-55, 12, -30)), sky=(0.42, 0.5, 0.7, 0.8), gsize=40000, gz=-2600)
+    lights = (((0, 2000, SH + 700), 900000), ((0, -2800, SH + 700), 900000), ((-3600, 0, SH + 900), 700000), ((0, 2200, 500), 400000),
+              ((0, 0, SH + 1500), 600000), ((-1500, 2000, SH + 500), 500000), ((1500, -2800, SH + 500), 500000))
+    cam = (12500, 15500, 9000) if CUT else (-15500, 18000, 6800)
+    tgt = (-300, 300, 2800) if CUT else (0, 0, 3000)
+    if MODE == "cutaway":
+        cam, tgt = (5500, 10000, 5200), (0, 1800, 2200)
+    if MODE == "cutawayb":
+        cam, tgt = (3500, 7500, 9500), (-1500, -800, 1800)
+    C.render_scene(os.path.join(OUT, {"cutawayb": "elf_castle_cutaway_b.png"}.get(MODE, "elf_castle_cutaway.png" if CUT else "elf_castle_hero.png")), pl, cam, tgt, lens=(30 if MODE == "cutaway" else 28) if CUT else 28, res=res, samples=smp,
+                   lights=lights if CUT else (), sun=(2.8, (-55, 12, -30)), sky=(0.42, 0.5, 0.7, 0.8), gsize=80000, gz=-2700)
 
 
 main()
