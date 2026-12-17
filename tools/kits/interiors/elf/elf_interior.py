@@ -312,6 +312,8 @@ def make_wall(name, kind):
         ops = []
     lining(pc, Line(W, 1), H, T, ops, core_mat=WALL, strand_gap=30.0)
     straight_hulls(pc, ops, W, H, T)
+    clip(pc, xmin=-W / 2, xmax=W / 2, zmin=0.0)
+    clip_top(pc, H)
     return pc.finish("Interior_Walls")
 
 
@@ -326,6 +328,8 @@ def make_partition(name, door=False):
     lining_faceonly(pc, Line(W, 1), H, T, ops)
     pc.pop()
     straight_hulls(pc, ops, W, H, T)
+    clip(pc, xmin=-W / 2, xmax=W / 2, zmin=0.0)
+    clip_top(pc, H)
     return pc.finish("Interior_Walls")
 
 
@@ -351,61 +355,157 @@ def make_corner_post(name="SM_Elf_Int_Corner_Post"):
 
 
 # ---------------------------------------------------------------- lining for the giant hollow trees
+EDGE_IN = 12.0  # vault edge ribs sit this far inside the bay, so two bays side by side show a paired rib, not a cut one
+
+
 def rib_z(t, S=G / 2, rk=0.55):
     """Height above the pillar top of a vault rib that has run t along the edge arch (matches Ceiling_Vault_400)."""
     return arch_top(min(max(0.0, S - t), S - 0.01), S, 0.0, rk)
 
 
-def make_pillar_branch(name="SM_Elf_Int_Pillar_Branch", half=False):
-    """A tree-pillar that branches into the ribs of Ceiling_Vault_400: a twisted trunk flaring into roots at the floor,
-    peeling into eight ribs (four along the arches, four on the diagonals) that fork into twigs and leaves. Pivot = pillar
-    centre on the floor, trunk 400 tall. Put one on each 400 grid corner under the vaults. half=True fans to one side only
-    (for pillars against a wall: ribs toward +y)."""
+def clip(pc, xmin=None, xmax=None, ymin=None, ymax=None, zmin=None):
+    """Cut a piece flush to its grid cell so neighbours butt instead of overlapping: everything past each given plane is
+    removed and the cut is capped (caps take the material of the face they close)."""
+    bm = pc.bm
+    planes = []
+    if xmin is not None:
+        planes.append(((xmin, 0, 0), (-1, 0, 0)))
+    if xmax is not None:
+        planes.append(((xmax, 0, 0), (1, 0, 0)))
+    if ymin is not None:
+        planes.append(((0, ymin, 0), (0, -1, 0)))
+    if ymax is not None:
+        planes.append(((0, ymax, 0), (0, 1, 0)))
+    if zmin is not None:
+        planes.append(((0, 0, zmin), (0, 0, -1)))
+    for co, no in planes:
+        geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
+        res = bmesh.ops.bisect_plane(bm, geom=geom, dist=1e-4, plane_co=co, plane_no=no, clear_outer=True)
+        cut = [e for e in res["geom_cut"] if isinstance(e, bmesh.types.BMEdge) and e.is_valid and e.is_boundary]
+        if cut:
+            new = bmesh.ops.holes_fill(bm, edges=cut, sides=0)["faces"]
+            for f in new:
+                f.normal_update()
+                if f.normal.dot(Vector(no)) < 0:  # caps face out of the cut, towards where the removed part was
+                    f.normal_flip()
+                for e in f.edges:
+                    others = [g for g in e.link_faces if g is not f]
+                    if others:
+                        f.material_index = others[0].material_index
+                        break
+    bm.normal_update()
+
+
+def clip_top(pc, zmax):
+    """Cut everything above zmax (walls stop at the spring line of the vaults)."""
+    bm = pc.bm
+    geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
+    res = bmesh.ops.bisect_plane(bm, geom=geom, dist=1e-4, plane_co=(0, 0, zmax), plane_no=(0, 0, 1), clear_outer=True)
+    cut = [e for e in res["geom_cut"] if isinstance(e, bmesh.types.BMEdge) and e.is_valid and e.is_boundary]
+    if cut:
+        for f in bmesh.ops.holes_fill(bm, edges=cut, sides=0)["faces"]:
+            f.normal_update()
+            if f.normal.z < 0:
+                f.normal_flip()
+            for e in f.edges:
+                others = [g for g in e.link_faces if g is not f]
+                if others:
+                    f.material_index = others[0].material_index
+                    break
+    bm.normal_update()
+
+
+def make_pillar_branch(name="SM_Elf_Int_Pillar_Branch", mode="full"):
+    """A tree-pillar whose top springs into the ribs of Ceiling_Vault_400 / Ceiling_Vault_Web_400: a twisted trunk with
+    roots, peeling into springer ribs that run up and merge INTO the vault's own ribs (so ribs are never doubled), and
+    twigs with leaves that branch off along the vault ribs and stay under the vault surface. Pivot = the 400 grid corner
+    on the floor; trunk 400 tall.
+    mode "full": free-standing, eight springers, roots all round.
+    mode "wall": for a grid corner on a wall line (wall along x, room +y): trunk stands clear in front of the wall,
+                 five springers, roots and twigs only on the room side.
+    mode "corner": for a room corner (walls along x and y, room +x +y): three springers into the room quadrant."""
     pc = Piece(name)
     rng = pc.rng
     S = G / 2
     H = G
     R = 24.0
+    OFF, OFF_C = 86.0, 40.0  # wall pillars stand clear of the wall's bark; corner pillars sit in the corner and cover the wall joint
+    c = {"full": Vector((0, 0, 0)), "wall": Vector((0, OFF, 0)), "corner": Vector((OFF_C, OFF_C, 0))}[mode]
+    flare = 1.3 if mode == "full" else 0.35
 
     def rf(u):
-        return 1.0 + 1.3 * max(0.0, 1 - u / 0.14) ** 2 + 0.28 * max(0.0, (u - 0.8) / 0.2) ** 2
-    braid(pc, line_pts((0, 0, 0), (0, 0, H - 30), 46), R, n=7, turns=1.6, sr=R * 0.36, rfn=rf, phase=0.3, seg=9)
-    for k in range(7):  # roots flaring over the floor
-        a = TAU * (k + rng.uniform(-0.2, 0.2)) / 7
+        return 1.0 + flare * max(0.0, 1 - u / 0.14) ** 2 + 0.28 * max(0.0, (u - 0.8) / 0.2) ** 2
+    braid(pc, line_pts((c.x, c.y, 0), (c.x, c.y, H - 30), 46), R, n=7, turns=1.6, sr=R * 0.36, rfn=rf, phase=0.3, seg=9)
+    if mode == "full":
+        angs = [TAU * (k + rng.uniform(-0.2, 0.2)) / 6 for k in range(6)]
+    elif mode == "wall":
+        angs = [math.radians(a + rng.uniform(-8, 8)) for a in (20, 58, 90, 122, 160)]
+    else:
+        angs = [math.radians(a + rng.uniform(-4, 4)) for a in (30, 45, 60)]
+    for a in angs:  # roots spreading over the floor (short, so furniture can stand near)
         pts, rad = [], []
         for i in range(12):
             t = i / 11
-            r = R * 1.5 + 105 * t
-            pts.append((r * math.cos(a + 0.25 * t), r * math.sin(a + 0.25 * t), 46 * (1 - t) ** 2.2 - 2 * t))
+            r = R * (1.2 + flare * 0.3) + 72 * t
+            pts.append((c.x + r * math.cos(a + 0.2 * t), c.y + r * math.sin(a + 0.2 * t), 40 * (1 - t) ** 2.2 + 1.6))
             rad.append(4.6 * (1 - t) ** 0.9 + 1.5)
         tube(pc, pts, rad, seg=8, wobble=0.2)
-    dirs = [0, 45, 90, 135, 180] if half else [0, 45, 90, 135, 180, 225, 270, 315]
+    rk = 0.55
+
+    def zx(u):
+        return arch_top(min(abs(u), S - 0.5), S, 0.0, rk)
+
+    def vault_z(x, y):  # height of the vault surface above the spring line, in whichever bay (x, y) lies
+        u = x - (S if x >= 0 else -S)
+        v = y - (S if y >= 0 else -S)
+        return max(zx(u), zx(v))
+
+    def inside(p):
+        if mode == "wall":
+            return p.y > 34
+        if mode == "corner":
+            return p.x > 34 and p.y > 34
+        return True
+
+    dirs = {"full": [0, 45, 90, 135, 180, 225, 270, 315], "wall": [0, 45, 90, 135, 180], "corner": [0, 45, 90]}[mode]
+    T_END = 0.34
     for ang in dirs:
         th = math.radians(ang)
         d = Vector((math.cos(th), math.sin(th), 0))
-        run = S if ang % 90 == 0 else S * math.sqrt(2)
         diag = ang % 90 != 0
+        k = math.sqrt(2) if diag else 1.0
+
+        def rib_pt(t):  # a point on the vault's own rib, run t along the edge arch
+            return d * (t * k + 6.0) + Vector((0, 0, H + rib_z(t) - 8))
         pts, rad = [], []
         for i in range(-4, 0):  # the strand peels out of the trunk
             u = (i + 5) / 5
-            pts.append(d * (R * (0.95 - 0.35 * u)) + Vector((0, 0, H - 120 + 108 * u)))
+            pts.append(c + d * (R * (0.95 - 0.35 * u)) + Vector((0, 0, H - 120 + 108 * u)))
             rad.append(10.5 + 3.0 * (1 - u))
-        N = 26
-        for i in range(N + 1):
-            t = S * i / N  # axial distance run along the edge arch
-            hz = rib_z(t)
-            pts.append(d * (t * (math.sqrt(2) if diag else 1.0) + 6.0) + Vector((0, 0, H + hz - 8)))
-            rad.append(9.5 - 4.6 * i / N)
-        tube(pc, pts, rad, seg=8, wobble=0.14)
-        for ti, side in ((6, 1), (9, -1), (12, 1), (15, -1), (18, 1), (21, -1)):  # forks: twigs curling away with leaves, like the branching in the reference
-            p = Vector(pts[4 + ti])
-            tg = (Vector(pts[5 + ti]) - Vector(pts[3 + ti])).normalized()
+        Ns = 12
+        for i in range(Ns + 1):  # springer: leans from the trunk onto the grid line and ends inside the vault rib
+            t = S * T_END * i / Ns
+            sm = (i / Ns) ** 2 * (3 - 2 * i / Ns)
+            pts.append(rib_pt(t) + c * (1 - sm))
+            rad.append(9.5 - 4.0 * i / Ns)
+        tube(pc, pts, rad, seg=8, wobble=0.12)
+        for ti, side in ((6, 1), (9, -1), (12, 1), (15, -1)):  # twigs off the vault rib, curling down (stop short of the next pillar's)
+            t = S * ti / 26
+            p = rib_pt(t)
+            tg = (rib_pt(t + 4) - rib_pt(t - 4)).normalized()
             sd = Vector((-d.y, d.x, 0)) * side
-            tw = [p, p + tg * 22 + sd * 16 + Vector((0, 0, -4)), p + tg * 40 + sd * 40 + Vector((0, 0, -8)), p + tg * 48 + sd * 66 + Vector((0, 0, -12)), p + tg * 36 + sd * 82 + Vector((0, 0, -22))]
+            tw = [p, p + tg * 22 + sd * 16 + Vector((0, 0, -6)), p + tg * 40 + sd * 40 + Vector((0, 0, -12)), p + tg * 48 + sd * 66 + Vector((0, 0, -18)), p + tg * 36 + sd * 82 + Vector((0, 0, -30))]
+            if not all(inside(q) for q in tw[1:]):
+                continue
+            for q in tw[1:]:
+                q.z = min(q.z, H + vault_z(q.x, q.y) - 14)
             tube(pc, tw, [4.4, 3.6, 2.8, 2.0, 1.2], seg=6, wobble=0.12)
-            leaf_cluster(pc, tw[-1], (sd.x, sd.y, -0.5), count=3, size=10, spread=1.2)
-        leaf_cluster(pc, pts[-6] + Vector((0, 0, -6)), (d.x * 0.3, d.y * 0.3, -1), count=3, size=10)
-    pc.hull_box(-30, 30, -30, 30, 0, H)
+            leaf_cluster(pc, tw[-1] + Vector((0, 0, -4)), (sd.x, sd.y, -0.8), count=3, size=10, spread=1.2)
+        e = rib_pt(S * T_END * 0.8) + Vector((0, 0, -10))
+        if inside(e) or mode == "full":
+            leaf_cluster(pc, e, (d.x * 0.3, d.y * 0.3, -1), count=3, size=10)
+    clip(pc, zmin=0.0)
+    pc.hull_box(c.x - 30, c.x + 30, c.y - 30, c.y + 30, 0, H)
     return pc.finish("Interior_Pillars")
 
 
@@ -517,6 +617,7 @@ def make_floor_plank(name="SM_Elf_Int_Floor_Plank_400"):
     for sgn in (-1, 1):  # a thin gold vine inlaid beside the border
         tube(pc, [(x, sgn * (S - 22) + 2.5 * math.sin(x * 0.07), 0.8) for x in range(-170, 171, 12)], [1.5] * 29, seg=5, mat=METAL, wobble=0.0)
     pc.hull_box(-S, S, -S, S, -22, 0)
+    clip(pc, -G / 2, G / 2, -G / 2, G / 2)
     return pc.finish("Interior_Floors")
 
 
@@ -538,6 +639,7 @@ def make_floor_marble(name="SM_Elf_Int_Floor_Marble_400"):
                 continue
             tube(pc, [(x + r * math.cos(TAU * i / 12), y + r * math.sin(TAU * i / 12), 0.5) for r in (7.0,) for i in range(13)], [1.6] * 13, seg=5, mat=METAL, wobble=0.0)
     pc.hull_box(-G / 2, G / 2, -G / 2, G / 2, -16, 0)
+    clip(pc, -G / 2, G / 2, -G / 2, G / 2)
     return pc.finish("Interior_Floors")
 
 
@@ -558,6 +660,7 @@ def make_ceiling_beams(name="SM_Elf_Int_Ceiling_Beams_400"):
     for sgn in (-1, 1):
         braid(pc, line_pts((-S, sgn * (S - 10), -4), (S, sgn * (S - 10), -4), 30), 4.0, n=2, turns=8, sr=4.0, phase=sgn)
     pc.hull_box(-S, S, -S, S, -18, 12)
+    clip(pc, -G / 2, G / 2, -G / 2, G / 2)
     return pc.finish("Interior_Ceilings")
 
 
@@ -585,9 +688,9 @@ def make_ceiling_vault(name="SM_Elf_Int_Ceiling_Vault_400"):
         inner.append(ri)
     shell(pc, outer, inner, WALL)
     for sgn in (-1, 1):  # the four edge arches
-        pts = [(sgn * S, y, f(sgn * S, y) - 8) for y in [-S + G * i / 24 for i in range(25)]]
+        pts = [(sgn * (S - EDGE_IN), y, f(sgn * S, y) - 8) for y in [-S + G * i / 24 for i in range(25)]]  # inset: a neighbour's rib sits beside it, never inside it
         braid(pc, pts, 6.0, n=3, turns=5, sr=5.0, phase=sgn)
-        pts = [(x, sgn * S, f(x, sgn * S) - 8) for x in [-S + G * i / 24 for i in range(25)]]
+        pts = [(x, sgn * (S - EDGE_IN), f(x, sgn * S) - 8) for x in [-S + G * i / 24 for i in range(25)]]
         braid(pc, pts, 6.0, n=3, turns=5, sr=5.0, phase=sgn + 1)
     for sx in (-1, 1):  # the diagonals
         pts = [(-S + G * i / 24, sx * (-S + G * i / 24), f(-S + G * i / 24, sx * (-S + G * i / 24)) - 8) for i in range(25)]
@@ -599,6 +702,7 @@ def make_ceiling_vault(name="SM_Elf_Int_Ceiling_Vault_400"):
     block(pc, METAL, (0, 0, top - 6), (22, 22, 12), bevel=3.0, lump=0.5, res=6)
     leaf_cluster(pc, (0, 0, top - 14), (0, 0, -1), count=10, size=14, spread=1.0)
     pc.hull_box(-S, S, -S, S, 0, top + 8)
+    clip(pc, -G / 2, G / 2, -G / 2, G / 2, zmin=0.0)
     return pc.finish("Interior_Ceilings")
 
 
@@ -615,8 +719,8 @@ def make_ceiling_vault_web(name="SM_Elf_Int_Ceiling_Vault_Web_400"):
 
     f = lambda x, y: max(zx(x), zx(y))
     for sgn in (-1, 1):  # edge arches
-        braid(pc, [(sgn * S, y, f(sgn * S, y) - 8) for y in [-S + G * i / 24 for i in range(25)]], 6.5, n=3, turns=5, sr=5.2, phase=sgn)
-        braid(pc, [(x, sgn * S, f(x, sgn * S) - 8) for x in [-S + G * i / 24 for i in range(25)]], 6.5, n=3, turns=5, sr=5.2, phase=sgn + 1)
+        braid(pc, [(sgn * (S - EDGE_IN), y, f(sgn * S, y) - 8) for y in [-S + G * i / 24 for i in range(25)]], 6.5, n=3, turns=5, sr=5.2, phase=sgn)
+        braid(pc, [(x, sgn * (S - EDGE_IN), f(x, sgn * S) - 8) for x in [-S + G * i / 24 for i in range(25)]], 6.5, n=3, turns=5, sr=5.2, phase=sgn + 1)
     for sx in (-1, 1):  # diagonals
         braid(pc, [(-S + G * i / 24, sx * (-S + G * i / 24), f(-S + G * i / 24, sx * (-S + G * i / 24)) - 8) for i in range(25)], 7.0, n=3, turns=5, sr=5.4, phase=sx * 2)
     lines = [-100, 0, 100]  # a net of cross ribs, wavering a little so it reads as grown
@@ -643,6 +747,8 @@ def make_ceiling_vault_web(name="SM_Elf_Int_Ceiling_Vault_Web_400"):
     for ix in (-S + G / 8 + G * i / 4 for i in range(4)):  # glass panels set into the cells
         for iy in (-S + G / 8 + G * j / 4 for j in range(4)):
             cx, cy = ix, iy
+            if abs(cx) > 100 and abs(cy) > 100:
+                continue  # the corner cells stay open: the pillars' springers and twigs fill them
             og = [[Vector((cx + dx, cy + dy, f(cx + dx, cy + dy) - 2.0)) for dy in (-42, -14, 14, 42)] for dx in (-42, -14, 14, 42)]
             ig = [[Vector((p.x, p.y, p.z - 2.0)) for p in row] for row in og]
             shell(pc, og, ig, GLASS)
@@ -653,6 +759,7 @@ def make_ceiling_vault_web(name="SM_Elf_Int_Ceiling_Vault_Web_400"):
         for sy in (-1, 1):
             leaf_cluster(pc, (sx * 100, sy * 100, f(sx * 100, sy * 100) - 10), (0, 0, -1), count=4, size=9, spread=1.0)
     pc.hull_box(-S, S, -S, S, 0, top + 8)
+    clip(pc, -G / 2, G / 2, -G / 2, G / 2, zmin=0.0)
     return pc.finish("Interior_Ceilings")
 
 
@@ -843,6 +950,7 @@ def make_floor_stairwell(name="SM_Elf_Int_Floor_Stairwell_400"):
     pc.hull_box(104, S, -S, S, -22, 0)
     pc.hull_box(-104, 104, -S, -140, -22, 0)
     pc.hull_box(-104, 104, 140, S, -22, 0)
+    clip(pc, -G / 2, G / 2, -G / 2, G / 2)
     return pc.finish("Interior_Floors")
 
 
@@ -859,14 +967,15 @@ def make_balcony_outer(name="SM_Elf_Int_Balcony_Outer_400"):
     grown railing on three sides, planters at the corners. The wall is at y = 0 (outside is -y); deck top z = 0."""
     pc = Piece(name)
     rng = pc.rng
-    y0, y1 = -190.0, -14.0
+    y0, y1 = -190.0, -19.0  # the wall's outer face is at y = -18
     E.plank_deck(pc, -180, 180, lambda x: y0, lambda x: y1, z=0.0, w=20.0, thick=11.0)
     block(pc, WALL, (0, y0 + 5, -7), (372, 12, 16), bevel=2.5, lump=0.5, res=40, chips=0.6)
     for sx in (-1, 1):
         block(pc, WALL, (sx * 181, (y0 + y1) / 2, -7), (12, y1 - y0, 16), bevel=2.5, lump=0.5, res=30, chips=0.6)
     for x in (-150, -50, 50, 150):
         E.root_bracket(pc, y1, y0 + 14, x, depth=130.0, z=-8.0)
-    E.railing(pc, [(-176, y1), (-176, y0 + 8), (176, y0 + 8), (176, y1)], h=104.0, post_gap=70.0)
+    E.railing(pc, [(-176, y1 - 3), (-176, y0 + 8), (176, y0 + 8), (176, y1 - 3)], h=104.0, post_gap=70.0)
+    clip(pc, ymax=-18.5)
     for sx in (-1, 1):
         leaf_cluster(pc, (sx * 160, y0 + 24, 8), (0, 0, 1), count=7, size=18, spread=1.0)
     pc.hull_box(-186, 186, y0, y1, -16, 0)
@@ -874,21 +983,23 @@ def make_balcony_outer(name="SM_Elf_Int_Balcony_Outer_400"):
 
 
 def make_balcony_gallery(name="SM_Elf_Int_Balcony_Gallery_400"):
-    """An inside gallery along a wall (wall at y = 0, room +y): deck at z = 200, 400 x 150, held by two grown tree pillars
-    and root brackets, railing on the open sides. Pairs with the 10-step Stairs_Half_200 and a Balustrade."""
+    """An inside gallery along a wall (wall at y = 0, room +y): deck at z = 200, 300 long x 150 deep, standing clear of
+    the wall's bark (from y = 40) and of the wall pillars on the 400 grid corners, held by two grown tree pillars and root
+    brackets, railing on the open sides. Pairs with the 10-step Stairs_Half_200."""
     pc = Piece(name)
-    zt, dep = 200.0, 150.0
-    E.plank_deck(pc, -198, 198, lambda x: 14.0, lambda x: dep, z=zt, w=20.0, thick=12.0)
-    block(pc, WALL, (0, dep - 5, zt - 8), (404, 12, 18), bevel=2.5, lump=0.5, res=40, chips=0.6)
+    zt, y0, dep, hx = 200.0, 40.0, 190.0, 148.0
+    E.plank_deck(pc, -hx, hx, lambda x: y0, lambda x: dep, z=zt, w=20.0, thick=12.0)
+    block(pc, WALL, (0, dep - 5, zt - 8), (2 * hx + 4, 12, 18), bevel=2.5, lump=0.5, res=40, chips=0.6)
     for sx in (-1, 1):
-        block(pc, WALL, (sx * 199, dep / 2, zt - 8), (12, dep, 18), bevel=2.5, lump=0.5, res=20, chips=0.6)
-        tree_pillar(pc, sx * 176, dep - 12, zt - 8, R=11.0, strands=4, roots=False)
-    for x in (-110, 0, 110):
-        E.root_bracket(pc, 8.0, dep - 14, x, depth=95.0, z=zt - 8)
-    E.railing(pc, [(-196, 10), (-196, dep - 8), (196, dep - 8), (196, 10)], h=100.0, post_gap=70.0, z0=zt)
-    pc.hull_box(-200, 200, 0, dep, zt - 18, zt)
+        block(pc, WALL, (sx * (hx + 1), (y0 + dep) / 2, zt - 8), (12, dep - y0, 18), bevel=2.5, lump=0.5, res=20, chips=0.6)
+        tree_pillar(pc, sx * (hx - 22), dep - 14, zt - 8, R=11.0, strands=4, roots=False)
+    for x in (-90, 0, 90):
+        E.root_bracket(pc, y0 - 4, dep - 16, x, depth=80.0, z=zt - 8)
+    E.railing(pc, [(-hx + 4, y0 + 4), (-hx + 4, dep - 8), (hx - 4, dep - 8), (hx - 4, y0 + 4)], h=100.0, post_gap=66.0, z0=zt)
+    clip(pc, ymin=y0 - 6)
+    pc.hull_box(-hx - 6, hx + 6, y0, dep, zt - 18, zt)
     for sx in (-1, 1):
-        pc.hull_box(sx * 176 - 11, sx * 176 + 11, dep - 23, dep - 1, 0, zt - 8)
+        pc.hull_box(sx * (hx - 22) - 11, sx * (hx - 22) + 11, dep - 25, dep - 3, 0, zt - 8)
     return pc.finish("Interior_Balconies")
 
 
@@ -1360,7 +1471,8 @@ def build_all(only=None):
         ("SM_Elf_Int_Partition_Door", lambda: make_partition("SM_Elf_Int_Partition_Door", True)),
         ("SM_Elf_Int_Corner_Post", make_corner_post),
         ("SM_Elf_Int_Pillar_Branch", make_pillar_branch),
-        ("SM_Elf_Int_Pillar_Branch_Half", lambda: make_pillar_branch("SM_Elf_Int_Pillar_Branch_Half", True)),
+        ("SM_Elf_Int_Pillar_Branch_Half", lambda: make_pillar_branch("SM_Elf_Int_Pillar_Branch_Half", "wall")),
+        ("SM_Elf_Int_Pillar_Branch_Corner", lambda: make_pillar_branch("SM_Elf_Int_Pillar_Branch_Corner", "corner")),
         ("SM_Elf_Int_Trunk_Lining_Base", lambda: make_trunk_lining("SM_Elf_Int_Trunk_Lining_Base", "base")),
         ("SM_Elf_Int_Trunk_Lining_Door", lambda: make_trunk_lining("SM_Elf_Int_Trunk_Lining_Door", "door")),
         ("SM_Elf_Int_Trunk_Lining_Mid", lambda: make_trunk_lining("SM_Elf_Int_Trunk_Lining_Mid", "mid")),
@@ -1408,8 +1520,9 @@ def build_all(only=None):
         fn()
 
 
-def render_room(path, res=(2400, 1500), samples=48, view="out"):
-    """One assembled 800 x 800 room: floors, two walls (one window, one door), vault bay, furniture, lights."""
+def place_room(view="out"):
+    """Lay out one assembled 800 x 800 room from copies of the pieces; returns the placed objects."""
+    placed = []
     sc = bpy.context.scene
     by = {n: ob for _, n, ob, _h in E.PIECES}
     for ob in by.values():
@@ -1423,6 +1536,7 @@ def render_room(path, res=(2400, 1500), samples=48, view="out"):
         sc.collection.objects.link(cp)
         cp.location = (x, y, z)
         cp.rotation_euler = (0, 0, math.radians(rz))
+        placed.append(cp)
         return cp
 
     N = lambda s: "SM_Elf_Int_" + s
@@ -1434,37 +1548,121 @@ def render_room(path, res=(2400, 1500), samples=48, view="out"):
     put(N("Wall_Window_Grand"), -200, -400)
     put(N("Wall_Door_Balcony"), 200, -400)
     put(N("Balcony_Outer_400"), 200, -400)
-    put(N("Balcony_Gallery_400"), -400, 200, rz=-90)
-    put(N("Armchair"), -330, 120, rz=-90)
-    put(N("Daybed"), -200, -330)
     put(N("Wall_Bookshelf"), -400, -200, rz=-90)
-    put(N("Wall_Window"), -400, 200, rz=-90)
-    for px in (-400, 0, 400):
-        put(N("Pillar_Branch_Half"), px, -400, 0.0)
-        put(N("Pillar_Branch"), px, 0, 0.0)
+    put(N("Wall_Straight"), -400, 200, rz=-90)
+    put(N("Balcony_Gallery_400"), -400, 200, rz=-90)
+    put(N("Wall_Niche"), 400, -200, rz=90)
+    # pillars on every 400 grid corner under the vaults: corner pillars in the room corners, wall pillars on wall lines
+    put(N("Pillar_Branch_Corner"), -400, -400)
+    put(N("Pillar_Branch_Corner"), 400, -400, rz=90)
+    put(N("Pillar_Branch_Half"), 0, -400)
+    put(N("Pillar_Branch_Half"), -400, 0, rz=-90)
+    put(N("Pillar_Branch_Half"), 400, 0, rz=90)
+    put(N("Pillar_Branch"), 0, 0)
+    put(N("Ceiling_Vault_Web_400"), -200, -200, G)
+    put(N("Ceiling_Vault_Web_400"), 200, -200, G)
     if view == "in":
         put(N("Ceiling_Vault_Web_400"), -200, 200, G)
         put(N("Ceiling_Vault_Web_400"), 200, 200, G)
-    put(N("Wall_Niche"), 400, -200, rz=90)
-    put(N("Ceiling_Vault_Web_400"), -200, -200, G)
-    put(N("Ceiling_Vault_Web_400"), 200, -200, G)
-    put(N("Chandelier_Ring"), -200, -200, G + 190)
-    put(N("Table_Long"), 40, -90, rz=0)
-    for x in (-40, 40, 120):
-        put(N("Chair"), x, -165, rz=0) if x != 120 else put(N("Chair"), x, -165)
-    put(N("Chair"), -30, 20, rz=180)
-    put(N("Chair"), 50, 20, rz=180)
-    put(N("Rug_Round"), 40, -90, 0.2)
-    put(N("Bed"), 150, 300, rz=0)
-    put(N("Wardrobe"), 370, 250, rz=90)
-    put(N("Chest"), 260, 330)
-    put(N("Brazier"), 300, -300)
-    put(N("Planter_Floor_Large"), -330, -330)
-    put(N("Lamp_Floor"), 120, 120)
-    put(N("Stool"), -140, 40)
-    put(N("Table_Round"), -250, 10)
-    put(N("Sconce"), 260, -380 + 18)
-    put(N("Banner_Hanging"), 0, -380, 400, rz=0)
+    put(N("Chandelier_Ring"), -200, -200, G + 150)
+    # furniture, kept clear of the pillar roots (about 110 round each trunk)
+    put(N("Table_Long"), -175, -170, rz=90)
+    for y in (-230, -110):
+        put(N("Chair"), -245, y, rz=-90)
+        put(N("Chair"), -105, y, rz=90)
+    put(N("Daybed"), 215, -150, rz=180)
+    put(N("Lamp_Floor"), 120, -235)
+    put(N("Armchair"), -300, 190, rz=-90)
+    put(N("Table_Round"), -298, 296)
+    put(N("Stool"), -150, 200)
+    put(N("Bed"), 230, 270)
+    put(N("Chest"), 100, 330)
+    put(N("Wardrobe"), 355, 180, rz=90)
+    put(N("Planter_Floor_Large"), -110, 330)
+    return placed
+
+
+def check_room(view="in"):
+    """Print every pair of placed room pieces whose meshes cut into each other (triangle intersections), with where."""
+    from mathutils.bvhtree import BVHTree
+    placed = place_room(view)
+    bpy.context.view_layer.update()
+    info = []
+    for ob in placed:
+        mw = ob.matrix_world
+        vs = [mw @ v.co for v in ob.data.vertices]
+        ps = [tuple(p.vertices) for p in ob.data.polygons]
+        mn = Vector((min(v.x for v in vs), min(v.y for v in vs), min(v.z for v in vs)))
+        mx = Vector((max(v.x for v in vs), max(v.y for v in vs), max(v.z for v in vs)))
+        info.append((ob, vs, ps, mn, mx, [p.material_index for p in ob.data.polygons]))
+    trees = {}
+
+    def tree(i):
+        if i not in trees:
+            trees[i] = BVHTree.FromPolygons(info[i][1], info[i][2])
+        return trees[i]
+
+    nm = lambda ob: ob.name.replace("SM_Elf_Int_", "").split(".")[0]
+    hits = []
+    for i in range(len(info)):
+        for j in range(i + 1, len(info)):
+            a, b = info[i], info[j]
+            if any(a[3][k] > b[4][k] or b[3][k] > a[4][k] for k in range(3)):
+                continue
+            pairs = tree(i).overlap(tree(j))
+            na, nb = nm(a[0]), nm(b[0])
+            rest = any(n.startswith(("Floor_", "Rug_")) for n in (na, nb))
+            pv = {na.split("_")[0], nb.split("_")[0]} == {"Pillar", "Ceiling"}
+
+            def cen(o, pi):
+                return sum((o[1][v] for v in o[2][pi]), Vector((0, 0, 0))) / len(o[2][pi])
+
+            def nrm(o, pi):
+                p = o[2][pi]
+                return (o[1][p[1]] - o[1][p[0]]).cross(o[1][p[2]] - o[1][p[0]]).normalized()
+            keep = []
+            for pi, pj in pairs:
+                ca, cb = cen(a, pi), cen(b, pj)
+                fa = ca if na.startswith(("Floor_", "Rug_")) else cb
+                if rest and fa.z < 4.5:
+                    continue  # resting on the top of a floor / rug
+                seam = False
+                for q in (0, 1, 2):
+                    for va in a[2][pi]:
+                        k = a[1][va][q]
+                        if abs(k - round(k / 200.0) * 200.0) < 0.05 and any(abs(b[1][vb][q] - k) < 0.05 for vb in b[2][pj]):
+                            seam = True
+                if seam:
+                    continue  # two pieces cut flush to the same grid plane, touching
+                n1, n2 = nrm(a, pi), nrm(b, pj)
+                ax = max(range(3), key=lambda q: abs(n1[q]))
+                if abs(n1[ax]) > 0.98 and abs(n2[ax]) > 0.98 and abs(ca[ax] - cb[ax]) < 0.8:
+                    continue  # flush butt joint between two cut faces
+                if pv:
+                    va, pa = (a, pi) if na.startswith("Ceiling") else (b, pj)
+                    if va[5][pa] != GLASS:
+                        continue  # springers and twigs grow into the vault ribs by design; only glass hits count
+                keep.append((pi, pj))
+            pairs = keep
+            if pairs:
+                c = Vector((0, 0, 0))
+                for pi, _pj in pairs[:200]:
+                    c += sum((a[1][v] for v in a[2][pi]), Vector((0, 0, 0))) / len(a[2][pi])
+                c /= min(len(pairs), 200)
+                hits.append((len(pairs), nm(a[0]), tuple(round(v) for v in a[0].location[:2]), nm(b[0]), tuple(round(v) for v in b[0].location[:2]), tuple(round(v) for v in c)))
+    for ob, vs, ps, mn, mx, _ in info:
+        print("BOX %-28s x %5.0f..%5.0f  y %5.0f..%5.0f  z %4.0f..%4.0f" % (nm(ob), mn.x, mx.x, mn.y, mx.y, mn.z, mx.z), flush=True)
+    hits.sort(reverse=True)
+    for h in hits:
+        print("CLASH %6d  %s@%s  x  %s@%s  near %s" % h, flush=True)
+    print("CLASHES", len(hits), flush=True)
+    return hits
+
+
+def render_room(path, res=(2400, 1500), samples=48, view="out"):
+    """One assembled 800 x 800 room: floors, walls, pillar vaults, gallery, balcony, furniture, lights."""
+    sc = bpy.context.scene
+    place_room(view)
     sc.render.engine = "CYCLES"
     sc.cycles.samples = samples
     sc.cycles.use_denoising = True
@@ -1507,6 +1705,9 @@ def render_room(path, res=(2400, 1500), samples=48, view="out"):
         cam.data.lens = 19
         cam.location = (40, 1000, 170)
         tgt = Vector((-40, -400, 230))
+    if os.environ.get("ELF_CAM"):  # close-up check: "x,y,z,tx,ty,tz,lens"
+        v = [float(q) for q in os.environ["ELF_CAM"].split(",")]
+        cam.location, tgt, cam.data.lens = tuple(v[:3]), Vector(v[3:6]), v[6]
     d = tgt - Vector(cam.location)
     cam.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
     sc.collection.objects.link(cam)
@@ -1526,9 +1727,15 @@ def main():
     rename_materials()
     only = os.environ.get("ELF_ONLY")
     if os.environ.get("ELF_ROOM"):  # just the room picture: build only what it uses, no export
-        build_all(["Pillar_Branch", "Floor_", "Wall_Window", "Wall_Door", "Wall_Bookshelf", "Wall_Niche", "Corner_Post", "Ceiling_Vault", "Balcony_", "Chandelier",
+        build_all(["Pillar_Branch", "Floor_", "Wall_Straight", "Wall_Window", "Wall_Door", "Wall_Bookshelf", "Wall_Niche", "Corner_Post", "Ceiling_Vault", "Balcony_", "Chandelier",
                    "Table_", "Chair", "Armchair", "Daybed", "Wall_BigWindow", "Rug", "Bed", "Wardrobe", "Chest", "Brazier", "Planter_Floor", "Lamp_Floor", "Stool", "Sconce", "Banner"])
         marble_pass()
+        if os.environ.get("ELF_CHECK"):
+            check_room("in")
+            return
+        if os.environ.get("ELF_CAM"):
+            render_room(os.path.join(render_dir, "elf_closeup.png"), res=(1400, 1000), samples=int(os.environ.get("ELF_SAMPLES", 16)), view="in")
+            return
         render_room(os.path.join(render_dir, "elf_interior_room.png"), samples=int(os.environ.get("ELF_SAMPLES", 48)))
         for o in list(bpy.context.scene.objects):
             if o.name not in {ob.name for _, _, ob, _h in E.PIECES}:

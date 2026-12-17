@@ -9,11 +9,12 @@ Themed modular interiors for the elf style (buildings grown from trees). Built w
 It reuses the exterior elf kit (`tools/kits/elf/elf_kit.py`: strands, braids, tubes, pointed arches, tracery), same
 400 grid, same baked vertex colour "Shade" (R crevice, G edge wear, B moss/grime).
 
-## Pieces (64)
+## Pieces (65)
 Architecture is living marble (the Wall slot); floors, planks, furniture and tread inlays use the wood slots.
 - Walls, 400 x 400, 36 thick, centred on x, room side = +Y: Straight, Window, Door, BigWindow, Window_Grand (one huge
   tracery window), Window_Pair, Door_Balcony (wide arch to a balcony), Arch_Tall, Arcade, Niche, Bookshelf,
-  Partition_Straight / Partition_Door, Corner_Post. Pillar_Branch / Pillar_Branch_Half: tree pillars branching into ribs.
+  Partition_Straight / Partition_Door, Corner_Post. Pillar_Branch (free-standing), Pillar_Branch_Half (on a wall line: trunk stands 86 in front of the wall), Pillar_Branch_Corner
+  (room corner, covers the joint of the two walls): tree pillars whose springers merge into the vault ribs.
 - Trunk linings (curved inner bark wall, openings match the exterior kit v13): 8 m round (Base/Door/Mid), Hall_ (12 x 8 m
   oval) and Giant_ (16 m). Trunk_Ceiling_Dome and Trunk_Ceiling_Dome_Giant. `ELF_TRUNK_R` rescales the 8 m one.
 - Balconies: Balcony_Outer_400 (outside a wall at y = 0, deck to -y, top z = 0), Balcony_Gallery_400 (inside gallery,
@@ -25,6 +26,18 @@ Architecture is living marble (the Wall slot); floors, planks, furniture and tre
 - Door_Leaf (hinge pivot), Archway_Free.
 - Furniture: Table_Long, Table_Round, Chair, Armchair, Daybed, Stool, Bed, Chest, Wardrobe, Rug_Round, Brazier.
 - Lamps: Chandelier_Ring, Lamp_Hanging, Sconce, Lamp_Floor, Banner_Hanging. Planters: Planter_Hanging, Planter_Floor_Large, Vine_Curtain.
+
+## No overlaps: how the pieces fit
+- Walls, floors and vaults are cut flush to their 400 cell, so neighbours butt instead of overlapping. Walls stop at z = 400,
+  where the vaults spring. Vault edge ribs sit 12 inside the bay, so two bays side by side show a paired rib.
+- Put a pillar on every 400 grid corner under the vaults: Corner in room corners (turn it so +x +y points into the room),
+  Half on wall lines (+y into the room), Pillar_Branch in the open. Their roots reach about 110 from the trunk: keep furniture
+  outside that.
+- Balcony_Outer starts at the wall's outer face (y = -18); Balcony_Gallery_400 is 300 long and starts 40 off the wall, so it
+  fits between two wall pillars.
+- `ELF_ROOM=1 ELF_CHECK=1 python elf_interior.py <fbx dir> <render dir>` lays out the sample room and prints every pair of
+  pieces whose meshes cut into each other (resting contacts and flush joints are ignored). Only the two room corners remain,
+  where the corner pillar covers the wall joint.
 
 Export check: closed meshes are recalculated outward, every piece has UVs (`fix_normals_and_uvs()`).
 Multi-level rooms: Floor_Stairwell_400 above, stairs from below, Balcony_Gallery along a wall, Balcony_Outer outside.
