@@ -18,6 +18,7 @@ X = lambda n: "SM_ElfCastle_" + n
 K = lambda n: "SM_Elf_" + n
 I = lambda n: "SM_ElfCastleInt_" + n
 a = S.add
+I2 = lambda n: "SM_Elf_Int_" + n
 
 
 
@@ -33,7 +34,11 @@ WINGS = {   # name: (x0, y0, x1, y1, storeys incl. undercroft)
     "east": (2400, -1600, 4800, 1600, 3),
     "great": (-1600, 800, 3200, 3200, 3),
     "gate": (-4800, 800, -1600, 1600, 2),
+    "pavE": (6400, -800, 8000, 800, 3),         # Rivendell-style pavilions on their own rock, joined to the castle by bridges
+    "pavW": (-8000, -1600, -6400, 0, 3),
 }
+# bays opened for the bridges: (wing, side, bay index, storey)
+OPEN = {("east", "E", 1, 1), ("pavE", "W", 1, 1), ("chapel", "W", 2, 1), ("pavW", "E", 0, 1)}
 COURT = (-2400, -1600, 2400, 800)
 CUTW = {"great": CUT, "throne": CUT, "chapel": CUT}
 
@@ -78,8 +83,21 @@ for name, (x0, y0, x1, y1, ns) in WINGS.items():
                 continue
             if CUT and name == "chapel" and d == "E" and s in (1, 2) and oy > -4000 and ox > -2400:
                 continue
+            if (name, d, k, s) in OPEN:
+                continue
             wall(k + s, px, py, SH * s, yaw)
+            # balconies on the outer faces of the upper storeys
+            if s >= 2 and not court and other == 0 and k % 3 == 1 and name not in ("gate",):
+                c, sn = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+                lx, ly = 400, -245
+                a(I2("Balcony_Outer_400"), px + lx * c - ly * sn, py + lx * sn + ly * c, SH * s + 560, yaw)
+            if s == 1 and not court and other == 0 and name in ("great", "throne") and k % 4 == 2:
+                c, sn = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+                a(I2("Balcony_Outer_400"), px + 400 * c + 245 * sn, py + 400 * sn - 245 * c, SH * s + 560, yaw)
 
+# bridges (two spans each) at storey-1 floor level, and a gable-roofed landing on each pavilion
+for (bx, by, byaw) in ((4800, -400, 0), (5600, -400, 0), (-4800, -1200, 180), (-5600, -1200, 180)):
+    a(X("Bridge_Arch_800"), bx, by, SH - 300, byaw)
 # the gate in the gatehouse gallery's front, opening on the courtyard corner
 a(X("Wall_Straight_400x800"), -1600 - 800, 1600, 0, 180) if False else None
 if not CUT:
@@ -122,15 +140,16 @@ for name, (x0, y0, x1, y1, ns) in WINGS.items():
             continue
         hex_tower(cx, cy, lv)
 # extra towers breaking the long runs
-for (tx, ty, lv) in ((800, -4000, 17), (4000, -4000, 15), (-4800, -1600, 15), (4800, 0, 11), (3200, 3200, 12)):
+for (tx, ty, lv) in ((800, -4000, 17), (4000, -4000, 15), (3200, 3200, 12)):
     if (tx, ty) not in seen:
         hex_tower(tx, ty, lv)
 
 # ---- the rock base
 rock = E.material("RockC", [(0.2, (0.10, 0.09, 0.085)), (0.5, (0.20, 0.18, 0.16)), (0.9, (0.34, 0.31, 0.27))], 1.2, 0.95, 2.2, detail=12, wear=0.6)
-PX0, PX1, PY0, PY1 = -6200, 6300, -5400, 4700
+PX0, PX1, PY0, PY1 = -5400, 5300, -5400, 4700
+PLATS = [(PX0, PX1, PY0, PY1), (6200, 9000, -1800, 1800), (-8800, -6200, -2400, 800)]
 STEP = 150
-gx = np.arange(-12000, 12000 + STEP, STEP)
+gx = np.arange(-14000, 14000 + STEP, STEP)
 gy = np.arange(-10500, 10500 + STEP, STEP)
 rr = np.random.RandomState(7)
 ph = rr.uniform(0, 6.28, 12)
@@ -150,9 +169,7 @@ grid = []
 for yv in gy:
     row = []
     for xv in gx:
-        dx = max(PX0 - xv, 0, xv - PX1)
-        dy = max(PY0 - yv, 0, yv - PY1)
-        d = math.hypot(dx, dy)
+        d = min(math.hypot(max(p0 - xv, 0, xv - p1), max(q0 - yv, 0, yv - q1)) for (p0, p1, q0, q1) in PLATS)
         n = noise(xv, yv)
         z = -26.0
         if d > 0:
@@ -262,8 +279,10 @@ for x in range(-2000, 2400, 800):
     a(K("Lamp_Post"), x, -400, SH)
 a(X("Stairs_Grand_Outer_800"), 1750, -400, SH, 270)
 a(X("Stairs_Grand_Outer_800"), -1750, -400, SH, 90)
-for x in (-1600, -800, 800, 1600):
-    a(K("Arcade_High_400"), x, 580, SH)
+for x in (-2000, -1200, -400, 400, 1200):
+    a(X("Palace_Arcade_Bay_800"), x, 330, SH)
+for x in (-2000, 2000):
+    a(X("Palace_Buttress_Flying"), x, -1330, SH, 180)
 
 
 def main():
@@ -277,8 +296,8 @@ def main():
     res, smp = ((2600, 1500), 48) if big else ((1500, 860), 16)
     lights = (((800, 1600, SH + 700), 900000), ((800, -3200, SH + 700), 900000), ((-3600, -1600, SH + 900), 900000), ((800, 1800, 500), 400000),
               ((0, -400, SH + 1500), 600000), ((-500, 1600, SH + 500), 500000), ((2000, -3200, SH + 500), 500000))
-    cam = (12500, 15500, 9000) if CUT else (-17000, 15000, 7500)
-    tgt = (-300, -300, 2800) if CUT else (0, -400, 3000)
+    cam = (12500, 15500, 9000) if CUT else (-4000, 24000, 9500)
+    tgt = (-300, -300, 2800) if CUT else (0, -400, 2800)
     if MODE == "cutaway":
         cam, tgt = (6500, 9500, 5200), (800, 1800, 2200)
     if MODE == "cutawayb":
