@@ -23,87 +23,81 @@ a = S.add
 
 
 # ================= the castle =================
-OX, OY, IX, IY = 4800, 3600, 2400, 1200     # outer half-sizes and courtyard half-sizes (800 modules)
-SH = 1200                                   # storey height; z 0..1200 is the undercroft (dungeon), storeys 1..3 above
+# An irregular plan of wings (rects on the 800 grid) that join into ONE building: tall throne wing along the back, a long tall chapel
+# wing on the west, a lower east wing, the great-hall wing forward on the dungeon undercroft and a low gatehouse gallery. The wings enclose
+# an uneven courtyard. Every wall bay is placed only where it is exposed, so wings merge and steps in height show.
+SH = 1200
+WINGS = {   # name: (x0, y0, x1, y1, storeys incl. undercroft)
+    "throne": (-2400, -4000, 4000, -1600, 4),
+    "chapel": (-4800, -4000, -2400, 800, 4),
+    "east": (2400, -1600, 4800, 1600, 3),
+    "great": (-1600, 800, 3200, 3200, 3),
+    "gate": (-4800, 800, -1600, 1600, 2),
+}
+COURT = (-2400, -1600, 2400, 800)
+CUTW = {"great": CUT, "throne": CUT, "chapel": CUT}
 
 
-def ns_at(x, y):
-    """storeys (undercroft included) of the wing at a point: back/throne wing and west/chapel wing tall, front and east lower."""
-    if y < -IY:
-        return 4
-    if y > IY:
-        return 3
-    return 4 if x < 0 else 3
+def cover(x, y):
+    """storeys of the tallest wing covering a point (0 = outside the building)"""
+    n = 0
+    for (x0, y0, x1, y1, ns) in WINGS.values():
+        if x0 < x < x1 and y0 < y < y1:
+            n = max(n, ns)
+    return n
 
 
-def pw(i, x, y, z, yaw):
+def in_court(x, y):
+    return COURT[0] < x < COURT[2] and COURT[1] < y < COURT[3]
+
+
+def wall(i, x, y, z, yaw):
     a(X("Palace_Wall_GreatWindow_800x1200" if i % 2 == 0 else "Palace_Wall_Straight_800x1200"), x, y, z, yaw)
 
 
-def front_cut(x):
-    return CUT and abs(x - 400) <= 4000          # the front (+y) outer wall is cut away between the corner bays
+for name, (x0, y0, x1, y1, ns) in WINGS.items():
+    sides = []
+    for k in range((x1 - x0) // 800):
+        sides.append(("S", x0 + 800 * k, y0, 0, x0 + 800 * k + 400, y0 - 200, k))
+        sides.append(("N", x1 - 800 * k, y1, 180, x1 - 800 * k - 400, y1 + 200, k))
+    for k in range((y1 - y0) // 800):
+        sides.append(("E", x1, y0 + 800 * k, 90, x1 + 200, y0 + 800 * k + 400, k))
+        sides.append(("W", x0, y1 - 800 * k, 270, x0 - 200, y1 - 800 * k - 400, k))
+    for (d, px, py, yaw, ox, oy, k) in sides:
+        other = cover(ox, oy)
+        court = in_court(ox, oy)
+        for s in range(ns):
+            if s < other:
+                continue
+            if court and s == 0:
+                continue
+            # cutaway: open the great hall's front, the throne room's courtyard side, the chapel's courtyard side
+            if CUT and name == "great" and d == "N" and -1600 <= ox <= 2400:
+                continue
+            if CUT and name == "throne" and d == "N" and s in (1, 2) and -400 <= ox <= 2000:
+                continue
+            if CUT and name == "chapel" and d == "E" and s in (1, 2) and oy > -4000 and ox > -2400:
+                continue
+            wall(k + s, px, py, SH * s, yaw)
 
-
-# outer ring: s = 0 undercroft .. 3
-for s in range(4):
-    z = SH * s
-    for k in range(12):                                   # front, +y, faces +y, travels -x
-        x = OX - 800 * k
-        if front_cut(x) or s >= ns_at(x - 400, OY):
-            continue
-        if s == 0 and k in (5, 6):
-            continue
-        pw(k + s, x, OY, z, 180)
-    for k in range(12):                                   # back, -y
-        if s < ns_at(0, -OY):
-            pw(k + s, -OX + 800 * k, -OY, z, 0)
-    for k in range(9):                                    # east, +x, travels +y
-        if s < ns_at(OX - 1, -OY + 800 * k + 400):
-            pw(k + s, OX, -OY + 800 * k, z, 90)
-    for k in range(9):                                    # west, -x, travels -y
-        if s < ns_at(-OX + 1, OY - 800 * k - 400):
-            pw(k + s, -OX, OY - 800 * k, z, 270)
-# courtyard faces: storeys 1..3
-for s in range(1, 4):
-    z = SH * s
-    for k in range(6):
-        x0 = -IX + 800 * k
-        if s < ns_at(x0 + 400, OY):
-            pw(k + s, x0, IY, z, 0)                               # front wing, faces -y
-        x1 = IX - 800 * k
-        if not (CUT and s < 3 and abs(x1 - 400) <= 1200) and s < 4:
-            pw(k + s, x1, -IY, z, 180)                            # back wing, faces +y (cut: throne room)
-    for k in range(3):
-        if not (CUT and s < 3):
-            pw(k + s, -IX, -IY + 800 * k, z, 90)                  # west wing, faces +x (cut: chapel)
-        if s < 3:
-            pw(k + s, IX, IY - 800 * k, z, 270)                       # east wing, faces -x
-# the gate in the undercroft front, with a solid wall each side of it
-a(X("Wall_Straight_400x800"), 800, OY, 0, 180)
-a(X("Wall_Straight_400x800"), -400, OY, 0, 180)
+# the gate in the gatehouse gallery's front, opening on the courtyard corner
+a(X("Wall_Straight_400x800"), -1600 - 800, 1600, 0, 180) if False else None
 if not CUT:
-    a(X("Gate_Arch_800x800"), 0, OY, 0, 180)
-    a(X("Gate_Walk_800x400"), 0, OY, 800, 180)
+    a(X("Gate_Arch_800x800"), -1600, 1600, 0, 180)
+    a(X("Gate_Walk_800x400"), -1600, 1600, 800, 180)
 
-# roofline: Grove web roof over the four wings (cut over front, back and west wings), a lattice spire on every second bay
-TOP = SH * 4
-for ix in range(-12, 12):
-    for iy in range(-9, 9):
+# roofline: Grove web roof on every covered 400 cell, a lattice spire on every second bay; cut wings are left open
+for ix in range(-14, 14):
+    for iy in range(-12, 10):
         cx, cy = 200 + 400 * ix, 200 + 400 * iy
-        if abs(cx) < IX and abs(cy) < IY:
+        n = cover(cx, cy)
+        if n == 0:
             continue
-        if CUT and (cy > IY or cy < -IY or cx < -IX):
+        if CUT and any(x0 < cx < x1 and y0 < cy < y1 and CUTW.get(nm) for nm, (x0, y0, x1, y1, _) in WINGS.items()):
             continue
-        a("SM_Elf_Grove_Roof_Web_400", cx, cy, SH * ns_at(cx, cy))
-for sx in range(-5, 6):
-    for sy in (-4, 3):
-        if not CUT or sx > 2:
-            px_, py_ = 400 + 800 * sx, 400 + 800 * sy
-            a("SM_Elf_Grove_Spire_Web_400", px_, py_, SH * ns_at(px_, py_) + 200)
-for sy in range(-1, 1):
-    a("SM_Elf_Grove_Spire_Web_400", 4400, 400 + 800 * sy, SH * 3 + 200)
-    if not CUT:
-        a("SM_Elf_Grove_Spire_Web_400", -4400, 400 + 800 * sy, SH * 4 + 200)
+        a("SM_Elf_Grove_Roof_Web_400", cx, cy, SH * n)
+        if ix % 2 == 0 and iy % 2 == 0 and cover(cx + 400, cy) and cover(cx, cy + 400) and cover(cx - 400, cy) and cover(cx, cy - 400):
+            a("SM_Elf_Grove_Spire_Web_400", cx + 200, cy + 200, SH * n + 200)
 
 
 def hex_tower(x, y, levels):
@@ -114,18 +108,27 @@ def hex_tower(x, y, levels):
     S.web_roof(x, y, 400 * levels + 380, 0, 800, 800)
 
 
-for (x, y) in ((-OX, -OY), (OX, -OY), (OX, OY), (-OX, OY)):
-    if CUT and y > 0 and x < 0:
-        continue
-    hex_tower(x, y, {(-OX, -OY): 18, (OX, -OY): 15, (OX, OY): 13, (-OX, OY): 16}[(x, y)])
-for (x, y, lv) in ((-IX, -OY, 14), (IX, -OY, 13), (OX, 0, 12), (-OX, 0, 16), (IX, OY, 11), (-IX, OY, 12), (0, -OY, 17)):
-    if CUT and y > 0 and x < 0:
-        continue
-    hex_tower(x, y, lv)
+# a hex tower on every exposed outside corner, heights varied
+seen = set()
+for name, (x0, y0, x1, y1, ns) in WINGS.items():
+    for (cx, cy, sx, sy) in ((x0, y0, -1, -1), (x1, y0, 1, -1), (x1, y1, 1, 1), (x0, y1, -1, 1)):
+        if (cx, cy) in seen or cover(cx + 200 * sx, cy + 200 * sy) or cover(cx + 200 * sx, cy - 200 * sy) and cover(cx - 200 * sx, cy + 200 * sy):
+            continue
+        seen.add((cx, cy))
+        lv = 3 * ns + 2 + (abs(cx // 800) * 3 + abs(cy // 800) * 5) % 5
+        if (cx, cy) == (-4800, -4000):
+            lv = 20
+        if CUT and name == "great" and cy == 3200 and cx == -1600:
+            continue
+        hex_tower(cx, cy, lv)
+# extra towers breaking the long runs
+for (tx, ty, lv) in ((800, -4000, 17), (4000, -4000, 15), (-4800, -1600, 15), (4800, 0, 11), (3200, 3200, 12)):
+    if (tx, ty) not in seen:
+        hex_tower(tx, ty, lv)
 
 # ---- the rock base
 rock = E.material("RockC", [(0.2, (0.10, 0.09, 0.085)), (0.5, (0.20, 0.18, 0.16)), (0.9, (0.34, 0.31, 0.27))], 1.2, 0.95, 2.2, detail=12, wear=0.6)
-PX0, PX1, PY0, PY1 = -6900, 6900, -5700, 5700
+PX0, PX1, PY0, PY1 = -6200, 6300, -5400, 4700
 STEP = 150
 gx = np.arange(-12000, 12000 + STEP, STEP)
 gy = np.arange(-10500, 10500 + STEP, STEP)
@@ -181,16 +184,14 @@ S.placed.append(("CLIFF", 0, 0, 0, 0, False))
 
 
 
-# ---- floors, courtyard, furniture, rooms
 mar = E.material("MarbleFloorC", [(0.30, (0.55, 0.52, 0.47)), (0.60, (0.78, 0.75, 0.69)), (0.85, (0.92, 0.90, 0.85))], 3.0, 0.32, 0.4, detail=11, wear=0.2)
 pav = E.material("PavingC", [(0.30, (0.30, 0.29, 0.27)), (0.60, (0.52, 0.50, 0.46)), (0.85, (0.70, 0.68, 0.62))], 3.0, 0.85, 0.7, detail=10, wear=0.2)
 dark = E.material("DungeonFloor", [(0.30, (0.10, 0.10, 0.10)), (0.60, (0.20, 0.19, 0.18)), (0.85, (0.30, 0.29, 0.27))], 3.0, 0.9, 0.8, detail=10, wear=0.5)
-S.plane("COURT", [(-IX, -IY), (IX, -IY), (IX, IY), (-IX, IY)], SH - 6, pav)
-S.plane("FLOOR_FRONT_1", [(-OX, IY), (OX, IY), (OX, OY), (-OX, OY)], SH - 6, mar)
-S.plane("FLOOR_BACK_1", [(-OX, -OY), (OX, -OY), (OX, -IY), (-OX, -IY)], SH - 6, mar)
-S.plane("FLOOR_WEST_1", [(-OX, -IY), (-IX, -IY), (-IX, IY), (-OX, IY)], SH - 6, mar)
-S.plane("FLOOR_EAST_1", [(IX, -IY), (OX, -IY), (OX, IY), (IX, IY)], SH - 6, mar)
-S.plane("DUNGEON_FLOOR", [(-OX, IY), (OX, IY), (OX, OY), (-OX, OY)], 6.0, dark)
+S.plane("COURT", [(COURT[0], COURT[1]), (COURT[2], COURT[1]), (COURT[2], COURT[3]), (COURT[0], COURT[3])], SH - 6, pav)
+for nm, (x0, y0, x1, y1, ns) in WINGS.items():
+    S.plane("FLOOR_" + nm, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], SH - 6, mar)
+x0, y0, x1, y1, _ = WINGS["great"]
+S.plane("DUNGEON_FLOOR", [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], 6.0, dark)
 def hall(cx, cy, z0, throne=True):
     """Hall bay set (floor, walls, pillars, vault, gallery, stair). Back wall at -y, open at +y."""
     def hh(name, x, y, z=0.0, yaw=0.0):
@@ -230,39 +231,39 @@ def hall(cx, cy, z0, throne=True):
     hh(I("Stairs_Spiral_Tree"), 640, 330, 0)
 
 
-hall(0, 2000, SH, throne=False)          # great hall in the front wing
-hall(0, -2860, SH, throne=True)          # throne room in the back wing
-# chapel in the west wing: nave along y, altar arch at the north end, pews, banners
-for y in (-800, 0, 800):
+hall(800, 1600, SH, throne=False)          # great hall in the front wing
+hall(800, -3260, SH, throne=True)          # throne room in the back wing
+# grand chapel in the long west wing: 3 x 6 nave bays, aisle arcades, two altar arches, pews, banners
+for y in (-3600, -2800, -2000, -1200, -400, 400):
     for cxn in (-4400, -3600, -2800):
         a(K("Nave_High_800"), cxn, y, SH, 90)
-for y in (-1000, -600, -200, 200, 600, 1000):
+for y in range(-3800, 800, 400):
     for cxn in (-4000, -3200):
         a(K("Arcade_High_400"), cxn, y, SH, 90)
-a(K("Grand_Arch_800"), -3600, -1250, SH, 90)
-a(K("Grand_Arch_800"), -3600, 1250, SH, 270)
-for k in range(4):
-    for sx in (-3250, -3950):
-        a(I("Bench_Long") if False else I("Table_Banquet_800"), sx, -600 + 400 * k, SH, 0)
-for y in (-900, 900):
-    a(X("Banner_Tall"), -3000, y, SH)
-# dungeon cells in the front undercroft: partitions, braziers, a stair down from the great hall (spiral in the corner)
-for x in (-3200, -1600, 0, 1600, 3200):
-    for y in (1700, 2100, 2500, 2900):
+a(K("Grand_Arch_800"), -3600, -3950, SH, 90)
+a(K("Grand_Arch_800"), -3600, 750, SH, 270)
+for k in range(8):
+    for sx in (-3950, -3250):
+        a(I("Table_Banquet_800"), sx, -3000 + 400 * k, SH, 0)
+for y in (-3400, -400):
+    a(X("Banner_Tall"), -2600, y, SH)
+# dungeon cells under the great hall
+for x in (-800, 800, 2400):
+    for y in (1100, 1500, 1900, 2300, 2700):
         a(X("Wall_Straight_400x800"), x, y, 0, 90)
-for x in (-2400, -800, 800, 2400, 4000):
-    a(X("Brazier_Marble"), x, 3200, 0)
-a(I("Stairs_Spiral_Tree"), -4100, 2300, 0)
+for x in (-400, 1200, 2800):
+    a(X("Brazier_Marble"), x, 2950, 0)
+a(I("Stairs_Spiral_Tree"), -1300, 1300, 0)
 # the courtyard
-a(X("Fountain_Marble_Tree"), 0, 0, SH)
-for x, y in ((-1700, -700), (1700, -700), (-1700, 700), (1700, 700)):
+a(X("Fountain_Marble_Tree"), 0, -400, SH)
+for x, y in ((-1700, -1100), (1700, -1100), (-1700, 400), (1700, 400)):
     a(X("Banner_Tall"), x, y, SH)
 for x in range(-2000, 2400, 800):
-    a(K("Lamp_Post"), x, 0, SH)
-a(X("Stairs_Grand_Outer_800"), 1750, 0, SH, 270)
-a(X("Stairs_Grand_Outer_800"), -1750, 0, SH, 90)
+    a(K("Lamp_Post"), x, -400, SH)
+a(X("Stairs_Grand_Outer_800"), 1750, -400, SH, 270)
+a(X("Stairs_Grand_Outer_800"), -1750, -400, SH, 90)
 for x in (-1600, -800, 800, 1600):
-    a(K("Arcade_High_400"), x, IY - 220, SH)
+    a(K("Arcade_High_400"), x, 580, SH)
 
 
 def main():
@@ -274,14 +275,14 @@ def main():
         return
     big = MODE in ("hero", "cutaway", "cutawayb")
     res, smp = ((2600, 1500), 48) if big else ((1500, 860), 16)
-    lights = (((0, 2000, SH + 700), 900000), ((0, -2800, SH + 700), 900000), ((-3600, 0, SH + 900), 700000), ((0, 2200, 500), 400000),
-              ((0, 0, SH + 1500), 600000), ((-1500, 2000, SH + 500), 500000), ((1500, -2800, SH + 500), 500000))
-    cam = (12500, 15500, 9000) if CUT else (-15500, 18000, 6800)
-    tgt = (-300, 300, 2800) if CUT else (0, 0, 3000)
+    lights = (((800, 1600, SH + 700), 900000), ((800, -3200, SH + 700), 900000), ((-3600, -1600, SH + 900), 900000), ((800, 1800, 500), 400000),
+              ((0, -400, SH + 1500), 600000), ((-500, 1600, SH + 500), 500000), ((2000, -3200, SH + 500), 500000))
+    cam = (12500, 15500, 9000) if CUT else (-17000, 15000, 7500)
+    tgt = (-300, -300, 2800) if CUT else (0, -400, 3000)
     if MODE == "cutaway":
-        cam, tgt = (5500, 10000, 5200), (0, 1800, 2200)
+        cam, tgt = (6500, 9500, 5200), (800, 1800, 2200)
     if MODE == "cutawayb":
-        cam, tgt = (3500, 7500, 9500), (-1500, -800, 1800)
+        cam, tgt = (4500, 4500, 9000), (-1000, -2200, 1800)
     C.render_scene(os.path.join(OUT, {"cutawayb": "elf_castle_cutaway_b.png"}.get(MODE, "elf_castle_cutaway.png" if CUT else "elf_castle_hero.png")), pl, cam, tgt, lens=(30 if MODE == "cutaway" else 28) if CUT else 28, res=res, samples=smp,
                    lights=lights if CUT else (), sun=(2.8, (-55, 12, -30)), sky=(0.42, 0.5, 0.7, 0.8), gsize=80000, gz=-2700)
 
