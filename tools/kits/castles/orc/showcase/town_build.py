@@ -98,6 +98,7 @@ def build(layout, tribal, castle):
         ob.location = (e['x'], e['y'], e['z']); ob.rotation_euler = (0, 0, math.radians(e['rot']))
         sc = e.get('scale')
         if sc: ob.scale = tuple(sc) if isinstance(sc, (list, tuple)) else (sc,) * 3
+        ob['note'] = e.get('note', '')
         ob.name = '%s.%s' % (e['piece'], len(col.objects))
         col.objects.link(ob)
     return len(data)

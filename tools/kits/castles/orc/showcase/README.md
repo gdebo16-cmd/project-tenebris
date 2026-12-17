@@ -40,3 +40,9 @@ Timber walls: every lap board is a displaced sheet (long grain ridges, thick low
 - Castle FBX: `/mnt/project-files/castles/orc/fbx`. Tribal FBX: branch `claude/project-thread-3jqhja`, `tools/kits/orc/tribal/fbx`.
 - Layout files: metres, Blender axes, `rot` degrees CCW, optional `scale`; each entry also has an `unreal` block (cm, Y and yaw mirrored; check one piece after import).
 - Materials are the kits' stand-in shaders (Unreal swaps by slot name); ground, cobbles and plinth are showcase-only procedural shaders.
+
+
+## Update 2026-12-17: castle is now ONE joined building
+
+`fortress_layout.py` writes `castle_layout.json` (309 placements, 44 pieces): a quadrangle castle with four square corner towers, mid towers, a gatehouse range, a 4-storey keep, and ranges around an enclosed cobbled courtyard. Inside: great hall (north range: gallery, trusses, dais, grand stair), throne room (west), chapel with altar dais (east), a stair block in the gate range (switchback + spiral), and a dungeon pit with cells and a stair down. Facades and roofs are tagged `cut_*` and hidden in cutaway shots. `castle_build.py` renders: hero, cutaway_hall, cutaway_court, cutaway_chapel, dungeon (`CASTLE_SHOTS=a,b`, `quick` as last arg for 16 samples). The older walled-compound `castle_layout.py` is kept for history only.
+Town fix: cobble/earth/grass ground is a procedural mask-driven material (`ground_mats.py`); tribal house boards are longer with offset courses (no brick-checker look).

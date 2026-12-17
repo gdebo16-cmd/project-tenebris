@@ -303,22 +303,20 @@ if __name__ == '__main__':
                'extent_m': [round(ext[0], 1), round(ext[1], 1)], 'terrain': {'file': tnpy.rsplit('/', 1)[-1], 'cell_m': CELL, 'shape': [ny, nx],
                'origin_m': [round(-ext[0] / 2, 1), round(-ext[1] / 2, 1)], 'note': 'float32 rows = y (south to north), cols = x (west to east), metres'},
                'pieces': lay}, open(out, 'w'), indent=1)
-    # ground texture: lanes cobble, steep ground rock, flat earth, park grass (2x)
+    # ground class mask for ground_mats.py (R lane, G grass, B stone pad), 4x the map resolution, soft and noisy-edged so nothing looks pixelated
     sub = (slice(y0, y1), slice(x0, x1))
-    gr = ndi.binary_opening(green, iterations=2)[sub]
-    st = ndi.binary_dilation(road[sub], iterations=1) & ~bld[sub]
-    bd = ndi.binary_dilation(bld[sub], iterations=2)
-    Hh, Ww = st.shape
+    gr = ndi.binary_opening(green, iterations=2)[sub].astype(float)
+    st = (ndi.binary_dilation(road[sub], iterations=1) & ~bld[sub]).astype(float)
+    bd = ndi.binary_dilation(bld[sub], iterations=2).astype(float)
     rng = np.random.default_rng(5)
-    base = np.zeros((Hh, Ww, 3), float)
-    base[:] = (0.13, 0.095, 0.06)                                          # trodden earth / terraces between houses
-    base[bd] = (0.2, 0.19, 0.17)                                           # stone pads under houses
-    base[st] = (0.40, 0.375, 0.34)
-    base[gr] = (0.13, 0.19, 0.065)
-    big = np.kron(base, np.ones((2, 2, 1)))
-    nz = ndi.gaussian_filter(rng.normal(0, 1, big.shape[:2]), 1.2) * 2.4 + ndi.gaussian_filter(rng.normal(0, 1, big.shape[:2]), 6) * 8
-    big = np.clip(big * (1 + 0.28 * nz[..., None]), 0, 1)
-    Image.fromarray((big * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(0.6)).save(gpng)
+    def up(m):
+        z = ndi.zoom(m, 4, order=1)
+        nz_ = ndi.gaussian_filter(rng.normal(0, 1, z.shape), 5) * 3.0 + ndi.gaussian_filter(rng.normal(0, 1, z.shape), 1.5) * 0.8
+        z = ndi.gaussian_filter(z, 2.2) + 0.22 * nz_
+        return np.clip((z - 0.35) / 0.3, 0, 1)
+    R_, G_, B_ = up(st), up(gr), up(bd)
+    B_ = B_ * (1 - R_); G_ = G_ * (1 - R_) * (1 - B_)
+    Image.fromarray((np.stack([R_, G_, B_], -1) * 255).astype('uint8')).save(gpng)
     dbg = im.crop(BOX).convert('RGB'); dd = ImageDraw.Draw(dbg)
     for e in lay_h:
         if 'fp' not in e: continue

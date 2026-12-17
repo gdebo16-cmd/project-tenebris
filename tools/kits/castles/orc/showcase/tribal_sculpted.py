@@ -55,13 +55,13 @@ def grain_sheet(P, origin, ex, ey, n, w, h, seed, res=0.025):
             d = d * e - 0.012 * (1 - e)
             row.append(origin + ex * u + ey * v + n * (0.002 + d))
         rows.append(row)
+    kb = r.uniform(0.93, 1.0)                 # one tone per board: no per-quad speckle
     P._keep = True
     for j in range(ny):
         for i in range(nx):
             q = [rows[j][i], rows[j][i + 1], rows[j + 1][i + 1], rows[j + 1][i]]
             nr = (q[1] - q[0]).cross(q[3] - q[0])
-            k = r.uniform(0.9, 1.0)
-            P.shade = (k, k, k)
+            P.shade = (kb, kb, kb)
             P.quad(q if nr.dot(n) > 0 else q[::-1], 'timber')
     P._keep = False
 
@@ -73,12 +73,15 @@ def laps_sculpt(P, length, z0, z1, rot, cx, cy, off=0.0, tilt=7.0):
     Q = orc_kit.Piece('t', seed=int(cx * 5 + cy * 3 + z0 * 7) + 2)
     z, row = z0, 0
     while z < z1 - 0.05:
-        x = -length / 2 + (0.0 if row % 2 else 0.5)
+        x = -length / 2 - Q.r.uniform(0.0, 1.6)            # each course starts at a different offset: no brick bond
         h = min(0.3, z1 - z + 0.04)
         while x < length / 2 - 0.02:
-            ln = min(Q.r.uniform(0.9, 1.7), length / 2 - x)
+            ln = Q.r.uniform(1.8, 3.6)
+            if x < -length / 2:
+                ln += x + length / 2; x = -length / 2
+            ln = min(ln, length / 2 - x)
             if ln > 0.15:
-                k = Q.r.uniform(0.72, 1.0)
+                k = Q.r.uniform(0.9, 1.0)
                 c = Vector((x + ln / 2, off, z + h / 2))
                 Q.blk(tuple(c), (ln - 0.012, 0.06, h), 'timber', basis=(ax, ay, az), bevel=0.015, lump=0.004, res=1.5, wonky=0.004, chips=0.015, shade=(k, k, k))
                 org = c - ax * ((ln - 0.012) / 2) - az * (h / 2) - ay * 0.03

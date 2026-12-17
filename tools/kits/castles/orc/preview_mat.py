@@ -124,10 +124,10 @@ def mk_ext_rich(name, dark, light, scale, rough, bump, metal):
         base = ramp_(math_('ADD', math_('MULTIPLY', big, v=0.6) if False else big, math_('MULTIPLY', strata, v=0.5)),
                      [(0.25, dark), (0.5, tuple(0.5 * (a + b) for a, b in zip(dark, light))), (0.95, light)])
         base = mix_(math_('MULTIPLY', mid, v=0.35), base, col_((0.12, 0.11, 0.10)), 'MULTIPLY')       # speckle
-        vo = n.new("ShaderNodeTexVoronoi"); vo.feature = 'DISTANCE_TO_EDGE'; vo.inputs["Scale"].default_value = scale * 1.4
+        vo = n.new("ShaderNodeTexVoronoi"); vo.feature = 'DISTANCE_TO_EDGE'; vo.inputs["Scale"].default_value = scale * 0.7
         link(objc.outputs["Object"], vo.inputs["Vector"])
         crack = math_('SUBTRACT', 1.0, math_('MULTIPLY', math_('MINIMUM', vo.outputs["Distance"], v=0.07) if False else vo.outputs["Distance"], v=9.0))
-        crack = math_('MAXIMUM', crack, v=0.0); crack = math_('MULTIPLY', crack, v=0.45)
+        crack = math_('MAXIMUM', crack, v=0.0); crack = math_('MULTIPLY', crack, v=0.16)
         base = mix_(crack, base, col_((0.02, 0.02, 0.02)))
         moss_f = math_('MULTIPLY', math_('MULTIPLY', cav, v=1.6), math_('MAXIMUM', math_('SUBTRACT', fine, v=0.35), v=0.0), None) if False else math_('MULTIPLY', math_('MULTIPLY', cav, v=1.3), math_('MULTIPLY', math_('SUBTRACT', big, v=0.3), v=2.5))
         base = mix_(math_('MINIMUM', moss_f, v=0.85), base, col_((0.05, 0.1, 0.025)))

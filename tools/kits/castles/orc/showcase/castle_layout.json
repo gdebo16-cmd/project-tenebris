@@ -1,15 +1,15 @@
 {
- "units": "metres, Blender axes (x east, y north, z up, rot CCW degrees)",
+ "units": "metres, Blender axes (x east, y north, z up, rot CCW degrees); notes cut_roof / cut_wall = hidden in the cutaway shots",
  "pieces": [
   {
    "piece": "SM_OrcC_Tower_Base",
-   "x": -24.0,
+   "x": -31.5,
    "y": 0,
    "z": 0,
    "rot": 0,
    "note": "",
    "unreal": {
-    "x_cm": -2400.0,
+    "x_cm": -3150.0,
     "y_cm": 0,
     "z_cm": 0,
     "yaw": 0
@@ -17,13 +17,13 @@
   },
   {
    "piece": "SM_OrcC_Tower_Mid_Balcony",
-   "x": -24.0,
+   "x": -31.5,
    "y": 0,
    "z": 6,
    "rot": 0,
    "note": "",
    "unreal": {
-    "x_cm": -2400.0,
+    "x_cm": -3150.0,
     "y_cm": 0,
     "z_cm": 600,
     "yaw": 0
@@ -31,13 +31,13 @@
   },
   {
    "piece": "SM_OrcC_Tower_Top",
-   "x": -24.0,
+   "x": -31.5,
    "y": 0,
    "z": 12,
    "rot": 0,
    "note": "",
    "unreal": {
-    "x_cm": -2400.0,
+    "x_cm": -3150.0,
     "y_cm": 0,
     "z_cm": 1200,
     "yaw": 0
@@ -45,13 +45,13 @@
   },
   {
    "piece": "SM_OrcC_Tower_Roof_Hip",
-   "x": -24.0,
+   "x": -31.5,
    "y": 0,
    "z": 17.9,
    "rot": 0,
-   "note": "",
+   "note": " roof",
    "unreal": {
-    "x_cm": -2400.0,
+    "x_cm": -3150.0,
     "y_cm": 0,
     "z_cm": 1790.0,
     "yaw": 0
@@ -59,13 +59,13 @@
   },
   {
    "piece": "SM_OrcC_Tower_Base",
-   "x": 24.0,
+   "x": 31.5,
    "y": 0,
    "z": 0,
    "rot": 0,
    "note": "",
    "unreal": {
-    "x_cm": 2400.0,
+    "x_cm": 3150.0,
     "y_cm": 0,
     "z_cm": 0,
     "yaw": 0
@@ -73,13 +73,13 @@
   },
   {
    "piece": "SM_OrcC_Tower_Mid_Balcony",
-   "x": 24.0,
+   "x": 31.5,
    "y": 0,
    "z": 6,
    "rot": 0,
    "note": "",
    "unreal": {
-    "x_cm": 2400.0,
+    "x_cm": 3150.0,
     "y_cm": 0,
     "z_cm": 600,
     "yaw": 0
@@ -87,13 +87,13 @@
   },
   {
    "piece": "SM_OrcC_Tower_Top",
-   "x": 24.0,
+   "x": 31.5,
    "y": 0,
    "z": 12,
    "rot": 0,
    "note": "",
    "unreal": {
-    "x_cm": 2400.0,
+    "x_cm": 3150.0,
     "y_cm": 0,
     "z_cm": 1200,
     "yaw": 0
@@ -101,13 +101,13 @@
   },
   {
    "piece": "SM_OrcC_Tower_Roof_Hip",
-   "x": 24.0,
+   "x": 31.5,
    "y": 0,
    "z": 17.9,
    "rot": 0,
-   "note": "",
+   "note": " roof",
    "unreal": {
-    "x_cm": 2400.0,
+    "x_cm": 3150.0,
     "y_cm": 0,
     "z_cm": 1790.0,
     "yaw": 0
@@ -115,113 +115,281 @@
   },
   {
    "piece": "SM_OrcC_Tower_Base",
-   "x": -24.0,
-   "y": 48.0,
+   "x": -31.5,
+   "y": 56.0,
    "z": 0,
    "rot": 180,
    "note": "",
    "unreal": {
-    "x_cm": -2400.0,
-    "y_cm": -4800.0,
+    "x_cm": -3150.0,
+    "y_cm": -5600.0,
     "z_cm": 0,
     "yaw": -180
    }
   },
   {
    "piece": "SM_OrcC_Tower_Mid_Balcony",
-   "x": -24.0,
-   "y": 48.0,
+   "x": -31.5,
+   "y": 56.0,
    "z": 6,
    "rot": 180,
    "note": "",
    "unreal": {
-    "x_cm": -2400.0,
-    "y_cm": -4800.0,
+    "x_cm": -3150.0,
+    "y_cm": -5600.0,
     "z_cm": 600,
     "yaw": -180
    }
   },
   {
    "piece": "SM_OrcC_Tower_Top",
-   "x": -24.0,
-   "y": 48.0,
+   "x": -31.5,
+   "y": 56.0,
    "z": 12,
    "rot": 180,
    "note": "",
    "unreal": {
-    "x_cm": -2400.0,
-    "y_cm": -4800.0,
+    "x_cm": -3150.0,
+    "y_cm": -5600.0,
     "z_cm": 1200,
     "yaw": -180
    }
   },
   {
    "piece": "SM_OrcC_Tower_Roof_Hip",
-   "x": -24.0,
-   "y": 48.0,
+   "x": -31.5,
+   "y": 56.0,
    "z": 17.9,
    "rot": 180,
-   "note": "",
+   "note": " roof",
    "unreal": {
-    "x_cm": -2400.0,
-    "y_cm": -4800.0,
+    "x_cm": -3150.0,
+    "y_cm": -5600.0,
     "z_cm": 1790.0,
     "yaw": -180
    }
   },
   {
    "piece": "SM_OrcC_Tower_Base",
-   "x": 24.0,
-   "y": 48.0,
+   "x": 31.5,
+   "y": 56.0,
    "z": 0,
    "rot": 180,
    "note": "",
    "unreal": {
-    "x_cm": 2400.0,
-    "y_cm": -4800.0,
+    "x_cm": 3150.0,
+    "y_cm": -5600.0,
     "z_cm": 0,
     "yaw": -180
    }
   },
   {
    "piece": "SM_OrcC_Tower_Mid_Balcony",
-   "x": 24.0,
-   "y": 48.0,
+   "x": 31.5,
+   "y": 56.0,
    "z": 6,
    "rot": 180,
    "note": "",
    "unreal": {
-    "x_cm": 2400.0,
-    "y_cm": -4800.0,
+    "x_cm": 3150.0,
+    "y_cm": -5600.0,
     "z_cm": 600,
     "yaw": -180
    }
   },
   {
    "piece": "SM_OrcC_Tower_Top",
-   "x": 24.0,
-   "y": 48.0,
+   "x": 31.5,
+   "y": 56.0,
    "z": 12,
    "rot": 180,
    "note": "",
    "unreal": {
-    "x_cm": 2400.0,
-    "y_cm": -4800.0,
+    "x_cm": 3150.0,
+    "y_cm": -5600.0,
     "z_cm": 1200,
     "yaw": -180
    }
   },
   {
    "piece": "SM_OrcC_Tower_Roof_Hip",
-   "x": 24.0,
-   "y": 48.0,
+   "x": 31.5,
+   "y": 56.0,
    "z": 17.9,
+   "rot": 180,
+   "note": " roof",
+   "unreal": {
+    "x_cm": 3150.0,
+    "y_cm": -5600.0,
+    "z_cm": 1790.0,
+    "yaw": -180
+   }
+  },
+  {
+   "piece": "SM_OrcC_Tower_Base",
+   "x": -31.5,
+   "y": 28,
+   "z": 0,
+   "rot": -90,
+   "note": "",
+   "unreal": {
+    "x_cm": -3150.0,
+    "y_cm": -2800,
+    "z_cm": 0,
+    "yaw": 90
+   }
+  },
+  {
+   "piece": "SM_OrcC_Tower_Top",
+   "x": -31.5,
+   "y": 28,
+   "z": 6,
+   "rot": -90,
+   "note": "",
+   "unreal": {
+    "x_cm": -3150.0,
+    "y_cm": -2800,
+    "z_cm": 600,
+    "yaw": 90
+   }
+  },
+  {
+   "piece": "SM_OrcC_Tower_Roof_Hip",
+   "x": -31.5,
+   "y": 28,
+   "z": 11.9,
+   "rot": -90,
+   "note": " roof",
+   "unreal": {
+    "x_cm": -3150.0,
+    "y_cm": -2800,
+    "z_cm": 1190.0,
+    "yaw": 90
+   }
+  },
+  {
+   "piece": "SM_OrcC_Tower_Base",
+   "x": 31.5,
+   "y": 28,
+   "z": 0,
+   "rot": 90,
+   "note": "",
+   "unreal": {
+    "x_cm": 3150.0,
+    "y_cm": -2800,
+    "z_cm": 0,
+    "yaw": -90
+   }
+  },
+  {
+   "piece": "SM_OrcC_Tower_Top",
+   "x": 31.5,
+   "y": 28,
+   "z": 6,
+   "rot": 90,
+   "note": "",
+   "unreal": {
+    "x_cm": 3150.0,
+    "y_cm": -2800,
+    "z_cm": 600,
+    "yaw": -90
+   }
+  },
+  {
+   "piece": "SM_OrcC_Tower_Roof_Hip",
+   "x": 31.5,
+   "y": 28,
+   "z": 11.9,
+   "rot": 90,
+   "note": " roof",
+   "unreal": {
+    "x_cm": 3150.0,
+    "y_cm": -2800,
+    "z_cm": 1190.0,
+    "yaw": -90
+   }
+  },
+  {
+   "piece": "SM_OrcC_Tower_Base",
+   "x": -16,
+   "y": 56.0,
+   "z": 0,
    "rot": 180,
    "note": "",
    "unreal": {
-    "x_cm": 2400.0,
-    "y_cm": -4800.0,
-    "z_cm": 1790.0,
+    "x_cm": -1600,
+    "y_cm": -5600.0,
+    "z_cm": 0,
+    "yaw": -180
+   }
+  },
+  {
+   "piece": "SM_OrcC_Tower_Top",
+   "x": -16,
+   "y": 56.0,
+   "z": 6,
+   "rot": 180,
+   "note": "",
+   "unreal": {
+    "x_cm": -1600,
+    "y_cm": -5600.0,
+    "z_cm": 600,
+    "yaw": -180
+   }
+  },
+  {
+   "piece": "SM_OrcC_Tower_Roof_Hip",
+   "x": -16,
+   "y": 56.0,
+   "z": 11.9,
+   "rot": 180,
+   "note": " roof",
+   "unreal": {
+    "x_cm": -1600,
+    "y_cm": -5600.0,
+    "z_cm": 1190.0,
+    "yaw": -180
+   }
+  },
+  {
+   "piece": "SM_OrcC_Tower_Base",
+   "x": 4,
+   "y": 56.0,
+   "z": 0,
+   "rot": 180,
+   "note": "",
+   "unreal": {
+    "x_cm": 400,
+    "y_cm": -5600.0,
+    "z_cm": 0,
+    "yaw": -180
+   }
+  },
+  {
+   "piece": "SM_OrcC_Tower_Top",
+   "x": 4,
+   "y": 56.0,
+   "z": 6,
+   "rot": 180,
+   "note": "",
+   "unreal": {
+    "x_cm": 400,
+    "y_cm": -5600.0,
+    "z_cm": 600,
+    "yaw": -180
+   }
+  },
+  {
+   "piece": "SM_OrcC_Tower_Roof_Hip",
+   "x": 4,
+   "y": 56.0,
+   "z": 11.9,
+   "rot": 180,
+   "note": " roof",
+   "unreal": {
+    "x_cm": 400,
+    "y_cm": -5600.0,
+    "z_cm": 1190.0,
     "yaw": -180
    }
   },
@@ -282,7 +450,35 @@
    }
   },
   {
+   "piece": "SM_OrcC_Wall_Straight_4m",
+   "x": -24,
+   "y": 0,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -2400,
+    "y_cm": 0,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
    "piece": "SM_OrcC_Wall_Hoarded_4m",
+   "x": -28,
+   "y": 0,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -2800,
+    "y_cm": 0,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcC_Wall_Straight_4m",
    "x": 8,
    "y": 0,
    "z": 0.0,
@@ -296,7 +492,7 @@
    }
   },
   {
-   "piece": "SM_OrcC_Wall_Straight_4m",
+   "piece": "SM_OrcC_Wall_Skull_4m",
    "x": 12,
    "y": 0,
    "z": 0.0,
@@ -310,7 +506,7 @@
    }
   },
   {
-   "piece": "SM_OrcC_Wall_Straight_4m",
+   "piece": "SM_OrcC_Wall_Arrowslit_4m",
    "x": 16,
    "y": 0,
    "z": 0.0,
@@ -324,7 +520,7 @@
    }
   },
   {
-   "piece": "SM_OrcC_Wall_Skull_4m",
+   "piece": "SM_OrcC_Wall_Buttress_4m",
    "x": 20,
    "y": 0,
    "z": 0.0,
@@ -332,6 +528,34 @@
    "note": "",
    "unreal": {
     "x_cm": 2000,
+    "y_cm": 0,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcC_Wall_Straight_4m",
+   "x": 24,
+   "y": 0,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": 2400,
+    "y_cm": 0,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcC_Wall_Hoarded_4m",
+   "x": 28,
+   "y": 0,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": 2800,
     "y_cm": 0,
     "z_cm": 0.0,
     "yaw": -0.0
@@ -422,70 +646,98 @@
    }
   },
   {
-   "piece": "SM_OrcC_Wall_Arrowslit_4m",
-   "x": -24.0,
+   "piece": "SM_OrcC_Wall_Straight_4m",
+   "x": -31.5,
    "y": 4,
    "z": 0,
    "rot": -90,
    "note": "",
    "unreal": {
-    "x_cm": -2400.0,
+    "x_cm": -3150.0,
     "y_cm": -400,
     "z_cm": 0,
     "yaw": 90
    }
   },
   {
-   "piece": "SM_OrcC_Wall_Buttress_4m",
-   "x": -24.0,
+   "piece": "SM_OrcC_Wall_Skull_4m",
+   "x": -31.5,
    "y": 8,
    "z": 0,
    "rot": -90,
    "note": "",
    "unreal": {
-    "x_cm": -2400.0,
+    "x_cm": -3150.0,
     "y_cm": -800,
     "z_cm": 0,
     "yaw": 90
    }
   },
   {
-   "piece": "SM_OrcC_Wall_Hoarded_4m",
-   "x": -24.0,
+   "piece": "SM_OrcC_Wall_Arrowslit_4m",
+   "x": -31.5,
    "y": 12,
    "z": 0,
    "rot": -90,
    "note": "",
    "unreal": {
-    "x_cm": -2400.0,
+    "x_cm": -3150.0,
     "y_cm": -1200,
     "z_cm": 0,
     "yaw": 90
    }
   },
   {
-   "piece": "SM_OrcC_Wall_Straight_4m",
-   "x": -24.0,
-   "y": 28,
+   "piece": "SM_OrcC_Wall_Buttress_4m",
+   "x": -31.5,
+   "y": 16,
    "z": 0,
    "rot": -90,
    "note": "",
    "unreal": {
-    "x_cm": -2400.0,
-    "y_cm": -2800,
+    "x_cm": -3150.0,
+    "y_cm": -1600,
     "z_cm": 0,
     "yaw": 90
    }
   },
   {
    "piece": "SM_OrcC_Wall_Straight_4m",
-   "x": -24.0,
+   "x": -31.5,
+   "y": 20,
+   "z": 0,
+   "rot": -90,
+   "note": "",
+   "unreal": {
+    "x_cm": -3150.0,
+    "y_cm": -2000,
+    "z_cm": 0,
+    "yaw": 90
+   }
+  },
+  {
+   "piece": "SM_OrcC_Wall_Hoarded_4m",
+   "x": -31.5,
+   "y": 24,
+   "z": 0,
+   "rot": -90,
+   "note": "",
+   "unreal": {
+    "x_cm": -3150.0,
+    "y_cm": -2400,
+    "z_cm": 0,
+    "yaw": 90
+   }
+  },
+  {
+   "piece": "SM_OrcC_Wall_Straight_4m",
+   "x": -31.5,
    "y": 32,
    "z": 0,
    "rot": -90,
    "note": "",
    "unreal": {
-    "x_cm": -2400.0,
+    "x_cm": -3150.0,
     "y_cm": -3200,
     "z_cm": 0,
     "yaw": 90
@@ -493,13 +745,13 @@
   },
   {
    "piece": "SM_OrcC_Wall_Skull_4m",
-   "x": -24.0,
+   "x": -31.5,
    "y": 36,
    "z": 0,
    "rot": -90,
    "note": "",
    "unreal": {
-    "x_cm": -2400.0,
+    "x_cm": -3150.0,
     "y_cm": -3600,
     "z_cm": 0,
     "yaw": 90
@@ -507,13 +759,13 @@
   },
   {
    "piece": "SM_OrcC_Wall_Arrowslit_4m",
-   "x": -24.0,
+   "x": -31.5,
    "y": 40,
    "z": 0,
    "rot": -90,
    "note": "",
    "unreal": {
-    "x_cm": -2400.0,
+    "x_cm": -3150.0,
     "y_cm": -4000,
     "z_cm": 0,
     "yaw": 90
@@ -521,238 +773,266 @@
   },
   {
    "piece": "SM_OrcC_Wall_Buttress_4m",
-   "x": -24.0,
+   "x": -31.5,
    "y": 44,
    "z": 0,
    "rot": -90,
    "note": "",
    "unreal": {
-    "x_cm": -2400.0,
+    "x_cm": -3150.0,
     "y_cm": -4400,
     "z_cm": 0,
     "yaw": 90
    }
   },
   {
-   "piece": "SM_OrcC_Stair_Wall_12m",
-   "x": -24.0,
-   "y": 26.0,
+   "piece": "SM_OrcC_Wall_Straight_4m",
+   "x": -31.5,
+   "y": 48,
    "z": 0,
    "rot": -90,
-   "note": "wall-walk stair",
+   "note": "",
    "unreal": {
-    "x_cm": -2400.0,
-    "y_cm": -2600.0,
+    "x_cm": -3150.0,
+    "y_cm": -4800,
     "z_cm": 0,
     "yaw": 90
    }
   },
   {
    "piece": "SM_OrcC_Wall_Hoarded_4m",
-   "x": 24.0,
+   "x": -31.5,
+   "y": 52,
+   "z": 0,
+   "rot": -90,
+   "note": "",
+   "unreal": {
+    "x_cm": -3150.0,
+    "y_cm": -5200,
+    "z_cm": 0,
+    "yaw": 90
+   }
+  },
+  {
+   "piece": "SM_OrcC_Wall_Straight_4m",
+   "x": 31.5,
    "y": 4,
    "z": 0,
    "rot": 90,
    "note": "",
    "unreal": {
-    "x_cm": 2400.0,
+    "x_cm": 3150.0,
     "y_cm": -400,
     "z_cm": 0,
     "yaw": -90
    }
   },
   {
-   "piece": "SM_OrcC_Wall_Straight_4m",
-   "x": 24.0,
+   "piece": "SM_OrcC_Wall_Skull_4m",
+   "x": 31.5,
    "y": 8,
    "z": 0,
    "rot": 90,
    "note": "",
    "unreal": {
-    "x_cm": 2400.0,
+    "x_cm": 3150.0,
     "y_cm": -800,
     "z_cm": 0,
     "yaw": -90
    }
   },
   {
-   "piece": "SM_OrcC_Wall_Straight_4m",
-   "x": 24.0,
+   "piece": "SM_OrcC_Wall_Arrowslit_4m",
+   "x": 31.5,
    "y": 12,
    "z": 0,
    "rot": 90,
    "note": "",
    "unreal": {
-    "x_cm": 2400.0,
+    "x_cm": 3150.0,
     "y_cm": -1200,
     "z_cm": 0,
     "yaw": -90
    }
   },
   {
-   "piece": "SM_OrcC_Wall_Skull_4m",
-   "x": 24.0,
-   "y": 28,
-   "z": 0,
-   "rot": 90,
-   "note": "",
-   "unreal": {
-    "x_cm": 2400.0,
-    "y_cm": -2800,
-    "z_cm": 0,
-    "yaw": -90
-   }
-  },
-  {
-   "piece": "SM_OrcC_Wall_Arrowslit_4m",
-   "x": 24.0,
-   "y": 32,
-   "z": 0,
-   "rot": 90,
-   "note": "",
-   "unreal": {
-    "x_cm": 2400.0,
-    "y_cm": -3200,
-    "z_cm": 0,
-    "yaw": -90
-   }
-  },
-  {
    "piece": "SM_OrcC_Wall_Buttress_4m",
-   "x": 24.0,
-   "y": 36,
+   "x": 31.5,
+   "y": 16,
    "z": 0,
    "rot": 90,
    "note": "",
    "unreal": {
-    "x_cm": 2400.0,
-    "y_cm": -3600,
+    "x_cm": 3150.0,
+    "y_cm": -1600,
+    "z_cm": 0,
+    "yaw": -90
+   }
+  },
+  {
+   "piece": "SM_OrcC_Wall_Straight_4m",
+   "x": 31.5,
+   "y": 20,
+   "z": 0,
+   "rot": 90,
+   "note": "",
+   "unreal": {
+    "x_cm": 3150.0,
+    "y_cm": -2000,
     "z_cm": 0,
     "yaw": -90
    }
   },
   {
    "piece": "SM_OrcC_Wall_Hoarded_4m",
-   "x": 24.0,
+   "x": 31.5,
+   "y": 24,
+   "z": 0,
+   "rot": 90,
+   "note": "",
+   "unreal": {
+    "x_cm": 3150.0,
+    "y_cm": -2400,
+    "z_cm": 0,
+    "yaw": -90
+   }
+  },
+  {
+   "piece": "SM_OrcC_Wall_Straight_4m",
+   "x": 31.5,
+   "y": 32,
+   "z": 0,
+   "rot": 90,
+   "note": "",
+   "unreal": {
+    "x_cm": 3150.0,
+    "y_cm": -3200,
+    "z_cm": 0,
+    "yaw": -90
+   }
+  },
+  {
+   "piece": "SM_OrcC_Wall_Skull_4m",
+   "x": 31.5,
+   "y": 36,
+   "z": 0,
+   "rot": 90,
+   "note": "",
+   "unreal": {
+    "x_cm": 3150.0,
+    "y_cm": -3600,
+    "z_cm": 0,
+    "yaw": -90
+   }
+  },
+  {
+   "piece": "SM_OrcC_Wall_Arrowslit_4m",
+   "x": 31.5,
    "y": 40,
    "z": 0,
    "rot": 90,
    "note": "",
    "unreal": {
-    "x_cm": 2400.0,
+    "x_cm": 3150.0,
     "y_cm": -4000,
     "z_cm": 0,
     "yaw": -90
    }
   },
   {
-   "piece": "SM_OrcC_Wall_Straight_4m",
-   "x": 24.0,
+   "piece": "SM_OrcC_Wall_Buttress_4m",
+   "x": 31.5,
    "y": 44,
    "z": 0,
    "rot": 90,
    "note": "",
    "unreal": {
-    "x_cm": 2400.0,
+    "x_cm": 3150.0,
     "y_cm": -4400,
     "z_cm": 0,
     "yaw": -90
    }
   },
   {
-   "piece": "SM_OrcC_Stair_Wall_12m",
-   "x": 24.0,
-   "y": 13.8,
+   "piece": "SM_OrcC_Wall_Straight_4m",
+   "x": 31.5,
+   "y": 48,
    "z": 0,
    "rot": 90,
-   "note": "wall-walk stair",
+   "note": "",
    "unreal": {
-    "x_cm": 2400.0,
-    "y_cm": -1380.0,
+    "x_cm": 3150.0,
+    "y_cm": -4800,
+    "z_cm": 0,
+    "yaw": -90
+   }
+  },
+  {
+   "piece": "SM_OrcC_Wall_Hoarded_4m",
+   "x": 31.5,
+   "y": 52,
+   "z": 0,
+   "rot": 90,
+   "note": "",
+   "unreal": {
+    "x_cm": 3150.0,
+    "y_cm": -5200,
     "z_cm": 0,
     "yaw": -90
    }
   },
   {
    "piece": "SM_OrcC_Wall_Straight_4m",
+   "x": -28,
+   "y": 56.0,
+   "z": 0,
+   "rot": 180,
+   "note": "",
+   "unreal": {
+    "x_cm": -2800,
+    "y_cm": -5600.0,
+    "z_cm": 0,
+    "yaw": -180
+   }
+  },
+  {
+   "piece": "SM_OrcC_Wall_Skull_4m",
+   "x": -24,
+   "y": 56.0,
+   "z": 0,
+   "rot": 180,
+   "note": "",
+   "unreal": {
+    "x_cm": -2400,
+    "y_cm": -5600.0,
+    "z_cm": 0,
+    "yaw": -180
+   }
+  },
+  {
+   "piece": "SM_OrcC_Wall_Arrowslit_4m",
    "x": -20,
-   "y": 48.0,
+   "y": 56.0,
    "z": 0,
    "rot": 180,
    "note": "",
    "unreal": {
     "x_cm": -2000,
-    "y_cm": -4800.0,
-    "z_cm": 0,
-    "yaw": -180
-   }
-  },
-  {
-   "piece": "SM_OrcC_Wall_Skull_4m",
-   "x": -16,
-   "y": 48.0,
-   "z": 0,
-   "rot": 180,
-   "note": "",
-   "unreal": {
-    "x_cm": -1600,
-    "y_cm": -4800.0,
-    "z_cm": 0,
-    "yaw": -180
-   }
-  },
-  {
-   "piece": "SM_OrcC_Wall_Arrowslit_4m",
-   "x": -12,
-   "y": 48.0,
-   "z": 0,
-   "rot": 180,
-   "note": "",
-   "unreal": {
-    "x_cm": -1200,
-    "y_cm": -4800.0,
+    "y_cm": -5600.0,
     "z_cm": 0,
     "yaw": -180
    }
   },
   {
    "piece": "SM_OrcC_Wall_Buttress_4m",
-   "x": 12,
-   "y": 48.0,
+   "x": -12,
+   "y": 56.0,
    "z": 0,
    "rot": 180,
    "note": "",
    "unreal": {
-    "x_cm": 1200,
-    "y_cm": -4800.0,
-    "z_cm": 0,
-    "yaw": -180
-   }
-  },
-  {
-   "piece": "SM_OrcC_Wall_Hoarded_4m",
-   "x": 16,
-   "y": 48.0,
-   "z": 0,
-   "rot": 180,
-   "note": "",
-   "unreal": {
-    "x_cm": 1600,
-    "y_cm": -4800.0,
-    "z_cm": 0,
-    "yaw": -180
-   }
-  },
-  {
-   "piece": "SM_OrcC_Wall_Straight_4m",
-   "x": 20,
-   "y": 48.0,
-   "z": 0,
-   "rot": 180,
-   "note": "",
-   "unreal": {
-    "x_cm": 2000,
-    "y_cm": -4800.0,
+    "x_cm": -1200,
+    "y_cm": -5600.0,
     "z_cm": 0,
     "yaw": -180
    }
@@ -760,925 +1040,3351 @@
   {
    "piece": "SM_OrcC_Wall_Straight_4m",
    "x": -8,
-   "y": 48.0,
+   "y": 56.0,
    "z": 0,
    "rot": 180,
    "note": "",
    "unreal": {
     "x_cm": -800,
-    "y_cm": -4800.0,
+    "y_cm": -5600.0,
+    "z_cm": 0,
+    "yaw": -180
+   }
+  },
+  {
+   "piece": "SM_OrcC_Wall_Hoarded_4m",
+   "x": -4,
+   "y": 56.0,
+   "z": 0,
+   "rot": 180,
+   "note": "",
+   "unreal": {
+    "x_cm": -400,
+    "y_cm": -5600.0,
+    "z_cm": 0,
+    "yaw": -180
+   }
+  },
+  {
+   "piece": "SM_OrcC_Wall_Straight_4m",
+   "x": 0,
+   "y": 56.0,
+   "z": 0,
+   "rot": 180,
+   "note": "",
+   "unreal": {
+    "x_cm": 0,
+    "y_cm": -5600.0,
     "z_cm": 0,
     "yaw": -180
    }
   },
   {
    "piece": "SM_OrcC_Wall_Skull_4m",
-   "x": -4,
-   "y": 48.0,
+   "x": 8,
+   "y": 56.0,
    "z": 0,
    "rot": 180,
    "note": "",
    "unreal": {
-    "x_cm": -400,
-    "y_cm": -4800.0,
+    "x_cm": 800,
+    "y_cm": -5600.0,
     "z_cm": 0,
     "yaw": -180
    }
   },
   {
    "piece": "SM_OrcC_Wall_Arrowslit_4m",
-   "x": 4,
-   "y": 48.0,
+   "x": 12,
+   "y": 56.0,
    "z": 0,
    "rot": 180,
    "note": "",
    "unreal": {
-    "x_cm": 400,
-    "y_cm": -4800.0,
+    "x_cm": 1200,
+    "y_cm": -5600.0,
     "z_cm": 0,
     "yaw": -180
    }
   },
   {
    "piece": "SM_OrcC_Wall_Buttress_4m",
-   "x": 8,
-   "y": 48.0,
+   "x": 16,
+   "y": 56.0,
    "z": 0,
    "rot": 180,
    "note": "",
    "unreal": {
-    "x_cm": 800,
-    "y_cm": -4800.0,
+    "x_cm": 1600,
+    "y_cm": -5600.0,
+    "z_cm": 0,
+    "yaw": -180
+   }
+  },
+  {
+   "piece": "SM_OrcC_Wall_Straight_4m",
+   "x": 20,
+   "y": 56.0,
+   "z": 0,
+   "rot": 180,
+   "note": "",
+   "unreal": {
+    "x_cm": 2000,
+    "y_cm": -5600.0,
+    "z_cm": 0,
+    "yaw": -180
+   }
+  },
+  {
+   "piece": "SM_OrcC_Wall_Hoarded_4m",
+   "x": 24,
+   "y": 56.0,
+   "z": 0,
+   "rot": 180,
+   "note": "",
+   "unreal": {
+    "x_cm": 2400,
+    "y_cm": -5600.0,
     "z_cm": 0,
     "yaw": -180
    }
   },
   {
    "piece": "SM_OrcC_Wall_Postern_4m",
-   "x": 0,
-   "y": 48.0,
+   "x": 28,
+   "y": 56.0,
    "z": 0,
    "rot": 180,
    "note": "",
    "unreal": {
-    "x_cm": 0,
-    "y_cm": -4800.0,
+    "x_cm": 2800,
+    "y_cm": -5600.0,
     "z_cm": 0,
     "yaw": -180
    }
   },
   {
-   "piece": "SM_OrcC_Keep_Base_12x12",
+   "piece": "SM_OrcC_Wall_Straight_4m",
+   "x": -16,
+   "y": 14.0,
+   "z": 0,
+   "rot": 180,
+   "note": "facade south",
+   "unreal": {
+    "x_cm": -1600,
+    "y_cm": -1400.0,
+    "z_cm": 0,
+    "yaw": -180
+   }
+  },
+  {
+   "piece": "SM_OrcC_Wall_Skull_4m",
+   "x": -12,
+   "y": 14.0,
+   "z": 0,
+   "rot": 180,
+   "note": "facade south",
+   "unreal": {
+    "x_cm": -1200,
+    "y_cm": -1400.0,
+    "z_cm": 0,
+    "yaw": -180
+   }
+  },
+  {
+   "piece": "SM_OrcC_Wall_Arrowslit_4m",
+   "x": -8,
+   "y": 14.0,
+   "z": 0,
+   "rot": 180,
+   "note": "facade south",
+   "unreal": {
+    "x_cm": -800,
+    "y_cm": -1400.0,
+    "z_cm": 0,
+    "yaw": -180
+   }
+  },
+  {
+   "piece": "SM_OrcC_Wall_Buttress_4m",
+   "x": -4,
+   "y": 14.0,
+   "z": 0,
+   "rot": 180,
+   "note": "facade south",
+   "unreal": {
+    "x_cm": -400,
+    "y_cm": -1400.0,
+    "z_cm": 0,
+    "yaw": -180
+   }
+  },
+  {
+   "piece": "SM_OrcC_Wall_Straight_4m",
    "x": 0,
-   "y": 35.0,
+   "y": 14.0,
+   "z": 0,
+   "rot": 180,
+   "note": "facade south",
+   "unreal": {
+    "x_cm": 0,
+    "y_cm": -1400.0,
+    "z_cm": 0,
+    "yaw": -180
+   }
+  },
+  {
+   "piece": "SM_OrcC_Wall_Hoarded_4m",
+   "x": 4,
+   "y": 14.0,
+   "z": 0,
+   "rot": 180,
+   "note": "facade south",
+   "unreal": {
+    "x_cm": 400,
+    "y_cm": -1400.0,
+    "z_cm": 0,
+    "yaw": -180
+   }
+  },
+  {
+   "piece": "SM_OrcC_Wall_Straight_4m",
+   "x": 8,
+   "y": 14.0,
+   "z": 0,
+   "rot": 180,
+   "note": "facade south",
+   "unreal": {
+    "x_cm": 800,
+    "y_cm": -1400.0,
+    "z_cm": 0,
+    "yaw": -180
+   }
+  },
+  {
+   "piece": "SM_OrcC_Wall_Skull_4m",
+   "x": 12,
+   "y": 14.0,
+   "z": 0,
+   "rot": 180,
+   "note": "facade south",
+   "unreal": {
+    "x_cm": 1200,
+    "y_cm": -1400.0,
+    "z_cm": 0,
+    "yaw": -180
+   }
+  },
+  {
+   "piece": "SM_OrcC_Wall_Arrowslit_4m",
+   "x": 16,
+   "y": 14.0,
+   "z": 0,
+   "rot": 180,
+   "note": "facade south",
+   "unreal": {
+    "x_cm": 1600,
+    "y_cm": -1400.0,
+    "z_cm": 0,
+    "yaw": -180
+   }
+  },
+  {
+   "piece": "SM_OrcC_Wall_Buttress_4m",
+   "x": -16,
+   "y": 42.0,
+   "z": 0,
+   "rot": 0,
+   "note": "cut_wall facade north",
+   "unreal": {
+    "x_cm": -1600,
+    "y_cm": -4200.0,
+    "z_cm": 0,
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "SM_OrcC_Wall_Straight_4m",
+   "x": -12,
+   "y": 42.0,
+   "z": 0,
+   "rot": 0,
+   "note": "cut_wall facade north",
+   "unreal": {
+    "x_cm": -1200,
+    "y_cm": -4200.0,
+    "z_cm": 0,
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "SM_OrcC_Wall_Hoarded_4m",
+   "x": -8,
+   "y": 42.0,
+   "z": 0,
+   "rot": 0,
+   "note": "cut_wall facade north",
+   "unreal": {
+    "x_cm": -800,
+    "y_cm": -4200.0,
+    "z_cm": 0,
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "SM_OrcC_Wall_Straight_4m",
+   "x": -4,
+   "y": 42.0,
+   "z": 0,
+   "rot": 0,
+   "note": "cut_wall facade north",
+   "unreal": {
+    "x_cm": -400,
+    "y_cm": -4200.0,
+    "z_cm": 0,
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "SM_OrcC_Wall_Skull_4m",
+   "x": 0,
+   "y": 42.0,
+   "z": 0,
+   "rot": 0,
+   "note": "cut_wall facade north",
+   "unreal": {
+    "x_cm": 0,
+    "y_cm": -4200.0,
+    "z_cm": 0,
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "SM_OrcC_Wall_Arrowslit_4m",
+   "x": 4,
+   "y": 42.0,
+   "z": 0,
+   "rot": 0,
+   "note": "cut_wall facade north",
+   "unreal": {
+    "x_cm": 400,
+    "y_cm": -4200.0,
+    "z_cm": 0,
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "SM_OrcC_Wall_Buttress_4m",
+   "x": -17.5,
+   "y": 18,
+   "z": 0,
+   "rot": 90,
+   "note": "cut_wall facade west",
+   "unreal": {
+    "x_cm": -1750.0,
+    "y_cm": -1800,
+    "z_cm": 0,
+    "yaw": -90
+   }
+  },
+  {
+   "piece": "SM_OrcC_Wall_Straight_4m",
+   "x": -17.5,
+   "y": 22,
+   "z": 0,
+   "rot": 90,
+   "note": "cut_wall facade west",
+   "unreal": {
+    "x_cm": -1750.0,
+    "y_cm": -2200,
+    "z_cm": 0,
+    "yaw": -90
+   }
+  },
+  {
+   "piece": "SM_OrcC_Wall_Hoarded_4m",
+   "x": -17.5,
+   "y": 26,
+   "z": 0,
+   "rot": 90,
+   "note": "cut_wall facade west",
+   "unreal": {
+    "x_cm": -1750.0,
+    "y_cm": -2600,
+    "z_cm": 0,
+    "yaw": -90
+   }
+  },
+  {
+   "piece": "SM_OrcC_Wall_Straight_4m",
+   "x": -17.5,
+   "y": 30,
+   "z": 0,
+   "rot": 90,
+   "note": "cut_wall facade west",
+   "unreal": {
+    "x_cm": -1750.0,
+    "y_cm": -3000,
+    "z_cm": 0,
+    "yaw": -90
+   }
+  },
+  {
+   "piece": "SM_OrcC_Wall_Skull_4m",
+   "x": -17.5,
+   "y": 34,
+   "z": 0,
+   "rot": 90,
+   "note": "cut_wall facade west",
+   "unreal": {
+    "x_cm": -1750.0,
+    "y_cm": -3400,
+    "z_cm": 0,
+    "yaw": -90
+   }
+  },
+  {
+   "piece": "SM_OrcC_Wall_Arrowslit_4m",
+   "x": -17.5,
+   "y": 38,
+   "z": 0,
+   "rot": 90,
+   "note": "cut_wall facade west",
+   "unreal": {
+    "x_cm": -1750.0,
+    "y_cm": -3800,
+    "z_cm": 0,
+    "yaw": -90
+   }
+  },
+  {
+   "piece": "SM_OrcC_Wall_Buttress_4m",
+   "x": 17.5,
+   "y": 18,
+   "z": 0,
+   "rot": -90,
+   "note": "cut_wall facade east",
+   "unreal": {
+    "x_cm": 1750.0,
+    "y_cm": -1800,
+    "z_cm": 0,
+    "yaw": 90
+   }
+  },
+  {
+   "piece": "SM_OrcC_Wall_Straight_4m",
+   "x": 17.5,
+   "y": 22,
+   "z": 0,
+   "rot": -90,
+   "note": "cut_wall facade east",
+   "unreal": {
+    "x_cm": 1750.0,
+    "y_cm": -2200,
+    "z_cm": 0,
+    "yaw": 90
+   }
+  },
+  {
+   "piece": "SM_OrcC_Wall_Hoarded_4m",
+   "x": 17.5,
+   "y": 26,
+   "z": 0,
+   "rot": -90,
+   "note": "cut_wall facade east",
+   "unreal": {
+    "x_cm": 1750.0,
+    "y_cm": -2600,
+    "z_cm": 0,
+    "yaw": 90
+   }
+  },
+  {
+   "piece": "SM_OrcC_Wall_Straight_4m",
+   "x": 17.5,
+   "y": 30,
+   "z": 0,
+   "rot": -90,
+   "note": "cut_wall facade east",
+   "unreal": {
+    "x_cm": 1750.0,
+    "y_cm": -3000,
+    "z_cm": 0,
+    "yaw": 90
+   }
+  },
+  {
+   "piece": "SM_OrcC_Wall_Skull_4m",
+   "x": 17.5,
+   "y": 34,
+   "z": 0,
+   "rot": -90,
+   "note": "cut_wall facade east",
+   "unreal": {
+    "x_cm": 1750.0,
+    "y_cm": -3400,
+    "z_cm": 0,
+    "yaw": 90
+   }
+  },
+  {
+   "piece": "SM_OrcC_Keep_Base_12x12",
+   "x": 23.5,
+   "y": 48.0,
    "z": 0.0,
    "rot": 0.0,
    "note": "",
    "unreal": {
-    "x_cm": 0,
-    "y_cm": -3500.0,
+    "x_cm": 2350.0,
+    "y_cm": -4800.0,
     "z_cm": 0.0,
     "yaw": -0.0
    }
   },
   {
    "piece": "SM_OrcC_Keep_Mid_12x12",
-   "x": 0,
-   "y": 35.0,
+   "x": 23.5,
+   "y": 48.0,
    "z": 6,
    "rot": 0.0,
    "note": "",
    "unreal": {
-    "x_cm": 0,
-    "y_cm": -3500.0,
+    "x_cm": 2350.0,
+    "y_cm": -4800.0,
     "z_cm": 600,
     "yaw": -0.0
    }
   },
   {
    "piece": "SM_OrcC_Keep_Mid_12x12",
-   "x": 0,
-   "y": 35.0,
+   "x": 23.5,
+   "y": 48.0,
    "z": 12,
    "rot": 0.0,
    "note": "",
    "unreal": {
-    "x_cm": 0,
-    "y_cm": -3500.0,
+    "x_cm": 2350.0,
+    "y_cm": -4800.0,
     "z_cm": 1200,
     "yaw": -0.0
    }
   },
   {
    "piece": "SM_OrcC_Keep_Top_12x12",
-   "x": 0,
-   "y": 35.0,
+   "x": 23.5,
+   "y": 48.0,
    "z": 18,
    "rot": 0.0,
    "note": "",
    "unreal": {
-    "x_cm": 0,
-    "y_cm": -3500.0,
+    "x_cm": 2350.0,
+    "y_cm": -4800.0,
     "z_cm": 1800,
     "yaw": -0.0
    }
   },
   {
    "piece": "SM_OrcC_Keep_Roof_Hip_14x14",
-   "x": 0,
-   "y": 35.0,
+   "x": 23.5,
+   "y": 48.0,
    "z": 23.85,
    "rot": 0.0,
    "note": "",
    "unreal": {
-    "x_cm": 0,
-    "y_cm": -3500.0,
+    "x_cm": 2350.0,
+    "y_cm": -4800.0,
     "z_cm": 2385.0,
     "yaw": -0.0
    }
   },
   {
    "piece": "SM_OrcC_Keep_Steps_6m",
-   "x": 0,
-   "y": 26.2,
+   "x": 19.5,
+   "y": 39.2,
    "z": 0,
-   "rot": 0.0,
+   "rot": 0,
    "note": "",
    "unreal": {
-    "x_cm": 0,
-    "y_cm": -2620.0,
+    "x_cm": 1950.0,
+    "y_cm": -3920.0,
     "z_cm": 0,
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "SM_OrcC_Keep_Corner_Turret_3m",
+   "x": 16.6,
+   "y": 41.1,
+   "z": 21.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": 1660.0,
+    "y_cm": -4110.0,
+    "z_cm": 2100.0,
     "yaw": -0.0
    }
   },
   {
+   "piece": "SM_OrcC_Keep_Corner_Turret_3m",
+   "x": 30.4,
+   "y": 41.1,
+   "z": 21.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": 3040.0,
+    "y_cm": -4110.0,
+    "z_cm": 2100.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcC_Roof_Gable_10x13",
+   "x": -24.6,
+   "y": 22.0,
+   "z": 8.0,
+   "rot": 0,
+   "note": "cut_roof",
+   "scale": [
+    1.13,
+    1.0,
+    1.13
+   ],
+   "unreal": {
+    "x_cm": -2460.0,
+    "y_cm": -2200.0,
+    "z_cm": 800.0,
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "SM_OrcC_Roof_Gable_10x13",
+   "x": -24.6,
+   "y": 35.0,
+   "z": 8.0,
+   "rot": 0,
+   "note": "cut_roof",
+   "scale": [
+    1.13,
+    1.0,
+    1.13
+   ],
+   "unreal": {
+    "x_cm": -2460.0,
+    "y_cm": -3500.0,
+    "z_cm": 800.0,
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "SM_OrcC_Roof_Gable_10x13",
+   "x": 24.6,
+   "y": 21.75,
+   "z": 8.0,
+   "rot": 0,
+   "note": "cut_roof",
+   "scale": [
+    1.13,
+    0.962,
+    1.13
+   ],
+   "unreal": {
+    "x_cm": 2460.0,
+    "y_cm": -2175.0,
+    "z_cm": 800.0,
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "SM_OrcC_Roof_Gable_10x13",
+   "x": 24.6,
+   "y": 34.25,
+   "z": 8.0,
+   "rot": 0,
+   "note": "cut_roof",
+   "scale": [
+    1.13,
+    0.962,
+    1.13
+   ],
+   "unreal": {
+    "x_cm": 2460.0,
+    "y_cm": -3425.0,
+    "z_cm": 800.0,
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "SM_OrcC_Roof_Gable_10x13",
+   "x": -23.688,
+   "y": 48.2,
+   "z": 8.0,
+   "rot": 90,
+   "note": "cut_roof",
+   "scale": [
+    1.13,
+    0.894,
+    1.13
+   ],
+   "unreal": {
+    "x_cm": -2368.8,
+    "y_cm": -4820.0,
+    "z_cm": 800.0,
+    "yaw": -90
+   }
+  },
+  {
+   "piece": "SM_OrcC_Roof_Gable_10x13",
+   "x": -12.062,
+   "y": 48.2,
+   "z": 8.0,
+   "rot": 90,
+   "note": "cut_roof",
+   "scale": [
+    1.13,
+    0.894,
+    1.13
+   ],
+   "unreal": {
+    "x_cm": -1206.2,
+    "y_cm": -4820.0,
+    "z_cm": 800.0,
+    "yaw": -90
+   }
+  },
+  {
+   "piece": "SM_OrcC_Roof_Gable_10x13",
+   "x": -0.438,
+   "y": 48.2,
+   "z": 8.0,
+   "rot": 90,
+   "note": "cut_roof",
+   "scale": [
+    1.13,
+    0.894,
+    1.13
+   ],
+   "unreal": {
+    "x_cm": -43.8,
+    "y_cm": -4820.0,
+    "z_cm": 800.0,
+    "yaw": -90
+   }
+  },
+  {
+   "piece": "SM_OrcC_Roof_Gable_10x13",
+   "x": 11.188,
+   "y": 48.2,
+   "z": 8.0,
+   "rot": 90,
+   "note": "cut_roof",
+   "scale": [
+    1.13,
+    0.894,
+    1.13
+   ],
+   "unreal": {
+    "x_cm": 1118.8,
+    "y_cm": -4820.0,
+    "z_cm": 800.0,
+    "yaw": -90
+   }
+  },
+  {
+   "piece": "SM_OrcC_Roof_Gable_10x13",
+   "x": -23.875,
+   "y": 7.2,
+   "z": 8.0,
+   "rot": 90,
+   "note": "cut_roof",
+   "scale": [
+    1.13,
+    0.865,
+    1.13
+   ],
+   "unreal": {
+    "x_cm": -2387.5,
+    "y_cm": -720.0,
+    "z_cm": 800.0,
+    "yaw": -90
+   }
+  },
+  {
+   "piece": "SM_OrcC_Roof_Gable_10x13",
+   "x": -12.625,
+   "y": 7.2,
+   "z": 8.0,
+   "rot": 90,
+   "note": "cut_roof",
+   "scale": [
+    1.13,
+    0.865,
+    1.13
+   ],
+   "unreal": {
+    "x_cm": -1262.5,
+    "y_cm": -720.0,
+    "z_cm": 800.0,
+    "yaw": -90
+   }
+  },
+  {
+   "piece": "SM_OrcC_Roof_Gable_10x13",
+   "x": 12.625,
+   "y": 7.2,
+   "z": 8.0,
+   "rot": 90,
+   "note": "cut_roof",
+   "scale": [
+    1.13,
+    0.865,
+    1.13
+   ],
+   "unreal": {
+    "x_cm": 1262.5,
+    "y_cm": -720.0,
+    "z_cm": 800.0,
+    "yaw": -90
+   }
+  },
+  {
+   "piece": "SM_OrcC_Roof_Gable_10x13",
+   "x": 23.875,
+   "y": 7.2,
+   "z": 8.0,
+   "rot": 90,
+   "note": "cut_roof",
+   "scale": [
+    1.13,
+    0.865,
+    1.13
+   ],
+   "unreal": {
+    "x_cm": 2387.5,
+    "y_cm": -720.0,
+    "z_cm": 800.0,
+    "yaw": -90
+   }
+  },
+  {
    "piece": "SM_OrcCI_Floor_Flagstone_4x4",
-   "x": -19.0,
-   "y": 16.0,
+   "x": -27.5,
+   "y": 45,
    "z": 0.0,
    "rot": 0.0,
    "note": "",
    "unreal": {
-    "x_cm": -1900.0,
-    "y_cm": -1600.0,
+    "x_cm": -2750.0,
+    "y_cm": -4500,
     "z_cm": 0.0,
     "yaw": -0.0
    }
   },
   {
    "piece": "SM_OrcCI_Floor_Flagstone_4x4",
-   "x": -19.0,
-   "y": 20.0,
+   "x": -27.5,
+   "y": 49,
    "z": 0.0,
    "rot": 0.0,
    "note": "",
    "unreal": {
-    "x_cm": -1900.0,
-    "y_cm": -2000.0,
+    "x_cm": -2750.0,
+    "y_cm": -4900,
     "z_cm": 0.0,
     "yaw": -0.0
    }
   },
   {
    "piece": "SM_OrcCI_Floor_Flagstone_4x4",
-   "x": -15.0,
-   "y": 16.0,
+   "x": -27.5,
+   "y": 53,
    "z": 0.0,
    "rot": 0.0,
    "note": "",
    "unreal": {
-    "x_cm": -1500.0,
-    "y_cm": -1600.0,
+    "x_cm": -2750.0,
+    "y_cm": -5300,
     "z_cm": 0.0,
     "yaw": -0.0
    }
   },
   {
    "piece": "SM_OrcCI_Floor_Flagstone_4x4",
-   "x": -15.0,
-   "y": 20.0,
+   "x": -23.5,
+   "y": 45,
    "z": 0.0,
    "rot": 0.0,
    "note": "",
    "unreal": {
-    "x_cm": -1500.0,
-    "y_cm": -2000.0,
+    "x_cm": -2350.0,
+    "y_cm": -4500,
     "z_cm": 0.0,
     "yaw": -0.0
    }
   },
   {
    "piece": "SM_OrcCI_Floor_Flagstone_4x4",
-   "x": -11.0,
-   "y": 16.0,
+   "x": -23.5,
+   "y": 49,
    "z": 0.0,
    "rot": 0.0,
    "note": "",
    "unreal": {
-    "x_cm": -1100.0,
-    "y_cm": -1600.0,
+    "x_cm": -2350.0,
+    "y_cm": -4900,
     "z_cm": 0.0,
     "yaw": -0.0
    }
   },
   {
    "piece": "SM_OrcCI_Floor_Flagstone_4x4",
-   "x": -11.0,
-   "y": 20.0,
+   "x": -23.5,
+   "y": 53,
    "z": 0.0,
    "rot": 0.0,
    "note": "",
    "unreal": {
-    "x_cm": -1100.0,
-    "y_cm": -2000.0,
+    "x_cm": -2350.0,
+    "y_cm": -5300,
     "z_cm": 0.0,
     "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": -19.5,
+   "y": 45,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -1950.0,
+    "y_cm": -4500,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": -19.5,
+   "y": 49,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -1950.0,
+    "y_cm": -4900,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": -19.5,
+   "y": 53,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -1950.0,
+    "y_cm": -5300,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": -15.5,
+   "y": 45,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -1550.0,
+    "y_cm": -4500,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": -15.5,
+   "y": 49,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -1550.0,
+    "y_cm": -4900,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": -15.5,
+   "y": 53,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -1550.0,
+    "y_cm": -5300,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": -11.5,
+   "y": 45,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -1150.0,
+    "y_cm": -4500,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": -11.5,
+   "y": 49,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -1150.0,
+    "y_cm": -4900,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": -11.5,
+   "y": 53,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -1150.0,
+    "y_cm": -5300,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": -7.5,
+   "y": 45,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -750.0,
+    "y_cm": -4500,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": -7.5,
+   "y": 49,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -750.0,
+    "y_cm": -4900,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": -7.5,
+   "y": 53,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -750.0,
+    "y_cm": -5300,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Hall_Wall_6m_Plain",
+   "x": -5.4,
+   "y": 45,
+   "z": 0.0,
+   "rot": 90,
+   "note": "",
+   "unreal": {
+    "x_cm": -540.0,
+    "y_cm": -4500,
+    "z_cm": 0.0,
+    "yaw": -90
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Hall_Wall_6m_Plain",
+   "x": -5.4,
+   "y": 49,
+   "z": 0.0,
+   "rot": 90,
+   "note": "",
+   "unreal": {
+    "x_cm": -540.0,
+    "y_cm": -4900,
+    "z_cm": 0.0,
+    "yaw": -90
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Hall_Wall_6m_Plain",
+   "x": -5.4,
+   "y": 53,
+   "z": 0.0,
+   "rot": 90,
+   "note": "",
+   "unreal": {
+    "x_cm": -540.0,
+    "y_cm": -5300,
+    "z_cm": 0.0,
+    "yaw": -90
    }
   },
   {
    "piece": "SM_OrcCI_Hall_Wall_6m_Window",
-   "x": -19.0,
-   "y": 22.45,
+   "x": -27.5,
+   "y": 54.4,
    "z": 0,
    "rot": 180,
    "note": "",
    "unreal": {
-    "x_cm": -1900.0,
-    "y_cm": -2245.0,
+    "x_cm": -2750.0,
+    "y_cm": -5440.0,
     "z_cm": 0,
+    "yaw": -180
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Gallery_4m",
+   "x": -27.5,
+   "y": 53.4,
+   "z": 3.0,
+   "rot": 180,
+   "note": "",
+   "unreal": {
+    "x_cm": -2750.0,
+    "y_cm": -5340.0,
+    "z_cm": 300.0,
     "yaw": -180
    }
   },
   {
    "piece": "SM_OrcCI_Hall_Wall_6m_Gallery",
-   "x": -15.0,
-   "y": 22.45,
+   "x": -23.5,
+   "y": 54.4,
    "z": 0,
    "rot": 180,
    "note": "",
    "unreal": {
-    "x_cm": -1500.0,
-    "y_cm": -2245.0,
+    "x_cm": -2350.0,
+    "y_cm": -5440.0,
     "z_cm": 0,
     "yaw": -180
-   }
-  },
-  {
-   "piece": "SM_OrcCI_Hall_Wall_6m_Window",
-   "x": -11.0,
-   "y": 22.45,
-   "z": 0,
-   "rot": 180,
-   "note": "",
-   "unreal": {
-    "x_cm": -1100.0,
-    "y_cm": -2245.0,
-    "z_cm": 0,
-    "yaw": -180
-   }
-  },
-  {
-   "piece": "SM_OrcCI_Hall_Wall_6m_Window",
-   "x": -21.45,
-   "y": 16.0,
-   "z": 0,
-   "rot": -90,
-   "note": "",
-   "unreal": {
-    "x_cm": -2145.0,
-    "y_cm": -1600.0,
-    "z_cm": 0,
-    "yaw": 90
-   }
-  },
-  {
-   "piece": "SM_OrcCI_Hall_Wall_6m_Plain",
-   "x": -21.45,
-   "y": 20.0,
-   "z": 0,
-   "rot": -90,
-   "note": "",
-   "unreal": {
-    "x_cm": -2145.0,
-    "y_cm": -2000.0,
-    "z_cm": 0,
-    "yaw": 90
-   }
-  },
-  {
-   "piece": "SM_OrcCI_Hall_Wall_6m_Window",
-   "x": -8.55,
-   "y": 16.0,
-   "z": 0,
-   "rot": 90,
-   "note": "",
-   "unreal": {
-    "x_cm": -855.0,
-    "y_cm": -1600.0,
-    "z_cm": 0,
-    "yaw": -90
-   }
-  },
-  {
-   "piece": "SM_OrcCI_Hall_Wall_6m_Plain",
-   "x": -8.55,
-   "y": 20.0,
-   "z": 0,
-   "rot": 90,
-   "note": "",
-   "unreal": {
-    "x_cm": -855.0,
-    "y_cm": -2000.0,
-    "z_cm": 0,
-    "yaw": -90
    }
   },
   {
    "piece": "SM_OrcCI_Gallery_4m",
-   "x": -19.0,
-   "y": 22.0,
+   "x": -23.5,
+   "y": 53.4,
    "z": 3.0,
    "rot": 180,
    "note": "",
    "unreal": {
-    "x_cm": -1900.0,
-    "y_cm": -2200.0,
+    "x_cm": -2350.0,
+    "y_cm": -5340.0,
     "z_cm": 300.0,
     "yaw": -180
    }
   },
   {
-   "piece": "SM_OrcCI_Gallery_4m",
-   "x": -15.0,
-   "y": 22.0,
-   "z": 3.0,
+   "piece": "SM_OrcCI_Hall_Wall_6m_Window",
+   "x": -19.5,
+   "y": 54.4,
+   "z": 0,
    "rot": 180,
    "note": "",
    "unreal": {
-    "x_cm": -1500.0,
-    "y_cm": -2200.0,
-    "z_cm": 300.0,
+    "x_cm": -1950.0,
+    "y_cm": -5440.0,
+    "z_cm": 0,
     "yaw": -180
    }
   },
   {
    "piece": "SM_OrcCI_Gallery_4m",
-   "x": -11.0,
-   "y": 22.0,
+   "x": -19.5,
+   "y": 53.4,
    "z": 3.0,
    "rot": 180,
    "note": "",
    "unreal": {
-    "x_cm": -1100.0,
-    "y_cm": -2200.0,
+    "x_cm": -1950.0,
+    "y_cm": -5340.0,
+    "z_cm": 300.0,
+    "yaw": -180
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Hall_Wall_6m_Gallery",
+   "x": -15.5,
+   "y": 54.4,
+   "z": 0,
+   "rot": 180,
+   "note": "",
+   "unreal": {
+    "x_cm": -1550.0,
+    "y_cm": -5440.0,
+    "z_cm": 0,
+    "yaw": -180
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Gallery_4m",
+   "x": -15.5,
+   "y": 53.4,
+   "z": 3.0,
+   "rot": 180,
+   "note": "",
+   "unreal": {
+    "x_cm": -1550.0,
+    "y_cm": -5340.0,
+    "z_cm": 300.0,
+    "yaw": -180
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Hall_Wall_6m_Window",
+   "x": -11.5,
+   "y": 54.4,
+   "z": 0,
+   "rot": 180,
+   "note": "",
+   "unreal": {
+    "x_cm": -1150.0,
+    "y_cm": -5440.0,
+    "z_cm": 0,
+    "yaw": -180
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Gallery_4m",
+   "x": -11.5,
+   "y": 53.4,
+   "z": 3.0,
+   "rot": 180,
+   "note": "",
+   "unreal": {
+    "x_cm": -1150.0,
+    "y_cm": -5340.0,
+    "z_cm": 300.0,
+    "yaw": -180
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Hall_Wall_6m_Gallery",
+   "x": -7.5,
+   "y": 54.4,
+   "z": 0,
+   "rot": 180,
+   "note": "",
+   "unreal": {
+    "x_cm": -750.0,
+    "y_cm": -5440.0,
+    "z_cm": 0,
+    "yaw": -180
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Gallery_4m",
+   "x": -7.5,
+   "y": 53.4,
+   "z": 3.0,
+   "rot": 180,
+   "note": "",
+   "unreal": {
+    "x_cm": -750.0,
+    "y_cm": -5340.0,
     "z_cm": 300.0,
     "yaw": -180
    }
   },
   {
    "piece": "SM_OrcCI_Hall_Pillar_Carved_6m",
-   "x": -18.0,
-   "y": 19.9,
+   "x": -24,
+   "y": 46.0,
    "z": 0.0,
    "rot": 0.0,
    "note": "",
    "unreal": {
-    "x_cm": -1800.0,
-    "y_cm": -1990.0,
+    "x_cm": -2400,
+    "y_cm": -4600.0,
     "z_cm": 0.0,
     "yaw": -0.0
    }
   },
   {
    "piece": "SM_OrcCI_Hall_Pillar_Carved_6m",
-   "x": -12.0,
-   "y": 19.9,
+   "x": -24,
+   "y": 52.0,
    "z": 0.0,
    "rot": 0.0,
    "note": "",
    "unreal": {
-    "x_cm": -1200.0,
-    "y_cm": -1990.0,
+    "x_cm": -2400,
+    "y_cm": -5200.0,
     "z_cm": 0.0,
     "yaw": -0.0
    }
   },
   {
-   "piece": "SM_OrcCI_Truss_Open_8m",
-   "x": -20.9,
-   "y": 18.0,
+   "piece": "SM_OrcCI_Hall_Pillar_Carved_6m",
+   "x": -16,
+   "y": 46.0,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -1600,
+    "y_cm": -4600.0,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Hall_Pillar_Carved_6m",
+   "x": -16,
+   "y": 52.0,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -1600,
+    "y_cm": -5200.0,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Hall_Pillar_Carved_6m",
+   "x": -8,
+   "y": 46.0,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -800,
+    "y_cm": -4600.0,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Hall_Pillar_Carved_6m",
+   "x": -8,
+   "y": 52.0,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -800,
+    "y_cm": -5200.0,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Truss_Open_12m",
+   "x": -27,
+   "y": 49.0,
    "z": 6.0,
    "rot": 0.0,
    "note": "",
    "unreal": {
-    "x_cm": -2090.0,
-    "y_cm": -1800.0,
+    "x_cm": -2700,
+    "y_cm": -4900.0,
     "z_cm": 600.0,
     "yaw": -0.0
    }
   },
   {
-   "piece": "SM_OrcCI_Truss_Open_8m",
-   "x": -17.0,
-   "y": 18.0,
+   "piece": "SM_OrcCI_Truss_Open_12m",
+   "x": -23,
+   "y": 49.0,
    "z": 6.0,
    "rot": 0.0,
    "note": "",
    "unreal": {
-    "x_cm": -1700.0,
-    "y_cm": -1800.0,
+    "x_cm": -2300,
+    "y_cm": -4900.0,
     "z_cm": 600.0,
     "yaw": -0.0
    }
   },
   {
-   "piece": "SM_OrcCI_Truss_Open_8m",
-   "x": -13.0,
-   "y": 18.0,
+   "piece": "SM_OrcCI_Truss_Open_12m",
+   "x": -19,
+   "y": 49.0,
    "z": 6.0,
    "rot": 0.0,
    "note": "",
    "unreal": {
-    "x_cm": -1300.0,
-    "y_cm": -1800.0,
+    "x_cm": -1900,
+    "y_cm": -4900.0,
     "z_cm": 600.0,
     "yaw": -0.0
    }
   },
   {
-   "piece": "SM_OrcCI_Truss_Open_8m",
-   "x": -9.1,
-   "y": 18.0,
+   "piece": "SM_OrcCI_Truss_Open_12m",
+   "x": -15,
+   "y": 49.0,
    "z": 6.0,
    "rot": 0.0,
    "note": "",
    "unreal": {
-    "x_cm": -910.0,
-    "y_cm": -1800.0,
+    "x_cm": -1500,
+    "y_cm": -4900.0,
+    "z_cm": 600.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Truss_Open_12m",
+   "x": -11,
+   "y": 49.0,
+   "z": 6.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -1100,
+    "y_cm": -4900.0,
+    "z_cm": 600.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Truss_Open_12m",
+   "x": -7,
+   "y": 49.0,
+   "z": 6.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -700,
+    "y_cm": -4900.0,
     "z_cm": 600.0,
     "yaw": -0.0
    }
   },
   {
    "piece": "SM_OrcCI_Dais_Throne_4x4",
-   "x": -19.0,
-   "y": 18.0,
+   "x": -28.0,
+   "y": 49.0,
+   "z": 0,
+   "rot": -90,
+   "note": "lord table dais",
+   "unreal": {
+    "x_cm": -2800.0,
+    "y_cm": -4900.0,
+    "z_cm": 0,
+    "yaw": 90
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Table_War_Map_3m",
+   "x": -20,
+   "y": 49.0,
    "z": 0,
    "rot": 90,
    "note": "",
    "unreal": {
-    "x_cm": -1900.0,
-    "y_cm": -1800.0,
+    "x_cm": -2000,
+    "y_cm": -4900.0,
     "z_cm": 0,
     "yaw": -90
    }
   },
   {
    "piece": "SM_OrcCI_Table_War_Map_3m",
-   "x": -11.7,
-   "y": 16.0,
+   "x": -12,
+   "y": 49.0,
+   "z": 0,
+   "rot": 90,
+   "note": "",
+   "unreal": {
+    "x_cm": -1200,
+    "y_cm": -4900.0,
+    "z_cm": 0,
+    "yaw": -90
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Stair_Grand_Y_8x6_3m",
+   "x": -9.0,
+   "y": 46.5,
+   "z": 0,
+   "rot": 0,
+   "note": "grand stair to the gallery",
+   "unreal": {
+    "x_cm": -900.0,
+    "y_cm": -4650.0,
+    "z_cm": 0,
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Banner_Hall_Long",
+   "x": -25,
+   "y": 54.2,
+   "z": 1.8,
+   "rot": 180,
+   "note": "",
+   "unreal": {
+    "x_cm": -2500,
+    "y_cm": -5420.0,
+    "z_cm": 180.0,
+    "yaw": -180
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Banner_Hall_Long",
+   "x": -17,
+   "y": 54.2,
+   "z": 1.8,
+   "rot": 180,
+   "note": "",
+   "unreal": {
+    "x_cm": -1700,
+    "y_cm": -5420.0,
+    "z_cm": 180.0,
+    "yaw": -180
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": -28,
+   "y": 18,
    "z": 0.0,
    "rot": 0.0,
    "note": "",
    "unreal": {
-    "x_cm": -1170.0,
-    "y_cm": -1600.0,
+    "x_cm": -2800,
+    "y_cm": -1800,
     "z_cm": 0.0,
     "yaw": -0.0
    }
   },
   {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": -28,
+   "y": 22,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -2800,
+    "y_cm": -2200,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": -28,
+   "y": 26,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -2800,
+    "y_cm": -2600,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": -28,
+   "y": 30,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -2800,
+    "y_cm": -3000,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": -28,
+   "y": 34,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -2800,
+    "y_cm": -3400,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": -28,
+   "y": 38,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -2800,
+    "y_cm": -3800,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": -24,
+   "y": 18,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -2400,
+    "y_cm": -1800,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": -24,
+   "y": 22,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -2400,
+    "y_cm": -2200,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": -24,
+   "y": 26,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -2400,
+    "y_cm": -2600,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": -24,
+   "y": 30,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -2400,
+    "y_cm": -3000,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": -24,
+   "y": 34,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -2400,
+    "y_cm": -3400,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": -24,
+   "y": 38,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -2400,
+    "y_cm": -3800,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": -20,
+   "y": 18,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -2000,
+    "y_cm": -1800,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": -20,
+   "y": 22,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -2000,
+    "y_cm": -2200,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": -20,
+   "y": 26,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -2000,
+    "y_cm": -2600,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": -20,
+   "y": 30,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -2000,
+    "y_cm": -3000,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": -20,
+   "y": 34,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -2000,
+    "y_cm": -3400,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": -20,
+   "y": 38,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -2000,
+    "y_cm": -3800,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Hall_Wall_6m_Window",
+   "x": -30.4,
+   "y": 18,
+   "z": 0,
+   "rot": -90,
+   "note": "",
+   "unreal": {
+    "x_cm": -3040.0,
+    "y_cm": -1800,
+    "z_cm": 0,
+    "yaw": 90
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Hall_Wall_6m_Plain",
+   "x": -30.4,
+   "y": 22,
+   "z": 0,
+   "rot": -90,
+   "note": "",
+   "unreal": {
+    "x_cm": -3040.0,
+    "y_cm": -2200,
+    "z_cm": 0,
+    "yaw": 90
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Hall_Wall_6m_Window",
+   "x": -30.4,
+   "y": 26,
+   "z": 0,
+   "rot": -90,
+   "note": "",
+   "unreal": {
+    "x_cm": -3040.0,
+    "y_cm": -2600,
+    "z_cm": 0,
+    "yaw": 90
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Hall_Wall_6m_Plain",
+   "x": -30.4,
+   "y": 30,
+   "z": 0,
+   "rot": -90,
+   "note": "",
+   "unreal": {
+    "x_cm": -3040.0,
+    "y_cm": -3000,
+    "z_cm": 0,
+    "yaw": 90
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Hall_Wall_6m_Window",
+   "x": -30.4,
+   "y": 34,
+   "z": 0,
+   "rot": -90,
+   "note": "",
+   "unreal": {
+    "x_cm": -3040.0,
+    "y_cm": -3400,
+    "z_cm": 0,
+    "yaw": 90
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Hall_Wall_6m_Plain",
+   "x": -30.4,
+   "y": 38,
+   "z": 0,
+   "rot": -90,
+   "note": "",
+   "unreal": {
+    "x_cm": -3040.0,
+    "y_cm": -3800,
+    "z_cm": 0,
+    "yaw": 90
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Hall_Wall_6m_Plain",
+   "x": -26,
+   "y": 15.4,
+   "z": 0.0,
+   "rot": 0,
+   "note": "",
+   "unreal": {
+    "x_cm": -2600,
+    "y_cm": -1540.0,
+    "z_cm": 0.0,
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Hall_Wall_6m_Plain",
+   "x": -22,
+   "y": 15.4,
+   "z": 0.0,
+   "rot": 0,
+   "note": "",
+   "unreal": {
+    "x_cm": -2200,
+    "y_cm": -1540.0,
+    "z_cm": 0.0,
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Wall_Stone_Door",
+   "x": -24,
+   "y": 15.4,
+   "z": 0,
+   "rot": 0,
+   "note": "",
+   "unreal": {
+    "x_cm": -2400,
+    "y_cm": -1540.0,
+    "z_cm": 0,
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Hall_Pillar_Carved_6m",
+   "x": -27.0,
+   "y": 22,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -2700.0,
+    "y_cm": -2200,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Hall_Pillar_Carved_6m",
+   "x": -21.0,
+   "y": 22,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -2100.0,
+    "y_cm": -2200,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Hall_Pillar_Carved_6m",
+   "x": -27.0,
+   "y": 30,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -2700.0,
+    "y_cm": -3000,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Hall_Pillar_Carved_6m",
+   "x": -21.0,
+   "y": 30,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -2100.0,
+    "y_cm": -3000,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Hall_Pillar_Carved_6m",
+   "x": -27.0,
+   "y": 38,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -2700.0,
+    "y_cm": -3800,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Hall_Pillar_Carved_6m",
+   "x": -21.0,
+   "y": 38,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -2100.0,
+    "y_cm": -3800,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Dais_Throne_4x4",
+   "x": -26,
+   "y": 38.5,
+   "z": 0,
+   "rot": 180,
+   "note": "THRONE",
+   "unreal": {
+    "x_cm": -2600,
+    "y_cm": -3850.0,
+    "z_cm": 0,
+    "yaw": -180
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Dais_Throne_4x4",
+   "x": -22,
+   "y": 38.5,
+   "z": 0,
+   "rot": 180,
+   "note": "dais",
+   "unreal": {
+    "x_cm": -2200,
+    "y_cm": -3850.0,
+    "z_cm": 0,
+    "yaw": -180
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Truss_Open_8m",
+   "x": -24.5,
+   "y": 20,
+   "z": 6.0,
+   "rot": 90,
+   "note": "",
+   "unreal": {
+    "x_cm": -2450.0,
+    "y_cm": -2000,
+    "z_cm": 600.0,
+    "yaw": -90
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Truss_Open_8m",
+   "x": -24.5,
+   "y": 28,
+   "z": 6.0,
+   "rot": 90,
+   "note": "",
+   "unreal": {
+    "x_cm": -2450.0,
+    "y_cm": -2800,
+    "z_cm": 600.0,
+    "yaw": -90
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Truss_Open_8m",
+   "x": -24.5,
+   "y": 36,
+   "z": 6.0,
+   "rot": 90,
+   "note": "",
+   "unreal": {
+    "x_cm": -2450.0,
+    "y_cm": -3600,
+    "z_cm": 600.0,
+    "yaw": -90
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Banner_Hall_Long",
+   "x": -30.0,
+   "y": 24,
+   "z": 1.8,
+   "rot": -90,
+   "note": "",
+   "unreal": {
+    "x_cm": -3000.0,
+    "y_cm": -2400,
+    "z_cm": 180.0,
+    "yaw": 90
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Banner_Hall_Long",
+   "x": -30.0,
+   "y": 32,
+   "z": 1.8,
+   "rot": -90,
+   "note": "",
+   "unreal": {
+    "x_cm": -3000.0,
+    "y_cm": -3200,
+    "z_cm": 180.0,
+    "yaw": 90
+   }
+  },
+  {
    "piece": "SM_OrcCI_Armory_Rack_Wall_3m",
-   "x": -9.0,
-   "y": 19.0,
+   "x": -29.8,
+   "y": 36,
    "z": 0,
    "rot": 90,
    "note": "",
    "unreal": {
-    "x_cm": -900.0,
-    "y_cm": -1900.0,
+    "x_cm": -2980.0,
+    "y_cm": -3600,
     "z_cm": 0,
     "yaw": -90
    }
   },
   {
    "piece": "SM_OrcCI_Floor_Flagstone_4x4",
-   "x": 14.0,
-   "y": 12.0,
+   "x": 20,
+   "y": 18,
    "z": 0.0,
    "rot": 0.0,
    "note": "",
    "unreal": {
-    "x_cm": 1400.0,
-    "y_cm": -1200.0,
+    "x_cm": 2000,
+    "y_cm": -1800,
     "z_cm": 0.0,
     "yaw": -0.0
    }
   },
   {
    "piece": "SM_OrcCI_Floor_Flagstone_4x4",
-   "x": 14.0,
-   "y": 16.0,
+   "x": 20,
+   "y": 22,
    "z": 0.0,
    "rot": 0.0,
    "note": "",
    "unreal": {
-    "x_cm": 1400.0,
-    "y_cm": -1600.0,
+    "x_cm": 2000,
+    "y_cm": -2200,
     "z_cm": 0.0,
     "yaw": -0.0
    }
   },
   {
    "piece": "SM_OrcCI_Floor_Flagstone_4x4",
-   "x": 18.0,
-   "y": 12.0,
+   "x": 20,
+   "y": 26,
    "z": 0.0,
    "rot": 0.0,
    "note": "",
    "unreal": {
-    "x_cm": 1800.0,
-    "y_cm": -1200.0,
+    "x_cm": 2000,
+    "y_cm": -2600,
     "z_cm": 0.0,
     "yaw": -0.0
    }
   },
   {
    "piece": "SM_OrcCI_Floor_Flagstone_4x4",
-   "x": 18.0,
-   "y": 16.0,
+   "x": 20,
+   "y": 30,
    "z": 0.0,
    "rot": 0.0,
    "note": "",
    "unreal": {
-    "x_cm": 1800.0,
-    "y_cm": -1600.0,
+    "x_cm": 2000,
+    "y_cm": -3000,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": 20,
+   "y": 34,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": 2000,
+    "y_cm": -3400,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": 24,
+   "y": 18,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": 2400,
+    "y_cm": -1800,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": 24,
+   "y": 22,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": 2400,
+    "y_cm": -2200,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": 24,
+   "y": 26,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": 2400,
+    "y_cm": -2600,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": 24,
+   "y": 30,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": 2400,
+    "y_cm": -3000,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": 24,
+   "y": 34,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": 2400,
+    "y_cm": -3400,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": 28,
+   "y": 18,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": 2800,
+    "y_cm": -1800,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": 28,
+   "y": 22,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": 2800,
+    "y_cm": -2200,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": 28,
+   "y": 26,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": 2800,
+    "y_cm": -2600,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": 28,
+   "y": 30,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": 2800,
+    "y_cm": -3000,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": 28,
+   "y": 34,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": 2800,
+    "y_cm": -3400,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Hall_Wall_6m_Window",
+   "x": 30.4,
+   "y": 18,
+   "z": 0,
+   "rot": 90,
+   "note": "",
+   "unreal": {
+    "x_cm": 3040.0,
+    "y_cm": -1800,
+    "z_cm": 0,
+    "yaw": -90
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Hall_Wall_6m_Window",
+   "x": 30.4,
+   "y": 22,
+   "z": 0,
+   "rot": 90,
+   "note": "",
+   "unreal": {
+    "x_cm": 3040.0,
+    "y_cm": -2200,
+    "z_cm": 0,
+    "yaw": -90
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Hall_Wall_6m_Window",
+   "x": 30.4,
+   "y": 26,
+   "z": 0,
+   "rot": 90,
+   "note": "",
+   "unreal": {
+    "x_cm": 3040.0,
+    "y_cm": -2600,
+    "z_cm": 0,
+    "yaw": -90
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Hall_Wall_6m_Window",
+   "x": 30.4,
+   "y": 30,
+   "z": 0,
+   "rot": 90,
+   "note": "",
+   "unreal": {
+    "x_cm": 3040.0,
+    "y_cm": -3000,
+    "z_cm": 0,
+    "yaw": -90
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Hall_Wall_6m_Window",
+   "x": 30.4,
+   "y": 34,
+   "z": 0,
+   "rot": 90,
+   "note": "",
+   "unreal": {
+    "x_cm": 3040.0,
+    "y_cm": -3400,
+    "z_cm": 0,
+    "yaw": -90
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Hall_Pillar_Carved_6m",
+   "x": 21.0,
+   "y": 22,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": 2100.0,
+    "y_cm": -2200,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Hall_Pillar_Carved_6m",
+   "x": 27.0,
+   "y": 22,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": 2700.0,
+    "y_cm": -2200,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Hall_Pillar_Carved_6m",
+   "x": 21.0,
+   "y": 30,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": 2100.0,
+    "y_cm": -3000,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Hall_Pillar_Carved_6m",
+   "x": 27.0,
+   "y": 30,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": 2700.0,
+    "y_cm": -3000,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Dais_Throne_4x4",
+   "x": 24,
+   "y": 36.5,
+   "z": 0,
+   "rot": 180,
+   "note": "altar dais",
+   "unreal": {
+    "x_cm": 2400,
+    "y_cm": -3650.0,
+    "z_cm": 0,
+    "yaw": -180
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Truss_Open_8m",
+   "x": 24.0,
+   "y": 20,
+   "z": 6.0,
+   "rot": 90,
+   "note": "",
+   "unreal": {
+    "x_cm": 2400.0,
+    "y_cm": -2000,
+    "z_cm": 600.0,
+    "yaw": -90
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Truss_Open_8m",
+   "x": 24.0,
+   "y": 26,
+   "z": 6.0,
+   "rot": 90,
+   "note": "",
+   "unreal": {
+    "x_cm": 2400.0,
+    "y_cm": -2600,
+    "z_cm": 600.0,
+    "yaw": -90
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Truss_Open_8m",
+   "x": 24.0,
+   "y": 32,
+   "z": 6.0,
+   "rot": 90,
+   "note": "",
+   "unreal": {
+    "x_cm": 2400.0,
+    "y_cm": -3200,
+    "z_cm": 600.0,
+    "yaw": -90
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Wall_Stone_Door",
+   "x": 20,
+   "y": 15.4,
+   "z": 0,
+   "rot": 0,
+   "note": "",
+   "unreal": {
+    "x_cm": 2000,
+    "y_cm": -1540.0,
+    "z_cm": 0,
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Stair_Stone_Wide_3m",
+   "x": 28.0,
+   "y": 38.0,
+   "z": 0,
+   "rot": 90,
+   "note": "stair to the upper chamber",
+   "unreal": {
+    "x_cm": 2800.0,
+    "y_cm": -3800.0,
+    "z_cm": 0,
+    "yaw": -90
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Plank_4x4",
+   "x": 28,
+   "y": 34,
+   "z": 3.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": 2800,
+    "y_cm": -3400,
+    "z_cm": 300.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Plank_4x4",
+   "x": 28,
+   "y": 38,
+   "z": 3.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": 2800,
+    "y_cm": -3800,
+    "z_cm": 300.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": -27.0,
+   "y": 5.0,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -2700.0,
+    "y_cm": -500.0,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": -27.0,
+   "y": 9.0,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -2700.0,
+    "y_cm": -900.0,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": -23.0,
+   "y": 5.0,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -2300.0,
+    "y_cm": -500.0,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": -23.0,
+   "y": 9.0,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": -2300.0,
+    "y_cm": -900.0,
     "z_cm": 0.0,
     "yaw": -0.0
    }
   },
   {
    "piece": "SM_OrcCI_Wall_Stone_Plain",
-   "x": 14.0,
-   "y": 18.0,
+   "x": -27.0,
+   "y": 11.0,
    "z": 0.0,
    "rot": 180,
    "note": "",
    "unreal": {
-    "x_cm": 1400.0,
-    "y_cm": -1800.0,
+    "x_cm": -2700.0,
+    "y_cm": -1100.0,
     "z_cm": 0.0,
     "yaw": -180
    }
   },
   {
    "piece": "SM_OrcCI_Wall_Stone_Plain",
-   "x": 18.0,
-   "y": 18.0,
+   "x": -23.0,
+   "y": 11.0,
    "z": 0.0,
    "rot": 180,
    "note": "",
    "unreal": {
-    "x_cm": 1800.0,
-    "y_cm": -1800.0,
+    "x_cm": -2300.0,
+    "y_cm": -1100.0,
     "z_cm": 0.0,
     "yaw": -180
    }
   },
   {
    "piece": "SM_OrcCI_Wall_Stone_Plain",
-   "x": 12.0,
-   "y": 12.0,
-   "z": 0.0,
-   "rot": -90,
-   "note": "",
-   "unreal": {
-    "x_cm": 1200.0,
-    "y_cm": -1200.0,
-    "z_cm": 0.0,
-    "yaw": 90
-   }
-  },
-  {
-   "piece": "SM_OrcCI_Wall_Stone_Arrowslit",
-   "x": 20.0,
-   "y": 12.0,
+   "x": -21.0,
+   "y": 5.0,
    "z": 0.0,
    "rot": 90,
    "note": "",
    "unreal": {
-    "x_cm": 2000.0,
-    "y_cm": -1200.0,
+    "x_cm": -2100.0,
+    "y_cm": -500.0,
     "z_cm": 0.0,
     "yaw": -90
    }
   },
   {
    "piece": "SM_OrcCI_Wall_Stone_Plain",
-   "x": 12.0,
-   "y": 16.0,
-   "z": 0.0,
-   "rot": -90,
-   "note": "",
-   "unreal": {
-    "x_cm": 1200.0,
-    "y_cm": -1600.0,
-    "z_cm": 0.0,
-    "yaw": 90
-   }
-  },
-  {
-   "piece": "SM_OrcCI_Wall_Stone_Arrowslit",
-   "x": 20.0,
-   "y": 16.0,
+   "x": -21.0,
+   "y": 9.0,
    "z": 0.0,
    "rot": 90,
    "note": "",
    "unreal": {
-    "x_cm": 2000.0,
-    "y_cm": -1600.0,
+    "x_cm": -2100.0,
+    "y_cm": -900.0,
     "z_cm": 0.0,
     "yaw": -90
    }
   },
   {
    "piece": "SM_OrcCI_Floor_Plank_4x4",
-   "x": 14.0,
-   "y": 16.0,
+   "x": -27.0,
+   "y": 9.0,
    "z": 3.0,
    "rot": 0.0,
    "note": "",
    "unreal": {
-    "x_cm": 1400.0,
-    "y_cm": -1600.0,
+    "x_cm": -2700.0,
+    "y_cm": -900.0,
     "z_cm": 300.0,
     "yaw": -0.0
    }
   },
   {
    "piece": "SM_OrcCI_Floor_Plank_4x4",
-   "x": 18.0,
-   "y": 12.0,
+   "x": -23.0,
+   "y": 5.0,
    "z": 3.0,
    "rot": 0.0,
    "note": "",
    "unreal": {
-    "x_cm": 1800.0,
-    "y_cm": -1200.0,
+    "x_cm": -2300.0,
+    "y_cm": -500.0,
     "z_cm": 300.0,
     "yaw": -0.0
    }
   },
   {
    "piece": "SM_OrcCI_Floor_Plank_4x4",
-   "x": 18.0,
-   "y": 16.0,
+   "x": -23.0,
+   "y": 9.0,
    "z": 3.0,
    "rot": 0.0,
    "note": "",
    "unreal": {
-    "x_cm": 1800.0,
-    "y_cm": -1600.0,
+    "x_cm": -2300.0,
+    "y_cm": -900.0,
     "z_cm": 300.0,
     "yaw": -0.0
    }
   },
   {
-   "piece": "SM_OrcCI_Wall_Stone_Arrowslit",
-   "x": 14.0,
-   "y": 18.0,
+   "piece": "SM_OrcCI_Wall_Stone_Plain",
+   "x": -27.0,
+   "y": 11.0,
    "z": 3.0,
    "rot": 180,
    "note": "",
    "unreal": {
-    "x_cm": 1400.0,
-    "y_cm": -1800.0,
-    "z_cm": 300.0,
-    "yaw": -180
-   }
-  },
-  {
-   "piece": "SM_OrcCI_Wall_Stone_Arrowslit",
-   "x": 18.0,
-   "y": 18.0,
-   "z": 3.0,
-   "rot": 180,
-   "note": "",
-   "unreal": {
-    "x_cm": 1800.0,
-    "y_cm": -1800.0,
+    "x_cm": -2700.0,
+    "y_cm": -1100.0,
     "z_cm": 300.0,
     "yaw": -180
    }
   },
   {
    "piece": "SM_OrcCI_Wall_Stone_Plain",
-   "x": 12.0,
-   "y": 12.0,
+   "x": -23.0,
+   "y": 11.0,
    "z": 3.0,
-   "rot": -90,
+   "rot": 180,
    "note": "",
    "unreal": {
-    "x_cm": 1200.0,
-    "y_cm": -1200.0,
+    "x_cm": -2300.0,
+    "y_cm": -1100.0,
     "z_cm": 300.0,
-    "yaw": 90
+    "yaw": -180
    }
   },
   {
    "piece": "SM_OrcCI_Wall_Stone_Plain",
-   "x": 20.0,
-   "y": 12.0,
+   "x": -21.0,
+   "y": 5.0,
    "z": 3.0,
    "rot": 90,
    "note": "",
    "unreal": {
-    "x_cm": 2000.0,
-    "y_cm": -1200.0,
+    "x_cm": -2100.0,
+    "y_cm": -500.0,
     "z_cm": 300.0,
     "yaw": -90
    }
   },
   {
    "piece": "SM_OrcCI_Wall_Stone_Plain",
-   "x": 12.0,
-   "y": 16.0,
-   "z": 3.0,
-   "rot": -90,
-   "note": "",
-   "unreal": {
-    "x_cm": 1200.0,
-    "y_cm": -1600.0,
-    "z_cm": 300.0,
-    "yaw": 90
-   }
-  },
-  {
-   "piece": "SM_OrcCI_Wall_Stone_Plain",
-   "x": 20.0,
-   "y": 16.0,
+   "x": -21.0,
+   "y": 9.0,
    "z": 3.0,
    "rot": 90,
    "note": "",
    "unreal": {
-    "x_cm": 2000.0,
-    "y_cm": -1600.0,
+    "x_cm": -2100.0,
+    "y_cm": -900.0,
     "z_cm": 300.0,
     "yaw": -90
    }
   },
   {
    "piece": "SM_OrcCI_Floor_Plank_4x4",
-   "x": 14.0,
-   "y": 12.0,
+   "x": -27.0,
+   "y": 5.0,
    "z": 6.0,
    "rot": 0.0,
    "note": "",
    "unreal": {
-    "x_cm": 1400.0,
-    "y_cm": -1200.0,
+    "x_cm": -2700.0,
+    "y_cm": -500.0,
     "z_cm": 600.0,
     "yaw": -0.0
    }
   },
   {
    "piece": "SM_OrcCI_Floor_Plank_4x4",
-   "x": 14.0,
-   "y": 16.0,
+   "x": -27.0,
+   "y": 9.0,
    "z": 6.0,
    "rot": 0.0,
    "note": "",
    "unreal": {
-    "x_cm": 1400.0,
-    "y_cm": -1600.0,
+    "x_cm": -2700.0,
+    "y_cm": -900.0,
     "z_cm": 600.0,
     "yaw": -0.0
    }
   },
   {
    "piece": "SM_OrcCI_Floor_Plank_4x4",
-   "x": 18.0,
-   "y": 16.0,
+   "x": -23.0,
+   "y": 9.0,
    "z": 6.0,
    "rot": 0.0,
    "note": "",
    "unreal": {
-    "x_cm": 1800.0,
-    "y_cm": -1600.0,
+    "x_cm": -2300.0,
+    "y_cm": -900.0,
     "z_cm": 600.0,
     "yaw": -0.0
    }
   },
   {
    "piece": "SM_OrcCI_Wall_Stone_Plain",
-   "x": 14.0,
-   "y": 18.0,
+   "x": -27.0,
+   "y": 11.0,
    "z": 6.0,
    "rot": 180,
    "note": "",
    "unreal": {
-    "x_cm": 1400.0,
-    "y_cm": -1800.0,
+    "x_cm": -2700.0,
+    "y_cm": -1100.0,
     "z_cm": 600.0,
     "yaw": -180
    }
   },
   {
    "piece": "SM_OrcCI_Wall_Stone_Plain",
-   "x": 18.0,
-   "y": 18.0,
+   "x": -23.0,
+   "y": 11.0,
    "z": 6.0,
    "rot": 180,
    "note": "",
    "unreal": {
-    "x_cm": 1800.0,
-    "y_cm": -1800.0,
+    "x_cm": -2300.0,
+    "y_cm": -1100.0,
     "z_cm": 600.0,
     "yaw": -180
    }
   },
   {
    "piece": "SM_OrcCI_Wall_Stone_Window_Barred",
-   "x": 12.0,
-   "y": 12.0,
-   "z": 6.0,
-   "rot": -90,
-   "note": "",
-   "unreal": {
-    "x_cm": 1200.0,
-    "y_cm": -1200.0,
-    "z_cm": 600.0,
-    "yaw": 90
-   }
-  },
-  {
-   "piece": "SM_OrcCI_Wall_Stone_Plain",
-   "x": 20.0,
-   "y": 12.0,
+   "x": -21.0,
+   "y": 5.0,
    "z": 6.0,
    "rot": 90,
    "note": "",
    "unreal": {
-    "x_cm": 2000.0,
-    "y_cm": -1200.0,
+    "x_cm": -2100.0,
+    "y_cm": -500.0,
     "z_cm": 600.0,
     "yaw": -90
    }
   },
   {
    "piece": "SM_OrcCI_Wall_Stone_Window_Barred",
-   "x": 12.0,
-   "y": 16.0,
-   "z": 6.0,
-   "rot": -90,
-   "note": "",
-   "unreal": {
-    "x_cm": 1200.0,
-    "y_cm": -1600.0,
-    "z_cm": 600.0,
-    "yaw": 90
-   }
-  },
-  {
-   "piece": "SM_OrcCI_Wall_Stone_Plain",
-   "x": 20.0,
-   "y": 16.0,
+   "x": -21.0,
+   "y": 9.0,
    "z": 6.0,
    "rot": 90,
    "note": "",
    "unreal": {
-    "x_cm": 2000.0,
-    "y_cm": -1600.0,
+    "x_cm": -2100.0,
+    "y_cm": -900.0,
     "z_cm": 600.0,
     "yaw": -90
    }
   },
   {
    "piece": "SM_OrcCI_Stair_Switchback_4x4_3m",
-   "x": 14.0,
-   "y": 12.0,
+   "x": -27.0,
+   "y": 5.0,
    "z": 0.0,
    "rot": 0,
    "note": "level 0 to 1",
    "unreal": {
-    "x_cm": 1400.0,
-    "y_cm": -1200.0,
+    "x_cm": -2700.0,
+    "y_cm": -500.0,
     "z_cm": 0.0,
     "yaw": 0
    }
   },
   {
    "piece": "SM_OrcCI_Stair_Spiral_Newel_4x4_3m",
-   "x": 18.0,
-   "y": 12.0,
+   "x": -23.0,
+   "y": 5.0,
    "z": 3.0,
    "rot": 0,
    "note": "level 1 to 2",
    "unreal": {
-    "x_cm": 1800.0,
-    "y_cm": -1200.0,
+    "x_cm": -2300.0,
+    "y_cm": -500.0,
     "z_cm": 300.0,
     "yaw": 0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Plank_4x4",
+   "x": 16,
+   "y": 3,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": 1600,
+    "y_cm": -300,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Plank_4x4",
+   "x": 16,
+   "y": 7,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": 1600,
+    "y_cm": -700,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Plank_4x4",
+   "x": 16,
+   "y": 11,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": 1600,
+    "y_cm": -1100,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Plank_4x4",
+   "x": 20,
+   "y": 3,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": 2000,
+    "y_cm": -300,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Plank_4x4",
+   "x": 20,
+   "y": 7,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": 2000,
+    "y_cm": -700,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Plank_4x4",
+   "x": 20,
+   "y": 11,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": 2000,
+    "y_cm": -1100,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Plank_4x4",
+   "x": 24,
+   "y": 3,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": 2400,
+    "y_cm": -300,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Plank_4x4",
+   "x": 24,
+   "y": 7,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": 2400,
+    "y_cm": -700,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Plank_4x4",
+   "x": 24,
+   "y": 11,
+   "z": 0.0,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": 2400,
+    "y_cm": -1100,
+    "z_cm": 0.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Wall_Stone_Plain",
+   "x": 18,
+   "y": 12.4,
+   "z": 0,
+   "rot": 180,
+   "note": "",
+   "unreal": {
+    "x_cm": 1800,
+    "y_cm": -1240.0,
+    "z_cm": 0,
+    "yaw": -180
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Wall_Stone_Plain",
+   "x": 22,
+   "y": 12.4,
+   "z": 0,
+   "rot": 180,
+   "note": "",
+   "unreal": {
+    "x_cm": 2200,
+    "y_cm": -1240.0,
+    "z_cm": 0,
+    "yaw": -180
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Wall_Stone_Plain",
+   "x": 26,
+   "y": 12.4,
+   "z": 0,
+   "rot": 180,
+   "note": "",
+   "unreal": {
+    "x_cm": 2600,
+    "y_cm": -1240.0,
+    "z_cm": 0,
+    "yaw": -180
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": 7,
+   "y": 30,
+   "z": -3.2,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": 700,
+    "y_cm": -3000,
+    "z_cm": -320.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": 7,
+   "y": 34,
+   "z": -3.2,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": 700,
+    "y_cm": -3400,
+    "z_cm": -320.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": 7,
+   "y": 38,
+   "z": -3.2,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": 700,
+    "y_cm": -3800,
+    "z_cm": -320.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": 11,
+   "y": 30,
+   "z": -3.2,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": 1100,
+    "y_cm": -3000,
+    "z_cm": -320.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": 11,
+   "y": 34,
+   "z": -3.2,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": 1100,
+    "y_cm": -3400,
+    "z_cm": -320.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": 11,
+   "y": 38,
+   "z": -3.2,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": 1100,
+    "y_cm": -3800,
+    "z_cm": -320.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": 15,
+   "y": 30,
+   "z": -3.2,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": 1500,
+    "y_cm": -3000,
+    "z_cm": -320.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": 15,
+   "y": 34,
+   "z": -3.2,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": 1500,
+    "y_cm": -3400,
+    "z_cm": -320.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Floor_Flagstone_4x4",
+   "x": 15,
+   "y": 38,
+   "z": -3.2,
+   "rot": 0.0,
+   "note": "",
+   "unreal": {
+    "x_cm": 1500,
+    "y_cm": -3800,
+    "z_cm": -320.0,
+    "yaw": -0.0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Wall_Stone_Plain",
+   "x": 7,
+   "y": 41.0,
+   "z": -3.2,
+   "rot": 180,
+   "note": "",
+   "unreal": {
+    "x_cm": 700,
+    "y_cm": -4100.0,
+    "z_cm": -320.0,
+    "yaw": -180
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Cell_Bars_4m",
+   "x": 7,
+   "y": 32.0,
+   "z": -3.2,
+   "rot": 0,
+   "note": "",
+   "unreal": {
+    "x_cm": 700,
+    "y_cm": -3200.0,
+    "z_cm": -320.0,
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Wall_Stone_Plain",
+   "x": 11,
+   "y": 41.0,
+   "z": -3.2,
+   "rot": 180,
+   "note": "",
+   "unreal": {
+    "x_cm": 1100,
+    "y_cm": -4100.0,
+    "z_cm": -320.0,
+    "yaw": -180
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Cell_Bars_4m",
+   "x": 11,
+   "y": 32.0,
+   "z": -3.2,
+   "rot": 0,
+   "note": "",
+   "unreal": {
+    "x_cm": 1100,
+    "y_cm": -3200.0,
+    "z_cm": -320.0,
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Wall_Stone_Plain",
+   "x": 15,
+   "y": 41.0,
+   "z": -3.2,
+   "rot": 180,
+   "note": "",
+   "unreal": {
+    "x_cm": 1500,
+    "y_cm": -4100.0,
+    "z_cm": -320.0,
+    "yaw": -180
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Cell_Bars_4m",
+   "x": 15,
+   "y": 32.0,
+   "z": -3.2,
+   "rot": 0,
+   "note": "",
+   "unreal": {
+    "x_cm": 1500,
+    "y_cm": -3200.0,
+    "z_cm": -320.0,
+    "yaw": 0
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Wall_Stone_Plain",
+   "x": 5.0,
+   "y": 30,
+   "z": -3.2,
+   "rot": -90,
+   "note": "",
+   "unreal": {
+    "x_cm": 500.0,
+    "y_cm": -3000,
+    "z_cm": -320.0,
+    "yaw": 90
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Wall_Stone_Plain",
+   "x": 5.0,
+   "y": 34,
+   "z": -3.2,
+   "rot": -90,
+   "note": "",
+   "unreal": {
+    "x_cm": 500.0,
+    "y_cm": -3400,
+    "z_cm": -320.0,
+    "yaw": 90
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Wall_Stone_Plain",
+   "x": 5.0,
+   "y": 38,
+   "z": -3.2,
+   "rot": -90,
+   "note": "",
+   "unreal": {
+    "x_cm": 500.0,
+    "y_cm": -3800,
+    "z_cm": -320.0,
+    "yaw": 90
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Wall_Stone_Arrowslit",
+   "x": 17.0,
+   "y": 38,
+   "z": -3.2,
+   "rot": 90,
+   "note": "",
+   "unreal": {
+    "x_cm": 1700.0,
+    "y_cm": -3800,
+    "z_cm": -320.0,
+    "yaw": -90
+   }
+  },
+  {
+   "piece": "SM_OrcCI_Stair_Stone_Wide_3m",
+   "x": 17.0,
+   "y": 31.0,
+   "z": -3.2,
+   "rot": 90,
+   "note": "stair down to the dungeon",
+   "unreal": {
+    "x_cm": 1700.0,
+    "y_cm": -3100.0,
+    "z_cm": -320.0,
+    "yaw": -90
    }
   }
  ]

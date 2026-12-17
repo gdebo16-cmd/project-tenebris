@@ -58,23 +58,13 @@ def terrain_hill(ground_png, layout):
         x, y, _ = vs[l.vertex_index]; x = min(max(x, ox), ox + ext[0]); y = min(max(y, oy), oy + ext[1]); uv.data[l.index].uv = ((x - ox) / ext[0], (y - oy) / ext[1])
     for p in me.polygons: p.use_smooth = len(p.vertices) == 4 and p.index < (ny - 1) * (nx - 1)
     ob = bpy.data.objects.new('Hill', me); bpy.context.scene.collection.objects.link(ob)
-    gm = bpy.data.materials.new('HillPlan'); gm.use_nodes = True
-    n, L = gm.node_tree.nodes, gm.node_tree.links.new
-    tex = n.new('ShaderNodeTexImage'); tex.image = bpy.data.images.load(ground_png); tex.interpolation = 'Cubic'
-    bs = n['Principled BSDF']; bs.inputs['Roughness'].default_value = 0.95
-    noise = n.new('ShaderNodeTexNoise'); noise.inputs['Scale'].default_value = 3.0; noise.inputs['Detail'].default_value = 8
-    coord = n.new('ShaderNodeTexCoord'); L(coord.outputs['Object'], noise.inputs['Vector'])
-    bmp = n.new('ShaderNodeBump'); bmp.inputs['Strength'].default_value = 0.5; L(noise.outputs['Fac'], bmp.inputs['Height']); L(bmp.outputs[0], bs.inputs['Normal'])
-    vo = n.new('ShaderNodeTexVoronoi'); vo.feature = 'DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value = 1.4; L(coord.outputs['Object'], vo.inputs['Vector'])
-    mr = n.new('ShaderNodeMapRange'); mr.inputs[2].default_value = 0.07; mr.inputs[3].default_value = 0.4; mr.inputs[4].default_value = 1.0; L(vo.outputs['Distance'], mr.inputs[0])
-    gray = n.new('ShaderNodeCombineColor'); [L(mr.outputs[0], gray.inputs[i]) for i in range(3)]
-    mul = n.new('ShaderNodeMix'); mul.data_type = 'RGBA'; mul.blend_type = 'MULTIPLY'; mul.inputs[0].default_value = 0.7
-    L(tex.outputs['Color'], mul.inputs[6]); L(gray.outputs[0], mul.inputs[7]); L(mul.outputs[2], bs.inputs['Base Color'])
+    from ground_mats import mk_hill_ground, mk_ashlar
+    gm = mk_hill_ground(ground_png)
     ob.data.materials.append(gm)
     ob.data.materials.append(mk_ground_mat('Hill_Rock', (0.03, 0.028, 0.025), (0.11, 0.1, 0.085), 2.5, bump=1.2))
     for p in me.polygons:
         if p.index >= (ny - 1) * (nx - 1): p.material_index = 1
-    stone = mk_ground_mat('Pad_Stone', (0.09, 0.085, 0.075), (0.23, 0.21, 0.185), 5.0, bump=1.0, brick=True)
+    stone = mk_ashlar()
     import math as _m
     import math as _m
     for e in d['pieces']:
