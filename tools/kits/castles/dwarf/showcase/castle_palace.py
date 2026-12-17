@@ -66,6 +66,8 @@ floors(N, 3, 6, 11, 'p', {hN[3]}); floors(N, 6, 6, 11, 'p', {hN[6]}); floors(N, 
 for xb in (8, 16, 24):                                                 # dungeon cells with cell doors
     for y in (4, 8): N('DCI_Wall_Door' if y == 8 else 'DCI_Wall_Stone', xb, y, -3, 90)
 for x in (4, 12, 20): N('DCI_Chest', x, 9.6, -3, 180)
+for xc in (4, 12, 20): N('DC_Portcullis', xc, 0.35, -3, 0, (1.08, 1, 1)); N('DCI_Brazier_Iron', xc + 2.5, 3, -3)
+for xc in (30, 38, 46): N('DCI_Brazier_Iron', xc, 1.5, -3)
 N('DCI_Brazier_Iron', 28, 5, -3); N('DCI_Barrel', 40, 3, -3); N('DCI_Barrel', 41.5, 3.5, -3); N('DCI_Crates', 44, 4, -3); N('DCI_Weapon_Rack', 36, 10, -3, 180); N('DCI_Bench', 36, 6, -3, 0)
 N('DCI_Table_Long', 44, 8, -3, 90); N('DCI_Stool', 42, 8, -3); N('DCI_Sconce_Iron', 10, 9.9, -1.2, 180)
 # chapel (cells 0-5, 24 m, full height): chancel arch, altar, pews, pillars, rood loft
@@ -133,6 +135,8 @@ for x in range(12, 40, 2):
 for (x, y, r) in ((14, 14, 10), (37, 14, 80), (14, 36, 0), (37, 36, 30)): put('HB_Barrel', x, y, 0, r)
 for (x, y, r) in ((15.4, 14, 5), (36, 15, -20), (36.5, 35, 60)): put('HB_Crate', x, y, 0, r)
 put('HB_Lantern', 26, 24, 0, 0)
+for x in range(-1, 53, 2):                                             # sunken light-well in front of the dungeon: cobbled
+    for y in range(38, 44, 2): put('HB_Street_Cobble_2m' if (x // 2 + y // 2) % 3 else 'HB_Street_Flags_2m', x, y, -3.28)
 # ================= ground: a rocky knoll above a loch with cliffs on all sides; causeway ramp from the east gate =================
 PLAT = [(-9, -9), (55, -9), (55, 65), (-9, 65)]
 def inside(x, y):
@@ -146,7 +150,7 @@ for k in range(int(RL / 1.94)):
     for xi in range(-3, 3):
         ctr = (gm[0] + u, gm[1] + (xi * 2 + 1)); x, y = at(ctr[0], ctr[1], ryaw, -1, -1)
         put('HB_Street_Cobble_2m' if (k + xi) % 4 else 'HB_Street_Flags_2m', x, y, -SLOPE * u - .03 + .75, ryaw, 1.0, PIT)
-GSIZE, GSUB, GLOC, WATER_Z = 560, 420, (10, 20, 0), -26.0
+GSIZE, GSUB, GLOC, WATER_Z = 330, 560, (10, 20, 0), -26.0
 def smooth(e0, e1, x): t = min(1.0, max(0.0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t)
 def land(x, y):
     n_ = noise.noise(Vector((x * .07, y * .07, 1)))
@@ -154,22 +158,26 @@ def land(x, y):
     if d <= 0: zr = -.05 + n_ * .04
     else:
         dd = d + noise.noise(Vector((x * .09, y * .09, 5))) * 6.0 + noise.noise(Vector((x * .3, y * .3, 9))) * 1.6
-        raw = -max(dd, 0.0) * 2.4; t = raw / 5.0
-        zr = max((math.floor(t) + smooth(.15, .9, t - math.floor(t))) * 5.0 + noise.noise(Vector((x * .4, y * .4, 2))) * .6, -40.0)
-    if 12 <= x <= 40 and 38 <= y <= 44: zr = -3.15
-    elif 11 <= x <= 41 and 37 <= y <= 45: zr = min(zr, -1.5)
+        ang = x * .9 + y * .9
+        gul = noise.noise(Vector((ang * .35, 0, 7))) * 1.6 + noise.noise(Vector((ang * 1.1, 0, 3))) * .5   # vertical flutes along the face
+        dd += gul
+        raw = -max(dd, 0.0) * 2.4; t = raw / 3.2
+        ledge = (math.floor(t) + smooth(.1, .75, t - math.floor(t))) * 3.2
+        zr = max(ledge + noise.noise(Vector((x * .5, y * .5, 2))) * .35 + noise.noise(Vector((x * 1.7, y * 1.7, 4))) * .12, -40.0)
+    if -1 <= x <= 53 and 37.6 <= y <= 51: zr = -3.3          # dungeon level: terrain removed under the north range
     u = x - gm[0]; v = y - gm[1]; ramp = -99.0
     if u >= 0 and u <= RL and abs(v) < 20: ramp = -SLOPE * u + .6 - .12 - max(0.0, abs(v) - 7.0) * 2.6
     main = -99.0
     if u > RL - 2: main = -SLOPE * RL + .6 - .12 + max(0.0, u - RL) * .05 + n_ * .8 - smooth(35, 80, abs(v)) * 40
     return max(zr, ramp, main, -40.0)
 def POST(g):
-    rock = mat('S_Rock', (.17, .155, .14), .95, bump=2.4, scale=.7); g.data.materials.append(rock)
-    for p in g.data.polygons: p.material_index = 0 if p.normal.z > .62 else 1
+    rock = mat('S_Rock', (.17, .155, .14), .95, bump=3.5, scale=.45); g.data.materials.append(rock)
+    for p in g.data.polygons: p.material_index = 0 if p.normal.z > .86 else 1
 SHOTS = [('hero', (-50, -74, 44), (26, 28, 6), 32, (2000, 1200)),
          ('gate', (118, 28, 12), (50, 28, 7), 30, (2000, 1200)),
          ('cutaway', (26, -30, 62), (26, 46, 2), 34, (2000, 1200)),
          ('cutaway2', (-30, 80, 48), (30, 8, 2), 32, (2000, 1200)),
          ('cutaway3', (88, 20, 46), (8, 32, 3), 32, (2000, 1200)),
+         ('dungeon', (26, 27, 13), (26, 43, -2.5), 34, (2000, 1200)),
          ('plan', (26, 27.5, 300), (26, 28, 0), -90, (1500, 1500))]
 exec(open(os.path.join(HERE, 'tail.py')).read())

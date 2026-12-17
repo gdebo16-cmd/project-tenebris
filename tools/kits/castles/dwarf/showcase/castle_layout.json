@@ -1771,6 +1771,93 @@
 "yaw": 180
 },
 {
+"piece": "DC_Portcullis",
+"set": "castle",
+"x": 4.0,
+"y": 44.35,
+"z": -3,
+"yaw": 0,
+"scale": [
+1.08,
+1,
+1
+]
+},
+{
+"piece": "DCI_Brazier_Iron",
+"set": "interior",
+"x": 6.5,
+"y": 47.0,
+"z": -3,
+"yaw": 0.0
+},
+{
+"piece": "DC_Portcullis",
+"set": "castle",
+"x": 12.0,
+"y": 44.35,
+"z": -3,
+"yaw": 0,
+"scale": [
+1.08,
+1,
+1
+]
+},
+{
+"piece": "DCI_Brazier_Iron",
+"set": "interior",
+"x": 14.5,
+"y": 47.0,
+"z": -3,
+"yaw": 0.0
+},
+{
+"piece": "DC_Portcullis",
+"set": "castle",
+"x": 20.0,
+"y": 44.35,
+"z": -3,
+"yaw": 0,
+"scale": [
+1.08,
+1,
+1
+]
+},
+{
+"piece": "DCI_Brazier_Iron",
+"set": "interior",
+"x": 22.5,
+"y": 47.0,
+"z": -3,
+"yaw": 0.0
+},
+{
+"piece": "DCI_Brazier_Iron",
+"set": "interior",
+"x": 30.0,
+"y": 45.5,
+"z": -3,
+"yaw": 0.0
+},
+{
+"piece": "DCI_Brazier_Iron",
+"set": "interior",
+"x": 38.0,
+"y": 45.5,
+"z": -3,
+"yaw": 0.0
+},
+{
+"piece": "DCI_Brazier_Iron",
+"set": "interior",
+"x": 46.0,
+"y": 45.5,
+"z": -3,
+"yaw": 0.0
+},
+{
 "piece": "DCI_Brazier_Iron",
 "set": "interior",
 "x": 28.0,
@@ -5866,7 +5953,7 @@
 "set": "castle",
 "x": 1,
 "y": 1,
-"z": 17,
+"z": 16,
 "yaw": 0
 },
 {
@@ -5914,7 +6001,7 @@
 "set": "castle",
 "x": 51,
 "y": 1,
-"z": 17,
+"z": 16,
 "yaw": 0
 },
 {
@@ -5962,7 +6049,7 @@
 "set": "castle",
 "x": 51,
 "y": 55,
-"z": 17,
+"z": 16,
 "yaw": 0
 },
 {
@@ -6010,7 +6097,7 @@
 "set": "castle",
 "x": 1,
 "y": 55,
-"z": 17,
+"z": 16,
 "yaw": 0
 },
 {
@@ -7612,6 +7699,654 @@
 "y": 24,
 "z": 0,
 "yaw": 0
+},
+{
+"piece": "HB_Street_Flags_2m",
+"set": "harbour",
+"x": -1,
+"y": 38,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": -1,
+"y": 40,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": -1,
+"y": 42,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 1,
+"y": 38,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 1,
+"y": 40,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Flags_2m",
+"set": "harbour",
+"x": 1,
+"y": 42,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 3,
+"y": 38,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Flags_2m",
+"set": "harbour",
+"x": 3,
+"y": 40,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 3,
+"y": 42,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Flags_2m",
+"set": "harbour",
+"x": 5,
+"y": 38,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 5,
+"y": 40,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 5,
+"y": 42,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 7,
+"y": 38,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 7,
+"y": 40,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Flags_2m",
+"set": "harbour",
+"x": 7,
+"y": 42,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 9,
+"y": 38,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Flags_2m",
+"set": "harbour",
+"x": 9,
+"y": 40,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 9,
+"y": 42,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Flags_2m",
+"set": "harbour",
+"x": 11,
+"y": 38,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 11,
+"y": 40,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 11,
+"y": 42,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 13,
+"y": 38,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 13,
+"y": 40,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Flags_2m",
+"set": "harbour",
+"x": 13,
+"y": 42,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 15,
+"y": 38,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Flags_2m",
+"set": "harbour",
+"x": 15,
+"y": 40,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 15,
+"y": 42,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Flags_2m",
+"set": "harbour",
+"x": 17,
+"y": 38,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 17,
+"y": 40,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 17,
+"y": 42,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 19,
+"y": 38,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 19,
+"y": 40,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Flags_2m",
+"set": "harbour",
+"x": 19,
+"y": 42,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 21,
+"y": 38,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Flags_2m",
+"set": "harbour",
+"x": 21,
+"y": 40,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 21,
+"y": 42,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Flags_2m",
+"set": "harbour",
+"x": 23,
+"y": 38,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 23,
+"y": 40,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 23,
+"y": 42,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 25,
+"y": 38,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 25,
+"y": 40,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Flags_2m",
+"set": "harbour",
+"x": 25,
+"y": 42,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 27,
+"y": 38,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Flags_2m",
+"set": "harbour",
+"x": 27,
+"y": 40,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 27,
+"y": 42,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Flags_2m",
+"set": "harbour",
+"x": 29,
+"y": 38,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 29,
+"y": 40,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 29,
+"y": 42,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 31,
+"y": 38,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 31,
+"y": 40,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Flags_2m",
+"set": "harbour",
+"x": 31,
+"y": 42,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 33,
+"y": 38,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Flags_2m",
+"set": "harbour",
+"x": 33,
+"y": 40,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 33,
+"y": 42,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Flags_2m",
+"set": "harbour",
+"x": 35,
+"y": 38,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 35,
+"y": 40,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 35,
+"y": 42,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 37,
+"y": 38,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 37,
+"y": 40,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Flags_2m",
+"set": "harbour",
+"x": 37,
+"y": 42,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 39,
+"y": 38,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Flags_2m",
+"set": "harbour",
+"x": 39,
+"y": 40,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 39,
+"y": 42,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Flags_2m",
+"set": "harbour",
+"x": 41,
+"y": 38,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 41,
+"y": 40,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 41,
+"y": 42,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 43,
+"y": 38,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 43,
+"y": 40,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Flags_2m",
+"set": "harbour",
+"x": 43,
+"y": 42,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 45,
+"y": 38,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Flags_2m",
+"set": "harbour",
+"x": 45,
+"y": 40,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 45,
+"y": 42,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Flags_2m",
+"set": "harbour",
+"x": 47,
+"y": 38,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 47,
+"y": 40,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 47,
+"y": 42,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 49,
+"y": 38,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 49,
+"y": 40,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Flags_2m",
+"set": "harbour",
+"x": 49,
+"y": 42,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 51,
+"y": 38,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Flags_2m",
+"set": "harbour",
+"x": 51,
+"y": 40,
+"z": -3.28,
+"yaw": 0.0
+},
+{
+"piece": "HB_Street_Cobble_2m",
+"set": "harbour",
+"x": 51,
+"y": 42,
+"z": -3.28,
+"yaw": 0.0
 },
 {
 "piece": "HB_Street_Cobble_2m",
