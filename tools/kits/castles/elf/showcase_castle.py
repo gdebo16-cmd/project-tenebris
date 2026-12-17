@@ -114,10 +114,19 @@ for name, (x0, y0, x1, y1, ns) in WINGS.items():
             if s == ns - 1 and not court and other == 0:
                 c2, s2 = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
                 top = SH * ns
-                for lx in (200, 600):
-                    a(G("Gable_Web_400" if (k + (lx > 300)) % 2 == 0 else "Gable_Web_400_Vesica"), px + lx * c2 + 120 * s2, py + lx * s2 - 120 * c2, top, yaw)
+                gab = (k + len(name)) % 4 == 2
+                if gab:    # a steep closed slate cross-gable with a lancet window, flush with the outer wall face
+                    a(G("Gable_Slate_800"), px + 400 * c2 - 200 * s2 * -1 * 0 + (-1) * (200) * -s2 * 0 - 200 * s2 * 0 + 0, 0, 0, 0) if False else None
+                    a(G("Gable_Slate_800"), px + 400 * c2 - 200 * s2, py + 400 * s2 + 200 * c2, top, yaw)
+                else:
+                    for lx in (200, 600):
+                        a(G("Gable_Web_400" if (k + (lx > 300)) % 2 == 0 else "Gable_Web_400_Vesica"), px + lx * c2 + 120 * s2, py + lx * s2 - 120 * c2, top, yaw)
+                    if k % 4 == 0:
+                        a(G("Dormer_Slate"), px + 400 * c2 - 80 * s2, py + 400 * s2 + 80 * c2, top + 40, yaw)
+                if k % 5 == 3:
+                    a(G("Chimney_Stack"), px + 250 * c2 - 260 * s2, py + 250 * s2 + 260 * c2, top, yaw)
                 nbays = (x1 - x0) // 800 if d in ("S", "N") else (y1 - y0) // 800
-                if 0 < k < nbays - 1 and (k + len(name)) % 3 == 1:
+                if 0 < k < nbays - 1 and (k + len(name)) % 3 == 1 and not gab:
                     tx, ty = px + 100 * s2 * 0 + 120 * s2, py - 120 * c2
                     lv = 2 + (k % 2)
                     for q in range(lv):
