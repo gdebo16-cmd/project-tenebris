@@ -27,6 +27,15 @@ OX, OY, IX, IY = 4800, 3600, 2400, 1200     # outer half-sizes and courtyard hal
 SH = 1200                                   # storey height; z 0..1200 is the undercroft (dungeon), storeys 1..3 above
 
 
+def ns_at(x, y):
+    """storeys (undercroft included) of the wing at a point: back/throne wing and west/chapel wing tall, front and east lower."""
+    if y < -IY:
+        return 4
+    if y > IY:
+        return 3
+    return 4 if x < 0 else 3
+
+
 def pw(i, x, y, z, yaw):
     a(X("Palace_Wall_GreatWindow_800x1200" if i % 2 == 0 else "Palace_Wall_Straight_800x1200"), x, y, z, yaw)
 
@@ -40,30 +49,35 @@ for s in range(4):
     z = SH * s
     for k in range(12):                                   # front, +y, faces +y, travels -x
         x = OX - 800 * k
-        if front_cut(x):
+        if front_cut(x) or s >= ns_at(x - 400, OY):
             continue
         if s == 0 and k in (5, 6):
             continue
         pw(k + s, x, OY, z, 180)
     for k in range(12):                                   # back, -y
-        pw(k + s, -OX + 800 * k, -OY, z, 0)
+        if s < ns_at(0, -OY):
+            pw(k + s, -OX + 800 * k, -OY, z, 0)
     for k in range(9):                                    # east, +x, travels +y
-        pw(k + s, OX, -OY + 800 * k, z, 90)
+        if s < ns_at(OX - 1, -OY + 800 * k + 400):
+            pw(k + s, OX, -OY + 800 * k, z, 90)
     for k in range(9):                                    # west, -x, travels -y
-        pw(k + s, -OX, OY - 800 * k, z, 270)
+        if s < ns_at(-OX + 1, OY - 800 * k - 400):
+            pw(k + s, -OX, OY - 800 * k, z, 270)
 # courtyard faces: storeys 1..3
 for s in range(1, 4):
     z = SH * s
     for k in range(6):
         x0 = -IX + 800 * k
-        pw(k + s, x0, IY, z, 0)                                   # front wing, faces -y
+        if s < ns_at(x0 + 400, OY):
+            pw(k + s, x0, IY, z, 0)                               # front wing, faces -y
         x1 = IX - 800 * k
-        if not (CUT and s < 3 and abs(x1 - 400) <= 1200):
+        if not (CUT and s < 3 and abs(x1 - 400) <= 1200) and s < 4:
             pw(k + s, x1, -IY, z, 180)                            # back wing, faces +y (cut: throne room)
     for k in range(3):
         if not (CUT and s < 3):
             pw(k + s, -IX, -IY + 800 * k, z, 90)                  # west wing, faces +x (cut: chapel)
-        pw(k + s, IX, IY - 800 * k, z, 270)                       # east wing, faces -x
+        if s < 3:
+            pw(k + s, IX, IY - 800 * k, z, 270)                       # east wing, faces -x
 # the gate in the undercroft front, with a solid wall each side of it
 a(X("Wall_Straight_400x800"), 800, OY, 0, 180)
 a(X("Wall_Straight_400x800"), -400, OY, 0, 180)
@@ -80,15 +94,16 @@ for ix in range(-12, 12):
             continue
         if CUT and (cy > IY or cy < -IY or cx < -IX):
             continue
-        a("SM_Elf_Grove_Roof_Web_400", cx, cy, TOP)
+        a("SM_Elf_Grove_Roof_Web_400", cx, cy, SH * ns_at(cx, cy))
 for sx in range(-5, 6):
     for sy in (-4, 3):
         if not CUT or sx > 2:
-            a("SM_Elf_Grove_Spire_Web_400", 400 + 800 * sx, 400 + 800 * sy + (0 if sy > 0 else 0), TOP + 200)
+            px_, py_ = 400 + 800 * sx, 400 + 800 * sy
+            a("SM_Elf_Grove_Spire_Web_400", px_, py_, SH * ns_at(px_, py_) + 200)
 for sy in range(-1, 1):
-    a("SM_Elf_Grove_Spire_Web_400", 4400, 400 + 800 * sy, TOP + 200)
+    a("SM_Elf_Grove_Spire_Web_400", 4400, 400 + 800 * sy, SH * 3 + 200)
     if not CUT:
-        a("SM_Elf_Grove_Spire_Web_400", -4400, 400 + 800 * sy, TOP + 200)
+        a("SM_Elf_Grove_Spire_Web_400", -4400, 400 + 800 * sy, SH * 4 + 200)
 
 
 def hex_tower(x, y, levels):
@@ -102,8 +117,8 @@ def hex_tower(x, y, levels):
 for (x, y) in ((-OX, -OY), (OX, -OY), (OX, OY), (-OX, OY)):
     if CUT and y > 0 and x < 0:
         continue
-    hex_tower(x, y, 15)
-for (x, y, lv) in ((-IX, -OY, 12), (IX, -OY, 12), (OX, 0, 12), (-OX, 0, 12), (IX, OY, 12), (-IX, OY, 12), (0, -OY, 14)):
+    hex_tower(x, y, {(-OX, -OY): 18, (OX, -OY): 15, (OX, OY): 13, (-OX, OY): 16}[(x, y)])
+for (x, y, lv) in ((-IX, -OY, 14), (IX, -OY, 13), (OX, 0, 12), (-OX, 0, 16), (IX, OY, 11), (-IX, OY, 12), (0, -OY, 17)):
     if CUT and y > 0 and x < 0:
         continue
     hex_tower(x, y, lv)
@@ -138,8 +153,15 @@ for yv in gy:
         n = noise(xv, yv)
         z = -26.0
         if d > 0:
-            z = -26 - min(2900.0, (d * 3.0 + 1400 * abs(n) * min(1.0, d / 500.0) + 150 * math.sin(d / 90.0 + n * 3)))
-        z += 90 * n if d > 0 else 0
+            d = d + 380 * noise(xv * 1.7, yv * 1.7) * min(1.0, d / 400.0)          # ragged edge
+            d = max(d, 1.0)
+            ridge = 1.0 - abs(math.sin(xv * 0.0011 + 2.0 * n) * math.cos(yv * 0.0009 - n))   # ridged crags
+            raw = d * 2.6 + 1100 * ridge * min(1.0, d / 600.0) + 650 * abs(n) * min(1.0, d / 500.0)
+            terr = math.floor(raw / 420.0) * 420.0                                  # rock strata: stepped ledges
+            fr = (raw / 420.0) % 1.0
+            raw = terr + 420.0 * (fr ** 3) * 0.9 + 0.1 * (raw - terr)
+            z = -26 - min(2900.0, raw)
+            z += 60 * noise(xv * 4.0, yv * 4.0)
         z = max(z, -2900)
         row.append(bm.verts.new((xv, yv, z)))
     grid.append(row)
@@ -212,8 +234,13 @@ hall(0, 2000, SH, throne=False)          # great hall in the front wing
 hall(0, -2860, SH, throne=True)          # throne room in the back wing
 # chapel in the west wing: nave along y, altar arch at the north end, pews, banners
 for y in (-800, 0, 800):
-    a(K("Nave_High_800"), -3600, y, SH, 90)
+    for cxn in (-4400, -3600, -2800):
+        a(K("Nave_High_800"), cxn, y, SH, 90)
+for y in (-1000, -600, -200, 200, 600, 1000):
+    for cxn in (-4000, -3200):
+        a(K("Arcade_High_400"), cxn, y, SH, 90)
 a(K("Grand_Arch_800"), -3600, -1250, SH, 90)
+a(K("Grand_Arch_800"), -3600, 1250, SH, 270)
 for k in range(4):
     for sx in (-3250, -3950):
         a(I("Bench_Long") if False else I("Table_Banquet_800"), sx, -600 + 400 * k, SH, 0)
@@ -233,6 +260,7 @@ for x, y in ((-1700, -700), (1700, -700), (-1700, 700), (1700, 700)):
 for x in range(-2000, 2400, 800):
     a(K("Lamp_Post"), x, 0, SH)
 a(X("Stairs_Grand_Outer_800"), 1750, 0, SH, 270)
+a(X("Stairs_Grand_Outer_800"), -1750, 0, SH, 90)
 for x in (-1600, -800, 800, 1600):
     a(K("Arcade_High_400"), x, IY - 220, SH)
 
