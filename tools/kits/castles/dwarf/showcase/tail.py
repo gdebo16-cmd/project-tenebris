@@ -19,7 +19,10 @@ so = bpy.data.objects.new('sun', sun); sc.collection.objects.link(so); so.rotati
 sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True
 sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'
 def shot(name, loc, look, lens, res):
-    cam = bpy.data.cameras.new(name); cam.lens = lens; co = bpy.data.objects.new(name, cam); sc.collection.objects.link(co); sc.camera = co
+    cam = bpy.data.cameras.new(name)
+    if lens < 0: cam.type = 'ORTHO'; cam.ortho_scale = -lens
+    else: cam.lens = lens
+    co = bpy.data.objects.new(name, cam); sc.collection.objects.link(co); sc.camera = co
     co.location = loc; co.rotation_euler = (Vector(look) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
     for o in coll.objects:
         if 'cutaway' in name and o.name.startswith('CUT_'): o.hide_render = True

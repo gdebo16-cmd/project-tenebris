@@ -72,9 +72,10 @@ def put(name, x, y, z=0.0, rot=0.0, sx=1.0, pitch=0.0):
     setname, path = FILES[name]; src, _ = load(setname, path, name)
     o = bpy.data.objects.new(name, src.data); coll.objects.link(o)
     o.location = (x, y, z); o.rotation_euler = (radians(pitch), 0, radians(rot))
-    if sx != 1.0: o.scale = (sx, 1, 1)
+    if isinstance(sx, (tuple, list)): o.scale = tuple(sx)
+    elif sx != 1.0: o.scale = (sx, 1, 1)
     for m in src.modifiers: o.modifiers.new(m.name, m.type)
-    LAYOUT.append({'piece': name, 'set': setname, 'x': round(x, 3), 'y': round(y, 3), 'z': round(z, 3), 'yaw': round(rot % 360, 2), **({'sx': round(sx, 4)} if sx != 1.0 else {}), **({'pitch': round(pitch, 2)} if pitch else {})})
+    LAYOUT.append({'piece': name, 'set': setname, 'x': round(x, 3), 'y': round(y, 3), 'z': round(z, 3), 'yaw': round(rot % 360, 2), **({'scale': [round(v, 4) for v in (sx if isinstance(sx, (tuple, list)) else (sx, 1, 1))]} if sx != 1.0 else {}), **({'pitch': round(pitch, 2)} if pitch else {})})
     return o
 def at(cx, cy, rot, lx, ly):
     c, s = cos(radians(rot)), sin(radians(rot)); return cx + lx * c - ly * s, cy + lx * s + ly * c
