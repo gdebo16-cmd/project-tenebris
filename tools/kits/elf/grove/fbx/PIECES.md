@@ -12,5 +12,6 @@
 | Grove_Pillars | SM_Elf_Grove_Pillar_Branch | 85 x 85 x 413 | 4144 | 1 |
 | Grove_Pillars | SM_Elf_Grove_Pillar_Branch_Base | 188 x 194 x 418 | 5080 | 1 |
 | Grove_Roofs | SM_Elf_Grove_Roof_Web_400 | 424 x 424 x 266 | 15378 | 1 |
-| Grove_Roofs | SM_Elf_Grove_Gable_Web_400 | 421 x 71 x 205 | 22999 | 1 |
+| Grove_Roofs | SM_Elf_Grove_Gable_Web_400 | 421 x 71 x 205 | 22623 | 1 |
+| Grove_Roofs | SM_Elf_Grove_Gable_Web_400_Vesica | 421 x 71 x 205 | 22619 | 1 |
 | Grove_Roofs | SM_Elf_Grove_Spire_Web_400 | 465 x 465 x 944 | 15194 | 1 |

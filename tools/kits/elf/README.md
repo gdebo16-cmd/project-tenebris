@@ -97,3 +97,5 @@ tools/kits/interiors/elf/, not committed here). 15 pieces in `grove/fbx/`, showc
 - Shared material preview: veined, slightly translucent marble; clear pale glass.
 - v21: no branch sprouts (Gabe): pillars end in a clean capital under the roof's own ribs, no twigs or outward
   branches, no leaf tufts on the roof, no curls on the spire, no sprout above doors.
+- v22: gable strands part round the window on their own side and never cross it (Gabe); new
+  Grove_Gable_Web_400_Vesica with a tall pointed-oval window for variety. 16 pieces.

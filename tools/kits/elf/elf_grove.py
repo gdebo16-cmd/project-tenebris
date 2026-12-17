@@ -241,73 +241,119 @@ def make_roof_web():
     return pc.finish("Grove_Roofs")
 
 
-def make_gable_web():
+def make_gable_web(variant="Rose"):
     """Closes the open end of a row of web vaults: a marble tympanum under the vault's edge arch, with grown strands
-    fanning up from the corners and a rose window of glass. Along x like a wall; set at z = 400 over a wall."""
-    pc = Piece("SM_Elf_Grove_Gable_Web_400")
-    rng = pc.rng
+    fanning up from the springing and parting cleanly round a glass window (they never cross it), and a braided cornice
+    along the wall top. Along x like a wall; set at z = 400 over a wall. variant: Rose (round rose window) or Vesica
+    (a tall pointed-oval window, strands drawn up to the apex)."""
+    pc = Piece("SM_Elf_Grove_Gable_Web_400" + ("" if variant == "Rose" else "_" + variant))
     S, rk, T = G / 2, 0.55, 30.0
 
     def zx(x):
         return arch_top(min(abs(x), S - 0.5), S, 0.0, rk)
 
     top = zx(0)
-    ez, er = top * 0.46, top * 0.3
+    if variant == "Rose":
+        ez, er = top * 0.46, top * 0.3
+
+        def hw(z):  # half-width of the window at height z (0 outside)
+            d = (z - ez) / er
+            return er * math.sqrt(1 - d * d) if abs(d) < 1 else 0.0
+
+        def span(x):
+            return (ez - math.sqrt(er * er - x * x), ez + math.sqrt(er * er - x * x)) if abs(x) < er else None
+    else:
+        ez, ew, eh = top * 0.47, top * 0.17, top * 0.36
+
+        def hw(z):
+            d = (z - ez) / eh
+            return ew * math.cos(d * math.pi / 2) ** 0.85 if abs(d) < 1 else 0.0
+
+        def span(x):
+            if abs(x) >= ew:
+                return None
+            dz = eh * (2 / math.pi) * math.acos((abs(x) / ew) ** (1 / 0.85))
+            return (ez - dz, ez + dz)
     f0 = E.face_mark(pc)
-    n = 48  # the slab: a pointed arch outline extruded through the wall, with a round hole for the rose
+
+    def column(x0, x1, zb, zt, y0, y1, mat):
+        if zt - zb <= 1:
+            return
+        vs = [pc.v((x, y, z)) for x in (x0, x1) for y in (y0, y1) for z in (zb, zt)]
+        for idx in ((0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)):
+            try:
+                pc.bm.faces.new([vs[j] for j in idx]).material_index = mat
+            except ValueError:
+                pass
+        pc.fix_since_mark()
+
+    n = 64  # the slab: the arch outline extruded through the wall, with the window left open
     xs = [-S + G * i / n for i in range(n + 1)]
+    glass = []
     for i in range(n):
         x0, x1 = xs[i], xs[i + 1]
-        za0, za1 = zx(x0), zx(x1)
-        # skip the rose disc: build the column as spans below/above the circle
-        xm = (x0 + x1) / 2
-        spans = [(0.0, min(za0, za1))]
-        if abs(xm) < er:
-            h = math.sqrt(er * er - xm * xm)
-            spans = [(0.0, ez - h), (ez + h, min(za0, za1))]
-        for zb, zt in spans:
-            if zt - zb > 1:
-                vs = [pc.v((x, y, z)) for x in (x0, x1) for y in (-T / 2, T / 2) for z in (zb, zt)]
-                for idx in ((0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)):
-                    try:
-                        pc.bm.faces.new([vs[j] for j in idx]).material_index = WALL
-                    except ValueError:
-                        pass
-                pc.fix_since_mark()
-    for side, y in ((-1, -T / 2), (1, T / 2)):  # strands fan from the springing up the slab, parting round the rose
-        for k in range(9):
-            sr = random.Random(k * 31 + (7 if side < 0 else 3))
-            x0 = -S + 12 + (G - 24) * (k + 0.5) / 9
-            pts, rad = [], []
-            for j in range(13):
-                t = j / 12
-                x = x0 * (1 - 0.45 * t) + 8 * math.sin(t * 5 + k)
-                z = t * (zx(x) - 10)
-                dx, dz = x, z - ez
-                dd = math.hypot(dx, dz)
-                if dd < er + 14:
-                    s_ = (er + 14) / max(dd, 1e-3)
-                    x, z = dx * s_, ez + dz * s_
-                    z = min(z, zx(x) - 8)
-                pts.append((x, y + side * 5, max(z, 0.0)))
-                rad.append(sr.uniform(5.5, 8.5) * (1 - 0.35 * t))
-            tube(pc, pts, rad, seg=9, wobble=0.0)
+        zt = min(zx(x0), zx(x1))
+        sp = span((x0 + x1) / 2)
+        if sp:
+            column(x0, x1, 0.0, sp[0], -T / 2, T / 2, WALL)
+            column(x0, x1, sp[1], zt, -T / 2, T / 2, WALL)
+            glass.append((x0, x1, sp[0], sp[1]))
+        else:
+            column(x0, x1, 0.0, zt, -T / 2, T / 2, WALL)
+    margin = 16.0
+    starts = [(-S + 12 + (G - 24) * (k + 0.5) / 9) for k in range(9)]
+    for side_y, y in ((-1, -T / 2), (1, T / 2)):  # strands fan up the slab and part round the window
+        for k, x0 in enumerate(starts):
+            sides = [-1, 1] if abs(x0) < 20 else [1 if x0 > 0 else -1]
+            for sd in sides:
+                sr = random.Random(k * 31 + sd * 5 + (7 if side_y < 0 else 3) + (100 if variant != "Rose" else 0))
+                xa = x0 + sd * 8 if len(sides) > 1 else x0
+                pts, rad = [], []
+                conv = 0.45 if variant == "Rose" else 0.75
+                for j in range(17):
+                    t = j / 16
+                    x = xa * (1 - conv * t) + sr.uniform(5, 9) * math.sin(t * 4 + k)
+                    z = t * (zx(x) - 12)
+                    w = hw(z)
+                    if w > 0 and abs(x) < w + margin:  # hug the window on this strand's own side
+                        x = sd * (w + margin)
+                        z = min(z, zx(x) - 12)
+                    pts.append([x, y + side_y * 5, max(z, 0.0)])
+                    rad.append(sr.uniform(5.5, 8.0) * (1 - 0.35 * t))
+                for _ in range(2):  # smooth the bends round the window
+                    pts = [pts[0]] + [[(pts[q - 1][c] + 2 * pts[q][c] + pts[q + 1][c]) / 4 for c in range(3)] for q in range(1, len(pts) - 1)] + [pts[-1]]
+                for q in pts:  # smoothing must not pull a strand back over the glass
+                    w = hw(q[2])
+                    if w > 0 and abs(q[0]) < w + margin - 4:
+                        q[0] = sd * (w + margin - 4)
+                tube(pc, [tuple(q) for q in pts], rad, seg=9, wobble=0.0)
     E.sculpt_fuse(pc, [(f0, E.face_mark(pc))], 0.0, 1000.0, voxel=VOXEL, ratio=0.25)
     for y, ph in ((-24.0, 0.3), (24.0, 1.3)):  # a braided cornice along the wall top, both faces
         braid(pc, [(x, y, 2) for x in [-S + G * i / 30 for i in range(31)]], 6.0, n=3, turns=7, sr=5.0, phase=ph)
     block(pc, WALL, (0, 0, -2), (G, 46, 8), bevel=2.5, lump=0.5, res=24, chips=0.4)
     for y, ph in ((-T / 2 - 6, 0.0), (T / 2 + 6, 1.0)):  # edge braid following the vault arch
         braid(pc, [(x, y, zx(x) - 6) for x in [-S + G * i / 30 for i in range(31)]], 6.5, n=3, turns=5, sr=5.2, phase=ph)
-    for yy, rr in ((-T / 2 - 2, 4.0), (T / 2 + 2, 4.0)):  # rose: ring, eight lobes, spokes; glass disc
-        tube(pc, [(er * math.cos(TAU * i / 40), yy, ez + er * math.sin(TAU * i / 40)) for i in range(41)], [rr] * 41, seg=8, mat=WALL, wobble=0.0)
-    for k in range(8):
-        a = TAU * k / 8
-        cx, cz, r = er * 0.6 * math.cos(a), ez + er * 0.6 * math.sin(a), er * 0.3
-        tube(pc, [(cx + r * math.cos(TAU * i / 16), 0, cz + r * math.sin(TAU * i / 16)) for i in range(17)], [2.0] * 17, seg=6, mat=WALL, wobble=0.0)
-        tube(pc, [(0, 0, ez), (er * 0.95 * math.cos(a), 0, ez + er * 0.95 * math.sin(a))], [1.8, 1.8], seg=6, mat=WALL, wobble=0.0)
-    pc.push(Matrix.Translation((0, 0, ez)) @ Matrix.Rotation(math.pi / 2, 4, "X"))
-    lathe(pc, [(0.1, -2), (er, -2), (er, 2), (0.1, 2)], 40, GLASS)
-    pc.pop()
+    for x0, x1, zb, zt in glass:  # glass in the window
+        column(x0, x1, zb, zt, -2, 2, GLASS)
+    if variant == "Rose":
+        for yy in (-T / 2 - 2, T / 2 + 2):  # ring, eight lobes, spokes
+            tube(pc, [(er * math.cos(TAU * i / 40), yy, ez + er * math.sin(TAU * i / 40)) for i in range(41)], [4.0] * 41, seg=8, mat=WALL, wobble=0.0)
+        for k in range(8):
+            a = TAU * k / 8
+            cx, cz, r = er * 0.6 * math.cos(a), ez + er * 0.6 * math.sin(a), er * 0.3
+            tube(pc, [(cx + r * math.cos(TAU * i / 16), 0, cz + r * math.sin(TAU * i / 16)) for i in range(17)], [2.0] * 17, seg=6, mat=WALL, wobble=0.0)
+            tube(pc, [(0, 0, ez), (er * 0.95 * math.cos(a), 0, ez + er * 0.95 * math.sin(a))], [1.8, 1.8], seg=6, mat=WALL, wobble=0.0)
+    else:
+        outline = [(hw(ez + eh * (2 * i / 40 - 1)), ez + eh * (2 * i / 40 - 1)) for i in range(41)]
+        ring = [(x, z) for x, z in outline] + [(-x, z) for x, z in outline[::-1]]
+        for yy in (-T / 2 - 2, T / 2 + 2):
+            tube(pc, [(x, yy, z) for x, z in ring], [4.0] * len(ring), seg=8, mat=WALL, wobble=0.0)
+        tube(pc, [(0, 0, ez - eh + 4), (0, 0, ez + eh - 4)], [2.4, 2.4], seg=6, mat=WALL, wobble=0.0)  # mullion
+        for zc in (ez - eh * 0.35, ez + eh * 0.32):  # two round lights and leaf cusps
+            r = hw(zc) * 0.62
+            for sx in (-1, 1):
+                cx = sx * r * 0.85
+                tube(pc, [(cx + r * 0.7 * math.cos(TAU * i / 16), 0, zc + r * 0.7 * math.sin(TAU * i / 16)) for i in range(17)], [1.8] * 17, seg=6, mat=WALL, wobble=0.0)
     pc.hull_box(-S, S, -T / 2, T / 2, 0, top)
     return pc.finish("Grove_Roofs")
 
@@ -359,6 +405,7 @@ def build_all(only=None):
     items = [("SM_Elf_Grove_Wall_" + k, (lambda k=k: make_wall(k))) for k in WALL_KINDS]
     items += [("SM_Elf_Grove_Pillar_" + k, (lambda k=k: make_pillar(k))) for k in ("Base", "Mid", "Branch", "Branch_Base")]
     items += [("SM_Elf_Grove_Roof_Web_400", make_roof_web), ("SM_Elf_Grove_Gable_Web_400", make_gable_web),
+              ("SM_Elf_Grove_Gable_Web_400_Vesica", lambda: make_gable_web("Vesica")),
               ("SM_Elf_Grove_Spire_Web_400", make_spire_web)]
     for name, fn in items:
         if only and not any(s in name for s in only):
@@ -404,11 +451,11 @@ def showcase(path, res=(2400, 1500), samples=48):
                 continue
             place(sc, by, "SM_Elf_Grove_Roof_Web_400", X[i] + G / 2, Y[j] + G / 2, G)
     for j in range(ny):  # web gables fill the vault's edge arches over every outer wall
-        place(sc, by, "SM_Elf_Grove_Gable_Web_400", X[0], Y[j] + G / 2, G, rz=-math.pi / 2)
+        place(sc, by, "SM_Elf_Grove_Gable_Web_400" + ("_Vesica" if j == 0 else ""), X[0], Y[j] + G / 2, G, rz=-math.pi / 2)
         if j != 0:
             place(sc, by, "SM_Elf_Grove_Gable_Web_400", X[-1], Y[j] + G / 2, G, rz=math.pi / 2)
     for i in range(nx - 1):
-        place(sc, by, "SM_Elf_Grove_Gable_Web_400", X[i] + G / 2, Y[0], G)
+        place(sc, by, "SM_Elf_Grove_Gable_Web_400" + ("_Vesica" if i % 2 else ""), X[i] + G / 2, Y[0], G)
         place(sc, by, "SM_Elf_Grove_Gable_Web_400", X[i] + G / 2, Y[-1], G, rz=math.pi)
     place(sc, by, "SM_Elf_Grove_Gable_Web_400", X[-2] + G / 2, Y[-1], G, rz=math.pi)
     # corner tower: second storey of walls on the last front bay, branch pillars on top, lattice spire
