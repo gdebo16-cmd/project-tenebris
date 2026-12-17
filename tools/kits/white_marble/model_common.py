@@ -181,6 +181,11 @@ def dusk(L, lamp_names=('SM_OC_Lamp_Post_Bronze',), sky=(0.10, 0.16, 0.30), sky_
             ob.data.color = (0.55, 0.65, 1.0)
             ob.rotation_euler = (math.radians(70), 0, math.radians(200))
     sc.view_settings.exposure = -0.3
+    sc.view_settings.view_transform = 'AgX'                  # gentler highlight roll-off than 'Standard'
+    sc.view_settings.exposure = -0.15
+    sc.cycles.sample_clamp_indirect = 2.0                    # no fireflies from glossy bounces
+    sc.cycles.blur_glossy = 1.0
+    sc.cycles.samples = max(sc.cycles.samples, 96)
     n = 0
     for name, x, y, z, r, s, tag in L.items:
         if name not in lamp_names:
@@ -189,9 +194,9 @@ def dusk(L, lamp_names=('SM_OC_Lamp_Post_Bronze',), sky=(0.10, 0.16, 0.30), sky_
         for side in (-1.0, 1.0):
             lx, ly = x + side * 1.0 * math.cos(a), y + side * 1.0 * math.sin(a)
             ld = bpy.data.lights.new('lamp', 'POINT')
-            ld.energy = 140
-            ld.color = (1.0, 0.62, 0.28)
-            ld.shadow_soft_size = 0.15
+            ld.energy = 120
+            ld.color = (1.0, 0.64, 0.32)
+            ld.shadow_soft_size = 0.55          # the lamp's glass globe, so light and shadows fall off softly
             lo = bpy.data.objects.new('lamp', ld)
             sc.collection.objects.link(lo)
             lo.location = (lx, ly, z + 3.45)
@@ -208,4 +213,7 @@ def dusk(L, lamp_names=('SM_OC_Lamp_Post_Bronze',), sky=(0.10, 0.16, 0.30), sky_
             b.inputs['Emission Strength'].default_value = 6.0
         if 'Floor' in m.name or m.name.startswith('show_Floor'):
             b.inputs['Roughness'].default_value = 0.04
+        elif any(k in m.name for k in ('_Wall', '_Trim', '_Column')):
+            b.inputs['Roughness'].default_value = 0.42      # satin walls: lamp glints spread into soft glows
+            b.inputs['Coat Roughness'].default_value = 0.45
     print('dusk: %d lamp lights' % n, flush=True)
