@@ -123,7 +123,7 @@ E('DC_Portcullis', E.L / 2, E.W - 3.4, 0, 180); E('DC_Door_Leaf_Gate', E.L / 2, 
 # ================= corner towers, taller than the ranges =================
 for (tx, ty, a_, kind) in ((1, 1, 45, 0), (51, 1, 135, 1), (51, 55, 225, 0), (1, 55, 315, 1)):
     put('DC_Tower_Door_6m', tx, ty, 0, 0); put('DC_Tower_Window_6m', tx, ty, 4, 0); put('DC_Tower_Mid_6m', tx, ty, 7, 0); put('DC_Tower_Plain_6m', tx, ty, 10, 0); put('DC_Tower_Window_6m', tx, ty, 13, 0)
-    o = put('DC_Tower_Roof_6m' if kind == 0 else 'DC_Tower_Top_6m', tx, ty, 17, 0)
+    o = put('DC_Tower_Roof_6m' if kind == 0 else 'DC_Tower_Top_6m', tx, ty, 16, 0)
 # mid-side turrets on the north and south outer walls for a bolder skyline
 for (tx, ty) in ((26, 57.5), (26, -1.5)):
     put('DC_Tower_Door_6m', tx, ty, 0, 0); put('DC_Tower_Window_6m', tx, ty, 4, 0); put('DC_Tower_Mid_6m', tx, ty, 7, 0); put('DC_Tower_Plain_6m', tx, ty, 10, 0); put('DC_Tower_Roof_6m', tx, ty, 13, 0)
