@@ -27,15 +27,15 @@ class Frame:
     def sub(s, x, y, turn=0, z=0):
         wx, wy = s.to_world(x, y)
         return Frame(wx, wy, s.turn + turn, s.z + z)
-    def put(s, name, x, y, z=0, turn=0, mirror=False):
+    def put(s, name, x, y, z=0, turn=0, mirror=False, scale=(1, 1, 1)):
         wx, wy = s.to_world(x, y)
         o = ALL[name].copy(); o.location = (wx, wy, s.z + z)
         o.rotation_euler = (0, 0, math.radians(turn + s.turn))
-        if mirror: o.scale = (-1, 1, 1)
+        o.scale = ((-1 if mirror else 1) * scale[0], scale[1], scale[2])
         scene.collection.objects.link(o)
         rz = (turn + s.turn + 180) % 360 - 180
         LAYOUT.append({"piece": ALL[name].name, "location_m": [round(wx, 3), round(wy, 3), round(s.z + z, 3)],
-                       "rotation_z_deg": round(rz, 3), "mirror_x": mirror,
+                       "rotation_z_deg": round(rz, 3), "mirror_x": mirror, "scale": [round(v, 4) for v in o.scale],
                        "unreal_loc_cm": [round(wx * 100, 1), round(-wy * 100, 1), round((s.z + z) * 100, 1)], "unreal_yaw": round(-rz, 3)})
         return o
 

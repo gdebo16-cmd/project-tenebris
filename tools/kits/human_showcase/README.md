@@ -15,3 +15,11 @@ A walled human town laid out from the unchanged human reference kits (`ref/` = r
 - Model at about half scale: enceinte 78 x 144 m, keep enclosure 36 m square with a twin-towered gate, keep of five 6 m storeys built from the castle INTERIOR kit (stores, great hall, king's chamber, council/library, oratory) shown as a cutaway, chapel from interior-kit hall walls and vaults, pavilions from the house kit. 1,750 pieces; 57 cutaway pieces listed in the layout but not rendered.
 - Corner towers are square (kit rule), where the real keep's are round.
 - `plan_compare_sheet.py` draws the real plan schematic beside the model's top view.
+
+## The castle (`castle_segovia.py`), supersedes the Vincennes model
+
+Gabe 2026-12-17: a castle is ONE massive building (halls, staircases, throne room, great hall, chapel, dungeon, courtyard), not buildings inside walls.
+- After the Alcazar of Segovia (plan from OpenStreetMap z18, `preview/segovia_osm_reference.png`): one joined building round an enclosed courtyard on a ship-shaped rock, keep and bridged moat at the front, palace narrowing toward the prow tower, slate spires.
+- Rooms: gate passage + guardroom, throne room above, 9 m great hall with hammerbeam trusses, vaulted chapel, kitchen / chamber / solar, grand imperial stair hall with galleries, royal palace with dungeon, library and bedchamber, keep and prow tower with spiral stairs.
+- Built from the castle interior kit plus house-kit roofs (stretched to 8.8 m spans; scale is in the layout) and castle-kit tower crowns, quoins, bartizans. 1,115 pieces; 130 flagged cutaway (south walls, three roofs).
+- Preview recolours stone cream and roofs slate (preview only; slots unchanged).
