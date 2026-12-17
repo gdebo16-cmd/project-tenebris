@@ -1,0 +1,4506 @@
+[
+{
+"piece": "SM_UronCastle_Curtain_Gate_400",
+"x": 4071.1,
+"y": 0.0,
+"z": 0,
+"rot_z": 90.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Gate_Leaf_L_132",
+"x": 4071.1,
+"y": -132.0,
+"z": 0,
+"rot_z": 90.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Gate_Leaf_R_132",
+"x": 4071.1,
+"y": 132.0,
+"z": 0,
+"rot_z": 90.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Gatehouse_Chamber_400",
+"x": 4071.1,
+"y": 0.0,
+"z": 600,
+"rot_z": 90.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_tower_roof_400",
+"x": 4071.1,
+"y": 0.0,
+"z": 900,
+"rot_z": 90.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": 4051.5,
+"y": 399.0,
+"z": 0,
+"rot_z": 95.6,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": 3992.9,
+"y": 794.2,
+"z": 0,
+"rot_z": 101.2,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": 3895.8,
+"y": 1181.8,
+"z": 0,
+"rot_z": 106.9,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": 3761.2,
+"y": 1557.9,
+"z": 0,
+"rot_z": 112.5,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": 3590.4,
+"y": 1919.1,
+"z": 0,
+"rot_z": 118.1,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": 3385.0,
+"y": 2261.8,
+"z": 0,
+"rot_z": 123.8,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": 3147.0,
+"y": 2582.7,
+"z": 0,
+"rot_z": 129.4,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": 2878.7,
+"y": 2878.7,
+"z": 0,
+"rot_z": 135.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": 2582.7,
+"y": 3147.0,
+"z": 0,
+"rot_z": 140.6,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": 2261.8,
+"y": 3385.0,
+"z": 0,
+"rot_z": 146.2,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": 1919.1,
+"y": 3590.4,
+"z": 0,
+"rot_z": 151.9,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": 1557.9,
+"y": 3761.2,
+"z": 0,
+"rot_z": 157.5,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": 1181.8,
+"y": 3895.8,
+"z": 0,
+"rot_z": 163.1,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": 794.2,
+"y": 3992.9,
+"z": 0,
+"rot_z": 168.8,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": 399.0,
+"y": 4051.5,
+"z": 0,
+"rot_z": 174.4,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Gate_400",
+"x": 0.0,
+"y": 4071.1,
+"z": 0,
+"rot_z": 180.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Gate_Leaf_L_132",
+"x": 132.0,
+"y": 4071.1,
+"z": 0,
+"rot_z": 180.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Gate_Leaf_R_132",
+"x": -132.0,
+"y": 4071.1,
+"z": 0,
+"rot_z": 180.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Gatehouse_Chamber_400",
+"x": 0.0,
+"y": 4071.1,
+"z": 600,
+"rot_z": 180.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_tower_roof_400",
+"x": 0.0,
+"y": 4071.1,
+"z": 900,
+"rot_z": 180.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": -399.0,
+"y": 4051.5,
+"z": 0,
+"rot_z": 185.6,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": -794.2,
+"y": 3992.9,
+"z": 0,
+"rot_z": 191.2,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": -1181.8,
+"y": 3895.8,
+"z": 0,
+"rot_z": 196.9,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": -1557.9,
+"y": 3761.2,
+"z": 0,
+"rot_z": 202.5,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": -1919.1,
+"y": 3590.4,
+"z": 0,
+"rot_z": 208.1,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": -2261.8,
+"y": 3385.0,
+"z": 0,
+"rot_z": 213.8,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": -2582.7,
+"y": 3147.0,
+"z": 0,
+"rot_z": 219.4,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": -2878.7,
+"y": 2878.7,
+"z": 0,
+"rot_z": 225.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": -3147.0,
+"y": 2582.7,
+"z": 0,
+"rot_z": 230.6,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": -3385.0,
+"y": 2261.8,
+"z": 0,
+"rot_z": 236.2,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": -3590.4,
+"y": 1919.1,
+"z": 0,
+"rot_z": 241.9,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": -3761.2,
+"y": 1557.9,
+"z": 0,
+"rot_z": 247.5,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": -3895.8,
+"y": 1181.8,
+"z": 0,
+"rot_z": 253.1,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": -3992.9,
+"y": 794.2,
+"z": 0,
+"rot_z": 258.8,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": -4051.5,
+"y": 399.0,
+"z": 0,
+"rot_z": 264.4,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Gate_400",
+"x": -4071.1,
+"y": 0.0,
+"z": 0,
+"rot_z": 270.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Gate_Leaf_L_132",
+"x": -4071.1,
+"y": 132.0,
+"z": 0,
+"rot_z": 270.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Gate_Leaf_R_132",
+"x": -4071.1,
+"y": -132.0,
+"z": 0,
+"rot_z": 270.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Gatehouse_Chamber_400",
+"x": -4071.1,
+"y": 0.0,
+"z": 600,
+"rot_z": 270.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_tower_roof_400",
+"x": -4071.1,
+"y": 0.0,
+"z": 900,
+"rot_z": 270.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": -4051.5,
+"y": -399.0,
+"z": 0,
+"rot_z": 275.6,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": -3992.9,
+"y": -794.2,
+"z": 0,
+"rot_z": 281.2,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": -3895.8,
+"y": -1181.8,
+"z": 0,
+"rot_z": 286.9,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": -3761.2,
+"y": -1557.9,
+"z": 0,
+"rot_z": 292.5,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": -3590.4,
+"y": -1919.1,
+"z": 0,
+"rot_z": 298.1,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": -3385.0,
+"y": -2261.8,
+"z": 0,
+"rot_z": 303.8,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": -3147.0,
+"y": -2582.7,
+"z": 0,
+"rot_z": 309.4,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": -2878.7,
+"y": -2878.7,
+"z": 0,
+"rot_z": 315.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": -2582.7,
+"y": -3147.0,
+"z": 0,
+"rot_z": 320.6,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": -2261.8,
+"y": -3385.0,
+"z": 0,
+"rot_z": 326.2,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": -1919.1,
+"y": -3590.4,
+"z": 0,
+"rot_z": 331.9,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": -1557.9,
+"y": -3761.2,
+"z": 0,
+"rot_z": 337.5,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": -1181.8,
+"y": -3895.8,
+"z": 0,
+"rot_z": 343.1,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": -794.2,
+"y": -3992.9,
+"z": 0,
+"rot_z": 348.8,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": -399.0,
+"y": -4051.5,
+"z": 0,
+"rot_z": 354.4,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Gate_400",
+"x": -0.0,
+"y": -4071.1,
+"z": 0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Gate_Leaf_L_132",
+"x": -132.0,
+"y": -4071.1,
+"z": 0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Gate_Leaf_R_132",
+"x": 132.0,
+"y": -4071.1,
+"z": 0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Gatehouse_Chamber_400",
+"x": -0.0,
+"y": -4071.1,
+"z": 600,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_tower_roof_400",
+"x": -0.0,
+"y": -4071.1,
+"z": 900,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": 399.0,
+"y": -4051.5,
+"z": 0,
+"rot_z": 5.6,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": 794.2,
+"y": -3992.9,
+"z": 0,
+"rot_z": 11.2,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": 1181.8,
+"y": -3895.8,
+"z": 0,
+"rot_z": 16.9,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": 1557.9,
+"y": -3761.2,
+"z": 0,
+"rot_z": 22.5,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": 1919.1,
+"y": -3590.4,
+"z": 0,
+"rot_z": 28.1,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": 2261.8,
+"y": -3385.0,
+"z": 0,
+"rot_z": 33.8,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": 2582.7,
+"y": -3147.0,
+"z": 0,
+"rot_z": 39.4,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": 2878.7,
+"y": -2878.7,
+"z": 0,
+"rot_z": 45.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": 3147.0,
+"y": -2582.7,
+"z": 0,
+"rot_z": 50.6,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": 3385.0,
+"y": -2261.8,
+"z": 0,
+"rot_z": 56.2,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": 3590.4,
+"y": -1919.1,
+"z": 0,
+"rot_z": 61.9,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": 3761.2,
+"y": -1557.9,
+"z": 0,
+"rot_z": 67.5,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": 3895.8,
+"y": -1181.8,
+"z": 0,
+"rot_z": 73.1,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": 3992.9,
+"y": -794.2,
+"z": 0,
+"rot_z": 78.8,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Curtain_Wall_400",
+"x": 4051.5,
+"y": -399.0,
+"z": 0,
+"rot_z": 84.4,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Tower_Base_300",
+"x": 2737.3,
+"y": 3020.1,
+"z": 0,
+"rot_z": 137.8,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Tower_Mid_300",
+"x": 2737.3,
+"y": 3020.1,
+"z": 300,
+"rot_z": 137.8,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Tower_Mid_Walkdoor_300",
+"x": 2737.3,
+"y": 3020.1,
+"z": 600,
+"rot_z": 137.8,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Tower_Hoarding_300",
+"x": 2737.3,
+"y": 3020.1,
+"z": 900,
+"rot_z": 137.8,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_tower_roof_400",
+"x": 2737.3,
+"y": 3020.1,
+"z": 1122,
+"rot_z": 137.8,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Tower_Base_300",
+"x": -3020.1,
+"y": 2737.3,
+"z": 0,
+"rot_z": 227.8,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Tower_Mid_300",
+"x": -3020.1,
+"y": 2737.3,
+"z": 300,
+"rot_z": 227.8,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Tower_Mid_Walkdoor_300",
+"x": -3020.1,
+"y": 2737.3,
+"z": 600,
+"rot_z": 227.8,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Tower_Hoarding_300",
+"x": -3020.1,
+"y": 2737.3,
+"z": 900,
+"rot_z": 227.8,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_tower_roof_400",
+"x": -3020.1,
+"y": 2737.3,
+"z": 1122,
+"rot_z": 227.8,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Tower_Base_300",
+"x": -2737.3,
+"y": -3020.1,
+"z": 0,
+"rot_z": 317.8,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Tower_Mid_300",
+"x": -2737.3,
+"y": -3020.1,
+"z": 300,
+"rot_z": 317.8,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Tower_Mid_Walkdoor_300",
+"x": -2737.3,
+"y": -3020.1,
+"z": 600,
+"rot_z": 317.8,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Tower_Hoarding_300",
+"x": -2737.3,
+"y": -3020.1,
+"z": 900,
+"rot_z": 317.8,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_tower_roof_400",
+"x": -2737.3,
+"y": -3020.1,
+"z": 1122,
+"rot_z": 317.8,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Tower_Base_300",
+"x": 3020.1,
+"y": -2737.3,
+"z": 0,
+"rot_z": 47.8,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Tower_Mid_300",
+"x": 3020.1,
+"y": -2737.3,
+"z": 300,
+"rot_z": 47.8,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Tower_Mid_Walkdoor_300",
+"x": 3020.1,
+"y": -2737.3,
+"z": 600,
+"rot_z": 47.8,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Tower_Hoarding_300",
+"x": 3020.1,
+"y": -2737.3,
+"z": 900,
+"rot_z": 47.8,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_tower_roof_400",
+"x": 3020.1,
+"y": -2737.3,
+"z": 1122,
+"rot_z": 47.8,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": -4000.0,
+"y": 0.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": 0.0,
+"y": -4000.0,
+"z": 0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": -3600.0,
+"y": 0.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": 0.0,
+"y": -3600.0,
+"z": 0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": -3200.0,
+"y": 0.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": 0.0,
+"y": -3200.0,
+"z": 0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": -2800.0,
+"y": 0.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": 0.0,
+"y": -2800.0,
+"z": 0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": -2400.0,
+"y": 0.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": 0.0,
+"y": -2400.0,
+"z": 0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": -2000.0,
+"y": 0.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": 0.0,
+"y": -2000.0,
+"z": 0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": -1600.0,
+"y": 0.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": 0.0,
+"y": -1600.0,
+"z": 0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": -1200.0,
+"y": 0.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": 0.0,
+"y": -1200.0,
+"z": 0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": -800.0,
+"y": 0.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": 0.0,
+"y": -800.0,
+"z": 0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": -400.0,
+"y": 0.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": 0.0,
+"y": -400.0,
+"z": 0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": 400.0,
+"y": 0.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": 0.0,
+"y": 400.0,
+"z": 0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": 800.0,
+"y": 0.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": 0.0,
+"y": 800.0,
+"z": 0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": 1200.0,
+"y": 0.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": 0.0,
+"y": 1200.0,
+"z": 0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": 1600.0,
+"y": 0.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": 0.0,
+"y": 1600.0,
+"z": 0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": 2000.0,
+"y": 0.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": 0.0,
+"y": 2000.0,
+"z": 0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": 2400.0,
+"y": 0.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": 0.0,
+"y": 2400.0,
+"z": 0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": 2800.0,
+"y": 0.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": 0.0,
+"y": 2800.0,
+"z": 0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": 3200.0,
+"y": 0.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": 0.0,
+"y": 3200.0,
+"z": 0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": 3600.0,
+"y": 0.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": 0.0,
+"y": 3600.0,
+"z": 0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": 0.0,
+"y": 0.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_prop_well_stone",
+"x": 300.0,
+"y": 300.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_prop_banner_pole",
+"x": -300.0,
+"y": 300.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_prop_banner_pole",
+"x": 300.0,
+"y": -300.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Brazier_Stand",
+"x": 3821.1,
+"y": 250.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Brazier_Stand",
+"x": 3821.1,
+"y": -250.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Brazier_Stand",
+"x": -3821.1,
+"y": 250.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Brazier_Stand",
+"x": -3821.1,
+"y": -250.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Brazier_Stand",
+"x": 0.0,
+"y": 4071.1,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Brazier_Stand",
+"x": 0.0,
+"y": 3571.1,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Brazier_Stand",
+"x": 0.0,
+"y": -3571.1,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Brazier_Stand",
+"x": 0.0,
+"y": -4071.1,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": 1550.0,
+"y": -3150.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": 1550.0,
+"y": -2350.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_window_400",
+"x": 1550.0,
+"y": -3150.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": 1550.0,
+"y": -2350.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": 1950.0,
+"y": -3150.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": 1950.0,
+"y": -2350.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_door_400",
+"x": 1950.0,
+"y": -3150.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": 1950.0,
+"y": -2350.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": 1350.0,
+"y": -2950.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_hall_door_400",
+"x": 1350.0,
+"y": -2950.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_gable_half_R_400",
+"x": 1350.0,
+"y": -2950.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": 2150.0,
+"y": -2950.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": 2150.0,
+"y": -2950.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_gable_half_R_400",
+"x": 2150.0,
+"y": -2950.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": 1350.0,
+"y": -2550.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": 1350.0,
+"y": -2550.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_gable_half_L_400",
+"x": 1350.0,
+"y": -2550.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": 2150.0,
+"y": -2550.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": 2150.0,
+"y": -2550.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_gable_half_L_400",
+"x": 2150.0,
+"y": -2550.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_post_corner",
+"x": 1350.0,
+"y": -3150.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_post_corner",
+"x": 1350.0,
+"y": -2350.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_post_corner",
+"x": 2150.0,
+"y": -3150.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_post_corner",
+"x": 2150.0,
+"y": -2350.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": 1550.0,
+"y": -2950.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": 1550.0,
+"y": -2550.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_ridge_400",
+"x": 1550.0,
+"y": -2750.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": 1950.0,
+"y": -2950.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": 1950.0,
+"y": -2550.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_ridge_400",
+"x": 1950.0,
+"y": -2750.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_finial_horns",
+"x": 1350.0,
+"y": -2750.0,
+"z": 804.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_finial_horns",
+"x": 2150.0,
+"y": -2750.0,
+"z": 804.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_prop_chimney_stone",
+"x": 1910.0,
+"y": -2270.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": 3150.0,
+"y": -1950.0,
+"z": 0.0,
+"rot_z": 90.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": 2350.0,
+"y": -1950.0,
+"z": 0.0,
+"rot_z": 270,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_window_400",
+"x": 3150.0,
+"y": -1950.0,
+"z": 0.0,
+"rot_z": 90.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": 2350.0,
+"y": -1950.0,
+"z": 0.0,
+"rot_z": 270,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": 3150.0,
+"y": -1550.0,
+"z": 0.0,
+"rot_z": 90.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": 2350.0,
+"y": -1550.0,
+"z": 0.0,
+"rot_z": 270,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_door_400",
+"x": 3150.0,
+"y": -1550.0,
+"z": 0.0,
+"rot_z": 90.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": 2350.0,
+"y": -1550.0,
+"z": 0.0,
+"rot_z": 270,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": 2950.0,
+"y": -2150.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_hall_door_400",
+"x": 2950.0,
+"y": -2150.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_gable_half_R_400",
+"x": 2950.0,
+"y": -2150.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": 2950.0,
+"y": -1350.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": 2950.0,
+"y": -1350.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_gable_half_R_400",
+"x": 2950.0,
+"y": -1350.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": 2550.0,
+"y": -2150.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": 2550.0,
+"y": -2150.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_gable_half_L_400",
+"x": 2550.0,
+"y": -2150.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": 2550.0,
+"y": -1350.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": 2550.0,
+"y": -1350.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_gable_half_L_400",
+"x": 2550.0,
+"y": -1350.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_post_corner",
+"x": 3150.0,
+"y": -2150.0,
+"z": 0.0,
+"rot_z": 90.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_post_corner",
+"x": 2350.0,
+"y": -2150.0,
+"z": 0.0,
+"rot_z": 90.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_post_corner",
+"x": 3150.0,
+"y": -1350.0,
+"z": 0.0,
+"rot_z": 90.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_post_corner",
+"x": 2350.0,
+"y": -1350.0,
+"z": 0.0,
+"rot_z": 90.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": 2950.0,
+"y": -1950.0,
+"z": 0.0,
+"rot_z": 90.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": 2550.0,
+"y": -1950.0,
+"z": 0.0,
+"rot_z": 270,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_ridge_400",
+"x": 2750.0,
+"y": -1950.0,
+"z": 0.0,
+"rot_z": 90.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": 2950.0,
+"y": -1550.0,
+"z": 0.0,
+"rot_z": 90.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": 2550.0,
+"y": -1550.0,
+"z": 0.0,
+"rot_z": 270,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_ridge_400",
+"x": 2750.0,
+"y": -1550.0,
+"z": 0.0,
+"rot_z": 90.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_finial_horns",
+"x": 2750.0,
+"y": -2150.0,
+"z": 804.0,
+"rot_z": 90.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_finial_horns",
+"x": 2750.0,
+"y": -1350.0,
+"z": 804.0,
+"rot_z": 90.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_prop_chimney_stone",
+"x": 2270.0,
+"y": -1590.0,
+"z": 0.0,
+"rot_z": 90.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": 1950.0,
+"y": -350.0,
+"z": 0.0,
+"rot_z": 180.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": 1950.0,
+"y": -1150.0,
+"z": 0.0,
+"rot_z": 0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_window_400",
+"x": 1950.0,
+"y": -350.0,
+"z": 0.0,
+"rot_z": 180.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": 1950.0,
+"y": -1150.0,
+"z": 0.0,
+"rot_z": 0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": 1550.0,
+"y": -350.0,
+"z": 0.0,
+"rot_z": 180.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": 1550.0,
+"y": -1150.0,
+"z": 0.0,
+"rot_z": 0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_door_400",
+"x": 1550.0,
+"y": -350.0,
+"z": 0.0,
+"rot_z": 180.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": 1550.0,
+"y": -1150.0,
+"z": 0.0,
+"rot_z": 0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": 2150.0,
+"y": -550.0,
+"z": 0.0,
+"rot_z": 270,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_hall_door_400",
+"x": 2150.0,
+"y": -550.0,
+"z": 0.0,
+"rot_z": 270,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_gable_half_R_400",
+"x": 2150.0,
+"y": -550.0,
+"z": 0.0,
+"rot_z": 270,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": 1350.0,
+"y": -550.0,
+"z": 0.0,
+"rot_z": 270,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": 1350.0,
+"y": -550.0,
+"z": 0.0,
+"rot_z": 270,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_gable_half_R_400",
+"x": 1350.0,
+"y": -550.0,
+"z": 0.0,
+"rot_z": 270,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": 2150.0,
+"y": -950.0,
+"z": 0.0,
+"rot_z": 270,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": 2150.0,
+"y": -950.0,
+"z": 0.0,
+"rot_z": 270,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_gable_half_L_400",
+"x": 2150.0,
+"y": -950.0,
+"z": 0.0,
+"rot_z": 270,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": 1350.0,
+"y": -950.0,
+"z": 0.0,
+"rot_z": 270,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": 1350.0,
+"y": -950.0,
+"z": 0.0,
+"rot_z": 270,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_gable_half_L_400",
+"x": 1350.0,
+"y": -950.0,
+"z": 0.0,
+"rot_z": 270,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_post_corner",
+"x": 2150.0,
+"y": -350.0,
+"z": 0.0,
+"rot_z": 180.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_post_corner",
+"x": 2150.0,
+"y": -1150.0,
+"z": 0.0,
+"rot_z": 180.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_post_corner",
+"x": 1350.0,
+"y": -350.0,
+"z": 0.0,
+"rot_z": 180.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_post_corner",
+"x": 1350.0,
+"y": -1150.0,
+"z": 0.0,
+"rot_z": 180.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": 1950.0,
+"y": -550.0,
+"z": 0.0,
+"rot_z": 180.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": 1950.0,
+"y": -950.0,
+"z": 0.0,
+"rot_z": 0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_ridge_400",
+"x": 1950.0,
+"y": -750.0,
+"z": 0.0,
+"rot_z": 180.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": 1550.0,
+"y": -550.0,
+"z": 0.0,
+"rot_z": 180.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": 1550.0,
+"y": -950.0,
+"z": 0.0,
+"rot_z": 0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_ridge_400",
+"x": 1550.0,
+"y": -750.0,
+"z": 0.0,
+"rot_z": 180.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_finial_horns",
+"x": 2150.0,
+"y": -750.0,
+"z": 804.0,
+"rot_z": 180.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_finial_horns",
+"x": 1350.0,
+"y": -750.0,
+"z": 804.0,
+"rot_z": 180.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_prop_chimney_stone",
+"x": 1590.0,
+"y": -1230.0,
+"z": 0.0,
+"rot_z": 180.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": 350.0,
+"y": -1550.0,
+"z": 0.0,
+"rot_z": 270.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": 1150.0,
+"y": -1550.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_window_400",
+"x": 350.0,
+"y": -1550.0,
+"z": 0.0,
+"rot_z": 270.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": 1150.0,
+"y": -1550.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": 350.0,
+"y": -1950.0,
+"z": 0.0,
+"rot_z": 270.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": 1150.0,
+"y": -1950.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_door_400",
+"x": 350.0,
+"y": -1950.0,
+"z": 0.0,
+"rot_z": 270.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": 1150.0,
+"y": -1950.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": 550.0,
+"y": -1350.0,
+"z": 0.0,
+"rot_z": 0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_hall_door_400",
+"x": 550.0,
+"y": -1350.0,
+"z": 0.0,
+"rot_z": 0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_gable_half_R_400",
+"x": 550.0,
+"y": -1350.0,
+"z": 0.0,
+"rot_z": 0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": 550.0,
+"y": -2150.0,
+"z": 0.0,
+"rot_z": 0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": 550.0,
+"y": -2150.0,
+"z": 0.0,
+"rot_z": 0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_gable_half_R_400",
+"x": 550.0,
+"y": -2150.0,
+"z": 0.0,
+"rot_z": 0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": 950.0,
+"y": -1350.0,
+"z": 0.0,
+"rot_z": 0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": 950.0,
+"y": -1350.0,
+"z": 0.0,
+"rot_z": 0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_gable_half_L_400",
+"x": 950.0,
+"y": -1350.0,
+"z": 0.0,
+"rot_z": 0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": 950.0,
+"y": -2150.0,
+"z": 0.0,
+"rot_z": 0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": 950.0,
+"y": -2150.0,
+"z": 0.0,
+"rot_z": 0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_gable_half_L_400",
+"x": 950.0,
+"y": -2150.0,
+"z": 0.0,
+"rot_z": 0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_post_corner",
+"x": 350.0,
+"y": -1350.0,
+"z": 0.0,
+"rot_z": 270.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_post_corner",
+"x": 1150.0,
+"y": -1350.0,
+"z": 0.0,
+"rot_z": 270.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_post_corner",
+"x": 350.0,
+"y": -2150.0,
+"z": 0.0,
+"rot_z": 270.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_post_corner",
+"x": 1150.0,
+"y": -2150.0,
+"z": 0.0,
+"rot_z": 270.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": 550.0,
+"y": -1550.0,
+"z": 0.0,
+"rot_z": 270.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": 950.0,
+"y": -1550.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_ridge_400",
+"x": 750.0,
+"y": -1550.0,
+"z": 0.0,
+"rot_z": 270.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": 550.0,
+"y": -1950.0,
+"z": 0.0,
+"rot_z": 270.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": 950.0,
+"y": -1950.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_ridge_400",
+"x": 750.0,
+"y": -1950.0,
+"z": 0.0,
+"rot_z": 270.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_finial_horns",
+"x": 750.0,
+"y": -1350.0,
+"z": 804.0,
+"rot_z": 270.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_finial_horns",
+"x": 750.0,
+"y": -2150.0,
+"z": 804.0,
+"rot_z": 270.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_prop_chimney_stone",
+"x": 1230.0,
+"y": -1910.0,
+"z": 0.0,
+"rot_z": 270.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_prop_well_stone",
+"x": 1750.0,
+"y": -1750.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_prop_barrel",
+"x": 1880.0,
+"y": -1660.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_prop_crate",
+"x": 1610.0,
+"y": -1810.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_prop_firewood_stack",
+"x": 1710.0,
+"y": -1580.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": -1950.0,
+"y": -3150.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": -1950.0,
+"y": -2350.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_window_400",
+"x": -1950.0,
+"y": -3150.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": -1950.0,
+"y": -2350.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": -1550.0,
+"y": -3150.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": -1550.0,
+"y": -2350.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_door_400",
+"x": -1550.0,
+"y": -3150.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": -1550.0,
+"y": -2350.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": -2150.0,
+"y": -2950.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_hall_door_400",
+"x": -2150.0,
+"y": -2950.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_gable_half_R_400",
+"x": -2150.0,
+"y": -2950.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": -1350.0,
+"y": -2950.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": -1350.0,
+"y": -2950.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_gable_half_R_400",
+"x": -1350.0,
+"y": -2950.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": -2150.0,
+"y": -2550.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": -2150.0,
+"y": -2550.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_gable_half_L_400",
+"x": -2150.0,
+"y": -2550.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": -1350.0,
+"y": -2550.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": -1350.0,
+"y": -2550.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_gable_half_L_400",
+"x": -1350.0,
+"y": -2550.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_post_corner",
+"x": -2150.0,
+"y": -3150.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_post_corner",
+"x": -2150.0,
+"y": -2350.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_post_corner",
+"x": -1350.0,
+"y": -3150.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_post_corner",
+"x": -1350.0,
+"y": -2350.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": -1950.0,
+"y": -2950.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": -1950.0,
+"y": -2550.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_ridge_400",
+"x": -1950.0,
+"y": -2750.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": -1550.0,
+"y": -2950.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": -1550.0,
+"y": -2550.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_ridge_400",
+"x": -1550.0,
+"y": -2750.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_finial_horns",
+"x": -2150.0,
+"y": -2750.0,
+"z": 804.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_finial_horns",
+"x": -1350.0,
+"y": -2750.0,
+"z": 804.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_prop_chimney_stone",
+"x": -1590.0,
+"y": -2270.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": -350.0,
+"y": -1950.0,
+"z": 0.0,
+"rot_z": 90.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": -1150.0,
+"y": -1950.0,
+"z": 0.0,
+"rot_z": 270,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_window_400",
+"x": -350.0,
+"y": -1950.0,
+"z": 0.0,
+"rot_z": 90.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": -1150.0,
+"y": -1950.0,
+"z": 0.0,
+"rot_z": 270,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": -350.0,
+"y": -1550.0,
+"z": 0.0,
+"rot_z": 90.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": -1150.0,
+"y": -1550.0,
+"z": 0.0,
+"rot_z": 270,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_door_400",
+"x": -350.0,
+"y": -1550.0,
+"z": 0.0,
+"rot_z": 90.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": -1150.0,
+"y": -1550.0,
+"z": 0.0,
+"rot_z": 270,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": -550.0,
+"y": -2150.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_hall_door_400",
+"x": -550.0,
+"y": -2150.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_gable_half_R_400",
+"x": -550.0,
+"y": -2150.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": -550.0,
+"y": -1350.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": -550.0,
+"y": -1350.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_gable_half_R_400",
+"x": -550.0,
+"y": -1350.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": -950.0,
+"y": -2150.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": -950.0,
+"y": -2150.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_gable_half_L_400",
+"x": -950.0,
+"y": -2150.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": -950.0,
+"y": -1350.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": -950.0,
+"y": -1350.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_gable_half_L_400",
+"x": -950.0,
+"y": -1350.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_post_corner",
+"x": -350.0,
+"y": -2150.0,
+"z": 0.0,
+"rot_z": 90.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_post_corner",
+"x": -1150.0,
+"y": -2150.0,
+"z": 0.0,
+"rot_z": 90.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_post_corner",
+"x": -350.0,
+"y": -1350.0,
+"z": 0.0,
+"rot_z": 90.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_post_corner",
+"x": -1150.0,
+"y": -1350.0,
+"z": 0.0,
+"rot_z": 90.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": -550.0,
+"y": -1950.0,
+"z": 0.0,
+"rot_z": 90.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": -950.0,
+"y": -1950.0,
+"z": 0.0,
+"rot_z": 270,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_ridge_400",
+"x": -750.0,
+"y": -1950.0,
+"z": 0.0,
+"rot_z": 90.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": -550.0,
+"y": -1550.0,
+"z": 0.0,
+"rot_z": 90.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": -950.0,
+"y": -1550.0,
+"z": 0.0,
+"rot_z": 270,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_ridge_400",
+"x": -750.0,
+"y": -1550.0,
+"z": 0.0,
+"rot_z": 90.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_finial_horns",
+"x": -750.0,
+"y": -2150.0,
+"z": 804.0,
+"rot_z": 90.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_finial_horns",
+"x": -750.0,
+"y": -1350.0,
+"z": 804.0,
+"rot_z": 90.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_prop_chimney_stone",
+"x": -1230.0,
+"y": -1590.0,
+"z": 0.0,
+"rot_z": 90.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": -1550.0,
+"y": -350.0,
+"z": 0.0,
+"rot_z": 180.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": -1550.0,
+"y": -1150.0,
+"z": 0.0,
+"rot_z": 0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_window_400",
+"x": -1550.0,
+"y": -350.0,
+"z": 0.0,
+"rot_z": 180.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": -1550.0,
+"y": -1150.0,
+"z": 0.0,
+"rot_z": 0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": -1950.0,
+"y": -350.0,
+"z": 0.0,
+"rot_z": 180.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": -1950.0,
+"y": -1150.0,
+"z": 0.0,
+"rot_z": 0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_door_400",
+"x": -1950.0,
+"y": -350.0,
+"z": 0.0,
+"rot_z": 180.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": -1950.0,
+"y": -1150.0,
+"z": 0.0,
+"rot_z": 0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": -1350.0,
+"y": -550.0,
+"z": 0.0,
+"rot_z": 270,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_hall_door_400",
+"x": -1350.0,
+"y": -550.0,
+"z": 0.0,
+"rot_z": 270,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_gable_half_R_400",
+"x": -1350.0,
+"y": -550.0,
+"z": 0.0,
+"rot_z": 270,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": -2150.0,
+"y": -550.0,
+"z": 0.0,
+"rot_z": 270,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": -2150.0,
+"y": -550.0,
+"z": 0.0,
+"rot_z": 270,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_gable_half_R_400",
+"x": -2150.0,
+"y": -550.0,
+"z": 0.0,
+"rot_z": 270,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": -1350.0,
+"y": -950.0,
+"z": 0.0,
+"rot_z": 270,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": -1350.0,
+"y": -950.0,
+"z": 0.0,
+"rot_z": 270,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_gable_half_L_400",
+"x": -1350.0,
+"y": -950.0,
+"z": 0.0,
+"rot_z": 270,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": -2150.0,
+"y": -950.0,
+"z": 0.0,
+"rot_z": 270,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": -2150.0,
+"y": -950.0,
+"z": 0.0,
+"rot_z": 270,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_gable_half_L_400",
+"x": -2150.0,
+"y": -950.0,
+"z": 0.0,
+"rot_z": 270,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_post_corner",
+"x": -1350.0,
+"y": -350.0,
+"z": 0.0,
+"rot_z": 180.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_post_corner",
+"x": -1350.0,
+"y": -1150.0,
+"z": 0.0,
+"rot_z": 180.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_post_corner",
+"x": -2150.0,
+"y": -350.0,
+"z": 0.0,
+"rot_z": 180.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_post_corner",
+"x": -2150.0,
+"y": -1150.0,
+"z": 0.0,
+"rot_z": 180.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": -1550.0,
+"y": -550.0,
+"z": 0.0,
+"rot_z": 180.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": -1550.0,
+"y": -950.0,
+"z": 0.0,
+"rot_z": 0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_ridge_400",
+"x": -1550.0,
+"y": -750.0,
+"z": 0.0,
+"rot_z": 180.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": -1950.0,
+"y": -550.0,
+"z": 0.0,
+"rot_z": 180.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": -1950.0,
+"y": -950.0,
+"z": 0.0,
+"rot_z": 0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_ridge_400",
+"x": -1950.0,
+"y": -750.0,
+"z": 0.0,
+"rot_z": 180.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_finial_horns",
+"x": -1350.0,
+"y": -750.0,
+"z": 804.0,
+"rot_z": 180.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_finial_horns",
+"x": -2150.0,
+"y": -750.0,
+"z": 804.0,
+"rot_z": 180.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_prop_chimney_stone",
+"x": -1910.0,
+"y": -1230.0,
+"z": 0.0,
+"rot_z": 180.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": -3150.0,
+"y": -1550.0,
+"z": 0.0,
+"rot_z": 270.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": -2350.0,
+"y": -1550.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_window_400",
+"x": -3150.0,
+"y": -1550.0,
+"z": 0.0,
+"rot_z": 270.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": -2350.0,
+"y": -1550.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": -3150.0,
+"y": -1950.0,
+"z": 0.0,
+"rot_z": 270.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": -2350.0,
+"y": -1950.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_door_400",
+"x": -3150.0,
+"y": -1950.0,
+"z": 0.0,
+"rot_z": 270.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": -2350.0,
+"y": -1950.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": -2950.0,
+"y": -1350.0,
+"z": 0.0,
+"rot_z": 0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_hall_door_400",
+"x": -2950.0,
+"y": -1350.0,
+"z": 0.0,
+"rot_z": 0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_gable_half_R_400",
+"x": -2950.0,
+"y": -1350.0,
+"z": 0.0,
+"rot_z": 0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": -2950.0,
+"y": -2150.0,
+"z": 0.0,
+"rot_z": 0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": -2950.0,
+"y": -2150.0,
+"z": 0.0,
+"rot_z": 0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_gable_half_R_400",
+"x": -2950.0,
+"y": -2150.0,
+"z": 0.0,
+"rot_z": 0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": -2550.0,
+"y": -1350.0,
+"z": 0.0,
+"rot_z": 0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": -2550.0,
+"y": -1350.0,
+"z": 0.0,
+"rot_z": 0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_gable_half_L_400",
+"x": -2550.0,
+"y": -1350.0,
+"z": 0.0,
+"rot_z": 0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": -2550.0,
+"y": -2150.0,
+"z": 0.0,
+"rot_z": 0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": -2550.0,
+"y": -2150.0,
+"z": 0.0,
+"rot_z": 0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_gable_half_L_400",
+"x": -2550.0,
+"y": -2150.0,
+"z": 0.0,
+"rot_z": 0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_post_corner",
+"x": -3150.0,
+"y": -1350.0,
+"z": 0.0,
+"rot_z": 270.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_post_corner",
+"x": -2350.0,
+"y": -1350.0,
+"z": 0.0,
+"rot_z": 270.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_post_corner",
+"x": -3150.0,
+"y": -2150.0,
+"z": 0.0,
+"rot_z": 270.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_post_corner",
+"x": -2350.0,
+"y": -2150.0,
+"z": 0.0,
+"rot_z": 270.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": -2950.0,
+"y": -1550.0,
+"z": 0.0,
+"rot_z": 270.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": -2550.0,
+"y": -1550.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_ridge_400",
+"x": -2750.0,
+"y": -1550.0,
+"z": 0.0,
+"rot_z": 270.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": -2950.0,
+"y": -1950.0,
+"z": 0.0,
+"rot_z": 270.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": -2550.0,
+"y": -1950.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_ridge_400",
+"x": -2750.0,
+"y": -1950.0,
+"z": 0.0,
+"rot_z": 270.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_finial_horns",
+"x": -2750.0,
+"y": -1350.0,
+"z": 804.0,
+"rot_z": 270.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_finial_horns",
+"x": -2750.0,
+"y": -2150.0,
+"z": 804.0,
+"rot_z": 270.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_prop_chimney_stone",
+"x": -2270.0,
+"y": -1910.0,
+"z": 0.0,
+"rot_z": 270.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_prop_well_stone",
+"x": -1750.0,
+"y": -1750.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_prop_barrel",
+"x": -1620.0,
+"y": -1660.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_prop_crate",
+"x": -1890.0,
+"y": -1810.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_prop_firewood_stack",
+"x": -1790.0,
+"y": -1580.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Flagstone_400",
+"x": 1000.0,
+"y": 1300.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Flagstone_400",
+"x": 1000.0,
+"y": 1700.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Wall_Timber_400",
+"x": 1000.0,
+"y": 1900.0,
+"z": 0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Wall_Timber_400",
+"x": 1000.0,
+"y": 1900.0,
+"z": 300,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Hearth_Long_400",
+"x": 1000.0,
+"y": 1520.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Truss_800",
+"x": 1000.0,
+"y": 1500.0,
+"z": 300,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": 1000.0,
+"y": 1700.0,
+"z": 300,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_ridge_400",
+"x": 1000.0,
+"y": 1500.0,
+"z": 300,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Chandelier_Wheel",
+"x": 1000.0,
+"y": 1500.0,
+"z": 300,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": 1400.0,
+"y": 1300.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": 1400.0,
+"y": 1700.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Wall_Timber_Window_400",
+"x": 1400.0,
+"y": 1900.0,
+"z": 0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Wall_Timber_Window_400",
+"x": 1400.0,
+"y": 1900.0,
+"z": 300,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Table_Long",
+"x": 1400.0,
+"y": 1620.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Bench_Long",
+"x": 1400.0,
+"y": 1690.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Bench_Long",
+"x": 1400.0,
+"y": 1550.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Truss_800",
+"x": 1400.0,
+"y": 1500.0,
+"z": 300,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": 1400.0,
+"y": 1700.0,
+"z": 300,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_ridge_400",
+"x": 1400.0,
+"y": 1500.0,
+"z": 300,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Flagstone_400",
+"x": 1800.0,
+"y": 1300.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Flagstone_400",
+"x": 1800.0,
+"y": 1700.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Wall_Timber_400",
+"x": 1800.0,
+"y": 1900.0,
+"z": 0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Wall_Timber_400",
+"x": 1800.0,
+"y": 1900.0,
+"z": 300,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Hearth_Long_400",
+"x": 1800.0,
+"y": 1520.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Truss_800",
+"x": 1800.0,
+"y": 1500.0,
+"z": 300,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": 1800.0,
+"y": 1700.0,
+"z": 300,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_ridge_400",
+"x": 1800.0,
+"y": 1500.0,
+"z": 300,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Chandelier_Wheel",
+"x": 1800.0,
+"y": 1500.0,
+"z": 300,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": 2200.0,
+"y": 1300.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Plank_400",
+"x": 2200.0,
+"y": 1700.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Wall_Timber_Window_400",
+"x": 2200.0,
+"y": 1900.0,
+"z": 0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Wall_Timber_Window_400",
+"x": 2200.0,
+"y": 1900.0,
+"z": 300,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Table_Long",
+"x": 2200.0,
+"y": 1620.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Bench_Long",
+"x": 2200.0,
+"y": 1690.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Bench_Long",
+"x": 2200.0,
+"y": 1550.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Truss_800",
+"x": 2200.0,
+"y": 1500.0,
+"z": 300,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": 2200.0,
+"y": 1700.0,
+"z": 300,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_ridge_400",
+"x": 2200.0,
+"y": 1500.0,
+"z": 300,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Flagstone_400",
+"x": 2600.0,
+"y": 1300.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Floor_Flagstone_400",
+"x": 2600.0,
+"y": 1700.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Wall_Timber_400",
+"x": 2600.0,
+"y": 1900.0,
+"z": 0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Wall_Timber_400",
+"x": 2600.0,
+"y": 1900.0,
+"z": 300,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Hearth_Long_400",
+"x": 2600.0,
+"y": 1520.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Truss_800",
+"x": 2600.0,
+"y": 1500.0,
+"z": 300,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": 2600.0,
+"y": 1700.0,
+"z": 300,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_ridge_400",
+"x": 2600.0,
+"y": 1500.0,
+"z": 300,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Chandelier_Wheel",
+"x": 2600.0,
+"y": 1500.0,
+"z": 300,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Wall_Timber_400",
+"x": 2800.0,
+"y": 1300.0,
+"z": 0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Wall_Timber_Arch_400",
+"x": 800.0,
+"y": 1300.0,
+"z": 0,
+"rot_z": 270,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Wall_Timber_400",
+"x": 2800.0,
+"y": 1700.0,
+"z": 0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Wall_Timber_Window_400",
+"x": 800.0,
+"y": 1700.0,
+"z": 0,
+"rot_z": 270,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Wall_Timber_Window_400",
+"x": 2800.0,
+"y": 1300.0,
+"z": 300,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Wall_Timber_Window_400",
+"x": 800.0,
+"y": 1300.0,
+"z": 300,
+"rot_z": 270,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Wall_Timber_Window_400",
+"x": 2800.0,
+"y": 1700.0,
+"z": 300,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Wall_Timber_Window_400",
+"x": 800.0,
+"y": 1700.0,
+"z": 300,
+"rot_z": 270,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_gable_half_L_400",
+"x": 800.0,
+"y": 1700.0,
+"z": 300,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_finial_horns",
+"x": 800.0,
+"y": 1500.0,
+"z": 1104.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_gable_half_L_400",
+"x": 2800.0,
+"y": 1700.0,
+"z": 300,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_finial_horns",
+"x": 2800.0,
+"y": 1500.0,
+"z": 1104.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Post_Dragon_300",
+"x": 1200.0,
+"y": 1440.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Post_Carved_300",
+"x": 1200.0,
+"y": 1800.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Post_Dragon_300",
+"x": 1600.0,
+"y": 1440.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Post_Carved_300",
+"x": 1600.0,
+"y": 1800.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Post_Dragon_300",
+"x": 2000.0,
+"y": 1440.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Post_Carved_300",
+"x": 2000.0,
+"y": 1800.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Post_Dragon_300",
+"x": 2400.0,
+"y": 1440.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Post_Carved_300",
+"x": 2400.0,
+"y": 1800.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Dais_400",
+"x": 1000.0,
+"y": 1700.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Jarl_Seat",
+"x": 1000.0,
+"y": 1835.0,
+"z": 30,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Banner_Hanging",
+"x": 920.0,
+"y": 1864.0,
+"z": 0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Banner_Hanging",
+"x": 1080.0,
+"y": 1864.0,
+"z": 0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Weapon_Rack",
+"x": 860.0,
+"y": 1740.0,
+"z": 0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Shield_Row_400",
+"x": 1400.0,
+"y": 1852.0,
+"z": 0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Stairs_Grand_300",
+"x": 2400.0,
+"y": 1300.0,
+"z": 0,
+"rot_z": 270,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Gallery_Stair_Gap_400",
+"x": 2600.0,
+"y": 1300.0,
+"z": 300,
+"rot_z": 270,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Gallery_400",
+"x": 2600.0,
+"y": 1700.0,
+"z": 300,
+"rot_z": 270,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Bed_Box",
+"x": 2650.0,
+"y": 1750.0,
+"z": 300,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Chest_Carved",
+"x": 2500.0,
+"y": 1800.0,
+"z": 300,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Sconce_Torch",
+"x": 836.0,
+"y": 1400.0,
+"z": 0,
+"rot_z": 270,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Int_Sconce_Torch",
+"x": 2764.0,
+"y": 1400.0,
+"z": 0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": -2150.0,
+"y": 1350.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": -2150.0,
+"y": 2150.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_door_400",
+"x": -2150.0,
+"y": 1350.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": -2150.0,
+"y": 2150.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": -1750.0,
+"y": 1350.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": -1750.0,
+"y": 2150.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_window_400",
+"x": -1750.0,
+"y": 1350.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": -1750.0,
+"y": 2150.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": -1350.0,
+"y": 1350.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": -1350.0,
+"y": 2150.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_window_400",
+"x": -1350.0,
+"y": 1350.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": -1350.0,
+"y": 2150.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": -2350.0,
+"y": 1550.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_hall_door_400",
+"x": -2350.0,
+"y": 1550.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_gable_half_R_400",
+"x": -2350.0,
+"y": 1550.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": -1150.0,
+"y": 1550.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": -1150.0,
+"y": 1550.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_gable_half_R_400",
+"x": -1150.0,
+"y": 1550.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": -2350.0,
+"y": 1950.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": -2350.0,
+"y": 1950.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_gable_half_L_400",
+"x": -2350.0,
+"y": 1950.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_foundation_stone_400",
+"x": -1150.0,
+"y": 1950.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_wall_log_solid_400",
+"x": -1150.0,
+"y": 1950.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_gable_half_L_400",
+"x": -1150.0,
+"y": 1950.0,
+"z": 0.0,
+"rot_z": 90,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_post_corner",
+"x": -2350.0,
+"y": 1350.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_post_corner",
+"x": -2350.0,
+"y": 2150.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_post_corner",
+"x": -1150.0,
+"y": 1350.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_post_corner",
+"x": -1150.0,
+"y": 2150.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": -2150.0,
+"y": 1550.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": -2150.0,
+"y": 1950.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_ridge_400",
+"x": -2150.0,
+"y": 1750.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": -1750.0,
+"y": 1550.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": -1750.0,
+"y": 1950.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_ridge_400",
+"x": -1750.0,
+"y": 1750.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": -1350.0,
+"y": 1550.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_slope_shingle_400",
+"x": -1350.0,
+"y": 1950.0,
+"z": 0.0,
+"rot_z": 180,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_ridge_400",
+"x": -1350.0,
+"y": 1750.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_finial_horns",
+"x": -2350.0,
+"y": 1750.0,
+"z": 804.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_roof_finial_horns",
+"x": -1150.0,
+"y": 1750.0,
+"z": 804.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_prop_chimney_stone",
+"x": -1390.0,
+"y": 2230.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_UronCastle_Tower_Hoarding_300",
+"x": -1750.0,
+"y": 1750.0,
+"z": 744.0,
+"rot_z": 0.0,
+"scale": 0.8
+},
+{
+"piece": "SM_Uron_tower_roof_400",
+"x": -1750.0,
+"y": 1750.0,
+"z": 1014.0,
+"rot_z": 0.0,
+"scale": 0.8
+},
+{
+"piece": "SM_UronCastle_Tower_Hoarding_300",
+"x": -1750.0,
+"y": 1750.0,
+"z": 1184.0,
+"rot_z": 0.0,
+"scale": 0.45
+},
+{
+"piece": "SM_Uron_tower_roof_400",
+"x": -1750.0,
+"y": 1750.0,
+"z": 1314.0,
+"rot_z": 0.0,
+"scale": 0.5
+},
+{
+"piece": "SM_Uron_tower_roof_400",
+"x": -2370.0,
+"y": 1330.0,
+"z": -80,
+"rot_z": 0.0,
+"scale": 0.7
+},
+{
+"piece": "SM_Uron_roof_finial_horns",
+"x": -2370.0,
+"y": 1330.0,
+"z": 200.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_tower_roof_400",
+"x": -1130.0,
+"y": 1330.0,
+"z": -80,
+"rot_z": 0.0,
+"scale": 0.7
+},
+{
+"piece": "SM_Uron_roof_finial_horns",
+"x": -1130.0,
+"y": 1330.0,
+"z": 200.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_tower_roof_400",
+"x": -2370.0,
+"y": 2170.0,
+"z": -80,
+"rot_z": 0.0,
+"scale": 0.7
+},
+{
+"piece": "SM_Uron_roof_finial_horns",
+"x": -2370.0,
+"y": 2170.0,
+"z": 200.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_tower_roof_400",
+"x": -1130.0,
+"y": 2170.0,
+"z": -80,
+"rot_z": 0.0,
+"scale": 0.7
+},
+{
+"piece": "SM_Uron_roof_finial_horns",
+"x": -1130.0,
+"y": 2170.0,
+"z": 200.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_prop_barrel",
+"x": 300.0,
+"y": 1520.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_prop_crate",
+"x": 360.0,
+"y": 1550.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_prop_barrel",
+"x": 300.0,
+"y": -1080.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_prop_crate",
+"x": 360.0,
+"y": -1050.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_prop_barrel",
+"x": 1600.0,
+"y": 220.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_prop_crate",
+"x": 1660.0,
+"y": 250.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_prop_barrel",
+"x": -1000.0,
+"y": 220.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+},
+{
+"piece": "SM_Uron_prop_crate",
+"x": -940.0,
+"y": 250.0,
+"z": 0.0,
+"rot_z": 0.0,
+"scale": 1.0
+}
+]

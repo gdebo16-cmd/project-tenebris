@@ -27,3 +27,18 @@ interior `M_UronCastleInt_{Wall,Floor,Timber,Stone,Metal,Paint,Fabric,Glow}` (Gl
 ## Weak spots
 Heavy (curtain wall 520k tris, tower 450k, stair wall 745k): import with Nanite. Preview shaders are stand-ins. Dragon heads are the village ones (long necks).
 Interiors of towers are bare walls (floors and stairs are separate pieces). No roof for the gate chamber other than `tower_roof_400`.
+
+## Model town showcase
+
+`build_village.py <out>` builds the extra village pieces (log/stone walls, awnings, rune stone, totem, dock, longship) into `pieces_village.blend`.
+`showcase.py <out> <render_dir>` lays the castle, village, palisade, dock and a cut-away mead hall out in one Blender scene (pieces stay separate; kit files unchanged), renders hero / street / hall shots and writes `uron_town_layout.json` (piece, x, y, z, rot_z; Blender cm, +Y north, rot_z in degrees counter-clockwise). Unreal flips Y and rotation direction, so negate y and rot_z when rebuilding as a level.
+
+### Stronghold cutaway (separate model)
+`stronghold.py <out> <render_dir>` assembles ONE complete stronghold from the castle kit (gate, curtain walls with a wall stair, four towers, the jarl's keep with its front wall and near roof slope left off) and fills the keep with the interior kit over three levels: great hall, gallery with grand stair, spiral stair and ladder to the top floor. `SHOTS=hero,cutaway,cutaway2,gate` picks renders. Layout: `uron_stronghold_layout.json` (same format as the town).
+Town reference check: ring forts (Trelleborg/Fyrkat: gates on axes, houses in ordered rows) and trading towns (Hedeby, Kaupang, Birka: plots fenced off a street running to the shore, boats and jetties at the water) were compared from memory, not from photos.
+
+### Ring fort (replaces the stronghold cutaway as the castle model)
+`ringfort.py <out> <render_dir>` rebuilds the Uron castle model on real Viking-age plans. Trelleborg (National Museum of Denmark / Wikipedia figures): perfect circle 137 m across, 5 m rampart, two wood-paved roads crossing at the centre to four gates on the axes, 16 longhouses in four quarters of four round a yard (29.4 m long). Here: 64-sided rampart (about 1:4 scale, 8150 cm across), four gates, corner towers, two plank-paved roads, two quarters of four houses round a yard, a great hall (Lejre/Borg style, cut open: hearths, aisle posts, high seat, stair to gallery) in place of one quarter, and a Borgund-style stave tower (tiered roofs, steeple on the ridge, dragon heads) in another. Pieces are scaled 0.45-0.8 only for the steeple/lower roofs (layout records `scale`). Not done: the outer bailey, ditch and rampart earthwork, and a photo side-by-side (compared against published dimensions only).
+
+### The castle (one joined building)
+`castle_full.py <out> <render_dir>` (`MODE=closed` or `MODE=cut`, `SHOTS=hero,herocut,hall,throne,chapel,chapel2`). Per Gabe's definition a castle is ONE massive building, so this is a quadrangle (massing after Akershus/Bergenhus: ranges joined round a courtyard, corner blocks) standing on a one-storey stone base: great hall with gallery and grand stair (north range), throne room (north-east block), chapel (east range) with a dungeon of cells and a spiral stair beneath it, lodgings with switchback and spiral stairs (west range and south-west block), barracks over the gate (south range), enclosed flagstone courtyard. Stone ground floor, timber jettied upper storeys, shingle roofs with a pyramid over each corner block (kit tower roof scaled 2x). The cutaway removes the south range, the courtyard faces and the near roof slopes. Not done: no photo comparison, no real carved chapel furniture (altar is a table on a dais), dungeon has no bars/chains pieces, stair tower upper floors are unlit.
