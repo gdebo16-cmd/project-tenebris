@@ -252,7 +252,7 @@ if __name__ == '__main__':
     outdir = sys.argv[1]
     shots = sys.argv[2:] or ['complete', 'sea', 'peristyle', 'cutaway']
     os.makedirs(outdir, exist_ok=True)
-    L.write(os.path.join(outdir, 'olympus_castle_layout.json'))
+    L.write(os.path.join(outdir, 'olympus_stronghold_layout.json'))
     objs = build_scene(L, int(os.environ.get('SAMPLES', 48)), sun=(-30, 0, 38))
     CUT = ('cut_sea', 'cut_palace', 'cut_roof', 'cut_ceiling')
     cams = {'complete': ((150, -255, 150), (0, -12, 4), 34, ()),
@@ -261,4 +261,4 @@ if __name__ == '__main__':
             'cutaway': ((-30, -165, 72), (0, -84, 2), 32, CUT)}
     for s in shots:
         loc, tgt, lens, hide = cams[s]
-        shoot(os.path.join(outdir, 'olympus_castle_%s.jpg' % s), (loc, tgt, lens), hide, objs)
+        shoot(os.path.join(outdir, 'olympus_stronghold_%s.jpg' % s), (loc, tgt, lens), hide, objs)

@@ -119,12 +119,28 @@ Both are laid out from the exported FBX of this kit and the Olympus city set (`/
 every piece stays separate and no kit file changes. Each writes a layout file (mesh, FBX path, Blender and Unreal
 transforms, tags, plus "terrain" boxes the model stands on) so it can be rebuilt as an Unreal level.
 
-    python model_split.py  <outdir> complete sea peristyle cutaway   # olympus_castle_layout.json
+    python model_palace_castle.py <outdir> complete cutaway throne hall dusk   # olympus_castle_layout.json
+    python model_split.py  <outdir> complete sea peristyle cutaway   # olympus_stronghold_layout.json
     python model_castle.py <outdir> complete cutaway inside   # olympus_citadel_layout.json
     python model_town.py  <outdir> aerial agora hero          # olympus_town_layout.json
     # SAMPLES=32 RES=1600x900 for the previews; CAM_<SHOT>="x,y,z;tx,ty,tz;lens" overrides a camera
 
-- **Castle model** (`model_split.py`, about 1,000 pieces) is built on a real example, **Diocletian's Palace at Split**:
+- **Castle model** (`model_palace_castle.py`, about 1,080 pieces). Gabe's definition: a castle is ONE massive joined
+  building with halls, staircases, throne room, great hall, chapel, dungeon and a courtyard, not buildings inside walls.
+  Built on the plan of the **Palace of Knossos** (Crete): one building of several storeys wrapped round an enclosed
+  central court (48 x 32 m), 112 x 96 m outside, all on a 6 m podium. Two rings of 16 m deep halls: ring A outside
+  (tiled roofs), ring B round the court (flat roof terraces). Main floor z 6, upper floor z 12, cornice z 18. Square
+  towers at the corners, a gate pair at the south door, one each on the west and north fronts. Rooms: throne room on the
+  west of the court as at Knossos (double height, colonnade, throne on a dais under its canopy), great hall in the east
+  range (double height, banquet tables, chandeliers), chapel / shrine of Zeus north of the court, grand staircase climbing
+  an open light well east of the court (also as at Knossos) to a gallery, a processional corridor from the south porch to
+  the court, guard halls, apartments upstairs, bath and kitchen in the north range, and the labyrinth: the podium storey
+  under the south ranges is a maze of corridors (generated, seeded) with storerooms of great jars, reached by a helix
+  stair that runs dungeon -> main floor -> upper floor. Tags for the cutaway: `cut_roof` (roofs + ceilings), `cut_front`
+  (south facade, podium, gate towers, porch), `cut_deep` (south ranges west half, both storeys: shows the labyrinth),
+  `cut_upper` (south ranges east half, upper storey). Deviations: Knossos had no towers and flat roofs throughout; towers
+  and tiled outer roofs make it read as a castle.
+- **Stronghold model** (`model_split.py`, about 1,000 pieces, `olympus_stronghold_*`; was the castle model) is built on a real example, **Diocletian's Palace at Split**:
   the walled rectangle (216 x 176 m) with square towers at the corners, beside the gates and between them; the Golden
   (north), Silver (east) and Iron (west) gates; the colonnaded cardo and decumanus; barracks ranges round drill yards in the north half (military, unlike the town's houses);
   the peristyle with arcades on Corinthian columns, the protyron with its arched pediment, the vestibule; the
@@ -146,4 +162,4 @@ transforms, tags, plus "terrain" boxes the model stands on) so it can be rebuilt
   line of the avenue, the Propylaea, a small temple on the bastion, a colossal Athena, a Parthenon-style Doric temple
   (`greek_temple(bays=5)`), a second temple and a stoa inside square-towered walls. The hero shot is at dusk, eye level
   up the lamp-lit avenue to the acropolis (`model_common.dusk()`: preview lighting only).
-- Previews: `preview/olympus_castle_{complete,sea,peristyle,cutaway}.jpg`, `preview/olympus_town_{hero,aerial,agora}.jpg`.
+- Previews: `preview/olympus_castle_{complete,cutaway,throne,hall,dusk}.jpg`, `preview/olympus_stronghold_{complete,sea,peristyle,cutaway}.jpg`, `preview/olympus_town_{hero,aerial,agora}.jpg`.
