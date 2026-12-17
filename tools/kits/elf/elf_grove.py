@@ -128,6 +128,9 @@ WALL_KINDS = {
                     dict(s=G * 0.73, half=68, spring=245, rk=0.75, sill=50, kind="bigwindow", lights=3)],
     "Door": [dict(s=G / 2, half=62, spring=200, rk=1.4, sill=0, kind="door")],
     "Door_Grand": [dict(s=G / 2, half=92, spring=240, rk=0.8, sill=0, kind="door")],
+    "Door_Balcony": [dict(s=G / 2, half=88, spring=238, rk=0.7, sill=0, kind="door")],
+    "Plain_200": [],
+    "Window_200": [dict(s=100.0, half=52, spring=240, rk=0.9, sill=60, kind="bigwindow", lights=2)],
     "Arcade": [dict(s=G * 0.27, half=66, spring=225, rk=1.05, sill=0, kind="door"), dict(s=G * 0.73, half=66, spring=225, rk=1.05, sill=0, kind="door")],
 }
 
@@ -135,13 +138,14 @@ WALL_KINDS = {
 def make_wall(kind):
     pc = Piece("SM_Elf_Grove_Wall_" + kind)
     ops = WALL_KINDS[kind]
+    W = 200.0 if kind.endswith("_200") else float(G)
     out = []
     for o in ops:  # tracery is drawn from the inside; the outside gets the grown frame (and the door its threshold)
         out.append(dict(o, kind="outer"))
-    grove_wall(pc, float(G), float(G), 44.0, [dict(o, kind="tracery") if o["kind"] == "bigwindow" else o for o in ops], out)
+    grove_wall(pc, W, float(G), 44.0, [dict(o, kind="tracery") if o["kind"] == "bigwindow" else o for o in ops], out, gap=24.0)
     for o in ops:
         if o["kind"] == "bigwindow":
-            x = G / 2 - o["s"]
+            x = W / 2 - o["s"]
             pc.push(Matrix.Translation((x, 0, 0)))
             EI.sculpted_tracery(pc, o["half"], o["sill"], o["spring"], o["rk"], y=0.0, lights=o.get("lights", 4))
             pc.pop()
@@ -400,13 +404,174 @@ def make_spire_web():
     return pc.finish("Grove_Roofs")
 
 
+# ---------------------------------------------------------------- floors, stairs, balconies (several storeys)
+def grove_railing(pc, path, h=100.0, post_gap=80.0, z0=0.0):
+    """A grown railing with no sprouts: twisted posts capped by small marble knobs, a braided top rail and pointed
+    arch balusters."""
+    rng = pc.rng
+    pts = []
+    for a, b in zip(path, path[1:]):
+        a, b = Vector((a[0], a[1], 0)), Vector((b[0], b[1], 0))
+        n = max(1, round((b - a).length / post_gap))
+        for i in range(n):
+            pts.append(a.lerp(b, i / n))
+    pts.append(Vector((path[-1][0], path[-1][1], 0)))
+    for p in pts:
+        braid(pc, line_pts((p.x, p.y, z0), (p.x, p.y, z0 + h), 10), 3.2, n=3, turns=1.0, sr=2.6, phase=rng.uniform(0, TAU))
+        lathe(pc, [(0.1, -1), (5.5, 0), (6.5, 4), (3.0, 9), (0.1, 12)], 10, WALL, cx=p.x, cy=p.y, z0=z0 + h)
+    dense = []
+    for a, b in zip(pts, pts[1:]):
+        for i in range(6):
+            dense.append(a.lerp(b, i / 6) + Vector((0, 0, z0 + h - 2)))
+    dense.append(pts[-1] + Vector((0, 0, z0 + h - 2)))
+    braid(pc, dense, 3.0, n=2, turns=len(pts) * 1.5, sr=3.0, phase=0.3)
+    tube(pc, [p + Vector((0, 0, z0 + 14)) for p in pts], [2.6] * len(pts), seg=6, wobble=0.0)
+    for a, b in zip(pts, pts[1:]):
+        if (b - a).length > 20:
+            tube(pc, E.arch_between(a, b, z0 + 14 + 44, 1.0, 6), [2.0] * 13, seg=6, wobble=0.0)
+
+
+def marble_slab(pc, x0, x1, y0, y1, n=None):
+    """Polished marble flags over an area, top at z = 0, 16 thick."""
+    w = G / 8
+    x = x0
+    while x < x1 - 0.5:
+        xb = min(x1, x + w)
+        y = y0
+        while y < y1 - 0.5:
+            yb = min(y1, y + w)
+            block(pc, WALL, ((x + xb) / 2, (y + yb) / 2, -8), (xb - x - 1.6, yb - y - 1.6, 16), bevel=1.4, lump=0.18, res=50, chips=0.15)
+            y = yb
+        x = xb
+
+
+def floor_ribs(pc, holes=()):
+    """Braided ribs under a floor (seen from the storey below): two diagonals and a ring of edge ribs."""
+    S = G / 2
+    for sx in (-1, 1):
+        braid(pc, line_pts((-S + 10, sx * (-S + 10), -24), (S - 10, sx * (S - 10), -24), 24), 6.0, n=3, turns=4, sr=5.0, phase=sx)
+    for sgn in (-1, 1):
+        braid(pc, line_pts((-S, sgn * (S - 12), -22), (S, sgn * (S - 12), -22), 24), 6.5, n=3, turns=5, sr=5.2, phase=sgn + 2)
+        braid(pc, line_pts((sgn * (S - 12), -S, -22), (sgn * (S - 12), S, -22), 24), 6.5, n=3, turns=5, sr=5.2, phase=sgn + 3)
+
+
+def make_floor():
+    """Upper floor 400 x 400 between pillars: marble flags on top, braided ribs underneath. Top face z = 0."""
+    pc = Piece("SM_Elf_Grove_Floor_400")
+    S = G / 2
+    marble_slab(pc, -S, S, -S, S)
+    floor_ribs(pc)
+    pc.hull_box(-S, S, -S, S, -16, 0)
+    return pc.finish("Grove_Floors")
+
+
+def make_floor_stairwell():
+    """Floor 400 x 400 with a 200 x 300 opening for Grove_Stairs_Straight (x -100..100, y -150..150) and a railing
+    round three sides; the +y side stays open where the stair arrives. Top face z = 0."""
+    pc = Piece("SM_Elf_Grove_Floor_Stairwell_400")
+    S = G / 2
+    marble_slab(pc, -S, -100, -S, S)
+    marble_slab(pc, 100, S, -S, S)
+    marble_slab(pc, -100, 100, -S, -150)
+    marble_slab(pc, -100, 100, 150, S)
+    for sgn in (-1, 1):
+        braid(pc, line_pts((sgn * 108, -S, -22), (sgn * 108, S, -22), 24), 6.5, n=3, turns=5, sr=5.2, phase=sgn)
+        braid(pc, line_pts((-S, sgn * (S - 12), -22), (S, sgn * (S - 12), -22), 24), 6.5, n=3, turns=5, sr=5.2, phase=sgn + 2)
+    grove_railing(pc, [(-104, 150), (-104, -150), (104, -150), (104, 150)])
+    pc.hull_box(-S, -100, -S, S, -16, 0)
+    pc.hull_box(100, S, -S, S, -16, 0)
+    pc.hull_box(-100, 100, -S, -150, -16, 0)
+    pc.hull_box(-100, 100, 150, S, -16, 0)
+    return pc.finish("Grove_Floors")
+
+
+def make_stairs_straight():
+    """A straight stair, rise 400 in 20 steps, run 600 (30 a step), 200 wide, along +y from y = 0, centred on x:
+    polished marble treads on two braided stringers that sweep down to the floor, a railing with no sprouts.
+    Pivot ground. Lands in the opening of Grove_Floor_Stairwell_400 when that sits over its last 300."""
+    pc = Piece("SM_Elf_Grove_Stairs_Straight")
+    n, rise, run, wdt = 20, 20.0, 30.0, 200.0
+    for i in range(n):
+        y0 = i * run
+        zt = (i + 1) * rise
+        block(pc, WALL, (0, y0 + run / 2 + 1.5, zt - 5), (wdt - 10, run + 4, 10), bevel=2.5, lump=0.3, res=24, chips=0.3)
+        pc.hull_box(-wdt / 2, wdt / 2, y0, y0 + run, zt - 10, zt)
+    for sx in (-1, 1):
+        x = sx * (wdt / 2 - 8)
+        c = [Vector((x, t * n * run, t * n * rise - 16 - 26 * math.sin(math.pi * t))) for t in [i / 30 for i in range(31)]]
+        braid(pc, c, 12.0, n=3, turns=5, sr=10.0, phase=sx)
+        rail = [Vector((x, t * n * run, t * n * rise + 100)) for t in [i / 40 for i in range(41)]]
+        braid(pc, rail, 3.0, n=2, turns=20, sr=3.0, phase=sx)
+        for i in range(0, n + 1, 4):
+            braid(pc, line_pts((x, i * run, i * rise), (x, i * run, i * rise + 100), 8), 3.2, n=3, turns=1.0, sr=2.6, phase=i)
+            lathe(pc, [(0.1, -1), (5.5, 0), (6.5, 4), (3.0, 9), (0.1, 12)], 10, WALL, cx=x, cy=i * run, z0=i * rise + 100)
+    return pc.finish("Grove_Stairs")
+
+
+def make_stairs_spiral():
+    """A spiral stair round a twisted marble trunk: 20 marble wedge treads over one turn, rise 400, outer radius 160,
+    braided helix handrail. Fits inside one 400 bay. Pivot ground, centred."""
+    pc = Piece("SM_Elf_Grove_Stairs_Spiral")
+    n, rise, ro = 20, 20.0, 160.0
+    braid(pc, line_pts((0, 0, 0), (0, 0, 420), 40), 24.0, n=5, turns=2.0, sr=11.0, phase=0.3)
+    for i in range(n):
+        a = -TAU * i / n
+        zt = (i + 1) * rise
+        cx, cy = 92 * math.cos(a), 92 * math.sin(a)
+        block(pc, WALL, (cx, cy, zt - 6), (150, 52, 12), bevel=2.5, lump=0.3, res=20, chips=0.3, rot=(0, 0, a))
+        pts = [(math.cos(a + da) * r, math.sin(a + da) * r, zt - 12) for r, da in ((24, 0.2), (ro, 0.2), (ro, -0.2), (24, -0.2))]
+        pc.hull_pts([(x, y, z) for x, y, z in pts] + [(x, y, z + 12) for x, y, z in pts])
+    hel = [Vector((ro * math.cos(-TAU * t), ro * math.sin(-TAU * t), t * n * rise - 4)) for t in [i / 80 for i in range(81)]]
+    braid(pc, hel, 7.0, n=3, turns=14, sr=5.5, phase=0.5)
+    braid(pc, [Vector((v.x * 0.99, v.y * 0.99, v.z + 100)) for v in hel], 3.4, n=2, turns=20, sr=3.2, phase=0.2)
+    for i in range(0, n + 1, 2):
+        a = -TAU * i / n
+        p = (ro * math.cos(a), ro * math.sin(a))
+        braid(pc, line_pts((p[0], p[1], i * rise), (p[0], p[1], i * rise + 100), 8), 3.2, n=3, turns=1.0, sr=2.6, phase=i)
+    pc.hull_box(-24, 24, -24, 24, 0, 420)
+    return pc.finish("Grove_Stairs")
+
+
+def make_balcony():
+    """An outside balcony for an upper storey: wall at y = 0 (outside -y), deck top z = 0 (set it at the floor level,
+    e.g. z = 400 in front of a Grove_Wall_Door_Balcony). Planked deck 360 x 180 in a marble frame on braided root
+    brackets, a railing on three sides with no sprouts."""
+    pc = Piece("SM_Elf_Grove_Balcony_400")
+    y0, y1 = -190.0, -22.0
+    E.plank_deck(pc, -180, 180, lambda x: y0, lambda x: y1, z=0.0, w=20.0, thick=11.0)
+    block(pc, WALL, (0, y0 + 5, -7), (372, 12, 18), bevel=2.5, lump=0.4, res=40, chips=0.4)
+    for sx in (-1, 1):
+        block(pc, WALL, (sx * 181, (y0 + y1) / 2, -7), (12, y1 - y0, 18), bevel=2.5, lump=0.4, res=30, chips=0.4)
+    saved = E.leaf_cluster
+    E.leaf_cluster = lambda *a, **k: None  # the kit's root brackets carry leaf tufts: none here (no sprouts)
+    try:
+        for x in (-150, -50, 50, 150):
+            E.root_bracket(pc, y1, y0 + 14, x, depth=130.0, z=-8.0)
+    finally:
+        E.leaf_cluster = saved
+    grove_railing(pc, [(-176, y1), (-176, y0 + 8), (176, y0 + 8), (176, y1)])
+    pc.hull_box(-186, 186, y0, y1, -16, 0)
+    return pc.finish("Grove_Balconies")
+
+
+def make_railing():
+    """A free railing 400 long along x (gallery edges, terraces). Pivot ground, centred."""
+    pc = Piece("SM_Elf_Grove_Railing_400")
+    grove_railing(pc, [(-G / 2, 0), (G / 2, 0)])
+    pc.hull_box(-G / 2, G / 2, -6, 6, 0, 104)
+    return pc.finish("Grove_Balconies")
+
+
 # ---------------------------------------------------------------- build, export, showcase
 def build_all(only=None):
     items = [("SM_Elf_Grove_Wall_" + k, (lambda k=k: make_wall(k))) for k in WALL_KINDS]
     items += [("SM_Elf_Grove_Pillar_" + k, (lambda k=k: make_pillar(k))) for k in ("Base", "Mid", "Branch", "Branch_Base")]
     items += [("SM_Elf_Grove_Roof_Web_400", make_roof_web), ("SM_Elf_Grove_Gable_Web_400", make_gable_web),
               ("SM_Elf_Grove_Gable_Web_400_Vesica", lambda: make_gable_web("Vesica")),
-              ("SM_Elf_Grove_Spire_Web_400", make_spire_web)]
+              ("SM_Elf_Grove_Spire_Web_400", make_spire_web), ("SM_Elf_Grove_Floor_400", make_floor),
+              ("SM_Elf_Grove_Floor_Stairwell_400", make_floor_stairwell), ("SM_Elf_Grove_Stairs_Straight", make_stairs_straight),
+              ("SM_Elf_Grove_Stairs_Spiral", make_stairs_spiral), ("SM_Elf_Grove_Balcony_400", make_balcony),
+              ("SM_Elf_Grove_Railing_400", make_railing)]
     for name, fn in items:
         if only and not any(s in name for s in only):
             continue
@@ -423,6 +588,47 @@ def place(sc, by, name, x, y, z=0.0, rz=0.0):
     cp.rotation_euler = (0, 0, rz)
 
 
+def layout_tall(sc, by):
+    """A two-storey grove house, 2 x 2 bays: grand door and windows below, a balcony door and balcony above, an
+    arcade on the left end showing the straight stair up to the stairwell floor, web roofs and gables on top."""
+    X = [0.0, G, 2 * G]
+    Y = [0.0, G, 2 * G]
+    P = "SM_Elf_Grove_"
+    for z, front, back, left, right in (
+            (0.0, ("Wall_Door_Grand", "Wall_Window_Grand"), ("Wall_Window", "Wall_Window"), ("Wall_Arcade", "Wall_Window_Pair"), ("Wall_Window_Pair", "Wall_Window_Pair")),
+            (G, ("Wall_Door_Balcony", "Wall_Window_Grand"), ("Wall_Window_Pair", "Wall_Window_Pair"), ("Wall_Window_Pair", "Wall_Window"), (None, "Wall_Window"))):
+        for i in range(2):
+            place(sc, by, P + front[i], X[i] + G / 2, 0.0, z)
+            place(sc, by, P + back[i], X[i] + G / 2, Y[-1], z, rz=math.pi)
+        for j in range(2):
+            place(sc, by, P + left[j], 0.0, Y[j] + G / 2, z, rz=-math.pi / 2)
+            if right[j]:
+                place(sc, by, P + right[j], X[-1], Y[j] + G / 2, z, rz=math.pi / 2)
+            else:  # two half-width walls fill one bay
+                place(sc, by, P + "Wall_Window_200", X[-1], Y[j] + 100, z, rz=math.pi / 2)
+                place(sc, by, P + "Wall_Plain_200", X[-1], Y[j] + 300, z, rz=math.pi / 2)
+    for i in range(3):
+        for j in range(3):
+            place(sc, by, P + "Pillar_Base", X[i], Y[j])
+            place(sc, by, P + "Pillar_Branch", X[i], Y[j], G)
+    place(sc, by, P + "Floor_400", X[0] + G / 2, Y[0] + G / 2, G)
+    place(sc, by, P + "Floor_400", X[1] + G / 2, Y[0] + G / 2, G)
+    place(sc, by, P + "Floor_400", X[1] + G / 2, Y[1] + G / 2, G)
+    place(sc, by, P + "Floor_Stairwell_400", X[0] + G / 2, Y[1] + G / 2, G)
+    place(sc, by, P + "Stairs_Straight", X[0] + G / 2, Y[1] + G / 2 + 150 - 600)
+    place(sc, by, P + "Balcony_400", X[0] + G / 2, 0.0, G)
+    for i in range(2):
+        for j in range(2):
+            place(sc, by, P + "Roof_Web_400", X[i] + G / 2, Y[j] + G / 2, 2 * G)
+    for i in range(2):
+        place(sc, by, P + "Gable_Web_400" + ("_Vesica" if i else ""), X[i] + G / 2, 0.0, 2 * G)
+        place(sc, by, P + "Gable_Web_400" + ("" if i else "_Vesica"), X[i] + G / 2, Y[-1], 2 * G, rz=math.pi)
+    for j in range(2):
+        place(sc, by, P + "Gable_Web_400" + ("_Vesica" if j else ""), 0.0, Y[j] + G / 2, 2 * G, rz=-math.pi / 2)
+        place(sc, by, P + "Gable_Web_400" + ("" if j else "_Vesica"), X[-1], Y[j] + G / 2, 2 * G, rz=math.pi / 2)
+    return Vector((G, G, 520))
+
+
 def showcase(path, res=(2400, 1500), samples=48):
     """A small grove hall assembled from the pieces: 3 x 2 bays of web vault on branch pillars, two storeys at the
     front with a lattice-spire tower on the corner, closed by web gables; Gabe's grid, every piece its own object."""
@@ -430,43 +636,47 @@ def showcase(path, res=(2400, 1500), samples=48):
     by = {n: ob for _, n, ob, _h in E.PIECES}
     for ob in by.values():
         sc.collection.objects.unlink(ob)
-    nx, ny = 3, 2
-    X = [G * i for i in range(nx + 1)]
-    Y = [G * j for j in range(ny + 1)]
-    walls_front = ["SM_Elf_Grove_Wall_Window_Pair", "SM_Elf_Grove_Wall_Door_Grand", "SM_Elf_Grove_Wall_Window_Grand"]
-    for i in range(nx):  # front (outside -Y) and back
-        cx = X[i] + G / 2
-        place(sc, by, walls_front[i], cx, Y[0])
-        place(sc, by, "SM_Elf_Grove_Wall_Window", cx, Y[-1], rz=math.pi)
-    for j in range(ny):  # ends
-        cy = Y[j] + G / 2
-        place(sc, by, "SM_Elf_Grove_Wall_Window_Grand" if j == 0 else "SM_Elf_Grove_Wall_Arcade", X[0], cy, rz=-math.pi / 2)
-        place(sc, by, "SM_Elf_Grove_Wall_Window_Pair", X[-1], cy, rz=math.pi / 2)
-    for i in range(nx + 1):
-        for j in range(ny + 1):
-            place(sc, by, "SM_Elf_Grove_Pillar_Base" if (i == nx and j <= 1) else "SM_Elf_Grove_Pillar_Branch_Base", X[i], Y[j])
-    for i in range(nx):
-        for j in range(ny):
-            if i == nx - 1 and j == 0:
-                continue
-            place(sc, by, "SM_Elf_Grove_Roof_Web_400", X[i] + G / 2, Y[j] + G / 2, G)
-    for j in range(ny):  # web gables fill the vault's edge arches over every outer wall
-        place(sc, by, "SM_Elf_Grove_Gable_Web_400" + ("_Vesica" if j == 0 else ""), X[0], Y[j] + G / 2, G, rz=-math.pi / 2)
-        if j != 0:
-            place(sc, by, "SM_Elf_Grove_Gable_Web_400", X[-1], Y[j] + G / 2, G, rz=math.pi / 2)
-    for i in range(nx - 1):
-        place(sc, by, "SM_Elf_Grove_Gable_Web_400" + ("_Vesica" if i % 2 else ""), X[i] + G / 2, Y[0], G)
-        place(sc, by, "SM_Elf_Grove_Gable_Web_400", X[i] + G / 2, Y[-1], G, rz=math.pi)
-    place(sc, by, "SM_Elf_Grove_Gable_Web_400", X[-2] + G / 2, Y[-1], G, rz=math.pi)
-    # corner tower: second storey of walls on the last front bay, branch pillars on top, lattice spire
-    tx, ty = X[-2] + G / 2, Y[0] + G / 2
-    place(sc, by, "SM_Elf_Grove_Wall_Window_Pair", tx, Y[0], G)
-    place(sc, by, "SM_Elf_Grove_Wall_Window", tx, Y[1], G, rz=math.pi)
-    place(sc, by, "SM_Elf_Grove_Wall_Window_Grand", X[-1], ty, G, rz=math.pi / 2)
-    place(sc, by, "SM_Elf_Grove_Wall_Window", X[-2], ty, G, rz=-math.pi / 2)
-    for (px, py) in ((X[-2], Y[0]), (X[-1], Y[0]), (X[-2], Y[1]), (X[-1], Y[1])):
-        place(sc, by, "SM_Elf_Grove_Pillar_Mid", px, py, G)
-    place(sc, by, "SM_Elf_Grove_Spire_Web_400", tx, ty, 2 * G)
+    tgt = None
+    if os.environ.get("ELF_SHOW") == "tall":
+        tgt = layout_tall(sc, by)
+    if tgt is None:
+        nx, ny = 3, 2
+        X = [G * i for i in range(nx + 1)]
+        Y = [G * j for j in range(ny + 1)]
+        walls_front = ["SM_Elf_Grove_Wall_Window_Pair", "SM_Elf_Grove_Wall_Door_Grand", "SM_Elf_Grove_Wall_Window_Grand"]
+        for i in range(nx):  # front (outside -Y) and back
+            cx = X[i] + G / 2
+            place(sc, by, walls_front[i], cx, Y[0])
+            place(sc, by, "SM_Elf_Grove_Wall_Window", cx, Y[-1], rz=math.pi)
+        for j in range(ny):  # ends
+            cy = Y[j] + G / 2
+            place(sc, by, "SM_Elf_Grove_Wall_Window_Grand" if j == 0 else "SM_Elf_Grove_Wall_Arcade", X[0], cy, rz=-math.pi / 2)
+            place(sc, by, "SM_Elf_Grove_Wall_Window_Pair", X[-1], cy, rz=math.pi / 2)
+        for i in range(nx + 1):
+            for j in range(ny + 1):
+                place(sc, by, "SM_Elf_Grove_Pillar_Base" if (i == nx and j <= 1) else "SM_Elf_Grove_Pillar_Branch_Base", X[i], Y[j])
+        for i in range(nx):
+            for j in range(ny):
+                if i == nx - 1 and j == 0:
+                    continue
+                place(sc, by, "SM_Elf_Grove_Roof_Web_400", X[i] + G / 2, Y[j] + G / 2, G)
+        for j in range(ny):  # web gables fill the vault's edge arches over every outer wall
+            place(sc, by, "SM_Elf_Grove_Gable_Web_400" + ("_Vesica" if j == 0 else ""), X[0], Y[j] + G / 2, G, rz=-math.pi / 2)
+            if j != 0:
+                place(sc, by, "SM_Elf_Grove_Gable_Web_400", X[-1], Y[j] + G / 2, G, rz=math.pi / 2)
+        for i in range(nx - 1):
+            place(sc, by, "SM_Elf_Grove_Gable_Web_400" + ("_Vesica" if i % 2 else ""), X[i] + G / 2, Y[0], G)
+            place(sc, by, "SM_Elf_Grove_Gable_Web_400", X[i] + G / 2, Y[-1], G, rz=math.pi)
+        place(sc, by, "SM_Elf_Grove_Gable_Web_400", X[-2] + G / 2, Y[-1], G, rz=math.pi)
+        # corner tower: second storey of walls on the last front bay, branch pillars on top, lattice spire
+        tx, ty = X[-2] + G / 2, Y[0] + G / 2
+        place(sc, by, "SM_Elf_Grove_Wall_Window_Pair", tx, Y[0], G)
+        place(sc, by, "SM_Elf_Grove_Wall_Window", tx, Y[1], G, rz=math.pi)
+        place(sc, by, "SM_Elf_Grove_Wall_Window_Grand", X[-1], ty, G, rz=math.pi / 2)
+        place(sc, by, "SM_Elf_Grove_Wall_Window", X[-2], ty, G, rz=-math.pi / 2)
+        for (px, py) in ((X[-2], Y[0]), (X[-1], Y[0]), (X[-2], Y[1]), (X[-1], Y[1])):
+            place(sc, by, "SM_Elf_Grove_Pillar_Mid", px, py, G)
+        place(sc, by, "SM_Elf_Grove_Spire_Web_400", tx, ty, 2 * G)
     sc.render.engine = "CYCLES"
     sc.cycles.samples = samples
     sc.cycles.use_denoising = True
@@ -490,7 +700,8 @@ def showcase(path, res=(2400, 1500), samples=48):
     sc.collection.objects.link(g)
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
     cam.data.lens = float(os.environ.get("ELF_LENS", 34))
-    tgt = Vector((X[-1] / 2, Y[-1] / 2, 330))
+    if tgt is None:
+        tgt = Vector((3 * G / 2, G, 330))
     az, el, dist = math.radians(float(os.environ.get("ELF_AZ", -32))), math.radians(float(os.environ.get("ELF_EL", 24))), float(os.environ.get("ELF_DIST", 2700))
     cam.location = tgt + Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el))) * dist
     cam.rotation_euler = (tgt - cam.location).to_track_quat("-Z", "Y").to_euler()

@@ -99,3 +99,10 @@ tools/kits/interiors/elf/, not committed here). 15 pieces in `grove/fbx/`, showc
   branches, no leaf tufts on the roof, no curls on the spire, no sprout above doors.
 - v22: gable strands part round the window on their own side and never cross it (Gabe); new
   Grove_Gable_Web_400_Vesica with a tall pointed-oval window for variety. 15 pieces in all (7 walls, 4 pillars, roof, 2 gables, spire).
+- v23 (Gabe: "do the optional step"): pieces for buildings of several storeys, 24 in all.
+  Grove_Floor_400 (marble flags, braided ribs under; top z 0, set at z 400), Grove_Floor_Stairwell_400 (200 x 300
+  opening, railing on three sides, +y open), Grove_Stairs_Straight (rise 400, run 600, 200 wide, along +y; place it at
+  bay centre y - 450 to land in the stairwell), Grove_Stairs_Spiral (fits one bay), Grove_Balcony_400 (outside, -y,
+  deck at floor level), Grove_Wall_Door_Balcony, Grove_Wall_Plain_200 / Window_200 (half-width), Grove_Railing_400.
+  Railings have marble knobs, no leaf buds. Stack: Pillar_Base below, Pillar_Branch on the top storey.
+  Showcase: ELF_SHOW=tall renders the two-storey house (grove/preview/elf_grove_tall.png).
