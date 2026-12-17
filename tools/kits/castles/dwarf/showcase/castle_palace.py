@@ -135,8 +135,8 @@ for x in range(12, 40, 2):
 for (x, y, r) in ((14, 14, 10), (37, 14, 80), (14, 36, 0), (37, 36, 30)): put('HB_Barrel', x, y, 0, r)
 for (x, y, r) in ((15.4, 14, 5), (36, 15, -20), (36.5, 35, 60)): put('HB_Crate', x, y, 0, r)
 put('HB_Lantern', 26, 24, 0, 0)
-for x in range(-1, 53, 2):                                             # sunken light-well in front of the dungeon: cobbled
-    for y in range(38, 44, 2): put('HB_Street_Cobble_2m' if (x // 2 + y // 2) % 3 else 'HB_Street_Flags_2m', x, y, -3.28)
+for x in range(2, 54, 4):                                             # sunken light-well: same flagstone as the dungeon floor
+    for y in (40, 44): put('DCI_Floor_Flagstone_4x4', x, y, -3.0)
 # ================= ground: a rocky knoll above a loch with cliffs on all sides; causeway ramp from the east gate =================
 PLAT = [(-9, -9), (55, -9), (55, 65), (-9, 65)]
 def inside(x, y):
