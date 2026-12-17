@@ -25,3 +25,7 @@ Grid as the orc interior kit: 4 m cell, 3 m storey, walls pivot at the middle of
 
 ## Update: sculpt pass
 Interior stone has real chisel facets (terraced noise, `lib.FACET`), the great-hall truss carries plait and scroll relief on rafters, braces and posts, and the spiral stair newel is wrapped with carved plait and rune bands (Uron height-map relief).
+
+## Perimeter pass (2026-12-16)
+`python perimeter.py <out> [filters]` rebuilds `DC_Wall_4m`, `_Slit_4m`, `_Postern_4m`, `DC_Wallwalk_4m`, `DC_Gate_Lower` and `DC_Stair_Rampart_3m` under the same names, sizes and pivots, so a reimport replaces them in place. Dwarf border walls were grey ashlar with crenels like the human and orc castles; they are now Icelandic/Scottish coastal fieldstone: big rounded boulders, a leaning (battered) outer face, no crenels (low parapet capped with leaning slate slabs), a flat-lintelled gate on upright jambs under a timber-beam ceiling, and a stair whose slabs jut out of the wall. FBX: `/mnt/project-files/style-perimeter/fbx/dwarf/`. Gate_Upper and the tower tops still carry the old crow-step parapet and are untouched.
+Second round (same day): `DC_Gate_Upper`, `DC_Tower_Top_6m`, `DC_Keep_Parapet_4m` now use a rubble parapet capped with leaning slates instead of the crow-step crenels.
