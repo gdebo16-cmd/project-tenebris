@@ -429,7 +429,7 @@ def make_pillar_branch(name="SM_Elf_Int_Pillar_Branch", mode="full"):
     S = G / 2
     H = G
     R = 24.0
-    OFF, OFF_C = 86.0, 40.0  # wall pillars stand clear of the wall's bark; corner pillars sit in the corner and cover the wall joint
+    OFF, OFF_C = 20.0, 20.0  # wall and corner trunks sit on the grid line, half set into the wall (cut at its outer face)
     c = {"full": Vector((0, 0, 0)), "wall": Vector((0, OFF, 0)), "corner": Vector((OFF_C, OFF_C, 0))}[mode]
     flare = 1.3 if mode == "full" else 0.35
 
@@ -475,8 +475,17 @@ def make_pillar_branch(name="SM_Elf_Int_Pillar_Branch", mode="full"):
         diag = ang % 90 != 0
         k = math.sqrt(2) if diag else 1.0
 
-        def rib_pt(t):  # a point on the vault's own rib, run t along the edge arch
-            return d * (t * k + 6.0) + Vector((0, 0, H + rib_z(t) - 8))
+        # along a wall the bay's edge rib is inset EDGE_IN into the room, so a springer running along a wall aims at it
+        sh = Vector((0, 0, 0))
+        if mode == "wall" and ang in (0, 180):
+            sh = Vector((0, EDGE_IN, 0))
+        if mode == "corner" and ang == 0:
+            sh = Vector((0, EDGE_IN, 0))
+        if mode == "corner" and ang == 90:
+            sh = Vector((EDGE_IN, 0, 0))
+
+        def rib_pt(t, sh=sh):  # a point on the vault's own rib, run t along the edge arch
+            return d * (t * k + 6.0) + sh + Vector((0, 0, H + rib_z(t) - 8))
         pts, rad = [], []
         for i in range(-4, 0):  # the strand peels out of the trunk
             u = (i + 5) / 5
@@ -505,6 +514,10 @@ def make_pillar_branch(name="SM_Elf_Int_Pillar_Branch", mode="full"):
         if inside(e) or mode == "full":
             leaf_cluster(pc, e, (d.x * 0.3, d.y * 0.3, -1), count=3, size=10)
     clip(pc, zmin=0.0)
+    if mode == "wall":
+        clip(pc, ymin=-18.0)  # nothing through the back of the wall
+    if mode == "corner":
+        clip(pc, xmin=-18.0, ymin=-18.0)
     pc.hull_box(c.x - 30, c.x + 30, c.y - 30, c.y + 30, 0, H)
     return pc.finish("Interior_Pillars")
 
@@ -744,14 +757,10 @@ def make_ceiling_vault_web(name="SM_Elf_Int_Ceiling_Vault_Web_400"):
             x, y = r * math.cos(ang) * (1 - 0.15 * t), r * math.sin(ang) * (1 - 0.15 * t)
             pts.append((x, y, f(x, y) - 7))
         braid(pc, pts, 3.0, n=2, turns=5, sr=2.8, phase=k)
-    for ix in (-S + G / 8 + G * i / 4 for i in range(4)):  # glass panels set into the cells
-        for iy in (-S + G / 8 + G * j / 4 for j in range(4)):
-            cx, cy = ix, iy
-            if abs(cx) > 100 and abs(cy) > 100:
-                continue  # the corner cells stay open: the pillars' springers and twigs fill them
-            og = [[Vector((cx + dx, cy + dy, f(cx + dx, cy + dy) - 2.0)) for dy in (-42, -14, 14, 42)] for dx in (-42, -14, 14, 42)]
-            ig = [[Vector((p.x, p.y, p.z - 2.0)) for p in row] for row in og]
-            shell(pc, og, ig, GLASS)
+    n = 32  # glass: one continuous sheet resting on top of the rib web, edge to edge across the bay
+    outer = [[Vector((-S + G * i / n, -S + G * j / n, max(f(-S + G * i / n, -S + G * j / n) + 6.5, 18.0))) for j in range(n + 1)] for i in range(n + 1)]
+    inner = [[Vector((p.x, p.y, p.z - 1.6)) for p in row] for row in outer]
+    shell(pc, outer, inner, GLASS)
     top = f(0, 0)
     block(pc, METAL, (0, 0, top - 6), (24, 24, 12), bevel=3.0, lump=0.5, res=6)
     leaf_cluster(pc, (0, 0, top - 14), (0, 0, -1), count=10, size=14, spread=1.0)
