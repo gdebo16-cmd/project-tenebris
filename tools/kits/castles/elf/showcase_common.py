@@ -182,10 +182,9 @@ def rock_real(name):
     els[1].position, els[1].color = 1.0, (0.55, 0.50, 0.43, 1)
     e2 = els.new(0.55)
     e2.color = (0.36, 0.32, 0.27, 1)
-    wv = n.new("ShaderNodeTexWave")
-    wv.wave_type, wv.bands_direction = "BANDS", "Z"
-    wv.inputs["Scale"].default_value, wv.inputs["Distortion"].default_value, wv.inputs["Detail"].default_value = 3.5, 5.0, 3.0
-    L(mp.outputs[0], wv.inputs["Vector"])
+    wv = n.new("ShaderNodeTexNoise")          # strata: noise stretched along z (the old wave bands aliased into zigzags on steep faces)
+    wv.inputs["Scale"].default_value, wv.inputs["Detail"].default_value = 4.0, 2.0
+    L(mq.outputs[0], wv.inputs["Vector"])
     mix = n.new("ShaderNodeMix")
     mix.data_type = "FLOAT"
     mix.inputs["Factor"].default_value = 0.4

@@ -110,6 +110,20 @@ for name, (x0, y0, x1, y1, ns) in WINGS.items():
                 c, sn = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
                 lx, ly = 400, -245
                 a(I2("Balcony_Outer_400"), px + lx * c - ly * sn, py + lx * sn + ly * c, SH * s + 560, yaw)
+            # roofline: pediments along the eaves of every outer bay, and corbelled roof turrets with their own web roofs
+            if s == ns - 1 and not court and other == 0:
+                c2, s2 = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+                top = SH * ns
+                for lx in (200, 600):
+                    a(G("Gable_Web_400" if (k + (lx > 300)) % 2 == 0 else "Gable_Web_400_Vesica"), px + lx * c2 + 120 * s2, py + lx * s2 - 120 * c2, top, yaw)
+                nbays = (x1 - x0) // 800 if d in ("S", "N") else (y1 - y0) // 800
+                if 0 < k < nbays - 1 and (k + len(name)) % 3 == 1:
+                    tx, ty = px + 100 * s2 * 0 + 120 * s2, py - 120 * c2
+                    lv = 2 + (k % 2)
+                    for q in range(lv):
+                        a(X("Tower_Hex_Mid"), tx, ty, top + 400 * q)
+                    a(X("Tower_Hex_Top"), tx, ty, top + 400 * lv)
+                    S.web_roof(tx, ty, top + 400 * lv + 380, 0, 800, 800)
             if s == 1 and not court and other == 0 and name in ("great", "throne") and k % 4 == 2:
                 c, sn = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
                 a(I2("Balcony_Outer_400"), px + 400 * c + 245 * sn, py + 400 * sn - 245 * c, SH * s + 560, yaw)
@@ -117,6 +131,12 @@ for name, (x0, y0, x1, y1, ns) in WINGS.items():
 # bridges (two spans each) at storey-1 floor level, and a gable-roofed landing on each pavilion
 for (bx, by, byaw) in ((4800, -400, 0), (5600, -400, 0), (-4800, -1200, 180), (-5600, -1200, 180)):
     a(X("Bridge_Arch_800"), bx, by, SH - 300, byaw)
+# arcaded porch: deep recessed loggia bays in front of the gate and along the great-hall wing's ground storey
+if not CUT:
+    for px_ in (-1400, -2200):
+        a(X("Palace_Arcade_Bay_800"), px_, 2063, 0, 180)
+    for px_ in range(3000, -1800, -800):
+        a(X("Palace_Arcade_Bay_800"), px_, 3663, 0, 180)
 # the gate in the gatehouse gallery's front, opening on the courtyard corner
 a(X("Wall_Straight_400x800"), -1600 - 800, 1600, 0, 180) if False else None
 if not CUT:
