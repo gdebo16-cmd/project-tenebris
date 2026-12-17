@@ -55,7 +55,26 @@ Outputs:
 - `gehenna_castle_plan_vs_malbork.jpg`: our plan beside Malbork's plan, drawn from its published dimensions
 - `gehenna_castle_layout.json`
 
-## 3. Earlier organic town: `town.py`
+## 3. The castle as ONE building: `castle_keep.py`
+`python castle_keep.py <castle fbx dir> <city fbx dir> <out dir> [hero|south|west|court|all|none]`
+
+This is a castle in Gabe's sense: one massive joined building, not separate buildings inside walls (1,518 pieces). It is
+Malbork's High Castle scaled up to 64 x 72 m:
+- Four wings, 16 m deep and four storeys high under double roofs, close round a 32 x 40 m courtyard. The courtyard has a
+  two-storey cloister, stair turrets in its corners and a fountain.
+- There is a dungeon level under the wings, and a dry moat with a bridge to the north portal and a gate tower on the far bank.
+- Three corner towers stand on the outer corners, with the great keep tower (about 70 m) at the north-east. Show gables
+  close the wing ends, and buttresses with pinnacles run along every outer face.
+- Cutaway: the south-west corner has no outer walls or roof, and the ground in front is dug away as a section. It shows:
+  - the stair hall, with flights on every level and a spiral down to the dungeon
+  - the double-height great hall (piers, rib vaults, two feast tables, two hellmouth fireplaces)
+  - the double-height throne room above it (columns, throne on its dais, banners)
+  - the chapel (piers, pews, altar), with the library and two bedchambers above it
+  - the dungeon cells and stores
+Outputs: `gehenna_castle_keep.jpg` (aerial), `gehenna_castle_keep_south.jpg` and `gehenna_castle_keep_west.jpg` (the two
+cut faces), `gehenna_castle_keep_court.jpg`, and `gehenna_castle_keep_layout.json`.
+
+## 4. Earlier organic town: `town.py`
 The first showcase (a winding street, a castle to the north, a raised garden quarter). `town_plan.py` and
 `castle_model.py` reuse its loader and its house, row and tower builders.
 `python town.py <castle fbx dir> <city fbx dir> <out dir> [hero|street|all|none]`
