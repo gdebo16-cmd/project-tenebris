@@ -2,11 +2,11 @@
 from glib import *
 
 W, H, T = 4.0, 5.0, 0.8
-XF = [0.0, 0.0]      # [rotation about Z in degrees, shift along local y before rotating]: lets one wall builder make a tower face
+XF = [0.0, 0.0, 0.0]      # [rotation about Z in degrees, shift along local y before rotating, lift in z]: lets one wall builder make a tower face
 
 
 def _f(o, ez):
-    return Frame((o[0], o[1] + XF[1], o[2]), (1, 0, 0), (0, 0, 1), ez).moved(XF[0])
+    return Frame((o[0], o[1] + XF[1], o[2] + XF[2]), (1, 0, 0), (0, 0, 1), ez).moved(XF[0])
 
 
 class _Fr:
