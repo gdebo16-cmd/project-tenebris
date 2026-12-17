@@ -1,0 +1,8 @@
+# Dwarf showcase: two separate models
+
+- `castle_palace.py` builds the CASTLE: ONE massive joined building round an enclosed courtyard, after Linlithgow Palace (footprint read off OpenStreetMap z18 tiles: ~53 x 55 m quadrangle, ~13 m ranges, entrance east). North range: chapel over a dungeon, kitchens and chambers. South range: great hall. West range: throne room and stair tower. East range: gatehouse and guard rooms. Corner towers and mid turrets, 4 storeys, stairs in every range. Every range is open on the courtyard side for the cut-away. Rock, loch and snow are stand-ins.
+- `town_model.py` builds the TOWN: a curved shore street, a market square at a bend, five lanes climbing the hill at uneven spacing, 50+ houses of different depth, height, stone/timber, set-back and turn (collision-free placement), quay and piers. Kit: harbour kit only. The plan is Culross/Anstruther-style, drawn from memory, NOT traced from a map (no map data reachable from the cloud).
+- `common.py` (materials, FBX loader, `put`, `house`) and `tail.py` (ground, water, light, render) are shared.
+- Run: `python castle_palace.py <fbx_root> <out> [all|hero|gate|cutaway|cutaway2|cutaway3|plan] [samples]` and `python town_model.py <fbx_root> <out> [all|hero|street|lane] [samples]`. `fbx_root` holds `harbour/`, `castle/exterior/`, `castle/interior/`.
+- `castle_layout.json` / `town_layout.json`: piece, set, x, y, z (Blender metres), yaw (deg) for rebuilding in Unreal. Check one piece's axis sign first (Unreal flips Y).
+- Materials are stand-ins by slot name; real ones are swapped in Unreal. Terrain is flat (lanes do not climb yet).
