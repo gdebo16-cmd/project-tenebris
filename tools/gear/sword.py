@@ -248,7 +248,7 @@ def build(kind, tier):
 def blade_mat(T, za, zb_, fw):
     g = G('blade')
     if T == 1:
-        d = M.steel(g, tint=(0.50, 0.50, 0.50), rough=0.40, forge=0.30, forge_col=(0.10, 0.095, 0.09), edge_r=0.0004, grind_attr='grind', fuller_attr='ful', rust=0.3)
+        d = M.steel(g, tint=(0.50, 0.50, 0.50), rough=0.40, forge=0.30, forge_col=(0.20, 0.195, 0.19), edge_r=0.0004, grind_attr='grind', fuller_attr='ful', rust=0.3)
     elif T == 2:
         d = M.steel(g, tint=(0.62, 0.63, 0.64), rough=0.27, edge_r=0.0004, grind_attr='grind', fuller_attr='ful', rust=0.1)
     elif T == 3:
@@ -257,7 +257,7 @@ def blade_mat(T, za, zb_, fw):
         d = M.steel(g, tint=(0.80, 0.79, 0.74), rough=0.24, edge_r=0.0004, grind_attr='grind', rust=0.0)
     glow = None
     if T >= 2:
-        rune = M.ogham(g, g.x, g.z, cell=fw * 1.1, stem=fw * 0.07, tick=fw * 0.62, seed=T * 7.0)
+        rune = M.ogham(g, g.x, g.z, cell=fw * 2.3, stem=fw * 0.10, tick=fw * 0.62, seed=T * 7.0)
         rng = g.mul(g.step(g.z, za, za + 0.012), g.step(g.z, zb_, zb_ - 0.03))
         inside = g.step(g.attr('ful'), 0.55, 0.8)
         if T == 4:     # the whole fuller is laid with gold, the runes cut through it

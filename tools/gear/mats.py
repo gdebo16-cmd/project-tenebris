@@ -143,27 +143,28 @@ class G:
         return s.mat
 
 
-def ogham(g, x, z, cell=0.006, stem=0.0004, tick=0.0022, seed=0.0):
-    """Our own rune line: a stem with groups of side strokes. x across, z along (metres)."""
+def ogham(g, x, z, cell=0.006, stem=0.0004, tick=0.0022, seed=0.0, across=False):
+    """Our own rune line: separate angular signs, each a stave with one or two slanted arms.
+    x across the line, z along it (metres). `across`: the signs stand upright across the line (axe, shield ring)."""
     zc = g.m('DIVIDE', z, cell)
     cid = g.m('FLOOR', zc)
-    fr = g.m('FRACT', zc)
-    r = g.white(g.add(cid, seed))
-    r2 = g.white(g.add(cid, seed + 31.7))
-    ax = g.m('ABSOLUTE', x)
-    stem_m = g.step(ax, stem * 1.6, stem * 0.6)
-    # stroke: thin in z, long in x, on a side chosen by r
-    slant = g.mul(g.sub(r2, 0.5), 0.5)
-    zz = g.m('ABSOLUTE', g.sub(g.sub(fr, 0.5), g.mul(g.m('DIVIDE', x, tick), slant)))
-    thin = g.step(zz, 0.16, 0.07)
-    left = g.step(r, 0.30, 0.31); right = g.step(r, 0.62, 0.61)   # r<.3 none-left ; r>.62 none-right
-    sx = g.m('DIVIDE', x, tick)
-    side_ok = g.mx(g.mul(g.step(sx, 0.0, 0.05), left), g.mul(g.step(sx, 0.0, -0.05), right))
-    tl = g.mul(tick, g.add(0.5, g.mul(g.white(g.add(cid, seed + 77.1)), 0.5)))
-    within = g.step(g.sub(ax, tl), 0.0, -tick * 0.12)
-    blank = g.mul(g.step(r, 0.17, 0.18), g.step(r, 0.93, 0.92))
-    strokes = g.mul(g.mul(g.mul(thin, side_ok), within), blank)
-    return g.sat(g.mx(stem_m, strokes))
+    v = g.mul(g.sub(g.m('FRACT', zc), 0.5), cell)          # along the line, zero in the middle of a sign
+    rnd = lambda k: g.white(g.add(cid, seed + k))
+    if across: up, side, hh, hw = x, v, tick, cell * 0.32
+    else:      up, side, hh, hw = v, x, cell * 0.39, tick
+    ab = lambda q: g.m('ABSOLUTE', q)
+    inside = g.mul(g.step(ab(up), hh, hh * 0.94), g.step(ab(side), hw, hw * 0.9))
+    pos = g.mul(g.m('FLOOR', g.mul(rnd(0.0), 3.0)), 0.5)   # stave left, middle or right
+    s0 = g.mul(g.sub(pos, 0.5), hw * 1.6)
+    ds = g.sub(side, s0)
+    stave = g.step(ab(ds), stem * 1.3, stem * 0.7)
+    out = stave
+    for k in (1.0, 2.0):                                   # arms: slanted strokes that meet the stave at different heights
+        at = g.mul(g.sub(g.white(g.add(cid, seed + k * 13.7)), 0.5), hh * 1.5)
+        sl = g.sub(g.mul(g.step(rnd(k * 29.3), 0.49, 0.51), 1.7), 0.85)
+        arm = g.step(ab(g.sub(g.sub(up, at), g.mul(ds, sl))), stem * 1.7, stem * 0.9)
+        out = g.mx(out, g.mul(arm, 1.0 if k < 1.5 else g.step(rnd(91.0), 0.34, 0.36)))
+    return g.sat(g.mul(out, inside))
 
 
 def scroll(g, scale=45.0):
@@ -201,9 +202,9 @@ def steel(g, tint=(0.56, 0.57, 0.58), rough=0.32, axis='z', forge=0.0, blued=0.0
     pit_m = g.mul(g.step(pit, 0.32, 0.12), g.step(big, 0.52, 0.66))
     e, c = g.edge(), g.cavity()
     base = g.col(g.step(big, 0.3, 0.75), tuple(t * 0.86 for t in tint), tint)
-    r = g.add(rough, g.mul(g.sub(brush, 0.5), 0.22))
+    r = g.add(rough, g.mul(g.sub(brush, 0.5), 0.14))
     r = g.add(r, g.mul(g.sub(mid, 0.5), 0.16))
-    h = g.mul(g.sub(brush, 0.5), 0.012)
+    h = g.mul(g.sub(brush, 0.5), 0.004)
     if pattern > 0:      # folded, watered steel
         wv = g.noise(g.scale(co, (40, 40, 9)), 1.0, 2, 0.5, dist=2.5)
         band = g.m('SINE', g.mul(wv, 90.0))
@@ -215,13 +216,13 @@ def steel(g, tint=(0.56, 0.57, 0.58), rough=0.32, axis='z', forge=0.0, blued=0.0
         h = g.add(h, g.mul(g.step(hv, 0.0, 0.5), 0.35 * hammer))
         r = g.add(r, g.mul(g.sub(hv, 0.3), 0.15 * hammer))
     if blued > 0:
-        bl = g.mul(g.add(0.72, g.mul(g.step(big, 0.25, 0.7), 0.28)), blued)
+        bl = g.mul(g.add(0.90, g.mul(g.step(big, 0.25, 0.7), 0.10)), blued)
         bl = g.mul(bl, g.inv(g.mul(e, 0.9)))
         base = g.col(bl, base, (0.035, 0.045, 0.075))
         r = g.add(r, g.mul(bl, 0.08))
     if forge > 0:
         fn = g.noise(co, 38.0, 5, 0.62)
-        fm = g.step(fn, 0.62 - 0.5 * forge, 0.78 - 0.5 * forge)
+        fm = g.mul(g.step(fn, 0.42 - 0.5 * forge, 0.80 - 0.5 * forge), min(1.0, 0.35 + forge))
         if grind_attr:
             fm = g.mul(fm, g.step(g.attr(grind_attr), 0.62, 0.42))
         fm = g.mul(fm, g.inv(g.mul(e, 0.85)))
@@ -273,8 +274,8 @@ def leather(g, tint=(0.115, 0.06, 0.032), rough=0.58, axis='z', wear=0.6):
     big = g.noise(co, 30.0, 4, 0.6)
     fine = g.noise(co, 900.0, 2, 0.5)
     e, c = g.edge(0.0012), g.cavity()
-    base = g.col(g.step(big, 0.3, 0.7), tuple(t * 0.7 for t in tint), tint)
-    worn = g.sat(g.mul(g.add(g.mul(e, 1.2), g.mul(g.step(big, 0.55, 0.8), 0.5)), wear))
+    base = g.col(g.step(big, 0.2, 0.8), tuple(t * 0.78 for t in tint), tint)
+    worn = g.sat(g.mul(g.add(g.mul(e, 1.2), g.mul(g.step(big, 0.55, 0.9), 0.3)), wear))
     base = g.col(worn, base, tuple(min(1, t * 2.4 + 0.03) for t in tint))
     base = g.col(g.mul(c, 0.7), base, (0.012, 0.008, 0.006))
     r = g.add(rough, g.mul(g.sub(fine, 0.5), 0.18))
@@ -293,11 +294,12 @@ def wood(g, tint=(0.23, 0.13, 0.065), rough=0.55, axis='z', dark=0.0, polish=0.4
     rings = g.noise(v2.outputs[0], 1.0, 4, 0.62, dist=0.27 * warp_n)
     fib = g.noise(g.scale(co, tuple(s * 9 for s in st)), 1.0, 2, 0.5)
     grain = g.m('SINE', g.mul(rings, rings_n))
-    gm = g.step(grain, -0.3, 0.9)
-    pore = g.step(fib, 0.6, 0.75)
+    fine = g.noise(g.scale(co, tuple(s * 3.5 for s in st)), 1.0, 3, 0.6)
+    gm = g.add(g.mul(g.step(grain, -1.0, 1.0), 0.45), g.mul(g.step(fine, 0.3, 0.7), 0.55))
+    pore = g.step(fib, 0.58, 0.72)
     e, c = g.edge(0.0015), g.cavity()
-    base = g.col(gm, tuple(t * 0.55 for t in tint), tint)
-    base = g.col(g.mul(pore, 0.5), base, tuple(t * 0.35 for t in tint))
+    base = g.col(gm, tuple(t * 0.58 for t in tint), tint)
+    base = g.col(g.mul(pore, 0.55), base, tuple(t * 0.35 for t in tint))
     big = g.noise(co, 9.0, 3, 0.5)
     base = g.col(g.mul(g.step(big, 0.35, 0.8), 0.35 + dark), base, tuple(t * 0.4 for t in tint))
     base = g.col(g.mul(e, 0.5), base, tuple(min(1, t * 1.9) for t in tint))

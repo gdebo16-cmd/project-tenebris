@@ -145,7 +145,7 @@ def import_mesh(name):
     pipe.material_pipeline.set_editor_property("import_materials", False)
     pipe.material_pipeline.texture_pipeline.set_editor_property("import_textures", False)
     pipe.mesh_pipeline.set_editor_property("import_skeletal_meshes", False)
-    pipe.mesh_pipeline.set_editor_property("combine_static_meshes", True)
+    pipe.mesh_pipeline.set_editor_property("combine_static_meshes_behavior", unreal.InterchangeCombineStaticMeshesBehavior.ALL)
     pipe.mesh_pipeline.set_editor_property("build_nanite", True)
     pipe.mesh_pipeline.set_editor_property("generate_lightmap_u_vs", False)
     pipe.common_meshes_properties.set_editor_property("recompute_normals", False)

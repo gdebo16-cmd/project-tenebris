@@ -51,13 +51,13 @@ def head_mat(T, zh, xp, xb):
     glow = None
     if T >= 2:
         bv, bu = g.attr('bv'), g.attr('bu')
-        line = g.mul(g.mul(g.step(bv, 0.70, 0.74), g.step(bv, 0.84, 0.80)), g.mul(g.step(bu, 0.30, 0.34), g.step(bu, 0.84, 0.80)))
-        line = g.mx(line, g.mul(g.mul(g.step(bu, 0.76, 0.79), g.step(bu, 0.84, 0.81)), g.step(bv, 0.82, 0.78)))
+        line = g.mul(g.mul(g.step(bv, 0.715, 0.728), g.step(bv, 0.825, 0.812)), g.mul(g.step(bu, 0.315, 0.325), g.step(bu, 0.825, 0.815)))
+        line = g.mx(line, g.mul(g.mul(g.step(bu, 0.772, 0.780), g.step(bu, 0.825, 0.815)), g.step(bv, 0.812, 0.80)))
         if T >= 3:
             zone = g.mul(g.mul(g.step(bv, 0.34, 0.37), g.step(bv, 0.71, 0.69)), g.mul(g.step(bu, 0.36, 0.40), g.step(bu, 0.77, 0.75)))
             d = M.gild(g, d, zone, inlay_metal(g, T), 95.0)
         d = M.layer(g, d, inlay_metal(g, T), line)
-        rune = M.ogham(g, g.sub(g.z, zh), g.x, cell=0.0075, stem=0.0005, tick=0.0048, seed=T * 3.0)
+        rune = M.ogham(g, g.sub(g.z, zh), g.x, cell=0.0085, stem=0.0007, tick=0.0072, seed=T * 3.0, across=True)
         rune = g.mul(rune, g.mul(g.step(g.x, xp + (xb - xp) * 0.36, xp + (xb - xp) * 0.39), g.step(g.x, xp + (xb - xp) * 0.74, xp + (xb - xp) * 0.71)))
         d['base'] = g.col(rune, d['base'], (0.02, 0.02, 0.025)); d['h'] = g.sub(d['h'], g.mul(rune, 0.14))
         glow = rune

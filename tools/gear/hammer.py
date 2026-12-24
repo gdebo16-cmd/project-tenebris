@@ -28,7 +28,7 @@ def build(T):
     g = G('head'); d = head_steel(g, T, grind=None)
     glow = None
     if T >= 2:
-        rune = M.ogham(g, g.sub(g.z, zh), g.x, cell=0.007, stem=0.0005, tick=0.0050, seed=T * 5.0)
+        rune = M.ogham(g, g.sub(g.z, zh), g.x, cell=0.0085, stem=0.0007, tick=0.0075, seed=T * 5.0, across=True)
         rune = g.mul(rune, g.mul(g.step(g.x, 0.020, 0.023), g.step(g.x, 0.060, 0.057)))
         d['base'] = g.col(rune, d['base'], (0.02, 0.02, 0.025)); d['h'] = g.sub(d['h'], g.mul(rune, 0.14)); glow = rune
     hm = g.finish(d['base'], d['rough'], d['metal'], d['h'], glow=glow, glow_col=GLOW[T], glow_str=GLOW_STR[T], bevel=0.0014)

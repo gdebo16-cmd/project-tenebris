@@ -26,7 +26,7 @@ def build(T):
     d = head_steel(g, T, axis='z')
     glow = None
     if T >= 2:
-        rune = M.ogham(g, g.x, g.z, cell=0.0065, stem=0.0004, tick=0.0042, seed=T * 11.0)
+        rune = M.ogham(g, g.x, g.z, cell=0.0110, stem=0.0005, tick=0.0036, seed=T * 11.0)
         rune = g.mul(rune, g.mul(g.step(g.z, zb + Lb * 0.10, zb + Lb * 0.13), g.step(g.z, zb + Lb * 0.62, zb + Lb * 0.58)))
         if T == 4:
             band = g.mul(g.step(g.m('ABSOLUTE', g.x), 0.0062, 0.0056), g.mul(g.step(g.z, zb + Lb * 0.06, zb + Lb * 0.08), g.step(g.z, zb + Lb * 0.68, zb + Lb * 0.64)))
