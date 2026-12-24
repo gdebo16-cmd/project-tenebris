@@ -38,7 +38,7 @@ for i, s in enumerate(sets):
     off = Matrix.Translation(step * DX * (i - (len(sets) - 1) / 2))
     for me in (body, hair):
         o = D.objects.new('x', me); link(o); o.matrix_world = off
-    ps = s.split('+'); typ = ps[0].split('_')[0]; k = typ if typ in ('GreatSword', 'LongSword') else 'Haft'
+    ps = s.split('+'); typ = ps[0].split('_')[0]; k = typ if typ in ('GreatSword', 'LongSword', 'Bow') else 'Haft'
     b = f'{hroot}/BackHarness_{k}/'
     h = lib(b + 'shape.blend', 'arness') if os.path.exists(b + 'shape.blend') else lib(b + f'BackHarness_{k}.blend', 'arness')
     link(h); h.matrix_world = off

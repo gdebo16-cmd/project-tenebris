@@ -1,9 +1,10 @@
 """Back harnesses, fitted to Umbria's body in its rest pose (metres, she faces -Y, her left is +X).
 One leather strap runs over the right shoulder and round to the left side, with a stiff plate on the back. Three kinds of holder:
   GreatSword: two steel hooks for the bare blade      LongSword: two buckled loops for the scabbard
-  Haft:       two steel clips for a round shaft (battle axe, hammer, spear, bow)
+  Haft:       two steel clips for a round shaft (battle axe, hammer, spear)
+  Bow:        the same clips, leaning like the swords
 stow_poses() is the one place that says where each weapon sits on her back.
-Run: python3 harness.py <GreatSword|LongSword|Haft> [outroot] [body.fbx]"""
+Run: python3 harness.py <GreatSword|LongSword|Haft|Bow> [outroot] [body.fbx]"""
 import sys, os, math, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import *
@@ -20,6 +21,8 @@ CLOTH = 0.020                       # room left for the blouse under the strap
 HAIR = 0.035                        # extra room on the back, so her long hair hangs behind the plate
 TILT = math.radians(40)             # the sword leans this far from upright
 GUARD = Vector((-0.185, 0, 1.485))  # where the great sword's guard sits, seen from behind
+PLATE_TILT = {'Haft': math.radians(20)}   # axe, hammer and spear stand steeper, to stay within her shoulders
+PIVOT = 0.30                        # how far down the line plate and strap cross
 STRAP_W, STRAP_T = 0.022, 0.0021    # half width, half thickness
 
 
@@ -120,16 +123,19 @@ def build(tree, kind):
                 out = (p0 - c).normalized() * 0.0004
                 parts.append(set_mat(sweep('st', [p0, p0.lerp(p1, .5) + out, p1], lambda t: 0.0006, lambda t: 0.0006, n=5), thread))
 
-    # ---- plate on the back
+    # ---- plate on the back. It crosses the strap at PIVOT and may stand steeper than the strap does
+    lean = PLATE_TILT.get(kind, TILT)
+    pax, pside = Vector((math.sin(lean), 0, -math.cos(lean))), Vector((math.cos(lean), 0, math.sin(lean)))
+    PG = Vector((GUARD.x, 0, GUARD.z)) + ax * PIVOT - pax * PIVOT + Vector((-0.025 if kind == 'Haft' else 0, 0, 0))      # where the plate's line starts
     along0, along1 = 0.030, 0.60                              # from the guard, along the blade
     def back_y(p, w=0.05):
         ys = []
         for s in np.linspace(-w, w, 7):
-            q = p + side * s; h = tree.ray_cast(Vector((q.x, 0.6, q.z)), Vector((0, -1, 0)), 0.6)
+            q = p + pside * s; h = tree.ray_cast(Vector((q.x, 0.6, q.z)), Vector((0, -1, 0)), 0.6)
             if h[0]: ys.append(h[0].y)
         return max(ys) if ys else None
-    gc = Vector((GUARD.x, 0, GUARD.z))
-    prof = [(t, back_y(gc + ax * t)) for t in np.linspace(along0, along1, 24)]
+    gc = Vector((PG.x, 0, PG.z))
+    prof = [(t, back_y(gc + pax * t)) for t in np.linspace(along0, along1, 24)]
     prof = [(t, y) for t, y in prof if y is not None]
     # a straight, stiff plate: the lowest line that clears the whole back
     best = None
@@ -138,12 +144,12 @@ def build(tree, kind):
         if best is None or cost < best[0]: best = (cost, k, b0)
     _, k, b0 = best
     lift = CLOTH + HAIR + 2 * STRAP_T + 0.0015
-    blade = (ax + back * k).normalized(); outw = side.cross(blade).normalized()
+    blade = (pax + back * k).normalized(); outw = pside.cross(blade).normalized()
     if outw.y < 0: outw = -outw
-    org = Vector((GUARD.x, b0 + lift, GUARD.z))               # on the plate's inner face, level with the guard
+    org = Vector((PG.x, b0 + lift, PG.z))               # on the plate's inner face, level with the guard
     print('back slope %.3f' % k, 'plate inner face y at guard %.3f' % org.y)
-    f = 1 / blade.dot(ax)
-    at = lambda t, s, o: org + blade * (t * f) + side * s + outw * o
+    f = 1 / blade.dot(pax)
+    at = lambda t, s, o: org + blade * (t * f) + pside * s + outw * o
     PW, PT = 0.046, 0.0050
     rows, cols = 60, 28
     def halfw(u): return PW * (1 - abs(2 * u - 1) ** 7) ** 0.5 * (0.80 + 0.20 * math.cos(2 * math.pi * u) ** 2) + 0.0008
@@ -160,7 +166,7 @@ def build(tree, kind):
 
     # ---- hooks: a flat steel back, two arms that curl round the blade's edges and stay open behind
     LOOP = (0.0355, 0.0168)                                   # half width and half thickness inside the scabbard's loops
-    BO = PT + {'GreatSword': 0.0115, 'Haft': 0.0275, 'LongSword': 0.0168}[kind]                                          # the blade's middle stands this far off the plate
+    BO = PT + {'GreatSword': 0.0115, 'Haft': 0.0275, 'Bow': 0.0275, 'LongSword': 0.0168}[kind]                                          # the blade's middle stands this far off the plate
     def hook(t, inner, hw):
         """inner: half width of the blade there. hw: half length of the hook along the blade."""
         base_ = [(-inner - 0.004, 0.0), (inner + 0.004, 0.0)]
@@ -177,7 +183,7 @@ def build(tree, kind):
             return a
         for sg in (-1, 1):
             pp = [at(t, x, PT + y) for x, y in arm(sg)]
-            parts.append(set_mat(sweep('hook', pp, lambda q: hw * (1 - 0.35 * max(0, q - 0.35) / 0.65), lambda q: 0.0021, n=20, power=5.0, up=tuple(outw if False else side), round_ends=0.0012), steel))
+            parts.append(set_mat(sweep('hook', pp, lambda q: hw * (1 - 0.35 * max(0, q - 0.35) / 0.65), lambda q: 0.0021, n=20, power=5.0, up=tuple(outw if False else pside), round_ends=0.0012), steel))
         # a leather lining keeps the steel off the blade
         parts.append(set_mat(sweep('pad', [at(t + z, 0, PT + 0.0052) for z in np.linspace(-hw * 0.86, hw * 0.86, 5)], lambda q: 0.0011, lambda q: inner * 0.86, n=24, power=6.0, up=tuple(outw), round_ends=0.001), dark))
         parts.append(set_mat(rivets('rv', [(at(t + z, x, PT + 0.0038), outw) for z in (-hw - 0.006, hw + 0.006) for x in (-0.012, 0.012)], 0.0042, 0.0022, 14), steel))
@@ -186,7 +192,7 @@ def build(tree, kind):
     if kind == 'GreatSword':      # on the blade between the guard and the lugs, and further down
         hook(0.061, G2['w'] * 0.74 + 0.0015, 0.017)
         hook(0.46, G2['w'] * 1.02 + 0.0015, 0.015)
-    elif kind == 'Haft':
+    elif kind in ('Haft', 'Bow'):
         for t_ in (0.12, 0.33): hook(t_, 0.0195, 0.016)
     else:                          # two leather loops round the scabbard, each with a small buckle on the outside
         for t_ in (0.165, 0.43):
@@ -197,7 +203,7 @@ def build(tree, kind):
             fr = [at(t_ + 0.0165 * math.copysign(abs(math.cos(q)) ** 0.5, math.cos(q)), 0.004 + 0.011 * math.copysign(abs(math.sin(q)) ** 0.5, math.sin(q)), top) for q in np.linspace(0, 2 * math.pi, 40, endpoint=False)]
             parts.append(set_mat(sweep('buckle', fr, lambda q: 0.0021, lambda q: 0.0019, n=10, up=tuple(outw), closed=True), steel))
             parts.append(set_mat(sweep('tongue', [at(t_, 0.015, top), at(t_, 0.003, top + 0.0014), at(t_, -0.009, top + 0.0012)], lambda q: 0.0015, lambda q: 0.0015, n=8, round_ends=0.0008), steel))
-            parts.append(set_mat(rivets('rv', [(at(t_, sg * (hw_ + 0.0005), PT + hh_), side * sg) for sg in (-1, 1)], 0.0038, 0.0018, 12), steel))
+            parts.append(set_mat(rivets('rv', [(at(t_, sg * (hw_ + 0.0005), PT + hh_), pside * sg) for sg in (-1, 1)], 0.0038, 0.0018, 12), steel))
 
     # ---- keepers where strap meets plate, buckle on the chest
     for i0, s0 in ((0, 1),):
@@ -228,8 +234,8 @@ def build(tree, kind):
     for t_ in (along0 + 0.105, along1 - 0.028):
         parts.append(set_mat(rivets('rv', [(at(t_, x, PT), outw) for x in (-0.014, 0.014)], 0.005, 0.0024, 14), steel))
 
-    # ---- the line everything hangs on: +Z down the blade, +X along the plate's side, zero level with the sword's guard
-    z = blade; x = side; y = z.cross(x); o = at(0, 0, BO)
+    # ---- the line everything hangs on: +Z down the blade, +X along the plate's pside, zero level with the sword's guard
+    z = blade; x = pside; y = z.cross(x); o = at(0, 0, BO)
     F = Matrix(((x.x, y.x, z.x, o.x), (x.y, y.y, z.y, o.y), (x.z, y.z, z.z, o.z), (0, 0, 0, 1)))
     return join(parts, 'harness'), F
 
@@ -242,10 +248,10 @@ def stow_poses(F):
         'GreatSword': F['GreatSword'] @ T_(-(S.KIND['great']['grip'] / 2 + 0.007)),
         'LongSword': F['LongSword'] @ T_(-(S.KIND['long']['grip'] / 2 + 0.007)),
         # grip up by the shoulder like a sword's, head low on her left, its edge turned away from her elbow
-        'BattleAxe': F['Haft'] @ T_(-0.10, math.pi),
-        'Hammer': F['Haft'] @ T_(-0.02, math.pi),
-        'Spear': F['Haft'] @ T_(0.22) @ up,                    # point up
-        'Bow': F['Haft'] @ T_(0.275),
+        'BattleAxe': F['Haft'] @ T_(0.22, math.pi),
+        'Hammer': F['Haft'] @ T_(0.15, math.pi),
+        'Spear': F['Haft'] @ T_(0.39) @ up,                    # point up
+        'Bow': F['Bow'] @ T_(0.275),
     }
 
 

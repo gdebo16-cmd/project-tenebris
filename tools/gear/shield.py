@@ -12,6 +12,8 @@ from sword import crystal, ball
 # Worn on the left arm: the fist closes on the strap at GRIP_X, the forearm goes through the one at ARM_X.
 # Both sit a little to one side so the elbow stays clear of the curved face.
 GRIP_X, ARM_X = -0.14, 0.07
+# Each tier's size against its first drawing (Gabe, 2026-12-24: smaller). The straps keep their size, because her arm does.
+SIZE = [0.70, 0.79, 0.67, 0.64]
 
 
 def spline(pts, per=10):
@@ -33,6 +35,10 @@ def resample(pts, n):
 
 
 def outline(T, n=256):
+    return shape(T, n) * SIZE[T - 1]
+
+
+def shape(T, n):
     if T == 1:
         return np.array([(0.40 * math.cos(2 * math.pi * i / n), 0.40 * math.sin(2 * math.pi * i / n)) for i in range(n)])
     if T == 2:     # heater
@@ -90,12 +96,13 @@ def rim_strip(name, O, dm, y0, y1):
 
 
 def face_mat(T, back=False):
+    K = SIZE[T - 1]
     g = G('back' if back else 'face')
     r2 = g.m('SQRT', g.add(g.mul(g.x, g.x), g.mul(g.z, g.z)))
     glow = None
     if T == 1 or (back and T == 2):
         d = M.wood(g, tint=(0.17, 0.10, 0.052) if not back else (0.15, 0.09, 0.048), rough=0.62, axis='z', dark=0.15, rings_n=20.0, warp_n=0.8)
-        pw = 0.115
+        pw = 0.115 * K
         px = g.m('FRACT', g.add(g.m('DIVIDE', g.x, pw), 0.5))
         gap = g.step(g.m('ABSOLUTE', g.sub(px, 0.5)), 0.455, 0.492)
         pid = g.white(g.m('FLOOR', g.add(g.m('DIVIDE', g.x, pw), 0.5)))
@@ -113,7 +120,7 @@ def face_mat(T, back=False):
         d = M.leather(g, tint=(0.16, 0.10, 0.06), rough=0.6, wear=0.2)
         blue, k1 = M.paint(g, (0.018, 0.048, 0.16), chips=0.42, rough=0.48)
         cream, k2 = M.paint(g, (0.62, 0.52, 0.34), chips=0.42, rough=0.5)
-        pale = g.step(g.m('ABSOLUTE', g.x), 0.066, 0.064)
+        pale = g.step(g.m('ABSOLUTE', g.x), 0.066 * K, 0.064 * K)
         rho = g.attr('rho')
         line = g.mul(g.step(rho, 0.855, 0.86), g.step(rho, 0.895, 0.89))
         pt = M.layer(g, blue, cream, g.mx(pale, line))
@@ -124,13 +131,13 @@ def face_mat(T, back=False):
         rho = g.attr('rho')
         border = g.mx(g.mul(g.step(rho, 0.775, 0.778), g.step(rho, 0.792, 0.789)), g.mul(g.step(rho, 0.888, 0.891), g.step(rho, 0.905, 0.902)))
         zone = g.mul(g.step(rho, 0.790, 0.793), g.step(rho, 0.889, 0.886))
-        if T == 4: zone = g.mx(zone, g.mul(g.step(rho, 0.405, 0.400), g.step(r2, 0.150, 0.152)))
+        if T == 4: zone = g.mx(zone, g.mul(g.step(rho, 0.405, 0.400), g.step(r2, 0.150 * K, 0.152 * K)))
         d = M.gild(g, d, zone, inlay_metal(g, T), 42.0)
         if T == 4:
             border = g.mx(border, g.mul(g.step(rho, 0.40, 0.405), g.step(rho, 0.44, 0.435)))
         d = M.layer(g, d, inlay_metal(g, T), border)
         d['h'] = g.add(d['h'], g.mul(border, 0.5))
-        R0 = 0.118 if T == 3 else 0.135
+        R0 = (0.118 if T == 3 else 0.135) * K
         th = g.n('ShaderNodeMath', operation='ARCTAN2'); g.put(th.inputs[0], g.z); g.put(th.inputs[1], g.x)
         rune = M.ogham(g, g.sub(r2, R0), g.mul(th.outputs[0], R0), cell=0.0165, stem=0.0012, tick=0.0125, seed=T * 13.0, across=True)
         d['base'] = g.col(rune, d['base'], (0.02, 0.02, 0.025)); d['h'] = g.sub(d['h'], g.mul(rune, 0.16)); glow = rune
@@ -138,7 +145,7 @@ def face_mat(T, back=False):
 
 
 def build(T):
-    parts = []
+    parts = []; K = SIZE[T - 1]
     fit = fitting_mat(T, 'z'); O = outline(T); dm = dome(T)
     th = [0.011, 0.010, 0.0045, 0.0045][T - 1]
     parts.append(set_mat(disc('face', O, dm, 0.0), face_mat(T)))
@@ -166,18 +173,19 @@ def build(T):
     # boss
     yb = dm(0, 0)
     if T == 1:
-        prof = fillet([(0.098, 0.0), (0.098, 0.004), (0.068, 0.006), (0.060, 0.018), (0.046, 0.046), (0.020, 0.064), (0.0, 0.068)], 0.006, 4)
+        k = 0.80                                              # the boss stays big enough to cover a fist
+        prof = fillet([(a * k, b * k) for a, b in [(0.098, 0.0), (0.098, 0.004), (0.068, 0.006), (0.060, 0.018), (0.046, 0.046), (0.020, 0.064), (0.0, 0.068)]], 0.005, 4)
         bs = lathe('boss', prof, 56); xform(bs, (0, 0, 0), (math.pi / 2, 0, 0)); xform(bs, (0, yb, 0)); parts.append(set_mat(bs, fit))
-        parts.append(set_mat(rivets('bossriv', [((0.083 * math.cos(a), yb - 0.0055, 0.083 * math.sin(a)), (0, -1, 0)) for a in np.linspace(0, 2 * math.pi, 7)[:-1]], 0.0046, 0.0026), fit))
+        parts.append(set_mat(rivets('bossriv', [((0.083 * k * math.cos(a), yb - 0.0045, 0.083 * k * math.sin(a)), (0, -1, 0)) for a in np.linspace(0, 2 * math.pi, 7)[:-1]], 0.0040, 0.0023), fit))
     elif T == 2:
-        prof = fillet([(0.060, 0.0), (0.060, 0.003), (0.044, 0.005), (0.036, 0.016), (0.020, 0.030), (0.0, 0.034)], 0.004, 4)
-        bs = lathe('boss', prof, 48); xform(bs, (0, 0, 0), (math.pi / 2, 0, 0)); xform(bs, (0, yb, 0.06)); parts.append(set_mat(bs, fit))
+        prof = fillet([(a * K, b * K) for a, b in [(0.060, 0.0), (0.060, 0.003), (0.044, 0.005), (0.036, 0.016), (0.020, 0.030), (0.0, 0.034)]], 0.003, 4)
+        bs = lathe('boss', prof, 48); xform(bs, (0, 0, 0), (math.pi / 2, 0, 0)); xform(bs, (0, yb, 0.06 * K)); parts.append(set_mat(bs, fit))
     else:
-        R = 0.070 if T == 3 else 0.082
-        prof = fillet([(R, 0.0), (R, 0.004), (R * 0.84, 0.007), (R * 0.72, 0.020), (R * 0.56, 0.026), (R * 0.50, 0.020)], 0.003, 3)
+        R = (0.070 if T == 3 else 0.082) * K
+        prof = fillet([(R, 0.0), (R, 0.004), (R * 0.84, 0.007), (R * 0.72, 0.020 * K), (R * 0.56, 0.026 * K), (R * 0.50, 0.020 * K)], 0.002, 3)
         bs = lathe('boss', prof, 56); xform(bs, (0, 0, 0), (math.pi / 2, 0, 0)); xform(bs, (0, yb, 0)); parts.append(set_mat(bs, fit))
         c = crystal('gem', (0, 0, 0), R * 0.56, R * 0.40, 8 if T == 3 else 12, 0.7)
-        xform(c, (0, yb - 0.016, 0), (math.pi / 2, 0, 0)); parts.append(set_mat(c, M.gem('gemB', GLOW[T], 3.5)))
+        xform(c, (0, yb - 0.016 * K, 0), (math.pi / 2, 0, 0)); parts.append(set_mat(c, M.gem('gemB', GLOW[T], 3.5)))
         # raised ribs from the boss to the rim
         ang = [90, 30, 150, 270, 215, 325] if T == 3 else [90, 52, 128, 20, 160, 270, 232, 308, 200, 340]
         n = len(O)
@@ -193,10 +201,10 @@ def build(T):
     # the back: a centre grip for the round shield, arm straps for the others
     ybk = lambda x, z: dm(x, z) + th
     if T == 1:
-        p = [(x, ybk(x, 0) + 0.010 + 0.016 * math.exp(-(x / 0.09) ** 2), 0.0) for x in np.linspace(-0.37, 0.37, 30)]
+        p = [(x, ybk(x, 0) + 0.010 + 0.016 * math.exp(-(x / 0.09) ** 2), 0.0) for x in np.linspace(-0.37 * K, 0.37 * K, 30)]
         g = G('bar'); d = M.wood(g, tint=(0.20, 0.12, 0.06), rough=0.5, axis='x', polish=0.8); bw = g.finish(d['base'], d['rough'], 0.0, d['h'])
         parts.append(set_mat(sweep('bar', p, lambda t: 0.019 - 0.006 * math.exp(-((t - 0.5) / 0.12) ** 2), lambda t: 0.011 + 0.004 * math.exp(-((t - 0.5) / 0.12) ** 2), n=16, power=3.0, round_ends=0.004, up=(0, 0, 1)), bw))
-        parts.append(set_mat(rivets('nail', [((x, ybk(x, 0) + 0.021, 0), (0, 1, 0)) for x in (-0.33, -0.2, 0.2, 0.33)], 0.005, 0.0028), fit))
+        parts.append(set_mat(rivets('nail', [((x, ybk(x, 0) + 0.021, 0), (0, 1, 0)) for x in (-0.33 * K, -0.2 * K, 0.2 * K, 0.33 * K)], 0.005, 0.0028), fit))
     else:
         g = G('strap'); d = M.leather(g, tint=(0.075, 0.04, 0.022), rough=0.55, wear=0.5); sm_ = g.finish(d['base'], d['rough'], 0.0, d['h'], bevel=0.0008)
         zc = 0.06 if T == 2 else 0.05

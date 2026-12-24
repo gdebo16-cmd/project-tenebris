@@ -8,13 +8,18 @@ Back: LongSword (in its scabbard), GreatSword, BattleAxe, Hammer, Spear, Bow, Sh
 Work on the TEST COPY of Umbria only, in /Game/Tenebris/Gear/WeaponSet1. Her real Blueprint, EquipWeapon, DA_WeaponDef and the animation
 blueprint are read only this turn, until Gabe has seen it work and the back draw exists (see "The draw").
 
+## First: four smaller shields
+Gabe, 2026-12-24 9:12 AM MT: "I think the shields need to be smaller and the non swords (Besides the bow) need to sit just a bit lower so the item
+remains within the players shoulder length". `shields_1.zip` and `shields_2.zip` replace the four Shield pieces: same names and materials, reimport over the old ones the way
+TURN2.md did. The straps kept their size and place, but the faces are flatter: run `6_hand_check.py` on all four again.
+
 ## Where things sit
 `gear_stow.json` has one entry per piece: its axes and place in her body's own space, rest pose, already in Unreal centimetres
 (made for MHC_Elf_Female_A). Offset for a bone or socket = inverse(rest transform of that bone in body space) * entry. Use spine_04 if
 Weapon_Back does not hang on it, because the harness plate follows spine_04. The scabbard has its own entry; the sword sits in it.
 
 ## The harness
-`SK_BackHarness_LongSword / _GreatSword / _Haft.fbx`: skeletal meshes on her body's skeleton. Haft serves battle axe, hammer, spear and bow.
+`SK_BackHarness_LongSword / _GreatSword / _Haft / _Bow.fbx`: skeletal meshes on her body's skeleton. Haft serves battle axe, hammer and spear. (harness_1.zip, harness_2.zip)
 Textures by `2_import.py` rules. Attach to the body with Leader Pose. No harness for waist weapons. Fitted 2 cm outside the bare body and 3.5 cm
 further out on the back for her long hair. Not fitted to the blouse or the armor set.
 
@@ -32,4 +37,4 @@ confirm it. Do not change any animation.
 
 ## Look for
 Pictures and film of standing, walking, running, crouching: hair (it moves by physics) through the plate, straps through the blouse, shield edge
-against thighs, elbows and head, spear against the ground. All four shields over the long sword.
+against thighs, elbows and head, spear against the ground (its foot is only 16 to 27 cm up, so crouching and stairs matter). All four shields over the long sword.
