@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gear_common import *
 
 TEMPLATE = "/Game/Tenebris/Gear/Weapons/DA_Longsword"
-FIELDS = {"mesh": "SwordMesh", "scabbard": "ScabbardMesh", "damage": "Damage", "grip": "GripOffset"}
+FIELDS = {"mesh": "SwordMesh", "scabbard": "ScabbardMesh", "damage": "Damage", "grip": "GripOffset", "sheathed": "SheathedSwordOffset"}
 # Our pieces follow the weapon standard in tenebris_weapons.py (grip centre at zero, blade along +Z, guard along X), so in the
 # Weapon_R socket the offset in the hand is zero. Do NOT copy GripOffset from DA_Longsword: its 8 cm shift puts the grip
 # through her wrist (seen 2026-12-24, with her current sword too). Turns per type, if ever needed, go in GRIP: type -> Transform.
@@ -29,7 +29,10 @@ for name, d in sorted(PIECES.items()):
     da = unreal.load_asset(p) if EAL.does_asset_exist(p) else EAL.duplicate_asset(TEMPLATE, p)
     da.modify()
     da.set_editor_property(FIELDS["mesh"], unreal.load_asset(path("SM", name)))
-    da.set_editor_property(FIELDS["scabbard"], None)  # no scabbards made yet
+    scab = "Scabbard_" + name                         # short and long swords have one; the sword sits in it with the guard on its mouth
+    da.set_editor_property(FIELDS["scabbard"], unreal.load_asset(path("SM", scab)) if scab in SCABBARDS else None)
+    da.set_editor_property(FIELDS["sheathed"], unreal.Transform(
+        location=unreal.Vector(0, 0, SCABBARDS[scab]["sheathed_z_cm"]) if scab in SCABBARDS else unreal.Vector(0, 0, 0)))
     da.set_editor_property(FIELDS["damage"], type(base_damage)(round(base_damage * BY_TYPE[d["type"]] * BY_TIER[d["tier"]])))
     da.set_editor_property(FIELDS["grip"], GRIP.get(d["type"], unreal.Transform()))
     da.set_editor_property("DisplayName", unreal.Text("%s, %s" % (WORDS.get(d["type"], d["type"]), d["rarity"])))

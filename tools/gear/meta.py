@@ -11,9 +11,13 @@ for n in sorted(os.listdir(root)):
     m = [o for o in bpy.data.objects if o.type == 'MESH'][0]
     vs = [ue(m.matrix_world @ v.co) for v in m.data.vertices]
     m.data.calc_loop_triangles()
-    t, tier = n.split('_', 1)
-    out[n] = dict(type=t, tier=int(tier[1]), rarity=tier.split('_')[1],
+    b = n.split('_'); k = [i for i, q in enumerate(b) if q in ('T1', 'T2', 'T3', 'T4')]
+    out[n] = dict(type=b[0], tier=int(b[k[0]][1]) if k else 0, rarity=b[k[0] + 1] if k else '',
         min=[min(v[i] for v in vs) for i in range(3)], max=[max(v[i] for v in vs) for i in range(3)],
         tris=len(m.data.loop_triangles), glow=os.path.exists(f'{root}/{n}/T_{n}_E.png'),
         sockets={o.name[7:]: ue(o.matrix_world.translation) for o in bpy.data.objects if o.name.startswith('SOCKET_')})
+extra = {n: out.pop(n) for n in list(out) if n.startswith(('Scabbard', 'BackHarness'))}
+for n, d in extra.items():
+    d.update(json.load(open(f'{root}/{n}/fit.json')))
+json.dump(extra, open(sys.argv[2].replace('.json', '_scabbards.json'), 'w'), indent=1)
 json.dump(out, open(sys.argv[2], 'w'), indent=1)

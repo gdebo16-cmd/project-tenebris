@@ -10,7 +10,7 @@ MEL = unreal.MaterialEditingLibrary
 MP = unreal.MaterialProperty
 ST = unreal.MaterialSamplerType
 only = [n for n in os.environ.get("GEAR_ONLY", "").split(",") if n]
-names = only or sorted(PIECES)
+names = only or sorted(ALL)
 
 
 # ------------------------------------------------------------------ textures
@@ -131,7 +131,7 @@ def build_instance(name, master):
         t = path("T", name, "_" + kind)
         if EAL.does_asset_exist(t):
             MEL.set_material_instance_texture_parameter_value(mi, kind, unreal.load_asset(t))
-    MEL.set_material_instance_scalar_parameter_value(mi, "Glow Strength", 1.0 if PIECES[name]["glow"] else 0.0)
+    MEL.set_material_instance_scalar_parameter_value(mi, "Glow Strength", 1.0 if ALL[name]["glow"] else 0.0)
     MEL.update_material_instance(mi)
     save(mi)
     return mi
@@ -174,7 +174,7 @@ def finish_mesh(name, mesh, mi):
     # Attach points from gear.json, so a unit mix-up in the file cannot move them.
     for s in list(mesh.get_sockets_by_tag("")):
         mesh.remove_socket(s)
-    for sname, loc in PIECES[name]["sockets"].items():
+    for sname, loc in ALL[name]["sockets"].items():
         s = mesh.find_socket(sname)
         if not s:
             s = unreal.StaticMeshSocket(outer=mesh)
@@ -187,7 +187,7 @@ def finish_mesh(name, mesh, mi):
 
 
 def problems(name, mesh):
-    want, box, bad = PIECES[name], mesh.get_bounding_box(), []
+    want, box, bad = ALL[name], mesh.get_bounding_box(), []
     for i, ax in enumerate("xyz"):
         for side, got in (("min", getattr(box.min, ax)), ("max", getattr(box.max, ax))):
             if abs(got - want[side][i]) > 0.3:

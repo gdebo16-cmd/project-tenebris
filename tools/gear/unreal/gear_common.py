@@ -9,12 +9,15 @@ MASTER = ROOT + "/_Shared/M_GearMetal"
 
 with open(os.path.join(HERE, "gear.json")) as f:
     PIECES = json.load(f)                             # size and attach points, in Unreal centimetres
+with open(os.path.join(HERE, "gear_scabbards.json")) as f:
+    SCABBARDS = json.load(f)                          # the eight scabbards and the back harness
+ALL = {**PIECES, **SCABBARDS}
 
 EAL = unreal.EditorAssetLibrary
 
 
 def folder(name):
-    return "%s/%s" % (ROOT, PIECES[name]["type"])
+    return "%s/%s" % (ROOT, ALL[name]["type"])
 
 
 def path(prefix, name, suffix=""):
