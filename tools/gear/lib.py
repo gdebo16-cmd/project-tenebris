@@ -611,7 +611,9 @@ def finish_piece(ob, name, outroot, sockets=None, res=2048, low_mats=(), glow=5.
     for k, v in (sockets or {}).items():
         add_socket(ob, k, v)
     export_fbx(ob, os.path.join(out, f'SM_{name}.fbx'))
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, f'{name}.blend'), relative_remap=True)
+    for i in D.images:      # textures sit beside the .blend, so the folder can be moved anywhere
+        if i.filepath: i.filepath = '//' + os.path.basename(i.filepath)
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(os.path.join(out, f'{name}.blend')), relative_remap=False)
     if check:
         lo, hi = bbox(ob)
         c = (lo + hi) / 2; H = max(hi[2] - lo[2], (hi[0] - lo[0]) * 1.3)
