@@ -1,5 +1,5 @@
 """Pictures of weapons stowed on Umbria's body. python3 stow_view.py <pieces> <harness root> <out.jpg> <back|side|front> <piece>[+piece]..."""
-import sys, os, json
+import os, sys, os, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 root, hroot, out, view = sys.argv[1:5]; sets = sys.argv[5:]
@@ -20,6 +20,9 @@ def grab(p, pick, mat):
 
 
 body = grab(BODY, '_LOD0', plain('body', (.045, .047, .05)))
+# a flat shadow figure: the pictures are about the gear, not the bare body
+nt = D.materials['body'].node_tree; em = nt.nodes.new('ShaderNodeEmission'); em.inputs[0].default_value = (.028, .03, .034, 1)
+nt.links.new(em.outputs[0], next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL').inputs[0])
 hm = plain('hair', (.32, .075, .02), .5); hair = grab(HAIR, 'LOD_mid', hm)
 png = os.path.join(os.path.dirname(HAIR), 'T_Hair_Umbria_LongRed_Cards.png')
 cache = {}
@@ -44,7 +47,7 @@ for i, s in enumerate(sets):
         o = lib(f'{root}/{n}/{n}.blend', 'SM_' + n); link(o); o.matrix_world = off @ Matrix(st[n])
 mid = Vector((0, 0, 0)); w = DX * len(sets) if view != 'side' else 1.19 * len(sets)
 studio(sc, back_y=(-3 if ang[1] > 0 else 3), span=max(2.2, w * .75), flip=ang[1] > 0)
-H = 1.75; W = int(620 * w / H * 1.0)
-cam = camera(sc, (mid.x, mid.y, 1.27), 9, 85, ang)
+H = float(os.environ.get('H', 1.75)); W = int(620 * w / H * 1.0)
+cam = camera(sc, (mid.x, mid.y, float(os.environ.get('CZ', 1.27))), 9, 85, ang)
 cam.data.type = 'ORTHO'; cam.data.ortho_scale = max(w, H)
 render(sc, out, max(W, 300) * 2, 1240, 14)
