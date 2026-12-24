@@ -7,6 +7,7 @@ import numpy as np
 from common import TIER, GLOW_STR
 from fit import Piece, mirror, BONES
 import armor, armor_mats
+from clean_normals import clean_normals
 
 BODY = os.environ.get('BODY_FBX', '/mnt/project-files/Umbria_Body.fbx')
 LOD0 = {'Helmet': 24000, 'Chest': 42000, 'Shoulders': 28000, 'Forearms': 26000, 'Gloves': 34000, 'Legs': 36000, 'Boots': 24000}
@@ -17,7 +18,7 @@ def decimated(ob, tris, name, src):
     o = dup(ob, name)
     m = o.modifiers.new('d', 'DECIMATE'); m.ratio = min(1.0, tris / tri_count(ob)); m.use_collapse_triangulate = True
     t = o.modifiers.new('n', 'DATA_TRANSFER'); t.object = src; t.use_loop_data = True; t.data_types_loops = {'CUSTOM_NORMAL'}; t.loop_mapping = 'POLYINTERP_NEAREST'
-    apply_mods(o)
+    apply_mods(o); clean_normals(o)
     return o
 
 

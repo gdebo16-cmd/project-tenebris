@@ -15,7 +15,7 @@ Fitted to Umbria (MHC_Elf_Female_A), on her own skeleton. **Not in Unreal yet.**
 |---|---|---|---|
 | Helmet | 24k / 12k / 6k / 2k | head | Head |
 | Chest (breastplate, back, collar, hip plates) | 42k / 21k / 10k / 3k | spine, pelvis, thighs | Mid or Outer |
-| Shoulders | 28k / 14k / 7k / 2k | clavicle, upper arm | needs its own slot |
+| Shoulders (pair) | 28k / 14k / 7k / 2k | clavicle, upper arm | needs its own slot |
 | Forearms (with elbow) | 26k / 13k / 6k / 2k | lower arm | needs its own slot |
 | Gloves | 34k / 17k / 8k / 2k | hand, fingers, forearm twist | Hands |
 | Legs (thigh, knee, shin) | 36k / 18k / 9k / 3k | thigh, calf | needs its own slot, over Bottom |
@@ -42,7 +42,7 @@ Fitted to Umbria (MHC_Elf_Female_A), on her own skeleton. **Not in Unreal yet.**
 ## Checked, and not checked
 
 Checked in Blender: standing, arms raised, sword wind-up and swing, reach, crouch and run as still test poses; files against her body export (`verify.py`); beside museum photos of real armor.
-Known limits: with an arm straight overhead the shoulder plates fan apart and show the plate below; in a very deep crouch the lowest waist plate goes into the belly at the front.
+Known limits: with an arm straight overhead the shoulder plates fan apart and show the plate below, and the shoulder edge touches the back plate; when she twists hard at the waist the breastplate and the first waist plate cross a little at one side; in a very deep crouch the lowest waist plate goes into the belly at the front.
 Not checked: moving animation, Unreal materials and lighting, the correcting bones Unreal adds at elbows and knees, male or other species' bodies, any of the 84 garments under the plates.
 
 ## Building again

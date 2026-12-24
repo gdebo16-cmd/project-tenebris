@@ -163,3 +163,18 @@ def drape(x, y, z0=1.62):
         h = _allbody.ray_cast(Vector((x[i], y[i], z0)), Vector((0, 0, -1)), 0.8)
         out[i] = h[0].z if h[0] is not None else 1.3
     return out
+
+
+def clear_of_body(G, gap, rounds=14):
+    """Push a closed ring grid (rows x angles, last column repeats the first) off the body until every point has `gap` of room."""
+    from scipy.ndimage import gaussian_filter1d as blur
+    drape(0.0, 0.0); G = G[:, :-1].copy()
+    def push(G):
+        for k in np.ndindex(G.shape[:2]):
+            p, n, _, dist = _allbody.find_nearest(Vector(G[k]))
+            side = (Vector(G[k]) - p).dot(n); room = dist if side > 0 else -dist
+            if room < gap: G[k] = np.array(p) + np.array(n) * gap if room <= 0.002 else G[k] + np.array(n) * (gap - room)
+        return G
+    for _ in range(rounds): G = blur(blur(push(G), 0.9, axis=0, mode='nearest'), 1.3, axis=1, mode='wrap')
+    G = blur(push(G), 0.6, axis=1, mode='wrap')
+    return np.concatenate([G, G[:, :1]], 1)

@@ -17,7 +17,7 @@ from poses import groups, make, skin
 VIEWS = {'f': (-.35, -1, .10), 'F': (0, -1, .06), 'b': (.35, 1, .12), 'l': (1, -.35, .1), 'q': (.55, -1, .15), 'h': (.8, -.2, .75)}      # camera direction
 FRAMES = {'whole': ((0, -.03, .90), 1.95), 'wide': ((0, -.15, .98), 2.25), 'Helmet': ((0, -.02, 1.67), .46), 'Chest': ((0, -.02, 1.21), .82),
           'Shoulders': ((.17, -.02, 1.42), .36), 'Forearms': ((.36, -.06, 1.18), .52), 'Gloves': ((.46, -.2, 1.0), .32),
-          'Legs': ((.10, 0, .55), .78), 'Boots': ((.13, -.08, .10), .36), 'hips': ((0, -.15, .62), 1.1)}                                       # look-at point, height in metres
+          'Legs': ((.10, 0, .55), .78), 'Boots': ((.13, -.08, .10), .36), 'neck': ((0, 0, 1.46), .42), 'hips': ((0, -.15, .62), 1.1)}                                       # look-at point, height in metres
 
 GLOW = 0.35      # stones and runes keep their color; at full strength they wash out to white
 

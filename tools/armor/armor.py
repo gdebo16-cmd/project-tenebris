@@ -3,7 +3,7 @@ T: 1 Common, 2 Magical, 3 Arcane, 4 Mythical."""
 import math
 import numpy as np
 from fit import *
-from shells import shell, drape, finger, dorsal, elbow_back
+from shells import shell, drape, clear_of_body, finger, dorsal, elbow_back
 from lib import sweep, D
 
 rad = np.radians
@@ -144,20 +144,6 @@ def chest(pc, T):
     pb = Plate(S, lambda v: 180 - HB(v), lambda v: 180 + HB(v), lambda u: zb - 0.012 * np.clip(1 - np.abs(u) * 1.5, 0, 1), lambda u: zt2 - 0.022 * (1 - np.abs(u) ** 2), c, dback, 112, 48)
     make_plate(pc, pb, 'plate', W, th=0.0026, gz=1.0); roll(pc, pb, 'BRTL', W, r=0.0032)
 
-    # straps: two over each shoulder line, two at each side
-    for sg in (-1, 1):
-        x = 0.086 * sg
-        yf = pl.pick(np.array([0.80 * sg]), np.array([0.95]))[0][0]; yb = pb.pick(np.array([-0.72 * sg]), np.array([0.95]))[0][0]
-        ys = np.linspace(yf[1], yb[1], 22); xs = np.linspace(yf[0], yb[0], 22)
-        z = drape(xs, ys) + 0.014; z = np.maximum(z, np.interp(ys, [ys[0], ys[-1]], [yf[2], yb[2]])); z = gaussian_filter1d(z, 2.0, mode='nearest')
-        P = np.c_[xs, ys, z]; P[0] = yf + (0, -0.003, -0.012); P[-1] = yb + (0, 0.004, -0.014); P[1, 1] -= 0.002
-        P[1:-1] = gaussian_filter1d(P, 1.0, axis=0, mode='nearest')[1:-1]
-        t = norm(np.gradient(P, axis=0)); nn = np.cross(np.array([1.0, 0, 0]), t); nn *= np.sign(nn[len(nn) // 2, 2])
-        strap(pc, P, nn, W, w=0.0125, th=0.0021, buckle_at=0.16)
-        for zz in (1.165, 1.222):
-            a = np.linspace(74, 110, 14) * sg; o = c + 0.0062 + 0.0015 * bump(np.abs(a) - 91, 6)
-            P = S.at(a, np.full(14, zz), o); strap(pc, P, norm(P - S.mid(np.full(14, zz))), W, w=0.0095, buckle_at=0.45)
-
     # gorget: a collar that spreads onto the shoulders under the breastplate
     if T >= 2:
         N = {'spine_05': 1.0}
@@ -177,12 +163,36 @@ def chest(pc, T):
             zt_ = 1.500 + tall * (0.62 + 0.38 * np.clip(-np.cos(phi), 0, 1)) * 0.9 - 0.004 * front
             z = base + (zt_ - base) * q; r = 1.0 + (0.05 + 0.10 * (T == 4)) * q ** 2
             rows.append(np.c_[0.080 * r * np.sin(phi), cy(z) - 0.066 * r * np.cos(phi), z])
-        G = np.stack(rows); G = gaussian_filter1d(G, 1.1, axis=0, mode='nearest'); G = gaussian_filter1d(G[:, :-1], 1.2, axis=1, mode='wrap'); G = np.concatenate([G, G[:, :1]], 1)
+        G = np.stack(rows); G = gaussian_filter1d(G, 1.1, axis=0, mode='nearest'); G = gaussian_filter1d(G[:, :-1], 1.2, axis=1, mode='wrap'); G = clear_of_body(np.concatenate([G, G[:, :1]], 1), 0.0095)
         pg = Plate(None, 0, 0, 0, 0, 0, None, nphi, len(rows) - 1, center=(0, 0.0, 1.42), pos=lambda U, V: G)
+        pg.N[:, 0] = pg.N[:, -1] = norm(pg.N[:, 0] + pg.N[:, -1])      # the ring closes behind the neck without a seam
         make_plate(pc, pg, 'plate', N, edges='BT', gz=0.8)
         tube(pc, pg.P[-1][:-1], pg.N[-1][:-1], 0.0028, 0.0028, 'trim', N, closed=True)
         tube(pc, pg.P[0][:-1], pg.N[0][:-1], 0.0022, 0.0022, 'trim', N, closed=True)
-        a = np.linspace(-1, 1, 9)[:-1]; p, n = pg.pick(a, np.full(8, 0.45), 0.0011); rivet(pc, p, n, N, r=0.0036)
+        a = np.linspace(-1, 1, 9)[:-1]; p, n = pg.pick(a, np.full(8, 0.45), 0.0011); free = np.abs(np.abs(p[:, 0]) - 0.086) > 0.022; p, n = p[free], n[free]; rivet(pc, p, n, N, r=0.0036)
+        q = np.arange((len(rows) - 1) * (nphi + 1)).reshape(len(rows) - 1, -1)[:, :-1].ravel(); guard = tree(G.reshape(-1, 3), np.c_[q, q + 1, q + nphi + 2, q + nphi + 1])
+
+    # straps: two over each shoulder line, two at each side
+    for sg in (-1, 1):
+        x = 0.086 * sg
+        yf = pl.pick(np.array([0.80 * sg]), np.array([0.95]))[0][0]; yb = pb.pick(np.array([-0.72 * sg]), np.array([0.95]))[0][0]
+        ys = np.linspace(yf[1], yb[1], 22); xs = np.linspace(yf[0], yb[0], 22)
+        z = drape(xs, ys) + 0.014
+        if T >= 2:                                     # lie on the neck guard, across the whole width of the strap
+            for w in np.linspace(-0.013, 0.013, 7):
+                for i in range(22):
+                    h = guard.ray_cast(Vector((xs[i] + w, ys[i], 1.60)), Vector((0, 0, -1)), 0.3)
+                    if h[0] is not None: z[i] = max(z[i], h[0].z + 0.0062)
+            z = maximum_filter1d(z, 3)
+        z = np.maximum(z, np.interp(ys, [ys[0], ys[-1]], [yf[2], yb[2]])); z = gaussian_filter1d(z, 2.0, mode='nearest')
+        P = np.c_[xs, ys, z]; P[0] = yf + (0, 0.0045, -0.012); P[-1] = yb + (0, 0.0055, -0.020); P[1, 1] -= 0.002
+        P[-2] = yb + (0, 0.0085, -0.004); P[-3] = yb + (0, 0.0100, 0.010)
+        P[1:-1] = gaussian_filter1d(P, 0.8, axis=0, mode='nearest')[1:-1]
+        t = norm(np.gradient(P, axis=0)); nn = np.cross(np.array([1.0, 0, 0]), t); nn *= np.sign(nn[len(nn) // 2, 2])
+        strap(pc, P, nn, W, w=0.0125, th=0.0021, buckle_at=0.16)
+        for zz in (1.165, 1.222):
+            a = np.linspace(74, 110, 14) * sg; o = c + 0.0062 + 0.0015 * bump(np.abs(a) - 91, 6)
+            P = S.at(a, np.full(14, zz), o); strap(pc, P, norm(P - S.mid(np.full(14, zz))), W, w=0.0095, buckle_at=0.45)
 
     # fauld: hoops over the hips
     n_f = [2, 3, 3, 3][T - 1]
@@ -535,8 +545,8 @@ def toe_cap(ob, S, d, tip, back, wide, off, disp, nu, nv):
             h = skin.ray_cast(Vector(O[k] + D_[k] * 0.12), Vector(-D_[k]), 0.12); R[k] = 0.12 - h[3] if h[0] is not None else np.nan
         for r in R:
             g = ~np.isnan(r); r[:] = np.interp(U[0], U[0][g], r[g]) if g.any() else 0.03
-        G = gaussian_filter1d(gaussian_filter1d(R, 1.6, axis=0, mode='nearest'), 1.6, axis=1, mode='nearest'); G = np.maximum(G, R - 0.0008)
-        G = gaussian_filter1d(gaussian_filter1d(G, 0.9, axis=0, mode='nearest'), 0.9, axis=1, mode='nearest')
+        G = gaussian_filter1d(gaussian_filter1d(R, 2.2, axis=0, mode='nearest'), 1.6, axis=1, mode='nearest'); G = np.maximum(G, R - 0.0008)
+        G = gaussian_filter1d(gaussian_filter1d(G, 1.4, axis=0, mode="nearest"), 1.6, axis=1, mode='nearest')
         return O + D_ * (G + off + (disp(U, V, np.degrees(A), t) if disp else 0))[..., None]
     return Plate(None, 0, 0, 0, 0, 0, None, nu, nv, center=S.mid(np.array([tc]))[0], pos=pos)
 
@@ -575,13 +585,15 @@ def boots(pc, T):
         for t in (0.060, 0.095):
             a = np.linspace(-100, 100, 26); tt = np.full(26, t); P_ = S.at(a, tt, o + 0.0042); strap(pc, P_, norm(P_ - S.mid(tt)), W, w=0.0085, buckle_at=0.75)
     else:
-        toe = toe_cap(ob, S, d, tip, lambda u: tb + 0.004 - [0, 0.003, 0.006, 0.006][T - 1] * cusp(T)(u), 100, o + 0.0030, lambda U, V, A, t: 0.003 * ridge(A, 30) * (1 - V) ** 0.7, 48, 32)
+        toe = toe_cap(ob, S, d, tip, lambda u: tb + 0.004 - [0, 0.003, 0.006, 0.006][T - 1] * cusp(T)(u), 92, o + 0.0030, lambda U, V, A, t: 0.003 * ridge(A, 30) * (1 - V) ** 0.7, 48, 32)
         n_l = [0, 4, 5, 5][T - 1]; t0, t1 = 0.039, tb + 0.010
         for i in range(n_l - 1):                      # the toe cap is the last one
             f = t0 + (t1 - t0) * i / (n_l - 1) - 0.004; hh = f + (t1 - t0) / (n_l - 1) + 0.012
             b = W if i < n_l - 2 else {'foot_l': 0.75, 'ball_l': 0.25}
-            lame(pc, S, T, -88, 88, f, hh, b, o + 0.0020 * (1 - i / n_l), cus=CUSP[T - 1] * 0.45, nu=40, nv=8, flare=0.0022, ridge_h=0.003, riv=(-0.9, 0.9), gz=0.4)
+            lame(pc, S, T, -88, 88, f, hh, b, o + 0.0008 + 0.0014 * i / n_l, cus=CUSP[T - 1] * 0.45, nu=40, nv=8, flare=0.0022, tuck=0.0050, ridge_h=0.003, riv=(-0.9, 0.9), gz=0.4)
         make_plate(pc, toe, 'plate', BL, gz=0.9); roll(pc, toe, 'B', BL, r=0.0024)
+        a = np.linspace(-172, 172, 50); tt = np.interp(np.abs(a), [0, 60, 180], [0.354, 0.349, 0.339]); P_ = C.at(a, tt, 0.0108)      # a buckled strap covers the end of the ankle plate
+        strap(pc, P_, norm(P_ - C.mid(tt)), {'calf_l': 0.5, 'foot_l': 0.5}, w=0.0125, buckle_at=0.70)
         for t in (0.050,):
             for sg in (-1, 1): 
                 a = np.linspace(84, 128, 8) * sg; tt = np.full(8, t); P_ = S.at(a, tt, o + 0.001); strap(pc, P_, norm(P_ - S.mid(tt)), W, w=0.0075)
