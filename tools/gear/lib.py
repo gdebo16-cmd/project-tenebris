@@ -433,6 +433,7 @@ def bake(ob, name, outdir, res=2048, samples=24):
     if glows:
         run('E', 'EMIT', srgb=True, emit_key='Emission Color', s=2)
     for n, m in zip(tnodes, mats): m.node_tree.nodes.remove(n)
+    if 'E' in paths: smooth_stones(paths)
     ao = Image.open(paths['AO']).convert('L'); r = Image.open(paths['R']).convert('L')
     mt = Image.open(paths['M']).convert('L')
     orm = os.path.join(outdir, f'T_{name}_ORM.png')
@@ -440,6 +441,17 @@ def bake(ob, name, outdir, res=2048, samples=24):
     for k in ('AO', 'R', 'M'): os.remove(paths.pop(k))
     paths['ORM'] = orm
     return paths
+
+
+def smooth_stones(paths):
+    """Soften the mottling inside glowing stones; thin rune lines are left sharp. Returns the stone mask."""
+    from PIL import Image, ImageFilter
+    glow = Image.open(paths['Mask']).split()[2].point(lambda v: 255 if v > 12 else 0)
+    zone = glow.filter(ImageFilter.MinFilter(13)).filter(ImageFilter.MaxFilter(13))
+    for k in ('E', 'BC'):
+        im = Image.open(paths[k]).convert('RGB')
+        Image.composite(im.filter(ImageFilter.GaussianBlur(9)), im, zone).save(paths[k])
+    return zone
 
 
 def baked_material(name, paths, glow=5.0):

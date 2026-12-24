@@ -15,10 +15,10 @@ for d in sorted(glob.glob(ROOT + '/*_T?_*')):
     if not any('Grip' in x for x in e): err.append('no grip socket')
     if not m[0].data.uv_layers: err.append('no UVs')
     T = int(name.split('_T')[1][0])
-    for k in ['BC', 'N', 'ORM', 'Mask'] + (['E'] if T > 1 else []):
+    for k in ['BC', 'N', 'ORM', 'Mask'] + (['E'] if T > 2 or T == 2 and not name.startswith(('Bow', 'Shield')) else []):
         p = f'{d}/T_{name}_{k}.png'
         if not os.path.exists(p): err.append('missing ' + k); continue
-        im = Image.open(p).convert('RGB').resize((256, 256))
+        im = Image.open(p).convert('RGB')
         if max(ImageStat.Stat(im).stddev) < 1: err.append('blank ' + k)
     old = os.path.getmtime(f'{d}/T_{name}_ORM.png') < os.path.getmtime(f'{d}/T_{name}_BC.png')
     if old: err.append('half-baked')

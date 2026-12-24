@@ -25,17 +25,17 @@ for name, dx, z0, z1, vw, title in TYPES:
     files = [glob.glob(f'{ROOT}/{name}_T{t}_*/{name}_T{t}_*.blend')[0] for t in (1, 2, 3, 4)]
     env = {'VIEW': vw} if vw else {}
     if name == 'Bow': env['TURN'] = '12'
-    W = 1800
+    W = 1600
     a, b = os.path.join(OUT, f'_{name}_a.jpg'), os.path.join(OUT, f'_{name}_b.jpg')
     if name == 'Shield':
-        view(a, W, 1000, 'auto', files, dx, {'SPP': '24'})
-        view(b, W, 1000, 'auto', files, dx, {'TURN': '202', 'SPP': '24'})
+        view(a, W, 1000, 'auto', files, dx, {'SPP': '16'})
+        view(b, W, 1000, 'auto', files, dx, {'TURN': '202', 'SPP': '16'})
         cap = ['Front', 'Back']
     else:
-        Hfull = 1500 if name in ('GreatSword', 'Spear', 'BattleAxe', 'Bow', 'LongSword') else 1000
-        view(a, W, Hfull, 'auto', files, dx, dict(env, SPP='24'))
+        Hfull = 1300 if name in ('GreatSword', 'Spear', 'BattleAxe', 'Bow', 'LongSword') else 1000
+        view(a, W, Hfull, 'auto', files, dx, dict(env, SPP='16'))
         x0, x1 = -dx * 0.5, dx * 3.5
-        view(b, W, int(W * (z1 - z0) / (x1 - x0)), f'{x0},{z0},{x1},{z1}', files, dx, dict(env, SPP='24'))
+        view(b, W, int(W * (z1 - z0) / (x1 - x0)), f'{x0},{z0},{x1},{z1}', files, dx, dict(env, SPP='16'))
         cap = ['Whole', 'Close up']
     A, B = Image.open(a), Image.open(b)
     sheet = Image.new('RGB', (W, A.height + B.height + 90), (24, 23, 22))

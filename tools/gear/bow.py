@@ -71,7 +71,7 @@ def build(T):
             xform(bz, (0.0, sy * 0.0146, 0.085), (sy * -math.pi / 2, 0, 0)); parts.append(set_mat(bz, fit))
     # grip
     gl = 0.13
-    gp = grip('grip', -gl / 2, gl / 2, 0.0222 * (1 if T > 1 else 1.16), 0.0162 * (1 if T > 1 else 0.90), ['strap', 'strap', 'cord', 'wire'][T - 1],
+    gp = grip('grip', -gl / 2, gl / 2, 0.0236 * (1 if T > 1 else 1.12), 0.0180 * (1 if T > 1 else 0.90), ['strap', 'strap', 'cord', 'wire'][T - 1],
               [0.012, 0.010, 0.0032, 0.0021][T - 1], [0.0010, 0.0008, 0.0011, 0.0008][T - 1], swell=0.02)
     parts.append(set_mat(gp, grip_mat(T)))
     # string: nock to nock, with the loops round the tips
@@ -82,15 +82,22 @@ def build(T):
     col = [(0.42, 0.36, 0.25), (0.50, 0.45, 0.36), (0.10, 0.08, 0.14), (0.75, 0.62, 0.35)][T - 1]
     base = g.col(g.step(tw, -0.3, 0.6), tuple(c * 0.6 for c in col), col)
     sm_ = g.finish(base, 0.7, 0.0, g.mul(tw, 0.05), glow=(g.add(0.6, g.mul(tw, 0.4)) if T >= 3 else None), glow_col=GLOW[T], glow_str=GLOW_STR[T] * 0.5, bevel=0.0002)
-    st = sweep('string', [tuple(a.lerp(b, q)) for q in np.linspace(0, 1, 30)], lambda t: 0.0013, lambda t: 0.0013, n=8, round_ends=0.001)
+    # on a recurve the string lies along the belly of the limb until it can run free, so it never cuts the wood
+    belly = [Vector((P[i].x - hx(tt(i)) - 0.0022, 0, P[i].z)) for i in range(n)]
+    half = n // 2
+    lo = min(range(2, half), key=lambda i: belly[i].x); hi = n - 1 - lo
+    if T == 1: run = [a.lerp(b, q) for q in np.linspace(0, 1, 30)]
+    else: run = [a] + belly[4:lo] + [belly[lo].lerp(belly[hi], q) for q in np.linspace(0, 1, 30)] + belly[hi + 1:n - 4] + [b]
+    sx = run[len(run) // 2].x
+    st = sweep('string', [tuple(p) for p in run], lambda t: 0.0013, lambda t: 0.0013, n=8, round_ends=0.001)
     parts.append(set_mat(st, sm_))
-    sv = sweep('serving', [(a.x, 0, z) for z in np.linspace(-0.06, 0.07, 10)], lambda t: 0.0019, lambda t: 0.0019, n=10, round_ends=0.001)
+    sv = sweep('serving', [(sx, 0, z) for z in np.linspace(-0.06, 0.07, 10)], lambda t: 0.0019, lambda t: 0.0019, n=10, round_ends=0.001)
     parts.append(set_mat(sv, sm_))
     for e in (a, b):
         lp = lathe('loop', [(0.0, -0.003)] + [(0.0026 * math.sin(q), -0.003 * math.cos(q)) for q in np.linspace(0.3, math.pi - 0.3, 6)] + [(0.0, 0.003)], 12)
         xform(lp, tuple(e), scale=(1.0, 2.6, 1.6)); parts.append(set_mat(lp, sm_))
     ob = join(parts, 'Bow')
-    return ob, {'Grip': (0, 0, 0), 'StringTop': tuple(b), 'StringBottom': tuple(a), 'Nock': (a.x, 0, 0.02), 'ArrowRest': (0.0, 0.0, gl / 2 + 0.008)}
+    return ob, {'Grip': (0, 0, 0), 'StringTop': tuple(b), 'StringBottom': tuple(a), 'Nock': (sx, 0, 0.02), 'ArrowRest': (0.0, 0.0, gl / 2 + 0.008)}
 
 
 if __name__ == '__main__':
