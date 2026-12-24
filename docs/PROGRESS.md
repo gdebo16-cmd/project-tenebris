@@ -40,6 +40,12 @@ See `docs/CHECKLIST.md` — the one place steps get ticked off.
 
 ## Log
 
+### 2026-12-23 · Claude (cloud) · TenebrisUE weapons and shields
+
+- New folder `tools/gear`: Blender scripts that build 36 weapons and shields for TenebrisUE (short, long and great sword, hand axe, battle axe, hammer, spear, bow, shield; one per rarity: Common, Magical, Arcane, Mythical). Read `tools/gear/README.md`.
+- Nothing in the web app changed. The models and textures are not in git; they are in the project's shared files.
+- Left: Gabriel looks at the previews, then the import into Unreal.
+
 ### 2026-12-03 (lighter graphics: the four suggestions) — Claude (Gabriel: "I was told to look at these things too", then "yes")
 - No visible change: the canvas smooths edges itself only when the effects don't (they multisample already; `Tune.tsx` Canvas `antialias`). The shadow map is rebuilt only on busy pictures (`frameDriver.tsx`: `shadowMap.autoUpdate = false`, `needsUpdate` while busy); the sun's glide between times of day keeps the board busy (`Lights`, `useFramesWhile(busy, gliding)`).
 - High is now the fast setting, Ultra the full look (`graphicsSettings.ts`): High has 2048 shadows (was 4096), the light trees and figures, and draws at most `HIGH_PIXELS` (4 million; a 5120 x 1440 ultrawide draws at 3771 x 1060 and is scaled up, `useCappedDpr` in `Tune.tsx`). Low and Medium have the cap too. Ultra is unchanged (4096, full models, every pixel, photo mode). The Settings > Graphics hint says so.
