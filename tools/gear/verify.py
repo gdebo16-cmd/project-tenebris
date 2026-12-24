@@ -20,7 +20,7 @@ for d in sorted(glob.glob(ROOT + '/*_T?_*')):
         if not os.path.exists(p): err.append('missing ' + k); continue
         im = Image.open(p).convert('RGB')
         if max(ImageStat.Stat(im).stddev) < 1: err.append('blank ' + k)
-    old = os.path.getmtime(f'{d}/T_{name}_ORM.png') < os.path.getmtime(f'{d}/T_{name}_BC.png')
+    old = os.path.getmtime(f'{d}/T_{name}_ORM.png') < os.path.getmtime(f'{d}/T_{name}_Mask.png')   # the mask is baked first, the ORM last
     if old: err.append('half-baked')
     print(name, tri_count(m[0]), 'tris', '%.2f m' % max(m[0].dimensions), 'OK' if not err else err, flush=True); bad += bool(err)
 print('PIECES', n, 'BAD', bad)
