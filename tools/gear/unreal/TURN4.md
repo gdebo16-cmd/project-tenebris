@@ -31,9 +31,19 @@ further out on the back for her long hair. Not fitted to the blouse or the armor
 4. Report exactly which nodes in EquipWeapon and which notifies read Sheath_L, so the change to the real one is known in advance.
 
 ## The draw
-The draw montage is a field on the definition (DrawMontage, SheathMontage), so a back draw needs new montages, not a new animation blueprint.
-The present one reaches across to the left hip; with a back weapon the sword would jump from her back to her hand at the hip. Film that once to
-confirm it. Do not change any animation.
+Gabe, 2026-12-24 9:36 AM MT, chose "Claude makes a first version": new draw and stow animations, on the test copy, filmed for Gabe. Gabe's own animations,
+montages and animation blueprint stay as they are.
+- `anim_backdraw.zip`: A_Umbria_BackDraw.fbx (52 frames) and A_Umbria_BackStow.fbx (66 frames), 30 a second, on her body's skeleton, feet planted, no root motion.
+  Import as animations onto her existing skeleton. Read back after export: the hand is exact to 0.01 mm.
+- Make two new montages in WeaponSet1 by copying the settings (slot, blends, notifies) of AM_Umbria_Upg_Mix_DrawSword and _SheathSword onto these animations.
+  Sword goes to the hand at frame 13 (0.433 s). Sword goes back on her back at frame 41 (1.367 s) while the hand still holds it.
+- Put them in DrawMontage and SheathMontage of the test definition only.
+- The moves were keyed with the middle of the grip at (-8.8, 3.4, 0.4) cm in hand_r's own space (Unreal axes; check the sign of Y against the palm), blade along
+  the bone's +Z, blade edge along its X. Compare with the real Weapon_R socket. If they differ by more than 1 cm or 5 degrees, report the numbers and send
+  them back, so the keys can be corrected at the source (tools/gear/anim), rather than moving the socket.
+- Known: her arm can only pull 32 of the blade's 86 cm out of the scabbard. The rest leaves it sideways within about two frames, as in most games.
+- Film it on her with the real hair and blouse, from the game camera, behind, front and right side, at game speed and slowed. Also with the great sword, axe,
+  hammer, spear and bow: they lift off open hooks and clips, and may need their own versions.
 
 ## Look for
 Pictures and film of standing, walking, running, crouching: hair (it moves by physics) through the plate, straps through the blouse, shield edge
