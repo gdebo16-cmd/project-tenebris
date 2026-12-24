@@ -519,10 +519,26 @@ def boot_shell(ob, P, d):
     return Shell(ax, t, (0, 0, 1), tree(P, tr), clip=(0.004, 0.15), sm=(0.0035, 8), far=True, outer=(1, 0, 0)), tip
 
 
-def close_toe(pl):
-    c = pl.P[-1].mean(0); c[2] *= 0.9
-    pl.P[-2] = c + (pl.P[-2] - c) * 0.88; pl.P[-1] = c + (pl.P[-1] - c) * 0.35; pl.P[-1] += pl.P[-1].mean(0) - pl.P[-4].mean(0) if False else 0
-    n = np.cross(np.gradient(pl.P, axis=1), np.gradient(pl.P, axis=0)) * pl.sgn; pl.N = norm(n)
+def toe_cap(ob, S, d, tip, back, wide, off, disp, nu, nv):
+    """The iron toe: straight rows along the foot that turn into a rounded nose, laid over the leather by casting rays at it."""
+    P = np.array([v.co[:] for v in ob.data.vertices]); ob.data.calc_loop_triangles()
+    skin = tree(P, np.array([x.vertices[:] for x in ob.data.loop_triangles])); tc = tip - 0.032
+    nose = norm(d - np.array([0, 0, 0.45]))                # the rows meet low at the front, just above the sole
+
+    def pos(U, V):
+        A = np.radians(wide * U); t0 = fnv(back, U); L = tc - t0; arc = 0.045; w = V * (L + arc)
+        t = t0 + np.minimum(w, L); q = np.clip((w - L) / arc, 0, 1) * np.radians(88)
+        i = np.interp(t, S.ts, np.arange(len(S.ts))); ip = lambda M: np.stack([np.interp(i, np.arange(len(M)), M[:, c]) for c in range(3)], -1)
+        ring = norm(ip(S.O)) * np.cos(A)[..., None] + norm(ip(S.S)) * np.sin(A)[..., None]
+        D_ = norm(ring * np.cos(q)[..., None] + nose * np.sin(q)[..., None]); O = ip(S.p); R = np.zeros(U.shape)
+        for k in np.ndindex(U.shape):
+            h = skin.ray_cast(Vector(O[k] + D_[k] * 0.12), Vector(-D_[k]), 0.12); R[k] = 0.12 - h[3] if h[0] is not None else np.nan
+        for r in R:
+            g = ~np.isnan(r); r[:] = np.interp(U[0], U[0][g], r[g]) if g.any() else 0.03
+        G = gaussian_filter1d(gaussian_filter1d(R, 1.6, axis=0, mode='nearest'), 1.6, axis=1, mode='nearest'); G = np.maximum(G, R - 0.0008)
+        G = gaussian_filter1d(gaussian_filter1d(G, 0.9, axis=0, mode='nearest'), 0.9, axis=1, mode='nearest')
+        return O + D_ * (G + off + (disp(U, V, np.degrees(A), t) if disp else 0))[..., None]
+    return Plate(None, 0, 0, 0, 0, 0, None, nu, nv, center=S.mid(np.array([tc]))[0], pos=pos)
 
 
 def boots(pc, T):
@@ -553,19 +569,19 @@ def boots(pc, T):
     def lm(f, hh, wd, b, off, **k): return lame(pc, S, T, -wd, wd, f, hh, b, off, riv=k.pop('riv', (-0.88, 0.88)), **k)
     tp = tip - 0.0012
     if T == 1:      # iron toe cap and one instep plate
-        toe = Plate(S, -98, 98, lambda u: tb + 0.022 - 0.006 * (1 - u * u), tp, o, None, 40, 22)
-        close_toe(toe); make_plate(pc, toe, 'plate', BL); roll(pc, toe, 'B', BL, r=0.0026); p, m = toe.pick(np.linspace(-0.85, 0.85, 5), np.full(5, 0.12), 0.0011); rivet(pc, p, m, BL)
+        toe = toe_cap(ob, S, d, tip, lambda u: tb + 0.022 - 0.006 * (1 - u * u), 98, o, None, 40, 26)
+        make_plate(pc, toe, 'plate', BL); roll(pc, toe, 'B', BL, r=0.0026); p, m = toe.pick(np.linspace(-0.85, 0.85, 5), np.full(5, 0.12), 0.0011); rivet(pc, p, m, BL)
         lm(0.110, 0.045, 74, W, o + 0.001, nu=36, nv=14)
         for t in (0.060, 0.095):
             a = np.linspace(-100, 100, 26); tt = np.full(26, t); P_ = S.at(a, tt, o + 0.0042); strap(pc, P_, norm(P_ - S.mid(tt)), W, w=0.0085, buckle_at=0.75)
     else:
-        toe = Plate(S, -100, 100, lambda u: tb + 0.004 - [0, 0.003, 0.006, 0.006][T - 1] * cusp(T)(u), tp, o + 0.0030, lambda U, V, A, t: 0.003 * ridge(A, 30) * (1 - V ** 3), 48, 26)
-        n_l = [0, 4, 5, 5][T - 1]; t0, t1 = 0.030, tb + 0.010
-        for i in range(n_l):
+        toe = toe_cap(ob, S, d, tip, lambda u: tb + 0.004 - [0, 0.003, 0.006, 0.006][T - 1] * cusp(T)(u), 100, o + 0.0030, lambda U, V, A, t: 0.003 * ridge(A, 30) * (1 - V) ** 0.7, 48, 32)
+        n_l = [0, 4, 5, 5][T - 1]; t0, t1 = 0.039, tb + 0.010
+        for i in range(n_l - 1):                      # the toe cap is the last one
             f = t0 + (t1 - t0) * i / (n_l - 1) - 0.004; hh = f + (t1 - t0) / (n_l - 1) + 0.012
-            b = W if i < n_l - 1 else {'foot_l': 0.5, 'ball_l': 0.5}
+            b = W if i < n_l - 2 else {'foot_l': 0.75, 'ball_l': 0.25}
             lame(pc, S, T, -88, 88, f, hh, b, o + 0.0020 * (1 - i / n_l), cus=CUSP[T - 1] * 0.45, nu=40, nv=8, flare=0.0022, ridge_h=0.003, riv=(-0.9, 0.9), gz=0.4)
-        close_toe(toe); make_plate(pc, toe, 'plate', BL, gz=0.9); roll(pc, toe, 'B', BL, r=0.0024)
+        make_plate(pc, toe, 'plate', BL, gz=0.9); roll(pc, toe, 'B', BL, r=0.0024)
         for t in (0.050,):
             for sg in (-1, 1): 
                 a = np.linspace(84, 128, 8) * sg; tt = np.full(8, t); P_ = S.at(a, tt, o + 0.001); strap(pc, P_, norm(P_ - S.mid(tt)), W, w=0.0075)
