@@ -23,6 +23,8 @@ TILT = math.radians(40)             # the sword leans this far from upright
 GUARD = Vector((-0.185, 0, 1.485))  # where the great sword's guard sits, seen from behind
 PLATE_TILT = {'Haft': math.radians(20)}   # axe, hammer and spear stand steeper, to stay within her shoulders
 PIVOT = 0.30                        # how far down the line plate and strap cross
+ARMOR = os.environ.get('ARMOR')       # folder of chest plates: makes the version whose strap runs over them (ending _Armor)
+PLATE_GAP = 0.019                   # the strap lies this far off the armor
 STRAP_W, STRAP_T = 0.022, 0.0021    # half width, half thickness
 
 
@@ -39,6 +41,17 @@ def torso():
     tree = BVHTree.FromPolygons(vs, fs)
     for o in list(D.objects): D.objects.remove(o, do_unlink=True)
     return tree
+
+
+def plates():
+    """All four tiers' chest and shoulder plates in one, so one strap fits every tier."""
+    vs, fs = [], []
+    for piece in [f'{p}_{t}' for p in ('Chest', 'Shoulders') for t in ('T1_Common', 'T2_Magical', 'T3_Arcane', 'T4_Mythical')]:
+        before = set(D.objects); bpy.ops.import_scene.fbx(filepath=f'{ARMOR}/{piece}/SK_{piece}.fbx')
+        new = [o for o in D.objects if o not in before]; m = max((o for o in new if o.type == 'MESH'), key=lambda o: len(o.data.vertices)); n = len(vs)
+        vs += [m.matrix_world @ v.co for v in m.data.vertices]; fs += [tuple(i + n for i in p.vertices) for p in m.data.polygons]
+        for o in new: D.objects.remove(o, do_unlink=True)
+    return BVHTree.FromPolygons(vs, fs)
 
 
 def hull(pts):
@@ -85,7 +98,7 @@ def leather_mat(name, tint, rough=0.56):
     return g.finish(d['base'], d['rough'], d['metal'], d['h'], bevel=0.0006)
 
 
-def build(tree, kind):
+def build(tree, kind, over=None):
     ax = Vector((math.sin(TILT), 0, -math.cos(TILT)))        # the blade runs this way
     side = Vector((math.cos(TILT), 0, math.sin(TILT)))       # across the blade, along its edges
     back = Vector((0, 1, 0))
@@ -101,8 +114,9 @@ def build(tree, kind):
     R = [loop(tree, c + side * s * STRAP_W, ax, back, n) for s in (-1, -0.33, 0.33, 1)]
     swell = np.array([max(0.0, math.sin(2 * math.pi * i / n)) ** 0.8 for i in range(n)])      # 1 straight behind her, 0 at her sides
     R = [r + CLOTH + HAIR * swell for r in R]
+    if over: R = [np.maximum(r, loop(over, c + side * s * STRAP_W, ax, back, n) + PLATE_GAP) for r, s in zip(R, (-1, -0.33, 0.33, 1))]
     m = (R[0] + R[1] + R[2] + R[3]) / 4
-    R = [0.75 * r + 0.25 * m for r in R]; low = np.min(R, 0)
+    R = [0.75 * r + 0.25 * m for r in R] if not over else [np.maximum(r, 0.6 * r + 0.4 * m) for r in R]; low = np.min(R, 0)
     def pt(s, i, lift):
         """s across the strap -1..1, i round it, lift off the body side"""
         q = (s + 1) * 1.5; k = min(2, int(q)); f = q - k
@@ -308,8 +322,8 @@ def skin(ob, F, path):
 
 if __name__ == '__main__':
     reset(); tree = torso()
-    ob, F = build(tree, KIND)
-    name = 'BackHarness_' + KIND
+    ob, F = build(tree, KIND, plates() if ARMOR else None)
+    name = 'BackHarness_' + KIND + ('_Armor' if ARMOR else '')
     os.makedirs(f'{OUT}/{name}', exist_ok=True)
     json.dump({'line_body_space_m': [list(r) for r in F]}, open(f'{OUT}/{name}/fit.json', 'w'), indent=1)
     if os.environ.get('SHAPE'):       # only the plain shape, for fitting

@@ -48,3 +48,7 @@ montages and animation blueprint stay as they are.
 ## Look for
 Pictures and film of standing, walking, running, crouching: hair (it moves by physics) through the plate, straps through the blouse, shield edge
 against thighs, elbows and head, spear against the ground (its foot is only 16 to 27 cm up, so crouching and stairs matter). All four shields over the long sword.
+
+## With armor on (later, with the armor set's own turn)
+`harness_armor_1.zip`, `harness_armor_2.zip`: SK_BackHarness_<kind>_Armor, the same plates and holders in the same place, with a strap that runs over the
+breastplate and the right shoulder plate. The weapons don't move. Measured standing still only: when the right arm goes up, the shoulder plate will push into the strap.
