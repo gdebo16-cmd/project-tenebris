@@ -6,6 +6,7 @@ origin; a shield faces -Y (front) with its centre at the origin.
 import bpy, bmesh, math, os
 import numpy as np
 from mathutils import Vector, Matrix
+AO_DEPTH = 0.8      # how dark baked contact shadows get
 
 D = bpy.data
 
@@ -421,7 +422,7 @@ def bake(ob, name, outdir, res=2048, samples=24):
     run('M', 'EMIT', emit_key='Metallic', s=2)
     # contact shading: the hollows mask is already ray traced, so reuse it rather than tracing again
     paths['AO'] = os.path.join(outdir, f'T_{name}_AO.png')
-    Image.open(paths['Mask']).split()[1].point(lambda v: 255 - int(v * 0.8)).save(paths['AO'])
+    Image.open(paths['Mask']).split()[1].point(lambda v: 255 - int(v * AO_DEPTH)).save(paths['AO'])
     glows = False
     for m in mats:
         b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
@@ -622,3 +623,18 @@ def finish_piece(ob, name, outroot, sockets=None, res=2048, low_mats=(), glow=5.
         render(sc, os.path.join(out, f'{name}_check.jpg'), 900, 1125, 40)
         print(name, 'render', round(time.time() - t0))
     return paths
+
+
+def close_holes(bm):
+    """Close every open edge loop with a fan to its middle (Blender's own hole filler sometimes gives up on uneven loops)."""
+    left = {e for e in bm.edges if e.is_boundary}
+    while left:
+        group, todo = [], [left.pop()]
+        while todo:
+            e = todo.pop(); group.append(e)
+            for v in e.verts:
+                for f in v.link_edges:
+                    if f in left: left.discard(f); todo.append(f)
+        vs = {v for e in group for v in e.verts}; c = bm.verts.new(sum((v.co for v in vs), Vector()) / len(vs))
+        for e in group: bm.faces.new((e.verts[0], e.verts[1], c))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)

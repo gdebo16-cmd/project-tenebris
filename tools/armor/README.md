@@ -1,6 +1,6 @@
-# First armor set: 7 pieces in 4 tiers
+# Armor for Umbria: plate, leather, mail and four helmets, each in 4 tiers
 
-Plate armor for TenebrisUE, made to match the weapons and shields in `gear/`. Everything here is our own modeling.
+Armor for TenebrisUE, made to match the weapons and shields in `gear/`. Everything here is our own modeling.
 The finished models and textures are too large for git; they are in the project's shared files under `gear/armor/`.
 Fitted to Umbria (MHC_Elf_Female_A), on her own skeleton. **Not in Unreal yet.**
 
@@ -13,13 +13,28 @@ Fitted to Umbria (MHC_Elf_Female_A), on her own skeleton. **Not in Unreal yet.**
 
 | Piece | Triangles, near to far (4 levels) | Follows these bones | Suggested wardrobe slot |
 |---|---|---|---|
-| Helmet | 24k / 12k / 6k / 2k | head | Head |
+| Helmets: `HelmetClosed` (A), `HelmetOpen` (B), `HelmetCrown` (C), `HelmetMail` (D) | 20k to 26k at the nearest level | head; D also neck and collar bones | Head |
 | Chest (breastplate, back, collar, hip plates) | 42k / 21k / 10k / 3k | spine, pelvis, thighs | Mid or Outer |
 | Shoulders (pair) | 28k / 14k / 7k / 2k | clavicle, upper arm | needs its own slot |
 | Forearms (with elbow) | 26k / 13k / 6k / 2k | lower arm | needs its own slot |
 | Gloves | 34k / 17k / 8k / 2k | hand, fingers, forearm twist | Hands |
 | Legs (thigh, knee, shin) | 36k / 18k / 9k / 3k | thigh, calf | needs its own slot, over Bottom |
 | Boots | 24k / 12k / 6k / 2k | foot, ball, calf | Feet |
+
+## Leather and mail
+
+One look per tier, six pieces each: `Leather...` and `Mail...` followed by Chest, Shoulders, Forearms, Gloves, Legs, Boots.
+
+| Tier | Leather | Mail |
+|---|---|---|
+| T1 Common | plain tan scout: laced jerkin, linen shirt, wool trousers | plain iron over quilted linen, leg wraps |
+| T2 Magical | layered oxblood | steel, brass edges and red wool, mail cape |
+| T3 Arcane | tooled long coat, leaves and thorns | black mail, steel caps, quilted trousers |
+| T4 Mythical | white and gold feathers over blue | pale silver mail, collar of gold scales |
+
+- Chest includes sleeves, belt and skirts; Legs are full trousers. Worn without other clothes underneath.
+- Chests are 46k to 50k triangles at the nearest level and use 4096 maps; the rest are 16k to 26k and 2048.
+- The cloth folds were hung once with Blender's cloth solver and are fixed: nothing here simulates at run time.
 
 ## What is in a piece folder
 
@@ -47,10 +62,14 @@ Not checked: moving animation, Unreal materials and lighting, the correcting bon
 
 ## Building again
 
-    python3 body.py                 # reads Umbria's FBX files, writes body.npz
-    BODY=body.npz python3 build.py Chest 3 out
-    python3 verify.py Umbria_Body.fbx out/Chest_T3_Arcane
-    python3 on_body.py out look.jpg 1,2,3,4 stand f whole
+    python3 body.py                     # reads Umbria's FBX files, writes body.npz
+    python3 tiles.py                    # draws the ring and leaf tiles into tiles/ (leather and mail only)
+    python3 drape.py vest jerkin trousers_full trousers_slim shirt_full shirt_slim mail_short mail_long     # hangs the cloth, into drape/
+    BODY=body.npz python3 build.py MailChest 3 out
+    python3 verify.py Umbria_Body.fbx out/MailChest_T3_Arcane
+    PIECES=MailChest,MailLegs python3 on_body.py out look.jpg 1,2,3,4 stand f whole
+    POSE=run python3 quick_look.py look.jpg 3 front,back MailChest,MailLegs      # clay look without baking
 
-Needs Python 3.13 with `bpy` 5.3, numpy, scipy, pillow. Shapes are in `armor.py`, metals and leather in `armor_mats.py`.
+Needs Python 3.13 with `bpy` 5.3, numpy, scipy, pillow. Plate is in `armor.py`, helmets in `helmets.py`, leather in `leather.py`, mail and the mail hood in `mailwork.py`,
+their shared cloth, belts and fabrics in `wear.py`, metals in `armor_mats.py`.
 Photos used to compare: Cleveland Museum of Art, open access. Nothing from them is in the models.

@@ -3,6 +3,9 @@ import numpy as np
 from fit import *
 
 _c = {}
+def _hull(): return HullShell((0, -0.024, 1.672))
+
+
 def shell(name):
     if name not in _c: _c[name] = globals()['_' + name]()
     return _c[name]
@@ -14,6 +17,12 @@ def _torso():
     neck = ft[(fv[ft][:, :, 2] < 1.53).all(1)]
     t = tree(np.vstack([bv, fv]), np.vstack([body_part(keep), neck + len(bv)]))
     return Shell(np.c_[0 * z, 0 * z - 0.022, z], z, (0, -1, 0), t, (0.03, 0.24), sm=(0.016, 8.0), grow=0.012, far=True)
+
+
+def _neck():      # t = height; angle 0 = front
+    z = np.arange(1.47, 1.585, 0.004); y = np.interp(z, [1.47, 1.53, 1.585], [0.004, 0.002, -0.012])
+    t = tree(np.vstack([bv, fv]), np.vstack([body_part(lambda d: d.startswith(('spine', 'neck', 'clavicle'))), ft[(fv[ft][:, :, 2] < 1.60).all(1)] + len(bv)]))
+    return Shell(np.c_[0 * z, y, z], z, (0, -1, 0), t, (0.03, 0.085), sm=(0.010, 10.0))
 
 
 def limb(a, b, ext0, ext1, out, keep, step=0.005, **kw):
@@ -151,6 +160,26 @@ class HeadShell(Shell):
         return s.c + np.stack([np.sin(ar) * np.cos(t), -np.cos(ar) * np.cos(t), np.sin(t)], -1) * r[..., None]
 
     def mid(s, t): return np.broadcast_to(s.c, np.shape(t) + (3,))
+
+
+class HullShell(HeadShell):
+    """A tight, smooth hull around the head without the ears: what a helmet is hammered to. Unlike HeadShell it also holds over nose, chin and jaw."""
+    def __init__(s, c):
+        from scipy.spatial import ConvexHull
+        s.c = np.asarray(c, float); s.NA = 144; s.ts = np.radians(np.arange(-72, 91, 2.0)); ang = np.radians(np.arange(s.NA) * 360 / s.NA)
+        q = fv[(fv[:, 2] > 1.553) & (np.abs(fv[:, 0]) < 0.0745)] - s.c; h = ConvexHull(q).equations          # n.x + d <= 0 inside
+        E, A = np.meshgrid(s.ts, ang, indexing='ij'); d = np.stack([np.sin(A) * np.cos(E), -np.cos(A) * np.cos(E), np.sin(E)], -1)
+        k = d @ h[:, :3].T; R = np.where(k > 1e-6, -h[:, 3] / np.where(k > 1e-6, k, 1), 9).min(-1)
+        R = (R + R[:, (-np.arange(s.NA)) % s.NA]) / 2
+        R = gaussian_filter1d(R, 1.6, axis=0, mode='nearest'); R = gaussian_filter1d(R, 2.5, axis=1, mode='wrap')
+        w = np.clip((s.ts - np.radians(76)) / np.radians(14), 0, 1)[:, None]; w = w * w * (3 - 2 * w); s.R = R * (1 - w) + R[-1].mean() * w
+
+    def elev(s, a, z, off=0.0):
+        """The elevation at which the surface passes height z, at angle a."""
+        a, z, off = np.broadcast_arrays(np.asarray(a, float), np.asarray(z, float), np.asarray(off, float)); t = np.zeros(a.shape)
+        for _ in range(25):
+            r = np.linalg.norm(s.at(a, t, off) - s.c, axis=-1); t = 0.5 * t + 0.5 * np.arcsin(np.clip((z - s.c[2]) / r, -0.95, 0.95))
+        return t
 
 
 _allbody = None

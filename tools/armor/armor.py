@@ -475,18 +475,18 @@ def legs(pc, T):
 
 
 # ============================================================== boots
-def boot_leather():
+def boot_leather(top=0.283, off=0.0065, bell=0.0):
     """Boot: leg, foot and a rounded toe box merged, smoothed and set on a sole. Weights come from the nearest skin."""
     import bpy
     from lib import link, apply_mods
     h, b = HEAD['foot_l'], HEAD['ball_l']; d = b - h; d[2] = 0; d = norm(d); s = np.array([-d[1], d[0], 0]); s = s if s[0] > 0 else -s
-    isf = np.array([x.endswith('_l') and x.startswith(('foot', 'ball', 'ankle', 'calf')) or ('toe' in x and x.endswith('_l')) for x in DOM]) & (bv[:, 2] < 0.300)
+    isf = np.array([x.endswith('_l') and x.startswith(('foot', 'ball', 'ankle', 'calf', 'thigh')) or ('toe' in x and x.endswith('_l')) for x in DOM]) & (bv[:, 2] < top + 0.017)
     toe = bv[isf & (((bv - h) @ d) > 0.055) & (bv[:, 2] < 0.12)]
-    ob, P, N, t = skin_shell('boot', isf, 0.0065)
+    ob, P, N, t = skin_shell('boot', isf, off + bell * smooth01((bv[:, 2] - 0.29) / 0.10))
     ob.vertex_groups.clear()
     import bmesh
     bm = bmesh.new(); bm.from_mesh(ob.data)
-    es = [e for e in bm.edges if e.is_boundary]; bmesh.ops.holes_fill(bm, edges=es, sides=0)
+    from lib import close_holes; close_holes(bm)
     # toe box: hull of the toes, widened a little
     c = toe.mean(0); vs = []
     q = toe + norm(toe - c) * 0.0085; q[:, 2] = np.maximum(q[:, 2], 0.004)
@@ -498,7 +498,7 @@ def boot_leather():
     m = ob.modifiers.new('d', 'DECIMATE'); m.ratio = 0.30
     apply_mods(ob)
     bm = bmesh.new(); bm.from_mesh(ob.data)      # open the top, flatten the bottom
-    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.calc_center_median().z > 0.283], context='FACES')
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.calc_center_median().z > top], context='FACES')
     for v in bm.verts: v.co.z = max(v.co.z, 0.0015)
     bm.to_mesh(ob.data); bm.free()
     P = np.array([v.co[:] for v in ob.data.vertices]); fz = isf
@@ -599,109 +599,5 @@ def boots(pc, T):
                 a = np.linspace(84, 128, 8) * sg; tt = np.full(8, t); P_ = S.at(a, tt, o + 0.001); strap(pc, P_, norm(P_ - S.mid(tt)), W, w=0.0075)
 
 
-# ============================================================== helmet
-def helmet(pc, T):
-    S = shell('head'); W = {'head': 1.0}; c = 0.019; R = np.radians
-    # the rim: brow in front, high over the ears, low behind
-    brow = [15, 15, 16, 16][T - 1]
-    DIP = [0, 3, 9, 9][T - 1]
-    kn = np.array([0, 20, 52, 78, 100, 120, 138, 158, 180.0]); ev = np.array([brow - DIP, brow + 1, brow + 3, 21, 23, 14, -8, -17, -19.0])
-    rim = lambda a: R(np.interp(np.abs((a + 180) % 360 - 180), kn, ev))
-    from scipy.interpolate import PchipInterpolator
-    pc_ = PchipInterpolator(kn, ev); rim = lambda a: R(pc_(np.abs((a + 180) % 360 - 180)))
-    peak = [0.030, 0.006, 0.016, 0.010][T - 1]
-    def disp(a, e):
-        k = np.clip(np.degrees(e) / 90, 0, 1)
-        o = peak * k ** (3.5 if T != 1 else 2.2)
-        m = np.minimum(np.abs((a + 180) % 360 - 180), 180 - np.abs((a + 180) % 360 - 180))        # angle from the middle line
-        lat = np.radians(m) * np.cos(np.clip(e, 0, 1.6)) * 0.12
-        if T >= 2: o = o + [0, 0.006, 0.010, 0.008][T - 1] * ridge(lat, 0.040, 1.2) * smooth01((np.degrees(e) + 5) / 30)
-        if T == 3: o = o + 0.0030 * np.clip(1 - np.abs(((np.minimum(np.abs(a), 180 - np.abs(a)) - 18) / 15) % 1 - 0.5) / 0.40, 0, 1) ** 1.2 * (np.minimum(np.abs(a), 180 - np.abs(a)) > 18) * smooth01((np.degrees(e) - 36) / 5) * smooth01((72 - np.degrees(e)) / 14)
-        return o
-    nb = 144 if T == 3 else 96; nv = 44
-    def bowl(U, V):
-        a = U * 180; e0 = rim(a); e = e0 + (R(89.5) - e0) * V ** 0.95
-        return S.at(a, e, c + disp(a, e))
-    b = Plate(None, 0, 0, 0, 0, 0, None, nb, nv, center=S.c, pos=bowl)
-    b.v = np.linspace(0, 1, nv + 1)
-    make_plate(pc, b, 'plate', W, th=0.0026, edges='B', gz=1.0)
-    tube(pc, b.P[0][:-1], b.N[0][:-1], 0.0030, 0.0030, 'trim', W, closed=True)
-    band = lambda a0, a1, lo, hi, off, mat='plate', nu=60, nv_=8, th=0.0022, gz=0, edges='BT', dd=None, rune=0: _hb(pc, S, W, disp, rim, a0, a1, lo, hi, c + off, mat, nu, nv_, th, gz, edges, dd, rune)
-    if T == 1:      # brow band, four straps to the point, nose bar
-        band(-180, 180, 0.5, 13, 0.0030, nu=96, edges='BT', gz=0)
-        a = np.linspace(-172, 172, 22); e = rim(a) + R(6.7); p = S.at(a, e, c + 0.0043 + disp(a, e)); rivet(pc, p, norm(p - S.c), W, r=0.0046, h=0.0030)
-        for a0 in (0, 90, 180, 270):
-            e = np.linspace(R(brow + 8 if a0 == 0 else (27 if a0 in (90, 270) else -8)), R(87), 26); aa = np.full(26, a0); p = S.at(aa, e, c + disp(aa, e) + 0.0024)
-            tube(pc, p, norm(p - S.c), lambda x: 0.0125 - 0.005 * x, 0.0018, 'plate', W, k=12, power=6, flat_ends=True, name='spangen')
-            q = p[[7, 13, 19]]; rivet(pc, q + norm(q - S.c) * 0.0018, norm(q - S.c), W, r=0.0040)
-        ptop = S.at(np.array([0.0]), np.array([R(89)]), c + peak + 0.002)[0]
-        rivet(pc, ptop, (0, 0, 1), W, r=0.016, h=0.010, segs=20)
-    # nose guard
-    fy = lambda z: -0.024 - np.interp(z, [1.60, 1.625, 1.64, 1.655, 1.67, 1.69, 1.71, 1.73], [0.100, 0.110, 0.108, 0.098, 0.094, 0.098, 0.096, 0.090]) - 0.012
-    if T == 1:
-        zl = 1.632; z = np.linspace(1.712, zl, 20); yb = S.at(np.array([0.0]), np.array([R(18)]), c + 0.006)[0][1]; y = np.linspace(yb, -0.150, 20) - 0.002 * np.sin(np.linspace(0, np.pi, 20))
-        w0 = 0.0095
-        tube(pc, np.c_[0 * z, y, z], np.repeat([[0, -1.0, 0]], 20, 0), (lambda x: w0 * (0.75 + 0.45 * x)) if T == 1 else (lambda x: w0 * (1.1 - 0.85 * x) + 0.0006), 0.0022, 'plate' if T == 1 else 'trim', W, k=10, power=2.6 if T == 1 else 1.6, step=0.004)
-    if T >= 2:      # brow plate, peaked in the middle, and a comb along the crown
-        band(-86, 86, 0.0, lambda a: 9 + [0, 9, 20, 24][T - 1] * np.clip(1 - np.abs(a) / 48, 0, 1) ** 1.6, 0.0042, nu=64, nv_=12, gz=1.0, edges='BT', rune=1.0 if T == 3 else 0)
-        s = np.linspace(0, 1, 60); e = np.where(s < 0.5, R(brow + 14) + (R(90) - R(brow + 14)) * s * 2, R(90) - (R(90) - R(4)) * (s - 0.5) * 2); a = np.where(s < 0.5, 0.0, 180.0)
-        P = S.at(a, e, c + disp(a, e) - 0.001); P = gaussian_filter1d(P, 2.0, axis=0, mode='nearest'); nn = norm(P - S.c)
-        ch = [0, 0.0075, 0.010, 0.012][T - 1]
-        tube(pc, P, nn, 0.0030, lambda x: 0.003 + ch * np.sin(np.pi * x) ** 0.8, 'trim', W, k=10, power=1.7, step=0.006)
-    # cheek plates, in front of the ears
-    lowc = [0, -44, -50, -52][T - 1]
-    for sg in (-1, 1):
-        if T == 1:
-            q = _cheek(S, sg, 50, 84, rim, -40, c - 0.006, lambda v: 0.0); make_plate(pc, q, 'leather', W, th=0.0036, inner='leather'); roll(pc, q, 'LBR', W, r=0.0022, mat='strap')
-            q2 = _cheek(S, sg, 56, 78, rim, -31, c - 0.0025, lambda v: 0.0, up=-3); make_plate(pc, q2, 'plate', W, th=0.0020); p, m = q2.pick(np.array([0, 0, 0.0]), np.array([0.14, 0.5, 0.9]), 0.0011); rivet(pc, p, m, W, r=0.0040)
-        else:
-            q = _cheek(S, sg, [0, 46, 42, 40][T - 1], 90, rim, lowc, c - 0.002, lambda v: 0.004 * (1 - v) ** 2, tip=[0, 8, 16, 14][T - 1]); make_plate(pc, q, 'plate', W, gz=1.0, edges='LRB'); roll(pc, q, 'LBR', W, r=0.0026)
-            p, m = q.pick(np.array([-0.55, 0.55]), np.array([0.93, 0.93]), 0.0012); rivet(pc, p, m, W, r=0.0048)
-        # chin strap
-        a = np.linspace(64, 0, 14) * sg; e = R(np.linspace(-41, -62, 14)); p = S.at(a, e, 0.006); 
-        if T == 1: strap(pc, p, norm(p - S.c), W, w=0.0065, buckle_at=0.35 if sg > 0 else None)
-    # neck guard lames
-    n_n = [0, 2, 3, 3][T - 1]
-    if n_n:
-        for i in range(n_n):
-            e1 = -14 - 9.0 * i; e0 = e1 - 14
-            def pos(U, V, e0=e0, e1=e1, i=i):
-                a = 180 + U * (40 + 3.0 * i); k = cusp(T)(U) * [0, 2.5, 5, 5][T - 1]; edge = np.abs(U) ** 3 * 5
-                e = R(e0 - k + edge + (e1 + edge * 1.0 - e0 + k) * V); return S.at(a, e, c + 0.0005 + 0.0055 * i + (0.012 if i == n_n - 1 else 0.004) * (1 - V) ** 2)
-            q = Plate(None, 0, 0, 0, 0, 0, None, 48, 9, center=S.c, pos=pos); make_plate(pc, q, 'plate', W, edges='BLR', gz=1.0 if i == n_n - 1 else 0.4); roll(pc, q, 'B', W, r=0.0026)
-            p, m = q.pick(np.array([-0.9, 0.9]), np.array([0.7, 0.7]), 0.0011); rivet(pc, p, m, W)
-    if T >= 3:
-        p = S.at(np.array([0.0]), np.array([R(brow + 14)]), c + 0.0135 if T == 4 else c + 0.0140)[0]; gem(pc, p, norm(np.array([0, -1, 0.30])), W, r=0.0100 if T == 3 else 0.0120)
-    if T >= 3:      # wings over the ears, in the curve of the sword guards
-        F = [(0.112, 25, 0.0130), (0.080, 41, 0.0110)] if T == 3 else [(0.140, 25, 0.0125), (0.118, 34, 0.0115), (0.094, 43, 0.0105), (0.068, 52, 0.0095)]
-        for L, el, wd in F:
-            for sg in (-1, 1):
-                p0 = S.at(np.array([72.0 * sg]), np.array([R(el)]), c + 0.004)[0]; n0 = norm(p0 - S.c)
-                q = bez(p0, p0 + np.array([0.012 * sg, 0.040, 0.004]) * L / 0.11, p0 + np.array([0.030 * sg, 0.085, 0.030]) * L / 0.11, p0 + np.array([0.020 * sg, 0.128, 0.070 if T == 4 else 0.055]) * L / 0.11, n=30)
-                out = np.repeat(n0[None], 30, 0) * 0.4 + np.array([sg, 0, 0.15])
-                tube(pc, q, out, lambda x, wd=wd: wd * np.sin(np.pi * np.clip(0.22 + 0.78 * x, 0, 1)) ** 0.75 + 0.0006, lambda x: 0.0026 * (1 - 0.6 * x) + 0.0004, 'trim', W, k=10, power=1.3, step=0.005)
-        for sg in (-1, 1):          # hinge boss where the feathers meet
-            p0 = S.at(np.array([72.0 * sg]), np.array([R(31 if T == 3 else 36)]), c + 0.0045)[0]; rivet(pc, p0, p0 - S.c, W, r=0.013, h=0.0085, mat='trim', segs=18)
-
-
-def _hb(pc, S, W, disp, rim, a0, a1, lo, hi, off, mat, nu, nv, th, gz, edges, dd, rune):
-    def pos(U, V):
-        a = a0 + (a1 - a0) * (U + 1) / 2; l = lo; h = hi(a) if callable(hi) else hi
-        e = rim(a) + np.radians(l + (h - l) * V); return S.at(a, e, off + disp(a, e))
-    q = Plate(None, 0, 0, 0, 0, 0, None, nu, nv, center=S.c, pos=pos)
-    make_plate(pc, q, mat, W, th=th, gz=gz, edges=edges, rune=rune)
-    for e in edges:
-        if e == 'T' : roll(pc, q, e, W, r=0.0018)
-    return q
-
-
-def _cheek(S, sg, a0, a1, rim, low, off, dd, tip=6, up=2):
-    def pos(U, V):
-        w = 1 - 0.35 * (1 - V) ** 1.5; mid = (a0 + a1) / 2 - 4 * (1 - V); a = (mid + U * (a1 - a0) / 2 * w) + np.clip(-U, 0, 1) * 9 * np.sin(np.pi * np.clip(V * 1.1, 0, 1)) ** 1.5
-        e1 = rim(a) + np.radians(up); e0 = np.radians(low - tip * np.clip(1 - np.abs(U + 0.2), 0, 1) ** 1.2)
-        return S.at(a * sg, e0 + (e1 - e0) * V, off + dd(V) - 0.007 * (1 - V) ** 1.2 - 0.004 * np.clip(-U, 0, 1) ** 2)
-    return Plate(None, 0, 0, 0, 0, 0, None, 26, 26, center=S.c, pos=pos)
-
-
-PIECES = {'Helmet': (helmet, False), 'Chest': (chest, False), 'Shoulders': (shoulders, True), 'Forearms': (forearms, True),
+PIECES = {'Chest': (chest, False), 'Shoulders': (shoulders, True), 'Forearms': (forearms, True),
           'Gloves': (gloves, True), 'Legs': (legs, True), 'Boots': (boots, True)}

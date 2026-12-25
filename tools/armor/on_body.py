@@ -15,7 +15,7 @@ from armor import PIECES
 from poses import groups, make, skin
 
 VIEWS = {'f': (-.35, -1, .10), 'F': (0, -1, .06), 'b': (.35, 1, .12), 'l': (1, -.35, .1), 'q': (.55, -1, .15), 'h': (.8, -.2, .75)}      # camera direction
-FRAMES = {'whole': ((0, -.03, .90), 1.95), 'wide': ((0, -.15, .98), 2.25), 'Helmet': ((0, -.02, 1.67), .46), 'Chest': ((0, -.02, 1.21), .82),
+FRAMES = {'bust': ((0, -.02, 1.50), .78), 'whole': ((0, -.03, .90), 1.95), 'wide': ((0, -.15, .98), 2.25), 'Helmet': ((0, -.02, 1.67), .46), 'Chest': ((0, -.02, 1.21), .82),
           'Shoulders': ((.17, -.02, 1.42), .36), 'Forearms': ((.36, -.06, 1.18), .52), 'Gloves': ((.46, -.2, 1.0), .32),
           'Legs': ((.10, 0, .55), .78), 'Boots': ((.13, -.08, .10), .36), 'neck': ((0, 0, 1.46), .42), 'hips': ((0, -.15, .62), 1.1)}                                       # look-at point, height in metres
 
@@ -28,14 +28,14 @@ def plain(name, color, rough):
     return m
 
 
-def body_clothes(booted):
+def body_clothes(booted, room=0.006):
     """The body pushed out 6 mm as tight clothes; hands (and feet in boots) pulled in, because gloves and boots replace them."""
     n = np.zeros_like(bv); f = np.cross(bv[bt[:, 1]] - bv[bt[:, 0]], bv[bt[:, 2]] - bv[bt[:, 0]])
     for k in range(3): np.add.at(n, bt[:, k], f)
     small = ('hand', 'foot', 'ball', 'index', 'middle', 'ring', 'pinky', 'thumb', 'wrist', 'ankle')
     inside = np.array([b.startswith(small) or 'toe' in b for b in DOM])
     if booted: inside |= bv[:, 2] < 0.27
-    return bv + norm(n) * np.where(inside, -0.004, 0.006)[:, None]
+    return bv + norm(n) * np.where(inside, -0.004, room)[:, None]
 
 
 class Part:
@@ -62,7 +62,7 @@ def place(ob, points):
 
 def main(root, out, tiers, names, views, frame, w=650, h=1000, samples=16):
     want = os.environ.get('PIECES', ','.join(PIECES)).split(','); lod = os.environ.get('LOD', '0')
-    sc = reset(); clothes = body_clothes('Boots' in want)
+    sc = reset(); clothes = body_clothes(any(p.endswith('Boots') for p in want), -0.0005 if any(p.startswith(('Leather', 'Mail')) for p in want) else 0.006)
     body = new_obj('body', clothes, bt.tolist()); set_mat(body, plain('cloth', (.05, .045, .04), .9))
     shown = B['face_mi'] == np.bincount(B['face_mi']).argmax()      # skin only, without the lash cards
     face = new_obj('face', fv, ft[shown].tolist()); set_mat(face, plain('skin', (.35, .27, .23), .6))

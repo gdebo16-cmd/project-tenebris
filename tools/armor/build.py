@@ -6,11 +6,14 @@ from lib import *
 import numpy as np
 from common import TIER, GLOW_STR
 from fit import Piece, mirror, BONES
-import armor, armor_mats
+import armor, armor_mats, helmets, leather, mailwork
 from clean_normals import clean_normals
 
 BODY = os.environ.get('BODY_FBX', '/mnt/project-files/Umbria_Body.fbx')
-LOD0 = {'Helmet': 24000, 'Chest': 42000, 'Shoulders': 28000, 'Forearms': 26000, 'Gloves': 34000, 'Legs': 36000, 'Boots': 24000}
+LOD0 = {'HelmetClosed': 26000, 'HelmetOpen': 22000, 'HelmetCrown': 20000, 'Chest': 42000, 'Shoulders': 28000, 'Forearms': 26000, 'Gloves': 34000, 'Legs': 36000, 'Boots': 24000,
+        'HelmetMail': 24000, 'LeatherChest': 50000, 'LeatherShoulders': 26000, 'LeatherForearms': 22000, 'LeatherGloves': 24000, 'LeatherLegs': 16000, 'LeatherBoots': 24000,
+        'MailChest': 46000, 'MailShoulders': 24000, 'MailForearms': 22000, 'MailGloves': 24000, 'MailLegs': 22000, 'MailBoots': 24000}
+MATS = lambda piece: leather.materials if piece.startswith('Leather') else mailwork.materials if piece.startswith('Mail') or piece == 'HelmetMail' else armor_mats.materials
 SMALL = {'2': lambda b: 'hand' + b[-2:] if b.startswith(('index', 'middle', 'ring', 'pinky', 'thumb')) else ('lowerarm' + b[-2:] if b.startswith('lowerarm_twist') else b)}
 
 
@@ -46,19 +49,22 @@ def skeleton():
 def main(piece, T, root):
     t0 = time.time(); reset(); sc = bpy.context.scene
     fn, two = armor.PIECES[piece]; name = f'{piece}_T{T}_{TIER[T]}'; out = os.path.join(root, name); os.makedirs(out, exist_ok=True)
-    pc = Piece(armor_mats.materials(T)); fn(pc, T)
+    pc = Piece(MATS(piece)(T)); fn(pc, T)
     ob = join(pc.obs, 'SK_' + name); dense = tri_count(ob)
+    ob.data.uv_layers.active_index = 0; ob.data.uv_layers[0].active_render = True
     bpy.context.view_layer.objects.active = ob; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.mesh.quads_convert_to_tris(quad_method='FIXED', ngon_method='BEAUTY'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT')
     bpy.ops.uv.pack_islands(rotate=True, rotate_method='AXIS_ALIGNED', scale=True, merge_overlap=True, margin_method='FRACTION', margin=0.0016, shape_method='AABB'); bpy.ops.object.mode_set(mode='OBJECT')
-    res = int(os.environ.get('RES', 4096 if piece == 'Chest' else 2048))
+    res = int(os.environ.get('RES', 4096 if piece.endswith('Chest') else 2048))
     print('BUILT', name, dense, round(time.time() - t0)); sys.stdout.flush()
+    import lib; lib.AO_DEPTH = 0.8 if MATS(piece) is armor_mats.materials else 0.42      # cloth opens at the armpit, so what is shaded at rest must not be black
     paths = bake(ob, name, out, res=res, samples=4)
     if T == 1 and 'E' in paths: os.remove(paths.pop('E'))
     mat = baked_material(name, paths, GLOW_STR[T] * 0.4)
     set_mat(ob, mat); ob.data.polygons.foreach_set('material_index', [0] * len(ob.data.polygons))
     for a in ('ed', 'cu', 'cv', 'rune', 'gz', 'tone'):
         if a in ob.data.attributes: ob.data.attributes.remove(ob.data.attributes[a])
+    for l in [l for l in ob.data.uv_layers if l.name != ob.data.uv_layers[0].name]: ob.data.uv_layers.remove(l)      # only the texture layout ships
     if two: ob = join([ob, mirror(ob)], 'SK_' + name)
     full = ob; full.name = 'full'; n0 = LOD0[piece]; lods = []
     for i, k in enumerate((1.0, 0.5, 0.24, 0.07)):
