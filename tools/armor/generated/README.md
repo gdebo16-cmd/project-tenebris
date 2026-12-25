@@ -19,3 +19,5 @@ One look, in order (needs the generated figure in `looks/<look>/`, Umbria's body
 
 Helmets are fully modelled against their pictures, because small hard metal shapes did not come out crisp when generated:
 `helm.py` (shapes), `gH.py` (bake), `ho.sh` (game files and pictures), `hsheet.py` (sheet). Paths are the cloud container's own and need changing elsewhere.
+
+Helmets worn with every set: `helmet_dump.py` poses them, `helmet_cross.py` counts and draws where they cross.
