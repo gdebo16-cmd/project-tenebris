@@ -53,6 +53,7 @@ def line3(S,q,off=0.,step=.0007,closed=False):
     q=np.asarray(q,float);q=np.r_[q,q[:1]+([[2*np.pi,0]] if np.ptp(q[:,0])>5 else 0)] if closed else q;t=np.linspace(0,1,len(q));t2=np.linspace(0,1,len(q)*12);q=np.stack([np.interp(t2,t,q[:,i]) for i in (0,1)],1);p=S.at(q[:,0],q[:,1],off);L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))];n=max(int(L[-1]/step),8);l=np.linspace(0,L[-1],n,endpoint=not closed);q=np.stack([np.interp(l,L,q[:,i]) for i in (0,1)],1);p=S.at(q[:,0],q[:,1],off);e=1e-3;a=S.at(q[:,0]+e,q[:,1],off)-S.at(q[:,0]-e,q[:,1],off);b=S.at(q[:,0],q[:,1]+e*.1,off)-S.at(q[:,0],q[:,1]-e*.1,off);N=np.cross(a,b);N/=np.linalg.norm(N,axis=1)[:,None]+1e-12;return p,N
 def bead(S,q,r=.0021,off=0.,twist=0.,closed=False,mat=3,k=14,lift=.3,step=.0007,low=False):
     """round trim along an outline; twist = length of one strand of rope"""
+    if not low: r=r*.75
     q0=q;p,N=line3(S,q,off,step,closed);T=np.roll(p,-1,0)-np.roll(p,1,0) if closed else np.gradient(p,axis=0);T/=np.linalg.norm(T,axis=1)[:,None]+1e-12
     if not closed: N=gaussian_filter1d(N,3,axis=0,mode='nearest')
     B=np.cross(T,N);B/=np.linalg.norm(B,axis=1)[:,None]+1e-12;N=np.cross(B,T);a=np.arange(k)*2*np.pi/k;L=np.arange(len(p))*step;R=np.full((len(p),k),r)
@@ -63,7 +64,7 @@ def bead(S,q,r=.0021,off=0.,twist=0.,closed=False,mat=3,k=14,lift=.3,step=.0007,
     return V,outw(V,F),mat,bead(S,q0,r*(.97 if twist else 1),off,0,closed,mat,6,lift,LS,True)
 def outw(V,F): t=V[F];return F if np.einsum('ij,ij->i',t[:,0]-V.mean(0),np.cross(t[:,1]-V.mean(0),t[:,2]-V.mean(0))).sum()>0 else F[:,::-1]
 def stud(S,th,z,r=.0042,h=.0028,off=0.,mat=3,km=(28,9),low=False):
-    p,N=S.at(th,z,off),None;e=1e-3;a=S.at(th+e,z,off)-S.at(th-e,z,off);b=S.at(th,z+e*.1,off)-S.at(th,z-e*.1,off);N=np.cross(a,b);N/=np.linalg.norm(N);X=a/np.linalg.norm(a);Y=np.cross(N,X);k,m=km;ph=np.linspace(0,np.pi/2,m);an=np.arange(k)*2*np.pi/k;V=[p-N*.001+(X*np.cos(an)[:,None]+Y*np.sin(an)[:,None])*r]
+    r,h=(r,h) if low else (r*.85,h*.75);p,N=S.at(th,z,off),None;e=1e-3;a=S.at(th+e,z,off)-S.at(th-e,z,off);b=S.at(th,z+e*.1,off)-S.at(th,z-e*.1,off);N=np.cross(a,b);N/=np.linalg.norm(N);X=a/np.linalg.norm(a);Y=np.cross(N,X);k,m=km;ph=np.linspace(0,np.pi/2,m);an=np.arange(k)*2*np.pi/k;V=[p-N*.001+(X*np.cos(an)[:,None]+Y*np.sin(an)[:,None])*r]
     for f in ph[:-1]: V.append(p+N*(h*np.sin(f))+(X*np.cos(an)[:,None]+Y*np.sin(an)[:,None])*r*np.cos(f))
     V=np.r_[np.concatenate(V),[p+N*h]];n=len(V)-1;i=np.arange(n).reshape(-1,k);j=np.roll(i,-1,1);F=np.r_[np.stack([i[:-1],j[:-1],j[1:]],-1).reshape(-1,3),np.stack([i[:-1],j[1:],i[1:]],-1).reshape(-1,3),np.c_[i[-1],j[-1],np.full(k,n)]];return (V,F) if low else (V,F,mat,stud(S,th,z,r,h,off,mat,(10,4),True))
 def loft(R,mat=2,up_=6,low=False):
@@ -78,10 +79,31 @@ def fin(S,ta,tb,hgt,wid,off=0.,mat=2,n=260):
     if ta<S.Z0: A=np.r_[np.c_[np.zeros(60),np.linspace(ta,S.Z0,60)],A]
     Bk=np.c_[np.full(200,np.pi),S.Z0+S.H*np.sin(np.linspace(np.pi/2,np.arcsin(max((tb-S.Z0)/S.H,0)),200))]
     if tb<S.Z0: Bk=np.r_[Bk,np.c_[np.full(60,np.pi),np.linspace(S.Z0,tb,60)]]
-    p=np.r_[S.at(A[:,0],A[:,1],off),S.at(Bk[:,0],Bk[:,1],off)[1:]];p[:,0]=0;L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))];l=np.linspace(0,L[-1],n);p=np.stack([np.interp(l,L,p[:,i]) for i in range(3)],1);p=np.c_[p[:,0],gaussian_filter1d(p[:,1:],3,axis=0,mode='nearest')];T=np.gradient(p,axis=0);T/=np.linalg.norm(T,axis=1)[:,None];N=np.cross([1.,0,0],T);N*=np.sign((N*(p-[0,-.02,1.68])).sum(1))[:,None];u=l/L[-1];h=np.interp(u,*hgt);w=np.interp(u,*wid);h=gaussian_filter1d(h,6,mode='nearest');X=np.array([1.,0,0])
+    p=np.r_[S.at(A[:,0],A[:,1],off),S.at(Bk[:,0],Bk[:,1],off)[1:]];p[:,0]=0;L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))];l=np.linspace(0,L[-1],n);p=np.stack([np.interp(l,L,p[:,i]) for i in range(3)],1);p=np.c_[p[:,0],gaussian_filter1d(p[:,1:],3,axis=0,mode='nearest')];T=np.gradient(p,axis=0);T/=np.linalg.norm(T,axis=1)[:,None];N=np.cross([1.,0,0],T);N*=np.sign((N*(p-[0,-.02,1.68])).sum(1))[:,None];u=l/L[-1];h=np.interp(u,*hgt)*.85;w=np.interp(u,*wid)*.8;h=gaussian_filter1d(h,6,mode='nearest');X=np.array([1.,0,0])
     sec=[(-1,-.0025,0),(-.55,0,.10),(-.25,0,.34),(-.12,0,.70),(-.09,0,.94),(0,0,1.),(.09,0,.94),(.12,0,.70),(.25,0,.34),(.55,0,.10),(1,-.0025,0)]
     R=np.stack([p+X*(a*w)[:,None]+N*(b+c*h)[:,None] for a,b,c in sec],1);return loft(R,mat)
+def neck():
+    """her neck as distance from its middle line, by angle and height, evened out"""
+    import trimesh;from trimesh.ray.ray_pyembree import RayMeshIntersector as RR;from scipy.ndimage import gaussian_filter
+    b=np.load('/tmp/hc/body_stand.npz');R=RR(trimesh.Trimesh(b['v'],b['f'],process=False));a=np.radians(np.arange(-180,180,4));z=np.arange(1.490,1.600,.003);A,Z=np.meshgrid(a,z);n=A.size;l,ri,_=R.intersects_location(np.c_[np.zeros(n),np.full(n,-.004),Z.ravel()],np.c_[np.sin(A.ravel()),-np.cos(A.ravel()),np.zeros(n)],multiple_hits=False);g=np.full(n,np.nan);g[ri]=np.hypot(l[:,0],l[:,1]+.004);g=g.reshape(A.shape);g=np.where(np.isfinite(g)&(g<.090),g,np.nan)
+    for j in range(g.shape[1]): k=np.isfinite(g[:,j]);g[:,j]=np.interp(z,z[k],g[k,j])
+    g=gaussian_filter(g,(1.5,2),mode=('nearest','wrap'));return lambda th,zz:map_coordinates(np.c_[g,g[:,:1]],[(np.clip(zz,z[0],z[-1])-z[0])/.003,(np.degrees(th)+180)%360/4],order=1,mode='nearest')
+NECK=neck()
+def tuck(v,d,gap,w):
+    """lays points round her neck: 'gap' off the skin plus their own offset d, by share w"""
+    x,y=v[:,0],v[:,1]+.004;r=np.hypot(x,y);k=1+w*((NECK(np.arctan2(x,-y),v[:,2])+gap+d)/r-1);return np.c_[x*k,y*k-.004,v[:,2]]
+def slim(v,name,i):
+    """moves the finished helmet in towards the head: sides, front, back (metres) and the crown of the skull down"""
+    if name=='h5b_coif' and i==0:      # the mail: down to the neck, so its hem tucks inside every collar
+        v=v.copy();th=np.arctan2(v[:,0],-(v[:,1]+.022));r=lambda S,z:np.linalg.norm(S.at(th,z)[:,:2]-[0,-.022],axis=1);k=r(NEW,v[:,2])/r(Surf(HOOD,H=.090,p=2.05),v[:,2]);v[:,0]*=k;v[:,1]=-.022+(v[:,1]+.022)*k;v[:,2]-=.012*s01((v[:,2]-1.70)/.1)
+        a=np.abs(np.arctan2(v[:,0],-(v[:,1]+.004)));lo=1.583-.050*s01((1.45-a)/.7);return tuck(v,0,.0042,s01((lo-v[:,2])/.030))      # under the chin the mail starts to hug lower down
+    if name=='h1b_slit' and i in GORGET: th=np.arctan2(v[:,0],-(v[:,1]+.022));q=CL.at(th,v[:,2]);return tuck(v,np.hypot(v[:,0],v[:,1]+.004)-np.hypot(q[:,0],q[:,1]+.004),.0032,1)
+    dx,df,db,dz=SLIM[name];x,y,z=v.T;t=y+.022;return np.stack([x-np.sign(x)*dx*np.minimum(np.abs(x)/.085,1),y+np.where(t<0,df*np.minimum(-t/.10,1),-db*np.minimum(t/.09,1)),z-dz*s01((z-1.70)/.1)*(z<1.83)],1)
+SLIM={'h2b_barbute':(.015,.009,.014,.013),'h1b_slit':(.0165,.014,.014,.013),'h3_diadem':(.0110,.009,.0105,0.),'h5b_coif':(.0135,.012,.0095,.012)};GORGET=()
+HOOD=[(1.462,.168,-.098,.118),(1.490,.156,-.0985,.112),(1.52,.132,-.105,.103),(1.55,.107,-.119,.097),(1.58,.0965,-.1255,.094),(1.62,.0965,-.1325,.094),(1.67,.1020,-.1385,.097),(1.715,.1055,-.140,.098)]
+NEW=Surf([(1.462,.0645,-.056,.066),(1.500,.0640,-.056,.0635),(1.522,.0625,-.060,.0610),(1.536,.0610,-.084,.0580),(1.550,.0620,-.1175,.0560),(1.58,.0655,-.1225,.0580),(1.595,.0700,-.1240,.0640),(1.62,.0800,-.126,.0750),(1.67,.0875,-.128,.083),(1.715,.0905,-.128,.084)],H=.090,p=2.1)
 def save(name,parts):
+    parts=[(slim(q[0],name,i),)+tuple(q[1:3])+(((slim(q[3][0],name,i),q[3][1]),) if len(q)>3 else ()) for i,q in enumerate(parts)]
     V=[];F=[];M=[];o=0
     for v,f,m in [q[:3] for q in parts]: V.append(v);F.append(np.asarray(f)+o);M.append(np.full(len(v),m));o+=len(v)
     v,f,m=map(np.concatenate,(V,F,M));pid=np.concatenate([np.full(len(x),i) for i,x in enumerate(F)]);lv=[];lf=[];lo=0
@@ -110,19 +132,19 @@ def closed():
     S=Surf([(1.50,.075,-.12,.075),(1.60,.092,-.135,.088),(1.66,.1005,-.1435,.096),(1.70,.104,-.1455,.099),(1.715,.1045,-.1455,.099)],H=.088,crease=lambda z:.004+0*z)
     Vz=Surf([(1.60,.0985,-.1725,.09),(1.636,.105,-.1635,.0945),(1.672,.1097,-.1545,.10),(1.715,.112,-.153,.104)],H=.093,crease=lambda z:.010*s01((1.70-z)/.06)+.002,p=2.1)
     Bv=Surf([(1.528,.074,-.106,.072),(1.548,.080,-.124,.078),(1.575,.088,-.1455,.084),(1.60,.095,-.163,.088),(1.618,.099,-.1685,.090),(1.63,.10,-.1685,.09)],crease=lambda z:.009+0*z,p=2.0)
-    Cl=Surf([(1.500,.092,-.102,.086),(1.508,.0865,-.1005,.081),(1.530,.081,-.103,.0765),(1.552,.0815,-.108,.077)],p=2.0)
-    brow=D((0,1.6835),(30,1.6825),(58,1.6795),(64,1.679));nape=D((66,1.655),(80,1.62),(100,1.590),(135,1.571),(180,1.566));edge=sym(curve(np.r_[brow,nape],sharp=(3,)));h_=len(edge)//2;dome=np.r_[edge[:h_],[[np.pi,1.83],[-np.pi,1.83]],edge[h_:]]
+    Cl=Surf([(1.500,.0635,-.0530,.0635),(1.520,.0620,-.0535,.0615),(1.540,.0595,-.0560,.0575),(1.562,.0585,-.0580,.0545),(1.59,.0585,-.0580,.0535)],p=2.08)
+    brow=D((0,1.6835),(30,1.6825),(58,1.6795),(64,1.679));nape=D((66,1.655),(80,1.626),(100,1.605),(135,1.594),(180,1.592));edge=sym(curve(np.r_[brow,nape],sharp=(3,)));h_=len(edge)//2;dome=np.r_[edge[:h_],[[np.pi,1.83],[-np.pi,1.83]],edge[h_:]]
     p=lambda *q:Vz.pic([a for a,_ in q],[b for _,b in q],605,480)
     v=np.r_[D((0,1.6705),(30,1.6695)),p((400,478),(342,486),(326,466),(330,430),(346,412)),p((300,355),(236,288)),D((103,1.728),(107,1.700),(99,1.655),(88,1.622),(70,1.6125),(35,1.6125),(0,1.6130))];cv=curve(v,sharp=(6,8));vis=sym(cv)
-    b=D((0,1.6165),(60,1.6165),(92,1.630),(112,1.618),(108,1.580),(85,1.552),(45,1.540),(0,1.5335));bev=sym(curve(b,sharp=(2,3)))
-    c=D((0,1.5005),(60,1.502),(120,1.506),(180,1.508));t=D((0,1.531),(12,1.540),(60,1.5445),(120,1.552),(180,1.5545));ring=np.r_[sym(curve(c))[:60],curve(t)[::-1]];ring=[ring,ring*[-1,1]]
+    b=D((0,1.6165),(60,1.6165),(92,1.630),(112,1.622),(108,1.598),(85,1.576),(45,1.547),(0,1.5365));bev=sym(curve(b,sharp=(2,3)))
+    c=D((0,1.505),(60,1.514),(95,1.531),(125,1.532),(155,1.521),(180,1.517));t=D((0,1.535),(12,1.540),(60,1.553),(120,1.572),(180,1.580));ring=np.r_[sym(curve(c))[:60],curve(t)[::-1]];ring=[ring,ring*[-1,1]]
     P=[plate(S,[dome],off=0.),plate(Vz,[vis],off=0),plate(Bv,[bev],off=-.001),plate(Cl,ring,off=0)]
     P+=[fin(S,1.700,1.66,([0,.10,.30,.60,.85,1],[.0005,.003,.012,.017,.007,.0005]),([0,.35,.6,1],[.004,.009,.010,.004]))]
     q=edge[:-1];P+=[bead(S,sym(curve(brow)[::-1])*[1,1] if 0 else np.r_[(curve(brow)*[-1,1])[::-1],curve(brow)[1:]],.0019,0,mat=2),bead(Vz,vis[:-1],.0017,0,closed=True,mat=2)]
     be=curve(b,sharp=(2,3));P+=[bead(Bv,np.r_[be[90:],(be[90:]*[-1,1])[::-1][1:]],.0016,-.001,mat=2),bead(Cl,ringc(curve(c)),.0017,closed=True,mat=2),bead(Cl,ringc(curve(t)),.0017,closed=True,mat=2)]
     ne=curve(np.r_[brow,nape],sharp=(3,));ne=ne[ne[:,1]<1.655];P+=[bead(S,np.r_[ne,((2*np.pi-ne[:,0])[:,None]*[1,0]+ne*[0,1])[::-1][1:]],.0018,mat=2)]
-    for s in (1,-1): P+=[stud(Cl,s*np.radians(9),1.519,.0050,.0022,mat=2),stud(Cl,s*np.radians(80),1.524,.0042,.0022,mat=2),stud(Vz,s*np.radians(97),1.708,.0065,.0032,mat=2)]
-    return 'h1b_slit',P
+    for s in (1,-1): P+=[stud(Cl,s*np.radians(9),1.521,.0036,.0022,mat=2),stud(Cl,s*np.radians(80),1.538,.0034,.0022,mat=2),stud(Vz,s*np.radians(97),1.708,.0065,.0032,mat=2)]
+    global GORGET,CL;CL=Cl;GORGET=[i for i,q in enumerate(P) if q[0][:,2].max()<1.583 and np.abs(q[0][:,1]).max()<.07];print('ring parts',GORGET);return 'h1b_slit',P
 # --- C, war crown
 def crown():
     S=Surf([(1.56,.076,-.128,.07),(1.60,.084,-.133,.078),(1.65,.093,-.138,.088),(1.69,.099,-.1415,.095),(1.72,.1015,-.143,.097),(1.76,.1015,-.143,.097)],Z0=1.76,crease=lambda z:.007*s01((z-1.66)/.03))
@@ -151,7 +173,7 @@ def hood():
     S=Mail([(1.462,.168,-.098,.118),(1.490,.156,-.0985,.112),(1.52,.132,-.105,.103),(1.55,.107,-.119,.097),(1.58,.0965,-.1255,.094),(1.62,.0965,-.1325,.094),(1.67,.1020,-.1385,.097),(1.715,.1055,-.140,.098)],H=.090,p=2.05)
     p=lambda *q:S.pic([a-900 for a,_ in q],[b-950 for _,b in q],1555-900,1385-950)
     hole=sym(curve(np.r_[D((0,1.700)),D((30,1.700)),p((1300,1372)),p((1284,1420),(1286,1490),(1318,1560),(1385,1625)),D((14,1.5530)),D((0,1.5515))],sharp=(2,)))
-    hem=D((0,1.478),(25,1.478),(60,1.476),(90,1.474),(130,1.474),(180,1.474));hc=curve(hem);hc[:,1]+=.0022*np.sin(np.degrees(hc[:,0])/180*np.pi*46);e=sym(hc);dome=np.r_[e[:len(hc)],[[np.pi,1.83],[-np.pi,1.83]],e[len(hc):]]
+    hem=D((0,1.503),(25,1.506),(60,1.516),(90,1.524),(125,1.523),(155,1.517),(180,1.512));hc=curve(hem);hc[:,1]+=.0005*np.sin(np.degrees(hc[:,0])/180*np.pi*46);e=sym(hc);dome=np.r_[e[:len(hc)],[[np.pi,1.83],[-np.pi,1.83]],e[len(hc):]]
     P=[plate(S,[dome],[hole*[.86,1]],mat=4,zr=(1.455,1.83),edge=.010,ew=.022)]
     Bd=Surf([(1.66,.1085,-.1435,.0995),(1.69,.1095,-.1455,.1005),(1.715,.109,-.1455,.1005),(1.75,.1045,-.1405,.0965)],Z0=1.75,crease=lambda z:.005+0*z,p=2.1)
     q=lambda *q:Bd.pic([a-900 for a,_ in q],[b-950 for _,b in q],1557-900,1385-950)

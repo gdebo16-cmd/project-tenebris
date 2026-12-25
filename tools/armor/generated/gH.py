@@ -12,15 +12,18 @@ s=s.replace("def shell(P,n,th=.0024):","""def soft(x,F,n):
     for q in (1,2,2.5,3,3.3,3.6,3.9,4.1,4.3,4.5):
         if len(f)>n*1.03: v,f=fs.simplify(v,f,target_count=n,agg=q)
     print('plate',len(F),n,len(f));return v.astype('f8')/1000+o,f.astype('i8')
-def hshell(P,n,th=.0022):
+def hshell(P,n,th=.0015):
     assert len(P['v'])==len(HZ['v']);x=P['v'];F=HZ['f'];V=[HZ['lv']];O=[HZ['lf']];k0=len(V[0]);pl=[i for i in range(len(HZ['solid'])) if not HZ['solid'][i]];ar={i:trimesh.Trimesh(x,F[HZ['pid']==i],process=False).area for i in pl};tot=sum(ar.values())
     for i in pl:
         o=F[HZ['pid']==i];v,f=soft(x,o,max(int(9500*ar[i]/tot),1500));N=smooth(vnorm(v,f),graph(v,f),2);N/=np.linalg.norm(N,axis=1)[:,None]+1e-9
         vi,fi=v-N*th,f[:,::-1];e=np.r_[f[:,:2],f[:,1:],f[:,[2,0]]];es=set(map(tuple,e.tolist()));bd=np.array([q for q in es if (q[1],q[0]) not in es]).reshape(-1,2);k=len(v);side=np.r_[np.c_[bd[:,1],bd[:,0],bd[:,0]+k],np.c_[bd[:,1],bd[:,0]+k,bd[:,1]+k]];V.append(np.r_[v,vi]);O.append(np.r_[f,fi+k,side]+k0);k0+=2*k
     V=np.concatenate(V);F2=np.concatenate(O);print('low',len(F2));return V,F2
 def shell(P,n,th=.0024):""").replace("def decim(P,n):\n","def decim(P,n):\n    if len(P['lab']) and P['lab'][P['f'][0,0]]==14 and n<60000: return hshell(P,n)\n",1)
-s=s.replace("    if l==1:\n","    if l==14: R[:,BI['head']]=1\n    elif l==1:\n",1)
-HZ={k:z[k] for k in ('v','f','lv','lf','pid','solid')};exec(s)
+s=s.replace("    if l==1:\n","""    if l==14:      # turns with the head; a neck ring or the hood's lower part bends with the neck
+        # her own neck is shared between spine_04 and head only, so these follow the same numbers
+        rr=np.hypot(v[:,0],v[:,1]+.004);t=(rr<.12)*1. if N0=='h5b_coif' else ((rr<.069)&(z<1.5835))*1. if N0=='h1b_slit' else 0*z;a=t*(1-np.interp(z,[1.46,1.49,1.52,1.55],[.08,.37,.71,1.]));R[:,BI['spine_04']]=a;R[:,BI['head']]=1-a
+    elif l==1:\n""",1)
+N0=N;HZ={k:z[k] for k in ('v','f','lv','lf','pid','solid')};exec(s)
 import pntL
 k=(v[:,2]<1.74);th=np.arctan2(v[k][:,0],-(v[k][:,1]+.02));a=np.linspace(-np.pi,np.pi,181);r=np.array([np.median(np.hypot(v[k][:,0],v[k][:,1]+.02)[np.abs(th-q)<.06]) if (np.abs(th-q)<.06).any() else .11 for q in a]);p=np.c_[np.sin(a)*r,-np.cos(a)*r];S=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))];pntL.PROF=(a,S);pntL.LK=N;pntL.PITCH=(.0074,.0084)
 P=part([14]);nt={'HelmetClosed':26000,'HelmetOpen':26000,'HelmetCrown':22000,'HelmetMail':26000}[KIND]

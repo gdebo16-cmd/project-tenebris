@@ -21,3 +21,5 @@ Helmets are fully modelled against their pictures, because small hard metal shap
 `helm.py` (shapes), `gH.py` (bake), `ho.sh` (game files and pictures), `hsheet.py` (sheet). Paths are the cloud container's own and need changing elsewhere.
 
 Helmets worn with every set: `helmet_dump.py` poses them, `helmet_cross.py` counts and draws where they cross.
+
+Slimmer helmets (Dec 25): `helm.py` moves each finished helmet in towards the head (SLIM, HOOD/NEW) and lays the closed helmet's ring and the hood's hem on her neck (tuck). `helmet_gap.py` measures the gap to the head, `bl4.py` has the side views.
