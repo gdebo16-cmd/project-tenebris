@@ -1,13 +1,13 @@
 """Umbria's skeleton for keying moves by hand: the poses come from a move file (draw.py, stow.py), this turns them into bones.
 Body axes in rest pose, metres: +X her left, +Y behind her, +Z up. Angles in degrees: yaw + = turn left, pitch + = lean forward, roll + = lean left.
 Hand keys are written as if her chest stood in rest pose, so a hand on the sword stays on the sword whatever her back does."""
-import os, sys, json, math
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+import sys, json, math
+sys.path.insert(0, '/home/user/gear/src')
 from lib import *
 from mathutils import Quaternion
 from scipy.interpolate import PchipInterpolator, Akima1DInterpolator
 from scipy.spatial.transform import Rotation, RotationSpline
-BODY = 'Umbria_Body.fbx'; OUT = 'out'
+BODY = '/mnt/project-files/Umbria_Body.fbx'; OUT = '/home/user/gear/out'
 rad = math.radians
 FING = ('index', 'middle', 'ring', 'pinky')
 

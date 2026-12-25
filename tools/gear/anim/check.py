@@ -9,7 +9,7 @@ def g(n):
 V, P = g('LongSword_T2_Magical'); held = getattr(mv, 'held', lambda f: f >= mv.GRAB)
 hand = {i.index for i in R.body.vertex_groups if any(k in i.name for k in ('hand_r', 'thumb', 'index', 'middle', 'ring', 'pinky', 'wrist', 'metacarpal'))}
 names = {i.index: i.name for i in R.body.vertex_groups}; part = [names[max(v.groups, key=lambda q: q.weight).group] for v in R.body.data.vertices]
-e = set(D.objects); bpy.ops.import_scene.fbx(filepath='Umbria_Face_eared_v2.fbx'); new = [o for o in D.objects if o not in e]; m = [o for o in new if o.type == 'MESH' and 'LOD0' in o.name][0]
+e = set(D.objects); bpy.ops.import_scene.fbx(filepath='/mnt/project-files/Umbria_Face_eared_v2.fbx'); new = [o for o in D.objects if o not in e]; m = [o for o in new if o.type == 'MESH' and 'LOD0' in o.name][0]
 FV = [m.matrix_world @ v.co for v in m.data.vertices]; FP = [tuple(p.vertices) for p in m.data.polygons if min(FV[i].z for i in p.vertices) > 1.50]
 prev = None
 for f in range(mv.N):

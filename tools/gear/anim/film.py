@@ -39,12 +39,12 @@ def region(i):
     return 1
 for p in bd.data.polygons: p.material_index = max(region(i) for i in p.vertices); p.use_smooth = True
 W0 = R.rest
-hair = import_mesh('Umbria_LongRed_Cards.fbx', 'LOD_mid'); hair.data.materials.clear(); hair.data.materials.append(mat('hair', (.32, .075, .02), .5)); hair.data.polygons.foreach_set('material_index', [0] * len(hair.data.polygons)); hair.vertex_groups.clear()
+hair = import_mesh('/mnt/project-files/hair/umbria_longred/Umbria_LongRed_Cards.fbx', 'LOD_mid'); hair.data.materials.clear(); hair.data.materials.append(mat('hair', (.32, .075, .02), .5)); hair.data.polygons.foreach_set('material_index', [0] * len(hair.data.polygons)); hair.vertex_groups.clear()
 g1, g2 = hair.vertex_groups.new(name='head'), hair.vertex_groups.new(name='spine_05')
 for v in hair.data.vertices:
     w = min(1, max(0, (v.co.z - 1.30) / .25)); g1.add([v.index], w, 'REPLACE'); g2.add([v.index], 1 - w, 'REPLACE')
 hang(hair)
-face = 'Umbria_Face_eared_v2.fbx'
+face = '/mnt/project-files/Umbria_Face_eared_v2.fbx'
 try:
     fm = import_mesh(face, 'LOD0' if True else ''); fm.data.materials.clear(); fm.data.materials.append(mats[0]); fm.data.polygons.foreach_set('material_index', [0] * len(fm.data.polygons))
     hd = fm.vertex_groups.get('head') or fm.vertex_groups.new(name='head'); own = {g.index for g in fm.vertex_groups if g.name in R.rest}
