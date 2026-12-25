@@ -15,8 +15,8 @@ from common import fitting_mat
 import sword as S
 
 KIND = sys.argv[1] if len(sys.argv) > 1 and __name__ == '__main__' else 'GreatSword'
-OUT = sys.argv[2] if len(sys.argv) > 2 and __name__ == '__main__' else 'out'
-BODY = sys.argv[3] if len(sys.argv) > 3 and __name__ == '__main__' else 'Umbria_Body.fbx'
+OUT = sys.argv[2] if len(sys.argv) > 2 and __name__ == '__main__' else '/home/user/gear/out'
+BODY = sys.argv[3] if len(sys.argv) > 3 and __name__ == '__main__' else '/mnt/project-files/Umbria_Body.fbx'
 CLOTH = 0.020                       # room left for the blouse under the strap
 HAIR = 0.035                        # extra room on the back, so her long hair hangs behind the plate
 TILT = math.radians(40)             # the sword leans this far from upright
@@ -25,6 +25,8 @@ PLATE_TILT = {'Haft': math.radians(20)}   # axe, hammer and spear stand steeper,
 PIVOT = 0.30                        # how far down the line plate and strap cross
 ARMOR = os.environ.get('ARMOR')       # folder of chest plates: makes the version whose strap runs over them (ending _Armor)
 PLATE_GAP = 0.019                   # the strap lies this far off the armor
+BLOUSE = os.environ.get('BLOUSE', '/mnt/project-files/gear/clothes/SK_Wanderer_garb_Welded.fbx')
+BLOUSE_GAP = 0.009                  # and this far off the blouse, for folds that move
 STRAP_W, STRAP_T = 0.022, 0.0021    # half width, half thickness
 
 
@@ -40,6 +42,17 @@ def torso():
     fs = [tuple(p.vertices) for p in ob.data.polygons if not any(i in bad for i in p.vertices)]
     tree = BVHTree.FromPolygons(vs, fs)
     for o in list(D.objects): D.objects.remove(o, do_unlink=True)
+    return tree
+
+
+def blouse():
+    """Her Wanderer blouse without the sleeves, so the strap lies on the cloth and not in it."""
+    before = set(D.objects); bpy.ops.import_scene.fbx(filepath=BLOUSE)
+    new = [o for o in D.objects if o not in before]; m = max((o for o in new if o.type == 'MESH'), key=lambda o: len(o.data.vertices))
+    arm = {g.index for g in m.vertex_groups if any(k in g.name for k in ('arm', 'hand', 'elbow', 'wrist'))}
+    bad = {v.index for v in m.data.vertices if sum(g.weight for g in v.groups if g.group in arm) > 0.55}
+    tree = BVHTree.FromPolygons([m.matrix_world @ v.co for v in m.data.vertices], [tuple(p.vertices) for p in m.data.polygons if not any(i in bad for i in p.vertices)])
+    for o in new: D.objects.remove(o, do_unlink=True)
     return tree
 
 
@@ -98,7 +111,8 @@ def leather_mat(name, tint, rough=0.56):
     return g.finish(d['base'], d['rough'], d['metal'], d['h'], bevel=0.0006)
 
 
-def build(tree, kind, over=None):
+def build(tree, kind, over=None, gap=None):
+    gap = PLATE_GAP if gap is None else gap
     ax = Vector((math.sin(TILT), 0, -math.cos(TILT)))        # the blade runs this way
     side = Vector((math.cos(TILT), 0, math.sin(TILT)))       # across the blade, along its edges
     back = Vector((0, 1, 0))
@@ -114,7 +128,7 @@ def build(tree, kind, over=None):
     R = [loop(tree, c + side * s * STRAP_W, ax, back, n) for s in (-1, -0.33, 0.33, 1)]
     swell = np.array([max(0.0, math.sin(2 * math.pi * i / n)) ** 0.8 for i in range(n)])      # 1 straight behind her, 0 at her sides
     R = [r + CLOTH + HAIR * swell for r in R]
-    if over: R = [np.maximum(r, loop(over, c + side * s * STRAP_W, ax, back, n) + PLATE_GAP) for r, s in zip(R, (-1, -0.33, 0.33, 1))]
+    if over: R = [np.maximum(r, loop(over, c + side * s * STRAP_W, ax, back, n) + gap) for r, s in zip(R, (-1, -0.33, 0.33, 1))]
     m = (R[0] + R[1] + R[2] + R[3]) / 4
     R = [0.75 * r + 0.25 * m for r in R] if not over else [np.maximum(r, 0.6 * r + 0.4 * m) for r in R]; low = np.min(R, 0)
     def pt(s, i, lift):
@@ -322,7 +336,7 @@ def skin(ob, F, path):
 
 if __name__ == '__main__':
     reset(); tree = torso()
-    ob, F = build(tree, KIND, plates() if ARMOR else None)
+    ob, F = build(tree, KIND, plates()) if ARMOR else build(tree, KIND, blouse(), BLOUSE_GAP)
     name = 'BackHarness_' + KIND + ('_Armor' if ARMOR else '')
     os.makedirs(f'{OUT}/{name}', exist_ok=True)
     json.dump({'line_body_space_m': [list(r) for r in F]}, open(f'{OUT}/{name}/fit.json', 'w'), indent=1)
