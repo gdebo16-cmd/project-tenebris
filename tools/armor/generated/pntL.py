@@ -9,9 +9,9 @@ def tex(uv,blur=0):
 BA=np.load('/home/user/w/body.npz');BN=[str(x) for x in BA['bones']];HD=lambda b:BA['rest'][BN.index(b)][:3,3];UA,EL,HA=HD('upperarm_l'),HD('lowerarm_l'),HD('hand_l');ud=(EL-UA)/np.linalg.norm(EL-UA);fd=(HA-EL)/np.linalg.norm(HA-EL)
 def rings(): # one repeat of riveted mail, 4 in 1: two rows, one ring each; height 0..1 and how much is wire
     N=96;U,V=np.meshgrid((np.arange(N)+.5)/N*2,(np.arange(N)+.5)/N*2);h=np.zeros((N,N));  # in units of half pitch
-    for row in range(-2,5):
+    for row in range(-3,6):
         for c in range(-2,4):
-            cx=c*2+(row%2);cy=row*1.0;x=U-cx;y=(V-cy)*1.0;r=np.hypot(x,y*.92);w=np.clip(1-((r-.80)/.21)**2,0,None)**.5;tilt=.5+.32*(y if row%2 else -y)+.22*x*(1 if row%2 else -1);h=np.maximum(h,np.where(w>0,w*.45+tilt*.55,0))
+            cx=c*2+(row%2);cy=row*1.0;x=U-cx;y=(V-cy)*1.0;r=np.hypot(x,y*.80);w=np.clip(1-((r-1.02)/.18)**2,0,None)**.5;tilt=.5+.45*(y if row%2 else -y)+.05*x*(1 if row%2 else -1);h=np.maximum(h,np.where(w>0,w*.35+tilt*.65,0))
     return h.astype('f4')
 RI=rings();RG=np.gradient(np.pad(RI,1,mode='wrap'));RGv,RGu=RG[0][1:-1,1:-1],RG[1][1:-1,1:-1]
 def setup(T,lk,H,lab,pm):
@@ -49,16 +49,16 @@ def shade(a,n,T,w):
     if k.any(): C[k]=(np.clip(base,0,.86)*(1-.05*cm)[:,None])[k];ro[k]=(.46 if LK!='m4_gold' else .27);gH[k]=(gc*.00004)[k];me[k]=0
     k=m==4
     if k.any():
-        pu,pv=PITCH;p=P[k];nk=n_[k];lb=lab[k];s=np.sign(p[:,0]);A=np.abs(p[:,[0]])*[1,0,0]+p*[0,1,1];t=(A-EL)@fd;isf=t>0;o=np.where(isf[:,None],EL,UA);d=np.where(isf[:,None],fd,ud);al=((A-o)*d).sum(1);r=A-o-al[:,None]*d;side=np.array([0,1.,0]);up=np.cross(d,side);up/=np.linalg.norm(up,axis=1)[:,None];an=np.arctan2(r@side,(r*up).sum(1));uarm=an*.058;varm=al+isf*np.linalg.norm(EL-UA)
+        pu,pv={'m4_gold':(.0125,.0140),'m3b_plain':(.0128,.0144)}.get(LK,PITCH);p=P[k];nk=n_[k];lb=lab[k];s=np.sign(p[:,0]);A=np.abs(p[:,[0]])*[1,0,0]+p*[0,1,1];t=(A-EL)@fd;isf=t>0;o=np.where(isf[:,None],EL,UA);d=np.where(isf[:,None],fd,ud);al=((A-o)*d).sum(1);r=A-o-al[:,None]*d;side=np.array([0,1.,0]);up=np.cross(d,side);up/=np.linalg.norm(up,axis=1)[:,None];an=np.arctan2(r@side,(r*up).sum(1));uarm=an*.058;varm=al+isf*np.linalg.norm(EL-UA)
         th=np.arctan2(p[:,0],-(p[:,1]+.02));N_=round(PROF[1][-1]/pu)*pu;ut=np.interp(th,PROF[0],PROF[1],period=2*np.pi)*N_/PROF[1][-1] if False else np.interp(np.where(th<PROF[0][0],th+2*np.pi,th),PROF[0],PROF[1])*N_/PROF[1][-1];vt=p[:,2]
         arm=np.isin(lb,(2,3));leg=lb==10;ul=np.arctan2(np.abs(p[:,0])-.10,-(p[:,1]))*.066;top=(~arm)&(~leg)&(nk[:,2]>.62)
         U=np.where(arm,uarm,np.where(leg,ul,np.where(top,p[:,0],ut)));V=np.where(arm,varm,np.where(top,p[:,1],vt));N=RI.shape[0]
         from scipy.ndimage import map_coordinates as mc
         co=np.stack([V/pv*N,U/pu*N]);H_=mc(RI,co,order=1,mode='grid-wrap');gu=mc(RGu,co,order=1,mode='grid-wrap')*N/pu;gv=mc(RGv,co,order=1,mode='grid-wrap')*N/pv
         eu=np.where(arm[:,None],np.cross(d,r)/(np.linalg.norm(r,axis=1)[:,None]+1e-6)*np.stack([s,s*0+1,s*0+1],1),np.where((top)[:,None],[1.,0,0],np.stack([np.cos(th),np.sin(th),0*th],1)));ev=np.where(arm[:,None],d*np.stack([s,s*0+1,s*0+1],1),np.where(top[:,None],[0,1.,0],[0,0,1.]))
-        gH[k]=(gu[:,None]*eu+gv[:,None]*ev)*.0011
+        gH[k]=(gu[:,None]*eu+gv[:,None]*ev)*(.0011 if LK!='m4_gold' else .0017)
         b=(tex(I(a['uv'])[k],1)*np.clip(I(a['rat'])[k],.05,6)) if not flat else base[k];tone=PM_M.get(LK,np.array([.33,.33,.34]));bl=b@[.3,.6,.1];d_=np.clip(bl/max(np.median(bl),1e-3),.6,1.5)**.5;wi=sm(H_,.10,.45)
-        C[k]=tone*(.035+1.0*wi*(.50+.65*H_))[:,None]*d_[:,None]*(1+.10*wear[k])[:,None];me[k]=np.clip(.25+.75*wi,0,1);ro[k]=.80-.40*wi+.06*wear[k]
+        C[k]=tone*(.018+1.0*wi*(.16+1.18*np.clip(H_,0,1.1)**2.2))[:,None]*d_[:,None]*(1+.10*wear[k])[:,None];me[k]=np.clip(.25+.75*wi,0,1);ro[k]=.80-.40*wi+.06*wear[k]
     g=gH-(gH*n_).sum(1)[:,None]*n_;g/=np.maximum(np.linalg.norm(g,axis=1)/np.where(m==4,1.1,.5),1)[:,None];nn=n_-g;nn/=np.linalg.norm(nn,axis=1)[:,None]+1e-9
     return np.clip(C,0,1),me,np.clip(ro,.05,1),nn,P
 PM_M={'m1c_hauberk':np.array([.18,.18,.19]),'m2b_black':np.array([.085,.085,.095]),'m3b_plain':np.array([.27,.27,.28]),'m4_gold':np.array([.68,.70,.74])}

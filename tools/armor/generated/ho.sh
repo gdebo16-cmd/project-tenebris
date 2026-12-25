@@ -1,0 +1,2 @@
+# ho.sh Kind tiers... : game files and pictures for a helmet
+cd /tmp/cf; V1=H; V2=J; [ "$1" = HelmetCrown ] && V1=K && V2=L; export NOHEAD=1 FACE=1; K=$1; shift; for t in $*; do n=${K}_$t; python3 game2.py /tmp/cf/g/helm/s /tmp/cf/g/helm/p $n 2>&1 | grep -E "LODS|Error|error"; mkdir -p /tmp/hx/$n; rm -f /tmp/hx/$n/*; ln -s /tmp/cf/g/helm/p/$n /tmp/hx/$n/$n; python3 bl3.py /tmp/hx/$n /tmp/hp/$n.jpg $([ $t = T2_Magical ] && echo $V1$V2 || echo $V1) 1 2>&1 | grep -iE "error|line"; done

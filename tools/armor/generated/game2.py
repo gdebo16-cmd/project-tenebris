@@ -20,7 +20,16 @@ for nm in ARG[2:]:
     P={'N':f'{out}/T_{nm}_N.png'}
     for k in ('BC','ORM','Mask'): os.replace(f'{SRC}/T_{nm}_{k}.png',f'{out}/T_{nm}_{k}.png') if os.path.exists(f'{SRC}/T_{nm}_{k}.png') else 0;P[k]=f'{out}/T_{nm}_{k}.png'
     mat=baked_material(nm,P,0);set_mat(ob,mat)
-    if bool(z['mirrored']): ob=join([ob,mirror(ob)],'full')
+    if bool(z['mirrored']): # one half may carry no weight of the other side's bones, or the mirrored names would clash
+        side,other='_l','_r';vg=ob.vertex_groups;have=[g_.name for g_ in vg if g_.name.endswith(other)]
+        for g1 in have:
+            t_=g1[:-2]+side;a_=vg[g1];b_=vg.get(t_) or vg.new(name=t_);ix=a_.index
+            for p in ob.data.vertices:
+                for w_ in p.groups:
+                    if w_.group==ix: b_.add([p.index],w_.weight,'ADD');break
+            vg.remove(a_)
+        if have: print('other side weights moved',have)
+        ob=join([ob,mirror(ob)],'full')
     n0=tri_count(ob);lods=[]
     for i,k in enumerate((1.,.5,.24,.07)):
         o=dup(ob,f'SK_{nm}_LOD0') if i==0 else BU.decimated(ob,n0*k,f'SK_{nm}_LOD{i}',ob)

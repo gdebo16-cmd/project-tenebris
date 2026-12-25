@@ -21,13 +21,13 @@ def smooth(x,g,mm):
     return y[inv]
 bn=vnorm(bv,bt);KT=cKDTree(bv)
 # --- nothing of hers may stick through: push the dense set out where it dips under her skin
-lab=H['lab'];lab[lab==5]=0;need=np.select([np.isin(lab,(1,)),np.isin(lab,(2,10)),lab==11,lab==4,lab==3],[.0065,.0050,.0042,.0055,.0075],0);need=need+(np.where(lab==10,.0065,0)+np.where(lab==11,.0125,0))*s01((H['v'][:,2]-.38)/.05)*s01((.70-H['v'][:,2])/.08)*s01((.03-H['v'][:,1])/.05);dd,ii=KT.query(H['v'],k=3,workers=4);w=1/(dd+1e-4);w/=w.sum(1)[:,None];nn=(bn[ii]*w[...,None]).sum(1);nn/=np.linalg.norm(nn,axis=1)[:,None];sd=((H['v']-(bv[ii]*w[...,None]).sum(1))*nn).sum(1);push=np.where((need>0)&(dd[:,0]<.045)&(sd<need)&(sd>-.03),need-sd,0)
+lab=H['lab'];lab[lab==5]=0;need=np.select([np.isin(lab,(1,)),np.isin(lab,(2,10)),lab==11,lab==4,lab==3],[.0065,.0085 if LK=='m4_gold' else .0050,.0042,.0055,.0075],0);need=need+(np.where(lab==10,.0065,0)+np.where(lab==11,.0125,0))*s01((H['v'][:,2]-.38)/.05)*s01((.70-H['v'][:,2])/.08)*s01((.03-H['v'][:,1])/.05);dd,ii=KT.query(H['v'],k=3,workers=4);w=1/(dd+1e-4);w/=w.sum(1)[:,None];nn=(bn[ii]*w[...,None]).sum(1);nn/=np.linalg.norm(nn,axis=1)[:,None];sd=((H['v']-(bv[ii]*w[...,None]).sum(1))*nn).sum(1);push=np.where((need>0)&(dd[:,0]<.045)&(sd<need)&(sd>-.03),need-sd,0)
 n0=len(H['v']);HV=('ed','al','dp');nv=len(H['v']);[H.__setitem__(k,np.zeros(nv)) for k in HV];H['cl']=np.zeros(nv,int);PMAT={k:H.pop(k) for k in ('pm','tagname')};f0=H['f'][(H['f']<n0).all(1)];g=graph(H['v'][:n0],f0);e_=smooth(push[:n0],g,5);
 for _ in range(3): e_=smooth(np.maximum(e_,push[:n0]),g,4)
 H['v'][:n0]+=nn[:n0]*e_[:,None];
 _b=np.where(lab==11)[0];_t=np.where(lab==10)[0]
 if len(_b) and len(_t): # trousers inside the boots lie close to the leg, so they never show through
-    zt=np.percentile(H['v'][_b][:,2],99.5)-.02;_t=_t[H['v'][_t][:,2]<zt];q=cKDTree(H['v'][_b]).query(H['v'][_t],distance_upper_bound=.016,workers=4)[0];_t=_t[np.isfinite(q)];H['v'][_t]-=nn[_t]*np.maximum(sd[_t]+np.where(_t<n0,e_[np.minimum(_t,n0-1)],0)-.0012,0)[:,None];print('trousers tucked',len(_t))
+    zt=np.percentile(H['v'][_b][:,2],99.5)-.02;_t=_t[H['v'][_t][:,2]<zt];_t=_t[H['new'][_t]==0] if 'new' in H else _t;q=cKDTree(H['v'][_b]).query(H['v'][_t],distance_upper_bound=.016,workers=4)[0];_t=_t[np.isfinite(q)];H['v'][_t]-=nn[_t]*np.maximum(sd[_t]+np.where(_t<n0,e_[np.minimum(_t,n0-1)],0)-.0012,0)[:,None];print('trousers tucked',len(_t))
 print('pushed out: share',(push>0).mean().round(3),'most mm',(push.max()*1000).round(1),'median of pushed',np.median(push[push>0]*1000).round(1))
 def part(sel): f=H['f'][np.isin(lab[H['f'][:,0]],sel)];u=np.unique(f);m=np.full(len(lab),-1);m[u]=np.arange(len(u));P={k:H[k][u] for k in H if k!='f' and len(H[k])==len(lab)};P['f']=m[f];return P
 _bt=H['v'][lab==11];KB=cKDTree(_bt) if len(_bt) else None
@@ -73,11 +73,21 @@ def plug(v,f,most=14,wide=.03): # closes the pinholes the reduction leaves
             L.append(c)
         if c==s0 and 3<=len(L)<=most and np.ptp(v[L],0).max()<wide: add+=[(L[0],L[i],L[i+1]) for i in range(1,len(L)-1)];used|=set(L)
     print('pinholes closed',len(add));return v,np.r_[f,np.array(add,f.dtype).reshape(-1,3)]
+def LOW(l): f=H['lf'][(H['ll'][H['lf']]==l).all(1)];return H['lv'],f
 def decim(P,n):
+    if 'new' in P and len(P['lab']) and (P['new'][P['f'][:,0]]>0).any(): # modelled parts bring their own light mesh
+        Q={k:P[k] for k in P if k!='new'};Q['f']=P['f'][P['new'][P['f'][:,0]]==0];a,b=decim0(Q,n) if len(Q['f'])>50 else (np.zeros((0,3)),np.zeros((0,3),int));c,d=LOW(P['lab'][P['f'][0,0]]);u=np.unique(d)
+        if P['lab'][P['f'][0,0]] in (3,4) and abs(c[u][:,0].mean())>.05 and c[u][:,0].mean()*(a[:,0].mean() if len(a) else P['v'][:,0].mean())<0: c=c*[-1,1,1];d=d[:,::-1]   # the shoulder is made once and mirrored
+        if P['lab'][P['f'][0,0]] in (3,4,11): d=d[(c[d][:,:,0].mean(1)*(a[:,0].mean() if len(a) else P['v'][:,0].mean()))>0];u=np.unique(d)   # these pieces are made as one half
+        m=np.full(len(c),-1);m[u]=np.arange(len(u));return np.r_[a,c[u]],np.r_[b,m[d]+len(a)]
+    return decim0({k:P[k] for k in P if k!='new'},n)
+def decim0(P,n):
     if len(P['lab']) and P['lab'][P['f'][0,0]] in (3,4) and n<60000: return shell(P,n)
     if len(P['lab']) and P['lab'][P['f'][0,0]]==1 and n<60000:
-        F=P['f'];x=P['v'];fn=np.cross(x[F[:,1]]-x[F[:,0]],x[F[:,2]]-x[F[:,0]]);c=x[F].mean(1);zz=c[:,2];c=c*[1,1,0]+[0,.02,0];q=(fn*c).sum(1)/(np.linalg.norm(fn,axis=1)*np.linalg.norm(c,axis=1)+1e-15);o=F[(q>-.15)|(zz>SK)];G,ix,inv,_=graph(x,o);_,co=sp.csgraph.connected_components(G);fc=co[inv[o[:,0]]];cnt=np.bincount(fc);o=o[cnt[fc]>250]
-        v,f=plug(*decim(dict(v=x,f=o,lab=[]),n));N=vnorm(v,f);lo=(v[f][:,:,2]<SK).all(1);fi=f[lo];e=np.r_[f[:,:2],f[:,1:],f[:,[2,0]]];es=set(map(tuple,e.tolist()));bd=np.array([z for z in es if (z[1],z[0]) not in es and v[z[0],2]<SK and v[z[1],2]<SK]);k=len(v);side=np.r_[np.c_[bd[:,1],bd[:,0],bd[:,0]+k],np.c_[bd[:,1],bd[:,0]+k,bd[:,1]+k]] if len(bd) else np.zeros((0,3),'i8');V=np.r_[v,v-N*.0024];F=np.r_[f,fi[:,::-1]+k,side];u=np.unique(F);m=np.full(len(V),-1);m[u]=np.arange(len(u));return V[u],m[F]
+        F=P['f'];x=P['v'];F=F[P['new'][F[:,0]]==0] if 'new' in P else F;fn=np.cross(x[F[:,1]]-x[F[:,0]],x[F[:,2]]-x[F[:,0]]);c=x[F].mean(1);zz=c[:,2];c=c*[1,1,0]+[0,.02,0];q=(fn*c).sum(1)/(np.linalg.norm(fn,axis=1)*np.linalg.norm(c,axis=1)+1e-15);o=F[(q>-.15)|(zz>SK)];G,ix,inv,_=graph(x,o);_,co=sp.csgraph.connected_components(G);fc=co[inv[o[:,0]]];cnt=np.bincount(fc);o=o[cnt[fc]>250]
+        v,f=plug(*decim(dict(v=x,f=o,lab=[]),n));N=vnorm(v,f);lo=(v[f][:,:,2]<SK).all(1);fi=f[lo];e=np.r_[f[:,:2],f[:,1:],f[:,[2,0]]];es=set(map(tuple,e.tolist()));bd=np.array([z for z in es if (z[1],z[0]) not in es and v[z[0],2]<SK and v[z[1],2]<SK]);k=len(v);side=np.r_[np.c_[bd[:,1],bd[:,0],bd[:,0]+k],np.c_[bd[:,1],bd[:,0]+k,bd[:,1]+k]] if len(bd) else np.zeros((0,3),'i8');V=np.r_[v,v-N*.0024];F=np.r_[f,fi[:,::-1]+k,side];
+        if 'new' in P: q_=LOW(1);F=np.r_[F,q_[1]+len(V)];V=np.r_[V,q_[0]]   # P.get('new'): modelled parts bring their own light mesh
+        u=np.unique(F);m=np.full(len(V),-1);m[u]=np.arange(len(u));return V[u],m[F]
     if len(P['lab']) and P['lab'][P['f'][0,0]] in (7,9,12) and n<len(P['f']): # thin two-sided sheets: the outer side is reduced, the inner side is its copy, so they can never cross
         F=P['f'];x=P['v'];fn=np.cross(x[F[:,1]]-x[F[:,0]],x[F[:,2]]-x[F[:,0]]);c=x[F].mean(1)*[1,1,0]+[0,.02,0];q=(fn*c).sum(1)/(np.linalg.norm(fn,axis=1)*np.linalg.norm(c,axis=1)+1e-15);br=P['brass'][F[:,0]];o=F[(q>-.15)|br];G,ix,inv,_=graph(x,o);_,co=sp.csgraph.connected_components(G);fc=co[inv[o[:,0]]];cnt=np.bincount(fc);o=o[(cnt[fc]>.02*len(o))|(P['brass'][o[:,0]]&(cnt[fc]>60))]
         v,f=decim(dict(v=x,f=o,lab=[]),n//2);N=vnorm(v,f);e=np.r_[f[:,:2],f[:,1:],f[:,[2,0]]];es=set(map(tuple,e.tolist()));bd=np.array([z for z in es if (z[1],z[0]) not in es]);k=len(v);side=np.r_[np.c_[bd[:,1],bd[:,0],bd[:,0]+k],np.c_[bd[:,1],bd[:,0]+k,bd[:,1]+k]] if len(bd) else np.zeros((0,3),'i8');return np.r_[v,v-N*.0024],np.r_[f,f[:,::-1]+k,side]
@@ -181,7 +191,7 @@ if __name__=='__main__':
     T=A[2];arm=lambda p:(mx(p)-EL)@fd
     TX=cv2.cvtColor(cv2.imread(f'/tmp/cf/looks/{LK}/color.jpg'),cv2.COLOR_BGR2RGB);pnt.setup(TX,LK,H,lab,PMAT['pm'])
     slv=pnt.typical(H,lab==2);trs=pnt.typical(H,lab==10) if (lab==10).any() else np.array([.012,.022,.075]);print('under-layer colors',slv.round(3),trs.round(3));GL=K_['glove'];has=lambda l:l in PC
-    SL=[('Chest',lambda:[(1,PC[1],40000),(2,sleeve(PC[2]),11000),(13,skin(lambda p:(p[:,2]>1.0)&((p[:,2]<1.40)|(np.hypot(p[:,0],p[:,1])>.075))&(arm(p)<FL-.02)&((np.abs(p[:,0])>.10)|(p[:,2]<1.40)),.0035,2,1,3,FC=slv),6500)],4096,False),
+    SL=[('Chest',lambda:[(1,PC[1],26000 if 'new' in H else 40000),(2,sleeve(PC[2]),11000),(13,skin(lambda p:(p[:,2]>1.0)&((p[:,2]<1.40)|(np.hypot(p[:,0],p[:,1])>.075))&(arm(p)<FL-.02)&((np.abs(p[:,0])>.10)|(p[:,2]<1.40)),.0035,2,1,3,FC=slv),6500)],4096,False),
         ('Shoulders',lambda:[(3,half(PC[3],K_.get('sh',-1)),13000)],2048,True),('Forearms',lambda:[(4,half(PC[4],K_.get('fa',-1)),9500)],2048,True),
         ('Gloves',lambda:[(5,skin(lambda p:small[KT.query(p)[1]]&(p[:,0]>0)&(p[:,2]>.6)|((arm(p)>FL-.055)&(p[:,0]>0)&(p[:,0]>.3)),.0024,0,2,1.2,FC=GL,MT=0),10000)],2048,True),
         ('Legs',lambda:([(10,PC[10],13000)] if has(10) else [])+[(13,skin(lambda p:(p[:,2]<1.04)&(p[:,2]>K_.get('hose',max(K_['boot'][0]-.07,.115)))&(np.abs(p[:,0])<.35)&~small[KT.query(p)[1]],.0032,2,1,3,FC=trs),6000)],4096,False),('Boots',lambda:[(11,half(PC[11],-1),14000)],2048,True)]

@@ -10,4 +10,12 @@ One look, in order (needs the generated figure in `looks/<look>/`, Umbria's body
 5. `poses.sh`: crouch, run, raised arms, reach. `part.sh` bakes only some pieces again.
 6. `pack.py`: zips for Unreal and `armor.json` (sizes the import checks against).
 
-Helmets: `gH.py`, `hp.py`, `hp2.py`, `hsheet.py`. Paths are the cloud container's own and need changing elsewhere.
+7. `skirt.py <look>`: replaces what came out torn (hems, coat backs, feathers, scales, knees, cuffs) by clean parts modelled
+   on the generated shape. Reads `hwA.npz` (the untouched original), writes `hw.npz`. `skv.py` is a quick look at the result.
+   Each modelled part brings its own light mesh, so nothing is lost when the piece is reduced.
+   After a change bake the pieces it touches: `sb.sh <look>:Chest <look>:Legs` (at most 3 at once, 15 GB memory).
+   The Legs piece of the tan scout and iron mail depends on the coat, so bake it again with the Chest.
+8. `rall.sh <look>...` renders front and back beside the picture; `seven.py` makes the big sheets.
+
+Helmets are fully modelled against their pictures, because small hard metal shapes did not come out crisp when generated:
+`helm.py` (shapes), `gH.py` (bake), `ho.sh` (game files and pictures), `hsheet.py` (sheet). Paths are the cloud container's own and need changing elsewhere.
