@@ -76,6 +76,7 @@ Not checked: moving animation, Unreal materials and lighting, the correcting bon
     BODY=body.npz python3 build.py MailChest 3 out
     python3 verify.py Umbria_Body.fbx out/MailChest_T3_Arcane
     PIECES=MailChest,MailLegs python3 on_body.py out look.jpg 1,2,3,4 stand f whole
+    python3 tidy.py out/HelmetMail_T3_Arcane     # takes stray points out of a finished piece (the mail hoods need it)
     python3 make_json.py out armor.json      # sizes and triangle counts for the Unreal scripts
     POSE=run python3 quick_look.py look.jpg 3 front,back MailChest,MailLegs      # clay look without baking
 
