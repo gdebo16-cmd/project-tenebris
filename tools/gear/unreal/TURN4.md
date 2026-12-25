@@ -33,7 +33,7 @@ further out on the back for her long hair. Not fitted to the blouse or the armor
 ## The draw
 Gabe, 2026-12-24 9:36 AM MT, chose "Claude makes a first version": new draw and stow animations, on the test copy, filmed for Gabe. Gabe's own animations,
 montages and animation blueprint stay as they are.
-- `anim_backdraw.zip`: A_Umbria_BackDraw.fbx (52 frames) and A_Umbria_BackStow.fbx (66 frames), 30 a second, on her body's skeleton, feet planted, no root motion.
+- `anim_backdraw_v2.zip` (keyed for the real Weapon_R socket; set Retarget Source Asset to her body mesh): A_Umbria_BackDraw.fbx (52 frames) and A_Umbria_BackStow.fbx (66 frames), 30 a second, on her body's skeleton, feet planted, no root motion.
   Import as animations onto her existing skeleton. Read back after export: the hand is exact to 0.01 mm.
 - Make two new montages in WeaponSet1 by copying the settings (slot, blends, notifies) of AM_Umbria_Upg_Mix_DrawSword and _SheathSword onto these animations.
   Sword goes to the hand at frame 13 (0.433 s). Sword goes back on her back at frame 41 (1.367 s) while the hand still holds it.

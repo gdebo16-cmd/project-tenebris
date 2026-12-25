@@ -68,7 +68,7 @@ sc.render.engine = 'CYCLES'; cy = sc.cycles; cy.samples = int(os.environ.get('SP
 sc.view_settings.view_transform = 'AgX'
 sc.render.resolution_x, sc.render.resolution_y = (int(q) for q in os.environ.get('RES', '360x460').split('x')); sc.render.image_settings.file_format = 'JPEG'; sc.render.image_settings.quality = 92
 cam = D.objects.new('c', D.cameras.new('c')); link(cam); sc.camera = cam; cam.data.lens = 88
-POS = dict(front=(-1.2, -5.2, 1.5), back=(-1.6, 5.0, 1.9), side=(-5.4, -.2, 1.5), left=(5.4, -.4, 1.5), hand=(-1.3, 1.6, 2.1))
+POS = dict(front=(-1.2, -5.2, 1.5), back=(-1.6, 5.0, 1.9), side=(-5.4, -.2, 1.5), left=(5.4, -.4, 1.5), hand=(-1.3, 1.6, 2.1), fist=(-1.6, .9, 1.9))
 for v in views:
     cam.location = POS[v]; at = Vector((-.05, 0, 1.13)) if v != 'hand' else Vector((-.2, .05, 1.6)); cam.rotation_euler = (at - cam.location).to_track_quat('-Z', 'Y').to_euler()
     for f in range(a, b + 1, st):

@@ -20,7 +20,17 @@ def frame(t, f, pos):
     return M
 
 
-GRIP_R = Matrix.Translation((-0.088, -0.034, 0.004))        # from the hand bone to the middle of the fist
+BARE_R = Matrix.Translation((-0.088, -0.034, 0.004))        # from the hand bone to the middle of the empty fist
+# where the game holds a sword: the Weapon_R socket on hand_r, read in Unreal 2026-12-24 (its Y axis is mirrored here)
+_S = Matrix.Diagonal((1, -1, 1, 1))
+_W = Matrix(((-0.9720, 0.0355, -0.2324, -0.073788), (0.0081, -0.9829, -0.1839, 0.026310), (-0.2349, -0.1806, 0.9551, 0.008432), (0, 0, 0, 1)))
+WEAPON_R = (_S @ _W @ _S).to_quaternion().to_matrix().to_4x4(); WEAPON_R.translation = (_S @ _W @ _S).translation
+GRIP_R = WEAPON_R @ Matrix.Rotation(math.pi, 4, 'Z')
+
+
+def bare(t, f, pos):
+    """Like frame(), for the right hand without a sword: t and f are the hand's own directions."""
+    return frame(t, f, pos) @ BARE_R.inverted() @ GRIP_R
 def frame_l(t, f, pos):
     """Left hand: its bones are mirrored, so +X runs to the fingers and -Z to the thumb."""
     t = Vector(t).normalized(); f = Vector(f); f = (f - t * f.dot(t)).normalized()
