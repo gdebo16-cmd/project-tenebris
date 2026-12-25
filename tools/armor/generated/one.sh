@@ -1,0 +1,2 @@
+cd /tmp/cf; N=$1; p=$2; P=/home/user/look/v/bin/python; export LOOK=$N; T=$($P -c "from looks import LOOKS as L;print(L['$N']['tier'])"); K=$($P -c "from looks import LOOKS as L;print(L['$N']['kind'])"); G=g/$N; S=$G/s_${p//,/_}; mkdir -p $S; $P gameL.py looks/$N/hw.npz $S $T $p > $S/p.log 2>&1 || tail -5 $S/p.log
+for q in ${p//,/ }; do python3 game2.py /tmp/cf/$S /tmp/cf/$G/p ${K}${q}_$T 2>&1 | grep -E "LODS|rror"; done; rm -f $S/*.np?; echo done $N $p
