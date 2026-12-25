@@ -1,10 +1,10 @@
-"""Quick clay look at whole sets, without baking: POSE=run python3 quick_look.py out.jpg 13 front,back LeatherChest,LeatherLegs"""
-import sys,os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+"""Quick clay look at whole sets: block.py out.jpg tiers views [pieces]"""
+import sys,os; sys.path.insert(0,'gsrc')
 from lib import *
 import armor, fit, time, helmets
 for _m in ('leather','mailwork'):
     import os
-    if os.path.exists(os.path.join(sys.path[0], _m + '.py')): __import__(_m)
+    if os.path.exists(f'gsrc/{_m}.py'): __import__(_m)
 from armor import *
 out, tiers, views = sys.argv[1], [int(x) for x in sys.argv[2]], sys.argv[3].split(',')
 only = sys.argv[4].split(',') if len(sys.argv)>4 else list(PIECES)
@@ -39,7 +39,7 @@ for i,T in enumerate(tiers):
     hf=np.array([('hand' in x or 'foot' in x or 'toe' in x or 'ball' in x or x.startswith(('index','middle','ring','pinky','thumb','wrist','ankle'))) for x in DOM]); b=new_obj('b',bv+bvn*np.where(hf,-.003,.006 if not only[0].startswith(('Leather','Mail')) else -.0005)[:,None],bt.tolist()); set_mat(b,cloth); f_=new_obj('f',fv,ft.tolist()); set_mat(f_,skin)
     from poses import make, skin as sk_, groups
     from fit import bj,bw
-    G=make(os.environ.get('POSE','stand')).solve()
+    G=make(os.environ.get('POSE','raised')).solve()
     for o in obs:
         J,W=groups(o); v=np.array([q.co[:] for q in o.data.vertices]); o.data.vertices.foreach_set('co',sk_(v,J,W,G).ravel()); o.data.update()
     v=np.array([q.co[:] for q in b.data.vertices]); b.data.vertices.foreach_set('co',sk_(v,bj,bw,G).ravel()); f_.data.vertices.foreach_set('co',sk_(fv,B['face_j'],B['face_w'],G).ravel()); b.data.update(); f_.data.update()

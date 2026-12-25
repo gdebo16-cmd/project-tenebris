@@ -172,6 +172,12 @@ def soft(P, F, it, lam=0.5, hold=None):
     return Q
 
 
+def body_n():
+    n = np.zeros_like(bv); f = np.cross(bv[bt[:, 1]] - bv[bt[:, 0]], bv[bt[:, 2]] - bv[bt[:, 0]])
+    for k in range(3): np.add.at(n, bt[:, k], f)
+    return norm(n)
+
+
 class Cloth:
     """One draped garment: P points, F faces. cut() trims it, add() puts it on the piece."""
     def __init__(s, name=None, P=None, F=None, uv=None):
@@ -230,6 +236,17 @@ class Cloth:
             if it < 3: s.P = soft(s.P, s.F, 2, 0.5)
         return s
 
+    def off_body(s, gap=0.0035):
+        """Never sink into the skin."""
+        t = tree(bv, bt); n_ = body_n()
+        for it in range(2):
+            d, i = cKDTree(bv).query(s.P); lift = np.zeros(len(s.P))
+            for k in np.nonzero(d < 0.03)[0]:
+                h, n, f, dist = t.find_nearest(Vector(s.P[k])); m = norm(n_[bt[f]].sum(0)); sd = float((s.P[k] - np.array(h)) @ m)
+                if sd < gap: s.P[k] += m * (gap - sd)
+            if it == 0: s.P = soft(s.P, s.F, 2, 0.4)
+        return s
+
     def tuck(s, T0, off):
         """Gather the sleeves into a bracer that starts T0 below the elbow and stands off the arm by off."""
         S = shell('fore'); a, h = HEAD['lowerarm_l'], HEAD['hand_l']; d = norm(h - a)
@@ -241,6 +258,13 @@ class Cloth:
 
     def add(s, pc, mat, thick=0.0022, inner=True, lining=None, W=None, smooth=8, keep=None, gz=1.0, inside=lambda P: P[:, 2] < 0.93, hem=0.030):
         """Outer face everywhere; the inside only where it can be seen: below the waist and a hand's breadth in from every edge."""
+        for L in loops_of(s.F):          # neck and armholes were cut along whole faces: take the steps out of the edge
+            if len(L) > 30 and s.P[L][:, 2].mean() > 1.2: s.P = s.P.copy(); s.P[L] = gaussian_filter1d(s.P[L], 4, axis=0, mode='wrap')
+        for L in loops_of(s.F):          # the cloth lies flat where a collar is sewn on
+            q = s.P[L]
+            if len(L) > 30 and q[:, 2].mean() > 1.38 and np.abs(q[:, 0].mean()) < 0.05:
+                d = cKDTree(q).query(s.P)[0]; t = (1 - smooth01((d - 0.018) / 0.022))[:, None]; t[L] = 0; A = adjacency(s.F, len(s.P)); D_ = sp.diags(1 / np.maximum(np.asarray(A.sum(1)).ravel(), 1)) @ A
+                for _ in range(40): s.P = s.P + 0.7 * t * (D_ @ s.P - s.P)
         P, F = s.P, s.F; n = len(P); N = normals_of(P, F); C = P.mean(0)
         lp = loops_of(F); s.loops = lp; ed = np.full(n, 1.0)
         if lp: ed = cKDTree(P[np.concatenate(lp)]).query(P)[0]
@@ -260,7 +284,7 @@ class Cloth:
         EE = np.r_[ed, ed[inn]]; set_attr(ob, 'ed', EE); put_weights(ob, np.vstack([W, W[inn]])); pc.add(ob, mat, None, gz=gz)
         if lining and FI:
             me.materials.append(pc.m[lining]); mi = np.zeros(len(me.polygons), int); mi[len(F):len(F) + len(FI)] = 1; me.polygons.foreach_set('material_index', mi)
-        for p in me.polygons: p.use_smooth = True
+        for i, p in enumerate(me.polygons): p.use_smooth = i < len(F) + len(FI)      # flat rims, or their slope darkens the faces beside them
         s.ob = ob; return s
 
     def line(s, L, up=0.0):
@@ -408,14 +432,36 @@ def lace(pc, L, R, n, mat='strap', r=0.0017, eyelets=True, W=None, follow_=None,
 def collar(pc, cloth, mat, h=0.032, lean=0.010, th=0.0030, gap=0.0, trim=None, neck_off=0.006, r=0.0022):
     """A standing collar that grows out of the neck edge of a garment. gap: opening at the throat in degrees."""
     L = np.concatenate(cloth.loops); q = cloth.P[L]; L = L[(q[:, 2] > 1.40) & (np.hypot(q[:, 0], q[:, 1] - 0.004) < 0.118)]; P = cloth.P[L]; a = np.degrees(np.arctan2(P[:, 0], -(P[:, 1] - 0.004))); o = np.argsort(a); A, Q = a[o], P[o]; N = shell('neck')
+    # the foot lies ON the garment, a finger's breadth in from the edge, so the raw edge never shows
+    q = gaussian_filter1d(Q, 5, axis=0, mode='wrap'); t = norm(np.roll(q, -3, 0) - np.roll(q, 3, 0)); free = np.ones(len(cloth.P), bool); free[np.concatenate(cloth.loops)] = False; I = cloth.P[free]; Ni = normals_of(cloth.P, cloth.F)[free]; near = cKDTree(I).query(q, k=14)[1]
+    m = norm(gaussian_filter1d(Ni[near].mean(1), 4, axis=0, mode='wrap')); inw = I[near].mean(1) - q; inw -= t * (inw * t).sum(1, keepdims=True); inw = norm(gaussian_filter1d(norm(inw), 4, axis=0, mode='wrap'))
+    Q = q + inw * 0.011 + m * 0.0034
     f = [np.poly1d([0])] * 3; xs = np.r_[A - 360, A, A + 360]; ip = lambda q, c: np.interp(q, xs, gaussian_filter1d(np.tile(Q[:, c], 3), 4))
     def pos(U, V):
-        q = U * (180 - gap); lo = np.stack([ip(q, c) for c in range(3)], -1); r_ = norm((lo - (0, 0.004, 0)) * (1, 1, 0)); lo = lo + r_ * 0.0015 - (0, 0, 0.004); zt = lo[..., 2] + h * (1 - 0.18 * np.cos(np.radians(q))); hi = N.at(q, np.clip(zt, 1.475, 1.56), neck_off + lean); hi[..., 2] = zt; w = V[..., None]; return lo * (1 - w) + hi * w - r_ * (0.004 * np.sin(np.pi * w))
+        q = U * (180 - gap); lo = np.stack([ip(q, c) for c in range(3)], -1); r_ = norm((lo - (0, 0.004, 0)) * (1, 1, 0)); zt = lo[..., 2] + h * (1 - 0.18 * np.cos(np.radians(q))); hi = N.at(q, np.clip(zt, 1.475, 1.56), neck_off + lean); hi[..., 2] = zt; w = V[..., None]; return lo * (1 - w) + hi * w - r_ * (0.004 * np.sin(np.pi * w))
     # angle 0 = back when there is an opening in front
     if gap: p0 = pos; pos = lambda U, V: p0_(U, V, ip, N, h, lean, neck_off, gap)
-    pl = Plate(None, 0, 0, 0, 0, 0, None, 64, 8, center=(0, 0.004, 1.47), pos=pos); panel(pc, pl, mat, None, th=th, inner=mat, edge='RTL' if gap else 'T', r=r, trim=trim or mat, keep=lambda d: d.startswith(('neck', 'clavicle', 'spine_05')), smooth=3); return pl
+    b_ = tree(cloth.P, cloth.tris()); raw = pos
+
+    def pos(U, V):
+        """Lift the foot clear of every wrinkle, so the garment never shows through the band."""
+        p = raw(U, V); t = 1 - smooth01(V / 0.5)
+        for _ in range(3):
+            up = np.zeros(p.shape[:2]); nn = np.zeros_like(p)
+            for i in np.ndindex(up.shape):
+                if t[i] < 0.02: continue
+                h, n, _i, d = b_.find_nearest(Vector(p[i])); nn[i] = n
+                if d < 0.02: up[i] = max(0, 0.0036 - (Vector(p[i]) - h).dot(n))
+            up = gaussian_filter1d(maximum_filter1d(up, 5, axis=1), 1.5, axis=1); nn = norm(gaussian_filter1d(nn, 4, axis=1) + 1e-9); p = p + nn * (up * t)[..., None]; p = p + (gaussian_filter1d(p, 2.5, axis=1, mode='nearest') - p) * t[..., None] * np.clip((1 - np.abs(U)) / 0.12, 0, 1)[..., None]
+        return p
+    n0 = len(pc.obs); pl = Plate(None, 0, 0, 0, 0, 0, None, 64, 8, center=(0, 0.004, 1.47), pos=pos); panel(pc, pl, mat, None, th=th, inner=mat, edge='RTL' if gap else 'T', r=r, trim=trim or mat, keep=lambda d: d.startswith(('neck', 'spine_05', 'spine_04')), smooth=12)
+    # the foot moves with the garment it is sewn to, the top with the neck
+    CW = getattr(cloth, 'W', None); CW = weights(cloth.P, cloth.F, 8) if CW is None else CW; p = pl.P.reshape(-1, 3); d, i = cKDTree(cloth.P).query(p, k=4); w = 1 / (d + 0.003) ** 2; w /= w.sum(1, keepdims=True); foot = (CW[i] * w[..., None]).sum(1)
+    nr, nc = pl.P.shape[:2]; t = 1 - smooth01((np.repeat(np.linspace(0, 1, nr), nc) - 0.15) / 0.75)[:, None]; pl.W = foot * t + pl.W * (1 - t)
+    for ob in pc.obs[n0:]: follow(ob, pl)
+    return pl
 
 
 def p0_(U, V, ip, N, h, lean, neck_off, gap):
-    q = (180 + U * (180 - gap) + 180) % 360 - 180; lo = np.stack([ip(q, c) for c in range(3)], -1); r_ = norm((lo - (0, 0.004, 0)) * (1, 1, 0)); lo = lo + r_ * 0.0015 - (0, 0, 0.004); front = np.clip((np.cos(np.radians(q)) - 0.7) / 0.3, 0, 1); lev = smooth01((0.45 - np.cos(np.radians(q))) / 1.2); zt = lo[..., 2] * (1 - lev) + 0.5 * (lo[..., 2] + 1.488 + np.sqrt((lo[..., 2] - 1.488) ** 2 + 0.016 ** 2)) * lev + h * (1 - 0.12 * front)      # level at the nape
+    q = (180 + U * (180 - gap) + 180) % 360 - 180; lo = np.stack([ip(q, c) for c in range(3)], -1); r_ = norm((lo - (0, 0.004, 0)) * (1, 1, 0)); front = np.clip((np.cos(np.radians(q)) - 0.7) / 0.3, 0, 1); lev = smooth01((0.45 - np.cos(np.radians(q))) / 1.2); zt = lo[..., 2] * (1 - lev) + 0.5 * (lo[..., 2] + 1.488 + np.sqrt((lo[..., 2] - 1.488) ** 2 + 0.016 ** 2)) * lev + h * (1 - 0.12 * front)      # level at the nape
     hi = N.at(q, np.clip(zt, 1.475, 1.56), neck_off + lean + 0.008 * front); hi[..., 2] = zt; w = V[..., None]; return lo * (1 - w) + hi * w - r_ * (0.003 * np.sin(np.pi * w))

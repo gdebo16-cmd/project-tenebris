@@ -36,6 +36,7 @@ def quilted_under(pc, T, sleeve_only=True, hem=None, mat='quilt', body=None):
     def keep(p): q = np.abs(p[:, [0]]) * (1, 0, 0) + p * (0, 1, 1); return (np.abs(p[:, 0]) > 0.24) & ((q - a) @ d < 0.145) & ((q - a) @ u > -0.10)
     c.cut(keep); c.tuck(0.070, 0.0060)
     if body: c.under(body, 0.004, 0.05)
+    c.off_body()
     c.add(pc, mat, smooth=6, thick=0.004); return c
 
 

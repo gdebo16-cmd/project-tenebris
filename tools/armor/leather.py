@@ -179,7 +179,8 @@ def pouch(pc, a, z, off, w=0.040, h=0.075, deep=0.024, mat='leather'):
     q = Plate(None, 0, 0, 0, 0, 0, None, 20, 16, center=P - n, pos=body); make_plate(pc, q, mat, None, edges='', gz=0)
     def flap(U, V): t = 1 - V; e = (1 - np.abs(U) ** 5); return P + s * (U * w * 1.05)[..., None] + up * (0.004 - t * h * (0.52 + 0.16 * (1 - U ** 2)))[..., None] + n * (deep * np.clip(np.minimum(1, t * 5 + 0.05) * e + 0.02, 0, 1) ** 0.4 + 0.004)[..., None]
     q = Plate(None, 0, 0, 0, 0, 0, None, 20, 12, center=P - n, pos=flap); make_plate(pc, q, mat, None, edges='BLR', gz=0); p, m = q.pick(np.zeros(1), np.array([0.13]), 0.001); rivet(pc, p, m, None, r=0.0060, h=0.0040, mat='trim', segs=16)
-    for u in (-0.55, 0.55): t = np.linspace(-0.030, 0.045, 10); p = P + s * u * w + up * t[:, None] + n * (0.0055 + 0.0035 * np.sin(np.pi * np.clip((t - 0.02) / 0.05, 0, 1)))[:, None]; tube(pc, p, np.repeat(n[None], 10, 0), 0.0070, 0.0016, 'strap', None, k=10, power=6, step=0.008)
+    for u in (-0.55, 0.55):      # two loops up over the belt
+        t = np.linspace(-0.014, 1.014 - z, 14); ang = np.full(14, a + np.degrees(u * w / 0.155)); p = torso_at(ang, z + t, np.where(t < 0.004, off + 0.0165, 0.0395)); p[-1] = torso_at(ang[:1], np.array([1.016]), 0.024)[0]; p = np.vstack([p[:-1], gaussian_filter1d(p, 0.8, axis=0, mode='nearest')[-1:]]); n_ = norm((p - (0, -0.024, 0)) * (1, 1, 0)); tube(pc, p, n_, 0.0066, 0.0016, 'strap', None, k=10, power=6, step=0.006, name='strap')
     for ob in pc.obs[i:]: ride(ob, keep=lambda d: d.startswith(('pelvis', 'spine_01', 'spine_02')))
 
 
