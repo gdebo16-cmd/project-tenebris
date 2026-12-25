@@ -236,6 +236,16 @@ class Cloth:
             if it < 3: s.P = soft(s.P, s.F, 2, 0.5)
         return s
 
+    def lift_nape(self, z0=1.492):
+        """The drape sags into a deep dip at the back of the neck. Draw that edge up again, and the cloth below it a little less and less, so a collar covers it."""
+        for lp in loops_of(self.F):
+            q = self.P[lp]; r = np.hypot(q[:, 0], q[:, 1] - 0.004)
+            if q[:, 2].mean() < 1.42 or abs(q[:, 0].mean()) > 0.05: continue
+            dz = np.where(q[:, 1] > 0.03, np.clip(z0 - q[:, 2], 0, 0.05), 0) * 0.9; dz = gaussian_filter1d(dz, 2.0, mode='wrap'); out_ = np.c_[q[:, 0], q[:, 1] - 0.004, 0 * r] / r[:, None]; D_ = np.c_[0 * r, 0 * r, dz] - out_ * (0.30 * dz)[:, None]
+            D_ = D_ + gaussian_filter1d(q, 3.0, axis=0, mode='wrap') - q      # and an even line
+            d, i = cKDTree(q).query(self.P, k=8); w = 1 / (d + 0.0005) ** 2; w /= w.sum(1, keepdims=True); self.P = self.P + (D_[i] * w[..., None]).sum(1) * (1 - smooth01(d[:, 0] / 0.10))[:, None]
+        return self
+
     def off_body(s, gap=0.0035):
         """Never sink into the skin."""
         t = tree(bv, bt); n_ = body_n()
@@ -435,7 +445,9 @@ def collar(pc, cloth, mat, h=0.032, lean=0.010, th=0.0030, gap=0.0, trim=None, n
     # the foot lies ON the garment, a finger's breadth in from the edge, so the raw edge never shows
     q = gaussian_filter1d(Q, 5, axis=0, mode='wrap'); t = norm(np.roll(q, -3, 0) - np.roll(q, 3, 0)); free = np.ones(len(cloth.P), bool); free[np.concatenate(cloth.loops)] = False; I = cloth.P[free]; Ni = normals_of(cloth.P, cloth.F)[free]; near = cKDTree(I).query(q, k=14)[1]
     m = norm(gaussian_filter1d(Ni[near].mean(1), 4, axis=0, mode='wrap')); inw = I[near].mean(1) - q; inw -= t * (inw * t).sum(1, keepdims=True); inw = norm(gaussian_filter1d(norm(inw), 4, axis=0, mode='wrap'))
-    Q = q + inw * 0.011 + m * 0.0034
+    edge = Q; Q = q + inw * 0.015 + m * 0.0034
+    for _ in range(4):      # where the edge dips sharply, the softened foot would float above it: push it further in
+        lack = 0.014 - ((gaussian_filter1d(Q, 4, axis=0, mode='wrap') - edge) * inw).sum(1); Q = Q + inw * gaussian_filter1d(maximum_filter1d(np.clip(lack, 0, 0.012), 5, mode='wrap'), 3, mode='wrap')[:, None]
     f = [np.poly1d([0])] * 3; xs = np.r_[A - 360, A, A + 360]; ip = lambda q, c: np.interp(q, xs, gaussian_filter1d(np.tile(Q[:, c], 3), 4))
     def pos(U, V):
         q = U * (180 - gap); lo = np.stack([ip(q, c) for c in range(3)], -1); r_ = norm((lo - (0, 0.004, 0)) * (1, 1, 0)); zt = lo[..., 2] + h * (1 - 0.18 * np.cos(np.radians(q))); hi = N.at(q, np.clip(zt, 1.475, 1.56), neck_off + lean); hi[..., 2] = zt; w = V[..., None]; return lo * (1 - w) + hi * w - r_ * (0.004 * np.sin(np.pi * w))
@@ -452,7 +464,7 @@ def collar(pc, cloth, mat, h=0.032, lean=0.010, th=0.0030, gap=0.0, trim=None, n
                 if t[i] < 0.02: continue
                 h, n, _i, d = b_.find_nearest(Vector(p[i])); nn[i] = n
                 if d < 0.02: up[i] = max(0, 0.0036 - (Vector(p[i]) - h).dot(n))
-            up = gaussian_filter1d(maximum_filter1d(up, 5, axis=1), 1.5, axis=1); nn = norm(gaussian_filter1d(nn, 4, axis=1) + 1e-9); p = p + nn * (up * t)[..., None]; p = p + (gaussian_filter1d(p, 2.5, axis=1, mode='nearest') - p) * t[..., None] * np.clip((1 - np.abs(U)) / 0.12, 0, 1)[..., None]
+            up = gaussian_filter1d(maximum_filter1d(up, 5, axis=1), 1.5, axis=1); nn = norm(gaussian_filter1d(nn, 4, axis=1) + 1e-9); p = p + nn * (up * t)[..., None]; p = p + (gaussian_filter1d(p, 1.8, axis=1, mode='nearest') - p) * t[..., None] * np.clip((1 - np.abs(U)) / 0.12, 0, 1)[..., None]
         return p
     n0 = len(pc.obs); pl = Plate(None, 0, 0, 0, 0, 0, None, 64, 8, center=(0, 0.004, 1.47), pos=pos); panel(pc, pl, mat, None, th=th, inner=mat, edge='RTL' if gap else 'T', r=r, trim=trim or mat, keep=lambda d: d.startswith(('neck', 'spine_05', 'spine_04')), smooth=12)
     # the foot moves with the garment it is sewn to, the top with the neck

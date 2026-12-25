@@ -148,6 +148,7 @@ def shirt_part(pc, T, hem=1.28, neck=True, body=None):
 def vest(pc, T, name='vest', mat='leather', cut=None, thick=0.0042):
     c = Cloth(name)
     if cut: c.cut(cut)
+    if T != 3: c.lift_nape(1.500 if T == 1 else 1.492)
     c.clear_legs(); c.add(pc, mat, thick=thick, lining='inner', smooth=14, keep=lambda d: not d.startswith(('upperarm', 'lowerarm'))); return c
 
 

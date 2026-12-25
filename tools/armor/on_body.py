@@ -62,7 +62,7 @@ def place(ob, points):
 
 def main(root, out, tiers, names, views, frame, w=650, h=1000, samples=16):
     want = os.environ.get('PIECES', ','.join(PIECES)).split(','); lod = os.environ.get('LOD', '0')
-    sc = reset(); clothes = body_clothes(any(p.endswith('Boots') for p in want), -0.0005 if any(p.startswith(('Leather', 'Mail')) for p in want) else 0.006)
+    sc = reset(); clothes = body_clothes(any(p.endswith('Boots') for p in want), -0.0005 if any(p.startswith(('Leather', 'Mail', 'Arming')) for p in want) else 0.006)
     body = new_obj('body', clothes, bt.tolist()); set_mat(body, plain('cloth', (.05, .045, .04), .9))
     shown = B['face_mi'] == np.bincount(B['face_mi']).argmax()      # skin only, without the lash cards
     face = new_obj('face', fv, ft[shown].tolist()); set_mat(face, plain('skin', (.35, .27, .23), .6))

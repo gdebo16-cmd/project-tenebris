@@ -15,7 +15,7 @@ LEA = {1: (0.105, 0.050, 0.024), 2: (0.080, 0.042, 0.024), 3: (0.022, 0.021, 0.0
 
 def materials(T):
     import armor_mats as am
-    t = LEA[T]; m = {'trim': trim_mat(T, rope=False), 'rivet': trim_mat(T, 'rivet', rope=False), 'cord': trim_mat(T, 'cord', rope=T >= 2), 'gem': M.gem('gem', GLOW[4], 2.2 if T == 4 else 0.0), 'plate': plate_mat(T)}
+    t = LEA[T]; m = {'trim': trim_mat(T, rope=False), 'rivet': trim_mat(T, 'rivet', rope=False), 'cord': trim_mat(T, 'cord', rope=T >= 2), 'gem': M.gem('gem', GLOW[max(T, 3)], {3: 2.0, 4: 2.2}.get(T, 0.0)), 'plate': plate_mat(T)}
     m['mail'] = mail_mat('mail', **MAIL[T]); m['leather'] = hide_mat('leather', t, scuff=[0, 0.7, 0.4, 0.25, 0.1][T], thread=(0.30, 0.22, 0.12) if T < 4 else (0.55, 0.38, 0.14)); m['strap'] = hide_mat('strap', BLUE if T == 4 else tuple(x * 0.7 for x in t), stitch=False, rough=0.5, wear=0.6 if T < 4 else 0.3)
     m['boot'] = hide_mat('boot', t, stitch=False, scuff=[0, 0.7, 0.45, 0.25, 0.12][T], rough=0.52); m['glove'] = hide_mat('glove', BLUE if T == 4 else tuple(x * 0.75 for x in t), stitch=False, rough=0.55, wear=0.5); m['inner'] = leather_mat(1, 'inner', 0.55, 0.75, 0.2); m['sole'] = leather_mat(1, 'sole', 0.45, 0.7, 0.7)
     lin = (0.50, 0.44, 0.33)
@@ -41,7 +41,7 @@ def quilted_under(pc, T, sleeve_only=True, hem=None, mat='quilt', body=None):
     c.add(pc, mat, smooth=6, thick=0.004); return c
 
 
-def mail_body(name='mail_short'): return Cloth(name).smooth_chest()
+def mail_body(name='mail_short'): return Cloth(name).smooth_chest().lift_nape()
 
 
 def hauberk(pc, T, name, mat='mail', slit=True, off=0.0, keep=None):
@@ -128,6 +128,27 @@ def shoulder_height(x, y):
     return map_coordinates(_hf['Z'], [(np.asarray(x) + 0.26) / 0.005, (np.asarray(y) + 0.26) / 0.005], order=1, mode='nearest')
 
 
+def ring_rows(P):
+    """Ring layout for a sheet of mail P (rows, columns): true lengths in both directions. Like real mail it gains rings in steps as it widens,
+    so rows are gathered in bands and each band has its own count across. Returns lengths across per band, band of each row, lengths down."""
+    across = np.linalg.norm(np.diff(P, axis=1), axis=2); X = np.concatenate([np.zeros((len(P), 1)), np.cumsum(across, 1)], 1); X -= X[:, [P.shape[1] // 2]]; wide = across.sum(1)
+    band = np.zeros(len(P), int); ref = [0]
+    for i in range(1, len(P)):
+        if abs(wide[i] / max(wide[ref[-1]], 1e-4) - 1) > 0.13: ref.append(min(i + 1, len(P) - 1))
+        band[i] = len(ref) - 1
+    down = np.concatenate([np.zeros((1, P.shape[1])), np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=2), 0)]); return X[ref], band, down
+
+
+def ring_uv(ob, P):
+    """Lays the rings on a finished panel made from the grid P."""
+    X, band, down = ring_rows(P); me = ob.data; v = np.zeros(len(me.vertices) * 3); me.vertices.foreach_get('co', v); n = P.shape[1]; j = cKDTree(P.reshape(-1, 3)).query(v.reshape(-1, 3))[1]; l = me.uv_layers.get('FAB') or me.uv_layers.new(name='FAB')
+    for p in me.polygons:
+        r, c = np.divmod(j[list(p.vertices)], n)
+        if np.ptp(c) > n // 2: c = np.where(c < n // 2, c + n - 1, c)      # the seam, where first and last column meet
+        b = band[r.min()]
+        for k, r_, c_ in zip(p.loop_indices, r, c): l.data[k].uv = (X[b][c_] if c_ < n else X[b][-1] + X[b][c_ - n + 1] - X[b][0], -down[r_][c_ % n])
+
+
 def cowl(pc, T, z0, h, spread=0.046, mat='mail', folds=0.0, point=0.0, th=0.0030):
     """A short cape of mail round neck and shoulders, on the body below it."""
     c = mail_body(); ap = np.array([0, 0.004])
@@ -137,7 +158,9 @@ def cowl(pc, T, z0, h, spread=0.046, mat='mail', folds=0.0, point=0.0, th=0.0030
         x, y = np.sin(a) * reach, ap[1] - np.cos(a) * reach; X = np.stack([x, y, shoulder_height(x, y) + 0.0070], -1)[:, :-1]; wr = lambda Q: np.concatenate([Q, Q[:, :1]], 1)
         n = norm(np.cross(np.roll(X, -1, 1) - np.roll(X, 1, 1), np.gradient(X, axis=0))); n = np.where(n[..., 2:] < 0, -n, n); n = wr(norm(gaussian_filter1d(n, 2.0, axis=1, mode='wrap')))
         roll_ = folds * np.sin(e * 15 + 1.2 * np.sin(2 * a)) * np.exp(-((e - 0.12) / 0.20) ** 2); return wr(X) + n * (0.004 + np.abs(roll_))[..., None]
-    p = Plate(None, 0, 0, 0, 0, 0, None, 120, 30, center=(0, 0.004, 1.2), pos=pos); p.N[:, 0] = p.N[:, -1] = norm(p.N[:, 0] + p.N[:, -1]); panel(pc, p, mat, None, th=th, inner=mat, edges='BT', smooth=40, keep=lambda d: d.startswith(('clavicle', 'neck', 'spine', 'upperarm'))); return p, c
+    p = Plate(None, 0, 0, 0, 0, 0, None, 120, 30, center=(0, 0.004, 1.2), pos=pos); p.N[:, 0] = p.N[:, -1] = norm(p.N[:, 0] + p.N[:, -1]); panel(pc, p, mat, None, th=th, inner=mat, edges='BT', smooth=40, keep=lambda d: d.startswith(('clavicle', 'neck', 'spine', 'upperarm')))
+    if mat == 'mail': ring_uv(pc.obs[-1], p.P)
+    return p, c
 
 
 def scales(pc, p, w=0.019, L=0.027, mat='scale', v0=0.02, v1=0.98):
@@ -285,7 +308,33 @@ def wrap_(q):
     return q
 
 
-def helmet_mail(pc, T):
+def hood_cape(S, NK, P, k, sg, au, face):
+    """The long hood: from the middle of the head down over the shoulders, on top of the mail shirt."""
+    m, n = P.shape[:2]
+    zs = np.linspace(P[k - 1][n // 4][2] - 0.008, 1.500, 22); c = mail_body(); b = tree(c.P, c.tris()); ap = np.array([0, 0.004])
+    for z in zs:
+        a0 = float(face(np.clip(z, 1.5, 1.752))); a = sg * (a0 + (180 - a0) * au); t = smooth01((1.640 - z) / 0.13); e = S.elev(a, np.maximum(z, 1.575), HC); H = S.at(a, e, HC - 0.003 + 0.004 * t); N = NK.at(a, np.full(n, np.clip(z, 1.475, 1.56)), 0.031); w = smooth01((1.612 - z) / 0.085)[..., None] if np.ndim(z) else smooth01((1.612 - z) / 0.085)
+        q = H * (1 - w) + N * w; q[:, 2] = z; fold = 0.0035 * t * np.sin(np.radians(a) * 7) * (au > 0.1); d = np.c_[np.sin(np.radians(a)), -np.cos(np.radians(a)), 0 * a]; P[k] = q + d * fold[:, None]; k += 1
+    a = sg * 180 * au; d = np.c_[np.sin(np.radians(a)), -np.cos(np.radians(a)), 0 * a]; r0 = np.linalg.norm((P[k - 1] - (0, 0.004, 0))[:, :2], axis=1)
+    for s_ in np.linspace(0, 1, m - k + 1)[1:]:
+        r = r0 + s_ * (0.046 + 0.055 * np.abs(np.sin(np.radians(a))) ** 1.3); q = np.c_[d[:, 0] * r, 0.004 + d[:, 1] * r, np.zeros(n)]
+        for i in range(n): h = b.ray_cast(Vector((q[i, 0], q[i, 1], 1.75)), Vector((0, 0, -1)), 0.6); q[i, 2] = h[0].z if h[0] is not None else 1.36
+        w = smooth01(s_ / 0.45); q[:, 2] = gaussian_filter1d(q[:, 2], 2, mode='wrap') + 0.0145 + 0.0025 * np.sin(np.radians(a) * 7); q[:, 2] = (1.500 - 0.030 * s_ / 0.45) * (1 - w) + q[:, 2] * w; P[k] = q; k += 1
+
+
+def hood_neck(S, NK, P, k, sg, au, face):
+    """The short hood: draws in below the jaw and ends inside the collar, so that plate or a standing collar goes over it."""
+    m, n = P.shape[:2]; z0 = P[k - 1][:, 2].copy(); b = 180 * au
+    hem = PchipInterpolator([0, 30, 65, 90, 120, 150, 180], [1.469, 1.471, 1.494, 1.512, 1.514, 1.505, 1.500])(b)
+    high = np.interp(b, [0, 30, 60, 180], [1.580, 1.590, 1.612, 1.612]); low = np.interp(b, [0, 30, 60, 180], [1.512, 1.525, 1.562, 1.562])      # draws in between these heights
+    close = np.interp(b, [0, 60, 120, 150, 180], [0.0050, 0.0042, 0.0045, 0.0085, 0.0085])
+    for s_ in np.linspace(0, 1, m - k + 1)[1:]:
+        z = z0 + (hem - z0) * s_; a0 = np.where(z < 1.752, face(np.clip(z, 1.5, 1.752)), 0); a = sg * (a0 + (180 - a0) * au); d = np.c_[np.sin(np.radians(a)), -np.cos(np.radians(a)), 0 * a]
+        H = S.at(a, S.elev(a, np.maximum(z, 1.575), HC), HC - 0.003); t = smooth01((high - z) / (high - low)); N = NK.at(a, np.clip(z, 1.475, 1.58), 0.031 * (1 - t) + close * t); w = smooth01((1.632 - z) / 0.060)[:, None]
+        q = H * (1 - w) + N * w; q[:, 2] = z; fold = 0.0022 * np.sin(np.pi * t) * np.sin(np.radians(a) * 9) * (au > 0.1); P[k] = q + d * fold[:, None]; k += 1
+
+
+def helmet_mail(pc, T, tuck=False):
     """One sheet of mail over crown, sides and throat that spreads on the shoulders, open for the face and the ears; a pointed steel band holds it at the brow."""
     S, NK = shell('hull'), shell('neck'); ear = (102.0, 1.672)
     n, m = 181, 74; U = np.linspace(-1, 1, n); au = 1 - np.abs(U); sg = np.where(U < 0, -1.0, 1.0)      # au: 0 at the front edge, 1 at the nape
@@ -299,15 +348,8 @@ def helmet_mail(pc, T):
         for _ in range(4): z = S.at(np.array([a0]), np.array([e]), HC)[0][2]; a0 = 0.5 * a0 + 0.5 * float(np.where(z < 1.752, face(np.clip(z, 1.5, 1.752)), 0))
         a = sg * (a0 + (180 - a0) * au); P[k] = S.at(a, np.full(n, e), HC - 0.003); k += 1
     # below the middle of the head: heights run on, the sheet leaves the skull and hangs
-    zs = np.linspace(P[k - 1][n // 4][2] - 0.008, 1.500, 22); c = mail_body(); b = tree(c.P, c.tris()); ap = np.array([0, 0.004])
-    for z in zs:
-        a0 = float(face(np.clip(z, 1.5, 1.752))); a = sg * (a0 + (180 - a0) * au); t = smooth01((1.640 - z) / 0.13); e = S.elev(a, np.maximum(z, 1.575), HC); H = S.at(a, e, HC - 0.003 + 0.004 * t); N = NK.at(a, np.full(n, np.clip(z, 1.475, 1.56)), 0.031); w = smooth01((1.612 - z) / 0.085)[..., None] if np.ndim(z) else smooth01((1.612 - z) / 0.085)
-        q = H * (1 - w) + N * w; q[:, 2] = z; fold = 0.0035 * t * np.sin(np.radians(a) * 7) * (au > 0.1); d = np.c_[np.sin(np.radians(a)), -np.cos(np.radians(a)), 0 * a]; P[k] = q + d * fold[:, None]; k += 1
-    a = sg * 180 * au; d = np.c_[np.sin(np.radians(a)), -np.cos(np.radians(a)), 0 * a]; r0 = np.linalg.norm((P[k - 1] - (0, 0.004, 0))[:, :2], axis=1)
-    for s_ in np.linspace(0, 1, m - k + 1)[1:]:
-        r = r0 + s_ * (0.046 + 0.055 * np.abs(np.sin(np.radians(a))) ** 1.3); q = np.c_[d[:, 0] * r, 0.004 + d[:, 1] * r, np.zeros(n)]
-        for i in range(n): h = b.ray_cast(Vector((q[i, 0], q[i, 1], 1.75)), Vector((0, 0, -1)), 0.6); q[i, 2] = h[0].z if h[0] is not None else 1.36
-        w = smooth01(s_ / 0.45); q[:, 2] = gaussian_filter1d(q[:, 2], 2, mode='wrap') + 0.0145 + 0.0025 * np.sin(np.radians(a) * 7); q[:, 2] = (1.500 - 0.030 * s_ / 0.45) * (1 - w) + q[:, 2] * w; P[k] = q; k += 1
+    if tuck: hood_neck(S, NK, P, k, sg, au, face)
+    else: hood_cape(S, NK, P, k, sg, au, face)
     Q = P.copy()          # hang smoothly: soften everything but the crown and the face edge
     for _ in range(10): R = Q.copy(); R[1:-1] = (Q[:-2] + Q[2:]) / 2; R[:, 1:-1] = 0.5 * R[:, 1:-1] + 0.25 * (Q[:, :-2] + Q[:, 2:]); w = np.zeros((m, 1, 1)); w[24:] = 0.5; Q = Q * (1 - w) + R * w
     P = Q
@@ -325,11 +367,11 @@ def helmet_mail(pc, T):
     uv_a = np.tile(U * 0.30, (m, 1)); L_ = np.vstack([np.zeros((1, n)), np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=2), 0)]); wd = np.linalg.norm(np.diff(P, axis=1), axis=2).sum(1); uv_a = U[None] * np.maximum(wd, 0.05)[:, None] / 2; FAB_ = np.stack([uv_a, -np.repeat(L_.mean(1)[:, None], n, 1)], -1).reshape(-1, 2)
     c = Cloth(P=pts, F=list(F), uv=lambda PP, FF: [wrap_(FAB_[f]) for f in FF]); Wt = weights(pts, list(F), 14, lambda x: x.startswith(('head', 'neck', 'clavicle', 'spine_05', 'spine_04', 'upperarm'))); hd = smooth01((pts[:, 2] - 1.545) / 0.05)[:, None]; one = np.zeros(len(BONES)); one[BONES.index('head')] = 1; nk = smooth01((pts[:, 2] - 1.470) / 0.05)[:, None] * (1 - hd); two = np.zeros(len(BONES)); two[BONES.index('neck_02')] = 0.5; two[BONES.index('neck_01')] = 0.5; Wt = Wt * (1 - hd - nk) + one * hd + two * nk
     c.add(pc, 'mail', thick=0.0032, W=Wt, inside=lambda P: P[:, 2] < 9, hem=9)
-    fix = c.ob
+    fix = c.ob; ring_uv(c.ob, P)
     # leather binding round the face and the ears
     for lp in c.loops:
         q = c.P[lp]
-        if q[:, 2].mean() < 1.45 or len(lp) < 12: continue
+        if q[:, 2].mean() < (1.55 if tuck else 1.45) or len(lp) < 12: continue
         r = tube(pc, gaussian_filter1d(q, 1.2, axis=0, mode='wrap'), c.N[lp], 0.0032, 0.0028, 'leather', None, k=8, closed=True, step=0.005, name='bind'); ride(r, cloth=c)
     # the brow band with its point, and the bowl's cross straps
     bz = PchipInterpolator([0, 14, 40, 70, 100, 140, 180], [1.708, 1.712, 1.722, 1.726, 1.724, 1.716, 1.712]); tz = PchipInterpolator([0, 10, 26, 50, 90, 140, 180], [1.772, 1.766, 1.752, 1.747, 1.744, 1.738, 1.735])
@@ -342,3 +384,4 @@ SET = {'Chest': (chest1, chest2, chest3, chest4), 'Shoulders': (both(shoulders1)
 TWO = ('Forearms', 'Gloves', 'Boots')
 PIECES.update({'Mail' + k: (maker(k, SET), k in TWO) for k in SET})
 PIECES['HelmetMail'] = (helmet_mail, False)
+PIECES['HelmetHood'] = (lambda pc, T: helmet_mail(pc, T, tuck=True), False)

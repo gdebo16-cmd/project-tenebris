@@ -56,11 +56,11 @@ def along_arm(p): q = np.abs(p[:, [0]]) * (1, 0, 0) + p * (0, 1, 1); return (q -
 
 def below_neck(p):
     """The jacket runs a little way up the neck as its own soft collar, higher at the nape than at the throat."""
-    a = np.abs(np.degrees(np.arctan2(p[:, 0], -(p[:, 1] - 0.004)))); return (p[:, 2] < 1.484 + 0.040 * smooth01((a - 10) / 130)) | (np.hypot(p[:, 0], p[:, 1] - 0.004) > 0.100)
+    a = np.abs(np.degrees(np.arctan2(p[:, 0], -(p[:, 1] - 0.004)))); return (p[:, 2] < 1.484 + 0.040 * smooth01((a - 10) / 130) + 0.014 * np.exp(-((a - 88) / 34) ** 2)) | ((np.hypot(p[:, 0], p[:, 1] - 0.004) > 0.060) & (p[:, 2] < 1.540))
 
 
 def jacket(pc, T):
-    c = skin_part(lambda p: (p[:, 2] > 0.965) & below_neck(p) & ((np.abs(p[:, 0]) < 0.24) | (along_arm(p) < FL - 0.012)), 0.0062, limb_uv)
+    c = skin_part(lambda p: (p[:, 2] > 1.000) & below_neck(p) & ((np.abs(p[:, 0]) < 0.24) | (along_arm(p) < FL - 0.012)), 0.0062, limb_uv)
     n0 = len(c.P); c.smooth_chest(0.008); assert len(c.P) == n0
     L = max((l for l in loops_of(c.F) if c.P[l][:, 2].mean() > 1.4), key=len); c.P[L] = gaussian_filter1d(c.P[L], 4, axis=0, mode='wrap'); c.P = soft(c.P, c.F, 14, 0.5, np.abs(c.P[:, 0]) > 0.22); clear(c, 0.0050); c.add(pc, 'quilt', thick=0.0022, W=c.W0, flat=False, hem=0.022); edging(pc, c, lambda P: True, 'roll', r=0.0021, mat='strap')
 

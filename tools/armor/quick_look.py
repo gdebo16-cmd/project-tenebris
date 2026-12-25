@@ -23,7 +23,7 @@ for i,T in enumerate(tiers):
     if only[0].startswith('Leather'):
         LB=[(.215,.105,.045),(.12,.034,.022),(.07,.045,.032),(.6,.555,.47)][T-1]; BL=(.016,.03,.105); SH=[(.55,.49,.37),(.04,.045,.055),(.13,.13,.14),(.02,.034,.115)][T-1]; CL=[(.085,.055,.028),(.034,.036,.042),(.1,.1,.108),BL][T-1]
         M.update(leather=sm('l',LB,.55,0),tooled=sm('l2',LB,.5,0),feather=sm('l3',LB,.5,0),strap=sm('s',BL if T==4 else tuple(q*.5 for q in LB),.5,0),boot=sm('bo',LB if T!=1 else (.105,.046,.022),.5,0),glove=sm('g',BL if T==4 else tuple(q*.5 for q in LB),.55,0),shirt=sm('sh',SH,.9,0),cloth=sm('cl',CL,.95,0),cord=M['trim'],cord2=sm('c2',(.42,.32,.18),.9,0))
-    if any(q.startswith('Mail') or q=='HelmetMail' for q in only):
+    if any(q.startswith('Mail') or q in ('HelmetMail','HelmetHood') for q in only):
         LB=[(.105,.05,.024),(.08,.042,.024),(.03,.029,.03),(.6,.555,.47)][T-1]; BL=(.016,.03,.105); CL=[(.115,.08,.045),(.15,.01,.014),(.06,.062,.07),(.014,.03,.15)][T-1]; mm=sm('mm',[(.2,.19,.185),(.33,.33,.34),(.05,.05,.055),(.5,.51,.53)][T-1],.5,.8)
         M.update(mail=mm,scale=sm('sc',(.83,.56,.2),.3,1),leather=sm('l',LB,.55,0),strap=sm('s',BL if T==4 else tuple(q*.6 for q in LB),.5,0),boot=sm('bo',LB,.5,0),glove=sm('g',BL if T==4 else tuple(q*.7 for q in LB),.55,0),quilt=[sm('q',(.5,.44,.33),.9,0),mm,sm('q',(.05,.05,.06),.9,0),mm][T-1],cloth=sm('cl',CL,.95,0),wrap=sm('w',(.34,.29,.21),.95,0),cord=M['trim'],cord2=sm('c2',(.42,.32,.18),.9,0))
     x=i*1.15

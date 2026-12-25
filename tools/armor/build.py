@@ -11,9 +11,9 @@ from clean_normals import clean_normals
 
 BODY = os.environ.get('BODY_FBX', '/mnt/project-files/Umbria_Body.fbx')
 LOD0 = {'HelmetClosed': 26000, 'HelmetOpen': 22000, 'HelmetCrown': 20000, 'Chest': 42000, 'Shoulders': 28000, 'Forearms': 26000, 'Gloves': 34000, 'Legs': 36000, 'Boots': 24000,
-        'HelmetMail': 24000, 'LeatherChest': 50000, 'LeatherShoulders': 26000, 'LeatherForearms': 22000, 'LeatherGloves': 24000, 'LeatherLegs': 16000, 'LeatherBoots': 24000,
+        'HelmetMail': 24000, 'HelmetHood': 24000, 'LeatherChest': 50000, 'LeatherShoulders': 26000, 'LeatherForearms': 22000, 'LeatherGloves': 24000, 'LeatherLegs': 16000, 'LeatherBoots': 24000,
         'MailChest': 46000, 'MailShoulders': 24000, 'MailForearms': 22000, 'MailGloves': 24000, 'MailLegs': 22000, 'MailBoots': 24000, 'ArmingJacket': 22000, 'ArmingHose': 14000}
-MATS = lambda piece: arming.materials if piece.startswith('Arming') else leather.materials if piece.startswith('Leather') else mailwork.materials if piece.startswith('Mail') or piece == 'HelmetMail' else armor_mats.materials
+MATS = lambda piece: arming.materials if piece.startswith('Arming') else leather.materials if piece.startswith('Leather') else mailwork.materials if piece.startswith('Mail') or piece in ('HelmetMail', 'HelmetHood') else armor_mats.materials
 SMALL = {'2': lambda b: 'hand' + b[-2:] if b.startswith(('index', 'middle', 'ring', 'pinky', 'thumb')) else ('lowerarm' + b[-2:] if b.startswith('lowerarm_twist') else b)}
 
 
