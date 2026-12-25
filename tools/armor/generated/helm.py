@@ -97,7 +97,7 @@ def slim(v,name,i):
     if name=='h5b_coif' and i==0:      # the mail: down to the neck, so its hem tucks inside every collar
         v=v.copy();th=np.arctan2(v[:,0],-(v[:,1]+.022));r=lambda S,z:np.linalg.norm(S.at(th,z)[:,:2]-[0,-.022],axis=1);k=r(NEW,v[:,2])/r(Surf(HOOD,H=.090,p=2.05),v[:,2]);v[:,0]*=k;v[:,1]=-.022+(v[:,1]+.022)*k;v[:,2]-=.012*s01((v[:,2]-1.70)/.1)
         a=np.abs(np.arctan2(v[:,0],-(v[:,1]+.004)));lo=1.583-.050*s01((1.45-a)/.7);return tuck(v,0,.0042,s01((lo-v[:,2])/.030))      # under the chin the mail starts to hug lower down
-    if name=='h1b_slit' and i in GORGET: th=np.arctan2(v[:,0],-(v[:,1]+.022));q=CL.at(th,v[:,2]);return tuck(v,np.hypot(v[:,0],v[:,1]+.004)-np.hypot(q[:,0],q[:,1]+.004),.0032,1)
+    if name=='h1b_slit' and i in GORGET: th=np.arctan2(v[:,0],-(v[:,1]+.022));q=CL.at(th,v[:,2]);return tuck(v,np.hypot(v[:,0],v[:,1]+.004)-np.hypot(q[:,0],q[:,1]+.004),.0022,1)
     dx,df,db,dz=SLIM[name];x,y,z=v.T;t=y+.022;return np.stack([x-np.sign(x)*dx*np.minimum(np.abs(x)/.085,1),y+np.where(t<0,df*np.minimum(-t/.10,1),-db*np.minimum(t/.09,1)),z-dz*s01((z-1.70)/.1)*(z<1.83)],1)
 SLIM={'h2b_barbute':(.015,.009,.014,.013),'h1b_slit':(.0165,.014,.014,.013),'h3_diadem':(.0110,.009,.0105,0.),'h5b_coif':(.0135,.012,.0095,.012)};GORGET=()
 HOOD=[(1.462,.168,-.098,.118),(1.490,.156,-.0985,.112),(1.52,.132,-.105,.103),(1.55,.107,-.119,.097),(1.58,.0965,-.1255,.094),(1.62,.0965,-.1325,.094),(1.67,.1020,-.1385,.097),(1.715,.1055,-.140,.098)]
@@ -137,13 +137,13 @@ def closed():
     p=lambda *q:Vz.pic([a for a,_ in q],[b for _,b in q],605,480)
     v=np.r_[D((0,1.6705),(30,1.6695)),p((400,478),(342,486),(326,466),(330,430),(346,412)),p((300,355),(236,288)),D((103,1.728),(107,1.700),(99,1.655),(88,1.622),(70,1.6125),(35,1.6125),(0,1.6130))];cv=curve(v,sharp=(6,8));vis=sym(cv)
     b=D((0,1.6165),(60,1.6165),(92,1.630),(112,1.622),(108,1.598),(85,1.576),(45,1.547),(0,1.5365));bev=sym(curve(b,sharp=(2,3)))
-    c=D((0,1.505),(60,1.514),(95,1.531),(125,1.532),(155,1.521),(180,1.517));t=D((0,1.535),(12,1.540),(60,1.553),(120,1.572),(180,1.580));ring=np.r_[sym(curve(c))[:60],curve(t)[::-1]];ring=[ring,ring*[-1,1]]
+    c=D((0,1.525),(35,1.525),(65,1.526),(95,1.531),(125,1.532),(155,1.521),(180,1.517));t=D((0,1.545),(15,1.547),(60,1.553),(120,1.572),(180,1.580));ring=np.r_[sym(curve(c))[:60],curve(t)[::-1]];ring=[ring,ring*[-1,1]]
     P=[plate(S,[dome],off=0.),plate(Vz,[vis],off=0),plate(Bv,[bev],off=-.001),plate(Cl,ring,off=0)]
     P+=[fin(S,1.700,1.66,([0,.10,.30,.60,.85,1],[.0005,.003,.012,.017,.007,.0005]),([0,.35,.6,1],[.004,.009,.010,.004]))]
     q=edge[:-1];P+=[bead(S,sym(curve(brow)[::-1])*[1,1] if 0 else np.r_[(curve(brow)*[-1,1])[::-1],curve(brow)[1:]],.0019,0,mat=2),bead(Vz,vis[:-1],.0017,0,closed=True,mat=2)]
     be=curve(b,sharp=(2,3));P+=[bead(Bv,np.r_[be[90:],(be[90:]*[-1,1])[::-1][1:]],.0016,-.001,mat=2),bead(Cl,ringc(curve(c)),.0017,closed=True,mat=2),bead(Cl,ringc(curve(t)),.0017,closed=True,mat=2)]
     ne=curve(np.r_[brow,nape],sharp=(3,));ne=ne[ne[:,1]<1.655];P+=[bead(S,np.r_[ne,((2*np.pi-ne[:,0])[:,None]*[1,0]+ne*[0,1])[::-1][1:]],.0018,mat=2)]
-    for s in (1,-1): P+=[stud(Cl,s*np.radians(9),1.521,.0036,.0022,mat=2),stud(Cl,s*np.radians(80),1.538,.0034,.0022,mat=2),stud(Vz,s*np.radians(97),1.708,.0065,.0032,mat=2)]
+    for s in (1,-1): P+=[stud(Cl,s*np.radians(80),1.538,.0034,.0022,mat=2),stud(Vz,s*np.radians(97),1.708,.0065,.0032,mat=2)]
     global GORGET,CL;CL=Cl;GORGET=[i for i,q in enumerate(P) if q[0][:,2].max()<1.583 and np.abs(q[0][:,1]).max()<.07];print('ring parts',GORGET);return 'h1b_slit',P
 # --- C, war crown
 def crown():
@@ -173,7 +173,7 @@ def hood():
     S=Mail([(1.462,.168,-.098,.118),(1.490,.156,-.0985,.112),(1.52,.132,-.105,.103),(1.55,.107,-.119,.097),(1.58,.0965,-.1255,.094),(1.62,.0965,-.1325,.094),(1.67,.1020,-.1385,.097),(1.715,.1055,-.140,.098)],H=.090,p=2.05)
     p=lambda *q:S.pic([a-900 for a,_ in q],[b-950 for _,b in q],1555-900,1385-950)
     hole=sym(curve(np.r_[D((0,1.700)),D((30,1.700)),p((1300,1372)),p((1284,1420),(1286,1490),(1318,1560),(1385,1625)),D((14,1.5530)),D((0,1.5515))],sharp=(2,)))
-    hem=D((0,1.503),(25,1.506),(60,1.516),(90,1.524),(125,1.523),(155,1.517),(180,1.512));hc=curve(hem);hc[:,1]+=.0005*np.sin(np.degrees(hc[:,0])/180*np.pi*46);e=sym(hc);dome=np.r_[e[:len(hc)],[[np.pi,1.83],[-np.pi,1.83]],e[len(hc):]]
+    hem=D((0,1.526),(25,1.526),(60,1.526),(90,1.524),(125,1.523),(155,1.517),(180,1.512));hc=curve(hem);hc[:,1]+=.0005*np.sin(np.degrees(hc[:,0])/180*np.pi*46);e=sym(hc);dome=np.r_[e[:len(hc)],[[np.pi,1.83],[-np.pi,1.83]],e[len(hc):]]
     P=[plate(S,[dome],[hole*[.86,1]],mat=4,zr=(1.455,1.83),edge=.010,ew=.022)]
     Bd=Surf([(1.66,.1085,-.1435,.0995),(1.69,.1095,-.1455,.1005),(1.715,.109,-.1455,.1005),(1.75,.1045,-.1405,.0965)],Z0=1.75,crease=lambda z:.005+0*z,p=2.1)
     q=lambda *q:Bd.pic([a-900 for a,_ in q],[b-950 for _,b in q],1557-900,1385-950)
