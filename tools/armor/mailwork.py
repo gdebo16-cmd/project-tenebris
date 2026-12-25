@@ -1,6 +1,7 @@
 """The four mail sets, one per tier: 1 plain iron over quilted linen, 2 steel with brass and red cloth, 3 black mail with steel caps,
 4 pale mail with a collar of gold scales. Six pieces each, like the leather. Also helmet D, the mail hood with its steel brow."""
 from wear import *
+from armor_mats import _finish
 from leather import (ARM_OR_NECK, HIP, TRUNK, bracer, glove, tall_boot, Skin, ring, ride_on, boot_strap, boot_lace, seam_ring, cap, fixw, cuff_turn, maker, pouch, BLUE)
 from helmets import Skull, HEAD_W, HC, back_
 from scipy.interpolate import PchipInterpolator

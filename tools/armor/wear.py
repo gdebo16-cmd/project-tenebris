@@ -256,11 +256,11 @@ class Cloth:
 
     def tris(s): return np.array([t for f in s.F for t in ([f[0], f[i], f[i + 1]] for i in range(1, len(f) - 1))])
 
-    def add(s, pc, mat, thick=0.0022, inner=True, lining=None, W=None, smooth=8, keep=None, gz=1.0, inside=lambda P: P[:, 2] < 0.93, hem=0.030):
+    def add(s, pc, mat, thick=0.0022, inner=True, lining=None, W=None, smooth=8, keep=None, gz=1.0, inside=lambda P: P[:, 2] < 0.93, hem=0.030, flat=True):
         """Outer face everywhere; the inside only where it can be seen: below the waist and a hand's breadth in from every edge."""
-        for L in loops_of(s.F):          # neck and armholes were cut along whole faces: take the steps out of the edge
+        for L in loops_of(s.F) if flat else ():          # neck and armholes were cut along whole faces: take the steps out of the edge
             if len(L) > 30 and s.P[L][:, 2].mean() > 1.2: s.P = s.P.copy(); s.P[L] = gaussian_filter1d(s.P[L], 4, axis=0, mode='wrap')
-        for L in loops_of(s.F):          # the cloth lies flat where a collar is sewn on
+        for L in loops_of(s.F) if flat else ():          # the cloth lies flat where a collar is sewn on
             q = s.P[L]
             if len(L) > 30 and q[:, 2].mean() > 1.38 and np.abs(q[:, 0].mean()) < 0.05:
                 d = cKDTree(q).query(s.P)[0]; t = (1 - smooth01((d - 0.018) / 0.022))[:, None]; t[L] = 0; A = adjacency(s.F, len(s.P)); D_ = sp.diags(1 / np.maximum(np.asarray(A.sum(1)).ravel(), 1)) @ A

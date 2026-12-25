@@ -2,7 +2,7 @@
 import sys,os; sys.path.insert(0,'gsrc')
 from lib import *
 import armor, fit, time, helmets
-for _m in ('leather','mailwork'):
+for _m in ('leather','mailwork','arming'):
     import os
     if os.path.exists(f'gsrc/{_m}.py'): __import__(_m)
 from armor import *
@@ -19,7 +19,7 @@ for k in range(3): np.add.at(bvn,bt[:,k],f)
 bvn=norm(bvn)
 objs=[]
 for i,T in enumerate(tiers):
-    M=dict(plate=sm('p',PL[T-1],.38,1),inner=sm('i',(.05,.045,.04),.7,.3),trim=sm('t',TR[T-1],.3,1),rivet=sm('r',TR[T-1],.35,1),leather=sm('l',LE[T-1],.55,0),strap=sm('s',LE[T-1],.55,0),sole=sm('so',(.03,.02,.015),.7,0),glove=sm('g',LE[T-1],.6,0),gem=sm('gm',GL[T-1],.1,0))
+    M=dict(quilt=sm('aq',[(.21,.155,.085),(.115,.016,.018),(.028,.029,.036),(.018,.034,.14)][T-1],.9,0),cloth=sm('ac',(.05,.04,.035),.95,0),plate=sm('p',PL[T-1],.38,1),inner=sm('i',(.05,.045,.04),.7,.3),trim=sm('t',TR[T-1],.3,1),rivet=sm('r',TR[T-1],.35,1),leather=sm('l',LE[T-1],.55,0),strap=sm('s',LE[T-1],.55,0),sole=sm('so',(.03,.02,.015),.7,0),glove=sm('g',LE[T-1],.6,0),gem=sm('gm',GL[T-1],.1,0))
     if only[0].startswith('Leather'):
         LB=[(.215,.105,.045),(.12,.034,.022),(.07,.045,.032),(.6,.555,.47)][T-1]; BL=(.016,.03,.105); SH=[(.55,.49,.37),(.04,.045,.055),(.13,.13,.14),(.02,.034,.115)][T-1]; CL=[(.085,.055,.028),(.034,.036,.042),(.1,.1,.108),BL][T-1]
         M.update(leather=sm('l',LB,.55,0),tooled=sm('l2',LB,.5,0),feather=sm('l3',LB,.5,0),strap=sm('s',BL if T==4 else tuple(q*.5 for q in LB),.5,0),boot=sm('bo',LB if T!=1 else (.105,.046,.022),.5,0),glove=sm('g',BL if T==4 else tuple(q*.5 for q in LB),.55,0),shirt=sm('sh',SH,.9,0),cloth=sm('cl',CL,.95,0),cord=M['trim'],cord2=sm('c2',(.42,.32,.18),.9,0))
@@ -36,7 +36,7 @@ for i,T in enumerate(tiers):
         print(T,nm,'parts',len(pc.obs),'tris',sum(tri_count(o) for o in pc.obs)*(2 if mir else 1),round(time.time()-t0,1))
         obs+=pc.obs
         if mir: obs+=[mirror(o) for o in pc.obs]
-    hf=np.array([('hand' in x or 'foot' in x or 'toe' in x or 'ball' in x or x.startswith(('index','middle','ring','pinky','thumb','wrist','ankle'))) for x in DOM]); b=new_obj('b',bv+bvn*np.where(hf,-.003,.006 if not only[0].startswith(('Leather','Mail')) else -.0005)[:,None],bt.tolist()); set_mat(b,cloth); f_=new_obj('f',fv,ft.tolist()); set_mat(f_,skin)
+    hf=np.array([('hand' in x or 'foot' in x or 'toe' in x or 'ball' in x or x.startswith(('index','middle','ring','pinky','thumb','wrist','ankle'))) for x in DOM]); b=new_obj('b',bv+bvn*np.where(hf,-.003,.006 if not only[0].startswith(('Leather','Mail','Arming')) else -.0005)[:,None],bt.tolist()); set_mat(b,cloth); f_=new_obj('f',fv,ft.tolist()); set_mat(f_,skin)
     from poses import make, skin as sk_, groups
     from fit import bj,bw
     G=make(os.environ.get('POSE','raised')).solve()

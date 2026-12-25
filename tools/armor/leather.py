@@ -1,6 +1,7 @@
 """The four leather sets, one per tier: 1 the scout's studded jerkin, 2 layered oxblood, 3 the tooled long coat, 4 white feathers.
 Six pieces each: Chest (with shirt sleeves, belt and skirts), Shoulders, Forearms, Gloves, Legs, Boots."""
 from wear import *
+from armor_mats import _finish
 
 HIP = lambda d: d.startswith(('pelvis', 'thigh', 'spine_01', 'spine_02', 'calf'))
 ARM_OR_NECK = lambda d: d.startswith(('upperarm', 'lowerarm', 'clavicle', 'neck', 'hand', 'spine_05'))

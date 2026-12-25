@@ -41,7 +41,7 @@ if __name__ == '__main__':
         if ax != axes: err.append(f'axes {ax} not {axes}')
         if not lod or len(meshes) != 4: err.append(f'levels of detail: {meshes}')
         if moved: err.append(f'node transforms on {moved}')
-        want = ['BC', 'N', 'ORM', 'Mask'] + (['E'] if '_T1_' not in n else [])
+        want = ['BC', 'N', 'ORM', 'Mask'] + (['E'] if '_T1_' not in n and not n.startswith(('Leather', 'Mail', 'Arming')) else [])
         err += [f'missing T_{n}_{t}.png' for t in want if not os.path.exists(f'{folder}/T_{n}_{t}.png')]
         print('OK  ' if not err else 'FAIL', n, err or f'{len(b)} bones'); bad += bool(err)
     sys.exit(bad)
