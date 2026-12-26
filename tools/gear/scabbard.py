@@ -1,8 +1,9 @@
 """A scabbard for each dagger, short and long sword, matched to its tier. It is fitted to the real sword mesh.
 The mouth is at zero and the scabbard runs along +Z, the same way as the sword's blade; edge along X.
-Run: python3 scabbard.py <dagger|short|long> <1-4> [outroot]"""
+Run: python3 scabbard.py <dagger|curved|short|long> <1-4> [outroot]"""
 import sys, os, math, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import lib
 from lib import *
 import mats as M
 from mats import G
@@ -16,11 +17,11 @@ CLEAR = 0.0006    # room between the sword and the lining
 def mouth_height(kind, T):
     """How far above the grip centre the scabbard's mouth sits: just clear of the guard."""
     K = S.KIND[kind]; span, w = K['span'], K['w']
-    zg = K['grip'] / 2 + 0.007; hz = 0.0052 if kind == 'dagger' else 0.0062; rim = w * 1.16 + 0.006
+    zg = K['grip'] / 2 + 0.007; hz = 0.0052 if kind in S.SMALL else 0.0062; rim = w * 1.16 + 0.006
     top = hz
     for i in range(41):
         a = rim * i / 40 / span
-        if kind == 'dagger': z = hz      # its guard is straight
+        if kind in S.SMALL: z = hz      # its guard is straight
         elif T == 2: z = 0.20 * span * a ** 2.2 + hz * (0.62 + 0.38 * (1 - a ** 1.3))
         elif T >= 3: z = span * ((0.34 if T == 3 else 0.5) * a * a - 0.10 * math.sin(math.pi * a)) + hz * 1.15 * max(0.06, 1 - a ** 2.2) ** 0.75
         else:        z = hz
@@ -68,8 +69,8 @@ def build(kind, T):
     zm = mouth_height(kind, T)
     cw, ch, end = room(sw, zm, S.KIND[kind]['w'] * 1.16 * 1.09)
     D.objects.remove(sw, do_unlink=True)
-    LOC = {'dagger': 0.055, 'short': 0.075, 'long': 0.105}[kind]
-    CH = {'dagger': (0.036, 0.052, 0.060, 0.070), 'short': (0.055, 0.085, 0.095, 0.115), 'long': (0.075, 0.115, 0.130, 0.160)}[kind][T - 1]
+    LOC = {'dagger': 0.055, 'curved': 0.055, 'short': 0.075, 'long': 0.105}[kind]
+    CH = {'dagger': (0.036, 0.052, 0.060, 0.070), 'curved': (0.036, 0.052, 0.060, 0.070), 'short': (0.055, 0.085, 0.095, 0.115), 'long': (0.075, 0.115, 0.130, 0.160)}[kind][T - 1]
     zend = end + 0.008
     wall = 0.0030
     power = lambda z: 2.4 + 1.6 * math.exp(-(z / 0.02) ** 2)      # squarer at the mouth, where the guard block sits
@@ -152,7 +153,7 @@ def build(kind, T):
     parts.append(set_mat(sleeve('locket', 0.0, LL, off, None, lk1, 34, lip0=2, lip1=1), fit))
     parts.append(set_mat(sleeve('chape', zend - CH, zend - 0.0004, off, ch0, None, 44, lip0=1, close=True), fit))
     bands = [LL + (0.030 if T == 1 else 0.052), LL + (0.13 if kind == 'long' else 0.09)] if T < 4 else [LL + 0.065, LL + (0.15 if kind == 'long' else 0.11)]
-    if kind == 'dagger': bands = [LL + 0.036, LL + 0.066]
+    if kind in S.SMALL: bands = [LL + 0.036, LL + 0.066]
     for z in bands:
         bw = 0.006 if T > 1 else 0.008
         parts.append(set_mat(sleeve('band', z - bw, z + bw, off * 1.1, rows_=14, lip0=1, lip1=1, bead=0.0007), fit))
@@ -239,6 +240,7 @@ if __name__ == '__main__':
     outroot = sys.argv[3] if len(sys.argv) > 3 else '/home/user/gear/out'
     reset()
     ob, socks, zm = build(kind, tier)
+    if kind == 'curved': lib.BEND = S.curve(S.KIND[kind]['grip'] / 2 + 0.012 - zm, S.BEND[tier - 1])      # the blade's own circle
     name = f"Scabbard_{S.KIND[kind]['name']}_T{tier}_{TIER[tier]}"
     os.makedirs(os.path.join(outroot, name), exist_ok=True)
     json.dump({'sword': f"{S.KIND[kind]['name']}_T{tier}_{TIER[tier]}", 'sheathed_z_cm': round(-zm * 100, 3)},

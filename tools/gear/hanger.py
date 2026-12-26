@@ -1,17 +1,19 @@
 """The small leather hanger that joins a dagger's sheath to her belt: a tab on the belt, an iron ring, two straps to the sheath's rings.
 Made in the sheath's own space (mouth at zero), so it sits wherever the sheath sits. Left and right are mirror pieces.
-Run waist_fit.py first.  Run: python3 hanger.py [pieces root]"""
+Run waist_fit.py first.  Run: python3 hanger.py [pieces root] [Dagger or CurvedDagger]"""
 import sys, os, json, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 from mathutils.bvhtree import BVHTree
-import harness as H, waist_fit as W, mats as M
+import harness as H, waist_fit as W, mats as M, sword as S
 from mats import G
 from common import fitting_mat
 
+WHAT = sys.argv[2] if len(sys.argv) > 2 else 'Dagger'
+
 
 def build(side, root):
-    F = Matrix(json.load(open(root + '/stow.json'))[f'Scabbard_Dagger_T2_Magical_{side}']); sg = 1 if side == 'L' else -1
+    F = Matrix(json.load(open(root + '/stow.json'))[f'Scabbard_{WHAT}_T2_Magical_{side}']); sg = 1 if side == 'L' else -1
     tr = []
     for path, pick in ((H.BODY, '_LOD0'), (H.BLOUSE, '')):
         m, new = W.mesh(path, pick); tr.append(BVHTree.FromPolygons([m.matrix_world @ v.co for v in m.data.vertices], [tuple(p.vertices) for p in m.data.polygons])); W.drop(new)
@@ -20,7 +22,11 @@ def build(side, root):
         r = [h[0].x * sg for t in tr for h in [t.ray_cast(Vector((0.21 * sg, y, z)), Vector((-sg, 0, 0)), 0.2)] if h[0]]
         return max(r) if r else 0.15
     dark, steel = H.leather_mat('strap', (0.075, 0.040, 0.022)), fitting_mat(1, axis='z', name='hook')
-    rings = [F @ Vector((-0.0305, 0, z)) for z in (0.0705, 0.1005)]        # the two rings on the sheath's upper edge
+    rings = [Vector((-0.0305, 0, z)) for z in (0.0705, 0.1005)]        # the two rings on the sheath's upper edge
+    if WHAT == 'CurvedDagger':      # this sheath is bent, its rings with it
+        z0 = S.KIND['curved']['grip'] / 2 + 0.012 + json.load(open(f'{root}/Scabbard_CurvedDagger_T2_Magical/fit.json'))['sheathed_z_cm'] / 100
+        rings = [Vector(S.curve(z0, S.BEND[1])(r)) for r in rings]
+    rings = [F @ r for r in rings]
     top = Vector((0, rings[0].y - 0.012, 1.030)); top.x = sg * (skin(top.y, top.z) + 0.0065); parts = []
     # tab: a folded piece of leather over the belt, riveted
     zs = np.linspace(1.036, 1.088, 12); P = []
@@ -49,4 +55,4 @@ def build(side, root):
 if __name__ == '__main__':
     root = sys.argv[1] if len(sys.argv) > 1 else '/home/user/gear/out'
     for side in 'LR':
-        reset(); ob = build(side, root); finish_piece(ob, f'DaggerHanger_{side}', root, {}, res=1024, glow=0)
+        reset(); ob = build(side, root); finish_piece(ob, f'{WHAT}Hanger_{side}', root, {}, res=1024, glow=0)

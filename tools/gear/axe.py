@@ -120,7 +120,7 @@ def build(kind, T):
 
 if __name__ == '__main__':
     kind, T = sys.argv[1], int(sys.argv[2])
-    outroot = sys.argv[3] if len(sys.argv) > 3 else 'out'
+    outroot = sys.argv[3] if len(sys.argv) > 3 else '/home/user/gear/out'
     reset()
     ob, socks = build(kind, T)
     finish_piece(ob, f"{KIND[kind]['name']}_T{T}_{TIER[T]}", outroot, socks, res=2048, glow=GLOW_STR[T], low_mats=('haft',))

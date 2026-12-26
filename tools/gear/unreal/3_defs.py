@@ -15,7 +15,7 @@ GRIP = {}
 
 # Starting numbers of ours, relative to her current sword (1.0). Gabe has not set any balance yet.
 BY_TYPE = {"ShortSword": .8, "LongSword": 1, "GreatSword": 1.5, "HandAxe": .9, "BattleAxe": 1.45, "Hammer": 1.2,
-           "Spear": 1.1, "Bow": 1, "Shield": .3, "Dagger": .6, "MagicStaff": .7, "MonkStaff": 1}
+           "Spear": 1.1, "Bow": 1, "Shield": .3, "Dagger": .6, "CurvedDagger": .6, "MagicStaff": .7, "MonkStaff": 1}
 BY_TIER = {1: 1, 2: 1.25, 3: 1.6, 4: 2}
 
 WORDS = {"ShortSword": "Short Sword", "LongSword": "Longsword", "GreatSword": "Great Sword", "HandAxe": "Hand Axe",

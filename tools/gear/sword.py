@@ -2,6 +2,7 @@
 Run: python3 sword.py <dagger|short|long|great> <1-4> [outroot]"""
 import sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import lib
 from lib import *
 import mats as M
 from mats import G
@@ -13,7 +14,31 @@ KIND = {
     'short': dict(L=0.50, w=0.027, th=0.0028, grip=0.092, span=0.070, name='ShortSword'),
     'long':  dict(L=0.86, w=0.0245, th=0.0027, grip=0.150, span=0.105, name='LongSword'),
     'great': dict(L=1.18, w=0.029, th=0.0033, grip=0.300, span=0.170, name='GreatSword'),
+    # its whole blade follows one circle (BEND, metres, by tier), so it slides out of a sheath with the same curve
+    'curved': dict(L=0.285, w=0.0185, th=0.0036, grip=0.096, span=0.046, name='CurvedDagger'),
 }
+SMALL = ('dagger', 'curved')
+BEND = (0.55, 0.42, 0.48, 0.38)
+
+
+def curve(z0, R):
+    """Lays everything above z0 along a circle of radius R toward -X: the outer edge looks to +X, the way an axe's edge does."""
+    def f(p):
+        x, y, z = p; a = (z - z0) / R
+        return (x, y, z) if a <= 0 else (-R * (1 - math.cos(a)) + x * math.cos(a), y, z0 + R * math.sin(a) + x * math.sin(a))
+    return f
+
+
+def dome(T, R, fit, parts, zp):
+    """The curved daggers' pommel: a low cap, wider than the fist, plain and without claws. Only its rim and top tell the tier."""
+    if T == 2: parts.append(set_mat(xform(fluted('pommel', R * 1.12, 0.0175, n=14, turn=0.5, depth=0.07), (0, 0, zp), (math.pi, 0, 0)), fit))
+    else:
+        prof = [(0.0, -0.0140), (R * 0.34, -0.0134), (R * 0.80, -0.0098), (R * 1.06, -0.0052), (R * 1.08, -0.0028), (R * 0.84, 0.0), (0.0, 0.0010)]
+        parts.append(set_mat(xform(lathe('pommel', fillet(prof, 0.0012, 3) if T != 3 else prof, 40 if T != 3 else 8, sharp_cols=() if T != 3 else range(8)), (0, 0, zp), (0, 0, math.pi / 8)), fit))
+    if T == 4: parts.append(set_mat(xform(lathe('rim', fillet([(R * 0.9, -0.0016), (R * 1.16, -0.0016), (R * 1.16, 0.0016), (R * 0.9, 0.0016)], 0.0008), 40), (0, 0, zp - 0.0036)), fit))
+    if T == 1: parts.append(set_mat(ball('peen', (0, 0, zp - 0.0138), 0.0040, 0.6), fit))
+    if T >= 3: parts.append(set_mat(xform(crystal('gem', (0, 0, 0), 0.0050, 0.0036, 8, 0.7), (0, 0, zp - 0.0128), (math.pi, 0, 0)), M.gem('gemP', GLOW[T], 2.0)))
+    return zp - 0.0175
 
 
 def blade(name, L, w0, th0, z0, taper=0.35, leaf=0.0, waist=0.0, tip=0.18, s=0.45,
@@ -172,6 +197,11 @@ def build(kind, tier):
               dict(taper=0.38, tip=0.20, s=0.42, fuller=(0.03, 0.66, 0.30, 0.0012)),
               dict(taper=0.26, leaf=0.12, waist=0.14, tip=0.30, s=0.38, fuller=(0.03, 0.70, 0.27, 0.0012)),
               dict(taper=0.20, leaf=0.26, waist=0.22, tip=0.34, s=0.34, fuller=(0.03, 0.76, 0.25, 0.0012))][T - 1]
+    elif kind == 'curved':   # broad at the guard, running out to a long point
+        bp = [dict(taper=0.40, tip=0.42, s=0.12, fuller=(0.02, 0.30, 0.0, 0.0)),
+              dict(taper=0.44, leaf=0.06, tip=0.40, s=0.40, fuller=(0.03, 0.66, 0.26, 0.0012)),
+              dict(taper=0.36, waist=0.10, leaf=0.10, tip=0.46, s=0.36, fuller=(0.03, 0.66, 0.24, 0.0012)),
+              dict(taper=0.30, waist=0.18, leaf=0.26, tip=0.44, s=0.34, fuller=(0.03, 0.70, 0.23, 0.0012))][T - 1]
     elif kind == 'short':
         bp = [dict(taper=0.22, leaf=0.10, tip=0.26, s=0.30, fuller=(0.02, 0.55, 0.20, 0.0009)),
               dict(taper=0.25, leaf=0.16, waist=0.05, tip=0.26, s=0.40, fuller=(0.02, 0.62, 0.22, 0.0011)),
@@ -189,19 +219,19 @@ def build(kind, tier):
               dict(taper=0.30, leaf=0.09, waist=0.03, tip=0.22, s=0.34, ricasso=0.15, fuller=(0.18, 0.80, 0.17, 0.0013))][T - 1]
     b = blade('blade', L, w, th, zb, **bp)
     f0, f1 = bp['fuller'][0], bp['fuller'][1]
-    set_mat(b, blade_mat(T, zb + L * (1 - (1 - (f0 + 0.03)) ** (1 / 1.0)), zb + L * (f1 - 0.07), w * bp["fuller"][2], 1.8 if kind == "dagger" else 1.0))
+    set_mat(b, blade_mat(T, zb + L * (1 - (1 - (f0 + 0.03)) ** (1 / 1.0)), zb + L * (f1 - 0.07), w * bp["fuller"][2], 1.8 if kind in SMALL else 1.0))
     parts.append(b)
 
     # ---- guard
-    style = 'straight' if kind == 'dagger' else ['bar', 'down', 'wing', 'crown'][T - 1]
-    hy, hz = {'great': (0.0095, 0.0078), 'dagger': (0.0070, 0.0052)}.get(kind, (0.0075, 0.0062))
+    style = 'straight' if kind in SMALL else ['bar', 'down', 'wing', 'crown'][T - 1]
+    hy, hz = {'great': (0.0095, 0.0078), 'dagger': (0.0070, 0.0052), 'curved': (0.0070, 0.0052)}.get(kind, (0.0075, 0.0062))
     for o in guard(style, span, zg, hy, hz, T): parts.append(set_mat(o, fit))
     # centre block that seats the blade
     cz = [zg - hz * 1.5, zg - hz * 1.2, zg, zg + hz * 1.3, zg + hz * (2.6 if T > 1 else 1.6)]
     prof = [0.86, 1.0, 1.08, 1.0, 0.80]
     blk = sweep('block', [(0, 0, z) for z in np.interp(np.linspace(0, 1, 13), np.linspace(0, 1, 5), cz)],
                 lambda t: hy * 1.25 * np.interp(t, np.linspace(0, 1, 5), prof),
-                lambda t: w * (1.16 if kind != 'dagger' else 1.10) * np.interp(t, np.linspace(0, 1, 5), prof) * (1 - (0.28 * t if T > 1 else 0)),
+                lambda t: w * (1.16 if kind not in SMALL else 1.10) * np.interp(t, np.linspace(0, 1, 5), prof) * (1 - (0.28 * t if T > 1 else 0)),
                 n=24, power=4.0 if T < 3 else 2.4, round_ends=0.0012)
     parts.append(set_mat(blk, fit))
     if T >= 3:
@@ -221,17 +251,18 @@ def build(kind, tier):
             parts.append(set_mat(lg, b.data.materials[0]))
 
     # ---- grip
-    rx, ry = {'great': (0.0155, 0.0125), 'dagger': (0.0122, 0.0100)}.get(kind, (0.0135, 0.0105))
+    rx, ry = {'great': (0.0155, 0.0125), 'dagger': (0.0122, 0.0100), 'curved': (0.0124, 0.0102)}.get(kind, (0.0135, 0.0105))
     z0, z1 = -gl / 2, gl / 2
+    sw = {'swell': -0.10, 'taper': 0.0} if kind == 'curved' else {}      # waisted, to sit between the cap and the guard
     if T == 1:
-        gp = grip('grip', z0, z1, rx, ry, 'strap', 0.012, 0.0010)
+        gp = grip('grip', z0, z1, rx, ry, 'strap', 0.012, 0.0010, **sw)
     elif T == 2:
-        ris = [(z0 + gl * f, 0.0011, 0.0022) for f in ((0.5,) if kind in ('short', 'dagger') else (0.33, 0.66) if kind == 'long' else (0.25, 0.5, 0.75))]
-        gp = grip('grip', z0, z1, rx, ry, 'strap', 0.009, 0.0007, risers=ris)
+        ris = [(z0 + gl * f, 0.0011, 0.0022) for f in ((0.5,) if kind == 'short' or kind in SMALL else (0.33, 0.66) if kind == 'long' else (0.25, 0.5, 0.75))]
+        gp = grip('grip', z0, z1, rx, ry, 'strap', 0.009, 0.0007, risers=ris, **sw)
     elif T == 3:
-        gp = grip('grip', z0, z1, rx * 0.97, ry * 0.97, 'cord', 0.0032, 0.0011, swell=0.14)
+        gp = grip('grip', z0, z1, rx * 0.97, ry * 0.97, 'cord', 0.0032, 0.0011, **(sw or dict(swell=0.14)))
     else:
-        gp = grip('grip', z0, z1, rx * 0.95, ry * 0.95, 'wire', 0.0021, 0.0008, swell=0.16)
+        gp = grip('grip', z0, z1, rx * 0.95, ry * 0.95, 'wire', 0.0021, 0.0008, **(sw or dict(swell=0.16)))
     parts.append(set_mat(gp, gm))
     # ferrules at both ends of the grip (and a middle band on long grips)
     bands = [z0 + 0.003, z1 - 0.003] + ([0.0] if kind == 'great' or (T == 4 and kind == 'long') else [])
@@ -244,7 +275,8 @@ def build(kind, tier):
     # ---- pommel
     zp = z0 - 0.002
     R = 0.0165 if kind == 'dagger' else 0.021 if kind == 'short' else 0.024 if kind == 'long' else 0.027
-    if kind == 'dagger' and T == 1:      # a flat forged disc that locks the fist
+    if kind == 'curved': zend = dome(T, 0.0165, fit, parts, zp)
+    elif kind == 'dagger' and T == 1:      # a flat forged disc that locks the fist
         pm = lathe('pommel', fillet([(0.0, -0.0115), (0.0045, -0.0110), (0.0060, -0.0082), (0.0190, -0.0070), (0.0200, -0.0045), (0.0190, -0.0020), (0.0100, 0.0), (0.0, 0.0)], 0.0012, 3), 40)
         xform(pm, (0, 0, zp + 0.001)); parts.append(set_mat(pm, fit)); zend = zp - 0.0105
     elif kind == 'dagger' and T == 2:    # spiral-fluted egg, like its guard's ends
@@ -324,5 +356,6 @@ if __name__ == '__main__':
     outroot = sys.argv[3] if len(sys.argv) > 3 else '/home/user/gear/out'
     reset()
     ob, socks = build(kind, tier)
+    if kind == 'curved': lib.BEND = curve(socks['Base'][2], BEND[tier - 1])      # after the bake, so the runes stay on the blade
     name = f"{KIND[kind]['name']}_T{tier}_{TIER[tier]}"
     finish_piece(ob, name, outroot, socks, res=2048, glow=[0, 1.5, 5.0, 7.0][tier - 1])

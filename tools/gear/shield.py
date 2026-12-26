@@ -222,6 +222,6 @@ def build(T):
 
 
 if __name__ == '__main__':
-    T = int(sys.argv[1]); outroot = sys.argv[2] if len(sys.argv) > 2 else 'out'
+    T = int(sys.argv[1]); outroot = sys.argv[2] if len(sys.argv) > 2 else '/home/user/gear/out'
     reset(); ob, socks = build(T)
     finish_piece(ob, f"Shield_T{T}_{TIER[T]}", outroot, socks, res=4096, glow=GLOW_STR[T], view=(-0.5, -1.0, 0.1))

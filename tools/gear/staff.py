@@ -9,7 +9,7 @@ from mats import G
 from common import *
 from sword import grip, crystal, ball
 
-RUNES = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'runes')
+RUNES = '/home/user/gear/work/runes'
 NAME = {'magic': 'MagicStaff', 'monk': 'MonkStaff'}
 
 

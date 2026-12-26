@@ -9,6 +9,7 @@ from mathutils import Vector, Matrix
 
 D = bpy.data
 SMOOTH = True
+BEND = None      # a function that moves points; applied after the bake, when a straight piece is laid along a curve
 LIVE = None      # a part that keeps its own material instead of being baked
 
 
@@ -622,6 +623,9 @@ def finish_piece(ob, name, outroot, sockets=None, res=2048, low_mats=(), glow=5.
                 d = np.array(me.vertices[v].co) - cen; uv.data[li].uv = (u, math.asin(max(-1, min(1, d[2] / np.linalg.norm(d)))) / math.pi + 0.5)
         ob = join([ob, LIVE], 'SM_' + name); ob.name = 'SM_' + name; ob.data.name = 'SM_' + name
         print(name, 'slots', [m.name for m in ob.data.materials], len(ob.data.polygons) - n0, 'faces with their own material')
+    if BEND is not None:
+        for v in ob.data.vertices: v.co = BEND(v.co)
+        ob.data.update(); sockets = {k: BEND(v) for k, v in (sockets or {}).items()}
     for k, v in (sockets or {}).items():
         add_socket(ob, k, v)
     export_fbx(ob, os.path.join(out, f'SM_{name}.fbx'))

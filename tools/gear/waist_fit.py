@@ -1,12 +1,12 @@
 """Where a pair of daggers hangs: one sheath on each side of her waist. Finds the place that clears her body and blouse standing,
 and touches her thighs least in a stride. Rest pose body space, metres, she faces -Y, her left is +X.
-Run: python3 waist_fit.py <pieces root>     Adds the daggers (.._L and .._R) to <pieces root>/stow.json."""
+Run: python3 waist_fit.py <pieces root> [Dagger or CurvedDagger]     Adds the daggers (.._L and .._R) to <pieces root>/stow.json."""
 import sys, os, json, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 from mathutils.bvhtree import BVHTree
 import harness as H
-root = sys.argv[1]; TN = ['T1_Common', 'T2_Magical', 'T3_Arcane', 'T4_Mythical']
+root = sys.argv[1]; WHAT = sys.argv[2] if len(sys.argv) > 2 else 'Dagger'; TN = ['T1_Common', 'T2_Magical', 'T3_Arcane', 'T4_Mythical']
 STRIDE = {'stand': (0, 0), 'walk L': (24, -18), 'walk R': (-18, 24), 'run L': (52, -28), 'run R': (-28, 52)}      # thighs forward, degrees
 
 
@@ -46,9 +46,9 @@ if __name__ == '__main__':
     reset(); body = strides(H.BODY, '_LOD0'); blouse = strides(H.BLOUSE, '')
     G = {}
     for t in TN:
-        zm = json.load(open(f'{root}/Scabbard_Dagger_{t}/fit.json'))['sheathed_z_cm'] / 100
-        for n in ('Dagger_', 'Scabbard_Dagger_'):
-            m, new = mesh(f'{root}/{n}{t}/SM_{n}{t}.fbx'); off = zm if n == 'Dagger_' else 0
+        zm = json.load(open(f'{root}/Scabbard_{WHAT}_{t}/fit.json'))['sheathed_z_cm'] / 100
+        for n in (WHAT + '_', f'Scabbard_{WHAT}_'):
+            m, new = mesh(f'{root}/{n}{t}/SM_{n}{t}.fbx'); off = zm if n == WHAT + '_' else 0
             G[n + t] = ([m.matrix_world @ v.co + Vector((0, 0, off)) for v in m.data.vertices], [tuple(p.vertices) for p in m.data.polygons]); drop(new)
         G['zm' + t] = zm
     tree = lambda g, M: BVHTree.FromPolygons([M @ v for v in g[0]], g[1])
@@ -59,11 +59,11 @@ if __name__ == '__main__':
                 for out in (4, 10, 16):
                     last = None
                     for x in np.arange(0.30, 0.10, -0.004):
-                        tr = [tree(G[n + big], place('L', z, y, x, back, out)) for n in ('Scabbard_Dagger_', 'Dagger_')]
+                        tr = [tree(G[n + big], place('L', z, y, x, back, out)) for n in (f'Scabbard_{WHAT}_', WHAT + '_')]
                         if any(a.overlap(b['stand']) for a in tr for b in (body, blouse)): break
                         last = x
                     if last is None: continue
-                    last += 0.004; tr = [tree(G[n + big], place('L', z, y, last, back, out)) for n in ('Scabbard_Dagger_', 'Dagger_')]
+                    last += 0.004; tr = [tree(G[n + big], place('L', z, y, last, back, out)) for n in (f'Scabbard_{WHAT}_', WHAT + '_')]
                     hit = {k: sum(len(a.overlap(b[k])) for a in tr for b in (body, blouse)) for k in STRIDE}
                     c = sum(hit.values()) / 100 + last * 20 + abs(back - 25) * 0.01 + out * 0.02 + abs(z - 1.01) * 5
                     if best is None or c < best[0]: best = (c, z, y, last, back, out, hit)
@@ -72,6 +72,6 @@ if __name__ == '__main__':
     for side in 'LR':
         M = place(side, z, y, x, back, out)
         for t in TN:
-            st[f'Scabbard_Dagger_{t}_{side}'] = [list(r) for r in M]; st[f'Dagger_{t}_{side}'] = [list(r) for r in M @ Matrix.Translation((0, 0, G['zm' + t]))]
-            print(side, t, {k: sum(len(tree(G[n + t], M).overlap(b[k])) for n in ('Scabbard_Dagger_', 'Dagger_') for b in (body, blouse)) for k in STRIDE})
+            st[f'Scabbard_{WHAT}_{t}_{side}'] = [list(r) for r in M]; st[f'{WHAT}_{t}_{side}'] = [list(r) for r in M @ Matrix.Translation((0, 0, G['zm' + t]))]
+            print(side, t, {k: sum(len(tree(G[n + t], M).overlap(b[k])) for n in (f'Scabbard_{WHAT}_', WHAT + '_') for b in (body, blouse)) for k in STRIDE})
     json.dump(st, open(root + '/stow.json', 'w'), indent=1)
