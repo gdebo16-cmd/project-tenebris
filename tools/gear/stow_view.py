@@ -3,7 +3,7 @@ import os, sys, os, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 root, hroot, out, view = sys.argv[1:5]; sets = sys.argv[5:]
-BODY = os.environ.get('BODY', '/mnt/project-files/Umbria_Body.fbx'); HAIR = os.environ.get('HAIR', '/mnt/project-files/hair/umbria_longred/Umbria_LongRed_Cards.fbx')
+BODY = os.environ.get('BODY', 'Umbria_Body.fbx'); HAIR = os.environ.get('HAIR', 'Umbria_LongRed_Cards.fbx')
 st = json.load(open(hroot + '/stow.json')); reset(); sc = bpy.context.scene
 
 

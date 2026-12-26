@@ -353,7 +353,7 @@ def blade_mat(T, za, zb_, fw, bold=1.0):
 
 if __name__ == '__main__':
     kind, tier = sys.argv[1], int(sys.argv[2])
-    outroot = sys.argv[3] if len(sys.argv) > 3 else '/home/user/gear/out'
+    outroot = sys.argv[3] if len(sys.argv) > 3 else 'out'
     reset()
     ob, socks = build(kind, tier)
     if kind == 'curved': lib.BEND = curve(socks['Base'][2], BEND[tier - 1])      # after the bake, so the runes stay on the blade

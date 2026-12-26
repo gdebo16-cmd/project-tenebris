@@ -53,6 +53,6 @@ def build(side, root):
 
 
 if __name__ == '__main__':
-    root = sys.argv[1] if len(sys.argv) > 1 else '/home/user/gear/out'
+    root = sys.argv[1] if len(sys.argv) > 1 else 'out'
     for side in 'LR':
         reset(); ob = build(side, root); finish_piece(ob, f'{WHAT}Hanger_{side}', root, {}, res=1024, glow=0)

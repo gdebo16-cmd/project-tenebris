@@ -1,7 +1,7 @@
 """Make one preview sheet per weapon type from the saved pieces."""
 import os, subprocess, sys, glob
 from PIL import Image, ImageDraw, ImageFont
-ROOT = sys.argv[1] if len(sys.argv) > 1 else '/home/user/gear/out'
+ROOT = sys.argv[1] if len(sys.argv) > 1 else 'out'
 OUT = os.path.join(ROOT, '_previews'); os.makedirs(OUT, exist_ok=True)
 HERE = os.path.dirname(os.path.abspath(__file__))
 TIER = ['Common', 'Magical', 'Arcane', 'Mythical']

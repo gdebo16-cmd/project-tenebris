@@ -15,7 +15,7 @@ from common import fitting_mat
 import sword as S
 
 KIND = sys.argv[1] if len(sys.argv) > 1 and __name__ == '__main__' else 'GreatSword'
-OUT = sys.argv[2] if len(sys.argv) > 2 and __name__ == '__main__' else '/home/user/gear/out'
+OUT = sys.argv[2] if len(sys.argv) > 2 and __name__ == '__main__' else 'out'
 BODY = sys.argv[3] if len(sys.argv) > 3 and __name__ == '__main__' else '/mnt/project-files/Umbria_Body.fbx'
 STRAP_CLOTH = 0.010                 # room left for the blouse under the strap
 TILT = math.radians(40)             # the sword leans this far from upright

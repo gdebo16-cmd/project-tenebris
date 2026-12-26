@@ -9,7 +9,7 @@ from mats import G
 from common import *
 from sword import grip, crystal, ball
 
-RUNES = '/home/user/gear/work/runes'
+RUNES = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'runes')
 NAME = {'magic': 'MagicStaff', 'monk': 'MonkStaff'}
 
 
@@ -317,7 +317,7 @@ def magic(T):
 
 
 if __name__ == '__main__':
-    kind, T = sys.argv[1], int(sys.argv[2]); outroot = sys.argv[3] if len(sys.argv) > 3 else '/home/user/gear/out'
+    kind, T = sys.argv[1], int(sys.argv[2]); outroot = sys.argv[3] if len(sys.argv) > 3 else 'out'
     reset(); ob, socks = {'magic': magic, 'monk': monk}[kind](T)
     lib.SMOOTH = kind != 'magic'                  # keep the rune in the glass sharp
     finish_piece(ob, f"{NAME[kind]}_T{T}_{TIER[T]}", outroot, socks, res=2048, glow=GLOW_STR[T], low_mats=('haft',))

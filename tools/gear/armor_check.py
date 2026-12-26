@@ -4,7 +4,7 @@ import sys, os, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 from mathutils.bvhtree import BVHTree
-AR, T = sys.argv[1], int(sys.argv[2]); OUT = '/home/user/gear/out'; TN = ['T1_Common', 'T2_Magical', 'T3_Arcane', 'T4_Mythical']
+AR, T = sys.argv[1], int(sys.argv[2]); OUT = 'out'; TN = ['T1_Common', 'T2_Magical', 'T3_Arcane', 'T4_Mythical']
 reset(); st = json.load(open(OUT + '/stow.json'))
 def mesh(p):
     e = set(D.objects); bpy.ops.import_scene.fbx(filepath=p); new = [o for o in D.objects if o not in e]; ms = [o for o in new if o.type == 'MESH']; m = max(ms, key=lambda o: len(o.data.vertices))

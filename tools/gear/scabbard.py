@@ -237,7 +237,7 @@ def metal_mat(T, loc, zend):
 
 if __name__ == '__main__':
     kind, tier = sys.argv[1], int(sys.argv[2])
-    outroot = sys.argv[3] if len(sys.argv) > 3 else '/home/user/gear/out'
+    outroot = sys.argv[3] if len(sys.argv) > 3 else 'out'
     reset()
     ob, socks, zm = build(kind, tier)
     if kind == 'curved': lib.BEND = S.curve(S.KIND[kind]['grip'] / 2 + 0.012 - zm, S.BEND[tier - 1])      # the blade's own circle
