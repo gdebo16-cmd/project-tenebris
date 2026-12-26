@@ -16,3 +16,6 @@ The usual rules hold: nothing of Gabe's animations, montages, input or ABPs, nev
 6. Pictures: waist front, waist side, in both hands, running. Result zip under 45 MB to `transfer/weapon-set1/result/turn10` with LOG.md.
 
 Checked in the cloud: each blade slides out along its own curve without touching its sheath; sheaths, daggers and hangers touch neither body nor blouse standing, or with thighs swung as in a walk and run. Not checked: arms, real motion.
+
+Added by the coordinator, 2026-12-26: one try, for both kinds of dagger, at a slightly lower or further-back hang that keeps the hilt out of her sleeve. One try only; if it does not help, put the places back and note it for the final pass.
+Start from the curved place (mouth 4 cm behind, z 98): try the straight pair there too. Moving 4 cm back alone did not help the running hand in turn 9.
