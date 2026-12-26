@@ -19,3 +19,6 @@ Folder name = type, tier number, tier name, for example `LongSword_T3_Arcane`.
 **Not done yet:** not imported to Unreal, not tested in a hand or in motion, no scabbards. The bows are still: a bow that draws needs bones.
 Everything here is made by us in Blender. No outside models or textures. Rebuild one with `python3 sword.py long 3 <folder>`.
 Build everything with `build_all.sh`, then `verify.py out` checks the files and `sheets.py out` makes the preview sheets.
+
+**Set 2 (2026-12-26):** daggers (`sword.py dagger`, straight crossguard) with sheaths, magic staffs and monk staffs (`staff.py`), four tiers each. The lit glass balls keep a
+material of their own (slot `orb`), rebuilt in Unreal from `unreal/orb.hlsl`. `waist_fit.py` finds the place of a pair of daggers on her hips, then `hanger.py` makes the leather that holds them.

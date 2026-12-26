@@ -299,6 +299,8 @@ def stow_poses(F):
         'BattleAxe': F['Haft'] @ T_(0.22, math.pi),
         'Hammer': F['Haft'] @ T_(0.15, math.pi),
         'Spear': F['Haft'] @ T_(0.39) @ up,                    # point up
+        'MagicStaff': F['Haft'] @ T_(0.205) @ up,             # ball up; both clips hold the leather and the plain shaft
+        'MonkStaff': F['Haft'] @ T_(0.42) @ up,
         'Bow': F['Bow'] @ T_(0.275),
     }
 

@@ -1,5 +1,5 @@
-"""Short sword, long sword and great sword, four tiers each.
-Run: python3 sword.py <short|long|great> <1-4> [outroot]"""
+"""Dagger, short sword, long sword and great sword, four tiers each. The two daggers of a pair are the same mesh.
+Run: python3 sword.py <dagger|short|long|great> <1-4> [outroot]"""
 import sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import *
@@ -8,6 +8,7 @@ from mats import G
 from common import TIER, fitting_mat, grip_mat, GLOW
 
 KIND = {
+    'dagger': dict(L=0.285, w=0.0165, th=0.0034, grip=0.096, span=0.050, name='Dagger'),
     #        blade L, half w, half th, grip L, guard half span
     'short': dict(L=0.50, w=0.027, th=0.0028, grip=0.092, span=0.070, name='ShortSword'),
     'long':  dict(L=0.86, w=0.0245, th=0.0027, grip=0.150, span=0.105, name='LongSword'),
@@ -52,14 +53,14 @@ def blade(name, L, w0, th0, z0, taper=0.35, leaf=0.0, waist=0.0, tip=0.18, s=0.4
                     attrs={'grind': Ag, 'ful': Af})
 
 
-def grip(name, z0, z1, rx, ry, style='strap', pitch=0.011, h=0.0009, swell=0.1, risers=(), n=72):
+def grip(name, z0, z1, rx, ry, style='strap', pitch=0.011, h=0.0009, swell=0.1, risers=(), n=72, taper=0.10):
     L = z1 - z0
     per = {'strap': 10, 'cord': 8, 'wire': 6, 'plain': 2}[style]
     nv = max(24, int(L / pitch * per))
     P = []
     for j in range(nv + 1):
         z = z0 + L * j / nv; t = j / nv
-        sw = 1 + swell * math.sin(math.pi * t) - 0.10 * (1 - t)
+        sw = 1 + swell * math.sin(math.pi * t) - taper * (1 - t)
         row = []
         for i in range(n):
             a = 2 * math.pi * i / n
@@ -88,8 +89,40 @@ def crystal(name, c, r, h, segs=6, up=1.0):
     o = flat(lathe(name, prof, segs)); xform(o, c); return o
 
 
+def fluted(name, r, h, n=9, turn=1.1, depth=0.10, segs=72, rows=30):
+    """An egg-shaped knob cut with spiral flutes, along +Z from 0 to h."""
+    P = []
+    for j in range(rows + 1):
+        t = j / rows
+        q = r * (0.42 + 0.58 * math.sin(math.pi * min(1.0, t * 1.06) ** 1.25) ** 0.8) if t < 0.94 else r * 0.42 * max(0.02, (1 - t) / 0.06) ** 0.5
+        k = depth * min(1.0, t / 0.12, (1 - t) / 0.12)
+        P.append([(lambda a, e: (e * math.cos(a), e * math.sin(a), h * t))(2 * math.pi * i / segs, q * (1 - k * (1 - abs(math.sin(n / 2 * (2 * math.pi * i / segs + turn * t))) ** 0.7)))
+                  for i in range(segs)])
+    return grid_obj(name, P, True, 'fan', 'fan')
+
+
 def guard(style, span, zg, hy, hz, tier):
     parts = []
+    if style == 'straight':      # daggers: one straight bar, square to the blade; only its ends tell the tier
+        x1 = span - 0.0055
+        slim = {1: 0.30, 2: 0.36, 3: 0.44, 4: 0.40}[tier]
+        f = lambda t: 1 - slim * min(1.0, abs(2 * t - 1) * 1.05) ** 0.9
+        ridged = dict(n=12, power=1.3, sharp_cols=(0, 3, 6, 9)) if tier == 3 else dict(n=20, power=2.4)
+        parts.append(sweep('guard', [(x, 0, zg) for x in np.linspace(-x1, x1, 33)], lambda t: hy * f(t), lambda t: hz * f(t),
+                           round_ends=0.001, **ridged))
+        for sgn in (-1, 1):
+            lay = lambda o, x: (xform(o, (sgn * x, 0, zg), (0, sgn * math.pi / 2, 0)), parts.append(o))      # +Z of the part points outward
+            r = hz * (1 - slim)
+            if tier == 1:
+                lay(lathe('knob', fillet([(0.0, -0.002), (r * 1.25, -0.002), (r * 1.55, 0.0015), (r * 1.45, 0.0050), (0.0, 0.0062)], 0.0012, 3), 24), x1)
+                continue
+            lay(lathe('collar', fillet([(r * 0.6, -0.0016), (r * 1.42, -0.0016), (r * 1.42, 0.0016), (r * 0.6, 0.0016)], 0.0007), 24), x1 - 0.0005)
+            if tier == 2: lay(fluted('finial', 0.0052, 0.0125, n=7), x1 + 0.0006)                              # like the pommel
+            if tier == 3: lay(flat(lathe('finial', [(0.0, 0.0), (r * 0.95, 0.0005), (r * 1.55, 0.0052), (0.0, 0.0150)], 6)), x1 + 0.0004)
+            if tier == 4:
+                lay(lathe('finial', fillet([(0.0, 0.0), (r * 0.85, 0.0005), (r * 1.65, 0.0050), (r * 1.10, 0.0088), (r * 0.62, 0.0100), (r * 0.80, 0.0122), (0.0, 0.0145)], 0.0008, 3), 28), x1 + 0.0004)
+                lay(lathe('collar', fillet([(r * 0.6, -0.0012), (r * 1.30, -0.0012), (r * 1.30, 0.0012), (r * 0.6, 0.0012)], 0.0005), 24), x1 * 0.62)
+        return parts
     npt = 33
     xs = [span * (2 * i / (npt - 1) - 1) for i in range(npt)]
     if style == 'bar':
@@ -134,7 +167,12 @@ def build(kind, tier):
 
     # ---- blade shape per kind and tier
     bp = dict(taper=0.30, tip=0.16, s=0.46, fuller=(0.015, 0.60, 0.26, 0.0011))
-    if kind == 'short':
+    if kind == 'dagger':     # slim and stiff, for the thrust
+        bp = [dict(taper=0.30, tip=0.24, s=0.10, fuller=(0.02, 0.30, 0.0, 0.0)),
+              dict(taper=0.38, tip=0.20, s=0.42, fuller=(0.03, 0.66, 0.30, 0.0012)),
+              dict(taper=0.26, leaf=0.12, waist=0.14, tip=0.30, s=0.38, fuller=(0.03, 0.70, 0.27, 0.0012)),
+              dict(taper=0.20, leaf=0.26, waist=0.22, tip=0.34, s=0.34, fuller=(0.03, 0.76, 0.25, 0.0012))][T - 1]
+    elif kind == 'short':
         bp = [dict(taper=0.22, leaf=0.10, tip=0.26, s=0.30, fuller=(0.02, 0.55, 0.20, 0.0009)),
               dict(taper=0.25, leaf=0.16, waist=0.05, tip=0.26, s=0.40, fuller=(0.02, 0.62, 0.22, 0.0011)),
               dict(taper=0.20, leaf=0.20, waist=0.10, tip=0.30, s=0.34, fuller=(0.02, 0.70, 0.18, 0.0012)),
@@ -151,19 +189,19 @@ def build(kind, tier):
               dict(taper=0.30, leaf=0.09, waist=0.03, tip=0.22, s=0.34, ricasso=0.15, fuller=(0.18, 0.80, 0.17, 0.0013))][T - 1]
     b = blade('blade', L, w, th, zb, **bp)
     f0, f1 = bp['fuller'][0], bp['fuller'][1]
-    set_mat(b, blade_mat(T, zb + L * (1 - (1 - (f0 + 0.03)) ** (1 / 1.0)), zb + L * (f1 - 0.07), w * bp['fuller'][2]))
+    set_mat(b, blade_mat(T, zb + L * (1 - (1 - (f0 + 0.03)) ** (1 / 1.0)), zb + L * (f1 - 0.07), w * bp["fuller"][2], 1.8 if kind == "dagger" else 1.0))
     parts.append(b)
 
     # ---- guard
-    style = ['bar', 'down', 'wing', 'crown'][T - 1]
-    hy, hz = (0.0075, 0.0062) if kind != 'great' else (0.0095, 0.0078)
+    style = 'straight' if kind == 'dagger' else ['bar', 'down', 'wing', 'crown'][T - 1]
+    hy, hz = {'great': (0.0095, 0.0078), 'dagger': (0.0070, 0.0052)}.get(kind, (0.0075, 0.0062))
     for o in guard(style, span, zg, hy, hz, T): parts.append(set_mat(o, fit))
     # centre block that seats the blade
     cz = [zg - hz * 1.5, zg - hz * 1.2, zg, zg + hz * 1.3, zg + hz * (2.6 if T > 1 else 1.6)]
     prof = [0.86, 1.0, 1.08, 1.0, 0.80]
     blk = sweep('block', [(0, 0, z) for z in np.interp(np.linspace(0, 1, 13), np.linspace(0, 1, 5), cz)],
                 lambda t: hy * 1.25 * np.interp(t, np.linspace(0, 1, 5), prof),
-                lambda t: w * 1.16 * np.interp(t, np.linspace(0, 1, 5), prof) * (1 - (0.28 * t if T > 1 else 0)),
+                lambda t: w * (1.16 if kind != 'dagger' else 1.10) * np.interp(t, np.linspace(0, 1, 5), prof) * (1 - (0.28 * t if T > 1 else 0)),
                 n=24, power=4.0 if T < 3 else 2.4, round_ends=0.0012)
     parts.append(set_mat(blk, fit))
     if T >= 3:
@@ -183,12 +221,12 @@ def build(kind, tier):
             parts.append(set_mat(lg, b.data.materials[0]))
 
     # ---- grip
-    rx, ry = (0.0135, 0.0105) if kind != 'great' else (0.0155, 0.0125)
+    rx, ry = {'great': (0.0155, 0.0125), 'dagger': (0.0122, 0.0100)}.get(kind, (0.0135, 0.0105))
     z0, z1 = -gl / 2, gl / 2
     if T == 1:
         gp = grip('grip', z0, z1, rx, ry, 'strap', 0.012, 0.0010)
     elif T == 2:
-        ris = [(z0 + gl * f, 0.0011, 0.0022) for f in ((0.5,) if kind == 'short' else (0.33, 0.66) if kind == 'long' else (0.25, 0.5, 0.75))]
+        ris = [(z0 + gl * f, 0.0011, 0.0022) for f in ((0.5,) if kind in ('short', 'dagger') else (0.33, 0.66) if kind == 'long' else (0.25, 0.5, 0.75))]
         gp = grip('grip', z0, z1, rx, ry, 'strap', 0.009, 0.0007, risers=ris)
     elif T == 3:
         gp = grip('grip', z0, z1, rx * 0.97, ry * 0.97, 'cord', 0.0032, 0.0011, swell=0.14)
@@ -205,8 +243,16 @@ def build(kind, tier):
 
     # ---- pommel
     zp = z0 - 0.002
-    R = 0.021 if kind == 'short' else 0.024 if kind == 'long' else 0.027
-    if T == 1:     # plain forged wheel
+    R = 0.0165 if kind == 'dagger' else 0.021 if kind == 'short' else 0.024 if kind == 'long' else 0.027
+    if kind == 'dagger' and T == 1:      # a flat forged disc that locks the fist
+        pm = lathe('pommel', fillet([(0.0, -0.0115), (0.0045, -0.0110), (0.0060, -0.0082), (0.0190, -0.0070), (0.0200, -0.0045), (0.0190, -0.0020), (0.0100, 0.0), (0.0, 0.0)], 0.0012, 3), 40)
+        xform(pm, (0, 0, zp + 0.001)); parts.append(set_mat(pm, fit)); zend = zp - 0.0105
+    elif kind == 'dagger' and T == 2:    # spiral-fluted egg, like its guard's ends
+        nk = lathe('neck', fillet([(0.0, -0.007), (0.0085, -0.007), (0.0075, -0.004), (0.0125, -0.0015), (0.0125, 0.001), (0.0, 0.001)], 0.0010, 3), 40)
+        xform(nk, (0, 0, zp)); parts.append(set_mat(nk, fit))
+        pm = fluted('pommel', 0.0150, 0.031, n=11, turn=1.3); xform(pm, (0, 0, zp - 0.006), (math.pi, 0, 0)); parts.append(set_mat(pm, fit))
+        pb = ball('peen', (0, 0, zp - 0.0378), 0.0034, 0.8); parts.append(set_mat(pb, fit)); zend = zp - 0.040
+    elif T == 1:     # plain forged wheel
         Tk = R * 0.42
         prof = fillet([(0.0, -Tk * 1.2), (R * 0.42, -Tk * 1.2), (R * 0.52, -Tk), (R * 0.86, -Tk * 0.9), (R, -Tk * 0.4),
                        (R, Tk * 0.4), (R * 0.86, Tk * 0.9), (R * 0.52, Tk), (R * 0.42, Tk * 1.2), (0.0, Tk * 1.2)], 0.002, 3)
@@ -245,7 +291,7 @@ def build(kind, tier):
     return ob, socks
 
 
-def blade_mat(T, za, zb_, fw):
+def blade_mat(T, za, zb_, fw, bold=1.0):
     g = G('blade')
     if T == 1:
         d = M.steel(g, tint=(0.50, 0.50, 0.50), rough=0.40, forge=0.30, forge_col=(0.20, 0.195, 0.19), edge_r=0.0004, grind_attr='grind', fuller_attr='ful', rust=0.3)
@@ -257,7 +303,7 @@ def blade_mat(T, za, zb_, fw):
         d = M.steel(g, tint=(0.80, 0.79, 0.74), rough=0.24, edge_r=0.0004, grind_attr='grind', rust=0.0)
     glow = None
     if T >= 2:
-        rune = M.ogham(g, g.x, g.z, cell=fw * 2.3, stem=fw * 0.10, tick=fw * 0.62, seed=T * 7.0)
+        rune = M.ogham(g, g.x, g.z, cell=fw * 2.3, stem=fw * 0.10 * bold, tick=fw * 0.62, seed=T * 7.0)
         rng = g.mul(g.step(g.z, za, za + 0.012), g.step(g.z, zb_, zb_ - 0.03))
         inside = g.step(g.attr('ful'), 0.55, 0.8)
         if T == 4:     # the whole fuller is laid with gold, the runes cut through it
@@ -266,7 +312,7 @@ def blade_mat(T, za, zb_, fw):
             d = M.layer(g, d, gd, gm_)
         rune = g.mul(g.mul(rune, rng), inside)
         d['base'] = g.col(rune, d['base'], (0.02, 0.02, 0.025))
-        d['h'] = g.sub(d['h'], g.mul(rune, 0.14))
+        d['h'] = g.sub(d['h'], g.mul(rune, 0.14 * bold))
         d['rough'] = g.add(d['rough'], g.mul(rune, 0.3))
         glow = rune
     return g.finish(d['base'], d['rough'], d['metal'], d['h'], glow=glow, glow_col=GLOW[T],
@@ -275,7 +321,7 @@ def blade_mat(T, za, zb_, fw):
 
 if __name__ == '__main__':
     kind, tier = sys.argv[1], int(sys.argv[2])
-    outroot = sys.argv[3] if len(sys.argv) > 3 else 'out'
+    outroot = sys.argv[3] if len(sys.argv) > 3 else '/home/user/gear/out'
     reset()
     ob, socks = build(kind, tier)
     name = f"{KIND[kind]['name']}_T{tier}_{TIER[tier]}"

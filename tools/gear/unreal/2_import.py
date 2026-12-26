@@ -192,21 +192,22 @@ def problems(name, mesh):
         for side, got in (("min", getattr(box.min, ax)), ("max", getattr(box.max, ax))):
             if abs(got - want[side][i]) > 0.3:
                 bad.append("%s %s is %.1f, should be %.1f" % (ax, side, got, want[side][i]))
-    if len(mesh.static_materials) != 1:
+    if len(mesh.static_materials) != (2 if name in ORBS else 1):      # the lit glass balls keep a slot of their own
         bad.append("%d material slots" % len(mesh.static_materials))
     bad += ["no attach point " + s for s in want["sockets"] if not mesh.find_socket(s)]
     return bad
 
 
+ORBS = ("MagicStaff_T2_Magical", "MagicStaff_T3_Arcane", "MagicStaff_T4_Mythical")      # see 20_orb.py
 faults = 0
-import_textures("LongSword_T2_Magical")               # the shared material needs one full set of maps to start from
+if not EAL.does_asset_exist(MASTER):
+    import_textures("LongSword_T2_Magical")           # the shared material needs one full set of maps to start from
 master = build_master("LongSword_T2_Magical")
 with unreal.ScopedSlowTask(len(names), "Weapons and shields") as bar:
     for n in names:
         bar.enter_progress_frame(1, n)
         try:
-            if n != "LongSword_T2_Magical":
-                import_textures(n)
+            import_textures(n)
             mesh = import_mesh(n)
             finish_mesh(n, mesh, build_instance(n, master))
             bad = problems(n, mesh)

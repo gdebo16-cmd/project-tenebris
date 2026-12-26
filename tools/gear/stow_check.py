@@ -1,5 +1,5 @@
 """Do the stowed weapons, the harness and a shield worn on top touch each other? Finds each shield's place over the long sword.
-Run: python3 stow_check.py <pieces root> <harness root>   Writes stow.json next to the harnesses."""
+Run: python3 stow_check.py <pieces root> <harness root> [noshield] [type]...   Writes stow.json next to the harnesses."""
 import sys, os, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import *
@@ -7,6 +7,7 @@ from mathutils.bvhtree import BVHTree
 import harness as H
 root, hroot = sys.argv[1], sys.argv[2]
 TN = ['T1_Common', 'T2_Magical', 'T3_Arcane', 'T4_Mythical']
+only = [a for a in sys.argv[3:] if a != 'noshield']      # weapon types to check; the others keep their places
 reset()
 
 
@@ -29,8 +30,9 @@ tree = lambda g, M=Matrix(): BVHTree.FromPolygons([M @ v for v in g[0]], g[1])
 F = {k: Matrix(json.load(open(f'{hroot}/BackHarness_{k}/fit.json'))['line_body_space_m']) for k in ('GreatSword', 'LongSword', 'Haft', 'Bow')}
 P = H.stow_poses(F); harn = {k: shape(k) for k in F}; ht = {k: tree(harn[k]) for k in F}
 body = H.torso()
-out = {}
+out = json.load(open(hroot + '/stow.json')) if only else {}
 for typ, M in P.items():
+    if only and typ not in only: continue
     k = typ if typ in F else 'Haft'
     for t in TN:
         n = f'{typ}_{t}'; g = fbx(n); parts = [(tree(g, M), n)]

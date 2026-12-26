@@ -8,6 +8,8 @@ import numpy as np
 from mathutils import Vector, Matrix
 
 D = bpy.data
+SMOOTH = True
+LIVE = None      # a part that keeps its own material instead of being baked
 
 
 # ----------------------------------------------------------------- scene
@@ -433,7 +435,7 @@ def bake(ob, name, outdir, res=2048, samples=24):
     if glows:
         run('E', 'EMIT', srgb=True, emit_key='Emission Color', s=2)
     for n, m in zip(tnodes, mats): m.node_tree.nodes.remove(n)
-    if 'E' in paths: smooth_stones(paths)
+    if 'E' in paths and SMOOTH: smooth_stones(paths)
     ao = Image.open(paths['AO']).convert('L'); r = Image.open(paths['R']).convert('L')
     mt = Image.open(paths['M']).convert('L')
     orm = os.path.join(outdir, f'T_{name}_ORM.png')
@@ -608,11 +610,27 @@ def finish_piece(ob, name, outroot, sockets=None, res=2048, low_mats=(), glow=5.
         if o.users == 0: D.materials.remove(o)
     for a in list(ob.data.attributes):
         if a.name in ('grind', 'ful', 'fx'): ob.data.attributes.remove(a)
+    if LIVE is not None:
+        n0 = len(ob.data.polygons); me = LIVE.data
+        while me.uv_layers: me.uv_layers.remove(me.uv_layers[0])
+        uv = me.uv_layers.new(name=ob.data.uv_layers.active.name)
+        cen = np.mean([v.co for v in me.vertices], 0)
+        for p in me.polygons:            # plain round-the-world UVs, seam at the back
+            us = [math.atan2(me.vertices[v].co.x - cen[0], -(me.vertices[v].co.y - cen[1])) / (2 * math.pi) + 0.5 for v in p.vertices]
+            if max(us) - min(us) > 0.5: us = [u + 1 if u < 0.5 else u for u in us]
+            for li, v, u in zip(p.loop_indices, p.vertices, us):
+                d = np.array(me.vertices[v].co) - cen; uv.data[li].uv = (u, math.asin(max(-1, min(1, d[2] / np.linalg.norm(d)))) / math.pi + 0.5)
+        ob = join([ob, LIVE], 'SM_' + name); ob.name = 'SM_' + name; ob.data.name = 'SM_' + name
+        print(name, 'slots', [m.name for m in ob.data.materials], len(ob.data.polygons) - n0, 'faces with their own material')
     for k, v in (sockets or {}).items():
         add_socket(ob, k, v)
     export_fbx(ob, os.path.join(out, f'SM_{name}.fbx'))
     for i in D.images:      # textures sit beside the .blend, so the folder can be moved anywhere
-        if i.filepath: i.filepath = '//' + os.path.basename(i.filepath)
+        if i.filepath:
+            f = bpy.path.abspath(i.filepath); g_ = os.path.join(out, os.path.basename(f))
+            if os.path.exists(f) and os.path.abspath(f) != os.path.abspath(g_):
+                import shutil; shutil.copy(f, g_)
+            i.filepath = '//' + os.path.basename(f)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(os.path.join(out, f'{name}.blend')), relative_remap=False)
     if check:
         lo, hi = bbox(ob)
