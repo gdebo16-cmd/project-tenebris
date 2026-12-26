@@ -17,8 +17,7 @@ import sword as S
 KIND = sys.argv[1] if len(sys.argv) > 1 and __name__ == '__main__' else 'GreatSword'
 OUT = sys.argv[2] if len(sys.argv) > 2 and __name__ == '__main__' else '/home/user/gear/out'
 BODY = sys.argv[3] if len(sys.argv) > 3 and __name__ == '__main__' else '/mnt/project-files/Umbria_Body.fbx'
-CLOTH = 0.020                       # room left for the blouse under the strap
-HAIR = 0.035                        # extra room on the back, so her long hair hangs behind the plate
+STRAP_CLOTH = 0.010                 # room left for the blouse under the strap
 TILT = math.radians(40)             # the sword leans this far from upright
 GUARD = Vector((-0.185, 0, 1.485))  # where the great sword's guard sits, seen from behind
 PLATE_TILT = {'Haft': math.radians(20)}   # axe, hammer and spear stand steeper, to stay within her shoulders
@@ -26,8 +25,12 @@ PIVOT = 0.30                        # how far down the line plate and strap cros
 ARMOR = os.environ.get('ARMOR')       # folder of chest plates: makes the version whose strap runs over them (ending _Armor)
 PLATE_GAP = 0.019                   # the strap lies this far off the armor
 BLOUSE = os.environ.get('BLOUSE', '/mnt/project-files/gear/clothes/SK_Wanderer_garb_Welded.fbx')
-BLOUSE_GAP = 0.009                  # and this far off the blouse, for folds that move
-STRAP_W, STRAP_T = 0.022, 0.0021    # half width, half thickness
+POSES = os.environ.get('POSES')        # folder with her poses out of Unreal (see pose_check.py)
+BLOUSE_GAP = 0.005                  # and this far off the blouse: close enough for her hair to fall over it
+STRAP_W, STRAP_T = 0.0125, 0.0013   # half width, half thickness
+PW, PT = 0.0205, 0.0030             # the plate: half width, thickness
+ENDS = {'GreatSword': (0.022, 0.505), 'LongSword': (0.105, 0.490), 'Haft': (0.075, 0.375), 'Bow': (0.075, 0.375)}   # where the plate starts and ends, along the weapon
+LINE = 0.0657                       # the plate's outer face stands this far off her back, so her hair can hang behind it. The weapon hangs from it, so slimmer leather never moves a weapon
 
 
 def torso():
@@ -54,6 +57,23 @@ def blouse():
     tree = BVHTree.FromPolygons([m.matrix_world @ v.co for v in m.data.vertices], [tuple(p.vertices) for p in m.data.polygons if not any(i in bad for i in p.vertices)])
     for o in new: D.objects.remove(o, do_unlink=True)
     return tree
+
+
+def moving_blouse(moments=('idle_0', 'idle_1', 'idle_3', 'idle_5', 'walk_0', 'walk_4', 'run_0', 'run_4')):
+    """The blouse as it lies in her real poses out of Unreal, brought back to rest pose the way the strap will be moved.
+    A strap that clears these also stays on top of the cloth when her arms hang and the shoulder folds up."""
+    argv, sys.argv = sys.argv, ['', POSES, OUT]
+    import pose_check as PC
+    sys.argv = argv
+    v, w, _ = PC.skinned(BODY, '_LOD0'); use = lambda n: n.startswith(('spine_', 'clavicle', 'neck', 'pelvis')); keep = [i for i, q in enumerate(w) if sum(x for n, x in q.items() if use(n)) > 0.5]
+    ref = PC.posed('ref'); d, i = PC.cKDTree(v[keep]).query(ref, 6); K = np.zeros((len(ref), len(PC.BONES))); M_ = np.array([[w[k].get(b, 0) if use(b) else 0 for b in PC.BONES] for k in keep]); M_ /= M_.sum(1, keepdims=True)
+    for j in range(6): K += M_[i[:, j]] / (d[:, j:j + 1] + 0.004) ** 2
+    K /= K.sum(1, keepdims=True); arm = {k for k in range(len(ref)) if sum(x for n, x in PC.bw[PC.i[k]].items() if any(a in n for a in ('arm', 'hand', 'elbow', 'wrist'))) > .55}
+    tri = [tuple(map(int, t)) for t in PC.TRI if not arm & set(t)]; out = []
+    for m in moments:
+        X, _ = PC.bones(m); B = np.einsum('ij,jkl->ikl', K, X); p = PC.posed(m)          # p = rest @ B[:3] + B[3]
+        q = np.einsum('ij,ijk->ik', p - B[:, 3], np.linalg.inv(B[:, :3])); out.append(BVHTree.FromPolygons([Vector(x) for x in q], tri))
+    return out
 
 
 def plates():
@@ -127,8 +147,9 @@ def build(tree, kind, over=None, gap=None):
     n = 160
     R = [loop(tree, c + side * s * STRAP_W, ax, back, n) for s in (-1, -0.33, 0.33, 1)]
     swell = np.array([max(0.0, math.sin(2 * math.pi * i / n)) ** 0.8 for i in range(n)])      # 1 straight behind her, 0 at her sides
-    R = [r + CLOTH + HAIR * swell for r in R]
-    if over: R = [np.maximum(r, loop(over, c + side * s * STRAP_W, ax, back, n) + gap) for r, s in zip(R, (-1, -0.33, 0.33, 1))]
+    R = [r + STRAP_CLOTH + (LINE - PT - 2 * STRAP_T - 0.0012 - STRAP_CLOTH) * swell for r in R]
+    for k_, cloth in enumerate(over if isinstance(over, list) else [over] if over else []):
+        R = [np.maximum(r, loop(cloth, c + side * s * STRAP_W, ax, back, n) + (gap if k_ == 0 else 0.002)) for r, s in zip(R, (-1, -0.33, 0.33, 1))]
     m = (R[0] + R[1] + R[2] + R[3]) / 4
     R = [0.75 * r + 0.25 * m for r in R] if not over else [np.maximum(r, 0.6 * r + 0.4 * m) for r in R]; low = np.min(R, 0)
     def pt(s, i, lift):
@@ -143,19 +164,19 @@ def build(tree, kind, over=None, gap=None):
     # stitches along both edges
     seg = [pt(0, i, 0) for i in range(n + 1)]; length = sum((seg[i + 1] - seg[i]).length for i in range(n))
     step = 2
-    for s in (-0.80, 0.80):
+    for s in (-0.74, 0.74):
         for i in range(0, n, 1):
             for q in (0.0, 0.5):
                 a = pt(s, i, 2 * STRAP_T * 1.02); b = pt(s, i + 1, 2 * STRAP_T * 1.02)
                 p0, p1 = a.lerp(b, q + 0.05), a.lerp(b, q + 0.36)
                 out = (p0 - c).normalized() * 0.0004
-                parts.append(set_mat(sweep('st', [p0, p0.lerp(p1, .5) + out, p1], lambda t: 0.0006, lambda t: 0.0006, n=5), thread))
+                parts.append(set_mat(sweep('st', [p0, p0.lerp(p1, .5) + out, p1], lambda t: 0.0005, lambda t: 0.0005, n=5), thread))
 
     # ---- plate on the back. It crosses the strap at PIVOT and may stand steeper than the strap does
     lean = PLATE_TILT.get(kind, TILT)
     pax, pside = Vector((math.sin(lean), 0, -math.cos(lean))), Vector((math.cos(lean), 0, math.sin(lean)))
     PG = Vector((GUARD.x, 0, GUARD.z)) + ax * PIVOT - pax * PIVOT + Vector((-0.025 if kind == 'Haft' else 0, 0, 0))      # where the plate's line starts
-    along0, along1 = 0.030, 0.60                              # from the guard, along the blade
+    along0, along1 = ENDS[kind]                              # from the guard, along the blade
     def back_y(p, w=0.05):
         ys = []
         for s in np.linspace(-w, w, 7):
@@ -163,7 +184,7 @@ def build(tree, kind, over=None, gap=None):
             if h[0]: ys.append(h[0].y)
         return max(ys) if ys else None
     gc = Vector((PG.x, 0, PG.z))
-    prof = [(t, back_y(gc + pax * t)) for t in np.linspace(along0, along1, 24)]
+    prof = [(t, back_y(gc + pax * t)) for t in np.linspace(0.030, 0.60, 24)]
     prof = [(t, y) for t, y in prof if y is not None]
     # a straight, stiff plate: the lowest line that clears the whole back
     best = None
@@ -171,16 +192,15 @@ def build(tree, kind, over=None, gap=None):
         b0 = max(y - k * t for t, y in prof); cost = sum(k * t + b0 - y for t, y in prof)
         if best is None or cost < best[0]: best = (cost, k, b0)
     _, k, b0 = best
-    lift = CLOTH + HAIR + 2 * STRAP_T + 0.0015
+    lift = LINE - PT
     blade = (pax + back * k).normalized(); outw = pside.cross(blade).normalized()
     if outw.y < 0: outw = -outw
     org = Vector((PG.x, b0 + lift, PG.z))               # on the plate's inner face, level with the guard
     print('back slope %.3f' % k, 'plate inner face y at guard %.3f' % org.y)
     f = 1 / blade.dot(pax)
     at = lambda t, s, o: org + blade * (t * f) + pside * s + outw * o
-    PW, PT = 0.046, 0.0050
     rows, cols = 60, 28
-    def halfw(u): return PW * (1 - abs(2 * u - 1) ** 7) ** 0.5 * (0.80 + 0.20 * math.cos(2 * math.pi * u) ** 2) + 0.0008
+    def halfw(u): return PW * (1 - abs(2 * u - 1) ** 7) ** 0.5 * (0.80 + 0.20 * math.cos(2 * math.pi * u) ** 2) + 0.0006
     P = []
     for j in range(rows + 1):
         u = 0.5 - 0.5 * math.cos(math.pi * j / rows); t = along0 + (along1 - along0) * u; w = halfw(u)
@@ -188,9 +208,9 @@ def build(tree, kind, over=None, gap=None):
     parts.append(set_mat(grid_obj('plate', P, True, 'fan', 'fan'), tan))
     edge = [(0.03 + 0.94 * j / 84, 1) for j in range(85)] + [(0.97 - 0.94 * j / 84, -1) for j in range(85)]
     for u, s in edge:
-        t = along0 + (along1 - along0) * u; w = halfw(u) - 0.0065
+        t = along0 + (along1 - along0) * u; w = halfw(u) - 0.0042
         p0, p1 = at(t, s * w, PT), at(t + 0.0036, s * w, PT)
-        parts.append(set_mat(sweep('st', [p0, p0.lerp(p1, .5) + outw * 0.0007, p1], lambda q: 0.0006, lambda q: 0.0006, n=5), thread))
+        parts.append(set_mat(sweep('st', [p0, p0.lerp(p1, .5) + outw * 0.0007, p1], lambda q: 0.0005, lambda q: 0.0005, n=5), thread))
 
     # ---- hooks: a flat steel back, two arms that curl round the blade's edges and stay open behind
     LOOP = (0.0355, 0.0168)                                   # half width and half thickness inside the scabbard's loops
@@ -211,27 +231,27 @@ def build(tree, kind, over=None, gap=None):
             return a
         for sg in (-1, 1):
             pp = [at(t, x, PT + y) for x, y in arm(sg)]
-            parts.append(set_mat(sweep('hook', pp, lambda q: hw * (1 - 0.35 * max(0, q - 0.35) / 0.65), lambda q: 0.0021, n=20, power=5.0, up=tuple(outw if False else pside), round_ends=0.0012), steel))
+            parts.append(set_mat(sweep('hook', pp, lambda q: hw * (1 - 0.35 * max(0, q - 0.35) / 0.65), lambda q: 0.0018, n=20, power=5.0, up=tuple(outw if False else pside), round_ends=0.0012), steel))
         # a leather lining keeps the steel off the blade
         parts.append(set_mat(sweep('pad', [at(t + z, 0, PT + 0.0052) for z in np.linspace(-hw * 0.86, hw * 0.86, 5)], lambda q: 0.0011, lambda q: inner * 0.86, n=24, power=6.0, up=tuple(outw), round_ends=0.001), dark))
-        parts.append(set_mat(rivets('rv', [(at(t + z, x, PT + 0.0038), outw) for z in (-hw - 0.006, hw + 0.006) for x in (-0.012, 0.012)], 0.0042, 0.0022, 14), steel))
-        parts.append(set_mat(sweep('foot', [at(t + z, 0, PT + 0.001) for z in np.linspace(-hw - 0.012, hw + 0.012, 9)], lambda q: 0.0024, lambda q: 0.021 * (1 - abs(2 * q - 1) ** 6 * 0.45), n=20, power=5.0, up=tuple(outw), round_ends=0.001), steel))
+        parts.append(set_mat(rivets('rv', [(at(t + z, x, PT + 0.0038), outw) for z in (-hw - 0.006, hw + 0.006) for x in (-0.007, 0.007)], 0.0030, 0.0017, 12), steel))
+        parts.append(set_mat(sweep('foot', [at(t + z, 0, PT + 0.001) for z in np.linspace(-hw - 0.012, hw + 0.012, 9)], lambda q: 0.0019, lambda q: 0.0135 * (1 - abs(2 * q - 1) ** 6 * 0.45), n=20, power=5.0, up=tuple(outw), round_ends=0.001), steel))
     G2 = S.KIND['great']
     if kind == 'GreatSword':      # on the blade between the guard and the lugs, and further down
-        hook(0.061, G2['w'] * 0.74 + 0.0015, 0.017)
-        hook(0.46, G2['w'] * 1.02 + 0.0015, 0.015)
+        hook(0.061, G2['w'] * 0.74 + 0.0015, 0.011)
+        hook(0.46, G2['w'] * 1.02 + 0.0015, 0.010)
     elif kind in ('Haft', 'Bow'):
-        for t_ in (0.12, 0.33): hook(t_, 0.0195, 0.016)
+        for t_ in (0.12, 0.33): hook(t_, 0.0195, 0.011)
     else:                          # two leather loops round the scabbard, each with a small buckle on the outside
         for t_ in (0.165, 0.43):
             hw_, hh_ = LOOP
             r_ = [(math.copysign(abs(math.cos(q)) ** 0.7, math.cos(q)) * hw_, PT + hh_ + math.copysign(abs(math.sin(q)) ** 0.7, math.sin(q)) * hh_) for q in np.linspace(0, 2 * math.pi, 56, endpoint=False)]
-            parts.append(set_mat(sweep('loop', [at(t_, x, o) for x, o in r_], lambda q: 0.0125, lambda q: 0.0017, n=16, power=5.0, up=tuple(blade), closed=True), dark))
-            top = PT + 2 * hh_ + 0.0026
-            fr = [at(t_ + 0.0165 * math.copysign(abs(math.cos(q)) ** 0.5, math.cos(q)), 0.004 + 0.011 * math.copysign(abs(math.sin(q)) ** 0.5, math.sin(q)), top) for q in np.linspace(0, 2 * math.pi, 40, endpoint=False)]
-            parts.append(set_mat(sweep('buckle', fr, lambda q: 0.0021, lambda q: 0.0019, n=10, up=tuple(outw), closed=True), steel))
-            parts.append(set_mat(sweep('tongue', [at(t_, 0.015, top), at(t_, 0.003, top + 0.0014), at(t_, -0.009, top + 0.0012)], lambda q: 0.0015, lambda q: 0.0015, n=8, round_ends=0.0008), steel))
-            parts.append(set_mat(rivets('rv', [(at(t_, sg * (hw_ + 0.0005), PT + hh_), pside * sg) for sg in (-1, 1)], 0.0038, 0.0018, 12), steel))
+            parts.append(set_mat(sweep('loop', [at(t_, x, o) for x, o in r_], lambda q: 0.0080, lambda q: 0.0012, n=16, power=5.0, up=tuple(blade), closed=True), dark))
+            top = PT + 2 * hh_ + 0.0019
+            fr = [at(t_ + 0.0108 * math.copysign(abs(math.cos(q)) ** 0.5, math.cos(q)), 0.003 + 0.0078 * math.copysign(abs(math.sin(q)) ** 0.5, math.sin(q)), top) for q in np.linspace(0, 2 * math.pi, 40, endpoint=False)]
+            parts.append(set_mat(sweep('buckle', fr, lambda q: 0.0014, lambda q: 0.0013, n=10, up=tuple(outw), closed=True), steel))
+            parts.append(set_mat(sweep('tongue', [at(t_, 0.0108, top), at(t_, 0.002, top + 0.0010), at(t_, -0.0062, top + 0.0009)], lambda q: 0.0010, lambda q: 0.0010, n=8, round_ends=0.0008), steel))
+            parts.append(set_mat(rivets('rv', [(at(t_, sg * (hw_ + 0.0005), PT + hh_), pside * sg) for sg in (-1, 1)], 0.0027, 0.0013, 12), steel))
 
     # ---- keepers where strap meets plate, buckle on the chest
     for i0, s0 in ((0, 1),):
@@ -242,25 +262,25 @@ def build(tree, kind, over=None, gap=None):
         if nn.dot(o - c) < 0: nn = -nn
         return o, t, a, nn
     o, t, a, nn = frame(ib)
-    hx, hy = STRAP_W + 0.0065, 0.017
+    hx, hy = STRAP_W + 0.0040, 0.0115
     ringp = [o + a * (hx * math.copysign(abs(math.cos(q)) ** 0.55, math.cos(q))) + t * (hy * math.copysign(abs(math.sin(q)) ** 0.55, math.sin(q))) + nn * 0.0022 for q in np.linspace(0, 2 * math.pi, 48, endpoint=False)]
-    parts.append(set_mat(sweep('buckle', ringp, lambda q: 0.0030, lambda q: 0.0026, n=12, up=tuple(nn), closed=True), steel))
-    parts.append(set_mat(sweep('tongue', [o - t * hy + nn * 0.0032, o + nn * 0.0052, o + t * (hy + 0.003) + nn * 0.0052], lambda q: 0.0021 * (1 - 0.4 * q), lambda q: 0.0021 * (1 - 0.4 * q), n=10, round_ends=0.0012), steel))
-    def band(i, w=0.0055):
+    parts.append(set_mat(sweep('buckle', ringp, lambda q: 0.0019, lambda q: 0.0017, n=12, up=tuple(nn), closed=True), steel))
+    parts.append(set_mat(sweep('tongue', [o - t * hy + nn * 0.0032, o + nn * 0.0052, o + t * (hy + 0.003) + nn * 0.0052], lambda q: 0.0014 * (1 - 0.4 * q), lambda q: 0.0014 * (1 - 0.4 * q), n=10, round_ends=0.0012), steel))
+    def band(i, w=0.0036):
         o_, t_, a_, n_ = frame(i)
-        r = [o_ + a_ * ((STRAP_W + 0.0022) * math.copysign(abs(math.cos(q)) ** 0.3, math.cos(q))) + n_ * (0.0042 * math.copysign(abs(math.sin(q)) ** 0.5, math.sin(q)) - STRAP_T * 0.6) for q in np.linspace(0, 2 * math.pi, 40, endpoint=False)]
-        parts.append(set_mat(sweep('keeper', r, lambda q: w, lambda q: 0.0013, n=12, power=4.0, up=tuple(a_.cross(t_)), closed=True), dark))
-    band(ib - 5); band(ib - 8)
+        r = [o_ + a_ * ((STRAP_W + 0.0015) * math.copysign(abs(math.cos(q)) ** 0.3, math.cos(q))) + n_ * (0.0028 * math.copysign(abs(math.sin(q)) ** 0.5, math.sin(q)) - STRAP_T * 0.6) for q in np.linspace(0, 2 * math.pi, 40, endpoint=False)]
+        parts.append(set_mat(sweep('keeper', r, lambda q: w, lambda q: 0.0009, n=12, power=4.0, up=tuple(a_.cross(t_)), closed=True), dark))
+    band(ib - 4); band(ib - 6)
     # the strap's free end beyond the buckle: a second layer with a metal tip
     lay = []
-    for i in range(ib - 14, ib + 1):
+    for i in range(ib - 11, ib + 1):
         lay.append([tuple(pt(s * 0.90, i, 2 * STRAP_T * (1.05 + 0.85 * q))) for s, q in sec])
     parts.append(set_mat(grid_obj('tail', lay, True, 'fan', 'fan'), dark))
-    tip = [[tuple(pt(s * 0.94, i, 2 * STRAP_T * (0.98 + 1.05 * q))) for s, q in sec] for i in (ib - 14, ib - 13, ib - 12)]
+    tip = [[tuple(pt(s * 0.94, i, 2 * STRAP_T * (0.98 + 1.05 * q))) for s, q in sec] for i in (ib - 11, ib - 10)]
     parts.append(set_mat(grid_obj('tip', tip, True, 'fan', 'fan'), steel))
     # strap ends riveted to the plate
-    for t_ in (along0 + 0.105, along1 - 0.028):
-        parts.append(set_mat(rivets('rv', [(at(t_, x, PT), outw) for x in (-0.014, 0.014)], 0.005, 0.0024, 14), steel))
+    for t_ in (along0 + 0.020, along1 - 0.020):
+        parts.append(set_mat(rivets('rv', [(at(t_, x, PT), outw) for x in (-0.007, 0.007)], 0.0032, 0.0016, 12), steel))
 
     # ---- the line everything hangs on: +Z down the blade, +X along the plate's pside, zero level with the sword's guard
     z = blade; x = pside; y = z.cross(x); o = at(0, 0, BO)
@@ -336,12 +356,12 @@ def skin(ob, F, path):
 
 if __name__ == '__main__':
     reset(); tree = torso()
-    ob, F = build(tree, KIND, plates()) if ARMOR else build(tree, KIND, blouse(), BLOUSE_GAP)
+    ob, F = build(tree, KIND, plates()) if ARMOR else build(tree, KIND, [blouse()] + (moving_blouse() if POSES else []), BLOUSE_GAP)
     name = 'BackHarness_' + KIND + ('_Armor' if ARMOR else '')
     os.makedirs(f'{OUT}/{name}', exist_ok=True)
     json.dump({'line_body_space_m': [list(r) for r in F]}, open(f'{OUT}/{name}/fit.json', 'w'), indent=1)
     if os.environ.get('SHAPE'):       # only the plain shape, for fitting
-        bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(f'{OUT}/{name}/shape.blend'))
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(f'{OUT}/{name}/shape.blend')); skin(ob, F, f'{OUT}/{name}/SK_{name}.fbx')
     else:
         finish_piece(ob, name, OUT, {}, res=2048, glow=0)
         skin(ob, F, f'{OUT}/{name}/SK_{name}.fbx')
