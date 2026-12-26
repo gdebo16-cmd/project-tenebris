@@ -53,14 +53,17 @@ if __name__ == '__main__':
         G['zm' + t] = zm
     tree = lambda g, M: BVHTree.FromPolygons([M @ v for v in g[0]], g[1])
     big = 'T4_Mythical'; best = None
-    for z in (0.98, 1.01, 1.04):
-        for y in (-0.05, -0.02, 0.01, 0.04):
-            for back in (15, 25, 35):
-                for out in (4, 10, 16):
+    ONE = [float(v) for v in os.environ['PLACE'].split(',')] if 'PLACE' in os.environ else None      # z,y,back,out: this place, only x is searched
+    for z in ([ONE[0]] if ONE else (0.98, 1.01, 1.04)):
+        for y in ([ONE[1]] if ONE else (-0.05, -0.02, 0.01, 0.04)):
+            for back in ([ONE[2]] if ONE else (15, 25, 35)):
+                for out in ([ONE[3]] if ONE else (4, 10, 16)):
                     last = None
                     for x in np.arange(0.30, 0.10, -0.004):
                         tr = [tree(G[n + big], place('L', z, y, x, back, out)) for n in (f'Scabbard_{WHAT}_', WHAT + '_')]
-                        if any(a.overlap(b['stand']) for a in tr for b in (body, blouse)): break
+                        if any(a.overlap(b['stand']) for a in tr for b in (body, blouse)):
+                            if last is None: continue      # still inside the hanging sleeve
+                            break
                         last = x
                     if last is None: continue
                     last += 0.004; tr = [tree(G[n + big], place('L', z, y, last, back, out)) for n in (f'Scabbard_{WHAT}_', WHAT + '_')]
