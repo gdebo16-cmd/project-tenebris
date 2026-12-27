@@ -1,0 +1,922 @@
+{
+ "BackHarness_Bow": {
+  "type": "BackHarness",
+  "tier": 0,
+  "rarity": "",
+  "min": [
+   -20.275,
+   -22.025,
+   102.88
+  ],
+  "max": [
+   18.148,
+   16.762,
+   149.782
+  ],
+  "tris": 46368,
+  "glow": false,
+  "sockets": {},
+  "line_body_space_m": [
+   [
+    0.7660444378852844,
+    -0.05761800706386566,
+    0.6402000784873962,
+    -0.18324264883995056
+   ],
+   [
+    0.0,
+    -0.9959745407104492,
+    -0.08963770419359207,
+    0.19424277544021606
+   ],
+   [
+    0.6427876353263855,
+    0.06866646558046341,
+    -0.7629607319831848,
+    1.4829057455062866
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ]
+ },
+ "BackHarness_Bow_Armor": {
+  "type": "BackHarness",
+  "tier": 0,
+  "rarity": "",
+  "min": [
+   -23.309,
+   -22.03,
+   98.382
+  ],
+  "max": [
+   21.155,
+   20.493,
+   153.578
+  ],
+  "tris": 46760,
+  "glow": false,
+  "sockets": {},
+  "line_body_space_m": [
+   [
+    0.7660444378852844,
+    -0.05761800706386566,
+    0.6402000784873962,
+    -0.18312741816043854
+   ],
+   [
+    0.0,
+    -0.9959745407104492,
+    -0.08963770419359207,
+    0.1942347288131714
+   ],
+   [
+    0.6427876353263855,
+    0.06866646558046341,
+    -0.7629607319831848,
+    1.4827682971954346
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ]
+ },
+ "BackHarness_GreatSword": {
+  "type": "BackHarness",
+  "tier": 0,
+  "rarity": "",
+  "min": [
+   -20.275,
+   -19.52,
+   102.88
+  ],
+  "max": [
+   18.148,
+   16.762,
+   149.782
+  ],
+  "tris": 46368,
+  "glow": false,
+  "sockets": {},
+  "line_body_space_m": [
+   [
+    0.7660444378852844,
+    -0.05761800706386566,
+    0.6402000784873962,
+    -0.18416453897953033
+   ],
+   [
+    0.0,
+    -0.9959745407104492,
+    -0.08963770419359207,
+    0.1783071756362915
+   ],
+   [
+    0.6427876353263855,
+    0.06866646558046341,
+    -0.7629607319831848,
+    1.4840043783187866
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ]
+ },
+ "BackHarness_GreatSword_Armor": {
+  "type": "BackHarness",
+  "tier": 0,
+  "rarity": "",
+  "min": [
+   -23.309,
+   -19.527,
+   98.382
+  ],
+  "max": [
+   21.155,
+   20.493,
+   153.578
+  ],
+  "tris": 46760,
+  "glow": false,
+  "sockets": {},
+  "line_body_space_m": [
+   [
+    0.7660444378852844,
+    -0.05761800706386566,
+    0.6402000784873962,
+    -0.1840493083000183
+   ],
+   [
+    0.0,
+    -0.9959745407104492,
+    -0.08963770419359207,
+    0.17829914391040802
+   ],
+   [
+    0.6427876353263855,
+    0.06866646558046341,
+    -0.7629607319831848,
+    1.4838670492172241
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ]
+ },
+ "BackHarness_Haft": {
+  "type": "BackHarness",
+  "tier": 0,
+  "rarity": "",
+  "min": [
+   -20.275,
+   -22.777,
+   102.88
+  ],
+  "max": [
+   18.148,
+   16.762,
+   149.782
+  ],
+  "tris": 46368,
+  "glow": false,
+  "sockets": {},
+  "line_body_space_m": [
+   [
+    0.9396926164627075,
+    0.01878271996974945,
+    0.3415040075778961,
+    -0.12034262716770172
+   ],
+   [
+    0.0,
+    -0.9984909296035767,
+    0.054917000234127045,
+    0.17276807129383087
+   ],
+   [
+    0.3420201539993286,
+    -0.05160509794950485,
+    -0.9382745623588562,
+    1.5386683940887451
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ]
+ },
+ "BackHarness_Haft_Armor": {
+  "type": "BackHarness",
+  "tier": 0,
+  "rarity": "",
+  "min": [
+   -23.309,
+   -22.782,
+   97.151
+  ],
+  "max": [
+   20.744,
+   20.493,
+   153.578
+  ],
+  "tris": 46760,
+  "glow": false,
+  "sockets": {},
+  "line_body_space_m": [
+   [
+    0.9396926164627075,
+    0.01878271996974945,
+    0.3415040075778961,
+    -0.12038019299507141
+   ],
+   [
+    0.0,
+    -0.9984909296035767,
+    0.054917000234127045,
+    0.17276506125926971
+   ],
+   [
+    0.3420201539993286,
+    -0.05160509794950485,
+    -0.9382745623588562,
+    1.538771629333496
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ]
+ },
+ "BackHarness_LongSword": {
+  "type": "BackHarness",
+  "tier": 0,
+  "rarity": "",
+  "min": [
+   -20.275,
+   -18.973,
+   102.88
+  ],
+  "max": [
+   18.148,
+   16.762,
+   149.782
+  ],
+  "tris": 43168,
+  "glow": false,
+  "sockets": {},
+  "line_body_space_m": [
+   [
+    0.7660444378852844,
+    -0.05761800706386566,
+    0.6402000784873962,
+    -0.18385916948318481
+   ],
+   [
+    0.0,
+    -0.9959745407104492,
+    -0.08963770419359207,
+    0.18358585238456726
+   ],
+   [
+    0.6427876353263855,
+    0.06866646558046341,
+    -0.7629607319831848,
+    1.483640432357788
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ]
+ },
+ "BackHarness_LongSword_Armor": {
+  "type": "BackHarness",
+  "tier": 0,
+  "rarity": "",
+  "min": [
+   -23.309,
+   -19.163,
+   98.382
+  ],
+  "max": [
+   21.155,
+   20.493,
+   153.578
+  ],
+  "tris": 43384,
+  "glow": false,
+  "sockets": {},
+  "line_body_space_m": [
+   [
+    0.7660444378852844,
+    -0.05761800706386566,
+    0.6402000784873962,
+    -0.1837439239025116
+   ],
+   [
+    0.0,
+    -0.9959745407104492,
+    -0.08963770419359207,
+    0.18357780575752258
+   ],
+   [
+    0.6427876353263855,
+    0.06866646558046341,
+    -0.7629607319831848,
+    1.4835031032562256
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ]
+ },
+ "CurvedDaggerHanger_L": {
+  "type": "CurvedDaggerHanger",
+  "tier": 0,
+  "rarity": "",
+  "min": [
+   -6.058,
+   -7.586,
+   -15.312
+  ],
+  "max": [
+   -1.794,
+   0.632,
+   9.56
+  ],
+  "tris": 6564,
+  "glow": false,
+  "sockets": {}
+ },
+ "CurvedDaggerHanger_R": {
+  "type": "CurvedDaggerHanger",
+  "tier": 0,
+  "rarity": "",
+  "min": [
+   -6.038,
+   -0.632,
+   -15.322
+  ],
+  "max": [
+   -1.767,
+   7.703,
+   9.56
+  ],
+  "tris": 6564,
+  "glow": false,
+  "sockets": {}
+ },
+ "DaggerHanger_L": {
+  "type": "DaggerHanger",
+  "tier": 0,
+  "rarity": "",
+  "min": [
+   -6.058,
+   -7.586,
+   -15.312
+  ],
+  "max": [
+   -1.799,
+   0.633,
+   10.404
+  ],
+  "tris": 6564,
+  "glow": false,
+  "sockets": {}
+ },
+ "DaggerHanger_R": {
+  "type": "DaggerHanger",
+  "tier": 0,
+  "rarity": "",
+  "min": [
+   -6.038,
+   -0.634,
+   -15.322
+  ],
+  "max": [
+   -1.772,
+   7.703,
+   10.404
+  ],
+  "tris": 6564,
+  "glow": false,
+  "sockets": {}
+ },
+ "Scabbard_CurvedDagger_T1_Common": {
+  "type": "Scabbard",
+  "tier": 1,
+  "rarity": "Common",
+  "min": [
+   -8.188,
+   -1.383,
+   -0.004
+  ],
+  "max": [
+   2.465,
+   1.383,
+   28.409
+  ],
+  "tris": 44016,
+  "glow": false,
+  "sockets": {
+   "Mouth": [
+    -0.0,
+    0.0,
+    -0.0
+   ],
+   "Tip": [
+    -7.929,
+    -0.0,
+    28.349
+   ]
+  },
+  "sword": "CurvedDagger_T1_Common",
+  "sheathed_z_cm": -6.1
+ },
+ "Scabbard_CurvedDagger_T2_Magical": {
+  "type": "Scabbard",
+  "tier": 2,
+  "rarity": "Magical",
+  "min": [
+   -10.751,
+   -1.532,
+   -0.006
+  ],
+  "max": [
+   2.404,
+   1.532,
+   27.882
+  ],
+  "tris": 33300,
+  "glow": true,
+  "sockets": {
+   "Mouth": [
+    -0.0,
+    0.0,
+    -0.0
+   ],
+   "Tip": [
+    -10.563,
+    -0.0,
+    27.752
+   ]
+  },
+  "sword": "CurvedDagger_T2_Magical",
+  "sheathed_z_cm": -6.1
+ },
+ "Scabbard_CurvedDagger_T3_Arcane": {
+  "type": "Scabbard",
+  "tier": 3,
+  "rarity": "Arcane",
+  "min": [
+   -9.94,
+   -1.505,
+   -0.016
+  ],
+  "max": [
+   2.394,
+   1.505,
+   28.928
+  ],
+  "tris": 35880,
+  "glow": true,
+  "sockets": {
+   "Mouth": [
+    -0.001,
+    0.0,
+    -0.0
+   ],
+   "Tip": [
+    -9.94,
+    -0.0,
+    28.928
+   ]
+  },
+  "sword": "CurvedDagger_T3_Arcane",
+  "sheathed_z_cm": -6.32
+ },
+ "Scabbard_CurvedDagger_T4_Mythical": {
+  "type": "Scabbard",
+  "tier": 4,
+  "rarity": "Mythical",
+  "min": [
+   -12.584,
+   -1.493,
+   -0.021
+  ],
+  "max": [
+   2.571,
+   1.493,
+   27.93
+  ],
+  "tris": 35888,
+  "glow": true,
+  "sockets": {
+   "Mouth": [
+    -0.001,
+    0.0,
+    -0.0
+   ],
+   "Tip": [
+    -12.584,
+    -0.0,
+    27.93
+   ]
+  },
+  "sword": "CurvedDagger_T4_Mythical",
+  "sheathed_z_cm": -6.32
+ },
+ "Scabbard_Dagger_T1_Common": {
+  "type": "Scabbard",
+  "tier": 1,
+  "rarity": "Common",
+  "min": [
+   -2.699,
+   -1.383,
+   0.0
+  ],
+  "max": [
+   2.26,
+   1.383,
+   29.766
+  ],
+  "tris": 44016,
+  "glow": false,
+  "sockets": {
+   "Mouth": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "Tip": [
+    0.0,
+    -0.0,
+    29.8
+   ]
+  },
+  "sword": "Dagger_T1_Common",
+  "sheathed_z_cm": -6.1
+ },
+ "Scabbard_Dagger_T2_Magical": {
+  "type": "Scabbard",
+  "tier": 2,
+  "rarity": "Magical",
+  "min": [
+   -2.661,
+   -1.532,
+   -0.0
+  ],
+  "max": [
+   2.205,
+   1.532,
+   30.35
+  ],
+  "tris": 33300,
+  "glow": true,
+  "sockets": {
+   "Mouth": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "Tip": [
+    0.0,
+    -0.0,
+    30.35
+   ]
+  },
+  "sword": "Dagger_T2_Magical",
+  "sheathed_z_cm": -6.1
+ },
+ "Scabbard_Dagger_T3_Arcane": {
+  "type": "Scabbard",
+  "tier": 3,
+  "rarity": "Arcane",
+  "min": [
+   -2.764,
+   -1.505,
+   -0.0
+  ],
+  "max": [
+   2.196,
+   1.505,
+   31.13
+  ],
+  "tris": 35880,
+  "glow": true,
+  "sockets": {
+   "Mouth": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "Tip": [
+    0.0,
+    -0.0,
+    31.13
+   ]
+  },
+  "sword": "Dagger_T3_Arcane",
+  "sheathed_z_cm": -6.32
+ },
+ "Scabbard_Dagger_T4_Mythical": {
+  "type": "Scabbard",
+  "tier": 4,
+  "rarity": "Mythical",
+  "min": [
+   -3.044,
+   -1.493,
+   -0.0
+  ],
+  "max": [
+   2.45,
+   1.493,
+   31.53
+  ],
+  "tris": 35888,
+  "glow": true,
+  "sockets": {
+   "Mouth": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "Tip": [
+    0.0,
+    -0.0,
+    31.53
+   ]
+  },
+  "sword": "Dagger_T4_Mythical",
+  "sheathed_z_cm": -6.32
+ },
+ "Scabbard_LongSword_T1_Common": {
+  "type": "Scabbard",
+  "tier": 1,
+  "rarity": "Common",
+  "min": [
+   -3.517,
+   -1.444,
+   0.0
+  ],
+  "max": [
+   3.221,
+   1.444,
+   87.166
+  ],
+  "tris": 91308,
+  "glow": false,
+  "sockets": {
+   "Mouth": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "Tip": [
+    0.0,
+    -0.0,
+    87.2
+   ]
+  },
+  "sword": "LongSword_T1_Common",
+  "sheathed_z_cm": -8.9
+ },
+ "Scabbard_LongSword_T2_Magical": {
+  "type": "Scabbard",
+  "tier": 2,
+  "rarity": "Magical",
+  "min": [
+   -3.471,
+   -1.541,
+   0.0
+  ],
+  "max": [
+   3.007,
+   1.541,
+   87.625
+  ],
+  "tris": 36780,
+  "glow": true,
+  "sockets": {
+   "Mouth": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "Tip": [
+    0.0,
+    -0.0,
+    87.625
+   ]
+  },
+  "sword": "LongSword_T2_Magical",
+  "sheathed_z_cm": -9.025
+ },
+ "Scabbard_LongSword_T3_Arcane": {
+  "type": "Scabbard",
+  "tier": 3,
+  "rarity": "Arcane",
+  "min": [
+   -3.404,
+   -1.526,
+   0.0
+  ],
+  "max": [
+   2.983,
+   1.526,
+   88.63
+  ],
+  "tris": 35880,
+  "glow": true,
+  "sockets": {
+   "Mouth": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "Tip": [
+    0.0,
+    -0.0,
+    88.63
+   ]
+  },
+  "sword": "LongSword_T3_Arcane",
+  "sheathed_z_cm": -9.02
+ },
+ "Scabbard_LongSword_T4_Mythical": {
+  "type": "Scabbard",
+  "tier": 4,
+  "rarity": "Mythical",
+  "min": [
+   -3.358,
+   -1.532,
+   0.0
+  ],
+  "max": [
+   2.965,
+   1.532,
+   89.03
+  ],
+  "tris": 35888,
+  "glow": true,
+  "sockets": {
+   "Mouth": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "Tip": [
+    0.0,
+    -0.0,
+    89.03
+   ]
+  },
+  "sword": "LongSword_T4_Mythical",
+  "sheathed_z_cm": -9.02
+ },
+ "Scabbard_ShortSword_T1_Common": {
+  "type": "Scabbard",
+  "tier": 1,
+  "rarity": "Common",
+  "min": [
+   -3.824,
+   -1.437,
+   0.0
+  ],
+  "max": [
+   3.485,
+   1.437,
+   51.166
+  ],
+  "tris": 61236,
+  "glow": false,
+  "sockets": {
+   "Mouth": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "Tip": [
+    0.0,
+    -0.0,
+    51.2
+   ]
+  },
+  "sword": "ShortSword_T1_Common",
+  "sheathed_z_cm": -6.0
+ },
+ "Scabbard_ShortSword_T2_Magical": {
+  "type": "Scabbard",
+  "tier": 2,
+  "rarity": "Magical",
+  "min": [
+   -3.903,
+   -1.556,
+   0.0
+  ],
+  "max": [
+   3.31,
+   1.556,
+   51.503
+  ],
+  "tris": 34560,
+  "glow": true,
+  "sockets": {
+   "Mouth": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "Tip": [
+    0.0,
+    -0.0,
+    51.503
+   ]
+  },
+  "sword": "ShortSword_T2_Magical",
+  "sheathed_z_cm": -6.247
+ },
+ "Scabbard_ShortSword_T3_Arcane": {
+  "type": "Scabbard",
+  "tier": 3,
+  "rarity": "Arcane",
+  "min": [
+   -4.083,
+   -1.557,
+   0.0
+  ],
+  "max": [
+   3.49,
+   1.557,
+   52.63
+  ],
+  "tris": 35880,
+  "glow": true,
+  "sockets": {
+   "Mouth": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "Tip": [
+    0.0,
+    -0.0,
+    52.63
+   ]
+  },
+  "sword": "ShortSword_T3_Arcane",
+  "sheathed_z_cm": -6.12
+ },
+ "Scabbard_ShortSword_T4_Mythical": {
+  "type": "Scabbard",
+  "tier": 4,
+  "rarity": "Mythical",
+  "min": [
+   -4.272,
+   -1.516,
+   0.0
+  ],
+  "max": [
+   3.678,
+   1.516,
+   52.897
+  ],
+  "tris": 35888,
+  "glow": true,
+  "sockets": {
+   "Mouth": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "Tip": [
+    0.0,
+    -0.0,
+    52.897
+   ]
+  },
+  "sword": "ShortSword_T4_Mythical",
+  "sheathed_z_cm": -6.253
+ }
+}
